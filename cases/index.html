@@ -85,6 +85,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
  body *{visibility:hidden}
  #handout,#handout *{visibility:visible}
  #handout .hbar{display:none!important}
+ #handout a{color:#000;text-decoration:none}
  #handout{display:block;position:absolute;left:0;top:0;width:100%;padding:0 6mm;font-size:11pt;color:#000}
  #handout h1{font-size:16pt;margin:0 0 4pt}
  #handout .hc{break-inside:avoid;border-top:1px solid #999;padding:6pt 0}
@@ -297,7 +298,7 @@ $("#lPrint").onclick=()=>{
  <b>宣導重點${isGen(c)?"（通用）":""}</b><ul>${pts(c).map(p=>`<li>${esc(p)}</li>`).join("")}</ul>
  ${laws(c).length?`<b>相關法條</b><ul>${laws(c).map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`:""}
  ${slo(c)?`<div class="hs">口訣：${esc(slo(c))}</div>`:""}<b>討論題</b><ol>${qs(c).map(p=>`<li>${esc(p)}</li>`).join("")}</ol>
- ${c.src&&c.src.url?`<div style="font-size:9pt">來源：${esc(c.src.label)} ${esc(c.src.url)}</div>`:""}</div>`).join("");
+ ${c.src&&c.src.url?`<div style="font-size:9pt">來源：<a href="${esc(c.src.url)}" target="_blank" rel="noopener" style="color:#1864ab">${esc(c.src.label)}</a> <span class="hurl">${esc(c.src.url)}</span></div>`:""}</div>`).join("");
  showHandout();
 };
 /* 一頁宣導單：A4 一頁，含日期、場所、主講人與 16 格簽名欄 */
