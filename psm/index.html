@@ -296,7 +296,7 @@ footer.ft{max-width:1080px;margin:0 auto;padding:6px 12px 10px;color:var(--mute)
 </section>
 </main>
 <div id="hzPrint"></div>
-<footer class="ft">化工製程安全圖解 v1.0（2026-12-01）・平安收工 製作</footer>
+<footer class="ft">化工製程安全圖解 v1.1（2026-12-01）・平安收工 製作</footer>
 <!-- pingan-tools start -->
 <style>
 #pinganTools{box-sizing:border-box;max-width:560px;margin:28px auto 0;padding:16px 18px;border-radius:14px;background:#fff;border:1px solid #d8dee6;box-shadow:0 2px 10px rgba(0,0,0,.08);font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#1f2933;line-height:1.5;position:relative;z-index:1;clear:both;text-align:left}
@@ -399,11 +399,11 @@ law:['fac','f184','hcs','fire'],cs:'c4'},
 {id:'load',c:0,n:'槽車裝卸',i:'🚚',k:'一般',d:'把化學品從槽車灌入儲槽（或反過來）。重點是接地、防溢、緊急遮斷。',
 dvt:'未接地就開始灌裝 → 液體流動累積靜電 → 放電火花 → 點燃槽車口蒸氣',
 v:'槽車 裝卸 靜電接地',va:'槽車 卸料 爆炸',
-svg:()=>ground()+`<rect class="eq" x="40" y="190" width="220" height="80" rx="38"/><rect class="eq2" x="260" y="205" width="60" height="65" rx="6"/><circle class="eq" cx="80" cy="282" r="16"/><circle class="eq" cx="220" cy="282" r="16"/><circle class="eq" cx="290" cy="282" r="16"/>`+T(150,236,'槽車')+`<rect class="eq2" x="420" y="70" width="16" height="230"/><path class="ln" d="M436 100 H520"/>`+PL('428,120 330,120 180,120 180,190','g')+T(330,108,'裝卸臂','lbs')+`<path class="dash" d="M120 270 Q200 320 420 300" stroke="#2b8a3e"/>`+`<g class="nodev">`+T(260,322,'接地夾','lbs')+`</g>`+bolt(172,160)+puff(180,178,'y')+box(470,230,90,50,'ESD')+worker(370,300,1)+HS(0,140,300)+HS(1,330,120)+HS(2,515,230),
+svg:()=>ground()+`<rect class="eq" x="40" y="190" width="220" height="80" rx="38"/><rect class="eq2" x="260" y="205" width="60" height="65" rx="6"/><circle class="eq" cx="80" cy="282" r="16"/><circle class="eq" cx="220" cy="282" r="16"/><circle class="eq" cx="290" cy="282" r="16"/>`+T(150,236,'槽車')+`<rect class="eq2" x="420" y="70" width="16" height="230"/><path class="ln" d="M436 100 H520"/>`+PL('428,120 330,120 180,120 180,190','g')+T(330,108,'裝卸臂','lbs')+`<path class="dash" d="M120 270 Q200 320 420 300" stroke="#2b8a3e"/>`+`<g class="nodev">`+T(260,322,'接地夾','lbs')+`</g>`+bolt(172,160)+puff(180,178,'y')+box(470,230,90,50,'ESD')+worker(400,300,1)+HS(0,140,300)+HS(1,330,120)+`<rect x="334" y="236" width="8" height="64" fill="#e03131"/><rect x="334" y="248" width="8" height="10" fill="#fff"/><rect x="334" y="270" width="8" height="10" fill="#fff"/>`+T(348,246,'防駛離','lbs','start')+HS(2,338,214),
 hz:[{t:'靜電火花點燃蒸氣',y:'fire',e:'接地夾具＋接地確認連鎖（未接地不能開泵）',m:'先接地再開蓋、作業完最後拆接地；限制初始流速',p:'防靜電服、鞋'},
 {t:'裝卸臂、軟管破裂洩漏',y:'tox',e:'拉斷閥、緊急遮斷閥（ESD）',m:'軟管定期耐壓測試；全程有人監看不得離開',p:'化學防護手套、面罩'},
-{t:'槽車滑動、溢流',y:'fire',e:'輪擋、溢流感測',m:'熄火、拉手煞；裝卸量事先核對',p:'反光背心'}],
-dev:[{g:'無',p:'接地',c:'接地夾未夾、夾具鏽蝕',q:'靜電火花引燃',sf:'接地連鎖',s:4},{g:'多',p:'流量',c:'泵選錯、閥開太大',q:'靜電大量累積、溢流',sf:'限流、液位監看',s:3},{g:'其他',p:'物料',c:'卸錯槽',q:'不相容物混合反應',sf:'管線標示、鎖頭配對',s:4}],
+{t:'槽車溜動、提早駛離拉斷管線',y:'fire',e:'防止駛離裝置：柵欄或車輛束縛器與裝卸臂、接地連鎖，鑰匙管制；重車不能只靠輪擋',m:'輪擋只防緩坡溜車，擋不住重車的慣性，更擋不住司機把車開走。熄火、拉手煞、鑰匙交管制人員；管線、接地全拆並確認後才放行',p:'反光背心'}],
+dev:[{g:'無',p:'接地',c:'接地夾未夾、夾具鏽蝕',q:'靜電火花引燃',sf:'接地連鎖',s:4},{g:'多',p:'流量',c:'泵選錯、閥開太大',q:'靜電大量累積、溢流',sf:'限流、液位監看',s:3},{g:'其他',p:'物料',c:'卸錯槽',q:'不相容物混合反應',sf:'管線標示、鎖頭配對',s:4},{g:'其他',p:'車輛移動',c:'司機以為已完成提早開走、重車在坡道溜動',q:'裝卸臂拉斷、大量洩漏起火',sf:'防止駛離裝置連鎖、鑰匙管制（不只輪擋）',s:4}],
 law:['fac','f184','hcs'],cs:''},
 {id:'perox',c:0,n:'有機過氧化物倉儲',i:'📦',k:'一般',d:'架橋劑、硬化劑等有機過氧化物怕熱。溫度一高就自己加速分解，會燃燒爆炸。',
 dvt:'倉庫無降溫＋堆放過多 → 溫度超過安全儲存溫度 → 蓄熱自加速分解 → 冒煙、爆燃、爆炸',
