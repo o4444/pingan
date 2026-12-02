@@ -5029,7 +5029,7 @@ async function gradeOne(q, ans) {
     const j = await r.json().catch(() => ({}));
     if (r.status === 429 && tries < 2 && !/今天|每日|daily/i.test(j.detail || '')) { await new Promise(res => setTimeout(res, 20000)); continue; }
     if (!r.ok || !j.points) throw new Error(r.status === 429 ? (j.detail || 'AI 批改太頻繁或額度用完') : (j.detail || j.error || 'AI 批改失敗'));
-    return { pts: q.pts.map((p, i) => { const x = j.points.find(y => y.i === i) || {}; return { got: Math.min(p[1], Math.max(0, Number(x.got) || 0)), max: p[1], note: x.note || '' }; }), comment: j.comment || '' };
+    return { pts: q.pts.map((p, i) => { const x = j.points.find(y => y.i === i) || {}; return { got: Math.min(p[1], Math.max(0, Number(x.got) || 0)), max: p[1], note: x.note || '' }; }), comment: j.comment || '', tips: (j.tips || []).filter(Boolean) };
   }
 }
 
@@ -5048,7 +5048,7 @@ async function paperSubmit() {
     const q = qs[n];
     if (!ans[n]) { c.res[n] = { pts: q.pts.map(x => ({ got: 0, max: x[1], note: '空白' })), ai: true, empty: true }; continue; }
     prog.textContent = `⏳ 批改第 ${n + 1} / ${qs.length} 題…`;
-    try { const g = await gradeOne(q, ans[n]); c.res[n] = { pts: g.pts, ai: true, comment: g.comment }; }
+    try { const g = await gradeOne(q, ans[n]); c.res[n] = { pts: g.pts, ai: true, comment: g.comment, tips: g.tips }; }
     catch (e) { c.res[n] = { self: true, err: String(e.message || e).slice(0, 80) }; }
   }
   prog.textContent = '';
@@ -5071,6 +5071,51 @@ function paperSelfDone() {
   c.res = c.res.map((r, n) => !r.self ? r : { pts: qs[n].pts.map((pt, i) => { const v = (document.querySelector(`input[name="ps${n}_${i}"]:checked`) || {}).value; return { got: v === 'full' ? pt[1] : v === 'half' ? pt[1] / 2 : 0, max: pt[1], note: '自評' }; }), ai: false });
   paperResult();
 }
+// ---------- 交卷後：整體解析（失分結構）＋推薦下一步 ----------
+const paperSubj = p => (essayById(p.qs[0]) || {}).subj;
+function afterExamHtml(qs, res, sc, o) {
+  const r2 = v => Math.round(v * 2) / 2, done = new Set(qs.map(q => q.id));
+  let part = 0, zero = 0, lostPart = 0, lostZero = 0, lostEmpty = 0;
+  qs.forEach((q, n) => { const r = res[n]; if (r.empty) { lostEmpty += q.score; return; } r.pts.forEach(x => { if (x.got >= x.max) return; if (x.got > 0) { part++; lostPart += x.max - x.got; } else { zero++; lostZero += x.max; } }); });
+  const lost = lostPart + lostZero + lostEmpty, d = [];
+  const bar = (v, cls) => lost ? `<span class="${cls}" style="display:inline-block;height:10px;border-radius:5px;vertical-align:middle;width:${Math.max(4, Math.round(v / lost * 120))}px;background:currentColor"></span> ` : '';
+  if (lostEmpty) d.push(`<li>${bar(lostEmpty, 'eng')}<b>空白／未作答失 ${r2(lostEmpty)} 分</b>：正式考試每題都要寫，只寫定義、法源和分點標題也能拿部分分數。</li>`);
+  if (lostZero) d.push(`<li>${bar(lostZero, 'eng')}<b>完全沒寫到的要點 ${zero} 個、失 ${r2(lostZero)} 分</b>：多半是架構漏項。先列「定義／法源 → 分點內容 → 實務做法 → 結論」，再對照參考答案把漏掉的段落記起來。</li>`);
+  if (lostPart) d.push(`<li>${bar(lostPart, 'ehalf')}<b>寫到但不完整的要點 ${part} 個、失 ${r2(lostPart)} 分</b>：方向對但太淺，補上法條名稱、數值（標準、頻率、期限）、具體做法或例子就能拿滿。</li>`);
+  const short = qs.map((q, n) => n).filter(n => !res[n].empty && (o.len[n] || 0) < 200);
+  if (short.length) d.push(`<li><b>答案偏短</b>：第 ${short.map(n => n + 1).join('、')} 題不到 200 字，一題 20～25 分通常要寫 300～600 字。</li>`);
+  if (!d.length) d.push('<li>每個要點都拿滿，答題架構很完整，維持這個寫法並多練不同年份。</li>');
+  const tips = [...new Set(res.flatMap(r => r.tips || []))].slice(0, 5);
+  // 各科得分率 → 找出最需要補強的科目
+  const by = {}; qs.forEach((q, n) => { const b = by[q.subj] = by[q.subj] || { g: 0, m: 0 }; b.g += sc[n]; b.m += q.score; });
+  const rank = Object.entries(by).map(([s, b]) => [s, b.g / b.m]).sort((a, b) => a[1] - b[1]);
+  const focus = rank.filter(x => x[1] < 0.6).slice(0, 2); if (!focus.length && rank.length) focus.push(rank[0]);
+  let h = `<div class="panel"><h2>🧭 交卷解析</h2><p style="margin-top:0;font-size:14px">這次共失 <b>${r2(lost)}</b> 分，失分來自：</p><ul style="padding-left:20px;font-size:14px">${d.join('')}</ul>`;
+  if (rank.length > 1) h += `<table class="etab"><tr><th>科目</th><th>得分率</th></tr>${rank.map(([s, v]) => `<tr><td>${ESSAY_SUBJ[s].icon} ${ESSAY_SUBJ[s].n}</td><td class="${v >= 0.8 ? 'eok' : v >= 0.6 ? 'ehalf' : 'eng'}">${Math.round(v * 100)}%</td></tr>`).join('')}</table>`;
+  if (tips.length) h += `<div class="card30"><h4>📈 AI 閱卷老師的提分建議</h4><ul style="margin:0;padding-left:20px">${tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`;
+  h += '</div>';
+  // 推薦：弱科的題目（沒寫過、歷屆優先）＋趨勢題＋下一份考卷
+  const recs = [];
+  focus.forEach(([s]) => {
+    const ok = q => q.subj === s && !done.has(q.id) && !essayLocked(q) && srcKind(q) !== 'base';
+    const ps = essayPicks(s, 40).filter(ok).slice(0, 2); ps.forEach(q => done.add(q.id));
+    const hot = ESSAYS.find(q => ok(q) && srcKind(q) === 'hot' && !done.has(q.id)); if (hot) { done.add(hot.id); ps.push(hot); }
+    if (ps.length) recs.push(`<h3 style="margin:12px 0 4px">${ESSAY_SUBJ[s].icon} ${ESSAY_SUBJ[s].n}（這次 ${Math.round(by[s].g / by[s].m * 100)}%）</h3>${ps.map(essayQBtnHtml).join('')}`);
+  });
+  const sp = S.papers || {}, pick2 = arr => { const a = arr.filter(x => !paperLocked(x)); return (a.length ? a : arr).sort((x, y) => (sp[x.id] ? 1 : 0) - (sp[y.id] ? 1 : 0) || y.year - x.year); };
+  let np = [], why = '';
+  if (o.paper) {
+    const p = o.paper; np = pick2(PAPERS.filter(x => x.cert === p.cert && x.year === p.year && x.id !== p.id && !sp[x.id])).slice(0, 2);
+    if (np.length) why = `把 ${p.year} 年其他科也寫完，才能算整年六科平均是否達 ${PASS} 分：`;
+    else { np = pick2(PAPERS.filter(x => x.cert === p.cert && x.id !== p.id && paperSubj(x) === paperSubj(p))).slice(0, 1); if (np.length) why = '換一年同一科，檢查是不是真的會了：'; }
+  } else if (focus.length && EXAM_SUBJ[o.cert]) {
+    np = pick2(PAPERS.filter(x => x.cert === o.cert && paperSubj(x) === focus[0][0])).slice(0, 1);
+    if (np.length) why = `快速模式只抽幾題；用最弱的「${ESSAY_SUBJ[focus[0][0]].n}」寫一整份考卷，才知道正式考會拿幾分：`;
+  }
+  if (np.length) recs.push(`<h3 style="margin:12px 0 4px">📜 推薦考卷</h3><p style="margin:0;font-size:13px;color:var(--mute)">${why}</p>${np.map(paperBtnHtml).join('')}`);
+  if (recs.length) h += `<div class="panel"><h2>🎯 推薦下一步</h2><p style="margin-top:0;font-size:14px">依這次失分最多的科目挑題：沒寫過的優先，歷屆題排前面，並附一題趨勢題。</p>${recs.join('')}</div>`;
+  return h;
+}
 function paperResult() {
   const c = paperCur, p = c.p, qs = p.qs.map(essayById);
   const sc = c.res.map(r => Math.round(r.pts.reduce((s, x) => s + x.got, 0) * 2) / 2), total = Math.round(sc.reduce((a, b) => a + b, 0) * 2) / 2;
@@ -5084,6 +5129,7 @@ function paperResult() {
   <details style="font-size:13px;color:var(--mute)"><summary>及格標準說明</summary><p>${PASS_RULE}</p></details></div>`;
   if (weakQ.length) h += `<div class="panel weak"><h2>📌 需要加強的地方</h2><p style="margin-top:0">以下題目得分未達 6 成，點進去看逐要點批改與參考答案，修改後單題再交一次：</p>${weakQ.map(([q, n]) => `<button class="btn ghost" onclick="essayAsk('${q.id}')">第 ${n + 1} 題（${sc[n]}／${q.score}）${esc(q.title.slice(0, 16))}…</button>`).join('')}</div>`;
   h += `<div class="panel"><h2>📖 各題評分與參考答案</h2>${qs.map((q, n) => `<details class="rv"><summary>第 ${n + 1} 題・${sc[n]}／${q.score} 分</summary><table class="etab">${c.res[n].pts.map((x, i) => `<tr><td>${esc(q.pts[i][0])}${x.note ? `<br><small>${esc(x.note)}</small>` : ''}</td><td class="${x.got >= x.max ? 'eok' : x.got > 0 ? 'ehalf' : 'eng'}">${x.got}／${x.max}</td></tr>`).join('')}</table><div class="eref">${q.ref}</div></details>`).join('')}</div>
+  ${afterExamHtml(qs, c.res, sc, { paper: p, len: qs.map((q, n) => (($('#pa' + n) || {}).value || '').trim().length) })}
   <div class="row"><button class="btn" onclick="paperStart('${p.id}')">再寫一次這份考卷</button><button class="btn ghost" onclick="essayHome()">回申論題</button></div>` + passEstHtml(p.cert);
   $('#pfb').innerHTML = h; $('#pfb').scrollIntoView({ behavior: 'smooth' });
   say(pass ? 'clap' : 'desk', pass ? `<b>${total}</b> 分，達到 60 分及格標準！技師考試是六科平均，其他科也要穩住。` : `<b>${total}</b> 分，距 60 分還差 <b>${gap}</b> 分。先看未達 6 成的題目缺了哪些要點，補強後再考一次。`);
@@ -5371,7 +5417,8 @@ function quickResult() {
   <p style="font-size:14px">${stage[1]}。本次 ${qs.length} 題、約 ${c.mins} 分鐘、作答 ${cnt} 字${c.res.some(r => r.selfd) ? '（含自評）' : ''}。正式考試每科 2 小時寫 4～5 題，每題約 25 分鐘，口說的內容要能寫成 300～600 字的分點答案。</p>
   <table class="etab"><tr><th>題目</th><th>得分</th></tr>${qs.map((q, n) => `<tr><td>${ESSAY_SUBJ[q.subj].icon} ${esc(q.title.slice(0, 36))}…${c.res[n].comment ? `<br><small>${esc(c.res[n].comment)}</small>` : ''}</td><td class="${sc[n] >= q.score * 0.6 ? 'eok' : 'eng'}">${sc[n]}／${q.score}</td></tr>`).join('')}</table></div>
   ${missed.length ? `<div class="panel weak"><h2>📌 這次漏掉的要點</h2><ul style="font-size:14px;padding-left:20px">${missed.slice(0, 10).map(m => `<li>${esc(m)}</li>`).join('')}</ul></div>` : ''}
-  <div class="panel"><h2>📖 參考答案</h2>${qs.map((q, n) => `<details class="rv"><summary>第 ${n + 1} 題・${sc[n]}／${q.score} 分</summary><div class="eref">${q.ref}</div><div class="row"><button class="btn ghost" onclick="essayAsk('${q.id}')">單題重寫這題</button></div></details>`).join('')}</div>
+  <div class="panel"><h2>📖 各題評分與參考答案</h2>${qs.map((q, n) => `<details class="rv"><summary>第 ${n + 1} 題・${sc[n]}／${q.score} 分</summary><table class="etab">${c.res[n].pts.map((x, i) => `<tr><td>${esc(q.pts[i][0])}${x.note ? `<br><small>${esc(x.note)}</small>` : ''}</td><td class="${x.got >= x.max ? 'eok' : x.got > 0 ? 'ehalf' : 'eng'}">${x.got}／${x.max}</td></tr>`).join('')}</table><div class="eref">${q.ref}</div><div class="row"><button class="btn ghost" onclick="essayAsk('${q.id}')">單題重寫這題</button></div></details>`).join('')}</div>
+  ${afterExamHtml(qs, c.res, sc, { cert: c.cert, len: qs.map((q, n) => (($('#qa' + n) || {}).value || '').trim().length) })}
   <div class="row"><button class="btn pri" onclick="quickStart('${c.cert}')">🎤 再測一次（換題）</button><button class="btn ghost" onclick="essayHome()">回申論作答</button></div>` + passEstHtml(c.cert);
   $('#qfb').scrollIntoView({ behavior: 'smooth' });
   say(lv >= 60 ? 'clap' : 'desk', `技師程度 <b>${lv}</b> 分${gap ? `，距及格線差 <b>${gap}</b> 分` : '，已達及格線'}。${missed.length ? '把漏掉的要點念熟，下次口說時就會自然講出來。' : '要點都有講到，很棒！'}`);
