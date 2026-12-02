@@ -143,6 +143,12 @@ main{padding-bottom:250px}
 .dim{opacity:.55}.uconf{margin-top:10px;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;font-size:14px;background:#fff}.uconf ul{margin:6px 0;padding-left:20px}
 .udisc{margin-top:14px;font-size:13px;color:var(--ink2);background:#fafbfd;border:1px solid var(--line);border-radius:10px;padding:8px 12px}.udisc summary{cursor:pointer;font-weight:700;color:var(--ink)}.udisc ol{padding-left:20px;margin:8px 0}.udisc li{margin:4px 0}.udisc p{margin:6px 0 0;color:var(--mute)}
 .ucode{font:inherit;font-size:18px;letter-spacing:2px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;flex:1;min-width:180px;text-transform:uppercase}
+
+/* v9 分層解析、進度、備份 */
+details.more{margin-top:10px;border:2px solid var(--line);border-radius:12px;padding:4px 12px;background:#fafbfd}
+details.more>summary{cursor:pointer;font-weight:700;padding:8px 0;color:var(--ink)}
+details.more[open]>summary{border-bottom:1px solid var(--line);margin-bottom:6px}
+.bd.pg{background:#ede4fb;color:#7a3cd6}.bd.pg.ok{background:var(--okbg);color:var(--ok)}
 </style>
 </head>
 <body>
@@ -774,7 +780,7 @@ G.statKR = () => {
 // ---- 觀念題 v2 擴充 ----
 CONCEPTS.push(
   { q: '依職業安全衛生設施規則，勞工任何時間均不得暴露於峰值超過多少分貝之衝擊性噪音？', a: '140 分貝', d: [['115 分貝', ERR.law, '115 dBA 是連續性噪音任何時間不得超過的值。'], ['120 分貝', ERR.law, '非法規值。'], ['90 分貝', ERR.law, '90 dBA 是 8 小時 TWA 容許值。']], ex: '衝擊性噪音峰值不得超過 140 分貝；連續性噪音任何時間不得超過 115 dBA。（設施規則第 300 條，以現行條文為準）' },
-  { q: '勞工噪音暴露工作日八小時日時量平均音壓級達多少以上時，雇主應採取聽力保護措施（聽力保護計畫）？', a: '85 dBA', d: [['80 dBA', ERR.law, '80 dBA 是納入劑量計算的下限。'], ['90 dBA', ERR.law, '90 dBA 是容許標準，聽力保護要更早開始。'], ['75 dBA', ERR.law, '非法規值。']], ex: 'TWA ≥ 85 dBA 應採取聽力保護措施。（設施規則第 300-1 條，以現行條文為準）' },
+  { q: '勞工八小時日時量平均音壓級超過多少（或暴露劑量超過 50%）時，雇主應使勞工戴用有效之耳塞、耳罩等防音防護具？', a: '85 dBA', d: [['80 dBA', ERR.law, '80 dBA 是納入劑量計算的下限。'], ['90 dBA', ERR.law, '90 dBA 是容許標準，聽力保護要更早開始。'], ['75 dBA', ERR.law, '非法規值。']], ex: 'TWA 超過 85 dBA 或暴露劑量超過 50%：應使勞工戴用有效之防音防護具，並依規定實施聽力保護措施。（設施規則第 300 條、第 300 條之 1，以現行條文為準）' },
   { q: '依職業安全衛生法第 37 條，事業單位發生死亡災害時，雇主應於多少小時內通報勞動檢查機構？', a: '8 小時', d: [['24 小時', ERR.law, '法定時限為 8 小時。'], ['48 小時', ERR.law, '法定時限為 8 小時。'], ['1 小時', ERR.law, '法定時限為 8 小時。']], ex: '職安法第 37 條第 2 項：死亡、罹災 3 人以上、罹災 1 人以上需住院治療等災害，應於 8 小時內通報。' },
   { q: '下列何者不屬於職業安全衛生法第 37 條應於 8 小時內通報的職業災害？', a: '罹災 1 人且未住院僅門診治療', d: [['發生死亡災害', ERR.law, '死亡災害屬應通報。'], ['罹災人數 3 人以上', ERR.law, '屬應通報。'], ['罹災 1 人以上且需住院治療', ERR.law, '屬應通報。']], ex: '第 37 條第 2 項應通報：死亡、罹災 3 人以上、罹災 1 人以上且需住院治療，及其他經中央主管機關指定公告者。' },
   { q: '依職業安全衛生教育訓練規則，新僱勞工之一般安全衛生教育訓練時數不得少於多少？', a: '3 小時', d: [['6 小時', ERR.law, '6 小時是部分特殊作業的時數。'], ['1 小時', ERR.law, '不足法定時數。'], ['12 小時', ERR.law, '非一般教育訓練時數。']], ex: '新僱或變更工作前之一般安全衛生教育訓練不得少於 3 小時（特定作業另有規定）。' },
@@ -885,6 +891,7 @@ CONCEPTS.push(
  'heat', 'stat', 'vent', 'lift'].forEach((g, i) => { if (CONCEPTS[i]) CONCEPTS[i].g = g; });
 
 // ================== v8 法規數據背誦題＋圖解 ==================
+const LAW_CHECKED_C = '2026-12-02';
 const MEMO = [
   { k: 'railH', fig: 'rail', q: '營造工程設置之護欄，上欄杆高度應在多少以上？', a: '90 公分', d: ['75 公分', '100 公分', '110 公分'], src: '營造安全衛生設施標準第 20 條', ex: '護欄應具有高度 90 公分以上之上欄杆、中間欄杆、腳趾板及杆柱等構材。' },
   { k: 'railSpan', fig: 'rail', q: '以鋼管構成之護欄，杆柱相鄰間距不得超過多少？', a: '2.5 公尺', d: ['1.5 公尺', '2 公尺', '3 公尺'], src: '營造安全衛生設施標準第 20 條', ex: '鋼管護欄的上欄杆、中欄杆及杆柱直徑不得小於 3.8 公分，杆柱相鄰間距不得超過 2.5 公尺。' },
@@ -895,6 +902,10 @@ const MEMO = [
   { k: 'h15', fig: 'height', q: '勞工於高低差超過多少之場所作業時，應設置能使勞工安全上下之設備？', a: '1.5 公尺', d: ['1 公尺', '2 公尺', '3 公尺'], src: '職業安全衛生設施規則第 228 條', ex: '高低差超過 1.5 公尺，應設置樓梯、梯子等安全上下設備。' },
   { k: 'roofPlank', fig: 'roof', q: '於易踏穿材料（如石綿板、鐵皮、採光罩）構築之屋頂作業，應於屋架上設置寬度多少以上之踏板？', a: '30 公分', d: ['20 公分', '40 公分', '50 公分'], src: '營造安全衛生設施標準第 18 條', ex: '應先規劃安全通道，設置適當強度、寬度 30 公分以上之踏板，並於下方裝設堅固格柵或安全網，且指派屋頂作業主管。' },
   { k: 'roofSlope', fig: 'roof', q: '屋頂斜度大於多少度（高底比為 2 比 3）或滑溜之屋頂作業，應設置適當之護欄等防墜設施？', a: '34 度', d: ['30 度', '45 度', '60 度'], src: '營造安全衛生設施標準第 18 條', ex: '斜度大於 34 度（高底比 2：3）或屋面滑溜時，應設置護欄；無法設置時使用安全帶等防墜措施。' },
+  { k: 'roofBench', fig: 'roof', q: '於斜度大於 34 度（高底比 2：3）或滑溜之屋頂作業，應設置支承穩妥且寬度在多少以上之適當工作臺？', a: '40 公分', d: ['30 公分', '50 公分', '60 公分'], src: '營造安全衛生設施標準第 18 條', ex: '斜屋頂應設護欄、寬度 40 公分以上之工作臺及充分的梯子、爬行板；設護欄有困難時，使用背負式安全帶並掛在堅固錨錠或安全母索上。注意：易踏穿屋頂的「踏板」是 30 公分以上，斜屋頂「工作臺」是 40 公分以上。' },
+  { k: 'fixGap', fig: 'fixladder', q: '固定梯之踏條與牆壁間，應保持多少以上之淨距？', a: '16.5 公分', d: ['10 公分', '15 公分', '20 公分'], src: '職業安全衛生設施規則第 37 條', ex: '踏條離牆太近，腳尖踩不穩；固定梯踏條與牆壁應保持 16.5 公分以上淨距。' },
+  { k: 'fixPlat', fig: 'fixladder', q: '固定梯梯長連續超過 6 公尺時，應每隔多少以下設一平台？', a: '9 公尺', d: ['6 公尺', '7.5 公尺', '12 公尺'], src: '職業安全衛生設施規則第 37 條', ex: '梯長連續超過 6 公尺，應每隔 9 公尺以下設一平台，讓人員中途休息。' },
+  { k: 'fixCage', fig: 'fixladder', q: '固定梯應於距梯底多少以上部分，設置護籠或其他保護裝置？', a: '2 公尺', d: ['1.5 公尺', '3 公尺', '6 公尺'], src: '職業安全衛生設施規則第 37 條', ex: '距梯底 2 公尺以上部分應設護籠或其他保護裝置（法規另有例外情形）。' },
   { k: 'ladW', fig: 'ladder', q: '雇主設置之移動梯，其寬度應在多少以上？', a: '30 公分', d: ['20 公分', '25 公分', '40 公分'], src: '職業安全衛生設施規則第 229 條', ex: '移動梯應具堅固構造、寬度 30 公分以上，並採取防止滑溜或轉動的措施。' },
   { k: 'ladA', fig: 'ladder', q: '合梯兩梯腳間以繫材扣牢後，梯腳與地面之角度應在多少以內？', a: '75 度', d: ['60 度', '80 度', '85 度'], src: '職業安全衛生設施規則第 230 條', ex: '合梯梯腳與地面角度 ≤ 75 度（約 4：1），兩梯腳間須以金屬等硬質繫材扣牢，並有安全防滑梯面。' },
   { k: 'ladTop', fig: 'ladder', q: '梯子作為上下設備（如通往樓板）時，梯子頂端應突出板面多少以上？', a: '60 公分', d: ['30 公分', '45 公分', '90 公分'], src: '職業安全衛生設施規則第 37 條', ex: '梯子頂端突出板面 60 公分以上，上下時才有扶持點。' },
@@ -906,7 +917,7 @@ const MEMO = [
   { k: 'nTWA', fig: 'noise', q: '勞工工作日八小時日時量平均音壓級，不得超過多少？', a: '90 dBA', d: ['80 dBA', '85 dBA', '95 dBA'], src: '職業安全衛生設施規則第 300 條', ex: '8 小時 TWA ≤ 90 dBA；5 dB 交換率。' },
   { k: 'nMax', fig: 'noise', q: '勞工任何時間暴露之連續性噪音音壓級，不得超過多少？', a: '115 dBA', d: ['100 dBA', '110 dBA', '120 dBA'], src: '職業安全衛生設施規則第 300 條', ex: '任何時間不得暴露於超過 115 dBA 之連續性噪音。' },
   { k: 'nPeak', fig: 'noise', q: '勞工任何時間不得暴露於峰值超過多少之衝擊性噪音？', a: '140 dB', d: ['115 dB', '120 dB', '130 dB'], src: '職業安全衛生設施規則第 300 條', ex: '衝擊性噪音峰值不得超過 140 dB。' },
-  { k: 'nHCP', fig: 'noise', q: '勞工噪音暴露工作日八小時日時量平均音壓級達多少以上時，應採取聽力保護措施？', a: '85 dBA', d: ['80 dBA', '90 dBA', '75 dBA'], src: '職業安全衛生設施規則第 300 條之 1', ex: 'TWA ≥ 85 dBA：應實施聽力保護計畫（噪音監測、工程改善、防音防護具、聽力檢查與教育訓練等）。' },
+  { k: 'nHCP', fig: 'noise', q: '勞工八小時日時量平均音壓級超過多少，或暴露劑量超過 50% 時，雇主應使勞工戴用有效之防音防護具？', a: '85 dBA', d: ['80 dBA', '90 dBA', '75 dBA'], src: '職業安全衛生設施規則第 300 條、第 300 條之 1', ex: 'TWA 超過 85 dBA 或暴露劑量超過 50%：應使勞工戴用有效之耳塞、耳罩等防音防護具，並實施聽力保護措施（噪音監測、工程改善、聽力檢查與教育訓練等）。' },
   { k: 'o2', fig: 'o2', q: '缺氧症預防規則所稱「缺氧」，係指空氣中氧氣濃度未滿多少之狀態？', a: '18%', d: ['16%', '19.5%', '21%'], src: '缺氧症預防規則第 3 條', ex: '正常空氣約 21%；未滿 18% 即為缺氧，進入前須測定、通風並使用適當呼吸防護具。' },
   { k: 'drop', fig: 'drop', q: '置放於高處、位能超過多少之物件有飛落之虞者，應予以固定？', a: '12 公斤・公尺', d: ['6 公斤・公尺', '20 公斤・公尺', '30 公斤・公尺'], src: '營造安全衛生設施標準第 26 條', ex: '位能 = 重量（kg）× 高度（m）。例如 4 kg 的工具放在 3 m 高處，位能 12 kg・m，就要固定。' },
   { k: 'vLow', fig: 'volt', q: '職業安全衛生設施規則所稱「低壓」，係指多少以下之電壓？', a: '600 伏特', d: ['220 伏特', '380 伏特', '1,000 伏特'], src: '職業安全衛生設施規則第 3 條', ex: '低壓：600 V 以下；高壓：超過 600 V 至 22,800 V；特高壓：超過 22,800 V。' },
@@ -915,7 +926,7 @@ const MEMO = [
   { k: 'rep3', fig: 'mgmt', q: '職業安全衛生法第 37 條規定，發生災害之罹災人數在多少人以上時，雇主應於 8 小時內通報？', a: '3 人', d: ['2 人', '5 人', '10 人'], src: '職業安全衛生法第 37 條', ex: '罹災人數 3 人以上；或罹災 1 人以上且需住院治療；或死亡災害。' },
   { k: 'edu3', fig: 'mgmt', q: '新僱勞工或在職勞工變更工作前，一般安全衛生教育訓練時數不得少於多少？', a: '3 小時', d: ['1 小時', '6 小時', '12 小時'], src: '職業安全衛生教育訓練規則', ex: '一般安全衛生教育訓練不得少於 3 小時（特定作業另有規定）。' }
 ];
-const FIG_T = { rail: '護欄構造與尺寸', height: '墜落防止與上下設備', roof: '屋頂作業', ladder: '移動梯與合梯', scaffold: '施工架工作臺與安全網', elcb: '感電防止用漏電斷路器', noise: '噪音法規數值', o2: '缺氧', drop: '高處物件飛落', volt: '電壓分級', mgmt: '職災通報與教育訓練' };
+const FIG_T = { rail: '護欄構造與尺寸', fixladder: '固定梯', height: '墜落防止與上下設備', roof: '屋頂作業', ladder: '移動梯與合梯', scaffold: '施工架工作臺與安全網', elcb: '感電防止用漏電斷路器', noise: '噪音法規數值', o2: '缺氧', drop: '高處物件飛落', volt: '電壓分級', mgmt: '職災通報與教育訓練' };
 // SVG 圖解：hl 為本題重點，紅色標示
 const FIG = (() => {
   const I = '#14213d', Y = '#f2b705', RD = '#c0392b', MU = '#6b7690', BG = '#f6f4ee';
@@ -945,7 +956,7 @@ const FIG = (() => {
       <line x1="80" y1="268" x2="560" y2="268" stroke="${MU}" stroke-dasharray="8 6" stroke-width="2"/>${lab(320, 292, '下方：堅固格柵或安全網', false, 'middle', 14)}
       <g transform="rotate(-33.8 190 175)"><rect x="110" y="160" width="160" height="16" fill="${Y}" stroke="${hl === 'roofPlank' ? RD : I}" stroke-width="${hl === 'roofPlank' ? 3 : 2}"/></g>${person(185, 168, .9)}
       ${tag(30, 120, '踏板寬 ≥ 30 cm', hl === 'roofPlank', 'start')}
-      <path d="M520 260 A60 60 0 0 0 530 226" fill="none" stroke="${hl === 'roofSlope' ? RD : MU}" stroke-width="2.5"/>${tag(470, 210, '斜度 > 34°（高 2：底 3）→ 設護欄', hl === 'roofSlope', 'end')}
+      <path d="M520 260 A60 60 0 0 0 530 226" fill="none" stroke="${hl === 'roofSlope' ? RD : MU}" stroke-width="2.5"/>${tag(470, 210, '斜度 > 34°（高 2：底 3）→ 設護欄', hl === 'roofSlope', 'end')}${tag(470, 244, '斜屋頂工作臺寬 ≥ 40 cm', hl === 'roofBench', 'end')}
       ${lab(320, 60, '易踏穿屋頂（石綿板、鐵皮、採光罩）：指派屋頂作業主管', false, 'middle', 14)}`),
     ladder: hl => svg(`<rect x="0" y="270" width="640" height="50" fill="${BG}"/><line x1="0" y1="270" x2="640" y2="270" stroke="${I}" stroke-width="3"/>
       <g stroke="${I}" stroke-width="5" stroke-linecap="round"><line x1="110" y1="270" x2="180" y2="70"/><line x1="250" y1="270" x2="180" y2="70"/></g>
@@ -968,7 +979,7 @@ const FIG = (() => {
       ${lab(430, 90, '應設置情形：', false, 'start', 14)}${lab(430, 116, '・對地電壓 150 V 以上', false, 'start', 13)}${lab(430, 140, '・潮濕場所', false, 'start', 13)}${lab(430, 164, '・鋼板、鋼架等導電良好處', false, 'start', 13)}${lab(430, 188, '（移動式／攜帶式電動機具）', false, 'start', 12)}`),
     noise: hl => { const P = { 80: 70, 85: 190, 90: 310, 115: 450, 140: 580 }; const mk = (v, t, k, up) => `<line x1="${P[v]}" y1="150" x2="${P[v]}" y2="${up ? 112 : 188}" stroke="${hl === k ? RD : I}" stroke-width="${hl === k ? 3 : 2}"/>${tag(P[v], up ? 100 : 214, t, hl === k)}`;
       return svg(`<defs><linearGradient id="ng" x1="0" x2="1"><stop offset="0" stop-color="#2bb673"/><stop offset=".35" stop-color="${Y}"/><stop offset="1" stop-color="${RD}"/></linearGradient></defs><rect x="40" y="138" width="560" height="24" rx="12" fill="url(#ng)"/>
-      ${mk(80, '80 納入劑量計算', '', true)}${mk(85, '85 聽力保護', 'nHCP', false)}${mk(90, '90 TWA 容許', 'nTWA', true)}${mk(115, '115 任何時間上限', 'nMax', false)}${mk(140, '140 衝擊峰值', 'nPeak', true)}
+      ${mk(80, '80 納入劑量計算', '', true)}${mk(85, '>85 防音防護具', 'nHCP', false)}${mk(90, '90 TWA 容許', 'nTWA', true)}${mk(115, '115 任何時間上限', 'nMax', false)}${mk(140, '140 衝擊峰值', 'nPeak', true)}
       ${lab(320, 40, '噪音法規數值（dBA；衝擊性噪音為峰值 dB；刻度未依比例）', false, 'middle', 14)}${lab(320, 280, '5 dB 交換率：每增加 5 dB，容許時間減半', false, 'middle', 14)}`); },
     o2: hl => { const Yv = v => 280 - v * 10;
       return svg(`<rect x="270" y="${Yv(25)}" width="100" height="250" rx="14" fill="#e8ecf3" stroke="${I}" stroke-width="3"/><rect x="282" y="${Yv(21)}" width="76" height="${21 * 10 - 12}" rx="8" fill="#9fd7f5"/>
@@ -983,6 +994,14 @@ const FIG = (() => {
       return svg(`${seg(40, 160, '#cfe9d8', '低壓', 'vLow')}${seg(200, 240, '#ffe8a3', '高壓', '')}${seg(440, 160, '#f7c6c1', '特高壓', 'vHigh')}<rect x="40" y="130" width="560" height="40" fill="none" stroke="${I}" stroke-width="2"/>
       ${tag(200, 210, '600 V', hl === 'vLow')}${tag(440, 210, '22,800 V', hl === 'vHigh')}${lab(120, 250, '600 V 以下', false, 'middle', 13)}${lab(320, 250, '超過 600 V～22,800 V', false, 'middle', 13)}${lab(520, 250, '超過 22,800 V', false, 'middle', 13)}
       ${lab(320, 50, '職業安全衛生設施規則第 3 條：電壓分級', false)}${lab(320, 296, '台電配電常見 11.4 kV、22.8 kV 屬高壓', false, 'middle', 13)}`); },
+    fixladder: hl => svg(`<rect x="0" y="290" width="640" height="30" fill="${BG}"/><line x1="0" y1="290" x2="640" y2="290" stroke="${I}" stroke-width="3"/>
+      <rect x="440" y="10" width="200" height="280" fill="#e8ecf3" stroke="${I}"/>${lab(560, 150, '牆面', false, 'middle', 13)}
+      <rect x="300" y="60" width="340" height="12" fill="${I}"/>${lab(470, 52, '板面', false, 'middle', 13)}
+      <g stroke="${I}" stroke-width="5"><line x1="350" y1="290" x2="350" y2="16"/><line x1="400" y1="290" x2="400" y2="16"/></g>
+      ${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => `<line x1="350" y1="${275 - i * 24}" x2="400" y2="${275 - i * 24}" stroke="${I}" stroke-width="3"/>`).join('')}
+      ${[0, 1, 2, 3].map(i => `<path d="M350 ${84 + i * 36} Q330 ${102 + i * 36} 375 ${120 + i * 36} Q420 ${102 + i * 36} 400 ${84 + i * 36}" fill="none" stroke="${hl === 'fixCage' ? RD : MU}" stroke-width="2"/>`).join('')}
+      ${dimH(400, 440, 236, '踏條離牆 ≥ 16.5 cm', hl === 'fixGap')}${dimV(330, 72, 16, '突出 ≥ 60 cm', false)}${dimV(330, 290, 200, '≥ 2 m 起設護籠', hl === 'fixCage')}
+      ${tag(14, 120, '梯長連續 > 6 m：每隔 ≤ 9 m 設平台', hl === 'fixPlat', 'start')}${lab(14, 312, '固定梯（職業安全衛生設施規則第 37 條）', false, 'start', 13)}`),
     mgmt: hl => svg(`<line x1="60" y1="120" x2="560" y2="120" stroke="${I}" stroke-width="4"/><circle cx="60" cy="120" r="12" fill="${RD}"/><circle cx="560" cy="120" r="12" fill="${Y}" stroke="${I}"/>
       ${lab(60, 92, '職災發生', false)}${lab(620, 92, '通報勞動檢查機構', false, 'end')}${tag(320, 152, '8 小時內', hl === 'rep8')}
       ${lab(60, 200, '應通報（職安法第 37 條第 2 項）：', false, 'start', 14)}${tag(60, 236, '死亡災害', false, 'start')}${tag(190, 236, '罹災 3 人以上', hl === 'rep3', 'start')}${tag(360, 236, '罹災 1 人以上且需住院', false, 'start')}
@@ -997,11 +1016,101 @@ G.memo = (o = {}) => {
     unit: 'memo', level: 1, title: `背誦｜${FIG_T[m.fig]}`, stem: m.q, keep: { grp: m.fig, not: pk.i }, fig: m.fig, hl: m.k, src: m.src,
     known: ['法規數據題：記住數值、單位與「以上／以下／以內」'],
     formula: { expr: '—', vars: '—', cond: '—', plain: m.ex, mnemonic: `${m.a}（${m.src}）` },
-    steps: [m.ex], check: '請以全國法規資料庫現行條文為準 ✔',
+    steps: [m.ex, `法規依據：${m.src}｜最後核對日 ${LAW_CHECKED_C}`], check: '請以全國法規資料庫現行條文為準 ✔',
     answer: null, opts: textOptions(m.a, m.d.map(t => ({ text: t, type: ERR.law, why: `法規數值記錯了，正確是「${m.a}」（${m.src}）。` }))),
     card: { [ERR.law]: `${m.ex}（${m.src}）` }
   };
 };
+
+// ================== v9 反向題（反求另一個量） ==================
+const REV = {
+  ventQ: () => {
+    const W = R(30, 100, 10), H = R(20, 80, 10), A = W * H / 10000, V = pick([0.5, 0.75, 1, 1.5, 2]), Q = Math.round(V * A * 60 * 10) / 10, Vr = Q / 60 / A;
+    return {
+      unit: 'vent', level: 2, title: '通風｜開口面風速（反向題）',
+      stem: `某外裝式氣罩開口為 ${W} cm × ${H} cm，已知通過開口面之風量為 ${Q} m³/min，則開口面平均風速為多少 m/s？`,
+      known: [`開口 ${W} cm × ${H} cm → A = ${f(A, 4)} m²`, `Q = ${Q} m³/min`, '求：V（m/s）'],
+      formula: { expr: 'V = Q ÷ A', vars: 'Q 要先換成 m³/s', cond: 'Q = V × A 的反向運用。', plain: '風量除以面積，就是風穿過開口的速度。', mnemonic: '「求風速：風量除面積，分換秒除六十」' },
+      steps: [`<span class="warn">⚠ Q = ${Q} ÷ 60 = ${f(Q / 60, 4)} m³/s</span>`, `<span class="warn">⚠ A = ${W / 100} × ${H / 100} = ${f(A, 4)} m²</span>`, `V = ${f(Q / 60, 4)} ÷ ${f(A, 4)} = <b>${f(Vr, 2)} m/s</b>`],
+      check: '控制風速多在每秒零點幾到數公尺的數量級 ✔',
+      answer: Vr, opts: numOptions(Vr, [
+        { v: Q / A, type: ERR.unit, why: '風量是 m³/min，要先 ÷ 60 換成 m³/s，風速才會是 m/s。' },
+        { v: Q / 60 / (W * H / 100), type: ERR.unit, why: 'cm² 換 m² 要 ÷ 10,000，不是 ÷ 100。' },
+        { v: Q / 60 * A, type: ERR.concept, why: '應該是「除以」面積，不是乘以面積。' }
+      ], 2, 'm/s'),
+      card: { [ERR.unit]: '反向題最常錯在單位：先把 Q 換成 m³/s、A 換成 m²，再相除。' }
+    };
+  },
+  ventACH: () => {
+    const L = R(5, 20), Wd = R(4, 12), H = pick([3, 3.5, 4]), n = pick([4, 6, 8, 10, 12, 15]), Vol = L * Wd * H, Q = n * Vol / 60;
+    return {
+      unit: 'vent', level: 2, title: '通風｜達到換氣次數所需風量（反向題）',
+      stem: `某室內作業場所長 ${L} m、寬 ${Wd} m、高 ${H} m，欲達到每小時換氣 ${n} 次，整體換氣風機風量至少應為多少 m³/min？`,
+      known: [`體積 = ${L} × ${Wd} × ${H} = ${f(Vol, 1)} m³`, `ACH = ${n} 次/hr`, '求：Q（m³/min）'],
+      formula: { expr: 'Q（m³/hr）= ACH × 體積；Q（m³/min）= ACH × 體積 ÷ 60', vars: '—', cond: 'ACH = Q ÷ V 的反向運用。', plain: '每小時要把房間換幾遍，就要準備幾倍房間體積的風量。', mnemonic: '「次數乘體積，再除六十變每分」' },
+      steps: [`體積 = ${f(Vol, 1)} m³`, `每小時風量 = ${n} × ${f(Vol, 1)} = ${f(n * Vol, 1)} m³/hr`, `<span class="warn">⚠ ÷ 60 → m³/min</span>`, `Q = <b>${f(Q, 2)} m³/min</b>`],
+      check: '答案 × 60 ÷ 體積，應回到題目的換氣次數 ✔',
+      answer: Q, opts: numOptions(Q, [
+        { v: n * Vol, type: ERR.unit, why: '算出的是 m³/hr，題目要 m³/min，要再 ÷ 60。' },
+        { v: n * L * Wd / 60, type: ERR.read, why: '用了地板面積，要用空間體積。' },
+        { v: Vol / (n * 60), type: ERR.concept, why: '應該是次數「乘以」體積。' }
+      ], 2, 'm³/min'),
+      card: { [ERR.unit]: 'm³/hr ÷ 60 = m³/min；m³/min ÷ 60 = m³/s。' }
+    };
+  },
+  ventDuct: () => {
+    const Qm = R(10, 80, 5), V = pick([10, 12, 15, 18, 20]), A = Qm / 60 / V, D = Math.sqrt(4 * A / Math.PI) * 100;
+    return {
+      unit: 'vent', level: 3, title: '通風｜依風速決定導管內徑（反向題）',
+      stem: `局部排氣導管需輸送風量 ${Qm} m³/min，設計導管風速 ${V} m/s，則圓形導管內徑約為多少 cm？`,
+      known: [`Q = ${Qm} m³/min = ${f(Qm / 60, 4)} m³/s`, `V = ${V} m/s`, '求：D（cm）'],
+      formula: { expr: 'A = Q ÷ V；D = √(4A ÷ π)', vars: 'A：截面積（m²）', cond: '由 A = πD²/4 反推直徑。', plain: '先用風量和風速求出截面積，再從圓面積反推直徑。', mnemonic: '「先求面積，再開根號找直徑」' },
+      steps: [`<span class="warn">⚠ Q = ${Qm} ÷ 60 = ${f(Qm / 60, 4)} m³/s</span>`, `A = ${f(Qm / 60, 4)} ÷ ${V} = ${f(A, 5)} m²`, `D = √(4 × ${f(A, 5)} ÷ π) = ${f(D / 100, 4)} m = <b>${f(D, 1)} cm</b>`],
+      check: '代回 πD²/4 × V × 60 應等於原風量 ✔',
+      answer: D, opts: numOptions(D, [
+        { v: Math.sqrt(A / Math.PI) * 100, type: ERR.concept, why: '算出的是半徑，直徑要再 × 2（A = πD²/4）。' },
+        { v: Math.sqrt(4 * (Qm / V) / Math.PI) * 100, type: ERR.unit, why: '風量沒有 ÷ 60 換成 m³/s。' },
+        { v: 4 * A / Math.PI * 100, type: ERR.math, why: '忘了開根號。' }
+      ], 1, 'cm'),
+      card: { [ERR.concept]: 'A = πr² = πD²/4，所以 D = √(4A/π)；r = √(A/π)。' }
+    };
+  },
+  noiseT: () => {
+    const T = pick([6, 4, 3, 2, 1, 0.5]), Lv = 90 + 5 * Math.log2(8 / T);
+    return {
+      unit: 'noise', level: 2, title: '噪音｜由容許時間反求音壓級（反向題）',
+      stem: `依 5 dB 交換率，若某穩定性噪音之容許暴露時間為 ${T} 小時，該噪音之音壓級約為多少 dBA？`,
+      known: [`T = ${T} 小時`, '基準：90 dBA 對應 8 小時、5 dB 交換率', '求：L（dBA）'],
+      formula: { expr: 'L = 90 + 5 × log₂(8 ÷ T)', vars: 'log₂x = log x ÷ log 2', cond: 'T = 8 ÷ 2^((L−90)÷5) 的反向運用。', plain: '容許時間每減半，音壓級就多 5 dB。', mnemonic: '「時間減半多五分貝」' },
+      steps: [`8 ÷ ${T} = ${f(8 / T, 3)}`, `log₂(${f(8 / T, 3)}) = log(${f(8 / T, 3)}) ÷ log 2 = ${f(Math.log2(8 / T), 3)}`, `L = 90 + 5 × ${f(Math.log2(8 / T), 3)} = <b>${f(Lv, 1)} dBA</b>`],
+      check: `T ${T < 8 ? '<' : '≥'} 8 小時，L 應${T < 8 ? '>' : '≤'} 90 dBA ✔`,
+      answer: Lv, opts: numOptions(Lv, [
+        { v: 90 + 3 * Math.log2(8 / T), type: ERR.law, why: '用了 3 dB 交換率；本題採 5 dB 交換率。' },
+        { v: 90 - 5 * Math.log2(8 / T), type: ERR.concept, why: '方向反了：容許時間越短，音壓級越高。' },
+        { v: 90 + 5 * (8 / T), type: ERR.math, why: '要取對數 log₂(8/T)，不是直接用倍數。' }
+      ], 1, 'dBA'),
+      card: { [ERR.concept]: '對照表速記：8 h→90、4 h→95、2 h→100、1 h→105、0.5 h→110 dBA。' }
+    };
+  },
+  liftSling: () => {
+    const Ta = pick([1, 1.5, 2, 2.5, 3]), n = 2, th = pick([30, 60, 90, 120]), c = Math.cos(th / 2 * Math.PI / 180), Wm = n * Ta * c;
+    return {
+      unit: 'mech', level: 3, title: '吊掛｜吊角限制下的最大吊掛重量（反向題）',
+      stem: `以 2 條吊索等長對稱吊掛，每條吊索之容許荷重（已含安全係數）為 ${Ta} 公噸，吊角（兩吊索夾角）為 ${th}°，最多可吊掛多少公噸？`,
+      known: [`每條容許張力 T = ${Ta} t`, 'n = 2 條', `吊角 θ = ${th}°`, '求：最大重量 W'],
+      formula: { expr: 'W = n × T × cos(θ/2)', vars: 'θ：兩吊索夾角', cond: 'T = W ÷ (n cos(θ/2)) 的反向運用。', plain: '吊角越大，每條吊索被斜拉得越多，能吊的重量就越少。', mnemonic: '「容許乘條數，再乘 cos 半吊角」' },
+      steps: [`cos(${th / 2}°) = ${f(c, 4)}`, `W = 2 × ${Ta} × ${f(c, 4)} = <b>${f(Wm, 2)} t</b>`],
+      check: '吊角 0° 時才能吊到 n × T；吊角越大，可吊重量越小 ✔',
+      answer: Wm, opts: numOptions(Wm, [
+        { v: n * Ta, type: ERR.concept, why: '忽略吊角：只有兩吊索垂直時才能吊 n × T。' },
+        { v: n * Ta / c, type: ERR.concept, why: '方向反了：應「乘以」cos(θ/2)，吊角越大可吊越少。' },
+        { v: Math.abs(n * Ta * Math.cos(th * Math.PI / 180)) > 0.05 ? Math.abs(n * Ta * Math.cos(th * Math.PI / 180)) : n * Ta * 0.3, type: ERR.math, why: '要用半吊角 θ/2，不是整個吊角。' }
+      ], 2, 't'),
+      card: { [ERR.concept]: '吊角 120° 時 cos60° = 0.5，兩條吊索合起來只能吊「一條」的容許荷重。' }
+    };
+  }
+};
+Object.keys(REV).forEach(k => { const base = G[k], rv = REV[k]; G[k] = (o = {}) => o.rev ? Object.assign(rv(o), { keep: { rev: true } }) : base(o); });
 
 const UNITS = {
   vent: { name: '通風與換氣', icon: '🌀', gens: ['ventQ', 'ventACH', 'ventDuct', 'ventHood', 'ventFresh', 'solvent', 'dilution'] },
@@ -1103,10 +1212,12 @@ function weakHtml() {
   if (te) h += `<p style="margin-bottom:0">最常犯的錯：<b>${te[0]}</b>（${te[1]} 次）　<button class="btn ghost" style="padding:4px 10px" onclick="startDrillType('${te[0]}')">針對這類錯誤特訓</button></p>`;
   return h || '<p>目前各考點表現都不錯，試試模擬考！</p>';
 }
+function genProg(g) { const s = S.gens[g]; if (!s) return ''; if ((s.st || 0) >= 2) return '<span class="bd pg ok">✔ 已掌握</span>'; if (s.w) return `<span class="bd pg">答對 ${Math.min(2, s.st || 0)}/2</span>`; return ''; }
 function startUnit(k) { curUnit = k; isVariant = false; drill = null; next(); }
 function startGen(g) { curUnit = Object.keys(UNITS).find(k => UNITS[k].gens.includes(g)); isVariant = false; drill = null; mock = null; ask(makeQuestion(g)); }
 function next() { const pool = curUnit === 'all' ? ALLGENS : UNITS[curUnit].gens; ask(makeQuestion(pick(pool))); }
 function variant() { isVariant = true; ask(makeQuestion(cur.gen, cur.keep)); }
+function revQ() { isVariant = true; ask(makeQuestion(cur.gen, { rev: !(cur.keep && cur.keep.rev) })); gcEv('rev-q', '反向題'); }
 
 // ---------- 錯題特訓 ----------
 function buildDrill(gens, label) {
@@ -1136,7 +1247,7 @@ function drillEnd() {
   const mastered = gs.filter(g => S.gens[g] && (S.gens[g].st || 0) >= 2), still = gs.filter(g => !mastered.includes(g));
   let h = `<h1>${d.label}結束</h1><p class="sub">本回合答對 ${d.ok} / ${d.n} 題。</p><div class="stat"><div><b>${d.n ? Math.round(d.ok / d.n * 100) : 0}%</b><small>本回合正確率</small></div><div><b>${mastered.length}</b><small>已精熟考點</small></div><div><b>${still.length}</b><small>仍需加強</small></div></div>`;
   if (mastered.length) h += `<div class="panel"><h2>✔ 已精熟</h2>${mastered.map(g => `<span class="bd" style="margin:3px;display:inline-block;background:var(--okbg);color:var(--ok)">${genTitle(g)}</span>`).join('')}</div>`;
-  if (still.length) h += `<div class="panel"><h2>⏳ 仍需加強</h2>${still.map(g => `<button class="btn ghost" style="margin:3px" onclick="startGen('${g}')">${genTitle(g)}</button>`).join('')}</div>`;
+  if (still.length) h += `<div class="panel"><h2>⏳ 仍需加強</h2>${still.map(g => `<button class="btn ghost" style="margin:3px" onclick="startGen('${g}')">${genTitle(g)} ${genProg(g)}</button>`).join('')}</div>`;
   h += `<div class="row">${weakGens().length ? `<button class="btn pri" onclick="startDrill()">再來一回特訓</button>` : ''}<button class="btn" onclick="startMock()">模擬考</button><button class="btn ghost" onclick="go('home')">回首頁</button></div>` + sponsor() + foot();
   drill = null; $('#app').innerHTML = h; window.scrollTo(0, 0);
   say(still.length ? 'desk' : 'clap', still.length ? `還有 <b>${still.length}</b> 個考點沒穩定，再來一回就會更熟！` : `全部精熟了，很棒！可以用模擬考驗收。`, still.length ? [['🎯 再一回', 'startDrill()']] : [['📝 模擬考', 'startMock()']]);
@@ -1154,7 +1265,7 @@ const ASK_TIPS = {
 };
 function ask(q) {
   setNav(drill ? '' : 'home'); cur = q; cur.chosen = null;
-  const extra = (drill ? `<span class="bd dr">${drill.label} ${drill.i + 1}/${drill.queue.length}</span>` : '') + (isVariant && !drill ? '<span class="bd var">變形題</span>' : '');
+  const extra = (drill ? `<span class="bd dr">${drill.label} ${drill.i + 1}/${drill.queue.length}</span>` : '') + (isVariant && !drill ? '<span class="bd var">變形題</span>' : '') + (q.keep && q.keep.rev ? '<span class="bd var">🔁 反向題</span>' : '') + genProg(q.gen);
   $('#app').innerHTML = `<div class="panel">${qHead(q, extra)}${optsHtml(q, 'answer')}${!['concept', 'memo'].includes(q.unit) ? calcBox() : ''}
   <div class="row"><button class="btn ghost" onclick="showHint(this)">💡 給我一點提示</button><button class="btn ghost" onclick="go('home')">${drill ? '結束特訓' : '回單元選單'}</button></div></div><div id="fb"></div>` + sponsor();
   window.scrollTo(0, 0);
@@ -1172,12 +1283,12 @@ function answer(i) {
   if (drill) { drill.n++; if (o.correct) drill.ok++; else if (drill.queue.length < 20) drill.queue.splice(drill.i + 1, 0, { g: cur.gen, keep: cur.keep }); }
   markOpts(cur, i);
   const st4 = drill
-    ? `<div class="panel"><div class="stage" style="margin:0"><h3><span>階段四</span>${o.correct ? '繼續特訓' : '馬上再練一次'}</h3><p style="margin:0 0 6px">${o.correct ? '答對了，下一題繼續。' : '下一題是同一個考點、同一種出法的變形題，只換數字。'}</p><div class="row"><button class="btn yel" onclick="drillNext()">▶ 下一題（${drill.i + 2 > drill.queue.length ? '看結果' : (drill.i + 2) + '/' + drill.queue.length}）</button><button class="btn ghost" onclick="go('home')">結束特訓</button></div></div></div>`
-    : `<div class="panel"><div class="stage" style="margin:0"><h3><span>階段四</span>變形題刻意練習</h3><p style="margin:0 0 6px">同一個考點、換一組數據再做一次，確認是真的學會。</p><div class="row"><button class="btn yel" onclick="variant()">▶ 來一題變形題</button><button class="btn" onclick="isVariant=false;next()">換一個考點</button>${!o.correct ? `<button class="btn" style="border-color:#7a3cd6;color:#7a3cd6" onclick="startDrillType('${o.type}')">🎯 針對「${o.type}」特訓</button>` : ''}<button class="btn ghost" onclick="go('home')">回首頁</button></div></div></div>`;
+    ? `<div class="panel"><div class="stage" style="margin:0"><h3><span>階段四</span>${o.correct ? '繼續特訓' : '馬上再練一次'}</h3><p style="margin:0 0 6px">${o.correct ? '答對了，下一題繼續。' : '下一題是同一個考點、同一種出法的變形題，只換數字。'}　這個考點目前：${genProg(cur.gen) || '—'}（連續答對 2 次＝已掌握）</p><div class="row"><button class="btn yel" onclick="drillNext()">▶ 下一題（${drill.i + 2 > drill.queue.length ? '看結果' : (drill.i + 2) + '/' + drill.queue.length}）</button><button class="btn ghost" onclick="go('home')">結束特訓</button></div></div></div>`
+    : `<div class="panel"><div class="stage" style="margin:0"><h3><span>階段四</span>變形題刻意練習</h3><p style="margin:0 0 6px">同一個考點、換一組數據再做一次，確認是真的學會。</p><div class="row"><button class="btn yel" onclick="variant()">▶ 來一題變形題</button>${REV[cur.gen] ? `<button class="btn" onclick="revQ()">${cur.keep && cur.keep.rev ? '↩ 回到正向題' : '🔁 反向題（反求另一個量）'}</button>` : ''}<button class="btn" onclick="isVariant=false;next()">換一個考點</button>${!o.correct ? `<button class="btn" style="border-color:#7a3cd6;color:#7a3cd6" onclick="startDrillType('${o.type}')">🎯 針對「${o.type}」特訓</button>` : ''}<button class="btn ghost" onclick="go('home')">回首頁</button></div></div></div>`;
   $('#fb').innerHTML = feedback(cur, i) + st4;
   $('#fb').scrollIntoView({ behavior: 'smooth', block: 'start' });
   if (o.correct) say(isVariant ? 'clap' : 'thumb', isVariant ? '變形題也答對了，這個考點越來越穩！' : '答對了！先別急著認定學會，<b>變形題</b>也對才算數。', drill ? [['▶ 下一題', 'drillNext()']] : [['▶ 變形題', 'variant()']]);
-  else say('pointup', `這題是「<b>${o.type}</b>」。${o.why}<br>往下看三段式解析和觀念卡。`, drill ? [['▶ 下一題', 'drillNext()']] : [['▶ 變形題', 'variant()'], ['🎯 同類錯誤特訓', `startDrillType('${o.type}')`]]);
+  else say('pointup', `這題是「<b>${o.type}</b>」。${o.why}<br>往下看正確答案與關鍵公式，完整解析可以點開。`, drill ? [['▶ 下一題', 'drillNext()']] : [['▶ 變形題', 'variant()'], ['🎯 同類錯誤特訓', `startDrillType('${o.type}')`]]);
 }
 function markOpts(q, i) { document.querySelectorAll('.opt').forEach((b, j) => { b.disabled = true; if (q.opts[j].correct) b.classList.add('ok'); else if (j === i) b.classList.add('ng'); }); }
 
@@ -1187,11 +1298,12 @@ function feedback(q, i) {
   h += `<div class="stage"><h3><span>階段一</span>錯誤診斷</h3>`;
   h += o.correct ? `<span class="etype okt">觀念正確</span><p style="margin:4px 0 0">先別急著認定學會，變形題做對了才算數。其他選項各代表一種錯法：</p><ul>${q.opts.filter(x => !x.correct).map(x => `<li><b>${x.text}</b>：${x.type}。${x.why}</li>`).join('')}</ul>`
     : `<span class="etype">${o.type}</span><p style="margin:4px 0 0">你選了 <b>${o.text}</b>：${o.why}</p>`;
-  h += `</div><div class="stage"><h3><span>階段二</span>三段式鷹架解析</h3>
+  h += `</div><div class="stage"><h3><span>重點</span>正確答案與關鍵${q.formula.expr !== '—' ? '公式' : '觀念'}</h3><p style="margin:0 0 6px">正確答案：<b>${c.text}</b></p>${q.formula.expr !== '—' ? `<div class="formula">${q.formula.expr}</div><p style="margin:6px 0 0">口訣：<b>${q.formula.mnemonic}</b></p>` : `<p style="margin:0">${q.formula.plain}</p>`}</div>${figHtml(q)}<details class="more"><summary>📖 看完整解析（已知條件、代入計算、30 秒觀念卡）</summary>`;
+  h += `<div class="stage"><h3><span>階段二</span>三段式鷹架解析</h3>
   <div class="sc"><b class="t">步驟 1｜萃取已知條件</b><ul>${q.known.map(k => `<li>${k}</li>`).join('')}</ul></div>`;
   if (q.formula.expr !== '—') h += `<div class="sc"><b class="t">步驟 2｜核心公式與口訣</b><div class="formula">${q.formula.expr}</div><dl class="kv"><dt>變數</dt><dd>${q.formula.vars}</dd><dt>適用條件</dt><dd>${q.formula.cond}</dd><dt>白話</dt><dd>${q.formula.plain}</dd><dt>口訣</dt><dd><b>${q.formula.mnemonic}</b></dd></dl></div>`;
   h += `<div class="sc"><b class="t">步驟 3｜代入與單位檢核</b><ol class="steps">${q.steps.map(s => `<li>${s}</li>`).join('')}</ol><p style="margin:8px 0 0">🔎 合理性檢查：${q.check}</p></div></div>`;
-  h += `<div class="stage"><h3><span>階段三</span>30 秒精華觀念卡</h3><div class="card30">${card(q, o)}</div></div>${figHtml(q)}</div>`;
+  h += `<div class="stage"><h3><span>階段三</span>30 秒精華觀念卡</h3><div class="card30">${card(q, o)}</div></div></details></div>`;
   return h;
 }
 function card(q, o) {
@@ -1324,7 +1436,7 @@ const TOOLS = {
   noise: { name: '噪音劑量與 TWA', f: [['l1', '音壓級 1', 'dBA', 95], ['t1', '時間 1', '小時', 2], ['l2', '音壓級 2', 'dBA', 90], ['t2', '時間 2', '小時', 4], ['l3', '音壓級 3', 'dBA', 85], ['t3', '時間 3', '小時', 2], ['l4', '音壓級 4（可留空）', 'dBA', ''], ['t4', '時間 4', '小時', '']],
     run() { let D = 0, rows = [], tt = 0; for (let i = 1; i <= 4; i++) { const L = num('l' + i, NaN), t = num('t' + i, NaN); if (!isFinite(L) || !isFinite(t) || t <= 0) continue; tt += t; if (L < 80) { rows.push(`${L} dBA：低於 80 dBA 不納入`); continue; } const T = 8 / Math.pow(2, (L - 90) / 5); D += t / T; rows.push(`${L} dBA：T = ${R2(T)} hr，t/T = ${R2(t / T, 3)}`); }
       if (!rows.length) return '請輸入至少一組音壓級與時間。'; const Dp = D * 100, TWA = 16.61 * Math.log10(Dp / 100) + 90;
-      return `${rows.join('<br>')}<br>劑量 D = <b>${R2(Dp, 1)} %</b>，八小時日時量平均 <b>${Dp > 0 ? R2(TWA, 1) : '—'} dBA</b><br>${Dp > 100 ? ok(false, '', '超過 90 dBA 容許標準') : TWA >= 85 ? ok(false, '', 'TWA ≥ 85 dBA，應採取聽力保護措施') : ok(true, '低於 85 dBA', '')}${tt > 8 ? '<br><small>時間合計超過 8 小時，仍以 8 小時基準計算劑量。</small>' : ''}<br><small>5 dB 交換率：T = 8 ÷ 2^((L−90)÷5)；TWA = 16.61 log(D/100) + 90。</small>`; } },
+      return `${rows.join('<br>')}<br>劑量 D = <b>${R2(Dp, 1)} %</b>，八小時日時量平均 <b>${Dp > 0 ? R2(TWA, 1) : '—'} dBA</b><br>${Dp > 100 ? ok(false, '', '超過 90 dBA 容許標準') : (TWA > 85 || Dp > 50) ? ok(false, '', 'TWA 超過 85 dBA 或劑量超過 50%，應使勞工戴用防音防護具並實施聽力保護') : ok(true, '未超過 85 dBA 且劑量未超過 50%', '')}${tt > 8 ? '<br><small>時間合計超過 8 小時，仍以 8 小時基準計算劑量。</small>' : ''}<br><small>5 dB 交換率：T = 8 ÷ 2^((L−90)÷5)；TWA = 16.61 log(D/100) + 90。</small>`; } },
   ppm: { name: 'ppm ↔ mg/m³', f: [['val', '濃度數值', '', 100], ['dir', '換算方向', '', 'p2m', [['p2m', 'ppm → mg/m³'], ['m2p', 'mg/m³ → ppm']]], ['mw', '分子量', 'g/mol', 92.14], ['tc', '條件', '', '25', [['25', '25°C、1 atm（24.45）'], ['0', '0°C、1 atm（22.4）']]]],
     run() { const v = num('val', 0), mw = num('mw', 1), Vm = sel('tc') === '0' ? 22.4 : 24.45; return sel('dir') === 'p2m' ? `${R2(v, 2)} ppm × ${mw} ÷ ${Vm} = <b>${R2(v * mw / Vm, 2)} mg/m³</b>` : `${R2(v, 2)} mg/m³ × ${Vm} ÷ ${mw} = <b>${R2(v * Vm / mw, 2)} ppm</b>`; } },
   mix: { name: '混合物相加效應', f: [['c1', '成分 1 濃度', 'ppm', 30], ['p1', '成分 1 容許濃度', 'ppm', 100], ['c2', '成分 2 濃度', 'ppm', 20], ['p2', '成分 2 容許濃度', 'ppm', 50], ['c3', '成分 3 濃度（可留空）', 'ppm', ''], ['p3', '成分 3 容許濃度', 'ppm', '']],
@@ -1356,7 +1468,7 @@ function toolsView() { mock = null; drill = null; setNav('tools'); $('#app').inn
 
 
 // ---------- v8 圖解解析：免費 5 次，之後贊助解鎖（與技師小家教同一套解鎖） ----------
-const FIG_FREE = 5;
+const FIG_FREE = 5; const LAW_CHECKED = '2026-12-02';
 const GRADE_API_DEFAULT = 'https://pingan.mrchenshenhao.workers.dev';
 const isPro = () => { try { return localStorage.getItem('pe_pro') === '1'; } catch (e) { return false; } };
 const gradeApi = () => { try { return (localStorage.getItem('pe_grade_api') || GRADE_API_DEFAULT).trim().replace(/\/+$/, ''); } catch (e) { return GRADE_API_DEFAULT; } };
@@ -1365,7 +1477,7 @@ const figInc = () => { const n = figUsed() + 1; try { localStorage.setItem('oshb
 function gcEv(k, t) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: 'oshb-' + k, title: t, event: true }); } catch (e) { } }
 let FIG_LAZY = false; const FIGQ = {}; let figSeq = 0;
 function figShow(q) {
-  return `<div class="stage"><h3><span>圖解</span>${FIG_T[q.fig]}</h3><div class="figbox">${FIG[q.fig](q.hl)}</div><p class="figsrc">依據：${q.src}（法規條文請以全國法規資料庫現行版本為準）</p>${isPro() ? '' : `<p class="fignote">免費圖解解析還剩 <b>${Math.max(0, FIG_FREE - figUsed())}</b> 次，贊助後不限次數。<a href="javascript:void 0" onclick="unlockView()">了解贊助解鎖</a></p>`}</div>`;
+  return `<div class="stage"><h3><span>圖解</span>${FIG_T[q.fig]}</h3><div class="figbox">${FIG[q.fig](q.hl)}</div><p class="figsrc">依據：${q.src}｜最後核對日 ${LAW_CHECKED}（法規條文請以全國法規資料庫現行版本為準）</p>${isPro() ? '' : `<p class="fignote">免費圖解解析還剩 <b>${Math.max(0, FIG_FREE - figUsed())}</b> 次，贊助後不限次數。<a href="javascript:void 0" onclick="unlockView()">了解贊助解鎖</a></p>`}</div>`;
 }
 function figLocked(q) {
   return `<div class="stage"><h3><span>圖解</span>${FIG_T[q.fig]}</h3><div class="figlock"><div class="figblur" aria-hidden="true">${FIG[q.fig]('')}</div><div class="figover"><b>🔒 免費 ${FIG_FREE} 次圖解解析已用完</b><p>贊助作者後，所有背誦題的圖解解析不限次數（與技師小家教同一組解鎖）。</p><button class="btn yel" onclick="unlockView('圖解解析的免費次數已用完，贊助後即可不限次數觀看。')">🔓 贊助解鎖圖解</button></div></div></div>`;
@@ -1464,6 +1576,23 @@ async function unlockTry() {
   } catch (e) { m.textContent = '這個瀏覽器無法驗證解鎖碼（需使用 https 網址開啟）。'; }
 }
 
+// ---------- v9 學習紀錄備份／還原 ----------
+function recPack() { return JSON.stringify({ app: 'oshb', v: 1, at: new Date().toISOString(), S }); }
+function recExport() {
+  try { const b = new Blob([recPack()], { type: 'application/json' }), a = document.createElement('a'), d = new Date(); a.href = URL.createObjectURL(b); a.download = `職安乙級學習紀錄_${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}.json`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); $('#recmsg').textContent = '已開始下載備份檔；若沒有下載，請改用「複製備份文字」。'; gcEv('rec-export', '下載學習紀錄備份'); }
+  catch (e) { $('#recmsg').textContent = '這個瀏覽器無法下載，請改用「複製備份文字」。'; }
+}
+function recCopy() { const t = recPack(); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { $('#recmsg').textContent = '✅ 備份文字已複製，可以貼到 LINE 記事本或備忘錄保存。'; gcEv('rec-copy', '複製學習紀錄備份'); }).catch(() => { $('#recpaste').value = t; $('#recmsg').textContent = '無法自動複製，已把備份文字放在下方方框，請自行全選複製。'; }); }
+function recFile(inp) { const f = inp.files && inp.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => recRestore(String(r.result)); r.readAsText(f); inp.value = ''; }
+function recRestore(txt) {
+  const m = $('#recmsg'); let o; try { o = JSON.parse(String(txt || '').trim()); } catch (e) { m.innerHTML = '<span style="color:var(--ng)">看不懂這份備份，請確認是本網頁下載的檔案或完整複製的文字。</span>'; return; }
+  if (!o || o.app !== 'oshb' || !o.S || !o.S.units || !o.S.gens) { m.innerHTML = '<span style="color:var(--ng)">這不是職安乙級陪考的學習紀錄備份。</span>'; return; }
+  const t = o.S.total || { n: 0 };
+  m.innerHTML = `<div class="confirm">這份備份有 <b>${t.n || 0}</b> 題作答紀錄（${String(o.at || '').slice(0, 10)}）。還原會覆蓋這台裝置目前的紀錄，確定嗎？<div class="row"><button class="btn" onclick="recApply()">確定還原</button><button class="btn ghost" onclick="$('#recmsg').innerHTML=''">取消</button></div></div>`;
+  window._recPending = o.S;
+}
+function recApply() { const n = window._recPending; if (!n) return; S = Object.assign(blank(), n); save(); window._recPending = null; gcEv('rec-import', '還原學習紀錄'); records(); setTimeout(() => { const m = $('#recmsg'); if (m) m.innerHTML = '<span style="color:var(--ok)">✅ 已還原學習紀錄。</span>'; }, 50); }
+
 // ---------- 學習紀錄 ----------
 let confirmReset = false;
 function records() {
@@ -1474,7 +1603,11 @@ function records() {
   const es = Object.entries(S.errs).sort((a, b) => b[1] - a[1]);
   h += `<div class="panel"><h2>常犯錯誤類型</h2>${es.length ? es.map(([k, n]) => `<div class="lrow" style="grid-template-columns:130px 1fr 56px 74px"><span>${k}</span><div class="bar"><i style="width:${n / es[0][1] * 100}%;background:var(--ng)"></i></div><span>${n} 次</span><button class="btn ghost" style="padding:3px 8px;font-size:13px" onclick="startDrillType('${k}')">特訓</button></div>`).join('') : '<p>還沒有錯誤紀錄。</p>'}</div>`;
   const gs = Object.entries(S.gens).filter(([k]) => G[k]).sort((a, b) => a[1].c / a[1].n - b[1].c / b[1].n);
-  if (gs.length) h += `<div class="panel"><h2>各考點明細</h2>${gs.map(([k, g]) => `<div class="lrow"><span style="font-size:13px">${(g.st || 0) >= 2 ? '✔ ' : g.w ? '⏳ ' : ''}${g.t}</span><div class="bar"><i style="width:${g.c / g.n * 100}%"></i></div><span>${g.c}/${g.n}</span></div>`).join('')}<p style="font-size:13px;color:var(--mute)">✔ 連續答對 2 次（精熟）　⏳ 有錯誤紀錄、尚未精熟</p><div class="row">${weakGens().length ? `<button class="btn yel" onclick="startDrill()">🎯 錯題特訓（${weakGens().length} 個考點）</button>` : ''}</div></div>`;
+  if (gs.length) h += `<div class="panel"><h2>各考點明細</h2>${gs.map(([k, g]) => `<div class="lrow"><span style="font-size:13px">${g.t} ${genProg(k)}</span><div class="bar"><i style="width:${g.c / g.n * 100}%"></i></div><span>${g.c}/${g.n}</span></div>`).join('')}<p style="font-size:13px;color:var(--mute)">答錯過的考點會顯示「答對 x/2」，連續答對 2 次變成「✔ 已掌握」；再答錯會重新計算。</p><div class="row">${weakGens().length ? `<button class="btn yel" onclick="startDrill()">🎯 錯題特訓（${weakGens().length} 個考點）</button>` : ''}</div></div>`;
+  h += `<div class="panel"><h2>💾 備份與還原學習紀錄</h2><p style="margin:0 0 8px;font-size:14px">紀錄只存在這台裝置。換手機或清除瀏覽資料前，先下載備份；到新裝置用「上傳還原」或貼上備份文字。還原會<b>覆蓋</b>這台裝置目前的紀錄。</p>
+  <div class="row" style="margin-top:0"><button class="btn" onclick="recExport()">⬇ 下載備份檔</button><button class="btn ghost" onclick="recCopy()">📋 複製備份文字</button><label class="btn ghost" style="cursor:pointer">⬆ 上傳備份檔<input type="file" accept=".json,application/json,text/plain" hidden onchange="recFile(this)"></label></div>
+  <textarea id="recpaste" rows="3" placeholder="或把備份文字貼在這裡，再按「還原貼上的文字」" style="width:100%;box-sizing:border-box;margin-top:8px;font:inherit;font-size:13px;padding:8px;border:2px solid var(--line);border-radius:8px"></textarea>
+  <div class="row" style="margin-top:6px"><button class="btn ghost" onclick="recRestore($('#recpaste').value)">還原貼上的文字</button></div><div id="recmsg" style="font-size:14px;margin-top:6px"></div></div>`;
   h += `<div class="panel"><button class="btn ghost" onclick="confirmReset=true;records()">清除所有紀錄</button>${confirmReset ? `<div class="confirm">確定要清除嗎？清除後無法復原。<div class="row"><button class="btn" style="border-color:var(--ng);color:var(--ng)" onclick="S=blank();save();confirmReset=false;records()">確定清除</button><button class="btn ghost" onclick="confirmReset=false;records()">取消</button></div></div>` : ''}</div>` + sponsor() + foot();
   $('#app').innerHTML = h;
   const te = topErr();
