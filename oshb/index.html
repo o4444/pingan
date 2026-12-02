@@ -130,6 +130,19 @@ main{padding-bottom:250px}
 .cxk.cxs{background:var(--ink);color:#fff;border-color:var(--ink)}
 .cxk:active{transform:translateY(1px)}
 .cxfoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;color:var(--mute)}
+/* v8 背誦題圖解＋贊助解鎖 */
+.figbox{border:2px solid var(--line);border-radius:12px;padding:6px;background:#fff}
+.figsrc{font-size:13px;color:var(--mute);margin:6px 0 0}
+.fignote{font-size:13px;margin:4px 0 0;color:var(--ink2)}.fignote a{color:var(--blue);margin-left:6px}
+.figlock{position:relative;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.figblur{filter:blur(7px);opacity:.55;pointer-events:none;user-select:none}
+.figover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px;background:rgba(255,255,255,.55)}
+.figover p{margin:6px 0 10px;font-size:14px;max-width:420px}
+.enote{background:var(--hi2);border-radius:10px;padding:8px 12px;font-size:14px}
+.uagree{margin-top:12px;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;font-size:14px;background:#fffbea}.uagree label{display:block;margin:6px 0}.uagmsg{color:var(--ng);font-size:13px;min-height:1em}
+.dim{opacity:.55}.uconf{margin-top:10px;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;font-size:14px;background:#fff}.uconf ul{margin:6px 0;padding-left:20px}
+.udisc{margin-top:14px;font-size:13px;color:var(--ink2);background:#fafbfd;border:1px solid var(--line);border-radius:10px;padding:8px 12px}.udisc summary{cursor:pointer;font-weight:700;color:var(--ink)}.udisc ol{padding-left:20px;margin:8px 0}.udisc li{margin:4px 0}.udisc p{margin:6px 0 0;color:var(--mute)}
+.ucode{font:inherit;font-size:18px;letter-spacing:2px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;flex:1;min-width:180px;text-transform:uppercase}
 </style>
 </head>
 <body>
@@ -871,6 +884,125 @@ CONCEPTS.push(
  'elec', 'elec', 'elec', 'elec', 'lift',
  'heat', 'stat', 'vent', 'lift'].forEach((g, i) => { if (CONCEPTS[i]) CONCEPTS[i].g = g; });
 
+// ================== v8 法規數據背誦題＋圖解 ==================
+const MEMO = [
+  { k: 'railH', fig: 'rail', q: '營造工程設置之護欄，上欄杆高度應在多少以上？', a: '90 公分', d: ['75 公分', '100 公分', '110 公分'], src: '營造安全衛生設施標準第 20 條', ex: '護欄應具有高度 90 公分以上之上欄杆、中間欄杆、腳趾板及杆柱等構材。' },
+  { k: 'railSpan', fig: 'rail', q: '以鋼管構成之護欄，杆柱相鄰間距不得超過多少？', a: '2.5 公尺', d: ['1.5 公尺', '2 公尺', '3 公尺'], src: '營造安全衛生設施標準第 20 條', ex: '鋼管護欄的上欄杆、中欄杆及杆柱直徑不得小於 3.8 公分，杆柱相鄰間距不得超過 2.5 公尺。' },
+  { k: 'railDia', fig: 'rail', q: '以鋼管構成之護欄，上欄杆、中欄杆及杆柱之直徑不得小於多少？', a: '3.8 公分', d: ['2.5 公分', '3.2 公分', '4.8 公分'], src: '營造安全衛生設施標準第 20 條', ex: '鋼管護欄杆件直徑 ≥ 3.8 公分；其他材料須具同等以上強度。' },
+  { k: 'railLoad', fig: 'rail', q: '護欄之杆柱、杆件及錨錠，應能抵抗於上欄杆任何一點、任何方向加之多少荷重而無顯著變形？', a: '75 公斤', d: ['50 公斤', '100 公斤', '150 公斤'], src: '營造安全衛生設施標準第 20 條', ex: '整個護欄須能承受上欄杆任一點、任何方向 75 公斤的荷重而無顯著變形。' },
+  { k: 'railZone', fig: 'rail', q: '護欄前方多少範圍內之樓板，不得堆放物料、設備或使用梯凳作業（護欄高度未超過堆放物 90 公分以上時）？', a: '2 公尺', d: ['1 公尺', '3 公尺', '5 公尺'], src: '營造安全衛生設施標準第 20 條', ex: '護欄前方 2 公尺內不得堆放物料、設備，也不得使用梯、凳或停放車輛機械，以免人員站高後越過護欄墜落。' },
+  { k: 'h2m', fig: 'height', q: '高度多少以上之工作場所，勞工作業有墜落之虞者，應訂定墜落災害防止計畫並採取防墜設施？', a: '2 公尺', d: ['1.5 公尺', '3 公尺', '5 公尺'], src: '營造安全衛生設施標準第 17 條；職業安全衛生設施規則', ex: '2 公尺以上有墜落之虞：依序考慮減少高處作業、設置護欄護蓋、安全網、安全帶、警示線等。' },
+  { k: 'h15', fig: 'height', q: '勞工於高低差超過多少之場所作業時，應設置能使勞工安全上下之設備？', a: '1.5 公尺', d: ['1 公尺', '2 公尺', '3 公尺'], src: '職業安全衛生設施規則第 228 條', ex: '高低差超過 1.5 公尺，應設置樓梯、梯子等安全上下設備。' },
+  { k: 'roofPlank', fig: 'roof', q: '於易踏穿材料（如石綿板、鐵皮、採光罩）構築之屋頂作業，應於屋架上設置寬度多少以上之踏板？', a: '30 公分', d: ['20 公分', '40 公分', '50 公分'], src: '營造安全衛生設施標準第 18 條', ex: '應先規劃安全通道，設置適當強度、寬度 30 公分以上之踏板，並於下方裝設堅固格柵或安全網，且指派屋頂作業主管。' },
+  { k: 'roofSlope', fig: 'roof', q: '屋頂斜度大於多少度（高底比為 2 比 3）或滑溜之屋頂作業，應設置適當之護欄等防墜設施？', a: '34 度', d: ['30 度', '45 度', '60 度'], src: '營造安全衛生設施標準第 18 條', ex: '斜度大於 34 度（高底比 2：3）或屋面滑溜時，應設置護欄；無法設置時使用安全帶等防墜措施。' },
+  { k: 'ladW', fig: 'ladder', q: '雇主設置之移動梯，其寬度應在多少以上？', a: '30 公分', d: ['20 公分', '25 公分', '40 公分'], src: '職業安全衛生設施規則第 229 條', ex: '移動梯應具堅固構造、寬度 30 公分以上，並採取防止滑溜或轉動的措施。' },
+  { k: 'ladA', fig: 'ladder', q: '合梯兩梯腳間以繫材扣牢後，梯腳與地面之角度應在多少以內？', a: '75 度', d: ['60 度', '80 度', '85 度'], src: '職業安全衛生設施規則第 230 條', ex: '合梯梯腳與地面角度 ≤ 75 度（約 4：1），兩梯腳間須以金屬等硬質繫材扣牢，並有安全防滑梯面。' },
+  { k: 'ladTop', fig: 'ladder', q: '梯子作為上下設備（如通往樓板）時，梯子頂端應突出板面多少以上？', a: '60 公分', d: ['30 公分', '45 公分', '90 公分'], src: '職業安全衛生設施規則第 37 條', ex: '梯子頂端突出板面 60 公分以上，上下時才有扶持點。' },
+  { k: 'scfGap', fig: 'scaffold', q: '高度 2 公尺以上之施工架工作臺與構造物間之開口寬度超過多少時，拆除內側交叉拉桿及下拉桿前，應先設置補助踏板或長條型安全網？', a: '20 公分', d: ['10 公分', '30 公分', '40 公分'], src: '營造安全衛生設施標準第 19 條（勞動檢查機構施工架檢查重點）', ex: '國人平均胸膛厚度約 23 公分，開口保持 20 公分以下，人才不會從縫隙墜落。' },
+  { k: 'scfSlit', fig: 'scaffold', q: '施工架工作臺鋪設踏板時，踏板間之縫隙應保持在多少以內？', a: '3 公分', d: ['1 公分', '5 公分', '10 公分'], src: '勞動檢查機構施工架作業安全檢查重點', ex: '縫隙大於 3 公分，腳掌容易陷入而跌倒，物料也容易飛落。' },
+  { k: 'scfNet', fig: 'scaffold', q: '張掛安全網時，工作面至安全網架設平面之攔截高度不得超過多少？', a: '7 公尺', d: ['3 公尺', '5 公尺', '10 公尺'], src: '營造安全衛生設施標準（安全網）', ex: '攔截高度越高，墜落衝擊越大，攔截高度不得超過 7 公尺。' },
+  { k: 'elcbI', fig: 'elcb', q: '高敏感度、高速型感電防止用漏電斷路器，其額定感度電流應在多少以下？', a: '30 mA', d: ['15 mA', '50 mA', '100 mA'], src: '職業安全衛生設施規則第 243 條', ex: '對地電壓 150 V 以上、潮濕場所或鋼板鋼架上使用移動式／攜帶式電動機具，應設高敏感度（30 mA 以下）、高速型（0.1 秒以內）漏電斷路器。' },
+  { k: 'elcbT', fig: 'elcb', q: '高速型感電防止用漏電斷路器，其動作時間應在多少以內？', a: '0.1 秒', d: ['0.5 秒', '1 秒', '0.01 秒'], src: '職業安全衛生設施規則第 243 條', ex: '高速型：動作時間 0.1 秒以內；高敏感度：額定感度電流 30 mA 以下。' },
+  { k: 'nTWA', fig: 'noise', q: '勞工工作日八小時日時量平均音壓級，不得超過多少？', a: '90 dBA', d: ['80 dBA', '85 dBA', '95 dBA'], src: '職業安全衛生設施規則第 300 條', ex: '8 小時 TWA ≤ 90 dBA；5 dB 交換率。' },
+  { k: 'nMax', fig: 'noise', q: '勞工任何時間暴露之連續性噪音音壓級，不得超過多少？', a: '115 dBA', d: ['100 dBA', '110 dBA', '120 dBA'], src: '職業安全衛生設施規則第 300 條', ex: '任何時間不得暴露於超過 115 dBA 之連續性噪音。' },
+  { k: 'nPeak', fig: 'noise', q: '勞工任何時間不得暴露於峰值超過多少之衝擊性噪音？', a: '140 dB', d: ['115 dB', '120 dB', '130 dB'], src: '職業安全衛生設施規則第 300 條', ex: '衝擊性噪音峰值不得超過 140 dB。' },
+  { k: 'nHCP', fig: 'noise', q: '勞工噪音暴露工作日八小時日時量平均音壓級達多少以上時，應採取聽力保護措施？', a: '85 dBA', d: ['80 dBA', '90 dBA', '75 dBA'], src: '職業安全衛生設施規則第 300 條之 1', ex: 'TWA ≥ 85 dBA：應實施聽力保護計畫（噪音監測、工程改善、防音防護具、聽力檢查與教育訓練等）。' },
+  { k: 'o2', fig: 'o2', q: '缺氧症預防規則所稱「缺氧」，係指空氣中氧氣濃度未滿多少之狀態？', a: '18%', d: ['16%', '19.5%', '21%'], src: '缺氧症預防規則第 3 條', ex: '正常空氣約 21%；未滿 18% 即為缺氧，進入前須測定、通風並使用適當呼吸防護具。' },
+  { k: 'drop', fig: 'drop', q: '置放於高處、位能超過多少之物件有飛落之虞者，應予以固定？', a: '12 公斤・公尺', d: ['6 公斤・公尺', '20 公斤・公尺', '30 公斤・公尺'], src: '營造安全衛生設施標準第 26 條', ex: '位能 = 重量（kg）× 高度（m）。例如 4 kg 的工具放在 3 m 高處，位能 12 kg・m，就要固定。' },
+  { k: 'vLow', fig: 'volt', q: '職業安全衛生設施規則所稱「低壓」，係指多少以下之電壓？', a: '600 伏特', d: ['220 伏特', '380 伏特', '1,000 伏特'], src: '職業安全衛生設施規則第 3 條', ex: '低壓：600 V 以下；高壓：超過 600 V 至 22,800 V；特高壓：超過 22,800 V。' },
+  { k: 'vHigh', fig: 'volt', q: '職業安全衛生設施規則所稱「高壓」之上限（超過即為特高壓）為多少？', a: '22,800 伏特', d: ['11,400 伏特', '33,000 伏特', '69,000 伏特'], src: '職業安全衛生設施規則第 3 條', ex: '高壓：超過 600 V 至 22,800 V；超過 22,800 V 為特高壓。' },
+  { k: 'rep8', fig: 'mgmt', q: '發生職業安全衛生法第 37 條第 2 項所定職業災害（如死亡災害），雇主應於多少時間內通報勞動檢查機構？', a: '8 小時', d: ['2 小時', '24 小時', '48 小時'], src: '職業安全衛生法第 37 條', ex: '死亡、罹災 3 人以上、罹災 1 人以上且需住院治療等災害，應於 8 小時內通報勞動檢查機構。' },
+  { k: 'rep3', fig: 'mgmt', q: '職業安全衛生法第 37 條規定，發生災害之罹災人數在多少人以上時，雇主應於 8 小時內通報？', a: '3 人', d: ['2 人', '5 人', '10 人'], src: '職業安全衛生法第 37 條', ex: '罹災人數 3 人以上；或罹災 1 人以上且需住院治療；或死亡災害。' },
+  { k: 'edu3', fig: 'mgmt', q: '新僱勞工或在職勞工變更工作前，一般安全衛生教育訓練時數不得少於多少？', a: '3 小時', d: ['1 小時', '6 小時', '12 小時'], src: '職業安全衛生教育訓練規則', ex: '一般安全衛生教育訓練不得少於 3 小時（特定作業另有規定）。' }
+];
+const FIG_T = { rail: '護欄構造與尺寸', height: '墜落防止與上下設備', roof: '屋頂作業', ladder: '移動梯與合梯', scaffold: '施工架工作臺與安全網', elcb: '感電防止用漏電斷路器', noise: '噪音法規數值', o2: '缺氧', drop: '高處物件飛落', volt: '電壓分級', mgmt: '職災通報與教育訓練' };
+// SVG 圖解：hl 為本題重點，紅色標示
+const FIG = (() => {
+  const I = '#14213d', Y = '#f2b705', RD = '#c0392b', MU = '#6b7690', BG = '#f6f4ee';
+  const svg = (inner, h = 320) => `<svg viewBox="0 0 640 ${h}" role="img" aria-label="圖解" style="width:100%;height:auto;display:block;background:#fff;border-radius:10px" font-family="Noto Sans TC, sans-serif">${inner}</svg>`;
+  const lab = (x, y, t, on, anchor = 'middle', size = 15) => `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${on ? 900 : 700}" fill="${on ? RD : I}">${t}</text>`;
+  const tag = (x, y, t, on, anchor = 'middle') => { const w = [...t].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 15 : 8.6), 0) + 16; let x0 = anchor === 'middle' ? x - w / 2 : anchor === 'end' ? x - w : x; x0 = Math.max(4, Math.min(636 - w, x0)); return `<rect x="${x0}" y="${y - 18}" width="${w}" height="26" rx="6" fill="${on ? '#fdecea' : '#fff'}" stroke="${on ? RD : I}" stroke-width="${on ? 2.5 : 1.5}"/><text x="${x0 + w / 2}" y="${y}" text-anchor="middle" font-size="15" font-weight="${on ? 900 : 700}" fill="${on ? RD : I}">${t}</text>`; };
+  const dimV = (x, y1, y2, t, on) => `<g stroke="${on ? RD : MU}" stroke-width="${on ? 2.5 : 1.5}"><line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}"/><line x1="${x - 7}" y1="${y1}" x2="${x + 7}" y2="${y1}"/><line x1="${x - 7}" y1="${y2}" x2="${x + 7}" y2="${y2}"/></g>${tag(x - 12, (y1 + y2) / 2 + 6, t, on, 'end')}`;
+  const dimH = (x1, x2, y, t, on) => `<g stroke="${on ? RD : MU}" stroke-width="${on ? 2.5 : 1.5}"><line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}"/><line x1="${x1}" y1="${y - 7}" x2="${x1}" y2="${y + 7}"/><line x1="${x2}" y1="${y - 7}" x2="${x2}" y2="${y + 7}"/></g>${tag((x1 + x2) / 2, y + 26, t, on)}`;
+  const person = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})" fill="none" stroke="${I}" stroke-width="3" stroke-linecap="round"><circle cx="0" cy="-58" r="9" fill="${Y}" stroke="${I}"/><line x1="0" y1="-48" x2="0" y2="-20"/><line x1="0" y1="-40" x2="-12" y2="-28"/><line x1="0" y1="-40" x2="12" y2="-28"/><line x1="0" y1="-20" x2="-9" y2="0"/><line x1="0" y1="-20" x2="9" y2="0"/></g>`;
+  return {
+    rail: hl => svg(`<rect x="0" y="270" width="640" height="50" fill="${BG}"/><line x1="0" y1="270" x2="640" y2="270" stroke="${I}" stroke-width="3"/>
+      <rect x="196" y="76" width="10" height="194" fill="${I}"/><rect x="494" y="76" width="10" height="194" fill="${I}"/>
+      <rect x="196" y="76" width="308" height="9" fill="${hl === 'railLoad' ? RD : I}"/><rect x="196" y="168" width="308" height="7" fill="${I}"/><rect x="196" y="248" width="308" height="22" fill="${Y}" stroke="${I}"/>
+      ${lab(350, 66, '上欄杆', hl === 'railH')}${lab(350, 162, '中間欄杆', false)}${lab(350, 264, '腳趾板', false, 'middle', 13)}
+      ${dimV(170, 270, 80, '≥ 90 cm', hl === 'railH')}${dimH(201, 499, 292, '杆柱間距 ≤ 2.5 m（鋼管）', hl === 'railSpan')}
+      <line x1="420" y1="128" x2="494" y2="128" stroke="${hl === 'railDia' ? RD : MU}" stroke-width="2"/>${tag(350, 134, '鋼管直徑 ≥ 3.8 cm', hl === 'railDia')}
+      <path d="M300 22 L300 70" stroke="${hl === 'railLoad' ? RD : MU}" stroke-width="3" marker-end="url(#ah)"/><defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="${hl === 'railLoad' ? RD : MU}"/></marker></defs>${tag(310, 30, '任一點、任何方向 75 kg', hl === 'railLoad', 'start')}
+      ${tag(14, 30, '前方 2 m 內禁堆物料、梯凳', hl === 'railZone', 'start')}`),
+    height: hl => svg(`<rect x="0" y="280" width="640" height="40" fill="${BG}"/><line x1="0" y1="280" x2="640" y2="280" stroke="${I}" stroke-width="3"/>
+      <rect x="40" y="110" width="230" height="14" fill="${I}"/><rect x="40" y="124" width="12" height="156" fill="${MU}"/><rect x="258" y="124" width="12" height="156" fill="${MU}"/>
+      <rect x="40" y="62" width="230" height="6" fill="${Y}"/><rect x="40" y="62" width="6" height="48" fill="${Y}"/><rect x="264" y="62" width="6" height="48" fill="${Y}"/>${person(150, 110)}
+      ${dimV(30, 280, 110, '≥ 2 m', hl === 'h2m')}${tag(155, 40, '2 m 以上有墜落之虞 → 防墜設施', hl === 'h2m')}
+      <rect x="400" y="190" width="220" height="12" fill="${I}"/><rect x="400" y="202" width="220" height="78" fill="${BG}" stroke="${I}"/>
+      <g stroke="${I}" stroke-width="4"><line x1="352" y1="280" x2="392" y2="168"/><line x1="374" y1="280" x2="414" y2="168"/>${[0, 1, 2, 3].map(i => `<line x1="${357 + i * 11}" y1="${266 - i * 28}" x2="${379 + i * 11}" y2="${266 - i * 28}"/>`).join('')}</g>
+      ${dimV(632, 280, 190, '> 1.5 m', hl === 'h15')}${tag(500, 160, '高低差 > 1.5 m 設上下設備', hl === 'h15')}`),
+    roof: hl => svg(`<rect x="0" y="270" width="640" height="50" fill="${BG}"/><path d="M60 260 L320 86 L580 260 Z" fill="#e8ecf3" stroke="${I}" stroke-width="3"/>
+      <line x1="80" y1="268" x2="560" y2="268" stroke="${MU}" stroke-dasharray="8 6" stroke-width="2"/>${lab(320, 292, '下方：堅固格柵或安全網', false, 'middle', 14)}
+      <g transform="rotate(-33.8 190 175)"><rect x="110" y="160" width="160" height="16" fill="${Y}" stroke="${hl === 'roofPlank' ? RD : I}" stroke-width="${hl === 'roofPlank' ? 3 : 2}"/></g>${person(185, 168, .9)}
+      ${tag(30, 120, '踏板寬 ≥ 30 cm', hl === 'roofPlank', 'start')}
+      <path d="M520 260 A60 60 0 0 0 530 226" fill="none" stroke="${hl === 'roofSlope' ? RD : MU}" stroke-width="2.5"/>${tag(470, 210, '斜度 > 34°（高 2：底 3）→ 設護欄', hl === 'roofSlope', 'end')}
+      ${lab(320, 60, '易踏穿屋頂（石綿板、鐵皮、採光罩）：指派屋頂作業主管', false, 'middle', 14)}`),
+    ladder: hl => svg(`<rect x="0" y="270" width="640" height="50" fill="${BG}"/><line x1="0" y1="270" x2="640" y2="270" stroke="${I}" stroke-width="3"/>
+      <g stroke="${I}" stroke-width="5" stroke-linecap="round"><line x1="110" y1="270" x2="180" y2="70"/><line x1="250" y1="270" x2="180" y2="70"/></g>
+      <line x1="135" y1="200" x2="225" y2="200" stroke="${Y}" stroke-width="5"/>${lab(180, 222, '硬質繫材扣牢', false, 'middle', 13)}
+      <path d="M210 270 A40 40 0 0 0 230 235" fill="none" stroke="${hl === 'ladA' ? RD : MU}" stroke-width="2.5"/>${tag(280, 240, '≤ 75°', hl === 'ladA', 'start')}${lab(180, 56, '合梯', false)}
+      <rect x="430" y="110" width="210" height="12" fill="${I}"/><rect x="430" y="122" width="210" height="148" fill="#e8ecf3" stroke="${I}"/>
+      <g stroke="${I}" stroke-width="5" stroke-linecap="round"><line x1="370" y1="270" x2="438" y2="44"/></g>${[0, 1, 2, 3, 4, 5].map(i => `<line x1="${376 + i * 10}" y1="${250 - i * 34}" x2="${392 + i * 10}" y2="${250 - i * 34}" stroke="${I}" stroke-width="3"/>`).join('')}
+      ${dimV(470, 110, 44, '≥ 60 cm', hl === 'ladTop')}${tag(350, 300, '移動梯寬 ≥ 30 cm，防滑溜', hl === 'ladW')}`),
+    scaffold: hl => svg(`<rect x="0" y="290" width="640" height="30" fill="${BG}"/><line x1="0" y1="290" x2="640" y2="290" stroke="${I}" stroke-width="3"/>
+      <rect x="560" y="20" width="80" height="270" fill="#e8ecf3" stroke="${I}"/>${lab(600, 160, '構造物', false, 'middle', 13)}
+      <g stroke="${I}" stroke-width="4"><line x1="300" y1="290" x2="300" y2="40"/><line x1="520" y1="290" x2="520" y2="40"/></g>
+      <rect x="300" y="150" width="220" height="10" fill="${Y}" stroke="${I}"/><rect x="300" y="40" width="220" height="8" fill="${Y}" stroke="${I}"/>
+      ${dimH(522, 558, 140, '開口 > 20 cm → 補助踏板', hl === 'scfGap')}
+      <rect x="40" y="60" width="90" height="16" fill="${Y}" stroke="${I}"/><rect x="138" y="60" width="90" height="16" fill="${Y}" stroke="${I}"/>${dimH(130, 138, 96, '縫隙 ≤ 3 cm', hl === 'scfSlit')}${lab(134, 46, '工作臺踏板', false, 'middle', 13)}
+      <path d="M300 250 Q410 270 520 250" fill="none" stroke="${MU}" stroke-width="2" stroke-dasharray="4 4"/>${lab(410, 280, '安全網', false, 'middle', 13)}
+      ${dimV(280, 250, 160, '攔截高度 ≤ 7 m', hl === 'scfNet')}`),
+    elcb: hl => svg(`<rect x="230" y="40" width="180" height="240" rx="14" fill="#e8ecf3" stroke="${I}" stroke-width="3"/><rect x="290" y="90" width="60" height="70" rx="6" fill="${I}"/><rect x="305" y="100" width="30" height="24" rx="4" fill="${Y}"/>
+      <circle cx="380" cy="230" r="12" fill="#2bb673" stroke="${I}"/>${lab(380, 262, '測試鈕', false, 'middle', 12)}${lab(320, 200, '漏電斷路器', false)}
+      ${tag(210, 110, '額定感度電流 ≤ 30 mA', hl === 'elcbI', 'end')}${tag(210, 170, '動作時間 ≤ 0.1 秒', hl === 'elcbT', 'end')}
+      ${lab(430, 90, '應設置情形：', false, 'start', 14)}${lab(430, 116, '・對地電壓 150 V 以上', false, 'start', 13)}${lab(430, 140, '・潮濕場所', false, 'start', 13)}${lab(430, 164, '・鋼板、鋼架等導電良好處', false, 'start', 13)}${lab(430, 188, '（移動式／攜帶式電動機具）', false, 'start', 12)}`),
+    noise: hl => { const P = { 80: 70, 85: 190, 90: 310, 115: 450, 140: 580 }; const mk = (v, t, k, up) => `<line x1="${P[v]}" y1="150" x2="${P[v]}" y2="${up ? 112 : 188}" stroke="${hl === k ? RD : I}" stroke-width="${hl === k ? 3 : 2}"/>${tag(P[v], up ? 100 : 214, t, hl === k)}`;
+      return svg(`<defs><linearGradient id="ng" x1="0" x2="1"><stop offset="0" stop-color="#2bb673"/><stop offset=".35" stop-color="${Y}"/><stop offset="1" stop-color="${RD}"/></linearGradient></defs><rect x="40" y="138" width="560" height="24" rx="12" fill="url(#ng)"/>
+      ${mk(80, '80 納入劑量計算', '', true)}${mk(85, '85 聽力保護', 'nHCP', false)}${mk(90, '90 TWA 容許', 'nTWA', true)}${mk(115, '115 任何時間上限', 'nMax', false)}${mk(140, '140 衝擊峰值', 'nPeak', true)}
+      ${lab(320, 40, '噪音法規數值（dBA；衝擊性噪音為峰值 dB；刻度未依比例）', false, 'middle', 14)}${lab(320, 280, '5 dB 交換率：每增加 5 dB，容許時間減半', false, 'middle', 14)}`); },
+    o2: hl => { const Yv = v => 280 - v * 10;
+      return svg(`<rect x="270" y="${Yv(25)}" width="100" height="250" rx="14" fill="#e8ecf3" stroke="${I}" stroke-width="3"/><rect x="282" y="${Yv(21)}" width="76" height="${21 * 10 - 12}" rx="8" fill="#9fd7f5"/>
+      <line x1="250" y1="${Yv(21)}" x2="390" y2="${Yv(21)}" stroke="${I}" stroke-width="2"/>${tag(400, Yv(21) + 6, '21% 正常空氣', false, 'start')}
+      <line x1="250" y1="${Yv(18)}" x2="390" y2="${Yv(18)}" stroke="${RD}" stroke-width="3" stroke-dasharray="6 4"/>${tag(240, Yv(18) + 6, '未滿 18% ＝ 缺氧', hl === 'o2', 'end')}
+      ${lab(320, 22, '氧氣濃度', false)}${lab(400, 250, '進入前測定、通風、呼吸防護具', false, 'start', 13)}`); },
+    drop: hl => svg(`<rect x="0" y="280" width="640" height="40" fill="${BG}"/><line x1="0" y1="280" x2="640" y2="280" stroke="${I}" stroke-width="3"/>
+      <rect x="120" y="96" width="200" height="12" fill="${I}"/><rect x="120" y="108" width="10" height="172" fill="${MU}"/><rect x="310" y="108" width="10" height="172" fill="${MU}"/>
+      <rect x="250" y="66" width="44" height="30" rx="4" fill="${Y}" stroke="${I}"/>${lab(272, 86, '4 kg', false, 'middle', 13)}${dimV(360, 280, 96, '3 m', false)}
+      ${tag(390, 150, '位能 = 重量 × 高度', false, 'start')}${tag(390, 190, '4 kg × 3 m = 12 kg・m', false, 'start')}${tag(390, 230, '超過 12 kg・m → 應固定', hl === 'drop', 'start')}`),
+    volt: hl => { const seg = (x, w, c, t, k) => `<rect x="${x}" y="130" width="${w}" height="40" fill="${c}"/>${tag(x + w / 2, 110, t, hl === k)}`;
+      return svg(`${seg(40, 160, '#cfe9d8', '低壓', 'vLow')}${seg(200, 240, '#ffe8a3', '高壓', '')}${seg(440, 160, '#f7c6c1', '特高壓', 'vHigh')}<rect x="40" y="130" width="560" height="40" fill="none" stroke="${I}" stroke-width="2"/>
+      ${tag(200, 210, '600 V', hl === 'vLow')}${tag(440, 210, '22,800 V', hl === 'vHigh')}${lab(120, 250, '600 V 以下', false, 'middle', 13)}${lab(320, 250, '超過 600 V～22,800 V', false, 'middle', 13)}${lab(520, 250, '超過 22,800 V', false, 'middle', 13)}
+      ${lab(320, 50, '職業安全衛生設施規則第 3 條：電壓分級', false)}${lab(320, 296, '台電配電常見 11.4 kV、22.8 kV 屬高壓', false, 'middle', 13)}`); },
+    mgmt: hl => svg(`<line x1="60" y1="120" x2="560" y2="120" stroke="${I}" stroke-width="4"/><circle cx="60" cy="120" r="12" fill="${RD}"/><circle cx="560" cy="120" r="12" fill="${Y}" stroke="${I}"/>
+      ${lab(60, 92, '職災發生', false)}${lab(620, 92, '通報勞動檢查機構', false, 'end')}${tag(320, 152, '8 小時內', hl === 'rep8')}
+      ${lab(60, 200, '應通報（職安法第 37 條第 2 項）：', false, 'start', 14)}${tag(60, 236, '死亡災害', false, 'start')}${tag(190, 236, '罹災 3 人以上', hl === 'rep3', 'start')}${tag(360, 236, '罹災 1 人以上且需住院', false, 'start')}
+      ${tag(60, 292, '新僱／變更工作：一般安全衛生教育訓練 ≥ 3 小時', hl === 'edu3', 'start')}`)
+  };
+})();
+G.memo = (o = {}) => {
+  let pool = MEMO.map((m, i) => ({ m, i }));
+  if (o.grp) { const same = pool.filter(x => x.m.fig === o.grp && x.i !== o.not); pool = same.length ? same : pool.filter(x => x.i !== o.not); }
+  const pk = pick(pool), m = pk.m;
+  return {
+    unit: 'memo', level: 1, title: `背誦｜${FIG_T[m.fig]}`, stem: m.q, keep: { grp: m.fig, not: pk.i }, fig: m.fig, hl: m.k, src: m.src,
+    known: ['法規數據題：記住數值、單位與「以上／以下／以內」'],
+    formula: { expr: '—', vars: '—', cond: '—', plain: m.ex, mnemonic: `${m.a}（${m.src}）` },
+    steps: [m.ex], check: '請以全國法規資料庫現行條文為準 ✔',
+    answer: null, opts: textOptions(m.a, m.d.map(t => ({ text: t, type: ERR.law, why: `法規數值記錯了，正確是「${m.a}」（${m.src}）。` }))),
+    card: { [ERR.law]: `${m.ex}（${m.src}）` }
+  };
+};
+
 const UNITS = {
   vent: { name: '通風與換氣', icon: '🌀', gens: ['ventQ', 'ventACH', 'ventDuct', 'ventHood', 'ventFresh', 'solvent', 'dilution'] },
   noise: { name: '噪音危害', icon: '🔊', gens: ['noiseT', 'noiseDose', 'noiseTWA', 'noiseAdd', 'noiseDist'] },
@@ -878,6 +1010,7 @@ const UNITS = {
   heat: { name: '溫熱環境', icon: '🌡️', gens: ['heat', 'heatTWA'] },
   stat: { name: '職災統計', icon: '📊', gens: ['statFR', 'statSR', 'statFSI', 'statKR'] },
   mech: { name: '機械與電氣', icon: '⚙️', gens: ['liftSling', 'craneBoom', 'shock'] },
+  memo: { name: '法規數據背誦', icon: '📏', gens: ['memo'] },
   concept: { name: '法規觀念', icon: '📘', gens: ['concept'] }
 };
 
@@ -951,7 +1084,7 @@ function home() {
   if (wk.length) h += `<button class="ucard" style="border:2px solid #7a3cd6" onclick="startDrill()"><span class="ic">🎯</span><b>錯題特訓</b><small>${wk.length} 個考點待加強 · 連續答對 2 次才算精熟</small></button>`;
   for (const [k, u] of Object.entries(UNITS)) {
     const p = pct(S.units[k]);
-    h += `<button class="ucard" onclick="startUnit('${k}')"><span class="ic">${u.icon}</span><b>${u.name}</b><small>${k === 'concept' ? nCon + ' 題' : u.gens.length + ' 種題型'}${p !== null ? ` · 正確率 ${p}%（${S.units[k].n} 題）` : ' · 尚未練習'}</small><div class="bar"><i style="width:${p || 0}%"></i></div></button>`;
+    h += `<button class="ucard" onclick="startUnit('${k}')"><span class="ic">${u.icon}</span><b>${u.name}</b><small>${k === 'concept' ? nCon + ' 題' : k === 'memo' ? MEMO.length + ' 題・附圖解' + (isPro() ? '（已解鎖）' : '') : u.gens.length + ' 種題型'}${p !== null ? ` · 正確率 ${p}%（${S.units[k].n} 題）` : ' · 尚未練習'}</small><div class="bar"><i style="width:${p || 0}%"></i></div></button>`;
   }
   h += `<button class="ucard yel" onclick="startUnit('all')"><span class="ic">🎲</span><b>綜合隨機</b><small>所有考點混著出</small></button>
   <button class="ucard dark" onclick="startMock()"><span class="ic">📝</span><b>模擬考 10 題</b><small>作答完才公布答案與解析</small></button></div>`;
@@ -1022,12 +1155,13 @@ const ASK_TIPS = {
 function ask(q) {
   setNav(drill ? '' : 'home'); cur = q; cur.chosen = null;
   const extra = (drill ? `<span class="bd dr">${drill.label} ${drill.i + 1}/${drill.queue.length}</span>` : '') + (isVariant && !drill ? '<span class="bd var">變形題</span>' : '');
-  $('#app').innerHTML = `<div class="panel">${qHead(q, extra)}${optsHtml(q, 'answer')}${q.unit !== 'concept' ? calcBox() : ''}
+  $('#app').innerHTML = `<div class="panel">${qHead(q, extra)}${optsHtml(q, 'answer')}${!['concept', 'memo'].includes(q.unit) ? calcBox() : ''}
   <div class="row"><button class="btn ghost" onclick="showHint(this)">💡 給我一點提示</button><button class="btn ghost" onclick="go('home')">${drill ? '結束特訓' : '回單元選單'}</button></div></div><div id="fb"></div>` + sponsor();
   window.scrollTo(0, 0);
   const g = S.gens[q.gen];
   let tip = ASK_TIPS[q.level] || ASK_TIPS[2];
   if (g && g.et) { const e = Object.entries(g.et).sort((a, b) => b[1] - a[1])[0]; if (e && (g.st || 0) < 2) tip = `這個考點你之前犯過「<b>${e[0]}</b>」，這次特別注意！`; }
+  if (q.unit === 'memo') tip = '背誦題：注意數值、單位，以及「以上／以下／以內」。答完會出現圖解解析。';
   if (drill && drill.type) tip = `專練「<b>${drill.type}</b>」：作答前先檢查這一類的陷阱。`;
   say(drill ? 'tablet' : 'think', tip);
 }
@@ -1057,7 +1191,7 @@ function feedback(q, i) {
   <div class="sc"><b class="t">步驟 1｜萃取已知條件</b><ul>${q.known.map(k => `<li>${k}</li>`).join('')}</ul></div>`;
   if (q.formula.expr !== '—') h += `<div class="sc"><b class="t">步驟 2｜核心公式與口訣</b><div class="formula">${q.formula.expr}</div><dl class="kv"><dt>變數</dt><dd>${q.formula.vars}</dd><dt>適用條件</dt><dd>${q.formula.cond}</dd><dt>白話</dt><dd>${q.formula.plain}</dd><dt>口訣</dt><dd><b>${q.formula.mnemonic}</b></dd></dl></div>`;
   h += `<div class="sc"><b class="t">步驟 3｜代入與單位檢核</b><ol class="steps">${q.steps.map(s => `<li>${s}</li>`).join('')}</ol><p style="margin:8px 0 0">🔎 合理性檢查：${q.check}</p></div></div>`;
-  h += `<div class="stage"><h3><span>階段三</span>30 秒精華觀念卡</h3><div class="card30">${card(q, o)}</div></div></div>`;
+  h += `<div class="stage"><h3><span>階段三</span>30 秒精華觀念卡</h3><div class="card30">${card(q, o)}</div></div>${figHtml(q)}</div>`;
   return h;
 }
 function card(q, o) {
@@ -1078,7 +1212,7 @@ function startMock() {
 }
 function mockQ() {
   const q = mock.list[mock.i]; cur = q;
-  $('#app').innerHTML = `<div class="prog"><i style="width:${mock.i * 10}%"></i></div><div class="panel"><div class="badges"><span class="bd lv">第 ${mock.i + 1} / 10 題</span></div>${qHead(q)}${optsHtml(q, 'mockAns')}${q.unit !== 'concept' ? calcBox() : ''}<div class="row"><button class="btn ghost" onclick="go('home')">放棄模擬考</button></div></div>` + sponsor();
+  $('#app').innerHTML = `<div class="prog"><i style="width:${mock.i * 10}%"></i></div><div class="panel"><div class="badges"><span class="bd lv">第 ${mock.i + 1} / 10 題</span></div>${qHead(q)}${optsHtml(q, 'mockAns')}${!['concept', 'memo'].includes(q.unit) ? calcBox() : ''}<div class="row"><button class="btn ghost" onclick="go('home')">放棄模擬考</button></div></div>` + sponsor();
   window.scrollTo(0, 0);
 }
 function mockAns(i) {
@@ -1096,7 +1230,8 @@ function mockEnd() {
   h += `<div class="stat"><div><b>${sc}/10</b><small>答對題數</small></div>${Object.entries(et).map(([k, v]) => `<div><b>${v}</b><small>${k}</small></div>`).join('')}</div>`;
   if (wrongGens.length) h += `<div class="panel" style="border:2px solid #7a3cd6"><h2>🎯 針對這次錯題特訓</h2><p style="margin-top:0">建議優先複習：${wuS.map(([u, n]) => `<b>${UNITS[u].icon} ${UNITS[u].name}</b>（錯 ${n} 題）`).join('、')}。<br>特訓會把這 ${wrongGens.length} 個考點各換數據再出 2 次，答錯的會排到後面重考。</p><div class="row"><button class="btn pri" onclick="startDrill(${JSON.stringify(wrongGens).replace(/"/g, '&quot;')})">開始錯題特訓（${Math.max(wrongGens.length * 2, 6)} 題起）</button></div></div>`;
   h += `<div class="panel">`;
-  l.forEach((q, n) => { const o = q.opts[q.chosen]; h += `<details class="rv"><summary>${o.correct ? '✔' : '✘'} 第 ${n + 1} 題｜${q.title}${o.correct ? '' : `<span class="bd" style="margin-left:6px;background:var(--ngbg);color:var(--ng)">${o.type}</span>`}</summary><div style="margin-top:10px">${qHead(q)}${feedback(q, q.chosen)}<button class="btn yel" onclick="startGen('${q.gen}')">▶ 練這個考點的變形題</button></div></details>`; });
+  FIG_LAZY = true;
+  l.forEach((q, n) => { const o = q.opts[q.chosen]; h += `<details class="rv"><summary>${o.correct ? '✔' : '✘'} 第 ${n + 1} 題｜${q.title}${o.correct ? '' : `<span class="bd" style="margin-left:6px;background:var(--ngbg);color:var(--ng)">${o.type}</span>`}</summary><div style="margin-top:10px">${qHead(q)}${feedback(q, q.chosen)}<button class="btn yel" onclick="startGen('${q.gen}')">▶ 練這個考點的變形題</button></div></details>`; }); FIG_LAZY = false;
   h += `</div><div class="row"><button class="btn" onclick="startMock()">再考一次</button><button class="btn ghost" onclick="go('rec')">看學習紀錄</button></div>` + sponsor() + foot();
   $('#app').innerHTML = h; mock = null; window.scrollTo(0, 0);
   if (wrongGens.length) say('desk', `${sc * 10} 分！錯最多的是<b>${UNITS[wuS[0][0]].name}</b>。我幫你把錯的 ${wrongGens.length} 個考點排成特訓，要現在練嗎？`, [['🎯 開始特訓', `startDrill(${JSON.stringify(wrongGens).replace(/"/g, '&quot;')})`]]);
@@ -1218,6 +1353,116 @@ function toolsHtml() {
 }
 function calcRun() { const o = document.getElementById('calcOut'); if (!o) return; try { o.innerHTML = TOOLS[curTool].run(); } catch (e) { o.innerHTML = '請確認輸入的數字。'; } }
 function toolsView() { mock = null; drill = null; setNav('tools'); $('#app').innerHTML = `<h1>計算工具</h1><p class="sub">練習題算完想驗證，或現場想快速估算，都可以用這裡。</p>` + toolsHtml() + sponsor() + foot(); calcRun(); window.scrollTo(0, 0); say('present', '選一個工具、輸入數字就會即時算出來。下面有勞動部和法規的官方連結，要查條文可以直接點。'); }
+
+
+// ---------- v8 圖解解析：免費 5 次，之後贊助解鎖（與技師小家教同一套解鎖） ----------
+const FIG_FREE = 5;
+const GRADE_API_DEFAULT = 'https://pingan.mrchenshenhao.workers.dev';
+const isPro = () => { try { return localStorage.getItem('pe_pro') === '1'; } catch (e) { return false; } };
+const gradeApi = () => { try { return (localStorage.getItem('pe_grade_api') || GRADE_API_DEFAULT).trim().replace(/\/+$/, ''); } catch (e) { return GRADE_API_DEFAULT; } };
+const figUsed = () => { try { return Number(localStorage.getItem('oshb_figv') || 0); } catch (e) { return FIG_FREE; } };
+const figInc = () => { const n = figUsed() + 1; try { localStorage.setItem('oshb_figv', n); } catch (e) { } return n; };
+function gcEv(k, t) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: 'oshb-' + k, title: t, event: true }); } catch (e) { } }
+let FIG_LAZY = false; const FIGQ = {}; let figSeq = 0;
+function figShow(q) {
+  return `<div class="stage"><h3><span>圖解</span>${FIG_T[q.fig]}</h3><div class="figbox">${FIG[q.fig](q.hl)}</div><p class="figsrc">依據：${q.src}（法規條文請以全國法規資料庫現行版本為準）</p>${isPro() ? '' : `<p class="fignote">免費圖解解析還剩 <b>${Math.max(0, FIG_FREE - figUsed())}</b> 次，贊助後不限次數。<a href="javascript:void 0" onclick="unlockView()">了解贊助解鎖</a></p>`}</div>`;
+}
+function figLocked(q) {
+  return `<div class="stage"><h3><span>圖解</span>${FIG_T[q.fig]}</h3><div class="figlock"><div class="figblur" aria-hidden="true">${FIG[q.fig]('')}</div><div class="figover"><b>🔒 免費 ${FIG_FREE} 次圖解解析已用完</b><p>贊助作者後，所有背誦題的圖解解析不限次數（與技師小家教同一組解鎖）。</p><button class="btn yel" onclick="unlockView('圖解解析的免費次數已用完，贊助後即可不限次數觀看。')">🔓 贊助解鎖圖解</button></div></div></div>`;
+}
+function figGate(q) { // 已計次或贊助者直接顯示；否則消耗一次免費額度
+  if (q._figOk || isPro()) { if (!q._figOk) { q._figOk = true; gcEv('fig-view-pro', '圖解解析（贊助者）'); } return figShow(q); }
+  if (figUsed() >= FIG_FREE) { gcEv('fig-locked', '圖解解析額度用完'); return figLocked(q); }
+  q._figOk = true; figInc(); gcEv('fig-view', '圖解解析（免費）'); return figShow(q);
+}
+function figHtml(q) {
+  if (!q || !q.fig) return '';
+  if (!FIG_LAZY || q._figOk || isPro()) return figGate(q);
+  const id = 'fq' + (++figSeq); FIGQ[id] = q;
+  return `<div id="${id}" class="stage"><h3><span>圖解</span>${FIG_T[q.fig]}</h3><button class="btn ghost" onclick="this.parentNode.outerHTML=figGate(FIGQ['${id}'])">📐 看圖解解析（免費剩 ${Math.max(0, FIG_FREE - figUsed())} 次）</button></div>`;
+}
+const PRO_H = ['3016851b03e7ef40769ac799','b4f6f39ff25048740209701e','10cc4587078be34f8100013d','b424e148e906680ad38768fa','7782bd06a4e60a4fbfc386c3','e8263d94bc26acd0a25a7b25','b239e17995ce317df559f07f','c3eb36fcbc2aef3a0d090c92','7f09056515744bf4f8248f9f','308c2ec70e99b99be13975c0','ca1e69d07e7639df852ca8e1','0fb78c7a15326a2922cb53fc','de389ae69190558f82c8083d','65a967ee85c83fd1d9f8a6e9','fdf1873e20194cc2af4c8f87','61b305de8993e282979da06b','609d4468550d7101d32b1143','c5d9c189a76d7f50d172e255','8f2d9f54ce4ad8c208b2c07f','0a6a33757f0660e4fa064211','7083f7090b6dd38898d8913c','e531dfd543558412c7c0d4fd','48d410482450719e266a3164','9fbc8ee2b8e68b643a14738a','58bdb0cf869fddc2b4dd446c','82ba3783f1af87bfd74623e3','39dc142c06ad2af1b1395b40','77583234be0e9323835bba1a','05a45da47a6b1247663c852b','ae2c4f135c6d9a3996d2415c','36426910418dfd057384591d','648abf60b82f7d87e8c1ea7a','a41bc7faa1fc9432e3702285','8f7669bfcbc5fe3ffe0ab0a3','1e936674efddfa7e013b0ec5','6786f37a2b43c18b77c80357','6f13f6eb3d8f7cc614cdbc33','5a3509b773053928dba19ab0','14e9af0254b8a537a49ef76d','dcc32aca399a310ccf572366','4d267da1548cc1a5b67e6232','f75fc0af037d6de1565a25cc','d8280441bdac4ef6a5ac8912','bf7dcb356a1f32eb120d2494','ca257aef39a95c768a6b140a','186a0d89ba98142239f6b1e0','de360aee671c751cbc78b7a3','3bdf052cf051d19159a0cc6a','7b4174d5696a182fe558ede2','5bdc6373eef2ec0f09870e62','3f75e55999e14db7673e7b0a','8c17e91dee68dd60ce0e7add','666507d9590a2e3dd27b395e','5ea607e392f5b6d635229b7d','ad7e880dbc1c77d0dd0f1097','4d44459579d7329dbb8f6ba4','53a20f9a6908e7b30b135cd6','ad9b808eedca8fd0097884b4','2223e0ad5998a64bad8db5e2','bed00988c0e3f6cf1771bb5e','094d018f468c9d0354454e59','90cb32e120a14d3e4c53502c','2cbc4ee08119a8437c9aed98','e7096add995dcfc6bc083f2d','dd8b17a447395153d13e237f','842bf2e97ef4c02ed241d100','099106348de7201915613c16','3ec53d2f5571a6c18b4a9ede','cf6c4bfe60f23d965840e4a8','6b8fa25a8a2b34eefe88c42c','b21198d3a3b3697baafe2e98','a8bb3c60a398e12d966338ff','51e7d3114191417d8fde8823','9ea3bed10a49e1fd0e07d625','f2b54fdfc726faed4896cf76','7558cde29d3858ec7fb05498','213f3aed9346ffca2acf5ed7','621f9e805f39d3a1f9d19e08','31614e9101184a90263b0140','ec226bd7b689b0ec41901803','0bf5d6bcfc689b89cd51eb1b','90eb70af919ccb4a4dbcc15c','ec468f4c64bb89ab3a5702fc','efaf5f3031d5e46159cb6fcc','f37ae2f90f9c065bba93023e','996d9e200d49df319638bcc7','fd45226b565d5a65740e595f','1f574e11296b20e8277b0f70','18925d28a83ad2f2d10644b7','8ed0334b3bc0dd30b0fef32a','09c2a9403bf169a36fad434d','00a6d5f4d50370150d025346','1903b58181ebd39cc0c43040','49f11bc76cd387602475be7f','f47022fd27842e32364204b1','8013a04aa906550d4bff3530','b5c059ac27f905d03f4da0ce','944843e4584dd6aa1b62bc8e','4af759253414dad03716b17f','b5955dca7a5a5a051eb87ebc'];
+const DISC_V = 'v1（2026-12-02）';
+const UNLOCK_DISC = `<details id="udisc" class="udisc"><summary>⚖️ 贊助與使用免責聲明（${DISC_V}，請於贊助前閱讀）</summary><ol>
+<li><b>提供者與贊助性質</b>：本網頁由 Portaly 創作者「AI宅運用」個人製作維護，聯絡、申訴與退款請求請透過<a href="${SPONSOR}" target="_blank" rel="noopener noreferrer">Portaly 創作者頁面</a>聯繫作者。贊助為自願支持，<b>贊助 100 元以上</b>可解鎖本頁所列內容；款項由 Portaly 平台代收，付款與收據另依 Portaly 平台條款辦理。</li>
+<li><b>數位內容與 7 日解除權</b>：解鎖功能屬「非以有形媒介提供之數位內容」，會在你<b>付款並通過截圖或解鎖碼驗證後立即提供</b>。如本交易適用消費者保護法，依《通訊交易解除權合理例外情事適用準則》第 2 條第 5 款，經你事先同意並開始提供後，不適用同法第 19 條第 1 項之 7 日解除權。若因本網頁問題而無法解鎖、重複付款或付款未完成，請聯繫作者，作者會協助處理退款或補發解鎖碼。</li>
+<li><b>非官方網站</b>：本網頁為個人製作的學習工具，與勞動部、勞動力發展署技能檢定中心及其他政府機關無任何關聯。題目、圖解與解析為作者依公開法規整理創作，請勿未經同意轉載或販售。</li>
+<li><b>不保證考試結果</b>：題目、解析與圖解僅供練習參考，不保證及格。法規條文與數值請以全國法規資料庫現行條文及主管機關公告為準。</li>
+<li><b>內容正確性</b>：作者盡力確保內容正確，但無法保證完全無誤、即時或完整；若發現錯誤歡迎回報，作者將盡速更正。</li>
+<li><b>服務變更</b>：網頁內容、題庫、功能與免費範圍可能因維護或法規、平台變動而調整，作者會盡量事先公告。已解鎖的圖解解析不會因之後調整而被收回（違反第 7 點者除外）。</li>
+<li><b>解鎖方式</b>：解鎖狀態儲存在你自己裝置的瀏覽器，清除瀏覽資料或更換裝置時，可再輸入同一組解鎖碼。解鎖碼與贊助截圖限本人使用，請勿轉售、分享或提供他人；經查明冒用、偽造截圖或重複使用者，作者得於通知並給予說明機會後撤銷其解鎖。</li>
+<li><b>個人資料</b>：為驗證贊助，你上傳的截圖（可能含姓名、帳號、金額、贊助編號）會經作者的伺服器轉送第三方 AI 服務即時判斷，該服務可能位於境外。作者不另行儲存截圖，僅用於當次驗證。你可選擇不上傳截圖，改向作者索取解鎖碼。請在截圖中塗去不必要的個人資料；依個人資料保護法，你可向作者請求查詢、更正或刪除相關資料。你勾選同意的版本與時間只記錄在你自己的瀏覽器。</li>
+<li><b>責任限制</b>：本網頁為學習輔助工具，依其內容所為之決定請自行判斷；作者因一般過失所生之賠償責任，以你該次贊助金額為限，但因作者故意或重大過失所致者、人身傷害，以及依消費者保護法等法律不得限制或排除之責任，不在此限。</li>
+<li><b>其他</b>：未滿 18 歲者請經法定代理人同意後再贊助。本聲明不影響你依消費者保護法等法律享有的權利；未盡事宜依中華民國法律，消費爭議得依消費者保護法第 47 條由消費關係發生地之法院管轄。</li>
+</ol><p>作者可能修訂本聲明，修訂後會在本頁公布新版本與日期；修訂不影響已完成解鎖者原有的解鎖權益，如修訂對已解鎖者有重大不利影響，將另行取得同意。</p></details>`;
+const UAGREE = `<div class="uagree" id="uagree"><b>✅ 贊助或解鎖前請確認</b>
+<label><input type="checkbox" id="uag1" onchange="uagChk()"> 我已閱讀並同意〈<a href="#udisc" onclick="document.getElementById('udisc').open=true">贊助與使用免責聲明</a>〉（${DISC_V}）。</label>
+<label><input type="checkbox" id="uag2" onchange="uagChk()"> 我了解解鎖內容屬數位內容，<b>於我付款並通過驗證後立即提供</b>；開始提供後，<b>不適用</b>消費者保護法第 19 條的 7 日內解除契約（無條件退款）。</label>
+<div id="uagmsg" class="uagmsg" aria-live="polite"></div></div>`;
+function uagOk() { return !!($('#uag1') && $('#uag1').checked && $('#uag2') && $('#uag2').checked); }
+function uagChk() { const ok = uagOk(); $('#uagmsg').textContent = ''; $('#ushot').disabled = !ok; $('#ugo').classList.toggle('dim', !ok); }
+function uagNeed() { const m = $('#uagmsg'); m.textContent = '請先勾選上面兩個確認項目。'; $('#uagree').scrollIntoView({ behavior: 'smooth', block: 'center' }); return false; }
+function uagSave(how) { try { localStorage.setItem('oshb_consent', JSON.stringify({ v: DISC_V, how, at: new Date().toISOString() })); } catch (e) { } }
+function sponsorGo() {
+  if (!uagOk()) return uagNeed();
+  $('#ugo2').innerHTML = `<div class="uconf"><b>再確認一次</b><ul><li>贊助為自願支持，款項由 Portaly 代收，<b>100 元以上</b>可解鎖背誦題圖解解析不限次數（同一組解鎖也適用技師小家教）。</li><li>付款並通過驗證後立即解鎖，之後不適用 7 日內無條件退款；<b>重複付款或無法解鎖</b>仍可透過 Portaly 創作者頁面聯繫作者退款。</li><li>題目與解析僅供練習，不保證考試結果；本網頁與勞動部、技能檢定中心無關。</li></ul><div class="row" style="margin-top:6px"><a class="btn pri" href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored" onclick="uagSave('sponsor');gcEv('sponsor-go','確認前往贊助');$('#ugo2').innerHTML='<p class=uagmsg>已開啟贊助頁。贊助完成後，回到這裡上傳截圖解鎖。</p>'">確認，前往贊助</a><button class="btn ghost" onclick="$('#ugo2').innerHTML=''">取消</button></div></div>`;
+  return false;
+}
+function unlockView(why) {
+  gcEv('unlock-view', '開啟贊助解鎖頁'); mock = null; drill = null; setNav('');
+  $('#app').innerHTML = `<div class="panel unlock"><h1 style="margin:0 0 6px">🔓 贊助解鎖</h1>${why ? `<p class="enote">${why}</p>` : ''}
+  ${isPro() ? '<p class="enote" style="background:var(--okbg);color:var(--ok)">✅ 這台裝置已經解鎖，圖解解析不限次數。感謝支持！</p>' : ''}
+  <p style="margin:0">贊助作者後即可解鎖：</p><ul style="margin:6px 0;padding-left:20px"><li>📐 背誦題<b>圖解解析不限次數</b>（護欄、施工架、梯子、屋頂、漏電斷路器、噪音等尺寸與數值圖解）</li><li>同一組解鎖也適用<b>工安／職衛技師小家教</b>的贊助功能</li></ul>
+  <p style="font-size:14px;margin:6px 0">免費版可使用：所有練習題、模擬考、錯題特訓、計算工具，以及圖解解析 ${FIG_FREE} 次（已使用 ${Math.min(FIG_FREE, figUsed())} 次）。</p>
+  ${UAGREE}
+  <div class="row"><button class="btn pri dim" id="ugo" onclick="sponsorGo()">☕ 前往贊助</button></div><div id="ugo2"></div>
+  <div class="panel" style="margin:12px 0 0;background:#f4fbf7;border:2px solid var(--ok)"><b>📸 已贊助？上傳贊助成功截圖，立即解鎖</b>
+  <p style="font-size:13px;margin:4px 0">在 Portaly 贊助 <b>100 元以上</b>後，截下「贊助成功」畫面上傳，AI 會檢查平台、金額與日期（14 天內），通過就馬上解鎖。截圖只用來判斷，<b>不會儲存</b>；可以是付款完成畫面或 Portaly 寄來的贊助成功通知信；姓名可先塗掉，但請保留<b>金額</b>與<b>贊助編號</b>。同一張截圖或同一筆贊助只能解鎖一次。</p>
+  <input type="file" id="ushot" accept="image/*" disabled onchange="unlockShot(this)" style="font-size:14px;max-width:100%"><div id="ushotmsg" style="font-size:14px;margin-top:6px"></div></div>
+  <p style="font-size:14px;margin:12px 0 4px">或輸入作者給你的<b>解鎖碼</b>（格式 PE-XXXX-XXXX）：</p>
+  <div class="row" style="margin-top:0"><input id="ucode" class="ucode" placeholder="PE-XXXX-XXXX" autocomplete="off" autocapitalize="characters" onkeydown="if(event.key==='Enter')unlockTry()"><button class="btn pri" onclick="unlockTry()">解鎖</button></div><div id="umsg" style="font-size:14px;margin-top:6px"></div>
+  <p style="font-size:12px;color:var(--mute)">解鎖狀態存在這台裝置的瀏覽器；換手機或清除瀏覽資料後，再輸入一次同一組解鎖碼即可。</p>
+  ${UNLOCK_DISC}
+  <div class="row"><button class="btn ghost" onclick="go('home')">← 回首頁</button></div></div>` + foot();
+  window.scrollTo(0, 0);
+  say('present', '贊助後上傳贊助成功截圖或輸入解鎖碼，圖解解析就不限次數。');
+}
+function shrinkImage(file, max = 1400) {
+  return new Promise((ok, ng) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', 0.88)); };
+    im.onerror = () => { URL.revokeObjectURL(url); ng(new Error('讀不到這張圖片')); };
+    im.src = url;
+  });
+}
+async function unlockShot(inp) {
+  const f = inp.files && inp.files[0], m = $('#ushotmsg'); if (!f) return;
+  if (!uagOk()) { inp.value = ''; return uagNeed(); }
+  const api = gradeApi(); if (!api) { m.textContent = '解鎖服務尚未設定，請改用解鎖碼。'; return; }
+  inp.disabled = true; m.textContent = '⏳ AI 檢查截圖中，約 10～30 秒…';
+  try {
+    const image = await shrinkImage(f);
+    const r = await fetch(api + '/unlock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image }), signal: AbortSignal.timeout ? AbortSignal.timeout(90000) : undefined });
+    const j = await r.json().catch(() => ({}));
+    if (j.ok) { localStorage.setItem('pe_pro', '1'); uagSave('screenshot'); gcEv('unlock-shot', '截圖解鎖成功'); m.innerHTML = '<span style="color:var(--ok)">✅ 確認贊助，解鎖成功！感謝支持。</span>'; setTimeout(() => go('home'), 1200); return; }
+    if (j.why) m.innerHTML = `<span style="color:var(--ng)">沒有通過：${j.why.map(x => String(x).replace(/[<>&]/g, '')).join('；')}。</span><br>請換一張清楚的「贊助成功」截圖再試；若確定已贊助，請私訊作者附上截圖，作者會給你解鎖碼。`;
+    else m.textContent = r.status === 429 ? '太頻繁了，請稍等一分鐘再試。' : '解鎖服務暫時無法使用（' + (j.detail || j.error || r.status) + '），請稍後再試或私訊作者取得解鎖碼。';
+  } catch (e) { m.textContent = '上傳失敗：' + (e.message || e) + '。請稍後再試或改用解鎖碼。'; }
+  inp.disabled = false; inp.value = '';
+}
+async function unlockTry() {
+  const raw = ($('#ucode').value || '').toUpperCase().replace(/[^A-Z0-9]/g, ''), m = $('#umsg');
+  if (raw.length < 10) { m.textContent = '請輸入完整的解鎖碼。'; return; }
+  if (!uagOk()) return uagNeed();
+  try {
+    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('pe-unlock:' + raw));
+    const h = [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 24);
+    if (!PRO_H.includes(h)) { m.innerHTML = '<span style="color:var(--ng)">解鎖碼不正確，請確認後再試。</span>'; return; }
+    localStorage.setItem('pe_pro', '1'); uagSave('code'); gcEv('unlock-code', '解鎖碼解鎖成功');
+    m.innerHTML = '<span style="color:var(--ok)">✅ 解鎖成功！</span>';
+    setTimeout(() => go('home'), 800);
+  } catch (e) { m.textContent = '這個瀏覽器無法驗證解鎖碼（需使用 https 網址開啟）。'; }
+}
 
 // ---------- 學習紀錄 ----------
 let confirmReset = false;
