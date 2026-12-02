@@ -4496,7 +4496,7 @@ function weakGens() {
 }
 function topErr() { const es = Object.entries(S.errs).sort((a, b) => b[1] - a[1]); return es.length ? es[0] : null; }
 function sponsor() { return `<div class="spon"><p>☕ <b>覺得好用？請作者喝杯咖啡</b><br><small style="color:var(--mute)">這個陪考網頁免費使用，贊助能支持持續新增題目與功能。</small></p><a href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored">贊助支持</a></div>`; }
-function certBar() { return `<div class="cert" role="group" aria-label="選擇證照">${Object.entries(CERTS).map(([k, c]) => `<button class="${k === curCert ? 'on' : ''}" onclick="setCert('${k}')" title="${c.full}">${c.icon} ${c.n}</button>`).join('')}</div>`; }
+function certBar() { return `<div class="cert" role="group" aria-label="選擇證照">${Object.entries(CERTS).filter(([k]) => k !== 'all' || curCert === 'all').filter(([k]) => k !== 'all').map(([k, c]) => `<button class="${k === curCert ? 'on' : ''}" onclick="setCert('${k}')" title="${c.full}">${c.icon} ${c.n}</button>`).join('')}</div>`; }
 
 function home() {
   setNav('home');
@@ -4600,7 +4600,7 @@ function cnNum(t) {
 }
 const numsOf = t => (cnNum(t).match(/\d+(?:\.\d+)?/g) || []).map(Number);
 async function numListen() {
-  voiceStop(); setNav('essay');
+  ttsUnlock(); voiceStop(); setNav('essay');
   DV = { mode: 'num', rate: +((JSON.parse(localStorage.getItem('pe_drive') || '{}').r) || 1.05), id: Date.now(), stop: false, qs: [], res: [], list: numPick(10), i: 0, ok: 0 };
   gcEv('num-listen', '法規數值語音抽考');
   try { DV.lock = await navigator.wakeLock.request('screen'); } catch (e) {}
@@ -5022,17 +5022,19 @@ function dailyPlan() {
   const o = { d, must, weak }; try { localStorage.setItem(key, JSON.stringify(o)); } catch (e) {} return o;
 }
 function dailyHtml() {
+  if (curCert === 'all') return `<div class="panel daily"><h2 style="margin:0 0 6px">🎯 你要考哪一個？</h2><p style="margin:0 0 8px;font-size:14px">一次只準備一個類科，選好後題目、每日任務與統計都會只針對這個類科（之後可隨時切換）。</p><div class="row" style="margin:0">${['ise', 'ohe'].map(c => `<button class="btn pri" style="font-size:17px" onclick="setCert('${c}');essayHome()">${CERTS[c].icon} ${CERTS[c].full}</button>`).join('')}</div></div>`;
   const ed = examDate(), t0 = new Date(todayStr() + 'T00:00:00').getTime();
   const left = ed ? Math.round((new Date(ed + 'T00:00:00').getTime() - t0) / 864e5) : null;
-  let h = `<div class="panel daily"><h2 style="margin:0 0 6px">📅 ${left === null ? '設定考試日期，開始倒數' : left > 0 ? `距離考試還有 <b>${left}</b> 天` : left === 0 ? '今天就是考試日，加油！' : '考試日期已過，可以設定下一次考試'}</h2>
-  <div class="row" style="margin:0 0 8px"><input type="date" value="${esc(ed)}" onchange="setExamDate(this.value)" style="font:inherit;padding:6px 8px;border:2px solid var(--line);border-radius:10px">${ed ? '<button class="btn ghost" onclick="setExamDate(\'\')">清除</button>' : '<small style="color:var(--mute)">請依考選部公告的考試日期填寫</small>'}</div>`;
+  const pl0 = dailyPlan(), all0 = pl0.must.concat(pl0.weak), n0 = all0.filter(id => S.essay[id] && (S.essay[id].at || 0) >= t0).length;
+  let h = `<details class="panel daily" style="padding:10px 14px"><summary style="cursor:pointer;font-size:15px"><b>📅 ${left === null ? '設定考試日期' : left > 0 ? `距離考試 ${left} 天` : left === 0 ? '今天考試，加油！' : '設定下一次考試日期'}</b>　｜　今日任務 <b>${n0}／${all0.length}</b>${all0.length && n0 === all0.length ? ' 🎉' : ''}　<small style="color:var(--mute)">點開 ▾</small></summary>
+  <div class="row" style="margin:8px 0"><input type="date" value="${esc(ed)}" onchange="setExamDate(this.value)" style="font:inherit;padding:6px 8px;border:2px solid var(--line);border-radius:10px">${ed ? '<button class="btn ghost" onclick="setExamDate(\'\')">清除</button>' : '<small style="color:var(--mute)">請依考選部公告的考試日期填寫</small>'}</div>`;
   const pl = dailyPlan(), done = id => S.essay[id] && (S.essay[id].at || 0) >= t0;
   const all = pl.must.concat(pl.weak), n = all.filter(done).length;
-  if (!all.length) return h + '</div>';
+  if (!all.length) return h + '</details>';
   const li = id => { const q = essayById(id); return `<li class="${done(id) ? 'dn' : ''}">${done(id) ? '✅' : '⬜'} <a href="javascript:void 0" onclick="gcEv('daily-open','每日任務開題');essayAsk('${id}')">${ESSAY_SUBJ[q.subj].icon} ${esc(q.title.slice(0, 34))}${q.title.length > 34 ? '…' : ''}</a>${done(id) ? `（${S.essay[id].last}／${q.score}）` : ''}</li>`; };
   h += `<p style="margin:0 0 4px"><b>今日任務 ${n}／${all.length}</b>${n === all.length ? '　🎉 今天的任務全部完成！' : left > 0 ? `　<small style="color:var(--mute)">每天 5 題，${left} 天約可練 ${Math.min(left * 5, 9999)} 題</small>` : ''}</p>
   <b style="font-size:14px">📝 今日必練</b><ul style="margin:2px 0 6px;padding-left:4px;list-style:none;font-size:14px">${pl.must.map(li).join('')}</ul>
-  ${pl.weak.length ? `<b style="font-size:14px">💪 弱點補強</b><ul style="margin:2px 0 0;padding-left:4px;list-style:none;font-size:14px">${pl.weak.map(li).join('')}</ul>` : ''}</div>`;
+  ${pl.weak.length ? `<b style="font-size:14px">💪 弱點補強</b><ul style="margin:2px 0 0;padding-left:4px;list-style:none;font-size:14px">${pl.weak.map(li).join('')}</ul>` : ''}</details>`;
   return h;
 }
 function essayHome(subj) {
@@ -5624,7 +5626,7 @@ function essayLocked(q) {
 }
 function proBar() {
   if (isPro()) return '<div class="probar on">🔓 已贊助解鎖：所有年度整份考卷、快速模式無限次。感謝支持！</div>';
-  const yrs = ['ise', 'ohe'].map(c => `${freeYear(c)} 年${CERTS[c].n}`).join('、');
+  const yrs = ['ise', 'ohe'].filter(c => curCert === c || !['ise', 'ohe'].includes(curCert)).map(c => `${freeYear(c)} 年${CERTS[c].n}`).join('、');
   return `<div class="probar">免費版：開放 <b>${yrs}</b>整份考卷、快速模式剩 <b>${quickLeft()}</b> 次。<button class="btn yel" onclick="unlockView()">🔓 贊助解鎖全部年份</button></div>`;
 }
 // 贊助解鎖頁的法律免責聲明（改版時更新 DISC_V，同意紀錄會跟著版本）
@@ -5786,7 +5788,7 @@ function driveHero() {
   <p style="margin:0 0 6px;font-size:14px">語音指令：「<b>再唸一次</b>」重唸題目、「<b>下一點</b>」分點、「<b>跳過</b>」換下一題、「<b>結束練習</b>」停止。超過 20 秒沒說話也會自動交卷。需要算式的計算題不會出現在行車模式。</p>
   <p style="margin:0 0 8px;font-size:13px;color:#ffd34d">⚠️ 請在停車時設定好、把手機固定在支架上再出發，開車時不要看或操作手機，注意路況優先。${isPro() ? '' : `免費版與快速模式共用次數（剩 ${quickLeft()} 次）。`}</p>
   ${ok ? `<div class="dvopt">題數 <select id="dvN">${[3, 5, 10].map(n => `<option ${+o.n === n ? 'selected' : ''}>${n}</option>`).join('')}</select>　語速 <select id="dvR">${[['0.9', '慢'], ['1.05', '一般'], ['1.25', '快']].map(([v, t]) => `<option value="${v}" ${(o.r || '1.05') === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
-  <div class="row" style="margin-top:6px">${certs.map(c => `<button class="btn pri" style="font-size:18px" onclick="driveStart('${c}')">🚗 開始 ${CERTS[c].n}</button>`).join('')}</div>`
+  <div class="row" style="margin-top:6px"><button class="btn" onclick="ttsTest()">🔊 先測試聲音</button>${certs.map(c => `<button class="btn pri" style="font-size:18px" onclick="driveStart('${c}')">🚗 開始 ${CERTS[c].n}</button>`).join('')}</div><div id="dvtest" style="font-size:14px;margin-top:6px"></div>`
   : '<p>這個瀏覽器不支援語音朗讀或語音辨識，請改用 Android 的 Chrome 或 iPhone 的 Safari。</p>'}</div>`;
 }
 function dvVoice() {
@@ -5794,18 +5796,34 @@ function dvVoice() {
   return vs.find(v => /zh[-_]TW/i.test(v.lang)) || vs.find(v => /zh[-_](Hant|HK)/i.test(v.lang)) || vs.find(v => /^zh/i.test(v.lang)) || null;
 }
 // 朗讀：長文切成短句（Chrome 長句會被截斷），回傳 Promise；暫停或結束時立刻停
+// iPhone／Chrome 規定第一句朗讀要在「按下按鈕的當下」開始，否則整段都不會出聲：按鈕一按就先念一個靜音字解鎖
+function ttsUnlock() { try { if (speechSynthesis.speaking) speechSynthesis.cancel(); speechSynthesis.resume(); const u = new SpeechSynthesisUtterance('。'); u.lang = 'zh-TW'; u.volume = 0.01; speechSynthesis.speak(u); speechSynthesis.getVoices(); } catch (e) {} }
+function ttsTest() {
+  ttsUnlock(); const u = new SpeechSynthesisUtterance('聲音測試，聽得到就可以開始練習。'); u.lang = 'zh-TW'; const v = dvVoice(); if (v) u.voice = v;
+  u.rate = +(($('#dvR') || {}).value || 1.05); const m = $('#dvtest'); let ok = false;
+  u.onstart = () => { ok = true; if (m) m.textContent = '🔊 播放中…'; }; u.onend = () => { if (m) m.textContent = '✅ 有聽到就可以開始；沒聽到請看下方說明。'; };
+  setTimeout(() => speechSynthesis.speak(u), 150);
+  setTimeout(() => { if (!ok && m) m.innerHTML = '❌ 這支手機的瀏覽器沒有發出聲音。請：①調高<b>媒體音量</b>（不是鈴聲音量）②iPhone 關閉靜音鍵 ③Android 到「設定 → 文字轉語音」確認已安裝<b>中文（台灣）</b>語音 ④改用 Chrome（Android）或 Safari（iPhone）開啟。'; }, 3500);
+  gcEv('drive-tts-test', '行車模式測試聲音');
+}
 function dvSay(text) {
   return new Promise(ok => {
     if (!DV || DV.stop) return ok();
-    speechSynthesis.cancel();
+    // Chrome：cancel 後立刻 speak 會被吞掉，所以只在正在念時才 cancel，並稍等再念
+    const busy = speechSynthesis.speaking || speechSynthesis.pending; if (busy) speechSynthesis.cancel();
     const parts = String(text).replace(/<[^>]+>/g, '').replace(/[\u2474-\u2487]/g, c => '第' + (c.charCodeAt(0) - 0x2473) + '小題，').replace(/[≤≦]/g, '小於等於').replace(/[≥≧]/g, '大於等於').replace(/\s+/g, ' ').split(/(?<=[。！？；：\n])/).reduce((a, x) => { const l = a[a.length - 1]; if (l && (l + x).length < 90) a[a.length - 1] = l + x; else if (x.trim()) a.push(x); return a; }, []);
     let i = 0; const v = dvVoice(), id = DV.id;
     const next = () => {
+      clearTimeout(DV && DV.ttsDog);
       if (!DV || DV.stop || DV.id !== id || i >= parts.length) return ok();
-      const u = new SpeechSynthesisUtterance(parts[i++]); u.lang = 'zh-TW'; if (v) u.voice = v; u.rate = DV.rate;
-      u.onend = next; u.onerror = next; speechSynthesis.speak(u);
+      const t = parts[i++], u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; if (v) u.voice = v; u.rate = DV.rate;
+      let done = false; const fin = () => { if (done) return; done = true; next(); };
+      u.onend = fin; u.onerror = fin;
+      // 有些 Android 不會觸發 onend：依字數估時間，逾時就接下一句，流程不會卡住
+      DV.ttsDog = setTimeout(fin, Math.max(4000, t.length * 380 / DV.rate + 1500));
+      speechSynthesis.resume(); speechSynthesis.speak(u);
     };
-    next();
+    setTimeout(next, busy ? 200 : 30);
   });
 }
 function dvBeep(f = 880) { try { const a = DV.ac || (DV.ac = new (window.AudioContext || window.webkitAudioContext)()); const o = a.createOscillator(), g = a.createGain(); o.frequency.value = f; g.gain.value = 0.15; o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + 0.18); } catch (e) {} }
@@ -5818,7 +5836,7 @@ function dvUi(st) {
   $('#dvpause').textContent = DV.pause ? '▶️ 繼續' : '⏸ 暫停';
 }
 async function driveStart(cert) {
-  voiceStop(); setNav('essay');
+  ttsUnlock(); voiceStop(); setNav('essay');
   if (!quickLeft()) return unlockView(`免費版的 ${FREE_QUICK} 次快速／行車模式已經用完。贊助後不限次數。`);
   const n = +($('#dvN') || {}).value || 3, rate = +($('#dvR') || {}).value || 1.05;
   try { localStorage.setItem('pe_drive', JSON.stringify({ n, r: String(rate) })); } catch (e) {}
@@ -5835,7 +5853,7 @@ async function driveStart(cert) {
   try { DV.lock = await navigator.wakeLock.request('screen'); } catch (e) {}
   $('#app').innerHTML = `<div class="dvbox"><h2>🚗 行車模式・${CERTS[cert].n}</h2><div class="dvst" id="dvst"></div><div class="dvq" id="dvq"></div><div class="dvans" id="dvans"></div>
   <div class="dvbtns"><button class="btn" id="dvpause" onclick="drivePause()">⏸ 暫停</button><button class="btn" onclick="driveCmd('repeat')">🔁 再唸一次</button><button class="btn" onclick="driveCmd('done')">📤 作答完畢</button><button class="btn" onclick="driveCmd('skip')">⏭ 跳過</button></div>
-  <div class="row"><button class="btn ghost" style="color:#fff" onclick="driveEnd(true)">⏹ 結束練習</button></div></div><div id="dvlog"></div>`;
+  <div class="row"><button class="btn" style="background:transparent;color:#fff;border-color:#ffffff80" onclick="driveEnd(true)">⏹ 結束練習</button></div></div><div id="dvlog"></div>`;
   window.scrollTo(0, 0); const tu = $('#tutor'); if (tu) tu.style.display = 'none';
   await dvSay(`行車模式開始，共 ${qs.length} 題。每題唸完會嗶一聲，請直接回答，說完請說：作答完畢。`);
   driveAsk();
