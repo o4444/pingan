@@ -69,6 +69,7 @@ tr:last-child td{border-bottom:0}
   <div class="kpi"><div class="l">工具數</div><div class="v" id="kTools">–</div></div>
   <div class="kpi"><div class="l">全站瀏覽（區間）</div><div class="v" id="kTotal">–</div></div>
   <div class="kpi"><div class="l">工具頁瀏覽合計</div><div class="v" id="kSum">–</div></div>
+  <div class="kpi"><div class="l">贊助點擊（區間）</div><div class="v" id="kSp">–</div></div>
   <div class="kpi"><div class="l">最熱門</div><div class="v" id="kTop" style="font-size:18px">–</div></div>
 </div>
 
@@ -77,6 +78,7 @@ tr:last-child td{border-bottom:0}
     <th data-s="name">工具</th>
     <th data-s="views" class="num">瀏覽次數 ▾</th>
     <th data-s="clicks" class="num hide-m" title="首頁「其他工具」區塊被點進來的次數">首頁導流</th>
+    <th data-s="sponsor" class="num" title="點贊助按鈕（跳到 Portaly）的次數；實際有沒有付款請看 Portaly 後台">贊助點擊</th>
     <th data-s="updated" class="hide-m">最後更新</th>
     <th>連結</th>
   </tr></thead>
@@ -86,6 +88,7 @@ tr:last-child td{border-bottom:0}
 <p class="foot">
   ➕ 新增工具：在本頁原始碼的 <code>TOOLS</code> 清單加一行即可。<br>
   「首頁導流」= 平安收工首頁「其他工具」卡片的點擊事件（tool-xxx）。<br>
+  「贊助點擊」= 該頁贊助按鈕被點的次數（只算點擊，實際贊助請看 Portaly 後台）。<br>
   沒有數字時：請到 GoatCounter → Settings → 勾選「Allow adding visitor counts on your website」。
 </p>
 </div>
@@ -185,6 +188,7 @@ function render() {
         <div class="url">${url}</div></td>
       <td class="num viz"><div class="b" style="width:${w}%"></div><span>${r.loading ? "…" : fmt(r.views)}</span></td>
       <td class="num hide-m">${r.loading ? "…" : (r.key ? fmt(r.clicks) : '<span class="dim">—</span>')}</td>
+      <td class="num">${r.loading ? "…" : (r.sponsor ? `<b style="color:var(--ok)">${fmt(r.sponsor)}</b>` : '<span class="dim">0</span>')}</td>
       <td class="hide-m">${r.commit ? `<a class="${fresh ? "fresh" : "dim"}" href="${r.commit.url}" target="_blank" rel="noopener" title="${r.commit.msg.replace(/"/g, "&quot;")}">${ago(r.commit.date)}</a>` : '<span class="dim">–</span>'}</td>
       <td class="acts"><a class="btn" href="${url}" target="_blank" rel="noopener">開啟</a>
         <button class="btn" data-copy="${url}">複製</button></td>
@@ -194,6 +198,7 @@ function render() {
   $("#kTools").textContent = rows.length;
   const sum = done.reduce((s, r) => s + (r.views || 0), 0);
   $("#kSum").textContent = done.length ? fmt(sum) : "…";
+  $("#kSp").textContent = done.length ? fmt(done.reduce((s, r) => s + (r.sponsor || 0), 0)) : "…";
   const top = [...done].sort((a, b) => (b.views || 0) - (a.views || 0))[0];
   $("#kTop").textContent = top && top.views ? top.name : "–";
   document.querySelectorAll("th[data-s]").forEach(th => {
@@ -204,14 +209,14 @@ function render() {
 async function load() {
   counterOff = false;
   $("#note").classList.remove("show");
-  rows = TOOLS.map(t => ({...t, views: null, clicks: null, commit: rows.find(r => r.key === t.key)?.commit || null, loading: true}));
+  rows = TOOLS.map(t => ({...t, views: null, clicks: null, sponsor: null, commit: rows.find(r => r.key === t.key)?.commit || null, loading: true}));
   $("#kTotal").textContent = "…";
   render();
   count("TOTAL").then(n => { $("#kTotal").textContent = fmt(n); });
   await Promise.all(rows.map(async r => {
     const path = "/pingan/" + (r.key ? r.key + "/" : "");
-    const [v, c] = await Promise.all([count(path), r.key ? count("tool-" + r.key + "/pingan/") : Promise.resolve(null)]);
-    r.views = v; r.clicks = c; r.loading = false;
+    const [v, c, sp] = await Promise.all([count(path), r.key ? count("tool-" + r.key + "/pingan/") : Promise.resolve(null), count("sponsor" + path)]);
+    r.views = v; r.clicks = c; r.sponsor = sp; r.loading = false;
     render();
   }));
   if (counterOff) {
