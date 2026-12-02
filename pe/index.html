@@ -34,6 +34,7 @@ nav button{white-space:nowrap}
 .enote{background:#fff7e0;border:1px solid #f0d58a;border-radius:10px;padding:8px 12px;font-size:14px;color:#7a5a00;margin:12px 0}
 .eans{width:100%;min-height:260px;font:inherit;font-size:16px;line-height:1.7;padding:12px;border:2px solid var(--line);border-radius:10px;resize:vertical;color:var(--ink)}
 .eans:focus{outline:none;border-color:var(--hi)}
+.vrow{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}.vrow small{color:var(--mute);font-size:12px;flex:1;min-width:200px}.vbtn{margin:0}.vbtn.on{background:var(--ng);color:#fff;border-color:var(--ng)}.vlive{width:100%;font-size:13px;color:var(--blue)}
 .ecount{font-size:13px;color:var(--mute);text-align:right;margin-top:4px}
 .ept{border-top:1px solid var(--line);padding:10px 0}.ept small{color:var(--mute)}
 .eself{display:flex;gap:16px;margin-top:6px;flex-wrap:wrap}.eself label{cursor:pointer}
@@ -4195,7 +4196,7 @@ setTimeout(() => document.querySelectorAll('.tsw button').forEach(b => b.classLi
 function tutorToggle() { clearTimeout(say._t); tutorMin = !$('#tutor').classList.contains('min'); $('#tutor').classList.toggle('min', tutorMin); }
 setTimeout(() => { const im = $('#timg'); if (im) im.onclick = tutorToggle; }, 0);
 
-function setNav(v) { document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
+function setNav(v) { voiceStop(); document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
 function go(v) { mock = null; drill = null; if (v === 'home') home(); else if (v === 'rec') records(); else if (v === 'tools') { toolsView(); return; } window.scrollTo(0, 0); }
 function pct(o) { return o && o.n ? Math.round(o.c / o.n * 100) : null; }
 
@@ -4562,12 +4563,14 @@ function essayDraft(id, v) {
 const ESSAY_NOTE = `<div class="enote">⚠️ 交卷後答案會送到 AI 批改，<b>請勿填寫姓名、電話等個人資料</b>。AI 依評分要點給分，<b>分數僅供練習參考</b>，不代表實際閱卷結果。</div>`;
 
 function essayHome(subj) {
+  voiceStop();
   mock = null; drill = null; essayCur = null; essaySubj = subj || null; setNav('essay');
   const subs = Object.entries(ESSAY_SUBJ).filter(([k, s]) => curCert === 'all' || s.cert === curCert || (s.cert === 'law' && curCert !== 'law'));
   const qs = ESSAYS.filter(essayInCert), done = qs.filter(q => S.essay[q.id]);
   let h = `<h1>✍️ 申論題 AI 批改</h1>${certBar().replace(/setCert\('(\w+)'\)/g, "setCert('$1');essayHome()")}<p class="sub">目前：<b>${certName()}</b>　共 ${qs.length} 題：📜 歷屆題 ${qs.filter(q => srcKind(q) === 'past').length}、🔥 近年可能考題 ${qs.filter(q => srcKind(q) === 'hot').length}、📘 基礎練習 ${qs.filter(q => srcKind(q) === 'base').length}。歷屆題依考選部試題改寫，原題請至<a href="${MOEX_Q}" target="_blank" rel="noopener">考選部考畢試題查詢</a>。在作答欄寫完按「交卷批改」，AI 會依評分要點逐點給分、指出缺漏，再給你參考答案。AI 無法使用時，可改成對照評分要點自己評分。</p>`;
   if (done.length) { const sum = done.reduce((s, q) => s + S.essay[q.id].last, 0), max = done.reduce((s, q) => s + q.score, 0); h += `<div class="stat"><div><b>${done.length}</b><small>已作答題數</small></div><div><b>${Math.round(sum / max * 100)}%</b><small>最近一次平均得分率</small></div><div><b>${done.filter(q => S.essay[q.id].last / q.score < 0.6).length}</b><small>未達 60% 的題目</small></div></div>`; }
   h += paperListHtml();
+  h += passEstHtml();
   h += `<div class="efil" role="group" aria-label="題目來源">${[['all', '全部'], ['past', '📜 歷屆題'], ['hot', '🔥 可能考題'], ['base', '📘 基礎練習'], ['todo', '尚未作答'], ['low', '未達 60%']].map(([k, n]) => `<button class="${essayFilter === k ? 'on' : ''}" onclick="essayFilter='${k}';essayHome()">${n}</button>`).join('')}</div>`;
   const fil = q => essayFilter === 'all' || srcKind(q) === essayFilter || (essayFilter === 'todo' && !S.essay[q.id]) || (essayFilter === 'low' && S.essay[q.id] && S.essay[q.id].last / q.score < 0.6);
   for (const [k, s] of subs) {
@@ -4583,7 +4586,7 @@ function essayAsk(id) {
   const q = essayById(id); if (!q) return essayHome(); essayCur = q; setNav('essay');
   const s = ESSAY_SUBJ[q.subj], d = essayDraft(id);
   $('#app').innerHTML = `<div class="panel"><div class="badges"><span class="bd">${CERTS[s.cert].icon} ${CERTS[s.cert].n}・${s.n}</span><span class="bd lv">配分 ${q.score} 分</span>${srcBadge(q)}</div><div class="stem">${esc(q.title)}</div>${srcKind(q) === 'past' ? `<p style="font-size:13px;color:var(--mute);margin:4px 0 0">題目依考選部歷屆試題改寫，原題請見<a href="${MOEX_Q}" target="_blank" rel="noopener">考選部考畢試題查詢</a>。</p>` : ''}
-  ${ESSAY_NOTE}<textarea id="eans" class="eans" maxlength="${ESSAY_MAX}" placeholder="在這裡作答。建議分點寫：一、… 二、…，每點先寫關鍵字，再補一兩句說明。" oninput="essayInput()">${esc(d)}</textarea>
+  ${ESSAY_NOTE}<textarea id="eans" class="eans" maxlength="${ESSAY_MAX}" placeholder="在這裡作答。建議分點寫：一、… 二、…，每點先寫關鍵字，再補一兩句說明。" oninput="essayInput()">${esc(d)}</textarea>${micHtml('eans')}
   <div class="ecount"><span id="ecnt">${d.length}</span> / ${ESSAY_MAX} 字　草稿會自動存在這台裝置</div>
   <div class="row"><button class="btn pri" id="egrade" onclick="essayGrade()">📤 交卷批改</button><button class="btn" onclick="essaySelf()">✅ 對照要點自己評分</button><button class="btn ghost" onclick="essayHome()">回題目列表</button></div></div><div id="efb"></div>` + sponsor();
   window.scrollTo(0, 0);
@@ -4592,7 +4595,7 @@ function essayAsk(id) {
 function essayInput() { const t = $('#eans'); if (!t) return; $('#ecnt').textContent = t.value.length; clearTimeout(essayInput._t); essayInput._t = setTimeout(() => essayDraft(essayCur.id, t.value), 400); }
 
 async function essayGrade() {
-  const q = essayCur, t = $('#eans'); if (!q || !t) return;
+  voiceStop(); const q = essayCur, t = $('#eans'); if (!q || !t) return;
   const ans = t.value.trim();
   if (ans.length < 20) { say('stand', '答案太短了，至少寫幾個重點再交卷喔！'); t.focus(); return; }
   essayDraft(q.id, t.value);
@@ -4617,7 +4620,7 @@ async function essayGrade() {
 
 // 離線備案：對照評分要點自我評分
 function essaySelf(why) {
-  const q = essayCur; if (!q) return;
+  voiceStop(); const q = essayCur; if (!q) return;
   const t = $('#eans'); if (t) essayDraft(q.id, t.value);
   $('#efb').innerHTML = `<div class="panel"><h2>✅ 對照評分要點自己評分</h2>${why ? `<p class="enote" style="margin-top:0">${why}</p>` : ''}<p style="font-size:14px;color:var(--mute);margin-top:0">逐點檢查你的答案：寫完整且正確選「完整」，只寫到關鍵字或說明不完整選「部分」（給一半），沒寫到或寫錯選「沒寫」。請誠實評分，才知道要補哪裡。</p>
   ${q.pts.map((p, i) => `<div class="ept"><div><b>${i + 1}.</b> ${esc(p[0])} <small>（${p[1]} 分）</small></div><div class="eself" role="radiogroup">${[['full', '完整'], ['half', '部分'], ['none', '沒寫']].map(([v, n]) => `<label><input type="radio" name="es${i}" value="${v}"${v === 'none' ? ' checked' : ''}> ${n}</label>`).join('')}</div></div>`).join('')}
@@ -4689,7 +4692,7 @@ function paperStart(id) {
   $('#app').innerHTML = `<div class="panel"><div class="badges"><span class="bd src past">📜 ${p.year} 年 ${CERTS[p.cert].full || CERTS[p.cert].n}</span><span class="bd lv">${esc(p.name)}・100 分</span></div>
   <p style="margin:6px 0 0;font-size:14px">考試時間 ${p.min} 分鐘（倒數僅供參考，時間到不會自動交卷）。題目依考選部 ${p.year} 年試題改寫，原題請見<a href="${MOEX_Q}" target="_blank" rel="noopener">考選部考畢試題查詢</a>。</p>
   <div class="ptimer" id="ptimer">⏱ 剩餘 ${p.min}:00</div>${ESSAY_NOTE}</div>
-  ${qs.map((q, n) => `<div class="panel"><div class="badges"><span class="bd lv">第 ${n + 1} 題・${q.score} 分</span></div><div class="stem">${esc(q.title)}</div><textarea id="pa${n}" class="eans" maxlength="${ESSAY_MAX}" placeholder="作答區（分點寫：一、二、三…）" oninput="paperInput(${n})">${esc(essayDraft('P:' + p.id + ':' + q.id))}</textarea><div class="ecount"><span id="pc${n}">0</span> / ${ESSAY_MAX} 字</div></div>`).join('')}
+  ${qs.map((q, n) => `<div class="panel"><div class="badges"><span class="bd lv">第 ${n + 1} 題・${q.score} 分</span></div><div class="stem">${esc(q.title)}</div><textarea id="pa${n}" class="eans" maxlength="${ESSAY_MAX}" placeholder="作答區（分點寫：一、二、三…）" oninput="paperInput(${n})">${esc(essayDraft('P:' + p.id + ':' + q.id))}</textarea>${micHtml('pa' + n)}<div class="ecount"><span id="pc${n}">0</span> / ${ESSAY_MAX} 字</div></div>`).join('')}
   <div class="panel"><div class="row" style="margin-top:0"><button class="btn pri" id="psubmit" onclick="paperSubmit()">📤 整份交卷批改</button><button class="btn ghost" onclick="paperQuit()">離開（草稿會保留）</button></div><div id="pprog" style="margin-top:8px;font-size:14px"></div></div><div id="pfb"></div>` + sponsor();
   qs.forEach((q, n) => { $('#pc' + n).textContent = $('#pa' + n).value.length; });
   clearInterval(paperTimer); paperTimer = setInterval(() => { const el = $('#ptimer'); if (!el || !paperCur) return clearInterval(paperTimer); const left = p.min * 60 - Math.floor((Date.now() - paperCur.start) / 1000); el.textContent = left > 0 ? `⏱ 剩餘 ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : '⏱ 時間到！可以繼續寫完再交卷'; if (left <= 0) el.classList.add('over'); }, 1000);
@@ -4697,7 +4700,7 @@ function paperStart(id) {
   say('cross', `${p.year} 年${CERTS[p.cert].n}「${p.name}」整份考卷，共 ${qs.length} 題。<br>像正式考試一樣，先把會的寫完，<b>每題都要寫</b>（任一科 0 分就不及格），寫完按最下面的「整份交卷」。`);
 }
 function paperInput(n) { const p = paperCur && paperCur.p; if (!p) return; const t = $('#pa' + n); $('#pc' + n).textContent = t.value.length; clearTimeout(paperInput['_' + n]); paperInput['_' + n] = setTimeout(() => essayDraft('P:' + p.id + ':' + p.qs[n], t.value), 400); }
-function paperQuit() { clearInterval(paperTimer); paperCur = null; essayHome(); }
+function paperQuit() { voiceStop(); clearInterval(paperTimer); paperCur = null; essayHome(); }
 
 async function gradeOne(q, ans) {
   const api = gradeApi(); if (!api) throw new Error('AI 批改服務尚未設定');
@@ -4719,7 +4722,7 @@ async function paperSubmit() {
   const empty = ans.map((a, n) => a ? 0 : n + 1).filter(Boolean);
   if (empty.length && !confirmInline(`第 ${empty.join('、')} 題還沒寫，空白會以 0 分計。仍要交卷嗎？`)) return;
   ans.forEach((a, n) => essayDraft('P:' + p.id + ':' + qs[n].id, $('#pa' + n).value));
-  c.done = true; clearInterval(paperTimer); c.mins = Math.round((Date.now() - c.start) / 60000);
+  voiceStop(); c.done = true; clearInterval(paperTimer); c.mins = Math.round((Date.now() - c.start) / 60000);
   document.querySelectorAll('textarea[id^="pa"]').forEach(t => { t.readOnly = true; });
   const btn = $('#psubmit'); btn.disabled = true;
   c.res = []; const prog = $('#pprog');
@@ -4764,9 +4767,110 @@ function paperResult() {
   <details style="font-size:13px;color:var(--mute)"><summary>及格標準說明</summary><p>${PASS_RULE}</p></details></div>`;
   if (weakQ.length) h += `<div class="panel weak"><h2>📌 需要加強的地方</h2><p style="margin-top:0">以下題目得分未達 6 成，點進去看逐要點批改與參考答案，修改後單題再交一次：</p>${weakQ.map(([q, n]) => `<button class="btn ghost" onclick="essayAsk('${q.id}')">第 ${n + 1} 題（${sc[n]}／${q.score}）${esc(q.title.slice(0, 16))}…</button>`).join('')}</div>`;
   h += `<div class="panel"><h2>📖 各題評分與參考答案</h2>${qs.map((q, n) => `<details class="rv"><summary>第 ${n + 1} 題・${sc[n]}／${q.score} 分</summary><table class="etab">${c.res[n].pts.map((x, i) => `<tr><td>${esc(q.pts[i][0])}${x.note ? `<br><small>${esc(x.note)}</small>` : ''}</td><td class="${x.got >= x.max ? 'eok' : x.got > 0 ? 'ehalf' : 'eng'}">${x.got}／${x.max}</td></tr>`).join('')}</table><div class="eref">${q.ref}</div></details>`).join('')}</div>
-  <div class="row"><button class="btn" onclick="paperStart('${p.id}')">再寫一次這份考卷</button><button class="btn ghost" onclick="essayHome()">回申論題</button></div>`;
+  <div class="row"><button class="btn" onclick="paperStart('${p.id}')">再寫一次這份考卷</button><button class="btn ghost" onclick="essayHome()">回申論題</button></div>` + passEstHtml(p.cert);
   $('#pfb').innerHTML = h; $('#pfb').scrollIntoView({ behavior: 'smooth' });
   say(pass ? 'clap' : 'desk', pass ? `<b>${total}</b> 分，達到 60 分及格標準！技師考試是六科平均，其他科也要穩住。` : `<b>${total}</b> 分，距 60 分還差 <b>${gap}</b> 分。先看未達 6 成的題目缺了哪些要點，補強後再考一次。`);
+}
+
+// ---------- 語音作答：用說的快速打出答案大綱（Web Speech API） ----------
+const VSR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const VNUM = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
+let vRec = null, vId = null;
+function micHtml(id) {
+  return `<div class="vrow"><button type="button" class="btn vbtn" id="vb_${id}" onclick="voiceToggle('${id}')">🎤 語音作答</button><small>用說的比打字快：說「<b>下一點</b>」自動編號（一、二、三…），「換行」「逗號」「句號」「頓號」會轉成符號。說完按一下停止。</small><div class="vlive" id="vl_${id}"></div></div>`;
+}
+function voiceText(t, s, before) {
+  s = s.replace(/逗號/g, '，').replace(/句號/g, '。').replace(/頓號/g, '、').replace(/冒號/g, '：').replace(/問號/g, '？').replace(/換行/g, '\n');
+  let out = '';
+  s.split('下一點').forEach((part, i) => {
+    if (i) {
+      const n = ((before + out).match(/^(十一|十二|[一二三四五六七八九十])、/gm) || []).length + 1;
+      out += ((before + out) && !/\n$/.test(before + out) ? '\n' : '') + (VNUM[n - 1] || n) + '、';
+    }
+    out += part;
+  });
+  return out;
+}
+function voiceInsert(t, s) {
+  if (!s || t.readOnly) return;
+  const a = t.selectionStart ?? t.value.length, b = t.selectionEnd ?? a;
+  const ins = voiceText(t, s, t.value.slice(0, a));
+  const v = (t.value.slice(0, a) + ins + t.value.slice(b)).slice(0, t.maxLength > 0 ? t.maxLength : 1e9);
+  t.value = v; const p = Math.min(v.length, a + ins.length); t.setSelectionRange(p, p);
+  t.dispatchEvent(new Event('input'));
+}
+function voiceStop() {
+  const id = vId; vId = null;
+  if (vRec) { try { vRec.stop(); } catch (e) {} vRec = null; }
+  if (id) { const b = $('#vb_' + id), l = $('#vl_' + id); if (b) { b.textContent = '🎤 語音作答'; b.classList.remove('on'); } if (l) l.textContent = ''; }
+}
+function voiceToggle(id) {
+  const t = $('#' + id), l = $('#vl_' + id); if (!t) return;
+  if (vId === id) return voiceStop();
+  voiceStop();
+  if (!VSR) { l.innerHTML = '這個瀏覽器不支援網頁語音辨識（建議用 Chrome 或 Safari）。也可以點作答框，改用<b>手機鍵盤上的麥克風</b>語音輸入，一樣很快。'; return; }
+  if (t.readOnly) { l.textContent = '已交卷，不能再修改。'; return; }
+  const r = new VSR(); r.lang = 'zh-TW'; r.continuous = true; r.interimResults = true;
+  r.onresult = e => {
+    let tmp = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) { const x = e.results[i]; if (x.isFinal) voiceInsert(t, x[0].transcript.trim()); else tmp += x[0].transcript; }
+    const ll = $('#vl_' + id); if (ll) ll.textContent = tmp ? '🗣 ' + tmp : '🎙 聆聽中…';
+  };
+  r.onerror = e => {
+    const ll = $('#vl_' + id);
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { voiceStop(); if (ll) ll.textContent = '麥克風權限被拒絕：請在瀏覽器網址列旁允許使用麥克風，或改用手機鍵盤的語音輸入。'; }
+    else if (e.error === 'network') { voiceStop(); if (ll) ll.textContent = '語音辨識需要網路連線，請確認網路後再試。'; }
+  };
+  // 部分瀏覽器靜默一段時間會自動結束：使用者沒按停止就自動接續
+  r.onend = () => { if (vId === id && vRec === r) { try { r.start(); } catch (e) { voiceStop(); } } };
+  vRec = r; vId = id;
+  try { r.start(); } catch (e) { voiceStop(); l.textContent = '無法啟動語音辨識：' + e.message; return; }
+  const b = $('#vb_' + id); b.textContent = '⏹ 停止語音'; b.classList.add('on'); l.textContent = '🎙 聆聽中…請開始說';
+  t.focus(); if (t.selectionStart == null || document.activeElement !== t) t.setSelectionRange(t.value.length, t.value.length);
+}
+
+// ---------- 過關機率：依考試科目數、每科題數與配分，用作答紀錄估算 ----------
+const EXAM_SUBJ = { ise: ['law', 'iseMgt', 'iseEng', 'iseErg', 'iseIH', 'iseRisk'], ohe: ['law', 'oheHaz', 'oheHlth', 'oheCtl', 'oheMon', 'oheRisk'] };
+function normCdf(z) { const t = 1 / (1 + 0.2316419 * Math.abs(z)), d = 0.3989423 * Math.exp(-z * z / 2), p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; }
+// 該科實際考卷平均題數（多為 4～5 題、每題 20～25 分）
+function subjQn(cert, s) { const ps = PAPERS.filter(p => p.cert === cert && p.qs[0] && (essayById(p.qs[0]) || {}).subj === s); return ps.length ? ps.reduce((a, p) => a + p.qs.length, 0) / ps.length : 4; }
+function passEst(cert) {
+  const PRIOR = 0.4; // 尚未練習的科目暫以 40 分估
+  const subj = EXAM_SUBJ[cert].map(s => {
+    const rs = ESSAYS.filter(q => q.subj === s && S.essay[q.id]).map(q => S.essay[q.id].last / q.score);
+    const n = rs.length, k = subjQn(cert, s);
+    const m = n ? rs.reduce((a, b) => a + b, 0) / n : PRIOR;
+    // 題目間得分率的變異：樣本少時向 0.04（標準差 20%）收縮
+    const v0 = n > 1 ? rs.reduce((a, b) => a + (b - m) ** 2, 0) / (n - 1) : 0.04, v = (v0 * n + 0.04 * 3) / (n + 3);
+    // 一科成績 = k 題加總：考卷抽題的變異 v/k，加上「平均能力估不準」的變異 v/n（未練習給大的不確定）
+    const sd = 100 * Math.sqrt(v / k + (n ? v / n : 0.06));
+    return { s, n, k, mean: 100 * m, sd, zero: n === 0 };
+  });
+  const mu = subj.reduce((a, x) => a + x.mean, 0) / 6, sd = Math.sqrt(subj.reduce((a, x) => a + x.sd * x.sd, 0)) / 6;
+  return { subj, mu, sd, p60: normCdf((mu - 60) / sd), p50: normCdf((mu - 50) / sd), done: subj.filter(x => !x.zero).length, total: subj.reduce((a, x) => a + x.n, 0) };
+}
+function passEstHtml(cert) {
+  const cs = cert ? [cert] : curCert === 'ise' || curCert === 'ohe' ? [curCert] : ['ise', 'ohe'];
+  return cs.map(c => {
+    const e = passEst(c); if (!e.total) return `<div class="panel"><h2>🎯 ${CERTS[c].n}過關機率</h2><p style="margin:0;font-size:14px">還沒有作答紀錄。每科至少寫 2～3 題申論（或一整份年度考卷），這裡就會依考試的科目數、題數與配分估算你的過關機率。</p></div>`;
+    const pct = x => x >= 0.995 ? '99%↑' : x < 0.01 ? '<1%' : Math.round(x * 100) + '%';
+    const lvl = e.p60 >= 0.7 ? ['ok', '很有機會'] : e.p60 >= 0.4 ? ['hi', '五五波，差臨門一腳'] : e.p60 >= 0.15 ? ['ng', '還要加把勁'] : ['ng', '目前離及格還有距離'];
+    const need = Math.max(0, Math.round((360 - e.mu * 6) * 10) / 10);
+    const weak = e.subj.filter(x => !x.zero).sort((a, b) => a.mean - b.mean)[0];
+    const strong = e.subj.filter(x => !x.zero).sort((a, b) => b.mean - a.mean)[0];
+    const qn = Math.round(e.subj.reduce((a, x) => a + x.k, 0) / 6 * 10) / 10, per = Math.round(100 / qn);
+    const tips = [];
+    tips.push(`考試共 <b>6 科</b>、每科約 <b>${qn} 題</b>（每題約 ${per} 分），看的是<b>六科平均</b>：6 科總分要到 <b>360 分</b>。${need ? `以目前水準估計總分約 ${Math.round(e.mu * 6)} 分，還差約 <b>${need} 分</b>，平均每科要多拿 ${Math.round(need / 6 * 10) / 10} 分，大約是每科多寫對 ${Math.max(1, Math.round(need / 6 / per * 10) / 10)} 題的份量。` : '以目前水準估計已超過 360 分，重點是穩定發揮。'}`);
+    tips.push(`每題配分大（約 ${per} 分），<b>空白一題就少 ${per} 分</b>，整科最多只剩 ${100 - per} 分可拿；不會的題目也要寫出相關法規、定義與分點，通常能拿到部分分數。任一科 0 分就直接不及格。`);
+    if (weak && strong && strong.mean - weak.mean >= 10) tips.push(`最弱的是「${ESSAY_SUBJ[weak.s].n}」（約 ${Math.round(weak.mean)} 分），最強的是「${ESSAY_SUBJ[strong.s].n}」（約 ${Math.round(strong.mean)} 分）。平均制可以截長補短，但把弱科拉到 50 分以上，比把強科從 80 拉到 90 容易得多。`);
+    if (e.done < 6) tips.push(`有 <b>${6 - e.done} 科還沒練習</b>，暫以 40 分估，所以機率的誤差很大；每科都寫幾題，估計才會準。`);
+    if (e.p60 < 0.5 && e.p50 > e.p60 + 0.1) tips.push(`若當年及格人數不足到考人數 16%，及格線會下修（最低 50 分）；以 50 分計，過關機率約 ${pct(e.p50)}，但不能把希望放在下修上。`);
+    return `<div class="panel" style="border:2px solid var(--${lvl[0] === 'ok' ? 'ok' : lvl[0] === 'hi' ? 'hi' : 'ng'})"><h2>🎯 ${CERTS[c].n}過關機率估算</h2>
+    <div class="verdict ${lvl[0] === 'ok' ? 'ok' : 'ng'}">達 60 分及格標準的機率約 <b>${pct(e.p60)}</b>　<small>（預估六科平均 ${Math.round(e.mu * 10) / 10} 分，${lvl[1]}）</small></div>
+    <table class="etab"><tr><th>科目</th><th>平均題數</th><th>預估分數</th></tr>${e.subj.map(x => `<tr><td>${ESSAY_SUBJ[x.s].icon} ${ESSAY_SUBJ[x.s].n}<br><small>${x.zero ? '尚未練習（暫以 40 分估）' : `依 ${x.n} 題作答紀錄`}</small></td><td>${Math.round(x.k * 10) / 10}</td><td class="${x.zero ? '' : x.mean >= 60 ? 'eok' : x.mean >= 50 ? 'ehalf' : 'eng'}">${x.zero ? '—' : Math.round(x.mean)}</td></tr>`).join('')}</table>
+    <ul style="font-size:14px;padding-left:20px">${tips.map(t => `<li>${t}</li>`).join('')}</ul>
+    <details style="font-size:13px;color:var(--mute)"><summary>機率怎麼算的？</summary><p>用每科最近一次的申論題得分率當你的實力，考慮每科實際考卷的題數（題數少、每題配分大，抽到不熟的題目時分數起伏更大），以及作答題數太少造成的估計誤差，用常態分布估算「六科平均 ≥ 60 分」的機率。AI 或自評分數會和閱卷老師有落差，請當參考，不是保證。</p></details></div>`;
+  }).join('');
 }
 
 document.addEventListener('keydown', e => {
