@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>隱私權政策｜技師 AI 陪考小家教</title>
+<meta name="description" content="技師 AI 陪考小家教的隱私權政策：作答文字、照片、語音、贊助截圖如何處理，是否保存，以及如何刪除資料。">
+<style>
+body{font-family:system-ui,-apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:#14202b;background:#f6f7f9;margin:0;line-height:1.75}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:24px;margin:8px 0 4px}h2{font-size:18px;margin:26px 0 6px;border-left:5px solid #0b6e4f;padding-left:8px}
+.sub{color:#5b6675;font-size:14px;margin:0 0 16px}
+table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}th,td{border:1px solid #d9dee6;padding:8px;vertical-align:top;text-align:left}th{background:#eef1f5}
+.box{background:#fff;border:2px solid #d9dee6;border-radius:12px;padding:12px 14px}
+a{color:#0b6e4f}
+</style>
+</head>
+<body>
+<main>
+<p><a href="./">← 回技師 AI 陪考小家教</a></p>
+<h1>隱私權政策</h1>
+<p class="sub">適用：技師 AI 陪考小家教（https://o4444.github.io/pingan/pe/）及其 App 版本。最後更新：2026-12-03。</p>
+
+<div class="box"><b>一句話說明：</b>本站沒有會員帳號，不蒐集姓名、電話、Email。你的作答紀錄只存在你自己的瀏覽器；只有在你按下「AI 批改」「拍照作答」「上傳贊助截圖」時，該次內容才會傳到 AI 服務處理，處理完不保存。</div>
+
+<h2>一、我們處理哪些資料</h2>
+<table>
+<tr><th>資料</th><th>什麼時候傳送</th><th>送到哪裡</th><th>是否保存</th></tr>
+<tr><td>申論作答文字、題目與評分要點</td><td>按下交卷／AI 批改時</td><td>本站 Cloudflare Worker，再轉給 AI 服務（Google Gemini API；未設定時使用 Cloudflare Workers AI）</td><td>本站不保存</td></tr>
+<tr><td>手寫答案照片</td><td>使用「📷 拍照作答」時，以及交卷時附給 AI 對照</td><td>同上</td><td>本站不保存；照片只暫存在你目前開著的網頁記憶體，關掉頁面就消失</td></tr>
+<tr><td>語音</td><td>使用「🎤 語音作答」時</td><td>由你的瀏覽器或手機系統內建的語音辨識處理（例如 Chrome 會送到 Google、Safari 會送到 Apple），本站收不到聲音，只收到轉好的文字</td><td>本站不保存；請參考各瀏覽器或手機系統的隱私權政策</td></tr>
+<tr><td>贊助成功截圖</td><td>使用截圖解鎖時</td><td>本站 Cloudflare Worker，再轉給 AI 讀取平台、金額、日期、贊助編號</td><td>不保存截圖；為防止重複使用，只保存截圖與贊助編號的「雜湊值」（無法還原成原圖或編號）</td></tr>
+<tr><td>IP 位址</td><td>每次呼叫 AI 服務時</td><td>本站 Cloudflare Worker</td><td>只以雜湊值計算每分鐘／每日使用次數，最多保存 25 小時</td></tr>
+<tr><td>瀏覽統計</td><td>開啟頁面與點擊功能時</td><td>GoatCounter（不使用 Cookie、不追蹤個人的統計服務）</td><td>只有匿名的頁面與功能點擊次數</td></tr>
+<tr><td>作答紀錄、成績、草稿、畫圖、考試日期、解鎖狀態</td><td>不傳送</td><td>只存在你這台裝置的瀏覽器（localStorage）</td><td>由你自己控制，可隨時刪除</td></tr>
+</table>
+
+<h2>二、AI 服務會不會拿我的資料去訓練</h2>
+<p>本站使用 Google Gemini API 的免費方案。依 Google 對免費方案的條款，送出的內容<b>可能會被 Google 用於改善其產品</b>，並可能由人工審查。因此請不要在答案或照片中寫入姓名、身分證字號、准考證號、公司機密等個人或敏感資料。若改用 Cloudflare Workers AI，依 Cloudflare 說明不會以客戶資料訓練模型。</p>
+
+<h2>三、我們不會做的事</h2>
+<ul>
+<li>不要求註冊、不蒐集姓名、電話、Email 或付款卡號。</li>
+<li>不販售、不出租任何資料給第三方。</li>
+<li>不使用廣告追蹤 Cookie。</li>
+</ul>
+
+<h2>四、付款</h2>
+<p>網頁版的贊助是在 Portaly 平台完成，付款資料由 Portaly 與金流業者處理，本站拿不到你的卡號或帳戶資料。App 版本若提供 App 內購買，將由 Google Play 或 Apple 處理付款，本站只會收到「已購買」的確認。</p>
+
+<h2>五、如何刪除資料</h2>
+<ul>
+<li><b>作答紀錄等本機資料：</b>到「📊 學習紀錄」使用重設功能，或清除瀏覽器的網站資料；App 版可直接解除安裝。</li>
+<li><b>傳給 AI 的內容：</b>本站不保存，不需另外刪除。</li>
+<li><b>備份檔：</b>「💾 備份與換手機」匯出的檔案只在你自己的裝置或雲端硬碟，請自行刪除。</li>
+</ul>
+
+<h2>六、兒童</h2>
+<p>本站為準備國家考試的成人學習工具，不以未滿 18 歲兒童為對象。</p>
+
+<h2>七、政策更新與聯絡方式</h2>
+<p>本政策內容變更時會更新本頁日期。有任何問題或刪除需求，請透過 <a href="https://portaly.cc/o4444/support" target="_blank" rel="noopener">作者的 Portaly 頁面</a> 聯絡。</p>
+</main>
+</body>
+</html>
