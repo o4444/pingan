@@ -47,6 +47,7 @@ nav button{white-space:nowrap}
 .cnote a{color:var(--blue);cursor:pointer;text-decoration:underline}
 .bd.src{background:#efe7fb;color:#5b2ca0}.bd.src.past{background:#e6f0ff;color:var(--blue)}.bd.src.hot{background:#fdecea;color:var(--ng)}
 .probar{background:#fff8e1;border:2px solid #ffd34d;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:14px;line-height:1.6}.probar .btn{margin:6px 0 0;padding:6px 12px;font-size:14px;display:inline-block}.probar.on{background:#e8f6ee;border-color:var(--ok)}
+.uagree{margin:12px 0 0;background:#fff8e1;border:2px solid #ffd34d;border-radius:12px;padding:10px 12px;font-size:14px}.uagree label{display:flex;gap:8px;align-items:flex-start;margin-top:8px;cursor:pointer;line-height:1.5}.uagree input{width:20px;height:20px;flex:none;margin-top:2px}.uagmsg{color:var(--ng);font-size:13px;margin:6px 0 0}.btn.dim{opacity:.55}.uconf{margin-top:10px;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;font-size:14px;background:#fff}.uconf ul{margin:6px 0;padding-left:20px}
 .udisc{margin-top:14px;font-size:13px;color:var(--ink2);background:#fafbfd;border:1px solid var(--line);border-radius:10px;padding:8px 12px}.udisc summary{cursor:pointer;font-weight:700;color:var(--ink)}.udisc ol{padding-left:20px;margin:8px 0}.udisc li{margin:4px 0}.udisc p{margin:6px 0 0;color:var(--mute)}
 .eq.lock{opacity:.75;background:#f6f6f6}.bd.lk{background:#ffd34d;color:#1f2a37}.ucode{font:inherit;font-size:18px;letter-spacing:2px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;flex:1;min-width:180px;text-transform:uppercase}
 .vtab{display:grid!important;grid-template-columns:repeat(4,1fr)}@media(max-width:520px){.vtab{grid-template-columns:repeat(2,1fr)}.vtab button{font-size:15px!important}}
@@ -5245,27 +5246,45 @@ function proBar() {
   const yrs = ['ise', 'ohe'].map(c => `${freeYear(c)} 年${CERTS[c].n}`).join('、');
   return `<div class="probar">免費版：開放 <b>${yrs}</b>整份考卷、快速模式剩 <b>${quickLeft()}</b> 次。<button class="btn yel" onclick="unlockView()">🔓 贊助解鎖全部年份</button></div>`;
 }
-// 贊助解鎖頁的法律免責聲明
-const UNLOCK_DISC = `<details id="udisc" class="udisc"><summary>⚖️ 贊助與使用免責聲明（請於贊助前閱讀）</summary><ol>
-<li><b>贊助性質</b>：贊助為對作者持續維護本網頁的自願支持，解鎖功能是給贊助者的感謝回饋。贊助金額由贊助者自行決定，款項由 Portaly 平台代收；付款、發票與退款依 Portaly 平台規定辦理，如有問題請先聯繫作者處理。</li>
-<li><b>非官方網站</b>：本網頁為個人製作的學習工具，與考選部、勞動部及其他政府機關無任何關聯。題目依考選部公開之考畢試題整理改寫，原試題著作權歸原權利人；趨勢題為依公開資訊推導之模擬題，不代表實際命題。</li>
+// 贊助解鎖頁的法律免責聲明（改版時更新 DISC_V，同意紀錄會跟著版本）
+const DISC_V = 'v3（2026-12-02）';
+const UNLOCK_DISC = `<details id="udisc" class="udisc"><summary>⚖️ 贊助與使用免責聲明（${DISC_V}，請於贊助前閱讀）</summary><ol>
+<li><b>提供者與贊助性質</b>：本網頁由 Portaly 創作者「AI宅運用」個人製作維護，聯絡、申訴與退款請求請透過<a href="${SPONSOR}" target="_blank" rel="noopener noreferrer">Portaly 創作者頁面</a>聯繫作者。贊助為自願支持，<b>贊助 100 元以上</b>可解鎖本頁所列內容；款項由 Portaly 平台代收，付款與收據另依 Portaly 平台條款辦理。</li>
+<li><b>數位內容與 7 日解除權</b>：解鎖功能屬「非以有形媒介提供之數位內容」，會在你<b>付款並通過截圖或解鎖碼驗證後立即提供</b>。如本交易適用消費者保護法，依《通訊交易解除權合理例外情事適用準則》第 2 條第 5 款，經你事先同意並開始提供後，不適用同法第 19 條第 1 項之 7 日解除權。若因本網頁問題而無法解鎖、重複付款或付款未完成，請聯繫作者，作者會協助處理退款或補發解鎖碼。</li>
+<li><b>非官方網站</b>：本網頁為個人製作的學習工具，與考選部、勞動部及其他政府機關無任何關聯。題目依考選部公開之考畢試題整理改寫，依著作權法第 9 條第 1 項第 5 款，依法令舉行之考試試題不得為著作權之標的；本站的整理、改寫、解析與參考答案為作者創作，請勿未經同意轉載或販售；趨勢題為依公開資訊推導之模擬題，不代表實際命題。</li>
 <li><b>不保證考試結果</b>：題目、參考答案、AI 批改分數、技師程度與過關機率估算僅供練習參考，不代表閱卷委員實際評分，亦不保證及格或錄取。法規條文與數值請以全國法規資料庫現行條文及主管機關公告為準。</li>
-<li><b>內容正確性</b>：作者盡力確保內容正確，但不保證完全無誤、即時或完整；若發現錯誤歡迎回報，作者將盡速更正。</li>
-<li><b>服務變更</b>：網頁內容、題庫、功能、免費範圍與解鎖範圍可能因維護或法規、平台變動而調整、暫停或終止，作者會盡量事先公告。AI 批改依賴第三方服務，可能因額度或故障暫時無法使用。</li>
-<li><b>解鎖方式</b>：解鎖狀態儲存在使用者自己裝置的瀏覽器，清除瀏覽資料或更換裝置需重新解鎖。解鎖碼與贊助截圖限本人使用，請勿轉售、分享或提供他人；經發現冒用、偽造截圖或重複使用者，作者得撤銷其解鎖。</li>
-<li><b>個人資料</b>：上傳的贊助截圖與送出批改的答案會傳送至 AI 服務即時判斷，作者不儲存截圖，亦不蒐集姓名、電話等個人資料；請勿在截圖或答案中留下不必要的個人資料。</li>
-<li><b>責任限制</b>：於法律允許的範圍內，作者對使用本網頁或依其內容所為之決定而生的直接或間接損害，不負賠償責任。本聲明未盡事宜，依中華民國相關法律規定辦理。</li>
-</ol><p>作者可能修訂本聲明，修訂後公布於本頁即生效。完成贊助或使用解鎖功能，即表示已閱讀並同意本聲明。</p></details>`;
+<li><b>內容正確性</b>：作者盡力確保內容正確，但無法保證完全無誤、即時或完整；若發現錯誤歡迎回報，作者將盡速更正。</li>
+<li><b>服務變更</b>：網頁內容、題庫、功能與免費範圍可能因維護或法規、平台變動而調整，作者會盡量事先公告。AI 批改依賴第三方服務，可能因額度或故障暫時無法使用。已解鎖的年度考卷，不會因之後調整而被收回（違反第 7 點者除外）。</li>
+<li><b>解鎖方式</b>：解鎖狀態儲存在你自己裝置的瀏覽器，清除瀏覽資料或更換裝置時，可再輸入同一組解鎖碼。解鎖碼與贊助截圖限本人使用，請勿轉售、分享或提供他人；經查明冒用、偽造截圖或重複使用者，作者得於通知並給予說明機會後撤銷其解鎖。</li>
+<li><b>個人資料</b>：為驗證贊助，你上傳的截圖（可能含姓名、帳號、金額、贊助編號）會經作者的伺服器轉送第三方 AI 服務即時判斷，該服務可能位於境外；送出批改的答案亦同。作者不另行儲存截圖與答案，僅用於當次驗證或批改。你可選擇不上傳截圖，改向作者索取解鎖碼。請在截圖中塗去不必要的個人資料；依個人資料保護法，你可向作者請求查詢、更正或刪除相關資料。你勾選同意的版本與時間只記錄在你自己的瀏覽器。</li>
+<li><b>責任限制</b>：本網頁為學習輔助工具，依其內容所為之決定請自行判斷；作者因一般過失所生之賠償責任，以你該次贊助金額為限，但因作者故意或重大過失所致者、人身傷害，以及依消費者保護法等法律不得限制或排除之責任，不在此限。</li>
+<li><b>其他</b>：未滿 18 歲者請經法定代理人同意後再贊助。本聲明不影響你依消費者保護法等法律享有的權利；未盡事宜依中華民國法律，消費爭議得依消費者保護法第 47 條由消費關係發生地之法院管轄。</li>
+</ol><p>作者可能修訂本聲明，修訂後會在本頁公布新版本與日期；修訂不影響已完成解鎖者原有的解鎖權益，如修訂對已解鎖者有重大不利影響，將另行取得同意。</p></details>`;
+// 勾選同意 → 前往贊助前再確認一次；上傳截圖、輸入解鎖碼也要先勾選
+const UAGREE = `<div class="uagree" id="uagree"><b>✅ 贊助或解鎖前請確認</b>
+<label><input type="checkbox" id="uag1" onchange="uagChk()"> 我已閱讀並同意〈<a href="#udisc" onclick="document.getElementById('udisc').open=true">贊助與使用免責聲明</a>〉（${DISC_V}）。</label>
+<label><input type="checkbox" id="uag2" onchange="uagChk()"> 我了解解鎖內容屬數位內容，<b>於我付款並通過驗證後立即提供</b>；開始提供後，<b>不適用</b>消費者保護法第 19 條的 7 日內解除契約（無條件退款）。</label>
+<div id="uagmsg" class="uagmsg" aria-live="polite"></div></div>`;
+function uagOk() { return !!($('#uag1') && $('#uag1').checked && $('#uag2') && $('#uag2').checked); }
+function uagChk() { const ok = uagOk(); $('#uagmsg').textContent = ''; $('#ushot').disabled = !ok; $('#ugo').classList.toggle('dim', !ok); }
+function uagNeed() { const m = $('#uagmsg'); m.textContent = '請先勾選上面兩個確認項目。'; $('#uagree').scrollIntoView({ behavior: 'smooth', block: 'center' }); return false; }
+function uagSave(how) { try { localStorage.setItem('pe_consent', JSON.stringify({ v: DISC_V, how, at: new Date().toISOString() })); } catch (e) {} }
+// 第二次確認：列出重點，按「確認，前往贊助」才開啟 Portaly
+function sponsorGo() {
+  if (!uagOk()) return uagNeed();
+  $('#ugo2').innerHTML = `<div class="uconf"><b>再確認一次</b><ul><li>贊助為自願支持，款項由 Portaly 代收，<b>100 元以上</b>可解鎖所有年度整份考卷與不限次快速模式。</li><li>付款並通過驗證後立即解鎖，之後不適用 7 日內無條件退款；<b>重複付款或無法解鎖</b>仍可透過 Portaly 創作者頁面聯繫作者退款。</li><li>題目與 AI 分數僅供練習，不保證考試結果；本網頁與考選部無關。</li></ul><div class="row" style="margin-top:6px"><a class="btn pri" href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored" onclick="uagSave('sponsor');$('#ugo2').innerHTML='<p class=uagmsg>已開啟贊助頁。贊助完成後，回到這裡上傳截圖解鎖。</p>'">確認，前往贊助</a><button class="btn ghost" onclick="$('#ugo2').innerHTML=''">取消</button></div></div>`;
+  return false;
+}
 function unlockView(why) {
   voiceStop(); setNav('essay');
   $('#app').innerHTML = `<div class="panel unlock"><h1 style="margin:0 0 6px">🔓 贊助解鎖</h1>${why ? `<p class="enote" style="margin-top:0">${why}</p>` : ''}
   <p style="margin:0">贊助作者後即可解鎖：</p><ul style="margin:6px 0;padding-left:20px"><li>111～115 年所有年度的<b>整份原題考卷</b>（之後新增的年份也包含）</li><li>⚡ 快速模式<b>不限次數</b></li><li>這些年份考卷裡的單題練習</li></ul>
   <p style="font-size:14px;margin:6px 0">免費版可使用：最新年度整份考卷（${['ise', 'ohe'].map(c => `${freeYear(c)} 年${CERTS[c].n}`).join('、')}）、快速模式 ${FREE_QUICK} 次、趨勢考題與其他單題練習。</p>
-  <div class="row"><a class="btn pri" href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored">☕ 前往贊助</a></div>
-  <p style="font-size:12px;color:var(--mute);margin:6px 0 0">贊助前請先閱讀下方〈<a href="#udisc" onclick="document.getElementById('udisc').open=true">贊助與使用免責聲明</a>〉，完成贊助即表示已閱讀並同意。</p>
+  ${UAGREE}
+  <div class="row"><button class="btn pri dim" id="ugo" onclick="sponsorGo()">☕ 前往贊助</button></div><div id="ugo2"></div>
   <div class="panel" style="margin:12px 0 0;background:#f4fbf7;border:2px solid var(--ok)"><b>📸 已贊助？上傳贊助成功截圖，立即解鎖</b>
   <p style="font-size:13px;margin:4px 0">在 Portaly 贊助 <b>100 元以上</b>後，截下「贊助成功」畫面上傳，AI 會檢查平台、金額與日期（14 天內），通過就馬上解鎖。截圖只用來判斷，<b>不會儲存</b>；可以是付款完成畫面或 Portaly 寄來的贊助成功通知信；姓名可先塗掉，但請保留<b>金額</b>與<b>贊助編號</b>。同一張截圖或同一筆贊助只能解鎖一次。</p>
-  <input type="file" id="ushot" accept="image/*" onchange="unlockShot(this)" style="font-size:14px;max-width:100%"><div id="ushotmsg" style="font-size:14px;margin-top:6px"></div></div>
+  <input type="file" id="ushot" accept="image/*" disabled onchange="unlockShot(this)" style="font-size:14px;max-width:100%"><div id="ushotmsg" style="font-size:14px;margin-top:6px"></div></div>
   <p style="font-size:14px;margin:12px 0 4px">或輸入作者給你的<b>解鎖碼</b>（格式 PE-XXXX-XXXX）：</p>
   <div class="row" style="margin-top:0"><input id="ucode" class="ucode" placeholder="PE-XXXX-XXXX" autocomplete="off" autocapitalize="characters" onkeydown="if(event.key==='Enter')unlockTry()"><button class="btn pri" onclick="unlockTry()">解鎖</button></div><div id="umsg" style="font-size:14px;margin-top:6px"></div>
   <p style="font-size:12px;color:var(--mute)">解鎖狀態存在這台裝置的瀏覽器；換手機或清除瀏覽資料後，再輸入一次同一組解鎖碼即可。</p>
@@ -5284,13 +5303,14 @@ function shrinkImage(file, max = 1400) {
 }
 async function unlockShot(inp) {
   const f = inp.files && inp.files[0], m = $('#ushotmsg'); if (!f) return;
+  if (!uagOk()) { inp.value = ''; return uagNeed(); }
   const api = gradeApi(); if (!api) { m.textContent = '解鎖服務尚未設定，請改用解鎖碼。'; return; }
   inp.disabled = true; m.textContent = '⏳ AI 檢查截圖中，約 10～30 秒…';
   try {
     const image = await shrinkImage(f);
     const r = await fetch(api + '/unlock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image }), signal: AbortSignal.timeout ? AbortSignal.timeout(90000) : undefined });
     const j = await r.json().catch(() => ({}));
-    if (j.ok) { localStorage.setItem('pe_pro', '1'); m.innerHTML = '<span style="color:var(--ok)">✅ 確認贊助，解鎖成功！感謝支持。</span>'; setTimeout(() => essayHome(), 1200); return; }
+    if (j.ok) { localStorage.setItem('pe_pro', '1'); uagSave('screenshot'); m.innerHTML = '<span style="color:var(--ok)">✅ 確認贊助，解鎖成功！感謝支持。</span>'; setTimeout(() => essayHome(), 1200); return; }
     if (j.why) m.innerHTML = `<span style="color:var(--ng)">沒有通過：${j.why.map(esc).join('；')}。</span><br>請換一張清楚的「贊助成功」截圖再試；若確定已贊助，請私訊作者附上截圖，作者會給你解鎖碼。`;
     else m.textContent = r.status === 429 ? '太頻繁了，請稍等一分鐘再試。' : '解鎖服務暫時無法使用（' + (j.detail || j.error || r.status) + '），請稍後再試或私訊作者取得解鎖碼。';
   } catch (e) { m.textContent = '上傳失敗：' + (e.message || e) + '。請稍後再試或改用解鎖碼。'; }
@@ -5299,11 +5319,12 @@ async function unlockShot(inp) {
 async function unlockTry() {
   const raw = ($('#ucode').value || '').toUpperCase().replace(/[^A-Z0-9]/g, ''), m = $('#umsg');
   if (raw.length < 10) { m.textContent = '請輸入完整的解鎖碼。'; return; }
+  if (!uagOk()) return uagNeed();
   try {
     const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('pe-unlock:' + raw));
     const h = [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 24);
     if (!PRO_H.includes(h)) { m.innerHTML = '<span style="color:var(--ng)">解鎖碼不正確，請確認後再試。</span>'; return; }
-    localStorage.setItem('pe_pro', '1');
+    localStorage.setItem('pe_pro', '1'); uagSave('code');
     m.innerHTML = '<span style="color:var(--ok)">✅ 解鎖成功！</span>';
     setTimeout(() => essayHome(), 800);
   } catch (e) { m.textContent = '這個瀏覽器無法驗證解鎖碼（需使用 https 網址開啟）。'; }
