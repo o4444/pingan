@@ -103,6 +103,15 @@ th{background:#f1f2f6}
 .sticky{position:sticky;bottom:10px;z-index:4;margin-top:18px}
 .sticky .play{margin:0;box-shadow:0 6px 18px #14213d55}
 .sticky .play{padding:10px 12px;flex-wrap:nowrap}.sticky .play small,.sticky .play .pi{display:none}.sticky .play b{font-size:15px}.sticky .play .go{width:auto;margin-left:auto;padding:8px 12px}
+.verdict{font-size:20px;font-weight:900;color:var(--ink);background:var(--hi2);border-left:6px solid var(--hi);padding:8px 12px;border-radius:8px;margin:4px 0 8px}
+.idx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;font-size:14px}
+.idx div{display:flex;justify-content:space-between;gap:6px;border-bottom:1px dashed var(--line);padding:3px 0}
+.idx b{color:#d39b00;letter-spacing:1px;white-space:nowrap}
+.off{color:#d9dce4;font-style:normal}
+.jobs{background:var(--bluebg);border-radius:10px;padding:10px 12px;margin:10px 0}
+.jobs div{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.jobs a{background:#fff;border:1px solid #c5d3f3;color:var(--blue);text-decoration:none;font-weight:700;font-size:14px;padding:6px 12px;border-radius:999px}
+@media(max-width:420px){.idx{grid-template-columns:1fr}}
 .shbox{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px;align-items:start}
 .shbox img{width:100%;border-radius:12px;border:1px solid var(--line);background:#14213d;aspect-ratio:4/5}
 .shbtns{display:flex;flex-direction:column;gap:10px}.shbtns .btn{justify-content:center}
@@ -336,8 +345,28 @@ function play(big,k){const t=k?T[k]:null;
  if(big)return `<a class="play" href="${GAME}" target="_blank" rel="noopener"><span class="pi">⛑️</span><span><b>${t?`體驗一日「${t.n}」工安`:'平安收工遊戲：先當一天工安'}</b><small>${t?hint(k)+'・':''}免費模擬遊戲，體驗版約 3 分鐘，在進度、預算與安全之間做判斷</small></span><span class="go">🎮 進入遊戲 ↗</span></a>`;
  return `<a class="playmini" href="${GAME}" target="_blank" rel="noopener"><b>⛑️ 體驗一日「${t.n}」工安<br><small class="note" style="font-weight:400">${hint(k)}</small></b><span>▶ 去平安收工</span></a>`}
 function bars(b){return `<div class="bars">${Object.entries(b).map(([n,v])=>`<span>${n}</span><span class="b"><i style="width:${v*20}%"></i></span>`).join('')}</div><p class="note" style="margin:0">體力、文書、技術、衝突是「這份工作有多吃重」，薪資是「待遇高低」，1–5 分為主觀評估。</p>`}
+
+/* ===== 一句話判決、工安指數（作者主觀評分 1–5）、104 職缺搜尋 ===== */
+const IDX=[['💰','薪水天花板','這條路最高能賺多少'],['😎','涼度','越高越不常被叫、被追'],['🔥','背鍋風險','出事時離責任多近'],['📞','半夜電話','下班後被叫回來的機率'],['📈','未來看漲','產業趨勢對這條路加不加分'],['🗣️','被嗆指數','每天要跟人拉扯的程度'],['🚪','跳槽好用','做幾年後換公司好不好找'],['🌤️','曬黑指數','戶外日曬的程度']];
+const EXT={
+pub:{v:'表單寫到手軟，但制度最完整',idx:[3,2,4,2,3,3,4,5],up:'公共工程量穩定，三級品管與勞檢經驗在營造業到哪都通用。',jobs:[['公共工程 職安','公共工程 職安'],['營造 職業安全衛生管理員','營造 職業安全衛生管理員'],['勞安人員','勞安人員']]},
+civ:{v:'工資不錯，但每天都在吵架',idx:[3,1,5,2,2,5,3,5],up:'案量跟著房市景氣走，好的時候缺人，冷的時候案子少。',jobs:[['營造 工安','營造 工安'],['建設公司 工安','建設 工安'],['營造業甲種業務主管','營造業 甲種業務主管']]},
+fab:{v:'錢很多，命要夠硬',idx:[5,1,4,4,5,4,5,4],up:'半導體在台灣與海外持續建廠，有建廠經驗的人很搶手。',jobs:[['建廠 工安','建廠 工安'],['無塵室 工安','無塵室 工安'],['機電工程 工安','機電 工程 工安']]},
+frn:{v:'英文是門票，制度是靠山',idx:[4,3,3,3,4,2,5,3],up:'外商在台投資廠房與資料中心，會英文的 EHS 人才少。',jobs:[['外商 EHS','外商 EHS'],['EHS Specialist','EHS Specialist'],['EHS Engineer','EHS Engineer']]},
+semi:{v:'穿無塵衣領分紅，但手機不能關',idx:[5,2,3,5,5,2,4,1],up:'半導體擴產加上 ESG 要求，環安衛需求穩定。',jobs:[['半導體 環安工程師','半導體 環安工程師'],['科技廠 EHS','科技 EHS 工程師'],['面板 環安','面板 環安']]},
+mach:{v:'一個人就是一整個部門',idx:[2,3,4,2,2,4,2,2],up:'傳產缺工又要轉型，需要工安但安全預算有限，適合當入門跳板。',jobs:[['職安兼環保','職安 環保 專員'],['工廠 職安人員','工廠 職安人員'],['金屬加工 職安','金屬 職安']]},
+chem:{v:'程序最嚴，學到的最扎實',idx:[4,2,4,4,3,2,4,3],up:'淨零轉型與化學品管理越來越嚴，懂製程安全的人吃香。',jobs:[['化工廠 工安','化工 工安'],['石化 工安','石化 工安'],['製程安全','製程安全']]},
+csl:{v:'兩邊都不討好，但看得最多',idx:[4,3,2,1,4,4,3,3],up:'法規越來越細，中小企業把職安外包給顧問的需求增加。',jobs:[['職安顧問','職安顧問'],['安全衛生顧問','安全衛生 顧問'],['職安講師','職安 講師']]}
+};
+const JOB=q=>'https://www.104.com.tw/jobs/search/?keyword='+encodeURIComponent(q);
+function stars(n){return '★'.repeat(n)+'<i class="off">'+'★'.repeat(5-n)+'</i>'}
+function idxBox(k){const e=EXT[k];return `<div class="idx">${IDX.map((d,i)=>`<div title="${d[2]}"><span>${d[0]} ${d[1]}</span><b>${stars(e.idx[i])}</b></div>`).join('')}</div><p class="note" style="margin:2px 0 0">📈 看漲理由：${e.up}</p><p class="note" style="margin:2px 0 0">指數為作者主觀評分（1–5 顆星），僅供參考；涼度越高越輕鬆。</p>`}
+function jobBox(k){return `<div class="jobs"><b>🔎 看 104 實際職缺</b><div>${EXT[k].jobs.map(j=>`<a href="${JOB(j[1])}" target="_blank" rel="noopener">${j[0]} ↗</a>`).join('')}</div><p class="note" style="margin:4px 0 0">連到 104 人力銀行即時搜尋結果，職缺內容與薪資以 104 頁面為準。</p></div>`}
 function detail(k,open){const t=T[k];
- return `<div class="pay"><div><small>${t.pay[1]}</small><b>${t.pay[0]}</b></div><div><small>${t.pay2[1]}</small><b>${t.pay2[0]}</b></div></div>
+ return `<div class="verdict">「${EXT[k].v}」</div>
+ <div class="pay"><div><small>${t.pay[1]}</small><b>${t.pay[0]}</b></div><div><small>${t.pay2[1]}</small><b>${t.pay2[0]}</b></div></div>
+ <h3 style="margin:12px 0 4px">工安指數</h3>${idxBox(k)}
+ ${jobBox(k)}
  ${bars(t.bars)}
  <details ${open?'open':''}><summary>難處</summary><ul>${t.hard.map(h=>`<li>${h}</li>`).join('')}</ul></details>
  <details ${open?'open':''}><summary>網路上怎麼說</summary><ul>${t.voice.map(v=>`<li>${v[0]} <span class="src">（<a href="${v[2]}" target="_blank" rel="noopener">${v[1]}</a>）</span></li>`).join('')}</ul></details>
@@ -372,7 +401,7 @@ function result(){setNav('quiz');if(!A||A.length!==Q.length){go('quiz');return}
  ${sponsor()}${foot()}`;drawCard()}
 
 const SHURL='https://o4444.github.io/pingan/career/',QRIMG='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASgAAAEoAQAAAADDfFG0AAABQUlEQVR42u2aWw7DIAwEV73/nWka8APxCJ+tOlQVEfHXyCxrE5WTIaKIIoqo74xSHdd8r9zPsXqNl07GP0Qp0MrofbgprcJr4KWK6J5LTjR4bXjJppZs8HrkZbpFfh3ol0u+SRj6Nedl52P/43xc8ErmQi27+hfwGvajQZKpfXtLfs3yq6Hq3WphP6706wbVnkpaJb9W+VXcp1YFK8m5wmvQr7AQcl8htxrwmuuXsmqhXxv/VbzEllfb4VrhNfp7Kx9jDtGH10TvTbwqOzsw0a95vR2ClfWL/FrWQ55aIWTmyuA17MeOWE8RXtP+hB2H1I/n/Qkrua1zSD301P9SdCnorx7cD0VLOt0YwWvVv7daO6UcvDb3acWp2QL7ccsrWCl6h/Ba6Zf/46CE1/5+yFoVUUPCa+G/+PKGKKKI+qGoN9CyqohZyC8FAAAAAElFTkSuQmCC';let SHFILE=null,SHURLIMG='';
-function shText(){const t=T[score(A)[0].k];return `我在平安收工「工安入門建議」測出最適合的工安起點是：${t.e} ${t.n}！你適合當哪一種工安？10 題 2 分鐘測測看 👉 ${SHURL}`}
+function shText(){const t=T[score(A)[0].k];return `我在平安收工「工安入門建議」測出最適合的工安起點是：${t.e} ${t.n}——「${EXT[score(A)[0].k].v}」！你適合當哪一種工安？10 題 2 分鐘測測看 👉 ${SHURL}`}
 function inApp(){const u=navigator.userAgent||'';return /FBAN|FBAV|FB_IAB|Instagram|Line\//i.test(u)}
 function wrapTxt(c,t,x,y,w,lh,max){let line='',n=0;for(const ch of t){if(c.measureText(line+ch).width>w){c.fillText(line,x,y+n*lh);line=ch;if(++n>=max-1){}}else line+=ch}c.fillText(line,x,y+n*lh);return n+1}
 async function drawCard(){const s=score(A),top=s.slice(0,3),t=T[top[0].k];
@@ -384,8 +413,9 @@ async function drawCard(){const s=score(A),top=s.slice(0,3),t=T[top[0].k];
  c.textBaseline='alphabetic';c.fillStyle='#c9d1e3';c.font='700 40px '+F;c.fillText('我最適合的工安起點是',72,220);
  c.font='120px '+F;c.fillText(t.e,72,370);c.fillStyle='#f2b705';let fs=96;c.font=`900 ${fs}px ${F}`;while(c.measureText(t.n).width>780&&fs>56){fs-=4;c.font=`900 ${fs}px ${F}`}c.fillText(t.n,220,360);
  c.fillStyle='#fff';c.font='900 52px '+F;c.fillText(`契合度 ${top[0].p}%`,72,460);
- c.fillStyle='#c9d1e3';c.font='500 34px '+F;wrapTxt(c,t.one,72,530,936,50,3);
- c.fillStyle='#ffffff14';c.beginPath();c.roundRect(72,690,936,190,18);c.fill();
+ const ex=EXT[top[0].k];c.fillStyle='#fff';let vf=46;c.font=`900 ${vf}px ${F}`;while(c.measureText('「'+ex.v+'」').width>936&&vf>30){vf-=2;c.font=`900 ${vf}px ${F}`}c.fillText('「'+ex.v+'」',60,545);
+ c.font='700 30px '+F;[0,1,2,4].forEach((ii,j)=>{const x=72+(j%2)*470,y=612+Math.floor(j/2)*48;c.fillStyle='#c9d1e3';c.fillText(IDX[ii][0]+' '+IDX[ii][1],x,y);for(let q=0;q<5;q++){c.fillStyle=q<ex.idx[ii]?'#f2b705':'#ffffff33';c.fillText('★',x+230+q*32,y)}});
+ c.fillStyle='#ffffff14';c.beginPath();c.roundRect(72,700,936,180,18);c.fill();
  c.fillStyle='#fff';c.font='700 32px '+F;c.fillText('起步月薪（參考）',100,745);c.fillText(t.pay2[1].replace(/（.*/,''),560,745);
  c.fillStyle='#f2b705';c.font='900 50px '+F;c.fillText(t.pay[0],100,815);c.font=`900 ${t.pay2[0].length>8?38:50}px ${F}`;c.fillText(t.pay2[0],560,815);
  c.fillStyle='#c9d1e3';c.font='500 24px '+F;c.fillText('薪資為參考區間，非官方統計',100,860);
@@ -403,15 +433,15 @@ function shareImg(){if(!SHFILE){toast('圖卡產生中，請再按一次');retur
  if(navigator.canShare&&navigator.canShare({files:[SHFILE]})){navigator.share({files:[SHFILE]}).then(()=>toast('介紹文字已複製，貼文時長按貼上')).catch(e=>{if(e&&e.name!=='AbortError'){toast('分享失敗（'+e.name+'），已改為下載圖卡');dlImg()}})}
  else{dlImg();toast('已下載圖卡並複製介紹文字，到 FB／LINE 貼文時加入圖片、貼上文字')}}
 function fbLink(){copyTxt(false);window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(SHURL),'_blank','noopener');toast('介紹文字已複製，可貼在 FB 貼文裡')}
-function share(){const t=T[score(A)[0].k],txt=`我在平安收工「工安入門建議」測出最適合的工安起點是：${t.e} ${t.n}！你呢？`,url='https://o4444.github.io/pingan/career/';
+function share(){const t=T[score(A)[0].k],txt=`我在平安收工「工安入門建議」測出最適合的工安起點是：${t.e} ${t.n}——「${EXT[score(A)[0].k].v}」！你呢？`,url='https://o4444.github.io/pingan/career/';
  if(navigator.share){navigator.share({title:'平安收工・你適合當哪一種工安？',text:txt,url}).catch(()=>{})}
  else{const s=txt+' '+url;try{navigator.clipboard.writeText(s).then(()=>toast('已複製分享文字'),()=>toast(s))}catch(e){toast(s)}}}
 function toast(m){const d=document.createElement('div');d.textContent=m;d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#14213d;color:#fff;padding:10px 16px;border-radius:10px;z-index:9;max-width:90vw';document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 
 function all(focus){setNav('all');
  $('#app').innerHTML=`<h1>八種工安總覽</h1><p class="sub">依平安收工的分類，比較每一種的待遇、難處與入門方式。</p>${play(true)}
- <div class="tw"><table><tr><th>類別</th><th>起步月薪（參考）</th><th>進階（參考）</th><th>最大難處</th><th>基本證照</th></tr>
- ${KEYS.map(k=>{const t=T[k];return `<tr><td><a href="#c-${k}">${t.e} ${t.n}</a><br><span class="note">${G[t.g]}</span></td><td>${t.pay[0]}</td><td>${t.pay2[0]}</td><td>${t.hard[0]}</td><td>${t.must.join('<br>')}</td></tr>`}).join('')}</table></div>
+ <div class="tw"><table><tr><th>類別</th><th>起步月薪（參考）</th><th>進階（參考）</th><th>一句話</th><th>😎涼度／📈看漲</th><th>最大難處</th><th>基本證照</th></tr>
+ ${KEYS.map(k=>{const t=T[k];return `<tr><td><a href="#c-${k}">${t.e} ${t.n}</a><br><span class="note">${G[t.g]}</span></td><td>${t.pay[0]}</td><td>${t.pay2[0]}</td><td>「${EXT[k].v}」</td><td>${stars(EXT[k].idx[1])}<br>${stars(EXT[k].idx[4])}</td><td>${t.hard[0]}</td><td>${t.must.join('<br>')}</td></tr>`}).join('')}</table></div>
  <p class="note">薪資為參考區間，非官方統計；科技廠的進階欄是含年終分紅的年薪。</p>
  ${['site','fac','role'].map(g=>`<h2>${g==='site'?'🏗️':g==='fac'?'🏭':'🧑‍💼'} ${G[g]}</h2>`+KEYS.filter(k=>T[k].g===g).map(k=>card(k,null,null,null)).join('')).join('')}
  ${sponsor()}${foot()}`;
