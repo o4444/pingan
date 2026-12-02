@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>AI 工具儀表板｜平安收工</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#1d2330;--muted:#6b7280;--line:#e5e7eb;--accent:#2563eb;--bar:#93c5fd;--ok:#16a34a;--warn:#b45309}
+@media (prefers-color-scheme:dark){:root{--bg:#111418;--card:#1a1f26;--ink:#e8ebf0;--muted:#9aa3af;--line:#2b323c;--accent:#60a5fa;--bar:#1e40af;--ok:#4ade80;--warn:#fbbf24}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 18px}
+.bar-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;color:var(--ink);padding:8px 14px;font-size:14px;cursor:pointer}
+.seg button.on{background:var(--accent);color:#fff}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;font-size:14px;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--accent)}
+input.search{flex:1;min-width:160px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi .l{font-size:13px;color:var(--muted)}
+.kpi .v{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.note{background:var(--card);border:1px solid var(--warn);border-left-width:4px;border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:14px;display:none}
+.note.show{display:block}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;font-size:14px;vertical-align:middle}
+th{font-size:13px;color:var(--muted);font-weight:600;cursor:pointer;user-select:none;white-space:nowrap}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+.name a{color:var(--ink);font-weight:600;text-decoration:none}
+.name a:hover{color:var(--accent)}
+.tag{display:inline-block;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 8px;margin-left:6px}
+.url{font-size:12px;color:var(--muted);word-break:break-all}
+.viz{position:relative;min-width:120px}
+.viz .b{position:absolute;left:0;top:50%;height:10px;margin-top:-5px;background:var(--bar);border-radius:5px}
+.viz span{position:relative;font-weight:700}
+.acts{white-space:nowrap}
+.acts .btn{padding:4px 8px;font-size:13px}
+.dim{color:var(--muted)}
+.fresh{color:var(--ok)}
+.foot{color:var(--muted);font-size:13px;margin-top:14px}
+@media (max-width:720px){.hide-m{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>📊 我的 AI 工具儀表板</h1>
+<p class="sub">所有工具的流量統計與最新連結｜流量來源：GoatCounter（pingan）・更新時間來源：GitHub</p>
+
+<div class="bar-top">
+  <div class="seg" id="range">
+    <button data-d="1">今天</button>
+    <button data-d="7">7 天</button>
+    <button data-d="30" class="on">30 天</button>
+    <button data-d="0">全部</button>
+  </div>
+  <input class="search" id="q" placeholder="搜尋工具…">
+  <button class="btn" id="reload">↻ 重新整理</button>
+  <a class="btn" href="https://pingan.goatcounter.com/" target="_blank" rel="noopener">GoatCounter 完整報表 ↗</a>
+</div>
+
+<div class="note" id="note"></div>
+
+<div class="kpis">
+  <div class="kpi"><div class="l">工具數</div><div class="v" id="kTools">–</div></div>
+  <div class="kpi"><div class="l">全站瀏覽（區間）</div><div class="v" id="kTotal">–</div></div>
+  <div class="kpi"><div class="l">工具頁瀏覽合計</div><div class="v" id="kSum">–</div></div>
+  <div class="kpi"><div class="l">最熱門</div><div class="v" id="kTop" style="font-size:18px">–</div></div>
+</div>
+
+<table>
+  <thead><tr>
+    <th data-s="name">工具</th>
+    <th data-s="views" class="num">瀏覽次數 ▾</th>
+    <th data-s="clicks" class="num hide-m" title="首頁「其他工具」區塊被點進來的次數">首頁導流</th>
+    <th data-s="updated" class="hide-m">最後更新</th>
+    <th>連結</th>
+  </tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+
+<p class="foot">
+  ➕ 新增工具：在本頁原始碼的 <code>TOOLS</code> 清單加一行即可。<br>
+  「首頁導流」= 平安收工首頁「其他工具」卡片的點擊事件（tool-xxx）。<br>
+  沒有數字時：請到 GoatCounter → Settings → 勾選「Allow adding visitor counts on your website」。
+</p>
+</div>
+
+<script>
+// ====== 工具清單：新增工具就在這裡加一行 ======
+// key = 資料夾名稱；cat = 分類
+const TOOLS = [
+  {key:"",          name:"平安收工（工安模擬遊戲）", cat:"遊戲"},
+  {key:"career",    name:"工安入門建議",            cat:"工具"},
+  {key:"cases",     name:"職災案例宣導庫",          cat:"宣導"},
+  {key:"hazard",    name:"全員找找看－危害辨識",     cat:"AI 工具"},
+  {key:"jarvis",    name:"賈維斯-ESH 環安衛防護",    cat:"AI 工具"},
+  {key:"method",    name:"營造施工工法圖解",         cat:"圖解"},
+  {key:"psm",       name:"化工製程安全圖解",         cat:"圖解"},
+  {key:"sbia",      name:"工地溝通對戰 SBIA",        cat:"遊戲"},
+  {key:"f25",       name:"F25 白卡體檢預審",         cat:"工具"},
+  {key:"oshb",      name:"職安乙級陪考小家教",       cat:"小家教"},
+  {key:"pe",        name:"工安／職衛技師陪考小家教",  cat:"小家教"},
+  {key:"wem",       name:"作業環境監測乙級小家教",    cat:"小家教"},
+  {key:"env",       name:"空水廢毒陪考小家教",       cat:"小家教"},
+  {key:"esb",       name:"就服乙級陪考小家教",       cat:"小家教"},
+  {key:"netzero",   name:"淨零碳規劃管理師小家教",    cat:"小家教"},
+  {key:"wordunlock",name:"WordUnlock 每日英文",      cat:"學習"}
+];
+const GC = "https://pingan.goatcounter.com";
+const BASE = "https://o4444.github.io/pingan/";
+const REPO = "o4444/pingan";
+
+let days = 30, sortKey = "views", sortDir = -1, rows = [], counterOff = false;
+
+const $ = s => document.querySelector(s);
+const fmt = n => n == null ? "–" : n.toLocaleString("zh-TW");
+const toNum = v => { if (v == null) return null; const n = parseInt(String(v).replace(/[^\d]/g, ""), 10); return isNaN(n) ? null : n; };
+const ymd = d => d.toISOString().slice(0, 10);
+
+function rangeQS() {
+  if (!days) return "";
+  const end = new Date(), start = new Date();
+  start.setDate(start.getDate() - (days - 1));
+  return "?start=" + ymd(start) + "&end=" + ymd(end);
+}
+
+async function count(path) {
+  try {
+    const r = await fetch(GC + "/counter/" + encodeURIComponent(path) + ".json" + rangeQS());
+    if (r.status === 404) return 0;           // 該路徑沒有紀錄
+    if (!r.ok) { counterOff = true; return null; }
+    const j = await r.json();
+    return toNum(j.count);
+  } catch (e) { counterOff = true; return null; }
+}
+
+function cacheGet(k) { try { const v = JSON.parse(localStorage.getItem(k)); if (v && Date.now() - v.t < 6 * 3600e3) return v.d; } catch (e) {} return null; }
+function cacheSet(k, d) { try { localStorage.setItem(k, JSON.stringify({t: Date.now(), d})); } catch (e) {} }
+
+async function lastCommit(key) {
+  const ck = "dash-commit-" + (key || "root");
+  const c = cacheGet(ck); if (c) return c;
+  try {
+    const p = key ? key : "index.html";
+    const r = await fetch("https://api.github.com/repos/" + REPO + "/commits?per_page=1&path=" + encodeURIComponent(p));
+    if (!r.ok) return null;
+    const j = await r.json();
+    if (!j[0]) return null;
+    const d = {date: j[0].commit.committer.date, msg: j[0].commit.message.split("\n")[0], url: j[0].html_url};
+    cacheSet(ck, d);
+    return d;
+  } catch (e) { return null; }
+}
+
+function ago(iso) {
+  if (!iso) return "–";
+  const d = (Date.now() - new Date(iso)) / 864e5;
+  if (d < 1) return "今天";
+  if (d < 2) return "昨天";
+  if (d < 30) return Math.floor(d) + " 天前";
+  return new Date(iso).toLocaleDateString("zh-TW");
+}
+
+function render() {
+  const q = $("#q").value.trim().toLowerCase();
+  const list = rows.filter(r => !q || (r.name + r.cat + r.key).toLowerCase().includes(q));
+  list.sort((a, b) => {
+    let x = a[sortKey], y = b[sortKey];
+    if (sortKey === "updated") { x = a.commit ? +new Date(a.commit.date) : 0; y = b.commit ? +new Date(b.commit.date) : 0; }
+    if (sortKey === "name") return sortDir * a.name.localeCompare(b.name, "zh-Hant");
+    return sortDir * ((x ?? -1) - (y ?? -1));
+  });
+  const max = Math.max(1, ...rows.map(r => r.views || 0));
+  $("#rows").innerHTML = list.map(r => {
+    const url = BASE + (r.key ? r.key + "/" : "");
+    const w = r.views ? Math.max(3, r.views / max * 100) : 0;
+    const fresh = r.commit && (Date.now() - new Date(r.commit.date)) < 7 * 864e5;
+    return `<tr>
+      <td class="name"><a href="${url}" target="_blank" rel="noopener">${r.name}</a><span class="tag">${r.cat}</span>
+        <div class="url">${url}</div></td>
+      <td class="num viz"><div class="b" style="width:${w}%"></div><span>${r.loading ? "…" : fmt(r.views)}</span></td>
+      <td class="num hide-m">${r.loading ? "…" : (r.key ? fmt(r.clicks) : '<span class="dim">—</span>')}</td>
+      <td class="hide-m">${r.commit ? `<a class="${fresh ? "fresh" : "dim"}" href="${r.commit.url}" target="_blank" rel="noopener" title="${r.commit.msg.replace(/"/g, "&quot;")}">${ago(r.commit.date)}</a>` : '<span class="dim">–</span>'}</td>
+      <td class="acts"><a class="btn" href="${url}" target="_blank" rel="noopener">開啟</a>
+        <button class="btn" data-copy="${url}">複製</button></td>
+    </tr>`;
+  }).join("");
+  const done = rows.filter(r => !r.loading);
+  $("#kTools").textContent = rows.length;
+  const sum = done.reduce((s, r) => s + (r.views || 0), 0);
+  $("#kSum").textContent = done.length ? fmt(sum) : "…";
+  const top = [...done].sort((a, b) => (b.views || 0) - (a.views || 0))[0];
+  $("#kTop").textContent = top && top.views ? top.name : "–";
+  document.querySelectorAll("th[data-s]").forEach(th => {
+    th.textContent = th.textContent.replace(/ [▾▴]$/, "") + (th.dataset.s === sortKey ? (sortDir < 0 ? " ▾" : " ▴") : "");
+  });
+}
+
+async function load() {
+  counterOff = false;
+  $("#note").classList.remove("show");
+  rows = TOOLS.map(t => ({...t, views: null, clicks: null, commit: rows.find(r => r.key === t.key)?.commit || null, loading: true}));
+  $("#kTotal").textContent = "…";
+  render();
+  count("TOTAL").then(n => { $("#kTotal").textContent = fmt(n); });
+  await Promise.all(rows.map(async r => {
+    const path = "/pingan/" + (r.key ? r.key + "/" : "");
+    const [v, c] = await Promise.all([count(path), r.key ? count("tool-" + r.key + "/pingan/") : Promise.resolve(null)]);
+    r.views = v; r.clicks = c; r.loading = false;
+    render();
+  }));
+  if (counterOff) {
+    $("#note").innerHTML = "⚠️ 讀不到流量數字。請到 <a href='" + GC + "/settings/main' target='_blank' rel='noopener'>GoatCounter 設定</a> 勾選 <b>Allow adding visitor counts on your website</b> 並儲存，再按「重新整理」。";
+    $("#note").classList.add("show");
+  }
+}
+
+async function loadCommits() {
+  for (const r of rows) { r.commit = await lastCommit(r.key); render(); }
+}
+
+$("#range").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll("#range button").forEach(x => x.classList.toggle("on", x === b));
+  days = +b.dataset.d; load();
+});
+$("#reload").addEventListener("click", load);
+$("#q").addEventListener("input", render);
+document.querySelector("thead").addEventListener("click", e => {
+  const th = e.target.closest("th[data-s]"); if (!th) return;
+  if (sortKey === th.dataset.s) sortDir = -sortDir; else { sortKey = th.dataset.s; sortDir = th.dataset.s === "name" ? 1 : -1; }
+  render();
+});
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-copy]"); if (!b) return;
+  navigator.clipboard?.writeText(b.dataset.copy).then(() => { b.textContent = "已複製"; setTimeout(() => b.textContent = "複製", 1200); });
+});
+
+load().then(loadCommits);
+</script>
+</body>
+</html>
