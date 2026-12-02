@@ -4945,7 +4945,7 @@ function unlockView(why) {
   <p style="font-size:14px;margin:6px 0">免費版可使用：最新年度整份考卷（${['ise', 'ohe'].map(c => `${freeYear(c)} 年${CERTS[c].n}`).join('、')}）、快速模式 ${FREE_QUICK} 次、趨勢考題與其他單題練習。</p>
   <div class="row"><a class="btn pri" href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored">☕ 前往贊助</a></div>
   <div class="panel" style="margin:12px 0 0;background:#f4fbf7;border:2px solid var(--ok)"><b>📸 已贊助？上傳贊助成功截圖，立即解鎖</b>
-  <p style="font-size:13px;margin:4px 0">在 Portaly 贊助 <b>100 元以上</b>後，截下「贊助成功」畫面上傳，AI 會檢查平台、金額與日期（14 天內），通過就馬上解鎖。截圖只用來判斷，<b>不會儲存</b>；可先把姓名、帳號塗掉，但請保留金額、日期與訂單編號。同一張截圖或同一筆贊助只能解鎖一次。</p>
+  <p style="font-size:13px;margin:4px 0">在 Portaly 贊助 <b>100 元以上</b>後，截下「贊助成功」畫面上傳，AI 會檢查平台、金額與日期（14 天內），通過就馬上解鎖。截圖只用來判斷，<b>不會儲存</b>；可以是付款完成畫面或 Portaly 寄來的贊助成功通知信；姓名可先塗掉，但請保留<b>金額</b>與<b>贊助編號</b>。同一張截圖或同一筆贊助只能解鎖一次。</p>
   <input type="file" id="ushot" accept="image/*" onchange="unlockShot(this)" style="font-size:14px;max-width:100%"><div id="ushotmsg" style="font-size:14px;margin-top:6px"></div></div>
   <p style="font-size:14px;margin:12px 0 4px">或輸入作者給你的<b>解鎖碼</b>（格式 PE-XXXX-XXXX）：</p>
   <div class="row" style="margin-top:0"><input id="ucode" class="ucode" placeholder="PE-XXXX-XXXX" autocomplete="off" autocapitalize="characters" onkeydown="if(event.key==='Enter')unlockTry()"><button class="btn pri" onclick="unlockTry()">解鎖</button></div><div id="umsg" style="font-size:14px;margin-top:6px"></div>
