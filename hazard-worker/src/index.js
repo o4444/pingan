@@ -21,6 +21,10 @@
  *   GEMINI_MODEL        預設 gemini-3.8-flash
  *   GEMINI_LITE_MODEL   預設 gemini-3.5-flash-lite；填 off 可停用這一層
  *   CF_MODEL            預設 @cf/google/gemma-4-26b-a4b-it
+ *   PRO_MIN_AMOUNT      技師小家教贊助截圖解鎖的最低金額（預設 100）
+ *   PRO_MAX_DAYS        贊助日期需在幾天內（預設 14）
+ *   PRO_RECIPIENT       截圖上需出現的平台／收款者關鍵字，逗號分隔（預設 portaly,o4444,ai宅運用）
+ *   KV 綁定「PRO」       選填：記錄已用過的截圖與訂單編號雜湊，防止同一筆贊助重複解鎖
  *   APP_TOKEN           存取碼（會寫在網頁原始碼裡，只能擋一般濫用，不建議依賴）
  *   其他服務（保留，自動模式不使用）：ANTHROPIC_API_KEY、OPENAI_API_KEY、GROQ_API_KEY、OPENROUTER_API_KEY
  *   以及對應的 ANTHROPIC_MODEL / OPENAI_MODEL / GROQ_MODEL / OPENROUTER_MODEL
@@ -133,7 +137,7 @@ async function handle(req, env) {
       return json({ providers: available });
     }
 
-    const route = url.pathname === "/grade" ? "grade" : url.pathname === "/analyze" ? "analyze" : "";
+    const route = url.pathname === "/grade" ? "grade" : url.pathname === "/analyze" ? "analyze" : url.pathname === "/unlock" ? "unlock" : "";
     if (req.method !== "POST" || !route) {
       return json({ error: "not found" }, 404);
     }
@@ -151,8 +155,15 @@ async function handle(req, env) {
     } catch {
       return json({ error: "bad json" }, 400);
     }
-    let p, provider, stage = "main", grade = null;
-    if (route === "grade") {
+    let p, provider, stage = "main", grade = null, unlock = false;
+    if (route === "unlock") {
+      const m = typeof body.image === "string" && body.image.length <= MAX_IMAGE_CHARS
+        ? body.image.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/) : null;
+      if (!m) return json({ error: "bad image" }, 400);
+      if (!available.includes("auto")) return json({ error: "provider not available" }, 400);
+      unlock = true; provider = "auto";
+      p = { prompt: UNLOCK_PROMPT, mime: m[1], b64: m[2], dataUrl: body.image };
+    } else if (route === "grade") {
       grade = checkGrade(body);
       if (!grade) return json({ error: "bad grade request" }, 400);
       if (!available.includes("auto")) return json({ error: "provider not available" }, 400);
@@ -195,6 +206,10 @@ async function handle(req, env) {
     }
 
     try {
+      if (unlock) {
+        const r = await runAuto(env, stage, p, (t) => !!parseJSON(t));
+        return json(await judgeUnlock(env, parseJSON(r.text), p.b64));
+      }
       if (grade) {
         const r = await runAuto(env, stage, p, (t) => !!parseGrade(t, grade));
         return json({ ...parseGrade(r.text, grade), engine: r.engine });
@@ -207,6 +222,45 @@ async function handle(req, env) {
       return json({ error: "upstream failed", detail: String((e && e.detail) || "").slice(0, 300) }, status);
     }
   }
+}
+
+/* ===== 贊助截圖解鎖（技師小家教）：AI 讀截圖 → 規則判斷；圖片不儲存 ===== */
+const UNLOCK_PROMPT = `你是付款截圖檢查員。請讀這張圖片，只輸出 JSON，不要其他文字：
+{"is_payment_success":true或false,"platform":"平台名稱（看不出來填空字串）","recipient":"收款／被贊助者名稱","amount":數字（新台幣金額，看不出來填0）,"currency":"TWD等","date":"YYYY-MM-DD（付款日期，看不出來填空字串）","order_id":"贊助編號／訂單編號／交易編號（沒有填空字串）","suspicious":true或false（畫面有明顯修改、拼貼、文字對不齊時填 true）}
+判斷 is_payment_success：畫面是付款或贊助「成功／完成」的結果頁、收據，或 Portaly 寄出的贊助成功／感謝贊助通知信才算 true；單純的商品頁、付款前頁面、聊天截圖都是 false。
+金額：「每月定額 NT$100」「NT$100」都填 100。recipient 填被贊助的創作者名稱（例如信中「贊助 AI宅運用」「親愛的 AI宅運用」）。
+日期：畫面只有時間（如「下午2:47」）或「今天」時，date 填空字串。`;
+function parseJSON(t) {
+  const m = String(t || "").match(/\{[\s\S]*\}/); if (!m) return null;
+  try { const o = JSON.parse(m[0]); return o && typeof o === "object" ? o : null; } catch { return null; }
+}
+async function judgeUnlock(env, o, b64) {
+  const min = parseInt(env.PRO_MIN_AMOUNT || "100", 10) || 100;
+  const days = parseInt(env.PRO_MAX_DAYS || "14", 10) || 14;
+  const keys = String(env.PRO_RECIPIENT || "portaly,o4444,ai宅運用").toLowerCase().split(",").map((s) => s.trim()).filter(Boolean);
+  const why = [];
+  if (!o.is_payment_success) why.push("看不出是付款／贊助成功的畫面");
+  const who = (String(o.platform || "") + " " + String(o.recipient || "")).toLowerCase();
+  if (!keys.some((k) => who.includes(k))) why.push("看不出是在 Portaly 贊助本站作者");
+  const amt = Number(o.amount) || 0;
+  if (amt < min) why.push(`金額需達 ${min} 元（讀到 ${amt || "無"}）`);
+  // 看得到日期才檢查（通知信常只顯示時間）；看不到日期時改靠贊助編號防重複
+  const d = o.date ? Date.parse(String(o.date) + "T00:00:00+08:00") : 0;
+  if (d && (Date.now() - d > days * 864e5 || d - Date.now() > 864e5)) why.push(`需為最近 ${days} 天內的贊助`);
+  if (!d && String(o.order_id || "").replace(/\s/g, "").length < 4) why.push("看不到日期，也看不到贊助編號");
+  if (o.suspicious) why.push("截圖疑似經過修改");
+  if (why.length) return { ok: false, why };
+  // 防止同一張圖或同一筆訂單重複使用（有綁定 KV「PRO」才啟用，只存雜湊）
+  if (env.PRO) {
+    try {
+      const ks = ["img:" + (await sha(b64.slice(0, 200000)))];
+      const oid = String(o.order_id || "").replace(/\s/g, "");
+      if (oid.length >= 4) ks.push("ord:" + (await sha(oid)));
+      for (const k of ks) if (await env.PRO.get(k)) return { ok: false, why: ["這張截圖／這筆贊助已經用來解鎖過了"] };
+      for (const k of ks) await env.PRO.put(k, "1");
+    } catch { /* KV 故障時不阻擋 */ }
+  }
+  return { ok: true, amount: amt };
 }
 
 async function sha(s) {
