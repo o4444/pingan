@@ -47,6 +47,7 @@ nav button{white-space:nowrap}
 .cnote a{color:var(--blue);cursor:pointer;text-decoration:underline}
 .bd.src{background:#efe7fb;color:#5b2ca0}.bd.src.past{background:#e6f0ff;color:var(--blue)}.bd.src.hot{background:#fdecea;color:var(--ng)}
 .probar{background:#fff8e1;border:2px solid #ffd34d;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:14px;line-height:1.6}.probar .btn{margin:6px 0 0;padding:6px 12px;font-size:14px;display:inline-block}.probar.on{background:#e8f6ee;border-color:var(--ok)}
+.udisc{margin-top:14px;font-size:13px;color:var(--ink2);background:#fafbfd;border:1px solid var(--line);border-radius:10px;padding:8px 12px}.udisc summary{cursor:pointer;font-weight:700;color:var(--ink)}.udisc ol{padding-left:20px;margin:8px 0}.udisc li{margin:4px 0}.udisc p{margin:6px 0 0;color:var(--mute)}
 .eq.lock{opacity:.75;background:#f6f6f6}.bd.lk{background:#ffd34d;color:#1f2a37}.ucode{font:inherit;font-size:18px;letter-spacing:2px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;flex:1;min-width:180px;text-transform:uppercase}
 .vtab{display:grid!important;grid-template-columns:repeat(4,1fr)}@media(max-width:520px){.vtab{grid-template-columns:repeat(2,1fr)}.vtab button{font-size:15px!important}}
 .qhero{background:linear-gradient(135deg,#0f3b4c,#1a6b7a);color:#fff;border-radius:14px;padding:14px;margin:8px 0 12px}.qhero .qh1{font-size:18px;font-weight:800}.qhero p{margin:6px 0 0;font-size:14px;color:#e6f4f6}.qhero .btn.pri{background:#ffd34d;color:#1f2a37;border-color:#ffd34d;font-weight:800}
@@ -5244,18 +5245,31 @@ function proBar() {
   const yrs = ['ise', 'ohe'].map(c => `${freeYear(c)} 年${CERTS[c].n}`).join('、');
   return `<div class="probar">免費版：開放 <b>${yrs}</b>整份考卷、快速模式剩 <b>${quickLeft()}</b> 次。<button class="btn yel" onclick="unlockView()">🔓 贊助解鎖全部年份</button></div>`;
 }
+// 贊助解鎖頁的法律免責聲明
+const UNLOCK_DISC = `<details id="udisc" class="udisc"><summary>⚖️ 贊助與使用免責聲明（請於贊助前閱讀）</summary><ol>
+<li><b>贊助性質</b>：贊助為對作者持續維護本網頁的自願支持，解鎖功能是給贊助者的感謝回饋。贊助金額由贊助者自行決定，款項由 Portaly 平台代收；付款、發票與退款依 Portaly 平台規定辦理，如有問題請先聯繫作者處理。</li>
+<li><b>非官方網站</b>：本網頁為個人製作的學習工具，與考選部、勞動部及其他政府機關無任何關聯。題目依考選部公開之考畢試題整理改寫，原試題著作權歸原權利人；趨勢題為依公開資訊推導之模擬題，不代表實際命題。</li>
+<li><b>不保證考試結果</b>：題目、參考答案、AI 批改分數、技師程度與過關機率估算僅供練習參考，不代表閱卷委員實際評分，亦不保證及格或錄取。法規條文與數值請以全國法規資料庫現行條文及主管機關公告為準。</li>
+<li><b>內容正確性</b>：作者盡力確保內容正確，但不保證完全無誤、即時或完整；若發現錯誤歡迎回報，作者將盡速更正。</li>
+<li><b>服務變更</b>：網頁內容、題庫、功能、免費範圍與解鎖範圍可能因維護或法規、平台變動而調整、暫停或終止，作者會盡量事先公告。AI 批改依賴第三方服務，可能因額度或故障暫時無法使用。</li>
+<li><b>解鎖方式</b>：解鎖狀態儲存在使用者自己裝置的瀏覽器，清除瀏覽資料或更換裝置需重新解鎖。解鎖碼與贊助截圖限本人使用，請勿轉售、分享或提供他人；經發現冒用、偽造截圖或重複使用者，作者得撤銷其解鎖。</li>
+<li><b>個人資料</b>：上傳的贊助截圖與送出批改的答案會傳送至 AI 服務即時判斷，作者不儲存截圖，亦不蒐集姓名、電話等個人資料；請勿在截圖或答案中留下不必要的個人資料。</li>
+<li><b>責任限制</b>：於法律允許的範圍內，作者對使用本網頁或依其內容所為之決定而生的直接或間接損害，不負賠償責任。本聲明未盡事宜，依中華民國相關法律規定辦理。</li>
+</ol><p>作者可能修訂本聲明，修訂後公布於本頁即生效。完成贊助或使用解鎖功能，即表示已閱讀並同意本聲明。</p></details>`;
 function unlockView(why) {
   voiceStop(); setNav('essay');
   $('#app').innerHTML = `<div class="panel unlock"><h1 style="margin:0 0 6px">🔓 贊助解鎖</h1>${why ? `<p class="enote" style="margin-top:0">${why}</p>` : ''}
   <p style="margin:0">贊助作者後即可解鎖：</p><ul style="margin:6px 0;padding-left:20px"><li>111～115 年所有年度的<b>整份原題考卷</b>（之後新增的年份也包含）</li><li>⚡ 快速模式<b>不限次數</b></li><li>這些年份考卷裡的單題練習</li></ul>
   <p style="font-size:14px;margin:6px 0">免費版可使用：最新年度整份考卷（${['ise', 'ohe'].map(c => `${freeYear(c)} 年${CERTS[c].n}`).join('、')}）、快速模式 ${FREE_QUICK} 次、趨勢考題與其他單題練習。</p>
   <div class="row"><a class="btn pri" href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored">☕ 前往贊助</a></div>
+  <p style="font-size:12px;color:var(--mute);margin:6px 0 0">贊助前請先閱讀下方〈<a href="#udisc" onclick="document.getElementById('udisc').open=true">贊助與使用免責聲明</a>〉，完成贊助即表示已閱讀並同意。</p>
   <div class="panel" style="margin:12px 0 0;background:#f4fbf7;border:2px solid var(--ok)"><b>📸 已贊助？上傳贊助成功截圖，立即解鎖</b>
   <p style="font-size:13px;margin:4px 0">在 Portaly 贊助 <b>100 元以上</b>後，截下「贊助成功」畫面上傳，AI 會檢查平台、金額與日期（14 天內），通過就馬上解鎖。截圖只用來判斷，<b>不會儲存</b>；可以是付款完成畫面或 Portaly 寄來的贊助成功通知信；姓名可先塗掉，但請保留<b>金額</b>與<b>贊助編號</b>。同一張截圖或同一筆贊助只能解鎖一次。</p>
   <input type="file" id="ushot" accept="image/*" onchange="unlockShot(this)" style="font-size:14px;max-width:100%"><div id="ushotmsg" style="font-size:14px;margin-top:6px"></div></div>
   <p style="font-size:14px;margin:12px 0 4px">或輸入作者給你的<b>解鎖碼</b>（格式 PE-XXXX-XXXX）：</p>
   <div class="row" style="margin-top:0"><input id="ucode" class="ucode" placeholder="PE-XXXX-XXXX" autocomplete="off" autocapitalize="characters" onkeydown="if(event.key==='Enter')unlockTry()"><button class="btn pri" onclick="unlockTry()">解鎖</button></div><div id="umsg" style="font-size:14px;margin-top:6px"></div>
   <p style="font-size:12px;color:var(--mute)">解鎖狀態存在這台裝置的瀏覽器；換手機或清除瀏覽資料後，再輸入一次同一組解鎖碼即可。</p>
+  ${UNLOCK_DISC}
   <div class="row"><button class="btn ghost" onclick="essayHome()">← 回申論考試</button></div></div>` + foot();
   window.scrollTo(0, 0);
   say('stand', '贊助後輸入解鎖碼，就能寫所有年度的整份考卷，快速模式也不限次數。');
