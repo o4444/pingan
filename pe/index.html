@@ -46,6 +46,10 @@ nav button{white-space:nowrap}
 .cnote{background:#fff7e0;border-left:4px solid #e0a800;border-radius:8px;padding:6px 10px;font-size:13px;color:#7a5a00;margin-bottom:10px}
 .cnote a{color:var(--blue);cursor:pointer;text-decoration:underline}
 .bd.src{background:#efe7fb;color:#5b2ca0}.bd.src.past{background:#e6f0ff;color:var(--blue)}.bd.src.hot{background:#fdecea;color:var(--ng)}
+.qhero{background:linear-gradient(135deg,#0f3b4c,#1a6b7a);color:#fff;border-radius:14px;padding:14px;margin:8px 0 12px}.qhero .qh1{font-size:18px;font-weight:800}.qhero p{margin:6px 0 0;font-size:14px;color:#e6f4f6}.qhero .btn.pri{background:#ffd34d;color:#1f2a37;border-color:#ffd34d;font-weight:800}
+.gauge{margin:6px 0 10px}.gbar{position:relative;height:18px;background:#eef1f4;border-radius:9px;overflow:visible}.gbar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--ng),var(--hi),var(--ok))}.gbar b{position:absolute;top:-4px;width:3px;height:26px;background:var(--ink)}.glab{position:relative;height:18px;font-size:12px;color:var(--mute)}.glab span{position:absolute}.glab span:nth-child(2){transform:translateX(-50%)}
+.dwrap{margin-top:6px}.dbtn{margin:0;font-size:14px}.dpad{margin-top:6px}.dtools{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px;align-items:center}.dtools button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 8px;cursor:pointer;color:var(--ink)}.dtools button.on{border-color:var(--ink);background:var(--ink);color:#fff}.dtools .dcol{width:26px;height:26px;padding:0;border-radius:50%}.dtools .dcol.on{outline:3px solid var(--hi);outline-offset:1px}.dtext{font:inherit;font-size:13px;flex:1;min-width:160px;padding:4px 8px;border:1px solid var(--line);border-radius:8px}.dcanvas{width:100%;height:auto;aspect-ratio:900/560;border:2px solid var(--line);border-radius:10px;background:#fff;touch-action:none;display:block}
+.trend b{font-size:15px}
 .vtab{display:flex;gap:0;margin:8px 0 12px;border:2px solid var(--ink);border-radius:12px;overflow:hidden}.vtab button{flex:1;font:inherit;font-size:16px;font-weight:700;padding:10px 6px;border:0;background:#fff;color:var(--ink);cursor:pointer}.vtab button.on{background:var(--ink);color:#fff}
 .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:12px}.scard{display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;color:var(--ink)}.scard:hover{border-color:var(--blue)}.scard .si{font-size:24px}.scard small{color:var(--mute);font-size:12px}
 .efil{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}.efil button{font:inherit;font-size:14px;border:2px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;cursor:pointer;color:var(--ink)}.efil button.on{border-color:var(--ink);background:var(--ink);color:#fff}
@@ -4131,6 +4135,55 @@ PAPERS.push(
 );
 FULL_YEARS.push({ year: 111, cert: 'ise', ids: ['y111ise_law', 'y111ise_risk', 'y111ise_ih', 'y111ise_mgt', 'y111ise_eng', 'y111ise_erg'] });
 
+// ---------- 趨勢預測考題：由近年事件、修法與職災統計推導 ----------
+const STR = '趨勢預測（近年可能考題）';
+ESSAYS.push(
+  EX('t_law1', 'law', 'con_lawA', 25, STR, '職業安全衛生法於 114 年 12 月修正（115 年 7 月 1 日起施行），強化營造工程源頭防災與承攬安全管理。請說明：⑴ 工程業主交付一定規模以上營造工程時之源頭防災義務。（10 分）⑵ 交付承攬前及共同作業時，原事業單位與各級承攬人新增或強化之承攬管理事項。（15 分）', [
+    ['源頭防災：依工程特性分析潛在危害（設計規劃階段辨識）', 4],
+    ['源頭防災：編製安全衛生圖說、規範及經費，納入招標文件', 4],
+    ['源頭防災：使施工者據以採取預防作為，設計與施工安全整合', 2],
+    ['交付承攬前應實施風險評估，並據以危害告知（不得只以告知單取代）', 5],
+    ['出租、出借工作場所或設備前，應事先完成危害告知', 3],
+    ['共同作業增列機械、設備、器具及人員之進場管制與紀錄', 4],
+    ['各級承攬人比照原事業單位辦理防災事項；交付二個以上施工者時指定一者負責統合管理', 3]
+  ], '⑴ 修正後職安法要求事業單位（工程業主）交付一定規模以上之營造工程時，應依工程特性分析潛在危害，編製安全衛生圖說、規範及所需經費，並使施工者據以採取預防措施，使安全從規劃設計階段就納入（源頭防災、Prevention through Design）。<br>⑵ 承攬管理（第 26、27 條及增訂第 27 條之 1）：①交付承攬前應實施風險評估，並依評估結果進行危害告知；②出租或出借工作場所、設備者，亦應事先危害告知；③共同作業之防災事項擴大，增列施工現場機械、設備、器具及人員之進場管制（查核與紀錄）；④各級承攬人應比照原事業單位辦理防災事項並配合承攬管理；⑤工程業主將工程交付二個以上施工者（平行發包）時，應指定其中一者負責整體工程之安全衛生統合管理。<br>另：提高罰則、公布事項增列處分期日、違反條文、罰鍰金額及職災發生日期、地點與罹災人數。'),
+  EX('t_mgt1', 'iseMgt', 'con_iseMgtC', 25, STR, '勞動部統計 114 年全產業重大職災死亡逾 250 人，營造業約 105 人且其中墜落約占 67%；115 年前 3 季營造業死亡人數不降反升，7 成以上為下包商勞工，並點名科技廠房工程。若你是某科技廠房新建工程業主之安全衛生主管，請提出多層次承攬下之墜落災害減災計畫，內容包括管理架構、進場管制、防墜設施與績效指標。', [
+    ['管理架構：業主統合管理、協議組織、各級承攬人權責分工與工作場所負責人', 6],
+    ['進場管制：人員資格／教育訓練／健康、機具檢查合格與紀錄，未查核不得進場', 6],
+    ['防墜設施：設計預留錨點與護欄、開口護蓋、安全網、施工架與高空工作車、全身背負式安全帶與水平母索', 7],
+    ['績效指標：領先指標（巡檢缺失改善率、高處作業許可、訓練率）與落後指標（失能傷害頻率）；科技防災監控', 6]
+  ], '①架構：業主依新法負統合管理責任，設協議組織、指定工作場所負責人，明定各級承攬人（含下包）之安全衛生人員配置與責任，契約納入安全衛生經費與罰則。<br>②進場管制：人員（特殊作業資格、6 小時一般安全衛生教育、危害告知、體格檢查）、機具（定期檢查合格標章、作業前檢點）建立進場查核與紀錄；每日工具箱會議（TBM-KY）。<br>③防墜：設計階段即設置永久錨點與護欄（PtD）；高差 2 m 以上之開口、樓板邊緣設護欄、護蓋、安全網；鋼構與屋頂作業設水平母索、全身背負式安全帶與雙鉤；優先使用施工架、高空工作車、移動式施工平台；高處作業許可與監護。<br>④指標與監督：領先指標（巡檢缺失件數與改善率、高處作業許可執行率、訓練完成率、虛驚通報數），落後指標（失能傷害頻率 FR、嚴重率 SR）；導入 AI 影像辨識未佩掛安全帶、電子圍籬等科技防災；定期稽核並回饋 PDCA。'),
+  EX('t_mon1', 'oheMon', 'con_oheMonC', 25, STR, '勞工作業環境監測實施辦法於 115 年 6 月大幅修正（部分條文自 116 年 1 月 1 日施行）。請說明本次修正重點，並說明雇主應如何以採樣策略與統計分析掌握勞工實際暴露情形。', [
+    ['擴增監測項目：新增 13 種化學物質（如 1-溴丙烷、甲醛、環氧乙烷），鑄造、人造石等行業增列結晶型游離二氧化矽', 5],
+    ['結果達容許暴露標準以上者，監測頻率由每 6 個月改為每 3 個月', 4],
+    ['監測評估小組門檻由 500 人以上降為 300 人以上，納入職業衛生技師等專業人員', 4],
+    ['自主管理良好且長期低暴露者經核准得調整頻率；監測機構刻意避開正常作業或高暴露處所將受處罰', 4],
+    ['採樣策略與統計：劃分 SEG、決定樣本數與採樣時機（隨機／最高暴露）、對數常態分析（GM、GSD、95 百分位、UCL）、與容許標準比較並判定', 8]
+  ], '修正重點：①擴增監測項目並強化管理：定期監測新增 1-溴丙烷、甲醛、環氧乙烷等 13 種有害物；鑄造、人造石等高風險行業增列結晶型游離二氧化矽，預防矽肺；監測結果達容許暴露標準以上者，頻率由 6 個月提高為 3 個月。②強化暴露評估：中央主管機關訂定應監測對象、樣本數及頻率等要求，雇主須以適當採樣策略與統計分析掌握實際暴露。③專業參與：須組成監測評估小組擬定監測計畫之門檻由 500 人降為 300 人。④自主管理誘因：監測制度完善、長期低暴露者經中央主管機關審核後得調整頻率。⑤監測機構管理：規避正常作業或高暴露區域者依法處罰，勞檢機構得委託專業團體查核。<br>採樣策略：基本特徵調查 → 劃分相似暴露群（SEG）→ 決定採樣對象與樣本數（如 EN 689 初步測試 3～5 個，統計檢定 ≥ 6 個）→ 全程或分段採樣、涵蓋不同班別 → 數據以對數常態分析，求 GM、GSD、X95 及其 70%/95% 信賴上限 → 與 PEL 比較判定符合性與暴露等級 → 決定控制措施與再評估頻率。'),
+  EX('t_haz1', 'oheHaz', 'con_oheHazC', 25, STR, '近年國際上人造石（engineered stone，石英含量可達 90% 以上）加工勞工出現加速型矽肺病群聚，我國作業環境監測新制亦將鑄造、人造石等高風險行業納入結晶型游離二氧化矽監測。請說明矽肺症之致病機轉、臨床分型與相關疾病，以及人造石切割研磨作業之預防措施。', [
+    ['致病機轉：可呼吸性結晶型二氧化矽沉積肺泡，巨噬細胞吞噬後受損釋出發炎介質，反覆發炎導致纖維化結節', 6],
+    ['臨床分型：慢性（10 年以上）、加速型（5～10 年，人造石常見）、急性（高濃度數月至數年）；X 光小圓形陰影、肺功能下降', 6],
+    ['相關疾病：肺結核易感、肺癌（IARC 第 1 類）、COPD、自體免疫疾病與腎病', 5],
+    ['預防：濕式加工、局部排氣與集塵、替代低矽材料、密閉或自動化、呼吸防護具、作業環境監測、粉塵特殊健康檢查與教育', 8]
+  ], '機轉：粒徑小於 10 μm（可呼吸性）之結晶型游離二氧化矽進入肺泡，被肺泡巨噬細胞吞噬後造成細胞膜損傷與死亡，釋放 IL-1、TNF-α 等細胞激素並活化纖維母細胞，粒子再被吞噬形成惡性循環，最終形成矽結節與進行性大塊纖維化。<br>分型：慢性矽肺（低濃度、10 年以上）；加速型（較高濃度、5～10 年，人造石工人常見且進展快）；急性矽肺（極高濃度、數週至 5 年，似肺泡蛋白沉積症）。X 光雙上肺野小圓形陰影、蛋殼樣鈣化肺門淋巴結；肺功能限制性或混合型下降。<br>相關疾病：結核病風險增加、肺癌（IARC Group 1）、慢性阻塞性肺病、類風濕性關節炎與硬皮症等自體免疫疾病、腎臟病。<br>預防：工程控制（濕式切割研磨、工具附集塵、局部排氣、密閉化）、替代（低石英或非矽材料）、行政管理（作業環境監測、縮短暴露、清潔採濕式或 HEPA 吸塵，禁止壓縮空氣吹掃）、呼吸防護（N95 以上或動力濾淨式）、粉塵作業特殊健康檢查（胸部 X 光、肺功能）與健康分級管理、教育訓練。'),
+  EX('t_risk1', 'iseRisk', 'con_iseRiskC', 25, STR, '114 年 2 月台中某百貨公司美食街改裝工程發生天然氣氣爆（5 死 38 傷）。檢方初步認定係施工不慎導致天然氣主幹管線斷裂、氣體外洩蓄積，遇電動工具作動火花引燃；調查並指出未申請室內裝修許可、樓層瓦斯總開關未確實關閉、瓦斯偵測器遭拆除及工程層層轉包。請以領結圖（Bow-tie）或失誤樹分析本事故，並提出預防與減災屏障。', [
+    ['定義中心事件（天然氣外洩蓄積）或頂端事件（氣爆）並繪出架構', 4],
+    ['原因分析：管線斷裂／總開關未關（洩漏）AND 電動工具火花（著火源）AND 偵測器拆除（偵測失效），及管理失效（未申請許可、層層轉包、未通知瓦斯公司）', 8],
+    ['預防屏障：管線圖資確認與標示、停氣隔離上鎖並經瓦斯公司確認、動火／切割作業許可、作業前與作業中氣體檢測、偵測器不得拆除', 7],
+    ['減災屏障：緊急遮斷閥、通風、即時疏散與營業區隔離、應變與通報', 3],
+    ['管理面：室內裝修許可與變更管理、承攬管理（風險評估、協議組織、進場管制）', 3]
+  ], '領結圖：中心事件＝天然氣外洩並蓄積達爆炸範圍（天然氣主成分甲烷，約 5～15%）。<br>左側威脅：施工切割或破壞主幹管線；樓層總開關未關閉、管線殘氣；瓦斯偵測器被拆除無法及早警報；未向瓦斯公司確認停氣。<br>右側後果：遇電動工具火花、香菸等著火源 → 氣爆 → 人員傷亡、結構與外牆破壞、掉落物傷及路人。<br>失誤樹：氣爆 = AND（可燃濃度蓄積，著火源存在）；可燃濃度蓄積 = AND（洩漏 OR〔管線斷裂，總開關未關〕，偵測／通風失效）。<br>預防屏障：施工前確認管線圖資與標示、由瓦斯公司停氣並封管、雙重隔離上鎖掛牌、動火與切割作業許可、可燃性氣體連續偵測、偵測器保持運作、禁止營業時段施工。<br>減災屏障：緊急遮斷閥、強制通風、警報與疏散、與營業區隔離、消防應變。<br>管理：依建築物室內裝修管理辦法申請許可、變更管理（MOC）、承攬管理（交付前風險評估、協議組織、進場管制、平行發包統合管理）、施工中消防防護計畫。')
+);
+// 近年事件 → 考題趨勢（日期、事件、推導、對應題目）
+const TRENDS = [
+  { d: '113 年 8 月', ev: '彰濱離岸風電場 CO₂ 滅火設備管路試通時鋼瓶擊發，3 死 4 傷', kind: 'hit', tr: '當年 113 年工安「工業安全工程」第一題就直接以本案出題（CO₂ 特性＋防災對策）。', ids: ['y113ie1'] },
+  { d: '114 年 2 月', ev: '台中百貨公司美食街改裝工程天然氣氣爆，5 死 38 傷；未申請室內裝修許可、多家承攬商施工', kind: 'hit', tr: '114 年工安「法規」以百貨美食街多承攬商裝修出題（承攬管理＋室內裝修許可＋施工中消防防護計畫）；氣爆機轉與屏障分析仍可能出現在風險評估、工程科。', ids: ['y114il5', 't_risk1'] },
+  { d: '114 年 12 月修法／115 年 7 月施行', ev: '職業安全衛生法大修 25 條：營造工程源頭防災、承攬管理強化、職場霸凌專章、提高罰則', kind: 'law', tr: '「法規大修 → 隔年必考」是技師考試慣例；源頭防災、交付前風險評估、進場管制、平行發包統合管理、職場霸凌申訴調查都是熱點。', ids: ['t_law1', 'f_law1', 'f_mgt1'] },
+  { d: '115 年 6 月修正', ev: '勞工作業環境監測實施辦法大修：新增 13 種物質、人造石／鑄造結晶型二氧化矽、超標改每 3 個月、300 人以上組監測評估小組', kind: 'law', tr: '職衛技師「監測」「危害辨識」科重點；採樣策略與統計判定（SEG、EN 689）本來就是常考題型，配合新制更可能入題。', ids: ['t_mon1', 't_haz1'] },
+  { d: '115 年 1 月～11 月', ev: '114 年重大職災死亡逾 250 人，營造業墜落約 67%；115 年前 3 季營造業增加、7 成為下包商勞工，點名科技廠房工程', kind: 'stat', tr: '官方統計點出的「墜落」「多層承攬」「科技廠房」容易變成管理科的實務規劃題。', ids: ['t_mgt1'] },
+  { d: '112 年 9 月', ev: '屏東科技產業園區工廠有機過氧化物火災，造成消防人員重大傷亡', kind: 'hit', tr: '113 年高考三級已以本案出題（公共危險物品場所化學品資訊），技師工程科可能從有機過氧化物特性與儲存管理切入。', ids: ['p113eng1', 'f_eng1'] }
+];
+
 if (typeof module !== 'undefined') module.exports = { G, UNITS, CERTS, ERR, makeQuestion, UNIT_TABLE, GENERIC_CARD, CONCEPTS, CGRP, POOL, ESSAYS, ESSAY_SUBJ, PAPERS, FULL_YEARS };
 
 </script>
@@ -4569,10 +4622,11 @@ function essayHome(subj) {
   mock = null; drill = null; essayCur = null; essaySubj = subj || null; setNav('essay');
   const subs = Object.entries(ESSAY_SUBJ).filter(([k, s]) => curCert === 'all' || s.cert === curCert || (s.cert === 'law' && curCert !== 'law'));
   const qs = ESSAYS.filter(essayInCert), done = qs.filter(q => S.essay[q.id]);
-  let h = `<h1>✍️ 申論題 AI 批改</h1>${certBar().replace(/setCert\('(\w+)'\)/g, "setCert('$1');essayHome()")}<p class="sub">目前：<b>${certName()}</b>　共 ${qs.length} 題：📜 歷屆題 ${qs.filter(q => srcKind(q) === 'past').length}、🔥 近年可能考題 ${qs.filter(q => srcKind(q) === 'hot').length}、📘 基礎練習 ${qs.filter(q => srcKind(q) === 'base').length}。歷屆題依考選部試題改寫，原題請至<a href="${MOEX_Q}" target="_blank" rel="noopener">考選部考畢試題查詢</a>。在作答欄寫完按「交卷批改」，AI 會依評分要點逐點給分、指出缺漏，再給你參考答案。AI 無法使用時，可改成對照評分要點自己評分。</p>`;
+  let h = `<h1>✍️ 申論題 AI 批改</h1>${certBar().replace(/setCert\('(\w+)'\)/g, "setCert('$1');essayHome()")}${quickHero()}<p class="sub">目前：<b>${certName()}</b>　共 ${qs.length} 題：📜 歷屆題 ${qs.filter(q => srcKind(q) === 'past').length}、🔥 近年可能考題 ${qs.filter(q => srcKind(q) === 'hot').length}、📘 基礎練習 ${qs.filter(q => srcKind(q) === 'base').length}。歷屆題依考選部試題改寫，原題請至<a href="${MOEX_Q}" target="_blank" rel="noopener">考選部考畢試題查詢</a>。在作答欄寫完按「交卷批改」，AI 會依評分要點逐點給分、指出缺漏，再給你參考答案。AI 無法使用時，可改成對照評分要點自己評分。</p>`;
   if (done.length) { const sum = done.reduce((s, q) => s + S.essay[q.id].last, 0), max = done.reduce((s, q) => s + q.score, 0); h += `<div class="stat"><div><b>${done.length}</b><small>已作答題數</small></div><div><b>${Math.round(sum / max * 100)}%</b><small>最近一次平均得分率</small></div><div><b>${done.filter(q => S.essay[q.id].last / q.score < 0.6).length}</b><small>未達 60% 的題目</small></div></div>`; }
-  h += `<div class="vtab" role="tablist">${[['subj', '📚 依科目作答'], ['year', '📅 依年份作答']].map(([k, n]) => `<button role="tab" class="${essayView === k ? 'on' : ''}" onclick="essaySetView('${k}')">${n}</button>`).join('')}</div>`;
+  h += `<div class="vtab" role="tablist">${[['subj', '📚 依科目'], ['year', '📅 依年份'], ['trend', '🔮 趨勢考題']].map(([k, n]) => `<button role="tab" class="${essayView === k ? 'on' : ''}" onclick="essaySetView('${k}')">${n}</button>`).join('')}</div>`;
   if (essayView === 'year') h += essayYearHtml();
+  else if (essayView === 'trend') h += essayTrendHtml();
   else if (!essaySubj || !ESSAY_SUBJ[essaySubj]) h += essaySubjGridHtml(subs);
   else {
     const k = essaySubj, s = ESSAY_SUBJ[k];
@@ -4620,10 +4674,10 @@ function essayAsk(id) {
   const q = essayById(id); if (!q) return essayHome(); essayCur = q; setNav('essay');
   const s = ESSAY_SUBJ[q.subj], d = essayDraft(id);
   $('#app').innerHTML = `<div class="panel"><div class="badges"><span class="bd">${CERTS[s.cert].icon} ${CERTS[s.cert].n}・${s.n}</span><span class="bd lv">配分 ${q.score} 分</span>${srcBadge(q)}</div><div class="stem">${esc(q.title)}</div>${srcKind(q) === 'past' ? `<p style="font-size:13px;color:var(--mute);margin:4px 0 0">題目依考選部歷屆試題改寫，原題請見<a href="${MOEX_Q}" target="_blank" rel="noopener">考選部考畢試題查詢</a>。</p>` : ''}
-  ${ESSAY_NOTE}<textarea id="eans" class="eans" maxlength="${ESSAY_MAX}" placeholder="在這裡作答。建議分點寫：一、… 二、…，每點先寫關鍵字，再補一兩句說明。" oninput="essayInput()">${esc(d)}</textarea>${micHtml('eans')}
+  ${ESSAY_NOTE}<textarea id="eans" class="eans" maxlength="${ESSAY_MAX}" placeholder="在這裡作答。建議分點寫：一、… 二、…，每點先寫關鍵字，再補一兩句說明。" oninput="essayInput()">${esc(d)}</textarea>${micHtml('eans')}${drawHtml('E_' + q.id)}
   <div class="ecount"><span id="ecnt">${d.length}</span> / ${ESSAY_MAX} 字　草稿會自動存在這台裝置</div>
   <div class="row"><button class="btn pri" id="egrade" onclick="essayGrade()">📤 交卷批改</button><button class="btn" onclick="essaySelf()">✅ 對照要點自己評分</button><button class="btn ghost" onclick="essayHome(essaySubj)">回題目列表</button></div></div><div id="efb"></div>` + sponsor();
-  window.scrollTo(0, 0);
+  drawAutoOpen('E_' + q.id); window.scrollTo(0, 0);
   say('think', `先想一下這題要點大概有幾個，再分點寫。${gradeApi() ? '' : '<br>（AI 批改服務尚未設定，交卷後會改成對照要點自己評分。）'}`);
 }
 function essayInput() { const t = $('#eans'); if (!t) return; $('#ecnt').textContent = t.value.length; clearTimeout(essayInput._t); essayInput._t = setTimeout(() => essayDraft(essayCur.id, t.value), 400); }
@@ -4726,9 +4780,9 @@ function paperStart(id) {
   $('#app').innerHTML = `<div class="panel"><div class="badges"><span class="bd src past">📜 ${p.year} 年 ${CERTS[p.cert].full || CERTS[p.cert].n}</span><span class="bd lv">${esc(p.name)}・100 分</span></div>
   <p style="margin:6px 0 0;font-size:14px">考試時間 ${p.min} 分鐘（倒數僅供參考，時間到不會自動交卷）。題目依考選部 ${p.year} 年試題改寫，原題請見<a href="${MOEX_Q}" target="_blank" rel="noopener">考選部考畢試題查詢</a>。</p>
   <div class="ptimer" id="ptimer">⏱ 剩餘 ${p.min}:00</div>${ESSAY_NOTE}</div>
-  ${qs.map((q, n) => `<div class="panel"><div class="badges"><span class="bd lv">第 ${n + 1} 題・${q.score} 分</span></div><div class="stem">${esc(q.title)}</div><textarea id="pa${n}" class="eans" maxlength="${ESSAY_MAX}" placeholder="作答區（分點寫：一、二、三…）" oninput="paperInput(${n})">${esc(essayDraft('P:' + p.id + ':' + q.id))}</textarea>${micHtml('pa' + n)}<div class="ecount"><span id="pc${n}">0</span> / ${ESSAY_MAX} 字</div></div>`).join('')}
+  ${qs.map((q, n) => `<div class="panel"><div class="badges"><span class="bd lv">第 ${n + 1} 題・${q.score} 分</span></div><div class="stem">${esc(q.title)}</div><textarea id="pa${n}" class="eans" maxlength="${ESSAY_MAX}" placeholder="作答區（分點寫：一、二、三…）" oninput="paperInput(${n})">${esc(essayDraft('P:' + p.id + ':' + q.id))}</textarea>${micHtml('pa' + n)}${drawHtml('P_' + p.id + '_' + q.id)}<div class="ecount"><span id="pc${n}">0</span> / ${ESSAY_MAX} 字</div></div>`).join('')}
   <div class="panel"><div class="row" style="margin-top:0"><button class="btn pri" id="psubmit" onclick="paperSubmit()">📤 整份交卷批改</button><button class="btn ghost" onclick="paperQuit()">離開（草稿會保留）</button></div><div id="pprog" style="margin-top:8px;font-size:14px"></div></div><div id="pfb"></div>` + sponsor();
-  qs.forEach((q, n) => { $('#pc' + n).textContent = $('#pa' + n).value.length; });
+  qs.forEach((q, n) => { $('#pc' + n).textContent = $('#pa' + n).value.length; delete DRAW['P_' + p.id + '_' + q.id]; drawAutoOpen('P_' + p.id + '_' + q.id); });
   clearInterval(paperTimer); paperTimer = setInterval(() => { const el = $('#ptimer'); if (!el || !paperCur) return clearInterval(paperTimer); const left = p.min * 60 - Math.floor((Date.now() - paperCur.start) / 1000); el.textContent = left > 0 ? `⏱ 剩餘 ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : '⏱ 時間到！可以繼續寫完再交卷'; if (left <= 0) el.classList.add('over'); }, 1000);
   window.scrollTo(0, 0);
   say('cross', `${p.year} 年${CERTS[p.cert].n}「${p.name}」整份考卷，共 ${qs.length} 題。<br>像正式考試一樣，先把會的寫完，<b>每題都要寫</b>（任一科 0 分就不及格），寫完按最下面的「整份交卷」。`);
@@ -4861,6 +4915,141 @@ function voiceToggle(id) {
   try { r.start(); } catch (e) { voiceStop(); l.textContent = '無法啟動語音辨識：' + e.message; return; }
   const b = $('#vb_' + id); b.textContent = '⏹ 停止語音'; b.classList.add('on'); l.textContent = '🎙 聆聽中…請開始說';
   t.focus(); if (t.selectionStart == null || document.activeElement !== t) t.setSelectionRange(t.value.length, t.value.length);
+}
+
+// ---------- 畫圖輔助：失誤樹、流程圖、示意圖（存在這台裝置） ----------
+const DRAW = {};
+function drawHtml(key) {
+  return `<div class="dwrap"><button type="button" class="btn ghost dbtn" onclick="drawToggle('${key}')">✏️ 畫圖輔助（失誤樹、流程圖、示意圖）</button><div class="dpad" id="dp_${key}" hidden>
+  <div class="dtools">${[['pen', '✏️ 筆'], ['line', '／ 直線'], ['arrow', '➜ 箭頭'], ['rect', '▭ 方框'], ['circle', '◯ 圓'], ['text', 'Ａ 文字'], ['erase', '🧽 橡皮擦']].map(([t, n]) => `<button type="button" data-t="${t}" class="${t === 'pen' ? 'on' : ''}" onclick="drawTool('${key}','${t}',this)">${n}</button>`).join('')}
+  ${['#1f2a37', '#d93025', '#1a73e8'].map((c, i) => `<button type="button" class="dcol${i ? '' : ' on'}" style="background:${c}" aria-label="顏色" onclick="drawColor('${key}','${c}',this)"></button>`).join('')}
+  <input id="dt_${key}" class="dtext" placeholder="文字工具：先輸入文字，再點畫布放上去"><button type="button" onclick="drawUndo('${key}')">↶ 復原</button><button type="button" onclick="drawClear('${key}')">🗑 清除</button></div>
+  <canvas id="dc_${key}" class="dcanvas" width="900" height="560"></canvas>
+  <small style="color:var(--mute)">圖只存在這台裝置，<b>不會送 AI 批改</b>；請在答案文字中用一兩句說明圖的重點（例如：頂端事件為…，由 A 與 B 經 AND 閘造成）。正式考試請照樣畫在試卷上。</small></div></div>`;
+}
+function drawState(key) {
+  if (DRAW[key]) return DRAW[key];
+  const c = $('#dc_' + key); if (!c) return null;
+  const st = DRAW[key] = { c, x: c.getContext('2d'), tool: 'pen', col: '#1f2a37', hist: [], drag: null };
+  st.x.lineCap = 'round'; st.x.lineJoin = 'round'; st.x.fillStyle = '#fff'; st.x.fillRect(0, 0, c.width, c.height);
+  try { const d = localStorage.getItem('pe_draw:' + key); if (d) { const im = new Image(); im.onload = () => st.x.drawImage(im, 0, 0); im.src = d; } } catch (e) {}
+  const pos = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height]; };
+  c.addEventListener('pointerdown', e => {
+    e.preventDefault(); c.setPointerCapture(e.pointerId); const p = pos(e);
+    st.hist.push(st.x.getImageData(0, 0, c.width, c.height)); if (st.hist.length > 30) st.hist.shift();
+    if (st.tool === 'text') { const t = (($('#dt_' + key) || {}).value || '').trim(); if (t) { st.x.fillStyle = st.col; st.x.font = 'bold 26px sans-serif'; st.x.fillText(t, p[0], p[1]); drawSave(key); } else { st.hist.pop(); const i = $('#dt_' + key); if (i) i.focus(); } return; }
+    st.drag = { p, snap: st.hist[st.hist.length - 1] };
+    if (st.tool === 'pen' || st.tool === 'erase') { st.x.beginPath(); st.x.moveTo(p[0], p[1]); }
+  });
+  c.addEventListener('pointermove', e => {
+    if (!st.drag) return; const p = pos(e), x = st.x, a = st.drag.p;
+    x.strokeStyle = st.tool === 'erase' ? '#fff' : st.col; x.lineWidth = st.tool === 'erase' ? 28 : 4;
+    if (st.tool === 'pen' || st.tool === 'erase') { x.lineTo(p[0], p[1]); x.stroke(); return; }
+    x.putImageData(st.drag.snap, 0, 0); x.beginPath();
+    if (st.tool === 'rect') x.strokeRect(a[0], a[1], p[0] - a[0], p[1] - a[1]);
+    else if (st.tool === 'circle') { x.arc(a[0], a[1], Math.hypot(p[0] - a[0], p[1] - a[1]), 0, Math.PI * 2); x.stroke(); }
+    else { x.moveTo(a[0], a[1]); x.lineTo(p[0], p[1]); x.stroke();
+      if (st.tool === 'arrow') { const g = Math.atan2(p[1] - a[1], p[0] - a[0]); x.beginPath(); x.moveTo(p[0], p[1]); x.lineTo(p[0] - 18 * Math.cos(g - 0.45), p[1] - 18 * Math.sin(g - 0.45)); x.moveTo(p[0], p[1]); x.lineTo(p[0] - 18 * Math.cos(g + 0.45), p[1] - 18 * Math.sin(g + 0.45)); x.stroke(); } }
+  });
+  const end = () => { if (st.drag) { st.drag = null; drawSave(key); } };
+  c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
+  return st;
+}
+function drawSave(key) { const st = DRAW[key]; if (!st) return; try { localStorage.setItem('pe_draw:' + key, st.c.toDataURL('image/png')); } catch (e) { /* 空間不足時只保留在畫面上 */ } }
+function drawToggle(key) { const d = $('#dp_' + key); if (!d) return; d.hidden = !d.hidden; if (!d.hidden) { delete DRAW[key]; drawState(key); } }
+function drawTool(key, t, b) { const st = drawState(key); if (!st) return; st.tool = t; b.parentNode.querySelectorAll('[data-t]').forEach(x => x.classList.toggle('on', x === b)); }
+function drawColor(key, c, b) { const st = drawState(key); if (!st) return; st.col = c; b.parentNode.querySelectorAll('.dcol').forEach(x => x.classList.toggle('on', x === b)); }
+function drawUndo(key) { const st = drawState(key); if (st && st.hist.length) { st.x.putImageData(st.hist.pop(), 0, 0); drawSave(key); } }
+function drawClear(key) { const st = drawState(key); if (!st) return; st.hist.push(st.x.getImageData(0, 0, st.c.width, st.c.height)); st.x.fillStyle = '#fff'; st.x.fillRect(0, 0, st.c.width, st.c.height); try { localStorage.removeItem('pe_draw:' + key); } catch (e) {} }
+// 已畫過圖的話，預設展開
+function drawAutoOpen(key) { try { if (localStorage.getItem('pe_draw:' + key)) drawToggle(key); } catch (e) {} }
+
+// ---------- 🎤 語音快測：3 題口說，快速知道離技師程度多遠 ----------
+const QUICK_N = 3, QUICK_MIN = 3;
+let quickCur = null, quickTimer = null;
+function quickHero() {
+  const h = (S.quick || []).slice(-5), last = h[h.length - 1];
+  return `<div class="qhero"><div class="qh1">🎤 語音快測：用說的，5～10 分鐘知道你離技師多遠</div>
+  <p>隨機抽 ${QUICK_N} 題不同科目的歷屆申論題，按下麥克風<b>直接口說作答</b>（每題約 ${QUICK_MIN} 分鐘），AI 照評分要點批改，算出你的「技師程度」。</p>
+  ${last ? `<p style="margin:4px 0">上次：<b>${last.lv}</b> 分（技師及格線 60）${h.length > 1 ? `　最近 ${h.length} 次：${h.map(x => x.lv).join(' → ')}` : ''}</p>` : ''}
+  <div class="row" style="margin-top:6px">${['ise', 'ohe'].filter(c => curCert === 'all' || curCert === 'law' || curCert === c).map(c => `<button class="btn pri" onclick="quickStart('${c}')">🎤 開始 ${CERTS[c].n}快測</button>`).join('')}</div></div>`;
+}
+function quickStart(cert) {
+  voiceStop(); setNav('essay');
+  const subs = EXAM_SUBJ[cert].slice().sort(() => Math.random() - 0.5);
+  const qs = [];
+  for (const s of subs) {
+    const pool = ESSAYS.filter(q => q.subj === s && srcKind(q) !== 'base' && q.score >= 20 && q.score <= 25 && !qs.includes(q));
+    if (pool.length) qs.push(pool[Math.floor(Math.random() * pool.length)]);
+    if (qs.length === QUICK_N) break;
+  }
+  quickCur = { cert, qs, start: Date.now(), done: false };
+  $('#app').innerHTML = `<div class="panel"><h1 style="margin:0 0 4px">🎤 ${CERTS[cert].n}語音快測</h1>
+  <p style="margin:0;font-size:14px">共 ${qs.length} 題、建議每題 ${QUICK_MIN} 分鐘。按「🎤 語音作答」直接用說的：先說<b>破題（定義／法源）</b>，再說「下一點」分點講重點，最後說結論。說完可以稍微修字再交卷。</p>
+  <div class="ptimer" id="qtimer">⏱ 建議時間 ${qs.length * QUICK_MIN}:00</div>${ESSAY_NOTE}</div>
+  ${qs.map((q, n) => `<div class="panel"><div class="badges"><span class="bd lv">第 ${n + 1} 題・${ESSAY_SUBJ[q.subj].icon} ${ESSAY_SUBJ[q.subj].n}・${q.score} 分</span>${srcBadge(q)}</div><div class="stem">${esc(q.title)}</div><textarea id="qa${n}" class="eans" style="min-height:160px" maxlength="${ESSAY_MAX}" placeholder="按下方 🎤 用說的作答，也可以打字" oninput="$('#qc${n}').textContent=this.value.length"></textarea><div class="ecount"><span id="qc${n}">0</span> / ${ESSAY_MAX} 字</div>${micHtml('qa' + n)}${drawHtml('Q' + n)}</div>`).join('')}
+  <div class="panel"><div class="row" style="margin-top:0"><button class="btn pri" id="qsubmit" onclick="quickSubmit()">📤 交卷，看我的技師程度</button><button class="btn ghost" onclick="quickQuit()">離開</button></div><div id="qprog" style="margin-top:8px;font-size:14px"></div></div><div id="qfb"></div>` + sponsor();
+  clearInterval(quickTimer); quickTimer = setInterval(() => { const el = $('#qtimer'); if (!el || !quickCur || quickCur.done) return clearInterval(quickTimer); const left = qs.length * QUICK_MIN * 60 - Math.floor((Date.now() - quickCur.start) / 1000); el.textContent = left > 0 ? `⏱ 建議剩餘 ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : '⏱ 超過建議時間，講完重點就交卷吧'; if (left <= 0) el.classList.add('over'); }, 1000);
+  window.scrollTo(0, 0);
+  for (let n = 0; n < qs.length; n++) delete DRAW['Q' + n];
+  try { for (let n = 0; n < qs.length; n++) localStorage.removeItem('pe_draw:Q' + n); } catch (e) {}
+  say('think', `快測開始！第一題按「🎤 語音作答」直接說。<br>口訣：<b>定義 → 法規 → 分點措施 → 結論</b>，閱卷是照要點給分，講到關鍵字就有分。`);
+}
+function quickQuit() { voiceStop(); clearInterval(quickTimer); quickCur = null; essayHome(); }
+async function quickSubmit() {
+  const c = quickCur; if (!c || c.done) return; voiceStop();
+  const ans = c.qs.map((q, n) => ($('#qa' + n).value || '').trim());
+  if (ans.every(a => a.length < 10)) { $('#qprog').textContent = '還沒作答喔，至少說一題再交卷。'; return; }
+  c.done = true; clearInterval(quickTimer); c.mins = Math.max(1, Math.round((Date.now() - c.start) / 60000));
+  document.querySelectorAll('textarea[id^="qa"]').forEach(t => { t.readOnly = true; }); $('#qsubmit').disabled = true;
+  c.res = []; const prog = $('#qprog'); say('tablet', '批改中，稍等一下…');
+  for (let n = 0; n < c.qs.length; n++) {
+    const q = c.qs[n];
+    if (ans[n].length < 10) { c.res[n] = { pts: q.pts.map(x => ({ got: 0, max: x[1], note: '未作答' })), empty: true }; continue; }
+    prog.textContent = `⏳ 批改第 ${n + 1} / ${c.qs.length} 題…`;
+    try { c.res[n] = await gradeOne(q, ans[n]); } catch (e) { c.res[n] = { self: true, err: String(e.message || e).slice(0, 80) }; }
+  }
+  prog.textContent = '';
+  const bad = c.res.map((r, n) => r.self ? n : -1).filter(n => n >= 0);
+  if (!bad.length) return quickResult();
+  $('#qfb').innerHTML = `<div class="panel"><h2>✅ 對照要點自己評分</h2><p class="enote" style="margin-top:0">AI 批改暫時無法使用（${esc(c.res[bad[0]].err)}），請對照要點勾選你有講到的程度。</p>${bad.map(n => `<h3 style="margin:12px 0 4px">第 ${n + 1} 題</h3>${c.qs[n].pts.map((pt, i) => `<div class="ept"><div><b>${i + 1}.</b> ${esc(pt[0])} <small>（${pt[1]} 分）</small></div><div class="eself">${[['full', '完整'], ['half', '部分'], ['none', '沒講到']].map(([v, l]) => `<label><input type="radio" name="qs${n}_${i}" value="${v}"${v === 'none' ? ' checked' : ''}> ${l}</label>`).join('')}</div></div>`).join('')}`).join('')}<div class="row"><button class="btn pri" onclick="quickSelfDone()">算出技師程度</button></div></div>`;
+  $('#qfb').scrollIntoView({ behavior: 'smooth' });
+}
+function quickSelfDone() {
+  const c = quickCur;
+  c.res = c.res.map((r, n) => !r.self ? r : { pts: c.qs[n].pts.map((pt, i) => { const v = (document.querySelector(`input[name="qs${n}_${i}"]:checked`) || {}).value; return { got: v === 'full' ? pt[1] : v === 'half' ? pt[1] / 2 : 0, max: pt[1], note: '自評' }; }), selfd: true });
+  quickResult();
+}
+function quickResult() {
+  const c = quickCur, qs = c.qs;
+  const sc = c.res.map(r => Math.round(r.pts.reduce((s, x) => s + x.got, 0) * 2) / 2);
+  const ratio = sc.reduce((a, b) => a + b, 0) / qs.reduce((a, q) => a + q.score, 0), lv = Math.round(ratio * 100);
+  qs.forEach((q, n) => { if (!c.res[n].empty) essayRec(q, sc[n], c.res[n].pts); });
+  S.quick = (S.quick || []).concat({ at: Date.now(), cert: c.cert, lv }).slice(-30); save();
+  const stage = lv >= 70 ? ['🏅 技師水準', '穩穩在及格線以上，維持手感並多練整份考卷'] : lv >= 60 ? ['✅ 達技師及格線', '剛好及格，答題再完整一點就更安全'] : lv >= 50 ? ['🔶 接近技師（差臨門一腳）', '若當年及格線下修有機會，但還不穩'] : lv >= 35 ? ['📘 基礎已有', '要點常漏，練習用「定義 → 法規 → 分點」固定架構'] : ['🌱 剛起步', '先從單題練習和觀念題打底'];
+  const gap = Math.max(0, 60 - lv), missed = [];
+  qs.forEach((q, n) => c.res[n].pts.forEach((x, i) => { if (x.got < x.max / 2) missed.push(`${ESSAY_SUBJ[q.subj].n}：${q.pts[i][0]}`); }));
+  const cnt = qs.reduce((a, q, n) => a + (($('#qa' + n) || {}).value || '').length, 0);
+  $('#qfb').innerHTML = `<div class="panel"><h2>🎯 你的技師程度</h2>
+  <div class="gauge"><div class="gbar"><i style="width:${Math.min(100, lv)}%"></i><b style="left:60%"></b></div><div class="glab"><span>0</span><span style="left:60%">及格 60</span><span style="right:0">100</span></div></div>
+  <div class="verdict ${lv >= 60 ? 'ok' : 'ng'}">技師程度 <b>${lv}</b> 分　${stage[0]}${gap ? `　距及格線還差 <b>${gap}</b> 分` : ''}</div>
+  <p style="font-size:14px">${stage[1]}。本次 ${qs.length} 題、約 ${c.mins} 分鐘、作答 ${cnt} 字${c.res.some(r => r.selfd) ? '（含自評）' : ''}。正式考試每科 2 小時寫 4～5 題，每題約 25 分鐘，口說的內容要能寫成 300～600 字的分點答案。</p>
+  <table class="etab"><tr><th>題目</th><th>得分</th></tr>${qs.map((q, n) => `<tr><td>${ESSAY_SUBJ[q.subj].icon} ${esc(q.title.slice(0, 36))}…${c.res[n].comment ? `<br><small>${esc(c.res[n].comment)}</small>` : ''}</td><td class="${sc[n] >= q.score * 0.6 ? 'eok' : 'eng'}">${sc[n]}／${q.score}</td></tr>`).join('')}</table></div>
+  ${missed.length ? `<div class="panel weak"><h2>📌 這次漏掉的要點</h2><ul style="font-size:14px;padding-left:20px">${missed.slice(0, 10).map(m => `<li>${esc(m)}</li>`).join('')}</ul></div>` : ''}
+  <div class="panel"><h2>📖 參考答案</h2>${qs.map((q, n) => `<details class="rv"><summary>第 ${n + 1} 題・${sc[n]}／${q.score} 分</summary><div class="eref">${q.ref}</div><div class="row"><button class="btn ghost" onclick="essayAsk('${q.id}')">單題重寫這題</button></div></details>`).join('')}</div>
+  <div class="row"><button class="btn pri" onclick="quickStart('${c.cert}')">🎤 再測一次（換題）</button><button class="btn ghost" onclick="essayHome()">回申論作答</button></div>` + passEstHtml(c.cert);
+  $('#qfb').scrollIntoView({ behavior: 'smooth' });
+  say(lv >= 60 ? 'clap' : 'desk', `技師程度 <b>${lv}</b> 分${gap ? `，距及格線差 <b>${gap}</b> 分` : '，已達及格線'}。${missed.length ? '把漏掉的要點念熟，下次口說時就會自然講出來。' : '要點都有講到，很棒！'}`);
+}
+
+// ---------- 🔮 趨勢考題：近年事件 → 可能考法 ----------
+function essayTrendHtml() {
+  const kindN = { hit: '📌 已入題', law: '⚖️ 修法', stat: '📊 統計熱點' };
+  const hot = ESSAYS.filter(q => srcKind(q) === 'hot' && essayInCert(q));
+  return `<p style="margin:2px 0 8px;font-size:14px">從近年重大事件、修法與職災統計推導可能考題。<b>近年規律：</b>①重大事件常在當年或隔年直接入題；②法規大修隔年必考；③官方統計點名的災害類型容易變成實務規劃題。</p>
+  ${TRENDS.map(t => { const qs = t.ids.map(essayById).filter(q => q && essayInCert(q)); if (!qs.length) return ''; return `<div class="panel trend"><div class="badges"><span class="bd src ${t.kind === 'hit' ? 'past' : 'hot'}">${kindN[t.kind]}</span><span class="bd">${esc(t.d)}</span></div><b>${esc(t.ev)}</b><p style="margin:4px 0;font-size:14px">➜ ${esc(t.tr)}</p>${qs.map(essayQBtnHtml).join('')}</div>`; }).join('')}
+  <div class="panel"><h3 style="margin:0 0 4px">🔥 全部趨勢／可能考題（${hot.length} 題）</h3>${hot.map(essayQBtnHtml).join('')}</div>
+  <p style="font-size:12px;color:var(--mute)">趨勢題為依公開資訊推導之模擬題，不代表實際命題。事件資料來源：勞動部新聞稿、監察院調查報告與媒體報導。</p>`;
 }
 
 // ---------- 過關機率：依考試科目數、每科題數與配分，用作答紀錄估算 ----------
