@@ -134,12 +134,16 @@ function rangeQS() {
 
 async function count(path) {
   try {
-    const r = await fetch(GC + "/counter/" + encodeURIComponent(path) + ".json" + rangeQS());
+    const url = GC + "/counter/" + encodeURIComponent(path) + ".json" + rangeQS();
+    let r;
+    try { r = await fetch(url, {cache: "no-store"}); }
+    catch (e) { r = await fetch(url, {cache: "reload"}); }  // 網路或快取問題時重試一次
     if (r.status === 404) return 0;           // 該路徑沒有紀錄
-    if (!r.ok) { counterOff = true; return null; }
+    if (r.status === 403) { counterOff = true; return null; }  // 公開計數沒開
+    if (!r.ok) return null;
     const j = await r.json();
     return toNum(j.count);
-  } catch (e) { counterOff = true; return null; }
+  } catch (e) { return null; }
 }
 
 function cacheGet(k) { try { const v = JSON.parse(localStorage.getItem(k)); if (v && Date.now() - v.t < 6 * 3600e3) return v.d; } catch (e) {} return null; }
