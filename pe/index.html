@@ -48,6 +48,7 @@ nav button{white-space:nowrap}
 .bd.src{background:#efe7fb;color:#5b2ca0}.bd.src.past{background:#e6f0ff;color:var(--blue)}.bd.src.hot{background:#fdecea;color:var(--ng)}
 .probar{background:#fff8e1;border:2px solid #ffd34d;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:14px;line-height:1.6}.probar .btn{margin:6px 0 0;padding:6px 12px;font-size:14px;display:inline-block}.probar.on{background:#e8f6ee;border-color:var(--ok)}
 .uagree{margin:12px 0 0;background:#fff8e1;border:2px solid #ffd34d;border-radius:12px;padding:10px 12px;font-size:14px}.uagree label{display:flex;gap:8px;align-items:flex-start;margin-top:8px;cursor:pointer;line-height:1.5}.uagree input{width:20px;height:20px;flex:none;margin-top:2px}.uagmsg{color:var(--ng);font-size:13px;margin:6px 0 0}.btn.dim{opacity:.55}.uconf{margin-top:10px;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;font-size:14px;background:#fff}.uconf ul{margin:6px 0;padding-left:20px}
+.coach{background:#fffbea;border:2px solid #ffd34d;border-radius:12px;padding:10px 12px;margin:8px 0 12px;font-size:14px}.coach p{margin:4px 0}.coach a{color:var(--blue);cursor:pointer;text-decoration:underline}.coach.lock{background:#f7f7fb;border-color:var(--line)}.coach .btn{padding:6px 12px;font-size:14px;margin:4px 6px 0 0}.cwarn{color:var(--ng)}.cwq{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.cwq .eq{flex:1;min-width:220px}.cwq .btn{font-size:13px;padding:6px 10px}
 .udisc{margin-top:14px;font-size:13px;color:var(--ink2);background:#fafbfd;border:1px solid var(--line);border-radius:10px;padding:8px 12px}.udisc summary{cursor:pointer;font-weight:700;color:var(--ink)}.udisc ol{padding-left:20px;margin:8px 0}.udisc li{margin:4px 0}.udisc p{margin:6px 0 0;color:var(--mute)}
 .eq.lock{opacity:.75;background:#f6f6f6}.bd.lk{background:#ffd34d;color:#1f2a37}.ucode{font:inherit;font-size:18px;letter-spacing:2px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;flex:1;min-width:180px;text-transform:uppercase}
 .vtab{display:grid!important;grid-template-columns:repeat(4,1fr)}@media(max-width:520px){.vtab{grid-template-columns:repeat(2,1fr)}.vtab button{font-size:15px!important}}
@@ -4427,8 +4428,8 @@ let IMG = tGender === 'm' ? IMG_M : IMG_F;
 const KEY = 'pe_tutor_v1';
 const SPONSOR = 'https://portaly.cc/o4444/support';
 let S = load();
-function blank() { return { units: {}, gens: {}, errs: {}, variant: { n: 0, c: 0 }, total: { n: 0, c: 0 }, drill: { n: 0, c: 0 }, essay: {}, papers: {} }; }
-function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.units) { s.drill = s.drill || { n: 0, c: 0 }; s.essay = s.essay || {}; s.papers = s.papers || {}; return s; } } catch (e) { } return blank(); }
+function blank() { return { units: {}, gens: {}, errs: {}, variant: { n: 0, c: 0 }, total: { n: 0, c: 0 }, drill: { n: 0, c: 0 }, essay: {}, papers: {}, log: [], wrong: {}, streak: {}, boost: {} }; }
+function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.units) { s.drill = s.drill || { n: 0, c: 0 }; s.essay = s.essay || {}; s.papers = s.papers || {}; s.log = s.log || []; s.wrong = s.wrong || {}; s.streak = s.streak || {}; s.boost = s.boost || {}; return s; } } catch (e) { } return blank(); }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
 function rec(q, ok, type, flags) {
   flags = flags || {};
@@ -4852,6 +4853,7 @@ function essayHome(subj) {
   const qs = ESSAYS.filter(essayInCert), done = qs.filter(q => S.essay[q.id]);
   let h = `<h1>✍️ 申論題 AI 批改</h1>${certBar().replace(/setCert\('(\w+)'\)/g, "setCert('$1');essayHome()")}<p class="sub" style="margin-bottom:4px">目前：<b>${certName()}</b>　共 ${qs.length} 題（📜 歷屆 ${qs.filter(q => srcKind(q) === 'past').length}、🔥 趨勢 ${qs.filter(q => srcKind(q) === 'hot').length}）。交卷後 AI 依評分要點逐點批改。</p>${proBar()}`;
   if (done.length) { const sum = done.reduce((s, q) => s + S.essay[q.id].last, 0), max = done.reduce((s, q) => s + q.score, 0); h += `<div class="stat"><div><b>${done.length}</b><small>已作答題數</small></div><div><b>${Math.round(sum / max * 100)}%</b><small>最近一次平均得分率</small></div><div><b>${done.filter(q => S.essay[q.id].last / q.score < 0.6).length}</b><small>未達 60% 的題目</small></div></div>`; }
+  h += coachHomeHtml();
   h += `<div class="vtab" role="tablist">${[['full', '📝 完整考試'], ['quick', '⚡ 快速模式'], ['subj', '📚 單題練習'], ['trend', '🔮 趨勢考題']].map(([k, n]) => `<button role="tab" class="${essayView === k ? 'on' : ''}" onclick="essaySetView('${k}')">${n}</button>`).join('')}</div>`;
   if (essayView === 'full' || essayView === 'year') h += essayYearHtml();
   else if (essayView === 'quick') h += quickHero();
@@ -4956,12 +4958,131 @@ function essayRec(q, total, pts) {
   const r = S.essay[q.id] = S.essay[q.id] || { n: 0, best: 0, last: 0, miss: {} };
   r.n++; r.last = total; r.best = Math.max(r.best, total); r.at = Date.now(); r.miss = r.miss || {};
   pts.forEach((p, i) => { if (p.got < p.max / 2) r.miss[i] = (r.miss[i] || 0) + 1; else delete r.miss[i]; });
+  coachRec(q, total);
   // 得分率未達 60%：把同科的觀念題考點列入錯題特訓
   if (total / q.score < 0.6 && G[q.link]) {
     const g = S.gens[q.link] = S.gens[q.link] || { n: 0, c: 0, w: 0, st: 0, t: UNITS[genUnit(q.link)].name, et: {} };
     g.w = (g.w || 0) + 1; g.st = 0; g.et = g.et || {}; g.et['申論缺漏'] = (g.et['申論缺漏'] || 0) + 1;
   }
   save();
+}
+
+
+// ---------- ⭐ 贊助專屬：弱點教練（錯題本、同觀念再出題、連錯三次補強、每週分析、個人模擬考） ----------
+// 紀錄所有人都會累積（存在本機），贊助解鎖後才顯示功能
+const COACH_FAIL = 0.6, COACH_OK = 0.8, BOOST_N = 3;
+let coachMsg = [];
+function coachRec(q, total) {
+  const pc = total / q.score, k = q.subj, now = Date.now();
+  S.log = (S.log || []).concat({ id: q.id, pc: Math.round(pc * 100), at: now }).slice(-800);
+  S.wrong = S.wrong || {}; S.streak = S.streak || {}; S.boost = S.boost || {};
+  if (pc < COACH_FAIL) {
+    const w = S.wrong[q.id] = S.wrong[q.id] || { n: 0, first: now }; w.n++; w.at = now; w.pc = Math.round(pc * 100);
+    S.streak[k] = (S.streak[k] || 0) + 1;
+    if (S.streak[k] >= BOOST_N && !S.boost[k]) { S.boost[k] = { at: now, ok: 0 }; coachMsg.push(['boost', k]); }
+    coachMsg.push(['wrong', q.id]);
+  } else {
+    S.streak[k] = 0;
+    if (pc >= COACH_OK && S.wrong[q.id]) { delete S.wrong[q.id]; coachMsg.push(['clear', q.id]); }
+    if (S.boost[k]) { S.boost[k].ok++; if (S.boost[k].ok >= 2) { delete S.boost[k]; coachMsg.push(['boostdone', k]); } }
+  }
+}
+// 相同觀念：同科目內，用題目與評分要點的關鍵字（中文雙字詞）比對相似度
+const bigr = t => { const x = String(t).replace(/<[^>]+>|[（）()、，。；：「」\s\d]/g, ''), o = new Set(); for (let i = 0; i < x.length - 1; i++) o.add(x.slice(i, i + 2)); return o; };
+function sameConcept(q, n = 1, skip) {
+  const a = bigr(q.title + q.pts.map(p => p[0]).join('')), sk = skip || new Set([q.id]);
+  return ESSAYS.filter(x => x.subj === q.subj && !sk.has(x.id) && !essayLocked(x)).map(x => {
+    const b = bigr(x.title + x.pts.map(p => p[0]).join('')); let c = 0; b.forEach(t => { if (a.has(t)) c++; });
+    const r = S.essay[x.id], recent = r && Date.now() - (r.at || 0) < 864e5 ? 0.5 : 0;
+    return [x, c / Math.sqrt(a.size * b.size || 1) - recent];
+  }).sort((u, v) => v[1] - u[1]).slice(0, n).map(u => u[0]);
+}
+function sameAgain(id) { const q = essayById(id); if (!q) return; const x = sameConcept(q)[0]; if (x) essayAsk(x.id); }
+const coachLabel = k => `${ESSAY_SUBJ[k].icon} ${ESSAY_SUBJ[k].n}`;
+// 交卷後的教練提示（單題、整份、快速模式共用）
+function coachNoteHtml() {
+  const m = coachMsg; coachMsg = []; if (!m.length) return '';
+  if (!isPro()) { const w = m.filter(x => x[0] === 'wrong').length; return w ? `<div class="coach lock">⭐ 這次有 <b>${w}</b> 題未達 6 成。贊助解鎖後會<b>自動收進錯題本</b>、出<b>相同觀念</b>的題目讓你再練，連續答錯 3 次還會自動安排補強。<button class="btn yel" onclick="unlockView()">看贊助專屬功能</button></div>` : ''; }
+  const w = m.filter(x => x[0] === 'wrong'), c = m.filter(x => x[0] === 'clear'), bo = m.filter(x => x[0] === 'boost'), bd = m.filter(x => x[0] === 'boostdone');
+  let h = '<div class="coach">';
+  if (w.length) h += `<p>📕 已把 <b>${w.length}</b> 題自動收進<a onclick="coachView('wrong')">錯題本</a>（得分率 80% 以上會自動移出）。</p>`;
+  if (c.length) h += `<p>🎉 <b>${c.length}</b> 題已克服，從錯題本移出。</p>`;
+  bo.forEach(([, k]) => { h += `<p class="cwarn">⚠️ 「${coachLabel(k)}」<b>連續答錯 ${BOOST_N} 次</b>，已自動安排補強：先看參考答案，再寫 2 題相同觀念、得分率 6 成以上就完成。<button class="btn pri" onclick="boostStart('${k}')">開始補強</button></p>`; });
+  bd.forEach(([, k]) => { h += `<p>✅ 「${coachLabel(k)}」補強完成！</p>`; });
+  return h + '</div>';
+}
+function boostStart(k) {
+  const ws = Object.keys(S.wrong || {}).map(essayById).filter(q => q && q.subj === k && !essayLocked(q));
+  const seed = ws.sort((a, b) => S.wrong[b.id].at - S.wrong[a.id].at)[0] || ESSAYS.find(q => q.subj === k);
+  const x = seed && (sameConcept(seed, 1, new Set(ws.map(q => q.id)))[0] || seed); if (x) essayAsk(x.id);
+}
+// 每週弱點分析
+function weekStats(from, to) {
+  const lg = (S.log && S.log.length ? S.log : Object.entries(S.essay).map(([id, r]) => { const q = essayById(id); return q && { id, pc: Math.round(r.last / q.score * 100), at: r.at || 0 }; }).filter(Boolean)).filter(x => x.at >= from && x.at < to && essayById(x.id));
+  const by = {}; lg.forEach(x => { const k = essayById(x.id).subj, b = by[k] = by[k] || { n: 0, s: 0, f: 0 }; b.n++; b.s += x.pc; if (x.pc < 60) b.f++; });
+  return { n: lg.length, avg: lg.length ? Math.round(lg.reduce((a, x) => a + x.pc, 0) / lg.length) : null, by, lg };
+}
+function coachWeekHtml() {
+  const now = Date.now(), W = 7 * 864e5, a = weekStats(now - W, now + 1), b = weekStats(now - 2 * W, now - W);
+  if (!a.n) return `<div class="panel"><h2>📊 本週弱點分析</h2><p style="margin:0">最近 7 天還沒有作答紀錄。寫幾題申論或一份考卷，這裡會分析你本週最弱的科目與觀念。${b.n ? `（上週寫了 ${b.n} 題、平均 ${b.avg}%）` : ''}</p></div>`;
+  const rows = Object.entries(a.by).map(([k, x]) => [k, Math.round(x.s / x.n), x.n, x.f]).sort((u, v) => u[1] - v[1]);
+  const diff = b.avg === null ? '' : a.avg - b.avg, weak = rows.filter(r => r[1] < 60), focus = (weak[0] || rows[0])[0];
+  const missCnt = {}; a.lg.forEach(x => { const q = essayById(x.id), r = S.essay[x.id]; Object.keys((r && r.miss) || {}).forEach(i => { const t = q.pts[i] && q.pts[i][0]; if (t) missCnt[t] = (missCnt[t] || 0) + 1; }); });
+  const tops = Object.entries(missCnt).sort((u, v) => v[1] - u[1]).slice(0, 5);
+  const allW = Object.keys(a.by), untouched = (EXAM_SUBJ[curCert] || EXAM_SUBJ.ise).filter(k => !allW.includes(k));
+  return `<div class="panel"><h2>📊 本週弱點分析</h2><p style="margin:0 0 6px;font-size:13px;color:var(--mute)">最近 7 天（${new Date(now - W).toLocaleDateString('zh-TW')} 起）</p>
+  <div class="stat"><div><b>${a.n}</b><small>本週作答題數${b.n ? `（上週 ${b.n}）` : ''}</small></div><div><b>${a.avg}%</b><small>平均得分率${diff === '' ? '' : `（${diff >= 0 ? '↑' : '↓'}${Math.abs(diff)}）`}</small></div><div><b>${Object.keys(S.wrong || {}).length}</b><small>錯題本題數</small></div></div>
+  <table class="etab"><tr><th>科目</th><th>題數</th><th>平均</th></tr>${rows.map(([k, v, n, f]) => `<tr><td>${coachLabel(k)}${f ? `<br><small>未達 6 成 ${f} 題${S.boost[k] ? '・補強中' : ''}</small>` : ''}</td><td>${n}</td><td class="${v >= 80 ? 'eok' : v >= 60 ? 'ehalf' : 'eng'}">${v}%</td></tr>`).join('')}</table>
+  ${tops.length ? `<h3 style="margin:10px 0 4px">本週最常漏掉的要點</h3><ol style="font-size:14px;padding-left:20px;margin:0">${tops.map(([t, c]) => `<li>${esc(t)}${c > 1 ? `（${c} 次）` : ''}</li>`).join('')}</ol>` : ''}
+  <div class="card30" style="margin-top:10px"><h4>🧭 下週建議</h4><ul style="margin:0;padding-left:20px"><li>主攻「${coachLabel(focus)}」：每天 1 題，寫完對照參考答案把漏掉的要點補進答案。</li>${untouched.length ? `<li>本週沒碰到：${untouched.map(coachLabel).join('、')}，至少各寫 1 題，避免考試出現 0 分科目。</li>` : ''}<li>週末用「🎯 個人模擬考」整份測一次，確認弱點有沒有補起來。</li></ul></div>
+  <div class="row"><button class="btn pri" onclick="boostStart('${focus}')">練「${ESSAY_SUBJ[focus].n}」</button><button class="btn" onclick="mineStart()">🎯 產生個人模擬考</button></div></div>`;
+}
+function coachWrongHtml() {
+  const ws = Object.entries(S.wrong || {}).map(([id, w]) => [essayById(id), w]).filter(x => x[0]).sort((a, b) => b[1].at - a[1].at);
+  if (!ws.length) return '<div class="panel"><h2>📕 錯題本</h2><p style="margin:0">目前沒有錯題。得分率未達 6 成的題目會自動收進來，之後寫到 8 成以上就會自動移出。</p></div>';
+  return `<div class="panel"><h2>📕 錯題本（${ws.length} 題）</h2><p style="margin:0 0 6px;font-size:14px">得分率未達 6 成自動收藏，重寫達 8 成自動移出。「同觀念」會出一題觀念相近的新題目。</p>${ws.map(([q, w]) => `<div class="cwq"><button class="eq" onclick="essayAsk('${q.id}')">${srcBadge(q)} <span class="bd">${coachLabel(q.subj)}</span><br><span>${esc(q.title)}</span><small>錯 ${w.n} 次・最近 ${w.pc}%・${new Date(w.at).toLocaleDateString('zh-TW')}</small></button><button class="btn ghost" onclick="sameAgain('${q.id}')">🔁 同觀念再出一題</button></div>`).join('')}</div>`;
+}
+function coachBoostHtml() {
+  const bs = Object.entries(S.boost || {});
+  if (!bs.length) return '';
+  return `<div class="panel" style="border:2px solid var(--ng)"><h2>⚠️ 補強中</h2>${bs.map(([k, b]) => `<p style="margin:4px 0">「${coachLabel(k)}」連續答錯 ${BOOST_N} 次（${new Date(b.at).toLocaleDateString('zh-TW')}），補強進度 <b>${b.ok}/2</b>。<button class="btn pri" onclick="boostStart('${k}')">繼續補強</button></p>`).join('')}</div>`;
+}
+// 考前個人模擬考：依錯題、補強科目、弱科挑題，湊滿 100 分
+function mineBuild() {
+  const cert = EXAM_SUBJ[curCert] ? curCert : 'ise', subs = EXAM_SUBJ[cert];
+  const rate = k => { const xs = ESSAYS.filter(q => q.subj === k && S.essay[q.id]); return xs.length ? xs.reduce((a, q) => a + S.essay[q.id].last / q.score, 0) / xs.length : 0.4; };
+  const order = subs.slice().sort((a, b) => (S.boost[b] ? 1 : 0) - (S.boost[a] ? 1 : 0) || rate(a) - rate(b));
+  const ok = q => q && subs.includes(q.subj) && !essayLocked(q) && q.score >= 15 && q.score <= 30, pool = [], seen = new Set();
+  const add = q => { if (ok(q) && !seen.has(q.id)) { seen.add(q.id); pool.push(q); } };
+  Object.keys(S.wrong || {}).map(essayById).filter(ok).sort((a, b) => S.wrong[a.id].at - S.wrong[b.id].at).forEach(q => { add(sameConcept(q, 1, seen)[0]); add(q); });
+  order.forEach(k => essayPicks(k, 6).forEach(add));
+  // 依優先順序挑一組總分剛好 100 的題目（同一科最多 2 題）
+  let best = null; const C = pool.slice(0, 40);
+  (function dfs(i, sum, set) { if (best) return; if (sum === 100 && set.length >= 4) { best = set.slice(); return; } if (i >= C.length || sum > 100 || set.length >= 5) return; const q = C[i]; if (set.filter(x => x.subj === q.subj).length < 2) { set.push(q); dfs(i + 1, sum + q.score, set); set.pop(); } dfs(i + 1, sum, set); })(0, 0, []);
+  if (!best) return null;
+  return { id: 'mine', mine: true, cert, year: new Date().getFullYear() - 1911, name: '弱點個人模擬考', min: best.length * 25, qs: best.map(q => q.id), made: Date.now() };
+}
+function mineStart() {
+  if (!isPro()) return unlockView('考前個人模擬考是贊助專屬功能。');
+  const p = mineBuild(); if (!p) { say('stand', '作答紀錄還不夠，先多寫幾題申論，我才知道你的弱點在哪。'); return coachView('week'); }
+  S.mine = p; save(); paperStart('mine');
+}
+function coachView(tab) {
+  if (!isPro()) return unlockView('弱點教練是贊助專屬功能。');
+  voiceStop(); setNav('coach'); coachTab = tab || coachTab;
+  const tabs = [['week', '📊 每週分析'], ['wrong', `📕 錯題本（${Object.keys(S.wrong || {}).length}）`], ['mock', '🎯 個人模擬考']];
+  let h = `<h1>⭐ 弱點教練</h1><p class="sub">贊助專屬。紀錄存在這台裝置；錯題自動收藏、同觀念再出題、連續答錯 ${BOOST_N} 次自動安排補強。</p>${coachBoostHtml()}<div class="vtab" style="grid-template-columns:repeat(3,1fr)">${tabs.map(([k, n]) => `<button class="${coachTab === k ? 'on' : ''}" onclick="coachView('${k}')">${n}</button>`).join('')}</div>`;
+  if (coachTab === 'wrong') h += coachWrongHtml();
+  else if (coachTab === 'mock') { const m = S.mine, r = m && (S.papers || {}).mine; h += `<div class="panel"><h2>🎯 考前個人模擬考</h2><p style="margin-top:0;font-size:14px">依你的錯題（含同觀念新題）、補強中的科目與得分率最低的科目挑題，湊成一份 100 分的考卷，每科最多 2 題。每次產生都會依最新紀錄重挑。</p>${m ? `<p style="font-size:14px">上一份：${new Date(m.made).toLocaleDateString('zh-TW')}・${m.qs.length} 題${r ? `・最近 ${r.last} 分` : ''}</p>` : ''}<div class="row"><button class="btn pri" onclick="mineStart()">產生新的個人模擬考</button>${m ? `<button class="btn" onclick="paperStart('mine')">再寫上一份</button>` : ''}</div></div>`; }
+  else h += coachWeekHtml();
+  h += sponsor() + foot(); $('#app').innerHTML = h; window.scrollTo(0, 0);
+  say('present', coachTab === 'wrong' ? '錯題要重寫到 8 成才算真的會。也可以按「同觀念再出一題」換題目練。' : coachTab === 'mock' ? '考前一週每天寫一份個人模擬考，專打弱點。' : '每週看一次弱點分析，下週就主攻最弱的那一科。');
+}
+let coachTab = 'week';
+function coachHomeHtml() {
+  if (!isPro()) return `<div class="coach lock"><b>⭐ 贊助專屬：弱點教練</b><br><small>每週弱點分析・錯題自動收藏・相同觀念再次出題・連續答錯 ${BOOST_N} 次自動補強・考前個人模擬考</small><br><button class="btn yel" onclick="unlockView()">了解贊助解鎖</button></div>`;
+  const a = weekStats(Date.now() - 7 * 864e5, Date.now() + 1), bs = Object.keys(S.boost || {});
+  return `<div class="coach"><b>⭐ 弱點教練</b>　<small>本週 ${a.n} 題${a.n ? `・平均 ${a.avg}%` : ''}・錯題本 ${Object.keys(S.wrong || {}).length} 題</small>${bs.length ? `<p class="cwarn" style="margin:6px 0 0">⚠️ ${bs.map(coachLabel).join('、')} 連續答錯 ${BOOST_N} 次，補強中。<button class="btn pri" onclick="boostStart('${bs[0]}')">繼續補強</button></p>` : ''}<div class="row" style="margin-top:6px"><button class="btn" onclick="coachView('week')">📊 每週分析</button><button class="btn" onclick="coachView('wrong')">📕 錯題本</button><button class="btn" onclick="coachView('mock')">🎯 個人模擬考</button></div></div>`;
 }
 
 function essayResult(q, pts, o) {
@@ -4975,6 +5096,8 @@ function essayResult(q, pts, o) {
   if (tips.length) h += `<div class="card30"><h4>📈 怎麼寫能多拿分</h4><ul style="margin:0;padding-left:20px">${tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`;
   else if (miss.length) h += `<div class="card30"><h4>📈 下次補上這些要點</h4><ul style="margin:0;padding-left:20px">${miss.map(([p, i]) => `<li>${esc(q.pts[i][0])}（${p.max - p.got} 分）</li>`).join('')}</ul></div>`;
   if (miss.length) { const more = essayPicks(q.subj, 3).filter(x => x.id !== q.id).slice(0, 2); h += `<div class="panel weak" style="margin-top:12px"><h2>📌 需要加強的地方</h2><p style="margin-top:0">這次缺了 <b>${miss.length}</b> 個要點，共少拿 ${Math.round(miss.reduce((s, [p]) => s + p.max - p.got, 0) * 2) / 2} 分。先看下方參考答案，把缺的要點用自己的話補進答案再交一次。</p>${more.map(x => `<button class="btn ghost" onclick="essayAsk('${x.id}')">✍️ 同科再寫：${esc(x.title.slice(0, 16))}…</button>`).join('')}</div>`; }
+  h += coachNoteHtml();
+  if (pc < 60 && isPro()) { const sc2 = sameConcept(q)[0]; if (sc2) h += `<div class="row"><button class="btn" onclick="essayAsk('${sc2.id}')">🔁 同觀念再出一題：${esc(sc2.title.slice(0, 18))}…</button></div>`; }
   h += `<h3 style="margin:18px 0 6px">📖 參考答案與解析</h3><div class="eref">${q.ref}</div>
   <p style="font-size:13px;color:var(--mute)">${o.ai ? `批改引擎：${esc(o.engine || 'AI')}。` : ''}分數僅供練習參考；法規條文與數值以全國法規資料庫現行條文為準。</p>
   <div class="row"><button class="btn pri" onclick="essayRetry()">✏️ 修改答案再交一次</button><button class="btn" onclick="essayNext()">下一題</button><button class="btn ghost" onclick="essayHome(essaySubj)">回題目列表</button></div></div>`;
@@ -4996,7 +5119,7 @@ function essayRecHtml() {
 // ---------- 年度考卷：整份歷屆試題，算總分並對照及格標準 ----------
 const PASS = 60;
 let paperCur = null, paperTimer = null;
-const paperById = id => PAPERS.find(p => p.id === id);
+const paperById = id => id === 'mine' ? S.mine : PAPERS.find(p => p.id === id);
 const paperInCert = p => curCert === 'all' || curCert === p.cert || curCert === 'law';
 const PASS_RULE = `技師考試以<b>六科平均總成績滿 60 分</b>為及格；任一科 0 分（含缺考）不予及格。若當年及格人數不到全程到考人數的 16%，改取排名前 16%、總成績達 50 分且無 0 分科目者及格，<b>當年及格標準就是最後一名及格者的分數</b>（會低於 60，但不低於 50）。這裡用 60 分當目標，各年實際及格標準請查考選部榜單統計。`;
 function paperListHtml() {
@@ -5004,19 +5127,20 @@ function paperListHtml() {
   const yrs = FULL_YEARS.filter(y => paperInCert({ cert: y.cert })).map(y => { const done = y.ids.filter(id => (S.papers || {})[id]), sc = done.map(id => S.papers[id].best), avg = sc.length ? Math.round(sc.reduce((a, b) => a + b, 0) / y.ids.length * 10) / 10 : 0; return `<div class="enote" style="background:#eef5ff;border-color:#b9d3f5;color:var(--ink)"><b>🎓 ${y.year} 年${CERTS[y.cert].n}整年 6 科</b>：已完成 ${done.length}／6 科${done.length ? `，六科平均（未寫的科目以 0 分計）<b>${avg}</b> 分` : ''}${done.length === 6 ? (sc.some(x => x === 0) ? '　✘ 有科目 0 分，不及格' : avg >= PASS ? '　✅ 達 60 分及格標準' : `　距 60 分差 ${Math.round((PASS - avg) * 10) / 10} 分`) : '　寫完 6 科即可看整年是否及格'}</div>`; }).join('');
   return `<div class="panel" style="border:2px solid var(--blue)"><h2>📅 年度考卷：測自己能不能及格</h2>${yrs}<p style="margin-top:0;font-size:14px">一次寫完某年某科的整份考卷（共 100 分），交卷後逐題批改、算出總分，對照及格標準 ${PASS} 分。</p>${ps.map(p => { const r = (S.papers || {})[p.id]; return `<button class="eq" onclick="paperStart('${p.id}')"><span class="bd src past">📜 ${p.year} 年</span> <span class="bd">${CERTS[p.cert].icon} ${CERTS[p.cert].n}</span><br><b>${esc(p.name)}</b>（${p.qs.length} 題・${p.min} 分鐘）<small>${r ? `最近 ${r.last} 分・最佳 ${r.best} 分・${r.best >= PASS ? '✅ 達及格標準' : '尚未達 60 分'}` : '尚未作答'}</small></button>`; }).join('')}<details style="font-size:13px;color:var(--mute)"><summary>及格標準怎麼算？</summary><p>${PASS_RULE}</p></details></div>`;
 }
+const pYr = p => p.mine ? '🎯 個人' : p.year + ' 年';
 function paperStart(id) {
   const p = paperById(id); if (!p) return essayHome();
   if (paperLocked(p)) return unlockView(`${p.year} 年${CERTS[p.cert].n}「${esc(p.name)}」整份考卷需要贊助解鎖。`); paperCur = { p, start: Date.now(), done: false }; setNav('essay');
   const qs = p.qs.map(essayById);
-  $('#app').innerHTML = `<div class="panel"><div class="badges"><span class="bd src past">📜 ${p.year} 年 ${CERTS[p.cert].full || CERTS[p.cert].n}</span><span class="bd lv">${esc(p.name)}・100 分</span></div>
-  <p style="margin:6px 0 0;font-size:14px">考試時間 ${p.min} 分鐘（倒數僅供參考，時間到不會自動交卷）。題目依考選部 ${p.year} 年試題改寫，原題請見<a href="${MOEX_Q}" target="_blank" rel="noopener">考選部考畢試題查詢</a>。</p>
+  $('#app').innerHTML = `<div class="panel"><div class="badges"><span class="bd src past">📜 ${pYr(p)} ${CERTS[p.cert].full || CERTS[p.cert].n}</span><span class="bd lv">${esc(p.name)}・100 分</span></div>
+  <p style="margin:6px 0 0;font-size:14px">考試時間 ${p.min} 分鐘（倒數僅供參考，時間到不會自動交卷）。${p.mine ? '題目依你的錯題與弱科從歷屆題、趨勢題中挑選' : `題目依考選部 ${p.year} 年試題改寫`}，原題請見<a href="${MOEX_Q}" target="_blank" rel="noopener">考選部考畢試題查詢</a>。</p>
   <div class="ptimer" id="ptimer">⏱ 剩餘 ${p.min}:00</div>${ESSAY_NOTE}</div>
   ${qs.map((q, n) => `<div class="panel"><div class="badges"><span class="bd lv">第 ${n + 1} 題・${q.score} 分</span></div><div class="stem">${esc(q.title)}</div><textarea id="pa${n}" class="eans" maxlength="${ESSAY_MAX}" placeholder="作答區（分點寫：一、二、三…）" oninput="paperInput(${n})">${esc(essayDraft('P:' + p.id + ':' + q.id))}</textarea>${micHtml('pa' + n)}${drawHtml('P_' + p.id + '_' + q.id)}<div class="ecount"><span id="pc${n}">0</span> / ${ESSAY_MAX} 字</div></div>`).join('')}
   <div class="panel"><div class="row" style="margin-top:0"><button class="btn pri" id="psubmit" onclick="paperSubmit()">📤 整份交卷批改</button><button class="btn ghost" onclick="paperQuit()">離開（草稿會保留）</button></div><div id="pprog" style="margin-top:8px;font-size:14px"></div></div><div id="pfb"></div>` + sponsor();
   qs.forEach((q, n) => { $('#pc' + n).textContent = $('#pa' + n).value.length; delete DRAW['P_' + p.id + '_' + q.id]; drawAutoOpen('P_' + p.id + '_' + q.id); });
   clearInterval(paperTimer); paperTimer = setInterval(() => { const el = $('#ptimer'); if (!el || !paperCur) return clearInterval(paperTimer); const left = p.min * 60 - Math.floor((Date.now() - paperCur.start) / 1000); el.textContent = left > 0 ? `⏱ 剩餘 ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : '⏱ 時間到！可以繼續寫完再交卷'; if (left <= 0) el.classList.add('over'); }, 1000);
   window.scrollTo(0, 0);
-  say('cross', `${p.year} 年${CERTS[p.cert].n}「${p.name}」整份考卷，共 ${qs.length} 題。<br>像正式考試一樣，先把會的寫完，<b>每題都要寫</b>（任一科 0 分就不及格），寫完按最下面的「整份交卷」。`);
+  say('cross', `${pYr(p)}${CERTS[p.cert].n}「${p.name}」整份考卷，共 ${qs.length} 題。<br>像正式考試一樣，先把會的寫完，<b>每題都要寫</b>（任一科 0 分就不及格），寫完按最下面的「整份交卷」。`);
 }
 function paperInput(n) { const p = paperCur && paperCur.p; if (!p) return; const t = $('#pa' + n); $('#pc' + n).textContent = t.value.length; clearTimeout(paperInput['_' + n]); paperInput['_' + n] = setTimeout(() => essayDraft('P:' + p.id + ':' + p.qs[n], t.value), 400); }
 function paperQuit() { voiceStop(); clearInterval(paperTimer); paperCur = null; essayHome(); }
@@ -5093,7 +5217,7 @@ function afterExamHtml(qs, res, sc, o) {
   const by = {}; qs.forEach((q, n) => { const b = by[q.subj] = by[q.subj] || { g: 0, m: 0 }; b.g += sc[n]; b.m += q.score; });
   const rank = Object.entries(by).map(([s, b]) => [s, b.g / b.m]).sort((a, b) => a[1] - b[1]);
   const focus = rank.filter(x => x[1] < 0.6).slice(0, 2); if (!focus.length && rank.length) focus.push(rank[0]);
-  let h = `<div class="panel"><h2>🧭 交卷解析</h2><p style="margin-top:0;font-size:14px">這次共失 <b>${r2(lost)}</b> 分，失分來自：</p><ul style="padding-left:20px;font-size:14px">${d.join('')}</ul>`;
+  let h = coachNoteHtml() + `<div class="panel"><h2>🧭 交卷解析</h2><p style="margin-top:0;font-size:14px">這次共失 <b>${r2(lost)}</b> 分，失分來自：</p><ul style="padding-left:20px;font-size:14px">${d.join('')}</ul>`;
   if (rank.length > 1) h += `<table class="etab"><tr><th>科目</th><th>得分率</th></tr>${rank.map(([s, v]) => `<tr><td>${ESSAY_SUBJ[s].icon} ${ESSAY_SUBJ[s].n}</td><td class="${v >= 0.8 ? 'eok' : v >= 0.6 ? 'ehalf' : 'eng'}">${Math.round(v * 100)}%</td></tr>`).join('')}</table>`;
   if (tips.length) h += `<div class="card30"><h4>📈 AI 閱卷老師的提分建議</h4><ul style="margin:0;padding-left:20px">${tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`;
   h += '</div>';
@@ -5107,7 +5231,8 @@ function afterExamHtml(qs, res, sc, o) {
   });
   const sp = S.papers || {}, pick2 = arr => { const a = arr.filter(x => !paperLocked(x)); return (a.length ? a : arr).sort((x, y) => (sp[x.id] ? 1 : 0) - (sp[y.id] ? 1 : 0) || y.year - x.year); };
   let np = [], why = '';
-  if (o.paper) {
+  if (o.paper && o.paper.mine) { np = []; }
+  else if (o.paper) {
     const p = o.paper; np = pick2(PAPERS.filter(x => x.cert === p.cert && x.year === p.year && x.id !== p.id && !sp[x.id])).slice(0, 2);
     if (np.length) why = `把 ${p.year} 年其他科也寫完，才能算整年六科平均是否達 ${PASS} 分：`;
     else { np = pick2(PAPERS.filter(x => x.cert === p.cert && x.id !== p.id && paperSubj(x) === paperSubj(p))).slice(0, 1); if (np.length) why = '換一年同一科，檢查是不是真的會了：'; }
@@ -5126,7 +5251,7 @@ function paperResult() {
   S.papers = S.papers || {}; const pr = S.papers[p.id] = S.papers[p.id] || { n: 0, best: 0, last: 0 }; pr.n++; pr.last = total; pr.best = Math.max(pr.best, total); pr.at = Date.now(); save();
   const pass = total >= PASS, zero = total === 0, gap = Math.round((PASS - total) * 2) / 2;
   const weakQ = qs.map((q, n) => [q, n]).filter(([q, n]) => sc[n] / q.score < 0.6);
-  let h = `<div class="panel"><div class="verdict ${pass ? 'ok' : 'ng'}">${p.year} 年「${esc(p.name)}」：<b>${total}</b> / 100 分　${pass ? '✅ 達及格標準 60 分' : zero ? '✘ 0 分，此科 0 分即不及格' : `✘ 距 60 分還差 ${gap} 分`}</div>
+  let h = `<div class="panel"><div class="verdict ${pass ? 'ok' : 'ng'}">${pYr(p)}「${esc(p.name)}」：<b>${total}</b> / 100 分　${pass ? '✅ 達及格標準 60 分' : zero ? '✘ 0 分，此科 0 分即不及格' : `✘ 距 60 分還差 ${gap} 分`}</div>
   <p style="font-size:14px">作答時間約 ${c.mins} 分鐘（限時 ${p.min} 分鐘）${c.mins > p.min ? '，<b>超時了</b>，正式考試要控制時間' : ''}。${c.res.some(r => !r.ai) ? '部分題目為自評分數。' : ''}</p>
   <table class="etab"><tr><th>題目</th><th>得分</th></tr>${qs.map((q, n) => `<tr><td><b>第 ${n + 1} 題</b> ${esc(q.title.slice(0, 40))}…${c.res[n].comment ? `<br><small>${esc(c.res[n].comment)}</small>` : ''}</td><td class="${sc[n] >= q.score * 0.8 ? 'eok' : sc[n] >= q.score * 0.6 ? 'ehalf' : 'eng'}">${sc[n]}／${q.score}</td></tr>`).join('')}</table>
   <details style="font-size:13px;color:var(--mute)"><summary>及格標準說明</summary><p>${PASS_RULE}</p></details></div>`;
@@ -5279,7 +5404,7 @@ function sponsorGo() {
 function unlockView(why) {
   gcEv('unlock-view', '開啟贊助解鎖頁'); voiceStop(); setNav('essay');
   $('#app').innerHTML = `<div class="panel unlock"><h1 style="margin:0 0 6px">🔓 贊助解鎖</h1>${why ? `<p class="enote" style="margin-top:0">${why}</p>` : ''}
-  <p style="margin:0">贊助作者後即可解鎖：</p><ul style="margin:6px 0;padding-left:20px"><li>111～115 年所有年度的<b>整份原題考卷</b>（之後新增的年份也包含）</li><li>⚡ 快速模式<b>不限次數</b></li><li>這些年份考卷裡的單題練習</li></ul>
+  <p style="margin:0">贊助作者後即可解鎖：</p><ul style="margin:6px 0;padding-left:20px"><li>111～115 年所有年度的<b>整份原題考卷</b>（之後新增的年份也包含）</li><li>⚡ 快速模式<b>不限次數</b></li><li>這些年份考卷裡的單題練習</li><li>⭐ <b>弱點教練</b>：每週弱點分析、錯題自動收藏、相同觀念再次出題、連續答錯 3 次自動安排補強、考前依弱點產生個人模擬考</li></ul>
   <p style="font-size:14px;margin:6px 0">免費版可使用：最新年度整份考卷（${['ise', 'ohe'].map(c => `${freeYear(c)} 年${CERTS[c].n}`).join('、')}）、快速模式 ${FREE_QUICK} 次、趨勢考題與其他單題練習。</p>
   ${UAGREE}
   <div class="row"><button class="btn pri dim" id="ugo" onclick="sponsorGo()">☕ 前往贊助</button></div><div id="ugo2"></div>
