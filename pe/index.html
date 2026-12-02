@@ -4916,7 +4916,7 @@ async function essayGrade() {
   voiceStop(); const q = essayCur, t = $('#eans'); if (!q || !t) return;
   const ans = t.value.trim();
   if (ans.length < 20) { say('stand', '答案太短了，至少寫幾個重點再交卷喔！'); t.focus(); return; }
-  essayDraft(q.id, t.value);
+  essayDraft(q.id, t.value); gcEv('essay-submit', '單題申論交卷');
   const api = gradeApi();
   if (!api) return essaySelf('AI 批改服務尚未設定，先對照評分要點自己評分。');
   const btn = $('#egrade'); btn.disabled = true; btn.textContent = '⏳ AI 批改中…（約 10～40 秒）';
@@ -5021,6 +5021,7 @@ function paperStart(id) {
 function paperInput(n) { const p = paperCur && paperCur.p; if (!p) return; const t = $('#pa' + n); $('#pc' + n).textContent = t.value.length; clearTimeout(paperInput['_' + n]); paperInput['_' + n] = setTimeout(() => essayDraft('P:' + p.id + ':' + p.qs[n], t.value), 400); }
 function paperQuit() { voiceStop(); clearInterval(paperTimer); paperCur = null; essayHome(); }
 
+function gcEv(k, t) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: 'pe-' + k, title: t, event: true }); } catch (e) {} }
 async function gradeOne(q, ans) {
   const api = gradeApi(); if (!api) throw new Error('AI 批改服務尚未設定');
   for (let tries = 0; ; tries++) {
@@ -5041,7 +5042,7 @@ async function paperSubmit() {
   const empty = ans.map((a, n) => a ? 0 : n + 1).filter(Boolean);
   if (empty.length && !confirmInline(`第 ${empty.join('、')} 題還沒寫，空白會以 0 分計。仍要交卷嗎？`)) return;
   ans.forEach((a, n) => essayDraft('P:' + p.id + ':' + qs[n].id, $('#pa' + n).value));
-  voiceStop(); c.done = true; clearInterval(paperTimer); c.mins = Math.round((Date.now() - c.start) / 60000);
+  voiceStop(); c.done = true; clearInterval(paperTimer); gcEv('paper-submit', '年度考卷交卷'); c.mins = Math.round((Date.now() - c.start) / 60000);
   document.querySelectorAll('textarea[id^="pa"]').forEach(t => { t.readOnly = true; });
   const btn = $('#psubmit'); btn.disabled = true;
   c.res = []; const prog = $('#pprog');
@@ -5272,11 +5273,11 @@ function uagSave(how) { try { localStorage.setItem('pe_consent', JSON.stringify(
 // 第二次確認：列出重點，按「確認，前往贊助」才開啟 Portaly
 function sponsorGo() {
   if (!uagOk()) return uagNeed();
-  $('#ugo2').innerHTML = `<div class="uconf"><b>再確認一次</b><ul><li>贊助為自願支持，款項由 Portaly 代收，<b>100 元以上</b>可解鎖所有年度整份考卷與不限次快速模式。</li><li>付款並通過驗證後立即解鎖，之後不適用 7 日內無條件退款；<b>重複付款或無法解鎖</b>仍可透過 Portaly 創作者頁面聯繫作者退款。</li><li>題目與 AI 分數僅供練習，不保證考試結果；本網頁與考選部無關。</li></ul><div class="row" style="margin-top:6px"><a class="btn pri" href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored" onclick="uagSave('sponsor');$('#ugo2').innerHTML='<p class=uagmsg>已開啟贊助頁。贊助完成後，回到這裡上傳截圖解鎖。</p>'">確認，前往贊助</a><button class="btn ghost" onclick="$('#ugo2').innerHTML=''">取消</button></div></div>`;
+  $('#ugo2').innerHTML = `<div class="uconf"><b>再確認一次</b><ul><li>贊助為自願支持，款項由 Portaly 代收，<b>100 元以上</b>可解鎖所有年度整份考卷與不限次快速模式。</li><li>付款並通過驗證後立即解鎖，之後不適用 7 日內無條件退款；<b>重複付款或無法解鎖</b>仍可透過 Portaly 創作者頁面聯繫作者退款。</li><li>題目與 AI 分數僅供練習，不保證考試結果；本網頁與考選部無關。</li></ul><div class="row" style="margin-top:6px"><a class="btn pri" href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored" onclick="uagSave('sponsor');gcEv('sponsor-go','確認前往贊助');$('#ugo2').innerHTML='<p class=uagmsg>已開啟贊助頁。贊助完成後，回到這裡上傳截圖解鎖。</p>'">確認，前往贊助</a><button class="btn ghost" onclick="$('#ugo2').innerHTML=''">取消</button></div></div>`;
   return false;
 }
 function unlockView(why) {
-  voiceStop(); setNav('essay');
+  gcEv('unlock-view', '開啟贊助解鎖頁'); voiceStop(); setNav('essay');
   $('#app').innerHTML = `<div class="panel unlock"><h1 style="margin:0 0 6px">🔓 贊助解鎖</h1>${why ? `<p class="enote" style="margin-top:0">${why}</p>` : ''}
   <p style="margin:0">贊助作者後即可解鎖：</p><ul style="margin:6px 0;padding-left:20px"><li>111～115 年所有年度的<b>整份原題考卷</b>（之後新增的年份也包含）</li><li>⚡ 快速模式<b>不限次數</b></li><li>這些年份考卷裡的單題練習</li></ul>
   <p style="font-size:14px;margin:6px 0">免費版可使用：最新年度整份考卷（${['ise', 'ohe'].map(c => `${freeYear(c)} 年${CERTS[c].n}`).join('、')}）、快速模式 ${FREE_QUICK} 次、趨勢考題與其他單題練習。</p>
@@ -5310,7 +5311,7 @@ async function unlockShot(inp) {
     const image = await shrinkImage(f);
     const r = await fetch(api + '/unlock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image }), signal: AbortSignal.timeout ? AbortSignal.timeout(90000) : undefined });
     const j = await r.json().catch(() => ({}));
-    if (j.ok) { localStorage.setItem('pe_pro', '1'); uagSave('screenshot'); m.innerHTML = '<span style="color:var(--ok)">✅ 確認贊助，解鎖成功！感謝支持。</span>'; setTimeout(() => essayHome(), 1200); return; }
+    if (j.ok) { localStorage.setItem('pe_pro', '1'); uagSave('screenshot'); gcEv('unlock-shot', '截圖解鎖成功'); m.innerHTML = '<span style="color:var(--ok)">✅ 確認贊助，解鎖成功！感謝支持。</span>'; setTimeout(() => essayHome(), 1200); return; }
     if (j.why) m.innerHTML = `<span style="color:var(--ng)">沒有通過：${j.why.map(esc).join('；')}。</span><br>請換一張清楚的「贊助成功」截圖再試；若確定已贊助，請私訊作者附上截圖，作者會給你解鎖碼。`;
     else m.textContent = r.status === 429 ? '太頻繁了，請稍等一分鐘再試。' : '解鎖服務暫時無法使用（' + (j.detail || j.error || r.status) + '），請稍後再試或私訊作者取得解鎖碼。';
   } catch (e) { m.textContent = '上傳失敗：' + (e.message || e) + '。請稍後再試或改用解鎖碼。'; }
@@ -5324,7 +5325,7 @@ async function unlockTry() {
     const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('pe-unlock:' + raw));
     const h = [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 24);
     if (!PRO_H.includes(h)) { m.innerHTML = '<span style="color:var(--ng)">解鎖碼不正確，請確認後再試。</span>'; return; }
-    localStorage.setItem('pe_pro', '1'); uagSave('code');
+    localStorage.setItem('pe_pro', '1'); uagSave('code'); gcEv('unlock-code', '解鎖碼解鎖成功');
     m.innerHTML = '<span style="color:var(--ok)">✅ 解鎖成功！</span>';
     setTimeout(() => essayHome(), 800);
   } catch (e) { m.textContent = '這個瀏覽器無法驗證解鎖碼（需使用 https 網址開啟）。'; }
@@ -5416,7 +5417,7 @@ async function quickSubmit() {
   const ans = c.qs.map((q, n) => ($('#qa' + n).value || '').trim());
   if (ans.every(a => a.length < 10)) { $('#qprog').textContent = '還沒作答喔，至少說一題再交卷。'; return; }
   if (!isPro()) try { localStorage.setItem('pe_qcnt', quickUsed() + 1); } catch (e) {}
-  c.done = true; clearInterval(quickTimer); c.mins = Math.max(1, Math.round((Date.now() - c.start) / 60000));
+  c.done = true; clearInterval(quickTimer); gcEv('quick-submit', '快速模式交卷'); c.mins = Math.max(1, Math.round((Date.now() - c.start) / 60000));
   document.querySelectorAll('textarea[id^="qa"]').forEach(t => { t.readOnly = true; }); $('#qsubmit').disabled = true;
   c.res = []; const prog = $('#qprog'); say('tablet', '批改中，稍等一下…');
   for (let n = 0; n < c.qs.length; n++) {
@@ -5520,6 +5521,9 @@ document.addEventListener('keydown', e => {
 });
 essayHome();
 
+</script>
+<script>/* pingan-gc：匿名流量統計（GoatCounter），只在 GitHub Pages 正式網址啟用；不使用 cookie、不收集個人資料 */
+(function(){try{if(!/(^|\.)github\.io$/.test(location.hostname))return;var s=document.createElement("script");s.async=true;s.src="https://gc.zgo.at/count.js";s.setAttribute("data-goatcounter","https://pingan.goatcounter.com/count");document.head.appendChild(s)}catch(e){}})();
 </script>
 </body>
 </html>
