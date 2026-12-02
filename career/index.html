@@ -34,6 +34,7 @@ h3{font-size:17px;margin:18px 0 6px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:12px 0}
 .btn{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:#fff;border:0;border-radius:10px;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
 .btn.yel{background:var(--hi);color:var(--ink)}
+.btn.big{font-size:20px;padding:16px 26px;box-shadow:0 5px 0 var(--ink)}
 .btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
@@ -119,7 +120,7 @@ th{background:#f1f2f6}
 <button id="n-quiz" onclick="go('quiz')">開始測驗</button>
 <button id="n-all" onclick="go('all')">八種工安總覽</button>
 <button id="n-path" onclick="go('path')">證照路徑</button>
-<a href="https://o4444.github.io/pingan/" style="background:var(--hi);color:var(--ink);font-weight:900">⛑️ 體驗一日工安</a>
+<a href="https://o4444.github.io/pingan/" style="background:var(--hi);color:var(--ink);font-weight:900" target="_blank" rel="noopener">🎮 遊戲：一日工安 ↗</a>
 </nav>
 </div></header>
 <div class="stripe"></div>
@@ -301,14 +302,16 @@ function chips(g){return KEYS.filter(k=>T[k].g===g).map(k=>`<button class="chip"
 function home(){setNav('home');const prev=load();
  $('#app').innerHTML=`<h1>你適合當哪一種工安？</h1>
  <p class="sub">回答 10 題，依照<a href="../">平安收工</a>的工地與廠區分類，找出最適合你的工安起點。每一種都附上網路上的真實說法、薪資參考、證照與入門步驟。</p>
- ${play(true)}
- <div class="row noprint"><button class="btn yel" onclick="go('quiz')">開始 10 題測驗（約 2 分鐘）</button>${prev?`<button class="btn ghost" onclick="A=load();go('res')">看上次結果</button>`:''}</div>
+ <div class="row noprint"><button class="btn yel big" onclick="go('quiz')">📝 開始 10 題測驗（約 2 分鐘）</button>${prev?`<button class="btn ghost" onclick="A=load();go('res')">看上次結果</button>`:''}</div>
  <h2>平安收工的八種工安</h2>
  <div class="map">
  <div class="grp site"><b>🏗️ 工地（營造）</b>${chips('site')}</div>
  <div class="grp fac"><b>🏭 廠區（工廠）</b>${chips('fac')}</div>
  <div class="grp role"><b>🧑‍💼 角色</b>${chips('role')}<p class="note" style="margin:6px 0 0">遊戲中可在科技廠、化工廠與晶圓建廠工地選擇這個角色。</p></div>
  </div>
+ <h2>🎮 不想測驗？直接去遊戲當一天工安</h2>
+ <p class="sub" style="margin-bottom:0">這是另一個網頁（平安收工模擬遊戲），不是上面的測驗。</p>
+ ${play(true)}
  <div class="card"><b>先講清楚三件事</b><ul>
  <li>薪資是依人力銀行、薪資網站分享與業界行情整理的<b>參考區間</b>，不是官方統計，會隨公司、地區與證照差很多。</li>
  <li>「網路說法」是把公開文章與職缺內容用自己的話整理，附上出處，請點進去看完整原文。</li>
@@ -330,8 +333,8 @@ function reasons(k,a){const r=[];Q.forEach((x,qi)=>{const o=x.o[a[qi]];if((o[2][
 const GAME='https://o4444.github.io/pingan/';
 function hint(k){const t=T[k];return k==='csl'?'進去後選「晶圓大廠新建廠」「科技廠」或「化工廠」，角色選「稽核顧問」':`進去後選擇「${t.n}」`}
 function play(big,k){const t=k?T[k]:null;
- if(big)return `<a class="play" href="${GAME}"><span class="pi">⛑️</span><span><b>${t?`體驗一日「${t.n}」工安`:'先當一天工安：平安收工'}</b><small>${t?hint(k)+'・':''}免費模擬遊戲，體驗版約 3 分鐘，在進度、預算與安全之間做判斷</small></span><span class="go">▶ 開始體驗</span></a>`;
- return `<a class="playmini" href="${GAME}"><b>⛑️ 體驗一日「${t.n}」工安<br><small class="note" style="font-weight:400">${hint(k)}</small></b><span>▶ 去平安收工</span></a>`}
+ if(big)return `<a class="play" href="${GAME}" target="_blank" rel="noopener"><span class="pi">⛑️</span><span><b>${t?`體驗一日「${t.n}」工安`:'平安收工遊戲：先當一天工安'}</b><small>${t?hint(k)+'・':''}免費模擬遊戲，體驗版約 3 分鐘，在進度、預算與安全之間做判斷</small></span><span class="go">🎮 進入遊戲 ↗</span></a>`;
+ return `<a class="playmini" href="${GAME}" target="_blank" rel="noopener"><b>⛑️ 體驗一日「${t.n}」工安<br><small class="note" style="font-weight:400">${hint(k)}</small></b><span>▶ 去平安收工</span></a>`}
 function bars(b){return `<div class="bars">${Object.entries(b).map(([n,v])=>`<span>${n}</span><span class="b"><i style="width:${v*20}%"></i></span>`).join('')}</div><p class="note" style="margin:0">體力、文書、技術、衝突是「這份工作有多吃重」，薪資是「待遇高低」，1–5 分為主觀評估。</p>`}
 function detail(k,open){const t=T[k];
  return `<div class="pay"><div><small>${t.pay[1]}</small><b>${t.pay[0]}</b></div><div><small>${t.pay2[1]}</small><b>${t.pay2[0]}</b></div></div>
