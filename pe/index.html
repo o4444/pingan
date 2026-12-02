@@ -4556,8 +4556,113 @@ function drillQ() {
   const it = drill.queue[drill.i]; isVariant = true; ask(typeof it === 'string' ? makeQuestion(it) : makeQuestion(it.g, it.keep));
 }
 function drillNext() { drill.i++; drillQ(); }
+// ---------- 🔢 法規數值：從已審定的觀念題庫挑「答案含數字」的題目做成記憶卡；可用聽的抽考 ----------
+const numItems = () => Object.entries(POOL).filter(([k]) => UNITS[k] && (UNITS[k].cert === 'law' || curCert === 'all' || curCert === 'law' || UNITS[k].cert === curCert)).flatMap(([k, xs]) => xs.filter(x => /\d/.test(x.a) && /法|規則|標準|辦法|條|容許|多久|幾|多少|以上|以下|期限|濃度|每|至少|不得/.test(x.q) && !/分配|檢定|機率|計算|試求/.test(x.q)).map(x => ({ ...x, u: k, key: 'n' + hashStr(x.q) })));
+const numSt = () => { try { return JSON.parse(localStorage.getItem('pe_num') || '{}'); } catch (e) { return {}; } };
+const numSave = o => { try { localStorage.setItem('pe_num', JSON.stringify(o)); } catch (e) {} };
+let NUM = null;
+function numHtml() {
+  const xs = numItems(), st = numSt(), ok = xs.filter(x => st[x.key] && st[x.key].s >= 2).length, bad = xs.filter(x => st[x.key] && st[x.key].s < 0).length;
+  const byU = {}; xs.forEach(x => byU[x.u] = (byU[x.u] || 0) + 1);
+  return `<div class="panel"><h2 style="margin:0 0 4px">🔢 法規・標準數值速記</h2><p style="margin:0;font-size:14px">考試最常失分的是<b>條號、期限、濃度、次數</b>記錯。這裡收錄題庫中 <b>${xs.length}</b> 題答案含數字的法規與標準題，記得的會越來越少出現，不熟的優先複習。</p>
+  <p style="margin:6px 0;font-size:14px">已記熟 <b>${ok}</b>・不熟 <b>${bad}</b>・未練 <b>${xs.length - ok - bad - xs.filter(x => st[x.key] && st[x.key].s >= 0 && st[x.key].s < 2).length}</b></p>
+  <div class="row"><button class="btn pri" onclick="numStart()">🃏 記憶卡 20 張</button>${VSR && window.speechSynthesis ? '<button class="btn" onclick="numListen()">🔊 用聽的抽考（可開車用）</button>' : ''}</div>
+  <p style="margin:6px 0 0;font-size:12px;color:var(--mute)">${Object.entries(byU).map(([k, n]) => `${UNITS[k].icon} ${esc(UNITS[k].name)} ${n}`).join('・')}<br>法規數值以全國法規資料庫現行條文為準。</p></div>`;
+}
+function numPick(n) {
+  const xs = numItems(), st = numSt(), w = x => { const r = st[x.key]; return !r ? 1 : r.s < 0 ? 0 : r.s >= 2 ? 3 : 2; };
+  return shuffle(xs.slice()).sort((a, b) => w(a) - w(b)).slice(0, n);
+}
+function numStart() { voiceStop(); setNav('essay'); NUM = { list: numPick(20), i: 0, show: false, ok: 0 }; gcEv('num-cards', '法規數值記憶卡'); numCard(); }
+function numCard() {
+  const c = NUM.list[NUM.i];
+  if (!c) { $('#app').innerHTML = `<div class="panel"><h2>🔢 這回合完成！</h2><p>記得 ${NUM.ok} / ${NUM.list.length} 張。不熟的下次會優先出現。</p><div class="row"><button class="btn pri" onclick="numStart()">再來 20 張</button><button class="btn" onclick="essaySetView('num')">回法規數值</button></div></div>` + foot(); NUM = null; return; }
+  $('#app').innerHTML = `<div class="panel"><div class="badges"><span class="bd lv">${NUM.i + 1} / ${NUM.list.length}・${UNITS[c.u].icon} ${esc(UNITS[c.u].name)}</span></div>
+  <div class="stem" style="font-size:18px">${esc(c.q)}</div>
+  ${NUM.show ? `<div class="verdict ok" style="font-size:20px">${esc(c.a)}</div><p style="font-size:14px">${esc(c.ex || '')}</p><div class="row"><button class="btn pri" onclick="numMark(1)">✔ 記得</button><button class="btn" onclick="numMark(-1)">✘ 不熟</button></div>`
+  : `<div class="row"><button class="btn pri" style="font-size:18px" onclick="NUM.show=true;numCard()">👀 看答案</button></div><p style="font-size:13px;color:var(--mute)">先在心裡說出答案，再翻開對照。</p>`}
+  <div class="row"><button class="btn ghost" onclick="essaySetView('num')">離開</button></div></div>`;
+  window.scrollTo(0, 0);
+}
+function numMark(v) {
+  const c = NUM.list[NUM.i], st = numSt(), r = st[c.key] || { s: 0 };
+  r.s = v > 0 ? Math.max(0, r.s) + 1 : -1; r.at = Date.now(); st[c.key] = r; numSave(st);
+  if (v > 0) NUM.ok++; NUM.i++; NUM.show = false; numCard();
+}
+// 中文數字轉阿拉伯數字（語音辨識有時輸出「六個月」）
+function cnNum(t) {
+  const D = { 零: 0, 〇: 0, 一: 1, 二: 2, 兩: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 }, U = { 十: 10, 百: 100, 千: 1000, 萬: 10000 };
+  return String(t).replace(/[零〇一二兩三四五六七八九十百千萬]+(點[零〇一二三四五六七八九]+)?/g, m => {
+    const [ip, fp] = m.split('點'); let tot = 0, sec = 0, n = 0;
+    for (const ch of ip) { if (ch in D) n = D[ch]; else { const u = U[ch]; if (u === 10000) { tot += (sec + n) * u; sec = 0; } else sec += (n || 1) * u; n = 0; } }
+    return String(tot + sec + n) + (fp ? '.' + [...fp].map(c => D[c]).join('') : '');
+  });
+}
+const numsOf = t => (cnNum(t).match(/\d+(?:\.\d+)?/g) || []).map(Number);
+async function numListen() {
+  voiceStop(); setNav('essay');
+  DV = { mode: 'num', rate: +((JSON.parse(localStorage.getItem('pe_drive') || '{}').r) || 1.05), id: Date.now(), stop: false, qs: [], res: [], list: numPick(10), i: 0, ok: 0 };
+  gcEv('num-listen', '法規數值語音抽考');
+  try { DV.lock = await navigator.wakeLock.request('screen'); } catch (e) {}
+  const tu = $('#tutor'); if (tu) tu.style.display = 'none';
+  $('#app').innerHTML = `<div class="dvbox"><h2>🔊 法規數值・用聽的抽考</h2><div class="dvst" id="dvst">準備中…</div><div class="dvq" id="dvq"></div><div class="dvans" id="dvans"></div>
+  <div class="dvbtns"><button class="btn" onclick="numHeard('不知道')">🤔 不知道</button><button class="btn" onclick="driveEnd(true)">⏹ 結束</button></div></div>`;
+  await dvSay('法規數值抽考開始，共 10 題。聽到嗶聲後直接說出答案，不會可以說：不知道。');
+  numAsk();
+}
+async function numAsk() {
+  if (!DV || DV.stop || DV.mode !== 'num') return;
+  const c = DV.list[DV.i];
+  if (!c) { const m = `抽考結束，答對 ${DV.ok} 題，共 ${DV.list.length} 題。`; $('#dvst').textContent = '🏁 ' + m; await dvSay(m); const st = $('#dvst'); DV.stop = true; try { DV.lock && DV.lock.release(); } catch (e) {} const tu = $('#tutor'); if (tu) tu.style.display = ''; DV = null; if (st) { $('#dvq').innerHTML = `<div class="row" style="margin:0"><button class="btn pri" onclick="numListen()">再抽 10 題</button><button class="btn" onclick="essaySetView('num')">回法規數值</button></div>`; document.querySelector('.dvbtns').style.display = 'none'; } return; }
+  DV.id = Date.now(); DV.got = false;
+  $('#dvst').textContent = `🔊 第 ${DV.i + 1} / ${DV.list.length} 題`; $('#dvq').textContent = c.q; $('#dvans').textContent = '';
+  await dvSay(c.q);
+  if (!DV || DV.stop) return;
+  dvBeep(); $('#dvst').textContent = '🎙 請說出答案…';
+  const id = DV.id, r = new VSR(); DV.rec = r; r.lang = 'zh-TW'; r.continuous = false; r.interimResults = true;
+  let heard = '';
+  r.onresult = e => { heard = [...e.results].map(x => x[0].transcript).join(''); $('#dvans').textContent = heard; if (e.results[e.results.length - 1].isFinal) numHeard(heard); };
+  r.onend = () => { if (DV && DV.id === id && !DV.got) numHeard(heard); };
+  try { r.start(); } catch (e) {}
+  clearTimeout(DV.to); DV.to = setTimeout(() => { if (DV && DV.id === id && !DV.got) numHeard(heard); }, 12000);
+}
+async function numHeard(t) {
+  if (!DV || DV.mode !== 'num' || DV.got) return; DV.got = true; clearTimeout(DV.to); dvStopRec(); DV.id = Date.now();
+  const c = DV.list[DV.i], need = numsOf(c.a), got = numsOf(t);
+  const ok = need.length > 0 && need.every(n => got.includes(n)) && !/不知道/.test(t);
+  const st = numSt(), r = st[c.key] || { s: 0 }; r.s = ok ? Math.max(0, r.s) + 1 : -1; r.at = Date.now(); st[c.key] = r; numSave(st);
+  if (ok) DV.ok++;
+  $('#dvst').textContent = ok ? '✅ 答對' : '❌ 答案：' + c.a;
+  await dvSay(ok ? '答對了。' : `正確答案是：${c.a}。`);
+  if (!DV || DV.stop) return; DV.i++; numAsk();
+}
+// ---------- 🧮 計算題：沿用 52 種隨機數字計算題產生器（每題附已知、公式、步驟、驗算、口訣） ----------
+const calcUnits = () => Object.entries(UNITS).filter(([k, u]) => !u.con && (curCert === 'all' || curCert === 'law' || u.cert === curCert));
+function calcHtml() {
+  const us = calcUnits(); if (!us.length) return '<p>這個類科沒有計算題。</p>';
+  const st = g => (S.gens[g] && S.gens[g].st) || 0;
+  let h = `<div class="panel"><h2 style="margin:0 0 4px">🧮 計算題練習</h2><p style="margin:0;font-size:14px">申論考試每年都有計算題。每次<b>數字隨機</b>，作答後看已知條件、公式、逐步計算、驗算與口訣；同一考點連續答對 2 次算「精熟」。考試時請寫出<b>公式 → 代入 → 單位 → 答案</b>，步驟有分。</p>
+  <div class="row">${['ise', 'ohe'].filter(c => us.some(([k, u]) => u.cert === c)).map(c => `<button class="btn pri" onclick="startCalc('mix-${c}')">🎲 ${CERTS[c].n}綜合 10 題</button>`).join('')}</div></div>`;
+  h += us.map(([k, u]) => { const m = u.gens.filter(g => st(g) >= 2).length; return `<div class="panel"><div class="lrow"><span><b>${u.icon} ${esc(u.name)}</b><br><small style="color:var(--mute)">${CERTS[u.cert].n}・${u.gens.length} 種題型・已精熟 ${m}</small></span><button class="btn" onclick="startCalc('${k}')">練這單元</button></div>
+  <details><summary style="font-size:14px">📐 公式表</summary><table class="etab" style="font-size:13px">${u.gens.map(g => { let f = {}, t = g; try { const q = makeQuestion(g); f = q.formula || {}; t = q.title; } catch (e) {} return `<tr><td><b>${esc(t.replace(/^[^｜]*｜/, ''))}</b><br>${f.expr || ''}${f.mnemonic ? `<br><small>💡 ${f.mnemonic}</small>` : ''}</td><td style="width:70px"><button class="btn ghost" onclick="calcOne('${g}')">練</button></td></tr>`; }).join('')}</table></details></div>`; }).join('');
+  return h;
+}
+function startCalc(k) {
+  voiceStop(); mock = null; gcEv('calc-' + k, '計算題 ' + k);
+  if (k.startsWith('mix-')) { const c = k.slice(4), gs = shuffle(Object.values(UNITS).filter(u => !u.con && u.cert === c).flatMap(u => u.gens)).slice(0, 10); drill = { queue: gs, i: 0, ok: 0, n: 0, label: CERTS[c].n + '計算綜合練習', start: {}, calc: k }; }
+  else { drill = buildDrill(shuffle(UNITS[k].gens.slice()), UNITS[k].name); drill.calc = k; }
+  drillQ();
+}
+function calcOne(g) { voiceStop(); mock = null; drill = { queue: [g, g, g], i: 0, ok: 0, n: 0, label: genTitle(g), start: {}, calc: genUnit(g) }; drillQ(); }
 function drillEnd() {
-  const d = drill; const gs = [...new Set(d.queue.map(x => typeof x === 'string' ? x : x.g))];
+  const d = drill;
+  if (d.calc) {
+    const pc = d.n ? Math.round(d.ok / d.n * 100) : 0;
+    $('#app').innerHTML = `<h1>${esc(d.label)} 結束</h1><p class="sub">答對 ${d.ok} / ${d.n} 題（${pc}%）。</p><div class="row"><button class="btn pri" onclick="startCalc('${d.calc}')">🔁 再練一回</button><button class="btn" onclick="essaySetView('calc')">回計算題列表</button></div>` + foot();
+    drill = null; window.scrollTo(0, 0); gcEv('calc-end', '計算練習結束 ' + pc + '%');
+    say(pc >= 80 ? 'clap' : 'desk', pc >= 80 ? '計算很穩！考試時記得寫出公式和單位。' : '多練幾回，先把公式和口訣背熟，再注意單位換算。');
+    return;
+  } const gs = [...new Set(d.queue.map(x => typeof x === 'string' ? x : x.g))];
   const mastered = gs.filter(g => S.gens[g] && (S.gens[g].st || 0) >= 2), still = gs.filter(g => !mastered.includes(g));
   let h = `<h1>${d.label}結束</h1><p class="sub">本回合答對 ${d.ok} / ${d.n} 題。</p><div class="stat"><div><b>${d.n ? Math.round(d.ok / d.n * 100) : 0}%</b><small>本回合正確率</small></div><div><b>${mastered.length}</b><small>已精熟考點</small></div><div><b>${still.length}</b><small>仍需加強</small></div></div>`;
   if (mastered.length) h += `<div class="panel"><h2>✔ 已精熟</h2>${mastered.map(g => `<span class="bd" style="margin:3px;display:inline-block;background:var(--okbg);color:var(--ok)">${genTitle(g)}</span>`).join('')}</div>`;
@@ -4580,7 +4685,7 @@ const ASK_TIPS = {
 function ask(q) {
   setNav(drill ? '' : 'home'); cur = q; cur.chosen = null;
   const extra = (drill ? `<span class="bd dr">${drill.label} ${drill.i + 1}/${drill.queue.length}</span>` : '') + (isVariant && !drill ? '<span class="bd var">變形題</span>' : '');
-  $('#app').innerHTML = `<div class="panel">${CON_NOTE}${qHead(q, extra)}${optsHtml(q, 'answer')}${!q.isCon ? calcBox() : ''}
+  $('#app').innerHTML = `<div class="panel">${q.isCon ? CON_NOTE : CALC_NOTE}${qHead(q, extra)}${optsHtml(q, 'answer')}${!q.isCon ? calcBox() : ''}
   <div class="row"><button class="btn ghost" onclick="showHint(this)">💡 給我一點提示</button><button class="btn ghost" onclick="go('home')">${drill ? '結束特訓' : '回單元選單'}</button></div></div><div id="fb"></div>` + sponsor();
   window.scrollTo(0, 0);
   const g = S.gens[q.gen];
@@ -4845,6 +4950,29 @@ const gradeApi = () => { try { return (localStorage.getItem('pe_grade_api') || G
 const ESSAY_MAX = 3000;
 const REF_NOTE = '<p class="refnote">⚠️ 參考答案為本站依法規與教材自行整理（部分由 AI 協助撰寫），<b>非考選部官方標準答案</b>（考選部未公布申論題標準答案），僅供練習對照。</p>';
 let essayLast = null;
+// ---------- 🏆 高分答題架構＋AI 示範答案（/model，存在本機快取） ----------
+function archHtml(q) {
+  const a = Math.round(q.score * 25 / 50) * 50, b = Math.round(q.score * 35 / 50) * 50;
+  return `<details class="arch" style="margin:6px 0;font-size:14px"><summary><b>🏆 高分答題架構</b>　<small style="color:var(--mute)">${q.score} 分題建議約 ${a}～${b} 字</small></summary>
+  <ol style="margin:6px 0;padding-left:22px"><li><b>破題</b>：一兩句定義或背景；有法源就寫「依○○法第○條」。</li><li><b>分點作答</b>：用「一、二、三、」，每點先寫<b>關鍵詞</b>，再補一句說明或實例（閱卷照要點給分，關鍵詞要明顯）。</li><li><b>圖表加分</b>：流程、程序、比較題畫簡單流程圖或表格。</li><li><b>計算題</b>：公式 → 代入 → 單位 → 答案，並寫一句結果判讀。</li><li><b>結論</b>：一句管理建議或總結（例如 PDCA、持續改善）。</li></ol>
+  <small style="color:var(--mute)">字數為一般建議，不是考選部規定；寫完整要點比寫多字重要。</small></details>`;
+}
+async function modelShow(id) {
+  const q = essayById(id), out = $('#mdlOut'), b = $('#mdlBtn'); if (!q || !out) return;
+  const k = 'pe_model:' + id; let t = ''; try { t = localStorage.getItem(k) || ''; } catch (e) {}
+  if (!t) {
+    const api = gradeApi(); if (!api) { out.textContent = '尚未設定 AI 服務。'; return; }
+    b.disabled = true; out.textContent = '⏳ AI 撰寫示範答案中，約 20～40 秒…';
+    try {
+      const r = await fetch(api + '/model', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: { title: q.title, score: q.score, points: q.pts.map(p => ({ t: p[0], s: p[1] })), ref: q.ref.replace(/<br>/g, '\n').replace(/<[^>]+>/g, '') } }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.text) throw new Error(r.status === 429 ? '太頻繁了，請稍後再試' : (j.detail || j.error || r.status));
+      t = j.text; try { localStorage.setItem(k, t); } catch (e) {}
+    } catch (e) { out.textContent = '示範答案暫時無法產生：' + (e.message || e); b.disabled = false; return; }
+  }
+  b.style.display = 'none'; gcEv('model-answer', '高分示範答案');
+  out.innerHTML = `<div class="card30"><h4>✨ 高分示範答案（${t.length} 字）</h4><div style="white-space:pre-wrap;font-size:15px;line-height:1.8">${esc(t)}</div><p class="refnote" style="margin-top:8px">⚠️ 由 AI 依本題評分要點與參考答案改寫成考場格式，供學習答題結構；非官方答案，法規條次與數值請以全國法規資料庫為準。</p></div>`;
+}
 let essayCur = null, essaySubj = null;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const essayById = id => ESSAYS.find(q => q.id === id);
@@ -4863,6 +4991,7 @@ function weakAdvice(units, title) {
   const us = [...new Set(units)].filter(u => UNITS[u]); if (!us.length) return '';
   return `<div class="panel weak"><h2>📌 ${title || '需要加強的地方'}</h2><ul style="padding-left:20px;margin:0">${us.map(u => { const sj = unitSubj(u), es = ESSAY_SUBJ[sj] ? essayPicks(sj, 2) : []; return `<li><b>${UNITS[u].icon} ${UNITS[u].name}</b><br><button class="btn ghost" onclick="startUnit('${u}')">再練這單元</button>${es.map(q => `<button class="btn ghost" onclick="essayAsk('${q.id}')">✍️ 申論：${esc(q.title.slice(0, 18))}…</button>`).join('')}</li>`; }).join('')}</ul><p style="font-size:13px;color:var(--mute);margin-bottom:0">選擇題只檢查觀念；技師考試是申論題，觀念弄懂後請到申論題用自己的話寫一次。</p></div>`;
 }
+const CALC_NOTE = `<div class="cnote">🧮 計算題練習：選項只是幫你檢查答案；申論考試要寫出<b>公式 → 代入 → 單位 → 答案</b>，步驟都有分。<a onclick="essaySetView('calc')">回計算題列表 ›</a></div>`;
 const CON_NOTE = `<div class="cnote">📌 觀念題：選擇題只用來建立觀念，並非實際考題；<b>技師考試全部是申論題</b>。<a onclick="essayHome()">去寫申論題 ›</a></div>`;
 const essayInCert = q => { const c = ESSAY_SUBJ[q.subj].cert; return curCert === 'all' || c === curCert || (c === 'law' && curCert !== 'law'); };
 function essayDraft(id, v) {
@@ -4915,10 +5044,12 @@ function essayHome(subj) {
   if (done.length) { const sum = done.reduce((s, q) => s + S.essay[q.id].last, 0), max = done.reduce((s, q) => s + q.score, 0); h += `<div class="stat"><div><b>${done.length}</b><small>已作答題數</small></div><div><b>${Math.round(sum / max * 100)}%</b><small>最近一次平均得分率</small></div><div><b>${done.filter(q => S.essay[q.id].last / q.score < 0.6).length}</b><small>未達 60% 的題目</small></div></div>`; }
   h += dailyHtml();
   h += coachHomeHtml();
-  h += `<div class="vtab" role="tablist">${[['full', '📝 完整考試'], ['quick', '⚡ 快速模式'], ['drive', '🚗 行車模式'], ['subj', '📚 單題練習'], ['trend', '🔮 趨勢考題']].map(([k, n]) => `<button role="tab" class="${essayView === k ? 'on' : ''}" onclick="essaySetView('${k}')">${n}</button>`).join('')}</div>`;
+  h += `<div class="vtab" role="tablist">${[['full', '📝 完整考試'], ['quick', '⚡ 快速模式'], ['drive', '🚗 行車模式'], ['calc', '🧮 計算題'], ['num', '🔢 法規數值'], ['subj', '📚 單題練習'], ['trend', '🔮 趨勢考題']].map(([k, n]) => `<button role="tab" class="${essayView === k ? 'on' : ''}" onclick="essaySetView('${k}')">${n}</button>`).join('')}</div>`;
   if (essayView === 'full' || essayView === 'year') h += essayYearHtml();
   else if (essayView === 'quick') h += quickHero();
   else if (essayView === 'drive') h += driveHero();
+  else if (essayView === 'calc') h += calcHtml();
+  else if (essayView === 'num') h += numHtml();
   else if (essayView === 'trend') h += essayTrendHtml();
   else if (!essaySubj || !ESSAY_SUBJ[essaySubj]) h += essaySubjGridHtml(subs);
   else {
@@ -4968,7 +5099,7 @@ function essayAsk(id) {
   if (essayLocked(q)) return unlockView('這題屬於贊助解鎖年度的考卷，解鎖後即可練習。'); essayCur = q; setNav('essay');
   const s = ESSAY_SUBJ[q.subj], d = essayDraft(id);
   $('#app').innerHTML = `<div class="panel"><div class="badges"><span class="bd">${CERTS[s.cert].icon} ${CERTS[s.cert].n}・${s.n}</span><span class="bd lv">配分 ${q.score} 分</span>${srcBadge(q)}</div><div class="stem">${esc(q.title)}</div>${srcKind(q) === 'past' ? `<p style="font-size:13px;color:var(--mute);margin:4px 0 0">題目依考選部歷屆試題改寫，原題請見<a href="${MOEX_Q}" target="_blank" rel="noopener">考選部考畢試題查詢</a>。</p>` : ''}
-  ${ESSAY_NOTE}<textarea id="eans" class="eans" maxlength="${ESSAY_MAX}" placeholder="在這裡作答。建議分點寫：一、… 二、…，每點先寫關鍵字，再補一兩句說明。" oninput="essayInput()">${esc(d)}</textarea>${micHtml('eans')}${drawHtml('E_' + q.id)}
+  ${ESSAY_NOTE}${archHtml(q)}<textarea id="eans" class="eans" maxlength="${ESSAY_MAX}" placeholder="在這裡作答。建議分點寫：一、… 二、…，每點先寫關鍵字，再補一兩句說明。" oninput="essayInput()">${esc(d)}</textarea>${micHtml('eans')}${drawHtml('E_' + q.id)}
   <div class="ecount"><span id="ecnt">${d.length}</span> / ${ESSAY_MAX} 字　草稿會自動存在這台裝置</div>
   <div class="row"><button class="btn pri" id="egrade" onclick="essayGrade()">📤 交卷批改</button><button class="btn" onclick="essaySelf()">✅ 對照要點自己評分</button><button class="btn ghost" onclick="essayHome(essaySubj)">回題目列表</button></div></div><div id="efb"></div>` + sponsor();
   drawAutoOpen('E_' + q.id); window.scrollTo(0, 0);
@@ -5162,6 +5293,7 @@ function essayResult(q, pts, o) {
   h += coachNoteHtml();
   if (pc < 60 && isPro()) { const sc2 = sameConcept(q)[0]; if (sc2) h += `<div class="row"><button class="btn" onclick="essayAsk('${sc2.id}')">🔁 同觀念再出一題：${esc(sc2.title.slice(0, 18))}…</button></div>`; }
   h += `<h3 style="margin:18px 0 6px">📖 參考答案與解析</h3>${REF_NOTE}<div class="eref">${q.ref}</div>
+  <div class="row"><button class="btn" id="mdlBtn" onclick="modelShow('${q.id}')">✨ 看高分示範答案（考場格式）</button></div><div id="mdlOut"></div>
   ${o.ai ? `<details class="panel" style="margin-top:10px"><summary><b>🔁 檢查 AI 給分穩不穩</b>　<small style="color:var(--mute)">同一份答案再批 2 次比較分數</small></summary><p style="font-size:13px;margin:6px 0">AI 閱卷可能有些微起伏。按下後會用同一份答案再批改 2 次（約 1 分鐘，會用掉 2 次批改額度），比較 3 次分數差多少。</p><div class="row" style="margin-top:0"><button class="btn" id="stabBtn" onclick="essayStability(${total})">開始檢查</button></div><div id="stabOut" style="font-size:14px"></div></details>` : ''}
   <p style="font-size:13px;color:var(--mute)">${o.ai ? `批改引擎：${esc(o.engine || 'AI')}。` : ''}分數僅供練習參考；法規條文與數值以全國法規資料庫現行條文為準。</p>
   <div class="row"><button class="btn pri" onclick="essayRetry()">✏️ 修改答案再交一次</button><button class="btn" onclick="essayNext()">下一題</button><button class="btn ghost" onclick="essayHome(essaySubj)">回題目列表</button></div></div>`;
@@ -5873,10 +6005,38 @@ function quickResult() {
 }
 
 // ---------- 🔮 趨勢考題：近年事件 → 可能考法 ----------
+// ---------- 📊 歷屆高頻考點：用關鍵詞統計歷屆整份考卷題目出現次數 ----------
+const TOPICS = [
+  ['風險評估・危害辨識', /風險評估|危害辨識|風險管理|風險等級/], ['安全衛生管理系統・績效指標', /管理系統|45001|績效|PDCA|稽核|指標|管理審查/],
+  ['職災調查・統計', /災害調查|事故調查|失能傷害|頻率|嚴重率|職災統計|根本原因/], ['承攬・營造・共同作業', /承攬|營造|共同作業|協議組織/],
+  ['墜落・高處作業', /墜落|高處|施工架|開口|安全帶/], ['局限空間・缺氧', /局限空間|缺氧|侷限空間/], ['火災爆炸・防爆', /爆炸|防爆|火災|燃燒|閃火點|爆炸界限/],
+  ['製程安全・PSM', /製程安全|PSM|HAZOP|製程安全評估/], ['機械・起重・危險性機械設備', /機械|夾捲|起重|吊掛|堆高|危險性設備|自動檢查/],
+  ['感電・電氣安全', /感電|電氣|漏電|接地|靜電/], ['失誤樹・可靠度・LOPA', /失誤樹|故障樹|FTA|事件樹|可靠度|LOPA|保護層|SIL/], ['變更管理', /變更管理|MOC/],
+  ['化學品分級管理・危害通識', /分級管理|危害通識|安全資料表|SDS|GHS|危害性化學品/], ['有機・特化・粉塵・鉛・石綿法規', /有機溶劑|特定化學|粉塵|鉛|石綿|特化/],
+  ['通風・局部排氣', /通風|局部排氣|氣罩|換氣|排氣|導管|靜壓/], ['呼吸防護・防護具', /防護具|呼吸防護|密合度|口罩|防護衣|手套/],
+  ['作業環境監測・採樣分析', /監測|採樣|分析方法|直讀式|偵測/], ['暴露評估・容許濃度・健康風險', /暴露評估|容許濃度|暴露|劑量|致癌|健康風險|生物偵測/],
+  ['噪音・振動', /噪音|振動|聽力/], ['熱危害・WBGT', /高溫|熱危害|WBGT|熱中暑|熱壓力/], ['照明・輻射', /照明|照度|輻射/],
+  ['人因・肌肉骨骼', /人因|肌肉骨骼|NIOSH|抬舉|KIM|姿勢|重複性/], ['過勞・輪班・異常工作負荷', /過勞|異常工作負荷|輪班|夜間工作|工作負荷/],
+  ['職場不法侵害・霸凌', /不法侵害|霸凌|暴力/], ['母性保護・健康管理・職業病', /母性|妊娠|健康檢查|健康管理|健康服務|復工|職業病|醫護/],
+  ['教育訓練・勞工參與', /教育訓練|勞工參與|諮詢/], ['緊急應變', /緊急應變|應變計畫|救災|疏散/],
+];
+function topicStats(cert) {
+  const ps = PAPERS.filter(p => p.cert === cert), seen = new Set(), rows = TOPICS.map(([n]) => ({ n, qs: [], yrs: new Set() }));
+  ps.forEach(p => p.qs.forEach(id => { const q = essayById(id); if (!q || seen.has(id)) return; seen.add(id); const t = q.title;
+    TOPICS.forEach(([n, re], i) => { if (re.test(t)) { rows[i].qs.push(q); rows[i].yrs.add(p.year); } }); }));
+  const yrs = [...new Set(ps.map(p => p.year))].sort();
+  return { rows: rows.filter(r => r.qs.length).sort((a, b) => b.yrs.size - a.yrs.size || b.qs.length - a.qs.length), yrs, n: seen.size };
+}
+function topicHtml() {
+  const cs = ['ise', 'ohe'].filter(c => curCert === 'all' || curCert === 'law' || curCert === c);
+  return cs.map(c => { const t = topicStats(c); if (!t.n) return ''; return `<details class="panel" ${cs.length === 1 ? 'open' : ''}><summary><b>📊 ${CERTS[c].n}歷屆高頻考點</b>　<small style="color:var(--mute)">${t.yrs[0]}～${t.yrs[t.yrs.length - 1]} 年 ${t.n} 題</small></summary>
+  <p style="font-size:13px;margin:6px 0">依題目文字的關鍵詞統計，一題可能同時屬於多個主題。<b>年年都考</b>的主題請優先準備。</p>
+  <table class="etab" style="font-size:14px"><tr><th>主題</th><th style="width:76px">出現</th></tr>${t.rows.slice(0, 15).map(r => `<tr><td><details><summary><b>${r.n}</b>${r.yrs.size === t.yrs.length ? ' 🔥年年考' : ''}</summary>${r.qs.slice(0, 8).map(q => `<a href="javascript:void 0" style="display:block;font-size:13px;margin:3px 0" onclick="essayAsk('${q.id}')">${ESSAY_SUBJ[q.subj].icon} ${esc(q.title.slice(0, 40))}…</a>`).join('')}</details></td><td>${r.yrs.size}/${t.yrs.length} 年<br><small>${r.qs.length} 題</small></td></tr>`).join('')}</table></details>`; }).join('');
+}
 function essayTrendHtml() {
   const kindN = { hit: '📌 已入題', law: '⚖️ 修法', stat: '📊 統計熱點' };
   const hot = ESSAYS.filter(q => srcKind(q) === 'hot' && essayInCert(q));
-  return `<p style="margin:2px 0 8px;font-size:14px">從近年重大事件、修法與職災統計推導可能考題。<b>近年規律：</b>①重大事件常在當年或隔年直接入題；②法規大修隔年必考；③官方統計點名的災害類型容易變成實務規劃題。</p>
+  return topicHtml() + `<p style="margin:2px 0 8px;font-size:14px">從近年重大事件、修法與職災統計推導可能考題。<b>近年規律：</b>①重大事件常在當年或隔年直接入題；②法規大修隔年必考；③官方統計點名的災害類型容易變成實務規劃題。</p>
   ${TRENDS.map(t => { const qs = t.ids.map(essayById).filter(q => q && essayInCert(q)); if (!qs.length) return ''; return `<div class="panel trend"><div class="badges"><span class="bd src ${t.kind === 'hit' ? 'past' : 'hot'}">${kindN[t.kind]}</span><span class="bd">${esc(t.d)}</span></div><b>${esc(t.ev)}</b><p style="margin:4px 0;font-size:14px">➜ ${esc(t.tr)}</p>${qs.map(essayQBtnHtml).join('')}</div>`; }).join('')}
   <div class="panel"><h3 style="margin:0 0 4px">🔥 全部趨勢／可能考題（${hot.length} 題）</h3>${hot.map(essayQBtnHtml).join('')}</div>
   <p style="font-size:12px;color:var(--mute)">趨勢題為依公開資訊推導之模擬題，不代表實際命題。事件資料來源：勞動部新聞稿、監察院調查報告與媒體報導。</p>`;

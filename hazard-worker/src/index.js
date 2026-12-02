@@ -44,6 +44,7 @@
  *                   → { points: [{ i, got, max, note }], total, max, comment, tips, engine }
  *                   技師申論題 AI 批改（pe/ 小家教）：提示詞在這裡組，只回逐要點分數 JSON，不能當一般 AI 代理
  *   POST /redeem    { code } → { ok }：截圖解鎖成功時發的跨裝置解鎖碼（HMAC 驗證，不存資料）
+ *   POST /model     { q } → { text, engine }：技師申論題「高分示範答案」（依評分要點與參考答案改寫成考場答題格式）
  *   POST /ocr       { image(dataURL) } → { text, engine }
  *                   拍照批改：辨識手寫申論答案照片為文字（提示詞固定在這裡，照片不儲存）
  */
@@ -140,7 +141,7 @@ async function handle(req, env) {
       return json({ providers: available });
     }
 
-    const route = url.pathname === "/grade" ? "grade" : url.pathname === "/analyze" ? "analyze" : url.pathname === "/unlock" ? "unlock" : url.pathname === "/ocr" ? "ocr" : url.pathname === "/redeem" ? "redeem" : "";
+    const route = url.pathname === "/grade" ? "grade" : url.pathname === "/analyze" ? "analyze" : url.pathname === "/unlock" ? "unlock" : url.pathname === "/ocr" ? "ocr" : url.pathname === "/redeem" ? "redeem" : url.pathname === "/model" ? "model" : "";
     if (req.method !== "POST" || !route) {
       return json({ error: "not found" }, 404);
     }
@@ -159,7 +160,7 @@ async function handle(req, env) {
       return json({ error: "bad json" }, 400);
     }
     if (route === "redeem") return json({ ok: await checkCode(env, body && body.code) });
-    let p, provider, stage = "main", grade = null, unlock = false, ocr = false;
+    let p, provider, stage = "main", grade = null, unlock = false, ocr = false, model = false;
     if (route === "unlock" || route === "ocr") {
       const m = typeof body.image === "string" && body.image.length <= MAX_IMAGE_CHARS
         ? body.image.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/) : null;
@@ -168,6 +169,11 @@ async function handle(req, env) {
       provider = "auto";
       if (route === "ocr") ocr = true; else unlock = true;
       p = { prompt: ocr ? OCR_PROMPT : UNLOCK_PROMPT, mime: m[1], b64: m[2], dataUrl: body.image };
+    } else if (route === "model") {
+      const g = checkGrade({ ...(body || {}), answer: "-" });
+      if (!g) return json({ error: "bad model request" }, 400);
+      if (!available.includes("auto")) return json({ error: "provider not available" }, 400);
+      provider = "auto"; model = true; p = { prompt: modelPrompt(g), temp: 0.3 };
     } else if (route === "grade") {
       grade = checkGrade(body);
       if (!grade) return json({ error: "bad grade request" }, 400);
@@ -224,6 +230,10 @@ async function handle(req, env) {
         const r = await runAuto(env, stage, p, (t) => { const j = parseJSON(t); return !!j && typeof j.text === "string"; });
         const j = parseJSON(r.text);
         return json({ text: String(j.text).replace(/\r/g, "").trim().slice(0, GRADE_MAX.answer), unclear: !!j.unclear, engine: r.engine });
+      }
+      if (model) {
+        const r = await runAuto(env, stage, p, (t) => { const j = parseJSON(t); return !!j && typeof j.answer === "string" && j.answer.length > 80; });
+        return json({ text: String(parseJSON(r.text).answer).replace(/\r/g, "").slice(0, 6000), engine: r.engine });
       }
       if (grade) {
         const r = await runAuto(env, stage, p, (t) => !!parseGrade(t, grade));
@@ -484,6 +494,25 @@ function checkGrade(body) {
     points.push({ t, s });
   }
   return { title, ref, answer, score, points };
+}
+
+function modelPrompt(g) {
+  return [
+    "你是台灣專門職業及技術人員高等考試（工業安全技師／職業衛生技師）的資深閱卷委員。請依下列題目、評分要點與參考答案，寫一份考生在考場可拿高分的「示範答案」。",
+    "規則：",
+    "1. 用繁體中文，考場答題格式：開頭一段破題（定義或背景，若有法源寫出法規名稱與條次），再用「一、二、三、」分點作答，必要時用「(一)(二)」細分，最後一段結論或管理建議。",
+    "2. 每個評分要點都要涵蓋，每點寫出關鍵詞再用一兩句說明或舉例；計算題寫出公式、代入、單位與答案。",
+    "3. 適合用流程圖或表格時，用文字表格（以「｜」分隔欄位）或【流程：A → B → C】表示。",
+    `4. 長度配合配分 ${g.score} 分，約 ${g.score * 25}～${g.score * 35} 字，不要灌水。`,
+    "5. 只能使用參考答案與評分要點中的事實；法規條次或數值不確定時不要寫條次，不可編造。",
+    "6. 只輸出 JSON：{\"answer\":\"示範答案全文，換行用 \\n\"}",
+    "",
+    `【題目】（${g.score} 分）${g.title}`,
+    "【評分要點】",
+    ...g.points.map((x, i) => `${i + 1}. ${x.t}（${x.s} 分）`),
+    "【參考答案】",
+    g.ref,
+  ].join("\n");
 }
 
 function gradePrompt(g, withImage) {
