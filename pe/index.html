@@ -5092,7 +5092,6 @@ function paperResult() {
 // ---------- 語音作答：用說的快速打出答案大綱（Web Speech API） ----------
 const VSR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const VNUM = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
-let vRec = null, vId = null;
 function micHtml(id) {
   return `<div class="vrow"><button type="button" class="btn vbtn" id="vb_${id}" onclick="voiceToggle('${id}')">🎤 語音作答</button><small>用說的比打字快：說「<b>下一點</b>」自動編號（一、二、三…），「換行」「逗號」「句號」「頓號」會轉成符號。說完按一下停止。</small><div class="vlive" id="vl_${id}"></div></div>`;
 }
@@ -5116,33 +5115,68 @@ function voiceInsert(t, s) {
   t.value = v; const p = Math.min(v.length, a + ins.length); t.setSelectionRange(p, p);
   t.dispatchEvent(new Event('input'));
 }
-function voiceStop() {
-  const id = vId; vId = null;
-  if (vRec) { try { vRec.stop(); } catch (e) {} vRec = null; }
-  if (id) { const b = $('#vb_' + id), l = $('#vl_' + id); if (b) { b.textContent = '🎤 語音作答'; b.classList.remove('on'); } if (l) l.textContent = ''; }
+// 語音辨識：全站共用一個辨識器。換題時只改變輸入目標，不重開麥克風
+// （iPhone Safari 在停止後立刻再開新的辨識器，常會「顯示聆聽中但收不到聲音」）。
+let vRec = null, vId = null, vRun = false, vWant = false, vFail = 0, vGotAt = 0, vDog = null;
+function vUi(id, on, msg) {
+  const b = $('#vb_' + id), l = $('#vl_' + id);
+  if (b) { b.textContent = on ? '⏹ 停止語音' : '🎤 語音作答'; b.classList.toggle('on', !!on); }
+  if (l && msg != null) l.innerHTML = msg;
+}
+function vInit() {
+  if (vRec || !VSR) return vRec;
+  const r = new VSR(); r.lang = 'zh-TW'; r.continuous = true; r.interimResults = true;
+  r.onstart = () => { vRun = true; };
+  r.onaudiostart = () => { clearTimeout(vDog); if (vId) vUi(vId, true, vGotAt ? '🎙 聆聽中…' : '🎙 聆聽中…請開始說'); };
+  r.onresult = e => {
+    vFail = 0; vGotAt = Date.now();
+    const t = vId && $('#' + vId); let tmp = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) { const x = e.results[i]; if (x.isFinal) { if (t) voiceInsert(t, x[0].transcript.trim()); } else tmp += x[0].transcript; }
+    if (vId) vUi(vId, true, tmp ? '🗣 ' + esc(tmp) : '🎙 聆聽中…');
+  };
+  r.onerror = e => {
+    const id = vId;
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { voiceStop(); if (id) vUi(id, false, '麥克風權限被拒絕：請在瀏覽器網址列旁允許使用麥克風，或改用手機鍵盤的語音輸入。'); }
+    else if (e.error === 'network') { voiceStop(); if (id) vUi(id, false, '語音辨識需要網路連線，請確認網路後再試。'); }
+    else if (e.error === 'audio-capture') { voiceStop(); if (id) vUi(id, false, '抓不到麥克風：可能被其他 App 或分頁占用，關掉後再按一次 🎤。'); }
+    // no-speech、aborted：交給 onend 自動接續
+  };
+  r.onend = () => {
+    vRun = false; clearTimeout(vDog);
+    if (!vWant || !vId) return;
+    // 使用者沒按停止：自動接續；連續失敗太多次就停下來請使用者重按
+    if (++vFail > 4) { const id = vId; voiceStop(true); vUi(id, false, '語音辨識中斷了，請再按一次 🎤。iPhone 若一直不行，可點作答框改用<b>鍵盤上的麥克風</b>。'); return; }
+    setTimeout(vGo, vFail > 1 ? 400 : 120);
+  };
+  return (vRec = r);
+}
+function vGo() {
+  if (!vWant || vRun || !vRec) return;
+  try { vRec.start(); } catch (e) { if (/already|started/i.test(e.message || '')) { vRun = true; return; } const id = vId; voiceStop(true); vRec = null; if (id) vUi(id, false, '無法啟動語音辨識：' + esc(e.message) + '，請再按一次 🎤。'); return; }
+  clearTimeout(vDog);
+  // 4 秒內麥克風還沒真的開始收音：丟掉這個辨識器重建一次
+  vDog = setTimeout(() => {
+    if (!vWant || !vId) return;
+    const id = vId; try { vRec.onend = vRec.onresult = vRec.onerror = null; vRec.abort(); } catch (e) {} vRec = null; vRun = false;
+    if (++vFail > 2) { voiceStop(true); vUi(id, false, '麥克風沒有回應，請再按一次 🎤。iPhone 若一直不行，可點作答框改用<b>鍵盤上的麥克風</b>。'); return; }
+    vInit(); vGo();
+  }, 4000);
+}
+function voiceStop(keepMsg) {
+  const id = vId; vId = null; vWant = false; clearTimeout(vDog);
+  if (vRec && vRun) { try { vRec.stop(); } catch (e) {} }
+  if (id) vUi(id, false, keepMsg ? null : '');
 }
 function voiceToggle(id) {
   const t = $('#' + id), l = $('#vl_' + id); if (!t) return;
   if (vId === id) return voiceStop();
-  voiceStop();
   if (!VSR) { l.innerHTML = '這個瀏覽器不支援網頁語音辨識（建議用 Chrome 或 Safari）。也可以點作答框，改用<b>手機鍵盤上的麥克風</b>語音輸入，一樣很快。'; return; }
   if (t.readOnly) { l.textContent = '已交卷，不能再修改。'; return; }
-  const r = new VSR(); r.lang = 'zh-TW'; r.continuous = true; r.interimResults = true;
-  r.onresult = e => {
-    let tmp = '';
-    for (let i = e.resultIndex; i < e.results.length; i++) { const x = e.results[i]; if (x.isFinal) voiceInsert(t, x[0].transcript.trim()); else tmp += x[0].transcript; }
-    const ll = $('#vl_' + id); if (ll) ll.textContent = tmp ? '🗣 ' + tmp : '🎙 聆聽中…';
-  };
-  r.onerror = e => {
-    const ll = $('#vl_' + id);
-    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { voiceStop(); if (ll) ll.textContent = '麥克風權限被拒絕：請在瀏覽器網址列旁允許使用麥克風，或改用手機鍵盤的語音輸入。'; }
-    else if (e.error === 'network') { voiceStop(); if (ll) ll.textContent = '語音辨識需要網路連線，請確認網路後再試。'; }
-  };
-  // 部分瀏覽器靜默一段時間會自動結束：使用者沒按停止就自動接續
-  r.onend = () => { if (vId === id && vRec === r) { try { r.start(); } catch (e) { voiceStop(); } } };
-  vRec = r; vId = id;
-  try { r.start(); } catch (e) { voiceStop(); l.textContent = '無法啟動語音辨識：' + e.message; return; }
-  const b = $('#vb_' + id); b.textContent = '⏹ 停止語音'; b.classList.add('on'); l.textContent = '🎙 聆聽中…請開始說';
+  const old = vId;
+  if (old) vUi(old, false, '');
+  vId = id; vWant = true; vFail = 0; vGotAt = 0;
+  if (old && vRun) vUi(id, true, '🎙 聆聽中…請開始說'); // 麥克風還開著：直接改寫到這一題
+  else { vUi(id, true, '⏳ 開啟麥克風中…'); vInit(); vGo(); }
   t.focus(); if (t.selectionStart == null || document.activeElement !== t) t.setSelectionRange(t.value.length, t.value.length);
 }
 
