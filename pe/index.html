@@ -35,6 +35,7 @@ nav button{white-space:nowrap}
 .eans{width:100%;min-height:260px;font:inherit;font-size:16px;line-height:1.7;padding:12px;border:2px solid var(--line);border-radius:10px;resize:vertical;color:var(--ink)}
 .eans:focus{outline:none;border-color:var(--hi)}
 .refnote{font-size:12px;color:var(--mute);margin:0 0 6px}.daily{border:2px solid var(--hi)}.daily li{margin:4px 0}.daily .dn{text-decoration:line-through;color:var(--mute)}
+.dvbox{background:#14202b;color:#fff;border-radius:16px;padding:16px;margin:10px 0}.dvbox h2{color:#fff;margin:0 0 6px}.dvst{font-size:22px;font-weight:700;min-height:2.4em;margin:8px 0}.dvq{font-size:17px;line-height:1.6;background:#ffffff14;border-radius:10px;padding:10px;margin:8px 0}.dvans{font-size:15px;color:#cfe;white-space:pre-wrap;max-height:30vh;overflow:auto}.dvbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.dvbtns .btn{font-size:19px;padding:16px 8px;justify-content:center}.dvopt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}.dvopt select{font:inherit;padding:6px;border-radius:8px}
 .vrow{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}.vrow small{color:var(--mute);font-size:12px;flex:1;min-width:200px}.vbtn{margin:0}.vbtn.on{background:var(--ng);color:#fff;border-color:var(--ng)}.vlive{width:100%;font-size:13px;color:var(--blue)}
 .ecount{font-size:13px;color:var(--mute);text-align:right;margin-top:4px}
 .ept{border-top:1px solid var(--line);padding:10px 0}.ept small{color:var(--mute)}
@@ -4914,9 +4915,10 @@ function essayHome(subj) {
   if (done.length) { const sum = done.reduce((s, q) => s + S.essay[q.id].last, 0), max = done.reduce((s, q) => s + q.score, 0); h += `<div class="stat"><div><b>${done.length}</b><small>已作答題數</small></div><div><b>${Math.round(sum / max * 100)}%</b><small>最近一次平均得分率</small></div><div><b>${done.filter(q => S.essay[q.id].last / q.score < 0.6).length}</b><small>未達 60% 的題目</small></div></div>`; }
   h += dailyHtml();
   h += coachHomeHtml();
-  h += `<div class="vtab" role="tablist">${[['full', '📝 完整考試'], ['quick', '⚡ 快速模式'], ['subj', '📚 單題練習'], ['trend', '🔮 趨勢考題']].map(([k, n]) => `<button role="tab" class="${essayView === k ? 'on' : ''}" onclick="essaySetView('${k}')">${n}</button>`).join('')}</div>`;
+  h += `<div class="vtab" role="tablist">${[['full', '📝 完整考試'], ['quick', '⚡ 快速模式'], ['drive', '🚗 行車模式'], ['subj', '📚 單題練習'], ['trend', '🔮 趨勢考題']].map(([k, n]) => `<button role="tab" class="${essayView === k ? 'on' : ''}" onclick="essaySetView('${k}')">${n}</button>`).join('')}</div>`;
   if (essayView === 'full' || essayView === 'year') h += essayYearHtml();
   else if (essayView === 'quick') h += quickHero();
+  else if (essayView === 'drive') h += driveHero();
   else if (essayView === 'trend') h += essayTrendHtml();
   else if (!essaySubj || !ESSAY_SUBJ[essaySubj]) h += essaySubjGridHtml(subs);
   else {
@@ -5457,6 +5459,7 @@ function vGo() {
   }, 4000);
 }
 function voiceStop(keepMsg) {
+  if (DV && !DV.ending) { DV.ending = true; dvStopRec(); try { speechSynthesis.cancel(); DV.lock && DV.lock.release(); } catch (e) {} DV.stop = true; DV = null; const tu = $('#tutor'); if (tu) tu.style.display = ''; }
   const id = vId; vId = null; vWant = false; clearTimeout(vDog);
   if (vRec && vRun) { try { vRec.stop(); } catch (e) {} }
   if (id) vUi(id, false, keepMsg ? null : '');
@@ -5638,6 +5641,158 @@ function drawAutoOpen(key) { try { if (localStorage.getItem('pe_draw:' + key)) d
 // ---------- 🎤 語音快測：3 題口說，快速知道離技師程度多遠 ----------
 const QUICK_N = 3, QUICK_MIN = 3;
 let quickCur = null, quickTimer = null;
+// ---------- 🚗 行車模式：朗讀題目 → 自動聽答 → 說「作答完畢」交卷 → 朗讀分數與漏掉的要點 → 下一題 ----------
+// 全程用語音，畫面只有大按鈕；與一般語音作答分開，用自己的辨識器
+let DV = null;
+const DV_END = /(作答完畢|回答完畢|我答完了|答題完畢|作答結束)[。，.!！]*$/;
+function driveHero() {
+  const o = (() => { try { return JSON.parse(localStorage.getItem('pe_drive') || '{}'); } catch (e) { return {}; } })();
+  const certs = ['ise', 'ohe'].filter(c => curCert === 'all' || curCert === 'law' || curCert === c);
+  const ok = VSR && window.speechSynthesis;
+  return `<div class="dvbox"><h2>🚗 行車模式：開車、通勤用聽的練申論</h2>
+  <p style="margin:0 0 6px;font-size:15px">老師會<b>朗讀題目</b>，唸完自動開麥克風聽你回答；說<b>「作答完畢」</b>就交卷，AI 批改後<b>唸出分數和漏掉的要點</b>，再自動進下一題。全程不用看螢幕、不用按。</p>
+  <p style="margin:0 0 6px;font-size:14px">語音指令：「<b>再唸一次</b>」重唸題目、「<b>下一點</b>」分點、「<b>跳過</b>」換下一題、「<b>結束練習</b>」停止。超過 20 秒沒說話也會自動交卷。需要算式的計算題不會出現在行車模式。</p>
+  <p style="margin:0 0 8px;font-size:13px;color:#ffd34d">⚠️ 請在停車時設定好、把手機固定在支架上再出發，開車時不要看或操作手機，注意路況優先。${isPro() ? '' : `免費版與快速模式共用次數（剩 ${quickLeft()} 次）。`}</p>
+  ${ok ? `<div class="dvopt">題數 <select id="dvN">${[3, 5, 10].map(n => `<option ${+o.n === n ? 'selected' : ''}>${n}</option>`).join('')}</select>　語速 <select id="dvR">${[['0.9', '慢'], ['1.05', '一般'], ['1.25', '快']].map(([v, t]) => `<option value="${v}" ${(o.r || '1.05') === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+  <div class="row" style="margin-top:6px">${certs.map(c => `<button class="btn pri" style="font-size:18px" onclick="driveStart('${c}')">🚗 開始 ${CERTS[c].n}</button>`).join('')}</div>`
+  : '<p>這個瀏覽器不支援語音朗讀或語音辨識，請改用 Android 的 Chrome 或 iPhone 的 Safari。</p>'}</div>`;
+}
+function dvVoice() {
+  const vs = speechSynthesis.getVoices();
+  return vs.find(v => /zh[-_]TW/i.test(v.lang)) || vs.find(v => /zh[-_](Hant|HK)/i.test(v.lang)) || vs.find(v => /^zh/i.test(v.lang)) || null;
+}
+// 朗讀：長文切成短句（Chrome 長句會被截斷），回傳 Promise；暫停或結束時立刻停
+function dvSay(text) {
+  return new Promise(ok => {
+    if (!DV || DV.stop) return ok();
+    speechSynthesis.cancel();
+    const parts = String(text).replace(/<[^>]+>/g, '').replace(/[\u2474-\u2487]/g, c => '第' + (c.charCodeAt(0) - 0x2473) + '小題，').replace(/[≤≦]/g, '小於等於').replace(/[≥≧]/g, '大於等於').replace(/\s+/g, ' ').split(/(?<=[。！？；：\n])/).reduce((a, x) => { const l = a[a.length - 1]; if (l && (l + x).length < 90) a[a.length - 1] = l + x; else if (x.trim()) a.push(x); return a; }, []);
+    let i = 0; const v = dvVoice(), id = DV.id;
+    const next = () => {
+      if (!DV || DV.stop || DV.id !== id || i >= parts.length) return ok();
+      const u = new SpeechSynthesisUtterance(parts[i++]); u.lang = 'zh-TW'; if (v) u.voice = v; u.rate = DV.rate;
+      u.onend = next; u.onerror = next; speechSynthesis.speak(u);
+    };
+    next();
+  });
+}
+function dvBeep(f = 880) { try { const a = DV.ac || (DV.ac = new (window.AudioContext || window.webkitAudioContext)()); const o = a.createOscillator(), g = a.createGain(); o.frequency.value = f; g.gain.value = 0.15; o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + 0.18); } catch (e) {} }
+function dvUi(st) {
+  if (!DV) return; if (st != null) DV.st = st;
+  const q = DV.qs[DV.i], el = $('#dvst'); if (!el) return;
+  el.textContent = DV.st;
+  $('#dvq').innerHTML = q ? `<small>第 ${DV.i + 1}／${DV.qs.length} 題・${ESSAY_SUBJ[q.subj].icon} ${ESSAY_SUBJ[q.subj].n}・${q.score} 分</small><br>${esc(q.title)}` : '';
+  $('#dvans').textContent = DV.ans || '';
+  $('#dvpause').textContent = DV.pause ? '▶️ 繼續' : '⏸ 暫停';
+}
+async function driveStart(cert) {
+  voiceStop(); setNav('essay');
+  if (!quickLeft()) return unlockView(`免費版的 ${FREE_QUICK} 次快速／行車模式已經用完。贊助後不限次數。`);
+  const n = +($('#dvN') || {}).value || 3, rate = +($('#dvR') || {}).value || 1.05;
+  try { localStorage.setItem('pe_drive', JSON.stringify({ n, r: String(rate) })); } catch (e) {}
+  const subs = EXAM_SUBJ[cert].slice().sort(() => Math.random() - 0.5), qs = [];
+  for (let k = 0; qs.length < n && k < n * 3; k++) {
+    const s = subs[k % subs.length];
+    const pool = ESSAYS.filter(q => q.subj === s && srcKind(q) !== 'base' && q.score >= 20 && q.score <= 25 && !essayLocked(q) && !qs.includes(q) && q.title.length < 400 && !/[=√^∑∫λ]|計算|試求|多少/.test(q.title));
+    if (pool.length) qs.push(pool[Math.floor(Math.random() * pool.length)]);
+  }
+  if (!qs.length) return;
+  if (!isPro()) try { localStorage.setItem('pe_qcnt', quickUsed() + 1); } catch (e) {}
+  DV = { cert, qs, i: 0, rate, ans: '', res: [], stop: false, pause: false, id: Date.now(), st: '' };
+  gcEv('drive-start', '行車模式開始');
+  try { DV.lock = await navigator.wakeLock.request('screen'); } catch (e) {}
+  $('#app').innerHTML = `<div class="dvbox"><h2>🚗 行車模式・${CERTS[cert].n}</h2><div class="dvst" id="dvst"></div><div class="dvq" id="dvq"></div><div class="dvans" id="dvans"></div>
+  <div class="dvbtns"><button class="btn" id="dvpause" onclick="drivePause()">⏸ 暫停</button><button class="btn" onclick="driveCmd('repeat')">🔁 再唸一次</button><button class="btn" onclick="driveCmd('done')">📤 作答完畢</button><button class="btn" onclick="driveCmd('skip')">⏭ 跳過</button></div>
+  <div class="row"><button class="btn ghost" style="color:#fff" onclick="driveEnd(true)">⏹ 結束練習</button></div></div><div id="dvlog"></div>`;
+  window.scrollTo(0, 0); const tu = $('#tutor'); if (tu) tu.style.display = 'none';
+  await dvSay(`行車模式開始，共 ${qs.length} 題。每題唸完會嗶一聲，請直接回答，說完請說：作答完畢。`);
+  driveAsk();
+}
+async function driveAsk() {
+  if (!DV || DV.stop) return;
+  const q = DV.qs[DV.i]; if (!q) return driveEnd();
+  DV.ans = ''; DV.id = Date.now(); dvUi('🔊 朗讀題目中…');
+  await dvSay(`第 ${DV.i + 1} 題，${ESSAY_SUBJ[q.subj].n}，${q.score} 分。${q.title}`);
+  if (!DV || DV.stop || DV.pause) return;
+  driveListen();
+}
+function driveListen() {
+  if (!DV || DV.stop || DV.pause) return;
+  dvBeep(); dvUi('🎙 請開始回答…（說「作答完畢」交卷）');
+  const id = DV.id, r = new VSR(); DV.rec = r; DV.heard = Date.now();
+  r.lang = 'zh-TW'; r.continuous = true; r.interimResults = true;
+  let base = DV.ans;
+  r.onresult = e => {
+    if (!DV || DV.id !== id) return;
+    let fin = '', tmp = '';
+    for (let k = e.resultIndex; k < e.results.length; k++) { const t = e.results[k][0].transcript; if (e.results[k].isFinal) fin += t; else tmp += t; }
+    DV.heard = Date.now();
+    const all = (fin + tmp).trim();
+    if (/結束練習/.test(all)) return driveCmd('end');
+    if (/^(再唸一次|再念一次|重唸|重念|重新唸題|重新念題)/.test(all)) return driveCmd('repeat');
+    if (/^跳過/.test(all) && !base) return driveCmd('skip');
+    if (fin) { base += voiceText(null, fin, base); DV.ans = base; }
+    $('#dvans').textContent = base + (tmp ? '　' + tmp : '');
+    if (DV_END.test(fin.trim()) || DV_END.test(DV.ans.trim())) { DV.ans = DV.ans.replace(/(作答完畢|回答完畢|我答完了|答題完畢|作答結束)[。，.!！]*\s*$/, '').trim(); driveCmd('done'); }
+  };
+  r.onend = () => { if (DV && DV.rec === r && !DV.stop && !DV.pause && DV.id === id) { try { r.start(); } catch (e) { setTimeout(() => { if (DV && DV.rec === r) driveListen(); }, 300); } } };
+  r.onerror = ev => { if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') { dvUi('❌ 沒有麥克風權限，請允許後重新開始。'); DV.rec = null; } };
+  try { r.start(); } catch (e) {}
+  clearInterval(DV.tick);
+  DV.tick = setInterval(() => {
+    if (!DV || DV.id !== id || DV.pause) return;
+    const quiet = Date.now() - DV.heard;
+    if (quiet > 20000) { clearInterval(DV.tick); driveCmd(DV.ans.length >= 10 ? 'done' : 'skip'); }
+  }, 1000);
+}
+function dvStopRec() { if (!DV) return; clearInterval(DV.tick); const r = DV.rec; DV.rec = null; if (r) { r.onend = r.onresult = r.onerror = null; try { r.abort(); } catch (e) {} } }
+async function driveCmd(c) {
+  if (!DV || DV.busy) return;
+  if (c === 'end') return driveEnd(true);
+  dvStopRec(); speechSynthesis.cancel(); DV.id = Date.now();
+  if (DV.pause) { DV.pause = false; }
+  if (c === 'repeat') return driveAsk();
+  const q = DV.qs[DV.i];
+  if (c === 'skip' || DV.ans.length < 10) {
+    DV.res[DV.i] = null; DV.busy = true;
+    await dvSay(c === 'skip' ? '好，跳過這題。' : '沒有聽到你的答案，先跳過這題。');
+    DV.busy = false; DV.i++; return driveAsk();
+  }
+  DV.busy = true; dvBeep(660); dvUi('⏳ AI 批改中…');
+  const ans = DV.ans;
+  let g = null; try { g = await gradeOne(q, ans); } catch (e) { g = null; }
+  if (!DV || DV.stop) return;
+  if (!g) { DV.res[DV.i] = null; await dvSay('AI 批改暫時無法使用，答案已保留在畫面上，先進下一題。'); }
+  else {
+    const total = Math.round(g.pts.reduce((a, p) => a + p.got, 0) * 2) / 2; essayRec(q, total, g.pts);
+    DV.res[DV.i] = { total, max: q.score };
+    const miss = g.pts.map((p, k) => [p, k]).filter(([p]) => p.got < p.max).sort((a, b) => (b[0].max - b[0].got) - (a[0].max - a[0].got)).slice(0, 3);
+    $('#dvlog').insertAdjacentHTML('afterbegin', `<div class="panel"><b>第 ${DV.i + 1} 題 ${total}／${q.score} 分</b>　${esc(q.title.slice(0, 40))}…<br><small>${miss.map(([p, k]) => '缺：' + esc(q.pts[k][0])).join('；') || '要點都有講到'}</small><details><summary>我的回答</summary><p style="white-space:pre-wrap;font-size:14px">${esc(ans)}</p></details></div>`);
+    let t = `這題得 ${total} 分，滿分 ${q.score} 分。`;
+    if (miss.length) t += '可以補強的要點：' + miss.map(([p, k]) => `${q.pts[k][0].split(/[：:；;（(，,。]/)[0].slice(0, 24)}，${p.got > 0 ? '講得不夠完整' : '沒有講到'}`).join('；') + '。';
+    else t += '評分要點都有講到，很棒。';
+    if (g.comment) t += '老師講評：' + String(g.comment).slice(0, 120);
+    dvUi(`✅ ${total}／${q.score} 分`); await dvSay(t);
+  }
+  DV.busy = false; if (!DV || DV.stop) return;
+  DV.i++; driveAsk();
+}
+function drivePause() {
+  if (!DV) return;
+  if (DV.pause) { DV.pause = false; DV.id = Date.now(); return driveListen(); }
+  DV.pause = true; dvStopRec(); speechSynthesis.cancel(); dvUi('⏸ 已暫停，按「繼續」接著回答這題');
+}
+async function driveEnd(early) {
+  if (!DV) return; dvStopRec(); speechSynthesis.cancel();
+  const done = DV.res.filter(Boolean), got = done.reduce((a, r) => a + r.total, 0), max = done.reduce((a, r) => a + r.max, 0);
+  const pc = max ? Math.round(got / max * 100) : null;
+  const msg = done.length ? `練習結束，批改了 ${done.length} 題，平均得分率百分之 ${pc}。${pc >= 60 ? '已經有技師及格水準，繼續保持。' : '還差一點，停車後可以看畫面上的缺漏要點。'}` : '練習結束。';
+  DV.id = Date.now(); await dvSay(msg);
+  try { DV.lock && DV.lock.release(); } catch (e) {} const tu = $('#tutor'); if (tu) tu.style.display = '';
+  gcEv('drive-end', '行車模式結束 ' + done.length + '題'); DV.stop = true;
+  const el = $('#dvst'); if (el) { el.textContent = `🏁 ${msg}`; $('#dvq').innerHTML = `<div class="row" style="margin:0"><button class="btn pri" onclick="essaySetView('drive')">再練一次</button><button class="btn" onclick="records()">看學習紀錄</button></div>`; $('#dvans').textContent = ''; document.querySelector('.dvbtns').style.display = 'none'; }
+  DV = null;
+}
 function quickHero() {
   const h = (S.quick || []).slice(-5), last = h[h.length - 1];
   return `<div class="qhero"><div class="qh1">⚡ 快速模式：用說的，5～10 分鐘知道你離技師多遠</div>
