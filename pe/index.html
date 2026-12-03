@@ -4450,7 +4450,7 @@ const L = 'ABCD';
 let cur = null, curUnit = null, isVariant = false, mock = null, drill = null;
 
 // ---------- 類科篩選（共同法規會同時出現在兩類科） ----------
-let curCert = (() => { try { const c = localStorage.getItem('pe_cert'); return CERTS[c] ? c : 'all'; } catch (e) { return 'all'; } })();
+let curCert = (() => { try { const c = localStorage.getItem('pe_cert'); return c === 'ise' || c === 'ohe' ? c : 'all'; } catch (e) { return 'all'; } })();
 function setCert(c) { curCert = CERTS[c] ? c : 'all'; try { localStorage.setItem('pe_cert', curCert); } catch (e) { } home(); }
 const inCert = u => curCert === 'all' || u.cert === curCert || (u.cert === 'law' && curCert !== 'law');
 const certUnits = () => Object.entries(UNITS).filter(([k, u]) => inCert(u));
@@ -4496,7 +4496,7 @@ function weakGens() {
 }
 function topErr() { const es = Object.entries(S.errs).sort((a, b) => b[1] - a[1]); return es.length ? es[0] : null; }
 function sponsor() { return `<div class="spon"><p>☕ <b>覺得好用？請作者喝杯咖啡</b><br><small style="color:var(--mute)">這個陪考網頁免費使用，贊助能支持持續新增題目與功能。</small></p><a href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored">贊助支持</a></div>`; }
-function certBar() { return `<div class="cert" role="group" aria-label="選擇證照">${Object.entries(CERTS).filter(([k]) => k !== 'all' || curCert === 'all').filter(([k]) => k !== 'all').map(([k, c]) => `<button class="${k === curCert ? 'on' : ''}" onclick="setCert('${k}')" title="${c.full}">${c.icon} ${c.n}</button>`).join('')}</div>`; }
+function certBar() { return `<div class="cert" role="group" aria-label="選擇證照">${Object.entries(CERTS).filter(([k]) => k === 'ise' || k === 'ohe').map(([k, c]) => `<button class="${k === curCert ? 'on' : ''}" onclick="setCert('${k}')" title="${c.full}">${c.icon} ${c.n}</button>`).join('')}</div>`; }
 
 function home() {
   setNav('home');
