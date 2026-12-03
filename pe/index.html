@@ -29,6 +29,7 @@ nav button{white-space:nowrap}
 @media(max-width:560px){nav{margin-left:0;width:100%;justify-content:space-between;gap:2px}nav button{padding:6px 7px}}
 .stripe{height:6px;background:repeating-linear-gradient(-45deg,var(--hi) 0 14px,var(--ink) 14px 28px)}
 #fb,#efb{scroll-margin-top:80px}
+.ypick{padding:10px 12px}.ychips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.ychip{font:inherit;font-size:15px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer}.ychip.on{background:var(--blue);border-color:var(--blue);color:#fff}.ychip small{font-size:12px;opacity:.8}
 .eq{display:block;width:100%;text-align:left;font:inherit;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:6px 0;cursor:pointer;color:var(--ink)}
 .eq:hover{border-color:var(--hi)}.eq small{display:block;color:var(--mute);font-size:13px;margin-top:2px}.eq .bar{margin-top:6px}
 .enote{background:#fff7e0;border:1px solid #f0d58a;border-radius:10px;padding:8px 12px;font-size:14px;color:#7a5a00;margin:12px 0}
@@ -5823,10 +5824,15 @@ function essaySubjGridHtml(subs) {
     return `<button class="scard" onclick="essayHome('${k}')"><span class="si">${s.icon}</span><b>${s.n}</b>${s.cert !== 'law' && curCert === 'all' ? `<small>${CERTS[s.cert].icon} ${CERTS[s.cert].n}</small>` : s.cert === 'law' ? '<small>工安、職衛共同科目</small>' : ''}<small>${list.length} 題・歷屆考卷 ${np} 份</small><small>${done.length ? `已寫 ${done.length} 題・平均 <b style="color:var(${pct >= 60 ? '--ok' : '--ng'})">${pct}%</b>` : '尚未作答'}</small></button>`;
   }).join('')}</div>`;
 }
+function pickYear(y) { S.peYear = y; save(); essayHome(); gcEv('year-' + y, '選年份 ' + y); }
 function essayYearHtml() {
   const ps = PAPERS.filter(paperInCert); if (!ps.length) return '<p>目前沒有年度考卷。</p>';
   const years = [...new Set(ps.map(p => p.year))].sort((a, b) => b - a);
-  return `<div class="panel" style="margin-top:0"><b>📝 完整考試模式</b><p style="margin:4px 0 0;font-size:14px">跟正式考試一樣：每科一份原題考卷（100 分、2 小時、4～5 題），交卷後 AI 逐題批改。6 科都寫完，就能看整年<b>六科平均</b>是否達 ${PASS} 分及格。想先快速知道程度，可以用「⚡ 快速模式」。</p></div>` + years.map(y => {
+  const sel = years.includes(S.peYear) ? S.peYear : years[0];
+  const yLock = y => ps.filter(p => p.year === y).every(paperLocked);
+  const yDone = y => ps.filter(p => p.year === y && (S.papers || {})[p.id]).length;
+  const picker = `<div class="panel ypick"><b>選擇年份</b><div class="ychips" role="tablist">${years.map(y => `<button class="ychip${y === sel ? ' on' : ''}" role="tab" aria-selected="${y === sel}" onclick="pickYear(${y})">${y}${yLock(y) ? ' 🔒' : ''}${yDone(y) ? ` <small>✓${yDone(y)}</small>` : ''}</button>`).join('')}</div></div>`;
+  return `<div class="panel" style="margin-top:0"><b>📝 完整考試模式</b><p style="margin:4px 0 0;font-size:14px">跟正式考試一樣：每科一份原題考卷（100 分、2 小時、4～5 題），交卷後 AI 逐題批改。6 科都寫完，就能看整年<b>六科平均</b>是否達 ${PASS} 分及格。想先快速知道程度，可以用「⚡ 快速模式」。</p></div>` + picker + [sel].map(y => {
     const certs = [...new Set(ps.filter(p => p.year === y).map(p => p.cert))].sort();
     return `<div class="panel"><h2 style="margin:0 0 6px">📅 ${y} 年</h2>${certs.map(c => {
       const fy = FULL_YEARS.find(f => f.year === y && f.cert === c), list = fy ? fy.ids.map(paperById).filter(Boolean) : ps.filter(p => p.year === y && p.cert === c);
