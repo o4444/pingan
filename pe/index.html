@@ -5780,6 +5780,7 @@ let quickCur = null, quickTimer = null;
 let DV = null;
 const DV_END = /(作答完畢|回答完畢|我答完了|答題完畢|作答結束)[。，.!！]*$/;
 function driveHero() {
+  setTimeout(ttsVoiceFill, 50); setTimeout(ttsVoiceFill, 800);
   const o = (() => { try { return JSON.parse(localStorage.getItem('pe_drive') || '{}'); } catch (e) { return {}; } })();
   const certs = ['ise', 'ohe'].filter(c => curCert === 'all' || curCert === 'law' || curCert === c);
   const ok = VSR && window.speechSynthesis;
@@ -5787,23 +5788,44 @@ function driveHero() {
   <p style="margin:0 0 6px;font-size:15px">老師會<b>朗讀題目</b>，唸完自動開麥克風聽你回答；說<b>「作答完畢」</b>就交卷，AI 批改後<b>唸出分數和漏掉的要點</b>，再自動進下一題。全程不用看螢幕、不用按。</p>
   <p style="margin:0 0 6px;font-size:14px">語音指令：「<b>再唸一次</b>」重唸題目、「<b>下一點</b>」分點、「<b>跳過</b>」換下一題、「<b>結束練習</b>」停止。超過 20 秒沒說話也會自動交卷。需要算式的計算題不會出現在行車模式。</p>
   <p style="margin:0 0 8px;font-size:13px;color:#ffd34d">⚠️ 請在停車時設定好、把手機固定在支架上再出發，開車時不要看或操作手機，注意路況優先。${isPro() ? '' : `免費版與快速模式共用次數（剩 ${quickLeft()} 次）。`}</p>
-  ${ok ? `<div class="dvopt">題數 <select id="dvN">${[3, 5, 10].map(n => `<option ${+o.n === n ? 'selected' : ''}>${n}</option>`).join('')}</select>　語速 <select id="dvR">${[['0.9', '慢'], ['1.05', '一般'], ['1.25', '快']].map(([v, t]) => `<option value="${v}" ${(o.r || '1.05') === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
-  <div class="row" style="margin-top:6px"><button class="btn" onclick="ttsTest()">🔊 先測試聲音</button>${certs.map(c => `<button class="btn pri" style="font-size:18px" onclick="driveStart('${c}')">🚗 開始 ${CERTS[c].n}</button>`).join('')}</div><div id="dvtest" style="font-size:14px;margin-top:6px"></div>`
+  ${ok ? `<div class="dvopt">題數 <select id="dvN">${[3, 5, 10].map(n => `<option ${+o.n === n ? 'selected' : ''}>${n}</option>`).join('')}</select>　語音 <select id="dvV" style="max-width:220px" onchange="ttsSetVoice(this.value)"><option>載入中…</option></select>　語速 <select id="dvR">${[['0.9', '慢'], ['1.05', '一般'], ['1.25', '快']].map(([v, t]) => `<option value="${v}" ${(o.r || '1.05') === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+  <div class="row" style="margin-top:6px"><button class="btn" onclick="ttsTest()">🔊 先測試聲音</button>${certs.map(c => `<button class="btn pri" style="font-size:18px" onclick="driveStart('${c}')">🚗 開始 ${CERTS[c].n}</button>`).join('')}</div><div id="dvVnote" style="font-size:12px;color:#cfe;margin-top:4px"></div><div id="dvtest" style="font-size:14px;margin-top:6px"></div>`
   : '<p>這個瀏覽器不支援語音朗讀或語音辨識，請改用 Android 的 Chrome 或 iPhone 的 Safari。</p>'}</div>`;
 }
 function dvVoice() {
   const vs = speechSynthesis.getVoices();
+  let want = ''; try { want = localStorage.getItem('pe_tts_voice') || ''; } catch (e) {}
+  if (want) { const w = vs.find(v => v.name === want); if (w) return w; }
   return vs.find(v => /zh[-_]TW/i.test(v.lang)) || vs.find(v => /zh[-_](Hant|HK)/i.test(v.lang)) || vs.find(v => /^zh/i.test(v.lang)) || null;
 }
 // 朗讀：長文切成短句（Chrome 長句會被截斷），回傳 Promise；暫停或結束時立刻停
 // iPhone／Chrome 規定第一句朗讀要在「按下按鈕的當下」開始，否則整段都不會出聲：按鈕一按就先念一個靜音字解鎖
 function ttsUnlock() { try { if (speechSynthesis.speaking) speechSynthesis.cancel(); speechSynthesis.resume(); const u = new SpeechSynthesisUtterance('。'); u.lang = 'zh-TW'; u.volume = 0.01; speechSynthesis.speak(u); speechSynthesis.getVoices(); } catch (e) {} }
+function ttsVoiceFill() {
+  const sel = $('#dvV'); if (!sel || !window.speechSynthesis) return;
+  const vs = speechSynthesis.getVoices(); if (!vs.length) return;
+  const zh = vs.filter(v => /^zh|cmn|yue/i.test(v.lang)), cur = dvVoice();
+  sel.innerHTML = (zh.length ? zh : vs).map(v => `<option value="${esc(v.name)}" ${cur && cur.name === v.name ? 'selected' : ''}>${esc(v.name)}（${esc(v.lang)}）${v.localService ? '' : '・線上'}</option>`).join('');
+  $('#dvVnote').textContent = zh.length ? `找到 ${zh.length} 個中文語音；沒聲音可以換一個試試。` : '⚠️ 這台裝置沒有中文語音，請依下方說明安裝。';
+}
+if (window.speechSynthesis) try { speechSynthesis.addEventListener('voiceschanged', ttsVoiceFill); } catch (e) {}
+function ttsSetVoice(n) { try { localStorage.setItem('pe_tts_voice', n); } catch (e) {} ttsTest(); }
+function ttsHelp() {
+  const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), and = /Android/.test(ua), mac = /Macintosh/.test(ua) && !ios;
+  const steps = ios ? ['把手機側邊的<b>靜音鍵</b>切回有聲（橘色看不到）', '按音量鍵調高<b>媒體音量</b>', '用 <b>Safari</b> 開啟本頁再試']
+    : and ? ['按音量鍵調高<b>媒體音量</b>（不是鈴聲音量）', '到「設定 → 一般管理／系統 → 文字轉語音」，引擎選 Google，語言選<b>中文（台灣）</b>並下載語音資料', '用 <b>Chrome</b> 開啟本頁再試']
+    : mac ? ['確認電腦喇叭或耳機有聲音、音量已調高', 'Chrome 分頁上沒有被設為靜音（分頁右鍵 → 取消將網站設為靜音）', '「系統設定 → 輔助使用 → 朗讀內容 → 系統聲音 → 管理聲音」加入<b>中文（台灣）</b>語音', '在上方「語音」選單換一個中文語音再測試']
+    : ['確認電腦喇叭或耳機有聲音、Windows 音量已調高', 'Chrome／Edge 分頁沒有被設為靜音（分頁右鍵 → 取消將網站設為靜音）', 'Windows「設定 → 時間與語言 → 語音 → 新增語音」，安裝<b>中文（台灣）</b>', '在上方「語音」選單換一個中文語音（例如 Google 國語、Microsoft Hanhan）再測試', '建議使用 <b>Chrome 或 Edge</b>；Firefox 的語音辨識不支援行車模式'];
+  $('#dvtest').innerHTML = `<b>沒聲音請依序檢查（${ios ? 'iPhone' : and ? 'Android' : mac ? 'Mac 電腦' : 'Windows 電腦'}）：</b><ol style="margin:4px 0;padding-left:22px">${steps.map(x => `<li>${x}</li>`).join('')}</ol>`;
+  gcEv('drive-tts-fail', '行車模式聲音失敗 ' + (ios ? 'ios' : and ? 'android' : mac ? 'mac' : 'pc'));
+}
 function ttsTest() {
   ttsUnlock(); const u = new SpeechSynthesisUtterance('聲音測試，聽得到就可以開始練習。'); u.lang = 'zh-TW'; const v = dvVoice(); if (v) u.voice = v;
   u.rate = +(($('#dvR') || {}).value || 1.05); const m = $('#dvtest'); let ok = false;
-  u.onstart = () => { ok = true; if (m) m.textContent = '🔊 播放中…'; }; u.onend = () => { if (m) m.textContent = '✅ 有聽到就可以開始；沒聽到請看下方說明。'; };
+  const ask = () => { if (m) m.innerHTML = '有聽到「聲音測試」嗎？　<button class="btn" onclick="$(\'#dvtest\').textContent=\'✅ 太好了，可以開始練習。\'">👍 有聽到</button> <button class="btn" onclick="ttsHelp()">🔇 沒聽到</button>'; };
+  u.onstart = () => { ok = true; if (m) m.textContent = '🔊 播放中…'; }; u.onend = ask; u.onerror = ask;
   setTimeout(() => speechSynthesis.speak(u), 150);
-  setTimeout(() => { if (!ok && m) m.innerHTML = '❌ 這支手機的瀏覽器沒有發出聲音。請：①調高<b>媒體音量</b>（不是鈴聲音量）②iPhone 關閉靜音鍵 ③Android 到「設定 → 文字轉語音」確認已安裝<b>中文（台灣）</b>語音 ④改用 Chrome（Android）或 Safari（iPhone）開啟。'; }, 3500);
+  setTimeout(() => { if (!ok) ttsHelp(); }, 3500);
   gcEv('drive-tts-test', '行車模式測試聲音');
 }
 function dvSay(text) {
