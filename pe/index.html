@@ -8594,7 +8594,7 @@ function driveHero() {
   <p style="margin:0 0 6px;font-size:15px">老師會<b>朗讀題目</b>，唸完自動開麥克風聽你回答；說<b>「作答完畢」</b>就交卷，AI 批改後<b>唸出分數、漏掉的要點與參考解析</b>，再自動進下一題。全程不用看螢幕、不用按。</p>
   <p style="margin:0 0 6px;font-size:14px">語音指令：「<b>再唸一次</b>」重唸題目、「<b>下一點</b>」分點、「<b>跳過</b>」換下一題、「<b>結束練習</b>」停止。停下來想答案沒關係：45 秒沒聲音會先提醒，90 秒才自動交卷。需要算式的計算題不會出現在行車模式。</p>
   <p style="margin:0 0 8px;font-size:13px;color:#ffd34d">⚠️ 請在停車時設定好、把手機固定在支架上再出發，開車時不要看或操作手機，注意路況優先。${isPro() ? '' : `免費版與快速模式共用次數（剩 ${quickLeft()} 次）。`}</p>
-  ${ok ? `<div class="dvopt">題數 <select id="dvN">${[3, 5, 10].map(n => `<option ${+o.n === n ? 'selected' : ''}>${n}</option>`).join('')}</select>　語音 <select id="dvV" style="max-width:220px" onchange="ttsSetVoice(this.value)"><option>載入中…</option></select>　語速 <select id="dvR">${[['0.9', '慢'], ['1.05', '一般'], ['1.25', '快']].map(([v, t]) => `<option value="${v}" ${(o.r || '1.05') === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+  ${ok ? `<div class="dvopt">題數 <select id="dvN">${[3, 5, 10].map(n => `<option ${+o.n === n ? 'selected' : ''} ${!isPro() && n > 5 ? 'disabled' : ''}>${n}${!isPro() && n > 5 ? '（贊助）' : ''}</option>`).join('')}</select>${isPro() ? '' : '<small style="color:#ffd34d">　免費版每趟最多 5 題</small>'}　語音 <select id="dvV" style="max-width:220px" onchange="ttsSetVoice(this.value)"><option>載入中…</option></select>　語速 <select id="dvR">${[['0.9', '慢'], ['1.05', '一般'], ['1.25', '快']].map(([v, t]) => `<option value="${v}" ${(o.r || '1.05') === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
   <div class="row" style="margin-top:6px"><button class="btn" onclick="ttsTest()">🔊 先測試聲音</button>${certs.map(c => `<button class="btn pri" style="font-size:18px" onclick="driveStart('${c}')">🚗 開始 ${CERTS[c].n}</button>`).join('')}</div><div id="dvVnote" style="font-size:12px;color:#cfe;margin-top:4px"></div><div id="dvtest" style="font-size:14px;margin-top:6px"></div>`
   : '<p>這個瀏覽器不支援語音朗讀或語音辨識，請改用 Android 的 Chrome 或 iPhone 的 Safari。</p>'}</div>`;
 }
@@ -8666,7 +8666,7 @@ function dvUi(st) {
 async function driveStart(cert) {
   ttsUnlock(); voiceStop(); setNav('essay');
   if (!aiLeft()) return aiTake('行車模式');
-  const n = +($('#dvN') || {}).value || 3, rate = +($('#dvR') || {}).value || 1.05;
+  const n = Math.min(isPro() ? 99 : 5, parseInt(($('#dvN') || {}).value) || 3), rate = +($('#dvR') || {}).value || 1.05;
   try { localStorage.setItem('pe_drive', JSON.stringify({ n, r: String(rate) })); } catch (e) {}
   const subs = EXAM_SUBJ[cert].slice().sort(() => Math.random() - 0.5), qs = [];
   for (let k = 0; qs.length < n && k < n * 3; k++) {
