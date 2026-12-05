@@ -180,7 +180,7 @@ footer.ft{max-width:1080px;margin:0 auto;padding:6px 12px 10px;color:var(--mute)
 <div class="tw"><table id="wdev"></table></div>
 <h3>相關法規</h3>
 <ul id="wlaw" class="sm"></ul>
-<div id="wcase"></div>
+<div id="wcase"></div><div id="wpe"></div>
 </div>
 </section>
 
@@ -599,6 +599,23 @@ const GC={};C.forEach(c=>GC[c.id]=c);
 /* ===== 工作台 ===== */
 let cur='batch',dev=false,paused=false,hzi=-1;
 function list(){let h='';CATS.forEach((c,ci)=>{h+=`<div class="cat">${c}</div><div class="chips">`+P.filter(p=>p.c===ci).map(p=>`<button class="chip" data-p="${p.id}" aria-pressed="${p.id===cur}">${p.i} ${p.n}${p.k!=='一般'?`<span class="tag t${p.k}">${p.k}類</span>`:''}</button>`).join('')+'</div>'});$('#plist').innerHTML=h}
+/* ✍️ 技師申論練習連結：每個製程自動產生 3 種常考問法，點了到技師小家教（../pe/#px=…）直接寫、AI 批改 */
+function peHref(o){return '../pe/#px='+encodeURIComponent(JSON.stringify(o))}
+function peGc(k){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'pe-link-'+k,title:'工具→技師申論練習',event:true})}catch(e){}}
+function peQs(p){
+ const nm=p.n,kw=[...new Set([nm,...nm.split(/[（）()／/、，與及\s]+/),...p.hz.map(h=>HT[h.y]).filter(x=>!/墜落|感電|被夾/.test(x))].filter(s=>s.length>=2))].slice(0,6),law=p.law.map(k=>L[k]).filter(Boolean),N=(a,f)=>a.map((x,i)=>`${i+1}. ${f(x)}`).join('\n');
+ const lawT=law.length?'\n【相關法規】\n'+law.join('\n'):'';
+ const base={from:'化工製程安全圖解',item:nm,back:'../psm/#p-'+p.id,subj:['iseRisk','oheRisk'],kw};
+ const ref1=`【製程說明】${p.d}\n【主要危害與對策】\n${N(p.hz,h=>`${h.t}（${HT[h.y]}）\n　工程控制：${h.e}\n　管理控制：${h.m}\n　個人防護：${h.p}`)}${lawT}`;
+ const ref2=`【HazOp 分析（引導字＋參數 → 原因 → 後果 → 防護措施）】\n${N(p.dev,d=>`偏離「${d.g}${d.p}」：原因 ${d.c}；後果 ${d.q}；防護 ${d.sf}`)}\n【補充】防護措施宜分層：基本製程控制 → 警報與操作員應變 → 獨立安全儀表系統（SIS）→ 釋壓裝置 → 圍堵與緊急應變。`;
+ const ref3=`【事故過程】${p.dvt}\n【直接原因】危害物質或能量失控釋放（${p.hz.map(h=>h.t).slice(0,2).join('、')}），接觸火源或人員。\n【間接原因】不安全狀況：${p.dev.slice(0,2).map(d=>d.c).join('；')}；不安全行為：未依操作程序、未確認、未做變更管理。\n【基本原因】製程安全資訊不完整、製程危害分析未涵蓋此偏離、標準操作程序與教育訓練不足、機械完整性（檢查保養）與變更管理不落實。\n【防止再發生對策】\n${N(p.hz,h=>`${h.e}；${h.m}`)}\n並重新執行製程危害分析、修訂 SOP、落實變更管理與事故調查。${lawT}`;
+ return [
+  {...base,t:`「${nm}」有哪些主要製程危害？請依工程控制、管理控制及個人防護說明預防對策。`,pts:[[`辨識主要危害（如${p.hz.map(h=>h.t).join('、').slice(0,60)}）並說明後果`,8],['工程控制對策（如連鎖、警報、釋壓、偵測、防爆）',7],['管理控制對策（如操作程序、檢查保養、許可制度、變更管理）',6],['個人防護與緊急應變',4]],ref:ref1},
+  {...base,kw:['HazOp','危害與可操作性',...kw].slice(0,8),t:`請以危害與可操作性分析（HazOp）分析「${nm}」，至少舉出 2 個偏離，說明其可能原因、後果及防護措施。`,pts:[['正確使用引導字＋製程參數表示偏離（如無流量、多液位、高溫）',6],['每個偏離列出合理的可能原因',6],['說明偏離造成的後果（含最嚴重情境）',6],['提出防護措施並分層（控制、警報、獨立安全系統、釋壓、應變）',7]],ref:ref2},
+  {...base,t:`某廠「${nm}」發生下列情境：${p.dvt}。請分析事故之直接原因、間接原因與基本原因，並依製程安全管理要素提出防止再發生對策。`,pts:[['直接原因：危害物質或能量如何釋放、怎麼引發災害',5],['間接原因：不安全狀況（設備、儀表、設計缺失）',5],['間接原因：不安全行為（未依程序、未確認）',4],['基本原因：製程安全管理缺失（PSI、PHA、SOP、訓練、機械完整性、變更管理）',5],['防止再發生對策（工程與管理並重，對應各原因）',6]],ref:ref3}
+ ];
+}
+function peBox(p){const qs=peQs(p);return `<div class="box" style="margin-top:10px;border:2px dashed #7a3cd6;background:rgba(122,60,214,.06)"><b>✍️ 常考的申論題問法</b> <span class="sm">（工業安全／職業衛生技師）</span><ol style="margin:6px 0;padding-left:20px">${qs.map((q,i)=>`<li style="margin:4px 0">${esc(q.t)}<br><a class="btn" style="margin-top:4px;display:inline-block" href="${peHref(q)}" onclick="peGc('psm-${p.id}-${i+1}')">✏️ 直接練習（AI 批改）</a></li>`).join('')}</ol><span class="sm">依本製程內容自動出題，非考選部原題；練習頁會附上相關歷屆原題。</span></div>`}
 function sel(id){if(!GM[id])id='batch';cur=id;const p=GM[id];hzi=-1;dev=false;
 $$('#plist .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===id));
 $('#wname').innerHTML=`${p.i} ${esc(p.n)} <span class="tag t${p.k}">${p.k==='一般'?'一般場所':p.k+'類可能'}</span>`;
@@ -609,7 +626,7 @@ $('#wvid').href=yt(p.v);$('#wacc').href=yt(p.va);
 $('#whzs').innerHTML=p.hz.map((h,i)=>`<div class="hzc" data-i="${i}" tabindex="0"><div><b class="n">${i+1}</b><b>${esc(h.t)}</b><span class="ty">${HT[h.y]}</span></div><ul><li>🔧 工程：${esc(h.e)}</li><li>📋 管理：${esc(h.m)}</li><li>🦺 防護：${esc(h.p)}</li></ul></div>`).join('');
 $('#wdev').innerHTML='<tr><th>偏離</th><th>可能原因</th><th>後果</th><th>防護措施</th></tr>'+p.dev.map(d=>`<tr><td><b>${esc(d.g)}</b> ${esc(d.p)}</td><td>${esc(d.c)}</td><td>${esc(d.q)}</td><td>${esc(d.sf)}</td></tr>`).join('');
 $('#wlaw').innerHTML=p.law.map(k=>`<li>${esc(L[k])}</li>`).join('');
-const c=GC[p.cs];$('#wcase').innerHTML=c?`<div class="box case" style="margin-top:10px"><b>📰 相關事故：${esc(c.t)}</b><p class="sm" style="margin:4px 0">${esc(c.dc)}</p><a href="#cases" data-go="${c.id}" class="btn">看案例分析 →</a></div>`:'';
+$('#wpe').innerHTML=peBox(p);const c=GC[p.cs];$('#wcase').innerHTML=c?`<div class="box case" style="margin-top:10px"><b>📰 相關事故：${esc(c.t)}</b><p class="sm" style="margin:4px 0">${esc(c.dc)}</p><a href="#cases" data-go="${c.id}" class="btn">看案例分析 →</a></div>`:'';
 bindHs();try{history.replaceState(null,'','#p-'+id)}catch(e){}}
 function setDev(){const st=$('#stage');st.classList.toggle('dev',dev);$('#dvbar').classList.toggle('on',dev);const b=$('#bdev');b.classList.toggle('dev-on',dev);b.textContent=dev?'✅ 恢復正常':'⚠ 模擬偏離';$$('#stage .ndl').forEach(n=>n.style.transform=dev?`rotate(${n.dataset.dg}deg)`:'')}
 function pick(i){hzi=hzi===i?-1:i;$$('#stage .hs').forEach(g=>g.classList.toggle('on',+g.dataset.i===hzi));$$('#whzs .hzc').forEach(c=>c.classList.toggle('on',+c.dataset.i===hzi));if(hzi>=0){const c=$(`#whzs .hzc[data-i="${hzi}"]`);c&&c.scrollIntoView({block:'nearest',behavior:'smooth'})}}

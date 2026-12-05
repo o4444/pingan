@@ -344,6 +344,7 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
 <details open data-mclose><summary>📋 標準施工流程</summary><div id="wsteps"></div></details>
 <details><summary>🛡️ 危害辨識與三級對策總表（工程／管理／個人防護）</summary><div class="grid" id="whz" style="margin-top:8px"></div></details>
 <details open data-mclose><summary>⚠️ 重點對策、法規、台灣案例與影片</summary><div id="wmore"></div></details>
+<details open><summary>✍️ 技師申論：常考的問法</summary><div id="wpe"></div></details>
 <details><summary>🎓 隨堂測驗</summary><div id="wquiz"></div></details>
 </div>
 <details class="allm" id="allm"><summary>🗂️ 全部工法卡片與篩選</summary><div class="bar" id="cats" style="margin-top:8px"></div>
@@ -3457,12 +3458,28 @@ let isoCanvas, isoCtx;
     
 const ORDER=M.map(m=>m.id);
 function openM(id){if(!byId[id])return;tab('methods');sel(id);$('#wb').scrollIntoView({behavior:'smooth',block:'start'})}
+/* ✍️ 技師申論練習連結：每個工法自動產生 3 種常考問法，點了到技師小家教（../pe/#px=…）直接寫、AI 批改 */
+function peHref(o){return '../pe/#px='+encodeURIComponent(JSON.stringify(o))}
+function peGc(k){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'pe-link-'+k,title:'工具→技師申論練習',event:true})}catch(e){}}
+function peQs(m){
+ const H2=(m.h||[]).filter(x=>x[0]!=='_').map(x=>[hn(x),x[1]]),top=H2.slice(0,5),k=(m.k||[]).slice(0,6),law=(m.law||[]).slice(0,4),st=m.st||[];
+ const nm=m.n.split('（')[0],kw=[...new Set(m.n.split(/[（）()／/、，\s]+/).filter(s=>s.length>=2))];
+ const L=(a,f)=>a.map((x,i)=>`${i+1}. ${f?f(x):x}`).join('\n');
+ const ref=`【工法概要】${m.s}\n【主要危害】\n${L(top,x=>x[0]+'：'+x[1])}\n【預防對策】\n${k.length?L(k):'依施工計畫設置防護設施、作業主管現場指揮、作業前檢點'}\n【相關法規】\n${law.length?law.join('\n'):'營造安全衛生設施標準、職業安全衛生設施規則'}`;
+ const h0=top[0]||['倒崩塌','結構或土體失穩'],base={from:'營造施工工法圖解',item:m.n,back:'../method/#m-'+m.id,subj:['iseEng','oheHaz'],kw};
+ return [
+  {...base,t:`「${nm}」施工時有哪些主要危害？請分別說明其預防對策。`,pts:[[`辨識主要危害（如${top.map(x=>x[0]).join('、')}），並說明在哪個施工步驟、怎麼發生`,10],['對應每項危害提出具體預防對策（工程控制、管理措施、個人防護）',10],['提到法規或管理要求（施工計畫、監測、檢查、作業主管、人員資格）',5]],ref},
+  {...base,t:`依營造安全衛生設施標準等相關規定，進行「${nm}」作業時，雇主應採取哪些安全衛生措施？`,pts:[[`正確引用相關法規（如${(law[0]||'營造安全衛生設施標準').replace(/（.*$/,'').slice(0,30)}）`,8],[`施工前的調查、計畫與防護設施${k[0]?'（例：'+k[0].slice(0,28)+'）':''}`,9],['施工中的管理：作業主管指揮、檢點與監測、危險區域管制、教育訓練',8]],ref:ref+(st.length?'\n【施工步驟】\n'+st.join(' → '):'')},
+  {...base,t:`某工地進行「${nm}」作業時發生${h0[0]}災害，請分析可能之直接原因、間接原因（不安全狀況、不安全行為）與基本原因，並提出防止再發生對策。`,pts:[['直接原因：說明能量或危害如何傷到人（如'+h0[1].slice(0,30)+'）',5],['間接原因－不安全狀況：防護設施、機具或環境的缺失',5],['間接原因－不安全行為：人員未依程序作業、進入危險區域等',4],['基本原因：管理缺失（施工計畫、作業主管、自動檢查、教育訓練、承攬管理）',5],['防止再發生對策：對應各層原因，依消除、工程、管理、防護順序提出',6]],ref:`【直接原因】${h0[0]}：${h0[1]}。\n【間接原因】不安全狀況：未落實下列防護（${k.slice(0,3).join('；')||'防護設施不足'}）；不安全行為：未依標準作業程序施工、未經許可進入危險區域、未使用防護具。\n【基本原因】施工計畫或安全評估未涵蓋此危害、作業主管未在場指揮、作業前檢點與自動檢查不落實、教育訓練與危害告知不足、原事業單位對承攬人的協議組織與巡視不足。\n【防止再發生對策】\n${k.length?L(k):'依施工計畫設置防護設施'}\n並修訂施工計畫與標準作業程序、加強作業主管職責與教育訓練、落實承攬管理。\n【相關法規】\n${law.join('\n')}`}
+ ];
+}
+function peBox(m){const qs=peQs(m);return `<div class="pebox" style="margin:10px 0;padding:10px 12px;border:2px dashed #7a3cd6;border-radius:12px;background:rgba(122,60,214,.06)"><small class="note">工業安全／職業衛生技師申論常見問法，點一下直接寫、AI 批改。</small><ol style="margin:6px 0;padding-left:20px">${qs.map((q,i)=>`<li style="margin:4px 0">${q.t}<br><a class="btn" style="margin-top:4px;display:inline-block" href="${peHref(q)}" onclick="peGc('method-${m.id}-${i+1}')">✏️ 直接練習（AI 批改）</a></li>`).join('')}</ol><small class="note">依本工法內容自動出題，非考選部原題；練習頁會附上相關歷屆原題。</small></div>`}
 function sel(id){const m=byId[id];if(!m)return;cur=id;hzi=0;const g=GM[m.g];activeMethodId=g?g.id:'';visited.add(id);saveP();
 $('#wtags').innerHTML=tags(m);$('#wtitle').textContent=m.n;$('#wsub').textContent=g?g.title+'｜'+g.subtitle:m.s;
 stepNames=(g?g.sop.map(x=>x.replace(/^\d+\.\s*/,'')):m.st);stepN=stepNames.length;stepI=-1;stepShown=-2;$('#sall').setAttribute('aria-pressed','true');$('#stepbar').classList.toggle('hidden',!g||!stepN);$('#wsteps').innerHTML=`<ol class="steps">${stepNames.map((s,i)=>`<li data-si="${i}" tabindex="0">${s}</li>`).join('')}</ol>`;
 const cs=m.cs.map(c=>C.find(x=>x.id===c)).filter(Boolean);
 $('#wvid').href=yt(m.v||m.n+' 施工');$('#wvacc').href=yt(m.n+' 事故');$('#wmore').innerHTML=`<p>${m.s}</p>${m.d?`<p class="note">📋 丁類門檻參考：${m.d}</p>`:''}<b>危害類型速覽</b><ul class="haz" style="margin:6px 0 10px">${m.h.map(x=>x[0]==='_'?`<li><em>${x[1]}</em></li>`:`<li><em>${hn(x)}</em>${x[1]}</li>`).join('')}</ul>${m.k.length?`<b>重點對策</b><ul class="ctrl">${m.k.map(k=>`<li>${k}</li>`).join('')}</ul>`:''}<b>相關法規</b><ul class="ctrl">${m.law.map(k=>`<li>${k}</li>`).join('')}</ul>${cs.length?`<b>台灣事故案例</b><ul class="ctrl">${cs.map(c=>`<li><b>${c.d}</b> ${c.t}<br><small class="note">💡 ${c.l}</small></li>`).join('')}</ul>`:'<p class="note">目前未收錄此工法的台灣特定案例。</p>'}<div class="row"><a class="btn o" href="${yt(m.v)}" target="_blank" rel="noopener">▶ 看施工影片</a><a class="btn l" href="${yt(m.n+' 事故')}" target="_blank" rel="noopener">搜尋事故影片</a>${cs.length?'<button class="btn" data-go="cases">看事故時間軸</button>':''}</div>`;
-drawQuizW(m);drawStage();drawSpot();drawM();drawTL()}
+$('#wpe').innerHTML=peBox(m);drawQuizW(m);drawStage();drawSpot();drawM();drawTL()}
 function drawStage(){const g=GM[byId[cur].g];$('#snone').classList.toggle('hidden',!!g);$('#s3').classList.toggle('hidden',!g||viewMode!=='3d');$('#s2').classList.toggle('hidden',!g||viewMode!=='2d');
 ['v3d','v2d','vanim','vhot'].forEach(i=>$('#'+i).disabled=!g);
 $('#v3d').setAttribute('aria-pressed',viewMode==='3d');$('#v2d').setAttribute('aria-pressed',viewMode==='2d');
@@ -3638,7 +3655,7 @@ const TABS=['methods','cases','hunt','d4','report','jha','src'];
 function tab(t){if(!TABS.includes(t))t='methods';$$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));TABS.forEach(x=>$('#p-'+x).classList.toggle('hidden',x!==t));hunting=t==='hunt';$('#hzLayer').classList.toggle('hidden',!hunting);fig.classList.toggle('hunt',hunting);$('#tip').textContent=hunting?'🎯 點出圖中的危害':'👆 點圖上的構造看工法';if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);if(t==='methods'&&cur)setTimeout(drawStage)}
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b){tab(b.dataset.t);if(b.dataset.t==='hunt')fig.scrollIntoView({behavior:'smooth'})}};
 window.addEventListener('hashchange',()=>tab(location.hash.slice(1)));
-if(innerWidth<700)document.querySelectorAll('details[data-mclose]').forEach(d=>d.open=false);init3DCanvasEngine();sel('dwall');try{if(matchMedia('(prefers-reduced-motion: reduce)').matches&&isAnimPlaying)$('#vanim').click()}catch(e){}drawC();drawH();drawQ();judge();meters();tab(location.hash.slice(1));
+if(innerWidth<700)document.querySelectorAll('details[data-mclose]').forEach(d=>d.open=false);init3DCanvasEngine();sel('dwall');try{if(matchMedia('(prefers-reduced-motion: reduce)').matches&&isAnimPlaying)$('#vanim').click()}catch(e){}drawC();drawH();drawQ();judge();meters();{const h0=location.hash.slice(1);if(h0.startsWith('m-')&&byId[h0.slice(2)])setTimeout(()=>openM(h0.slice(2)),50);else tab(h0)}
 }
 </script>
 <!-- pingan-goatcounter start -->

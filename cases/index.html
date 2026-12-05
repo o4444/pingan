@@ -308,6 +308,32 @@ function render(){
 }
 
 /* 詳細 */
+/* ✍️ 技師申論：看完案例練「直接／間接／基本原因＋防止再發生對策」，到技師小家教（../pe/#px=…）AI 批改 */
+const CAUSE={fall:["人員自高處或開口邊緣墜落，身體撞擊地面或構造物（位能）","開口、邊緣未設護欄護蓋或安全網、無安全帶錨點、合梯不穩","未使用或未正確鉤掛安全帶、站在梯子頂端、擅自拆除護欄"],
+elec:["人體接觸帶電體或感應電，電流通過人體（電能）","漏電斷路器未設或失效、絕緣破損、未接地、架空線未防護","未停電作業、未確認無電、未穿戴絕緣防護具"],
+struck:["人員被移動中的機具、物料撞擊，或被夾、被捲入轉動部（動能）","轉動部無護罩、無連鎖、機具作業範圍未管制","在運轉中清理或調整、進入機具迴轉範圍、未上鎖掛牌"],
+fire:["可燃物遇火源燃燒，造成燒傷或濃煙嗆傷（熱能）","可燃物未清除、無防火毯或滅火器、電氣過載","動火作業未申請許可、未設監火人"],
+explo:["可燃性氣體或粉塵達爆炸範圍後遇火源爆炸，壓力波與高溫傷人","通風不足、未設氣體偵測、非防爆電氣、靜電未接地","未測定濃度即作業、違規使用火源"],
+oxy:["人員進入氧氣濃度不足的空間，吸入低氧空氣窒息","局限空間未通風、無測定設備、無救援器材","未經許可進入、未測定氧濃度、盲目進入搶救"],
+tox:["人員吸入或接觸有害物，造成急性中毒","密閉作業無局部排氣、容器標示不清、無偵測警報","未戴適當呼吸防護具、未依安全資料表作業"],
+lift:["吊物掉落或吊車翻覆，砸中或壓傷人員（位能、動能）","吊具破損、未設過捲預防與防脫裝置、地盤承載不足","超載吊掛、人員站在吊物下方、無指揮手或吊掛手"],
+method:["施工中結構、土體或支撐失穩倒塌，壓埋或撞擊人員","擋土支撐或模板支撐不足、未依施工圖施作、監測不足","超挖、未依程序拆除支撐、在危險區域作業"],
+fork:["堆高機撞擊、翻覆或貨物掉落傷人（動能）","通道與作業區未分隔、貨物堆疊不穩、車輛保養不良","無照駕駛、超速轉彎、人員搭乘貨叉"],
+traffic:["人員被車輛撞擊或車輛翻覆（動能）","交通維持措施不足、無警示與防撞設施、視線不良","未穿反光背心、在車道內作業、駕駛疲勞"],
+health:["長期或急性暴露於危害因子，造成職業病或身體傷害","作業環境未監測、工時過長、高溫或噪音未控制","未使用防護具、未接受健康檢查、帶病作業"],
+weather:["颱風、強風、豪雨或高溫等天候造成物體倒塌、墜落或熱危害","未訂停工標準、臨時構造物未加固、無遮陽補水設施","天候不良仍強行作業"],
+other:["危害能量或物質失控並接觸人員","防護設施、機具或環境存在缺陷","人員未依標準作業程序作業"]};
+function peHref(o){return '../pe/#px='+encodeURIComponent(JSON.stringify(o))}
+function peGc(k){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'pe-link-'+k,title:'職災案例→技師申論練習',event:true})}catch(e){}}
+function peQ(c){
+ const cz=CAUSE[c.hz]||CAUSE.other,hn=hzName(c.hz),ps=pts(c),lw=laws(c),N=a=>a.map((x,i)=>`${i+1}. ${x}`).join('\n');
+ const scene=c.scene?`情境：${c.scene}`:'';
+ return {from:'職災案例庫',item:c.title.slice(0,40),kind:'case',back:'../cases/#c-'+c.id,subj:['iseMgt','oheHaz'],kw:[...new Set([hn.slice(0,2),...(c.tags||[])])].filter(s=>s&&s.length>=2&&s!=='DIS').slice(0,6),
+  t:`某事業單位發生「${c.title}」之${hn}職業災害。${scene}請依職業災害原因分析，說明其直接原因、間接原因（不安全狀況與不安全行為）及基本原因，並提出防止再發生對策。`,
+  pts:[[`直接原因：能量或危害物如何傷到人（${cz[0].slice(0,24)}…）`,5],['間接原因－不安全狀況：設備、防護設施或環境的缺陷',5],['間接原因－不安全行為：人員未依程序或未使用防護具',4],['基本原因：管理缺失（安全衛生管理計畫、教育訓練、自動檢查、作業許可、承攬管理）',5],['防止再發生對策：對應各層原因，依消除、工程、管理、個人防護順序提出',6]],
+  ref:`${scene?'【案例情境】'+c.scene+'\n':''}【直接原因】${cz[0]}。\n【間接原因】\n不安全狀況：${cz[1]}。\n不安全行為：${cz[2]}。\n【基本原因】未落實安全衛生管理：作業前未做危害辨識與風險評估、未訂或未落實標準作業程序與作業許可、教育訓練與危害告知不足、自動檢查與現場巡視不確實、承攬時原事業單位未盡協議組織與指導責任。\n【防止再發生對策】\n${N(ps)}\n並修訂標準作業程序、加強教育訓練與主管巡查、作業前危害告知，事故後依規定通報、調查並追蹤改善。${lw.length?'\n【相關法規】\n'+lw.join('\n'):''}`};
+}
+function peBox(c){return `<div style="margin-top:12px;padding:10px 12px;border:2px dashed #7a3cd6;border-radius:12px;background:rgba(122,60,214,.06)"><b>✍️ 技師申論練習：職災原因分析</b><p style="margin:4px 0;font-size:14px">看完這個案例，練習寫「直接原因 → 間接原因 → 基本原因 → 防止再發生對策」，交卷後 AI 依評分要點批改。</p><a class="btn" href="${peHref(peQ(c))}" onclick="peGc('case-${esc(c.hz)}')">✏️ 寫原因分析（AI 批改）</a></div>`}
 function open(id){
  const c=CASES.find(x=>x.id===id);if(!c)return;
  const canDl=c.license==="可下載"&&c.file;
@@ -322,6 +348,7 @@ function open(id){
   if(slo(c))h+=`<h4>工安口訣</h4><div class="slogan">${esc(slo(c))}</div>`;
   h+=`<h4>${c.tags&&c.tags.includes("DIS")?"宣導後，請同仁回答":"討論題"}</h4>`;h+=`<ol>${qs(c).map(p=>`<li>${esc(p)}</li>`).join("")}</ol>`;
  }
+ h+=peBox(c);
  if(c.warn)h+=`<div class="note">⚠️ ${esc(c.warn)}</div>`;
  h+=`<div class="lic ${canDl?"yes":"no"}">${canDl?"✅ 已確認可下載："+esc(c.licNote||""):(c.type==="video"?"🔒 影片檔授權確認中，暫不提供下載。已發在粉專的影片，可到粉專影片區觀看。":c.type==="dis"?"📁 DIS 簡報原檔為內部資料，尚未開放下載。":"🔗 請到原始來源觀看，本站不轉載內容。")}</div>`;
  h+=`<div class="row" style="margin-top:12px">${c.type!=="video"?`<button class="btn" onclick="sheet('${esc(c.id)}')">🖨️ 列印一頁宣導單</button>`:""}${canDl?`<a class="btn" href="${esc(c.file)}" download>⬇️ 下載影片</a>`:""}${c.src&&c.src.url?`<a class="btn ghost" href="${esc(c.src.url)}" target="_blank" rel="noopener">${esc(c.src.label||"原始來源")} ↗</a>`:""}<button class="btn ghost" onclick="dlg.close()">關閉</button></div>`;
@@ -335,6 +362,7 @@ $("#srcOfficial").innerHTML=DATA.official.map(o=>`<li><a href="${esc(o.url)}" ta
 const vids=CASES.filter(c=>c.type==="video");
 $("#licStat").textContent=`目前收錄影片 ${vids.length} 部，其中已確認可下載 ${vids.filter(c=>c.license==="可下載").length} 部。資料更新：${DATA.updated}`;
 mUpd();render();
+{const h0=decodeURIComponent(location.hash.slice(1));if(h0.startsWith('c-'))setTimeout(()=>open(h0.slice(2)),50)}
 </script>
 <!-- pingan-tools start -->
 <style>
