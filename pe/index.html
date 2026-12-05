@@ -114,6 +114,7 @@ h2{font-size:19px;margin:0 0 10px}
 .kv dt{color:var(--mute)}.kv dd{margin:0}
 ol.steps{margin:0;padding-left:22px}ol.steps li{margin:3px 0;font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:15px}
 .warn{background:var(--hi2);color:#0b6b57;padding:1px 6px;border-radius:4px;font-weight:700}
+.archflow{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:4px 0}.archflow span{background:var(--hi2);border:1px solid #3fb39a;border-radius:999px;padding:2px 10px;font-size:13px}.archflow span.ang{border-color:#d9534f;color:#b52b27;background:transparent}.archflow i{font-style:normal;color:var(--mute);font-size:12px}.bd.qt{background:#eef4ff;color:#2b4a8b}.efix{color:#2b6e5a}
 .card30{background:var(--hi2);border:2px dashed #3fb39a;border-radius:12px;padding:14px 16px}
 .card30 h4{margin:0 0 6px}
 table.ut{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}
@@ -6487,11 +6488,80 @@ const ESSAY_MAX = 3000;
 const REF_NOTE = '<p class="refnote">⚠️ 參考答案為本站依法規與教材自行整理（部分由 AI 協助撰寫），<b>非考選部官方標準答案</b>（考選部未公布申論題標準答案），僅供練習對照。</p>';
 let essayLast = null;
 // ---------- 🏆 高分答題架構＋AI 示範答案（/model，存在本機快取） ----------
-function archHtml(q) {
-  const a = Math.round(q.score * 25 / 50) * 50, b = Math.round(q.score * 35 / 50) * 50;
-  return `<details class="arch" style="margin:6px 0;font-size:14px"><summary><b>🏆 高分答題架構</b>　<small style="color:var(--mute)">${q.score} 分題建議約 ${a}～${b} 字</small></summary>
-  <ol style="margin:6px 0;padding-left:22px"><li><b>破題</b>：一兩句定義或背景；有法源就寫「依○○法第○條」。</li><li><b>分點作答</b>：用「一、二、三、」，每點先寫<b>關鍵詞</b>，再補一句說明或實例（閱卷照要點給分，關鍵詞要明顯）。</li><li><b>圖表加分</b>：流程、程序、比較題畫簡單流程圖或表格。</li><li><b>計算題</b>：公式 → 代入 → 單位 → 答案，並寫一句結果判讀。</li><li><b>結論</b>：一句管理建議或總結（例如 PDCA、持續改善）。</li></ol>
-  <small style="color:var(--mute)">字數為一般建議，不是考選部規定；寫完整要點比寫多字重要。</small></details>`;
+// ---------- 🧭 申論題型拆解＋依題型的建議作答架構（技師級作答輔導） ----------
+// 題型由題目文字與評分要點自動判斷；判斷不準的題目可寫進 Q_TYPE_FIX，使用者也可在題目頁手動切換（只存在這台裝置）。
+// secs：建議架構段落 [段落名, 提示, 本機檢查用關鍵字]
+const Q_TYPES = {
+  law: { ic: '⚖️', n: '法規條文', secs: [['法源', '寫出法規名稱與條次（依○○法第○條）', /依.{0,14}(法|規則|辦法|標準|準則)|第\s*[一二三四五六七八九十百\d]+\s*條/], ['適用對象／定義', '誰要做、什麼情形適用、名詞定義', /定義|係指|所稱|適用|對象|事業單位|雇主/], ['規定內容分項', '一、二、三、逐項寫出義務、數值、頻率、期限', /[一二三四五]、|（[一二三四五]）|\(\d\)|\d[\.、]/], ['實務做法／罰則', '現場怎麼落實、違反的責任', /罰|處.{0,6}(罰鍰|徒刑)|實務|落實|執行|紀錄|責任/], ['結論', '一句總結或管理建議', /結論|綜上|總結|總之|持續改善|PDCA/]] },
+  haz: { ic: '🔍', n: '危害辨識', secs: [['定義／背景', '一兩句說明作業或物質特性', /定義|係指|是指|特性|背景/], ['危害分類辨識', '依物理、化學、生物、人因、心理社會或作業流程分類列出', /危害|物理性|化學性|生物性|人因|心理|墜落|感電|火災|爆炸|中毒/], ['致災機制與後果', '怎麼發生、會造成什麼傷害或職業病', /造成|導致|引起|後果|機制|職業病|傷害|健康效應/], ['風險評估', '嚴重度 × 可能性，排出優先順序', /風險|評估|嚴重度|可能性|頻率|矩陣|等級/], ['控制對策', '依控制層級提出對應措施', /消除|取代|工程控制|行政|管理控制|防護具|PPE|對策/], ['結論', '一句總結或持續改善', /結論|綜上|總結|總之|持續改善|PDCA/]] },
+  ctrl: { ic: '🛠️', n: '改善對策', secs: [['法源', '相關法規名稱與條次', /依.{0,14}(法|規則|辦法|標準|準則)|第\s*[一二三四五六七八九十百\d]+\s*條/], ['定義／問題描述', '說明對象、問題或作業情境', /定義|係指|是指|問題|情境|現況/], ['危害辨識', '先點出要控制的危害與原因', /危害|風險|原因|暴露/], ['控制層級', '消除 → 取代 → 工程 → 管理 → PPE，依序分點寫', /消除|取代|替代|工程控制|工程改善|行政|管理控制|教育訓練|防護具|PPE/], ['結論', '成效確認、PDCA 持續改善', /結論|綜上|總結|總之|持續改善|PDCA|成效/]] },
+  calc: { ic: '🧮', n: '計算推導', secs: [['已知條件', '把題目數據與單位整理出來', /已知|設|條件|假設|題意/], ['公式', '寫出公式並說明符號', /[=＝]|公式/], ['代入與單位', '代入數值、單位換算寫清楚', /\d+(\.\d+)?\s*(ppm|mg|m3|m³|dB|%|min|分鐘|小時|hr|kg|lux|°C|℃|m\/s|L)/i], ['答案', '框出最後答案（含單位）', /答|故|所以|∴|得/], ['結果判讀與建議', '是否超過標準、該怎麼改善', /超過|未超過|符合|不符合|判定|小於|大於|建議|應採/]] },
+  mgmt: { ic: '📋', n: '管理制度', secs: [['定義與目的', '制度是什麼、為什麼要做', /定義|係指|是指|目的|目標/], ['法源／標準', '職安法、管理辦法、ISO 45001／CNS 45001 等', /依.{0,14}(法|規則|辦法|標準)|ISO|CNS|45001|PSM/], ['組織與權責', '誰負責、組織架構與分工', /組織|權責|分工|負責|委員會|管理人員|主管/], ['實施步驟', '依 PDCA：規劃 → 執行 → 檢核 → 改善', /規劃|計畫|執行|實施|檢核|查核|稽核|改善|PDCA|步驟/], ['績效評估與持續改善', '指標、稽核、管理審查', /績效|指標|稽核|審查|持續改善|成效/], ['結論', '一句總結', /結論|綜上|總結|總之/]] },
+  concept: { ic: '📘', n: '觀念說明', secs: [['定義', '一兩句寫出名詞定義或背景', /定義|係指|是指|所謂|意指/], ['原理／分類', '說明原理、組成或分類方式', /原理|分類|類型|組成|種類|機制/], ['分點說明', '一、二、三、逐點寫關鍵詞＋說明或例子', /[一二三四五]、|（[一二三四五]）|\(\d\)|\d[\.、]/], ['比較或應用', '題目問比較就列表；再寫實務應用或例子', /比較|差異|優點|缺點|限制|應用|例如|舉例|實務/], ['結論', '一句總結', /結論|綜上|總結|總之/]] },
+  case: { ic: '📰', n: '案例分析', secs: [['事故經過摘要', '一兩句交代人、事、地、物', /經過|發生|事故|案例|災害/], ['直接原因', '能量或危害物（不安全狀態／行為）', /直接原因|不安全(狀態|狀況|行為|動作)|能量/], ['間接原因', '不安全狀態、不安全行為', /間接原因|不安全(狀態|狀況|行為|動作)/], ['基本原因', '管理缺失：制度、教育訓練、自動檢查、承攬管理', /基本原因|管理(缺失|不當|制度)|教育訓練|自動檢查|承攬/], ['防止再發生對策', '依控制層級分點提出', /對策|改善|防止|預防|再發生|消除|工程|防護具/], ['法規責任', '違反哪些法規、雇主與原事業單位責任', /違反|依.{0,14}(法|規則|辦法)|責任|罰/]] },
+};
+const Q_TYPE_FIX = {}; // 例：{ y112i1: 'calc' }
+const Q_TYPE_RULES = {
+  calc: [/計算|試算|試求|求出?.{0,10}(濃度|風量|風速|機率|值|量)|為何值|估算|換算|多少(ppm|dB|m|分|%|人|小時|公尺)/i, /[=＝]|公式|計算/],
+  case: [/(某|一名|一位).{0,8}(公司|工廠|事業|工地|勞工|作業場所|工程|廠|餐廳)|案例|若您是|假設您|發生.{0,12}(死亡|受傷|傷亡|爆炸|火災|墜落|中毒)|造成.{0,6}(死亡|受傷|傷亡|\d+\s*(死|傷|人))|事故(經過|原因)|原因分析/, /直接原因|間接原因|基本原因|原因分析/],
+  law: [/依(據|照)?.{0,16}(法|規則|辦法|標準|準則)|規定|法第|條文|法令|罰則|義務/, /法源|第\s*[\d一二三四五六七八九十]+\s*條|規則|辦法/],
+  ctrl: [/改善|對策|控制|預防|防止|措施|如何(進行|做|降低|減少)|防護|降低|減少|防範/, /消除|取代|工程控制|行政管理|防護具|PPE|局部排氣|改善/],
+  haz: [/危害(辨識|因子|類型|來源)|哪些危害|致災(因子|原因)?|健康效應|職業病|毒性|可能(發生|造成)|風險因子|危險性/, /危害|健康效應|職業病|中毒|致癌/],
+  mgmt: [/管理(系統|制度|計畫|規章|程序|方案)|PDCA|ISO|45001|制度|組織|稽核|績效|教育訓練|計畫|程序|變更管理|PSM|自動檢查|承攬管理/, /計畫|程序|組織|稽核|績效|審查|PDCA/],
+};
+function qTypeAuto(q) {
+  const t = q.title, p = (q.pts || []).map(x => x[0]).join(' '), sc = {};
+  for (const [k, [rt, rp]] of Object.entries(Q_TYPE_RULES)) sc[k] = (rt.test(t) ? 3 : 0) + (rp.test(p) ? 1 : 0);
+  if (/\d/.test(t) && /(ppm|mg|m³|m3|dB|lux|kg|%|分鐘|小時|公尺|m\/s|°C|℃)/i.test(t) && /[=＝]|\d\s*[×x*\/÷]\s*\d/.test(p)) sc.calc += 3;
+  if (/直接原因|間接原因|基本原因/.test(t)) sc.case += 3;
+  if (sc.case >= 3 && sc.law >= 3 && !/原因/.test(t + p)) sc.case -= 1; // 「某事業單位…依法應…」偏法規題
+  const r = Object.entries(sc).sort((a, b) => b[1] - a[1]);
+  const main = r[0][1] >= 3 ? r[0][0] : 'concept';
+  const sub = r[1] && r[1][1] >= 3 && r[1][0] !== main ? r[1][0] : null;
+  return { main, sub };
+}
+function qType(q) {
+  let m = null; try { m = localStorage.getItem('pe_qtype:' + q.id); } catch (e) {}
+  const a = qTypeAuto(q);
+  if (m && Q_TYPES[m]) return { main: m, sub: a.main !== m ? a.main : null, manual: true };
+  if (Q_TYPE_FIX[q.id]) return { main: Q_TYPE_FIX[q.id], sub: null };
+  return a;
+}
+const qTypeBadge = q => { const t = qType(q); return `<span class="bd qt">${Q_TYPES[t.main].ic} ${Q_TYPES[t.main].n}${t.sub ? `＋${Q_TYPES[t.sub].n}` : ''}</span>`; };
+function qTypeSet(id, v) { try { v ? localStorage.setItem('pe_qtype:' + id, v) : localStorage.removeItem('pe_qtype:' + id); } catch (e) {} gcEv('qtype-set', '手動切換題型'); const box = $('#archBox'); const q = essayById(id); if (box && q) { box.outerHTML = archHtml(q, true); } const b = document.querySelector('.badges .qt'); if (b && q) b.outerHTML = qTypeBadge(q); }
+// 送給 AI 批改的題型與架構段落
+const qTypeForGrade = q => { const t = Q_TYPES[qType(q).main]; return { n: t.n, secs: t.secs.map(s => s[0] + '：' + s[1]) }; };
+// 本機架構檢查（AI 沒回傳時的備案；自我評分也能用）
+const archLocal = (q, ans) => Q_TYPES[qType(q).main].secs.map(s => ({ s: s[0], ok: s[2].test(ans || '') }));
+// AI 回傳 arch：[{ i, ok, why }]；沒有就用本機比對
+function archMerge(q, a, ans) {
+  const loc = archLocal(q, ans);
+  if (!Array.isArray(a) || !a.length) return loc;
+  const r = loc.map((x, i) => { const y = a.find(z => Number(z.i) === i); return y ? { s: x.s, ok: !!y.ok, why: y.ok ? '' : String(y.why || '').slice(0, 80) } : x; });
+  r.ai = true; return r;
+}
+function archInsert(id) {
+  const q = essayById(id), t = $('#eans'); if (!q || !t) return;
+  const nums = '一二三四五六七八';
+  const sk = Q_TYPES[qType(q).main].secs.map((s, i) => `${nums[i]}、${s[0]}：\n`).join('\n');
+  t.value = t.value.trim() ? t.value.replace(/\s*$/, '\n\n') + sk : sk;
+  essayInput(); t.focus(); gcEv('arch-insert', '貼上作答架構');
+  say('pointup', '架構貼好了！在每段冒號後面先寫關鍵詞，再補一兩句說明。');
+}
+function archCheckHtml(arch, ai) {
+  if (!arch || !arch.length) return '';
+  const miss = arch.filter(a => !a.ok);
+  return `<div class="card30" style="margin-top:12px"><h4>🧱 作答架構檢查${ai ? '' : '（本機關鍵字比對，僅供參考）'}</h4><div class="archflow">${arch.map(a => `<span class="${a.ok ? 'aok' : 'ang'}">${a.ok ? '✔' : '✘'} ${esc(a.s)}</span>`).join('<i>→</i>')}</div>${miss.length ? `<p style="margin:8px 0 0">缺少的段落：<b>${miss.map(a => esc(a.s)).join('、')}</b>${miss.some(a => a.why) ? '<ul style="margin:4px 0 0;padding-left:20px">' + miss.filter(a => a.why).map(a => `<li>${esc(a.s)}：${esc(a.why)}</li>`).join('') + '</ul>' : '。'}閱卷常依架構找要點，段落齊全比字多重要。</p>` : '<p style="margin:8px 0 0">架構段落都有寫到 👍 接下來看各要點內容夠不夠深。</p>'}</div>`;
+}
+function archHtml(q, open) {
+  const a = Math.round(q.score * 25 / 50) * 50, b = Math.round(q.score * 35 / 50) * 50, t = qType(q), T = Q_TYPES[t.main];
+  return `<details class="arch" id="archBox" style="margin:6px 0;font-size:14px"${open ? ' open' : ''}><summary><b>🏆 建議作答架構</b>　<small style="color:var(--mute)">${T.ic} ${T.n}題・${q.score} 分題建議約 ${a}～${b} 字</small></summary>
+  <p style="margin:6px 0 4px">這題判斷為 <b>${T.ic} ${T.n}</b>${t.sub ? `（也帶有 ${Q_TYPES[t.sub].n}）` : ''}，建議依下列順序分點寫：</p>
+  <div class="archflow">${T.secs.map(s => `<span>${esc(s[0])}</span>`).join('<i>→</i>')}</div>
+  <ol style="margin:6px 0;padding-left:22px">${T.secs.map(s => `<li><b>${esc(s[0])}</b>：${esc(s[1])}</li>`).join('')}</ol>
+  <div class="row" style="margin:4px 0"><button class="btn" onclick="archInsert('${q.id}')">📋 把架構貼進作答區</button><label style="font-size:13px;color:var(--mute)">題型不對？<select onchange="qTypeSet('${q.id}', this.value)"><option value="">自動判斷</option>${Object.entries(Q_TYPES).map(([k, v]) => `<option value="${k}"${t.manual && t.main === k ? ' selected' : ''}>${v.ic} ${v.n}</option>`).join('')}</select></label></div>
+  <details style="margin-top:6px"><summary><b>通用得分要訣</b></summary><ol style="margin:6px 0;padding-left:22px"><li><b>破題</b>：一兩句定義或背景；有法源就寫「依○○法第○條」。</li><li><b>分點作答</b>：用「一、二、三、」，每點先寫<b>關鍵詞</b>，再補一句說明或實例（閱卷照要點給分，關鍵詞要明顯）。</li><li><b>圖表加分</b>：流程、程序、比較題畫簡單流程圖或表格。</li><li><b>計算題</b>：公式 → 代入 → 單位 → 答案，並寫一句結果判讀。</li><li><b>結論</b>：一句管理建議或總結（例如 PDCA、持續改善）。</li></ol></details>
+  <small style="color:var(--mute)">題型為依題目文字自動判斷；字數為一般建議，不是考選部規定；寫完整要點比寫多字重要。</small></details>`;
 }
 async function modelShow(id) {
   const q = essayById(id), out = $('#mdlOut'), b = $('#mdlBtn'); if (!q || !out) return;
@@ -6664,7 +6734,7 @@ function essayAsk(id) {
   const q = essayById(id); if (!q) return essayHome();
   if (essayLocked(q)) return unlockView('這題屬於贊助解鎖年度的考卷，解鎖後即可練習。'); essayCur = q; setNav('essay');
   const s = ESSAY_SUBJ[q.subj], d = essayDraft(id);
-  $('#app').innerHTML = `<div class="panel"><div class="badges"><span class="bd">${CERTS[s.cert].icon} ${CERTS[s.cert].n}・${s.n}</span><span class="bd lv">配分 ${q.score} 分</span>${srcBadge(q)}</div><div class="stem">${esc(q.title)}</div>${srcKind(q) === 'past' ? `<p style="font-size:13px;color:var(--mute);margin:4px 0 0">題目依考選部歷屆試題改寫，原題請見<a href="${MOEX_Q}" target="_blank" rel="noopener">考選部考畢試題查詢</a>。</p>` : ''}
+  $('#app').innerHTML = `<div class="panel"><div class="badges"><span class="bd">${CERTS[s.cert].icon} ${CERTS[s.cert].n}・${s.n}</span><span class="bd lv">配分 ${q.score} 分</span>${srcBadge(q)}${qTypeBadge(q)}</div><div class="stem">${esc(q.title)}</div>${srcKind(q) === 'past' ? `<p style="font-size:13px;color:var(--mute);margin:4px 0 0">題目依考選部歷屆試題改寫，原題請見<a href="${MOEX_Q}" target="_blank" rel="noopener">考選部考畢試題查詢</a>。</p>` : ''}
   ${ESSAY_NOTE}${archHtml(q)}<textarea id="eans" class="eans" maxlength="${ESSAY_MAX}" placeholder="在這裡作答。建議分點寫：一、… 二、…，每點先寫關鍵字，再補一兩句說明。" oninput="essayInput()">${esc(d)}</textarea>${micHtml('eans')}${drawHtml('E_' + q.id)}
   <div class="ecount"><span id="ecnt">${d.length}</span> / ${ESSAY_MAX} 字　草稿會自動存在這台裝置</div>
   <div class="row"><button class="btn pri" id="egrade" onclick="essayGrade()">📤 交卷批改</button><button class="btn" onclick="essaySelf()">✅ 對照要點自己評分</button><button class="btn ghost" onclick="essayHome(essaySubj)">回題目列表</button></div></div><div id="efb"></div>` + sponsor();
@@ -6685,13 +6755,13 @@ async function essayGrade() {
   try {
     const r = await fetch(api + '/grade', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout ? AbortSignal.timeout(75000) : undefined,
-      body: JSON.stringify({ q: { title: q.title, score: q.score, points: q.pts.map(p => ({ t: p[0], s: p[1] })), ref: q.ref.replace(/<br>/g, '\n') }, answer: ans, image: (await photoMerged('eans', ans)) || undefined })
+      body: JSON.stringify({ q: { title: q.title, score: q.score, points: q.pts.map(p => ({ t: p[0], s: p[1] })), ref: q.ref.replace(/<br>/g, '\n'), type: qTypeForGrade(q) }, answer: ans, image: (await photoMerged('eans', ans)) || undefined })
     });
     essayLast = { q, ans };
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.points) throw new Error(r.status === 429 ? (j.detail || '今天的 AI 批改額度用完或太頻繁了') : (j.detail || j.error || 'AI 批改失敗'));
-    const pts = q.pts.map((p, i) => { const x = j.points.find(y => y.i === i) || {}; const got = Math.min(p[1], Math.max(0, Number(x.got) || 0)); return { got, max: p[1], note: x.note || '' }; });
-    essayResult(q, pts, { ai: true, comment: j.comment, tips: j.tips || [], engine: j.engine });
+    const pts = q.pts.map((p, i) => { const x = j.points.find(y => y.i === i) || {}; const got = Math.min(p[1], Math.max(0, Number(x.got) || 0)); return { got, max: p[1], note: x.note || '', fix: x.fix || '' }; });
+    essayResult(q, pts, { ai: true, comment: j.comment, tips: j.tips || [], engine: j.engine, arch: archMerge(q, j.arch, ans) });
   } catch (e) {
     btn.disabled = false; btn.textContent = '📤 交卷批改';
     essaySelf(`AI 批改暫時無法使用（${esc(String(e.message || e).slice(0, 80))}），改成對照評分要點自己評分。`);
@@ -6711,7 +6781,7 @@ function essaySelf(why) {
 function essaySelfDone() {
   const q = essayCur;
   const pts = q.pts.map((p, i) => { const v = (document.querySelector(`input[name="es${i}"]:checked`) || {}).value; return { got: v === 'full' ? p[1] : v === 'half' ? p[1] / 2 : 0, max: p[1], note: v === 'full' ? '自評：完整' : v === 'half' ? '自評：部分' : '自評：沒寫到' }; });
-  essayResult(q, pts, { ai: false });
+  const t = $('#eans'); essayResult(q, pts, { ai: false, arch: archLocal(q, t ? t.value : '') });
 }
 
 function essayRec(q, total, pts) {
@@ -6850,8 +6920,9 @@ function essayResult(q, pts, o) {
   essayRec(q, total, pts);
   const miss = pts.map((p, i) => [p, i]).filter(([p]) => p.got < p.max);
   let h = `<div class="panel"><div class="verdict ${pc >= 60 ? 'ok' : 'ng'}">${o.ai ? '🤖 AI 批改' : '✅ 自我評分'}：<b>${total}</b> ／ ${q.score} 分（${pc}%）</div>
-  <table class="etab"><tr><th>評分要點</th><th>得分</th></tr>${pts.map((p, i) => `<tr><td><b>${i + 1}.</b> ${esc(q.pts[i][0])}${p.note ? `<br><small>${p.got >= p.max ? '✔' : p.got > 0 ? '△' : '✘'} ${esc(p.note)}</small>` : ''}</td><td class="${p.got >= p.max ? 'eok' : p.got > 0 ? 'ehalf' : 'eng'}">${p.got}／${p.max}</td></tr>`).join('')}</table>`;
+  <table class="etab"><tr><th>評分要點</th><th>得分</th></tr>${pts.map((p, i) => `<tr><td><b>${i + 1}.</b> ${esc(q.pts[i][0])}${p.note ? `<br><small>${p.got >= p.max ? '✔' : p.got > 0 ? '△' : '✘'} ${esc(p.note)}</small>` : ''}${p.fix && p.got < p.max ? `<br><small class="efix">➕ 怎麼補：${esc(p.fix)}</small>` : ''}</td><td class="${p.got >= p.max ? 'eok' : p.got > 0 ? 'ehalf' : 'eng'}">${p.got}／${p.max}</td></tr>`).join('')}</table>`;
   if (o.ai && o.comment) h += `<p><b>閱卷評語：</b>${esc(o.comment)}</p>`;
+  h += archCheckHtml(o.arch, o.ai && o.arch && o.arch.ai);
   const tips = (o.tips || []).filter(Boolean);
   if (tips.length) h += `<div class="card30"><h4>📈 怎麼寫能多拿分</h4><ul style="margin:0;padding-left:20px">${tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`;
   else if (miss.length) h += `<div class="card30"><h4>📈 下次補上這些要點</h4><ul style="margin:0;padding-left:20px">${miss.map(([p, i]) => `<li>${esc(q.pts[i][0])}（${p.max - p.got} 分）</li>`).join('')}</ul></div>`;
@@ -6929,12 +7000,12 @@ async function gradeOne(q, ans, image) {
   for (let tries = 0; ; tries++) {
     const r = await fetch(api + '/grade', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout ? AbortSignal.timeout(75000) : undefined,
-      body: JSON.stringify({ q: { title: q.title, score: q.score, points: q.pts.map(p => ({ t: p[0], s: p[1] })), ref: q.ref.replace(/<br>/g, '\n') }, answer: ans, image: image || undefined })
+      body: JSON.stringify({ q: { title: q.title, score: q.score, points: q.pts.map(p => ({ t: p[0], s: p[1] })), ref: q.ref.replace(/<br>/g, '\n'), type: qTypeForGrade(q) }, answer: ans, image: image || undefined })
     });
     const j = await r.json().catch(() => ({}));
     if (r.status === 429 && tries < 2 && !/今天|每日|daily/i.test(j.detail || '')) { await new Promise(res => setTimeout(res, 20000)); continue; }
     if (!r.ok || !j.points) throw new Error(r.status === 429 ? (j.detail || 'AI 批改太頻繁或額度用完') : (j.detail || j.error || 'AI 批改失敗'));
-    return { pts: q.pts.map((p, i) => { const x = j.points.find(y => y.i === i) || {}; return { got: Math.min(p[1], Math.max(0, Number(x.got) || 0)), max: p[1], note: x.note || '' }; }), comment: j.comment || '', tips: (j.tips || []).filter(Boolean) };
+    return { pts: q.pts.map((p, i) => { const x = j.points.find(y => y.i === i) || {}; return { got: Math.min(p[1], Math.max(0, Number(x.got) || 0)), max: p[1], note: x.note || '', fix: x.fix || '' }; }), comment: j.comment || '', tips: (j.tips || []).filter(Boolean), arch: archMerge(q, j.arch, ans) };
   }
 }
 
@@ -6953,7 +7024,7 @@ async function paperSubmit() {
     const q = qs[n];
     if (!ans[n]) { c.res[n] = { pts: q.pts.map(x => ({ got: 0, max: x[1], note: '空白' })), ai: true, empty: true }; continue; }
     prog.textContent = `⏳ 批改第 ${n + 1} / ${qs.length} 題…`;
-    try { const g = await gradeOne(q, ans[n], await photoMerged('pa' + n, ans[n])); c.res[n] = { pts: g.pts, ai: true, comment: g.comment, tips: g.tips }; }
+    try { const g = await gradeOne(q, ans[n], await photoMerged('pa' + n, ans[n])); c.res[n] = { pts: g.pts, ai: true, comment: g.comment, tips: g.tips, arch: g.arch }; }
     catch (e) { c.res[n] = { self: true, err: String(e.message || e).slice(0, 80) }; }
   }
   prog.textContent = '';
@@ -7034,7 +7105,7 @@ function paperResult() {
   <table class="etab"><tr><th>題目</th><th>得分</th></tr>${qs.map((q, n) => `<tr><td><b>第 ${n + 1} 題</b> ${esc(q.title.slice(0, 40))}…${c.res[n].comment ? `<br><small>${esc(c.res[n].comment)}</small>` : ''}</td><td class="${sc[n] >= q.score * 0.8 ? 'eok' : sc[n] >= q.score * 0.6 ? 'ehalf' : 'eng'}">${sc[n]}／${q.score}</td></tr>`).join('')}</table>
   <details style="font-size:13px;color:var(--mute)"><summary>及格標準說明</summary><p>${PASS_RULE}</p></details></div>`;
   if (weakQ.length) h += `<div class="panel weak"><h2>📌 需要加強的地方</h2><p style="margin-top:0">以下題目得分未達 6 成，點進去看逐要點批改與參考答案，修改後單題再交一次：</p>${weakQ.map(([q, n]) => `<button class="btn ghost" onclick="essayAsk('${q.id}')">第 ${n + 1} 題（${sc[n]}／${q.score}）${esc(q.title.slice(0, 16))}…</button>`).join('')}</div>`;
-  h += `<div class="panel"><h2>📖 各題評分與參考答案</h2>${REF_NOTE}${qs.map((q, n) => `<details class="rv"><summary>第 ${n + 1} 題・${sc[n]}／${q.score} 分</summary><table class="etab">${c.res[n].pts.map((x, i) => `<tr><td>${esc(q.pts[i][0])}${x.note ? `<br><small>${esc(x.note)}</small>` : ''}</td><td class="${x.got >= x.max ? 'eok' : x.got > 0 ? 'ehalf' : 'eng'}">${x.got}／${x.max}</td></tr>`).join('')}</table><div class="eref">${q.ref}</div></details>`).join('')}</div>
+  h += `<div class="panel"><h2>📖 各題評分與參考答案</h2>${REF_NOTE}${qs.map((q, n) => `<details class="rv"><summary>第 ${n + 1} 題・${sc[n]}／${q.score} 分</summary><table class="etab">${c.res[n].pts.map((x, i) => `<tr><td>${esc(q.pts[i][0])}${x.note ? `<br><small>${esc(x.note)}</small>` : ''}${x.fix && x.got < x.max ? `<br><small class="efix">➕ 怎麼補：${esc(x.fix)}</small>` : ''}</td><td class="${x.got >= x.max ? 'eok' : x.got > 0 ? 'ehalf' : 'eng'}">${x.got}／${x.max}</td></tr>`).join('')}</table>${c.res[n].empty ? '' : archCheckHtml(c.res[n].arch || archLocal(q, (($('#pa' + n) || {}).value || '')), c.res[n].arch && c.res[n].arch.ai)}<div class="eref">${q.ref}</div></details>`).join('')}</div>
   ${afterExamHtml(qs, c.res, sc, { paper: p, len: qs.map((q, n) => (($('#pa' + n) || {}).value || '').trim().length) })}
   <div class="row"><button class="btn" onclick="paperStart('${p.id}')">再寫一次這份考卷</button><button class="btn ghost" onclick="essayHome()">回申論題</button></div>` + passEstHtml(p.cert);
   $('#pfb').innerHTML = h; $('#pfb').scrollIntoView({ behavior: 'smooth' });
@@ -7601,7 +7672,7 @@ function quickResult() {
   <p style="font-size:14px">${stage[1]}。本次 ${qs.length} 題、約 ${c.mins} 分鐘、作答 ${cnt} 字${c.res.some(r => r.selfd) ? '（含自評）' : ''}。正式考試每科 2 小時寫 4～5 題，每題約 25 分鐘，口說的內容要能寫成 300～600 字的分點答案。</p>
   <table class="etab"><tr><th>題目</th><th>得分</th></tr>${qs.map((q, n) => `<tr><td>${ESSAY_SUBJ[q.subj].icon} ${esc(q.title.slice(0, 36))}…${c.res[n].comment ? `<br><small>${esc(c.res[n].comment)}</small>` : ''}</td><td class="${sc[n] >= q.score * 0.6 ? 'eok' : 'eng'}">${sc[n]}／${q.score}</td></tr>`).join('')}</table></div>
   ${missed.length ? `<div class="panel weak"><h2>📌 這次漏掉的要點</h2><ul style="font-size:14px;padding-left:20px">${missed.slice(0, 10).map(m => `<li>${esc(m)}</li>`).join('')}</ul></div>` : ''}
-  <div class="panel"><h2>📖 各題評分與參考答案</h2>${REF_NOTE}${qs.map((q, n) => `<details class="rv"><summary>第 ${n + 1} 題・${sc[n]}／${q.score} 分</summary><table class="etab">${c.res[n].pts.map((x, i) => `<tr><td>${esc(q.pts[i][0])}${x.note ? `<br><small>${esc(x.note)}</small>` : ''}</td><td class="${x.got >= x.max ? 'eok' : x.got > 0 ? 'ehalf' : 'eng'}">${x.got}／${x.max}</td></tr>`).join('')}</table><div class="eref">${q.ref}</div><div class="row"><button class="btn ghost" onclick="essayAsk('${q.id}')">單題重寫這題</button></div></details>`).join('')}</div>
+  <div class="panel"><h2>📖 各題評分與參考答案</h2>${REF_NOTE}${qs.map((q, n) => `<details class="rv"><summary>第 ${n + 1} 題・${sc[n]}／${q.score} 分</summary><table class="etab">${c.res[n].pts.map((x, i) => `<tr><td>${esc(q.pts[i][0])}${x.note ? `<br><small>${esc(x.note)}</small>` : ''}${x.fix && x.got < x.max ? `<br><small class="efix">➕ 怎麼補：${esc(x.fix)}</small>` : ''}</td><td class="${x.got >= x.max ? 'eok' : x.got > 0 ? 'ehalf' : 'eng'}">${x.got}／${x.max}</td></tr>`).join('')}</table>${c.res[n].empty ? '' : archCheckHtml(c.res[n].arch || archLocal(q, (($('#qa' + n) || {}).value || '')), c.res[n].arch && c.res[n].arch.ai)}<div class="eref">${q.ref}</div><div class="row"><button class="btn ghost" onclick="essayAsk('${q.id}')">單題重寫這題</button></div></details>`).join('')}</div>
   ${afterExamHtml(qs, c.res, sc, { cert: c.cert, len: qs.map((q, n) => (($('#qa' + n) || {}).value || '').trim().length) })}
   <div class="row"><button class="btn pri" onclick="quickStart('${c.cert}')">🎤 再測一次（換題）</button><button class="btn ghost" onclick="essayHome()">回申論作答</button></div>` + passEstHtml(c.cert);
   $('#qfb').scrollIntoView({ behavior: 'smooth' });
