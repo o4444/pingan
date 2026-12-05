@@ -44,7 +44,7 @@ nav button{white-space:nowrap}
 .etab{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}.etab th,.etab td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
 .etab td:last-child,.etab th:last-child{text-align:right;white-space:nowrap;font-weight:700}.etab small{color:var(--mute)}
 .eok{color:var(--ok)}.ehalf{color:#b07800}.eng{color:var(--ng)}
-.eref{background:var(--bluebg);border-radius:10px;padding:12px 14px;font-size:15px}
+.eref{background:var(--bluebg);border-radius:10px;padding:12px 14px;font-size:15px}.eref .lvt{color:var(--mute);font-size:12px;white-space:nowrap}.lawbox{margin-top:8px;border:1px dashed #b9c3d6;border-radius:10px;padding:8px 12px;font-size:13.5px}.lawbox ul{margin:4px 0;padding-left:20px}.lawbox a{color:var(--blue)}.lawnote{background:#fff6e5;border-radius:8px;padding:6px 10px;margin-top:6px}.lawchk{margin:6px 0 0;font-size:12px;color:var(--mute)}
 .ptimer{position:sticky;top:64px;z-index:5;display:inline-block;margin-top:8px;background:var(--ink);color:#fff;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700}.ptimer.over{background:var(--ng)}
 .cnote{background:#fff7e0;border-left:4px solid #e0a800;border-radius:8px;padding:6px 10px;font-size:13px;color:#7a5a00;margin-bottom:10px}
 .cnote a{color:var(--blue);cursor:pointer;text-decoration:underline}
@@ -6487,6 +6487,96 @@ const GRADE_API_DEFAULT = 'https://pingan.mrchenshenhao.workers.dev';
 const gradeApi = () => { try { return (localStorage.getItem('pe_grade_api') || GRADE_API_DEFAULT).trim().replace(/\/+$/, ''); } catch (e) { return GRADE_API_DEFAULT; } };
 const ESSAY_MAX = 3000;
 const REF_NOTE = '<p class="refnote">⚠️ 參考答案為本站依法規與教材自行整理（部分由 AI 協助撰寫），<b>非考選部官方標準答案</b>（考選部未公布申論題標準答案），僅供練習對照。</p>';
+// ===== 法規與標準版本標註（2026-12-05 依全國法規資料庫 law.moj.gov.tw 查核）=====
+// 每部法規：[全名, 最新修正（或發布）日期, pcode, 簡稱...]；修法後只要改這張表，參考答案、AI 批改與示範答案都會跟著更新
+const LAW_CHECKED = '115.12.05';
+const LAW_VER = [
+  ['職業安全衛生法', '114.12.19', 'N0060001', '職安法'],
+  ['職業安全衛生法施行細則', '115.06.26', 'N0060002', '職安法施行細則'],
+  ['職業安全衛生設施規則', '115.06.30', 'N0060009', '設施規則'],
+  ['營造安全衛生設施標準', '115.06.30', 'N0060014', '營造標準'],
+  ['職業安全衛生管理辦法', '115.06.29', 'N0060027', '安管辦法'],
+  ['職業安全衛生教育訓練規則', '115.06.25', 'N0060010', '教育訓練規則'],
+  ['勞工健康保護規則', '115.06.26', 'N0060022'],
+  ['勞工作業環境監測實施辦法', '115.06.12', 'N0060033', '作業環境監測實施辦法'],
+  ['勞工作業場所容許暴露標準', '114.04.11', 'N0060004', '容許暴露標準'],
+  ['危害性化學品標示及通識規則', '115.08.26', 'N0060054', '危害通識規則'],
+  ['危害性化學品評估及分級管理辦法', '103.12.31', 'N0060070', '分級管理辦法'],
+  ['製程安全評估定期實施辦法', '109.07.17', 'N0060071'],
+  ['危險性機械及設備安全檢查規則', '114.12.23', 'N0060039'],
+  ['有機溶劑中毒預防規則', '114.05.14', 'N0060017', '有機則'],
+  ['特定化學物質危害預防標準', '110.09.16', 'N0060015', '特化標準'],
+  ['四烷基鉛中毒預防規則', '111.06.29', 'N0060019'],
+  ['鉛中毒預防規則', '113.06.13', 'N0060018'],
+  ['缺氧症預防規則', '103.06.26', 'N0060020'],
+  ['粉塵危害預防標準', '103.06.25', 'N0060021'],
+  ['高溫作業勞工作息時間標準', '103.07.01', 'N0060007'],
+  ['起重升降機具安全規則', '109.08.20', 'N0060013'],
+  ['高壓氣體勞工安全規則', '111.09.14', 'N0060030'],
+  ['高架作業勞工保護措施標準', '103.06.25', 'N0060029'],
+  ['鍋爐及壓力容器安全規則', '103.07.01', 'N0060011'],
+  ['機械設備器具安全標準', '111.05.11', 'N0060034'],
+  ['異常氣壓危害預防標準', '103.06.25', 'N0060026'],
+  ['精密作業勞工視機能保護設施標準', '103.06.30', 'N0060012'],
+  ['重體力勞動作業勞工保護措施標準', '103.06.30', 'N0060016'],
+  ['職業安全衛生標示設置準則', '103.07.02', 'N0060023'],
+  ['工業用機器人危害預防標準', '107.02.14', 'N0060025'],
+  ['妊娠與分娩後女性及未滿十八歲勞工禁止從事危險性或有害性工作認定標準', '114.11.20', 'N0060032'],
+  ['管制性化學品之指定及運作許可管理辦法', '103.12.31', 'N0060068'],
+  ['新化學物質登記管理辦法', '114.08.08', 'N0060069'],
+  ['勞動檢查法', '109.06.10', 'N0070001'],
+  ['勞工職業災害保險及保護法', '110.04.30', 'N0050031', '災保法'],
+  ['職業災害勞工保護法', '', '', '職保法'], // 已停止適用，見 LAW_NOTE
+];
+// 修法提醒：題目年度 < y 才顯示（題目寫的是修法前的規定）；只放已查證的重點
+const LAW_NOTE = [
+  { law: '職業安全衛生法', y: 115, d: '114.12.19 修正公布', t: '部分條次、項次已調整（例如職業安全衛生管理辦法的授權依據由第 23 條第 4 項改為第 5 項），各子法也陸續配合修正。作答引用條次請以現行條文為準。' },
+  { law: '職業安全衛生管理辦法', y: 116, d: '115.06.29 修正', t: '增訂應實施一般性風險評估，並依結果訂定職業安全衛生管理計畫；強化變更管理、採購管理、承攬管理及緊急應變計畫內容；自動檢查新增移動式起重機迴轉裝置、加熱設備、施工架壁連座、協同作業機器人及氧乙炔等項目。' },
+  { law: '勞工健康保護規則', y: 116, d: '115.06.26 全文修正', t: '自 115.07.01 起分階段施行（部分條文 116.07.01、117.01.01 施行）；勞工健康服務人員擴大為醫師、護理人員、心理師、物理治療師、職能治療師或公共衛生師。' },
+  { law: '勞工作業環境監測實施辦法', y: 116, d: '115.06.12 修正', t: '新增 1-溴丙烷、甲醛、環氧乙烷等 13 項有害物納入定期監測；鑄造、人造石等指定行業增列結晶型游離二氧化矽監測；監測結果達容許暴露標準以上者，頻率由每 6 個月縮短為每 3 個月；應組成監測評估小組的事業單位由勞工 500 人以上降為 300 人以上（部分條文 116.01.01 施行）。' },
+  { law: '危害性化學品標示及通識規則', y: 116, d: '115.08.26 修正', t: '附表一（分類及標示要項）、附表四（安全資料表內容）依聯合國 GHS 紫皮書第 8 版修正，118.01.01 施行；施行前仍適用舊附表。' },
+  { law: '職業災害勞工保護法', y: 999, d: '已停止適用', t: '由「勞工職業災害保險及保護法」取代（110.04.30 公布、111.05.01 施行），作答請改引新法。' },
+];
+const LAW_RE = (() => {
+  const alts = [];
+  LAW_VER.forEach(([n, , , ...ab]) => [n, ...ab].forEach(a => alts.push(a)));
+  alts.sort((a, b) => b.length - a.length);
+  // 以「法」結尾的名稱後面接「令、規、施行細則」時是泛稱或另一部法規，不算
+  return new RegExp(alts.map(a => a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (a.endsWith('法') ? '(?![令規]|施行細則)' : '')).join('|'), 'g');
+})();
+const LAW_BY = (() => { const m = {}; LAW_VER.forEach(r => { const [n, , , ...ab] = r; [n, ...ab].forEach(a => { m[a] = r; }); }); return m; })();
+const lawUrl = r => r[2] ? `https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=${r[2]}` : 'https://law.moj.gov.tw/';
+const lawVerTxt = r => r[1] ? `${r[1]} ${r[2] === 'N0060070' || r[2] === 'N0060068' ? '發布' : r[2] === 'N0050031' ? '公布' : '修正'}` : '已停止適用';
+const qYear = q => { const m = /^(\d{3}) 年/.exec(q.src || ''); return m ? +m[1] : 0; };
+// 這題引用了哪些法規（題目＋參考答案＋評分要點），依出現順序
+function qLaws(q) {
+  if (q._laws) return q._laws;
+  const txt = [q.title, (q.pts || []).map(p => p[0]).join('、'), String(q.ref || '').replace(/<[^>]+>/g, '')].join('\n'), seen = [];
+  for (const m of txt.matchAll(LAW_RE)) { const r = LAW_BY[m[0]]; if (r && !seen.includes(r)) seen.push(r); }
+  return (q._laws = seen);
+}
+function qLawNotes(q) {
+  const y = qYear(q), names = qLaws(q).map(r => r[0]);
+  return LAW_NOTE.filter(n => names.includes(n.law) && (y ? y < n.y : n.y === 999 || n.y > 115));
+}
+// 參考答案：每部法規第一次出現時加上版本（只動文字、不動 HTML 標籤）
+function lawTag(html) {
+  const done = new Set();
+  return String(html).split(/(<[^>]+>)/).map(part => part.startsWith('<') ? part : part.replace(LAW_RE, m => {
+    const r = LAW_BY[m]; if (!r || done.has(r)) return m; done.add(r);
+    return `${m}<span class="lvt">（${r[1] ? lawVerTxt(r) : '已停止適用'}）</span>`;
+  })).join('');
+}
+function lawBox(q) {
+  const ls = qLaws(q); if (!ls.length) return '';
+  const y = qYear(q), notes = qLawNotes(q);
+  let h = `<div class="lawbox"><b>📜 本題引用法規版本</b><ul>${ls.map(r => `<li><a href="${lawUrl(r)}" target="_blank" rel="noopener">${r[0]}</a>：${lawVerTxt(r)}</li>`).join('')}</ul>`;
+  if (notes.length) h += `<div class="lawnote"><b>⚠️ ${y ? `本題為 ${y} 年考題，以下法規已修正` : '近期修法提醒'}</b>（參考答案若與下列不同，<b>以現行規定為準</b>）<ul>${notes.map(n => `<li><b>${n.law}</b>（${n.d}）：${n.t}</li>`).join('')}</ul></div>`;
+  return h + `<p class="lawchk">版本為本站 ${LAW_CHECKED} 依全國法規資料庫查核，點法規名稱可看現行條文；考試以考選部公告之命題依據為準。</p></div>`;
+}
+const refHTML = q => `<div class="eref">${lawTag(q.ref)}</div>${lawBox(q)}`;
+// 送 AI 批改／示範答案時一併帶入版本表與修法提醒
+const lawForAI = q => ({ laws: qLaws(q).filter(r => r[1]).map(r => `${r[0]}（${lawVerTxt(r)}）`), lawNote: qLawNotes(q).map(n => `${n.law}（${n.d}）：${n.t}`).join('\n').slice(0, 600) || undefined });
 let essayLast = null;
 // ---------- 🏆 高分答題架構＋AI 示範答案（/model，存在本機快取） ----------
 // ---------- 🧭 申論題型拆解＋依題型的建議作答架構（技師級作答輔導） ----------
@@ -6571,7 +6661,7 @@ async function modelShow(id) {
     const api = gradeApi(); if (!api) { out.textContent = '尚未設定 AI 服務。'; return; }
     b.disabled = true; out.textContent = '⏳ AI 撰寫示範答案中，約 20～40 秒…';
     try {
-      const r = await fetch(api + '/model', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: { title: q.title, score: q.score, points: q.pts.map(p => ({ t: p[0], s: p[1] })), ref: q.ref.replace(/<br>/g, '\n').replace(/<[^>]+>/g, '') } }) });
+      const r = await fetch(api + '/model', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: { title: q.title, score: q.score, points: q.pts.map(p => ({ t: p[0], s: p[1] })), ref: q.ref.replace(/<br>/g, '\n').replace(/<[^>]+>/g, ''), ...lawForAI(q) } }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.text) throw new Error(r.status === 429 ? '太頻繁了，請稍後再試' : (j.detail || j.error || r.status));
       t = j.text; try { localStorage.setItem(k, t); } catch (e) {}
@@ -6756,7 +6846,7 @@ async function essayGrade() {
   try {
     const r = await fetch(api + '/grade', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout ? AbortSignal.timeout(75000) : undefined,
-      body: JSON.stringify({ q: { title: q.title, score: q.score, points: q.pts.map(p => ({ t: p[0], s: p[1] })), ref: q.ref.replace(/<br>/g, '\n'), type: qTypeForGrade(q) }, answer: ans, image: (await photoMerged('eans', ans)) || undefined })
+      body: JSON.stringify({ q: { title: q.title, score: q.score, points: q.pts.map(p => ({ t: p[0], s: p[1] })), ref: q.ref.replace(/<br>/g, '\n'), type: qTypeForGrade(q), ...lawForAI(q) }, answer: ans, image: (await photoMerged('eans', ans)) || undefined })
     });
     essayLast = { q, ans };
     const j = await r.json().catch(() => ({}));
@@ -6931,7 +7021,7 @@ function essayResult(q, pts, o) {
   if (miss.length) { const more = essayPicks(q.subj, 3).filter(x => x.id !== q.id).slice(0, 2); h += `<div class="panel weak" style="margin-top:12px"><h2>📌 需要加強的地方</h2><p style="margin-top:0">這次缺了 <b>${miss.length}</b> 個要點，共少拿 ${Math.round(miss.reduce((s, [p]) => s + p.max - p.got, 0) * 2) / 2} 分。先看下方參考答案，把缺的要點用自己的話補進答案再交一次。</p>${more.map(x => `<button class="btn ghost" onclick="essayAsk('${x.id}')">✍️ 同科再寫：${esc(x.title.slice(0, 16))}…</button>`).join('')}</div>`; }
   h += fixAfterHtml(q, pc) + coachNoteHtml();
   if (pc < 60 && isPro()) { const sc2 = sameConcept(q)[0]; if (sc2) h += `<div class="row"><button class="btn" onclick="essayAsk('${sc2.id}')">🔁 同觀念再出一題：${esc(sc2.title.slice(0, 18))}…</button></div>`; }
-  h += `<h3 style="margin:18px 0 6px">📖 參考答案與解析</h3>${REF_NOTE}<div class="eref">${q.ref}</div>
+  h += `<h3 style="margin:18px 0 6px">📖 參考答案與解析</h3>${REF_NOTE}${refHTML(q)}
   <div class="row"><button class="btn" id="mdlBtn" onclick="modelShow('${q.id}')">✨ 看高分示範答案（考場格式）</button></div><div id="mdlOut"></div>
   ${o.ai ? `<details class="panel" style="margin-top:10px"><summary><b>🔁 檢查 AI 給分穩不穩</b>　<small style="color:var(--mute)">同一份答案再批 2 次比較分數</small></summary><p style="font-size:13px;margin:6px 0">AI 閱卷可能有些微起伏。按下後會用同一份答案再批改 2 次（約 1 分鐘，會用掉 2 次批改額度），比較 3 次分數差多少。</p><div class="row" style="margin-top:0"><button class="btn" id="stabBtn" onclick="essayStability(${total})">開始檢查</button></div><div id="stabOut" style="font-size:14px"></div></details>` : ''}
   <p style="font-size:13px;color:var(--mute)">${o.ai ? `批改引擎：${esc(o.engine || 'AI')}。` : ''}分數僅供練習參考；法規條文與數值以全國法規資料庫現行條文為準。</p>
@@ -7098,7 +7188,7 @@ async function gradeOne(q, ans, image) {
   for (let tries = 0; ; tries++) {
     const r = await fetch(api + '/grade', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout ? AbortSignal.timeout(75000) : undefined,
-      body: JSON.stringify({ q: { title: q.title, score: q.score, points: q.pts.map(p => ({ t: p[0], s: p[1] })), ref: q.ref.replace(/<br>/g, '\n'), type: qTypeForGrade(q) }, answer: ans, image: image || undefined })
+      body: JSON.stringify({ q: { title: q.title, score: q.score, points: q.pts.map(p => ({ t: p[0], s: p[1] })), ref: q.ref.replace(/<br>/g, '\n'), type: qTypeForGrade(q), ...lawForAI(q) }, answer: ans, image: image || undefined })
     });
     const j = await r.json().catch(() => ({}));
     if (r.status === 429 && tries < 2 && !/今天|每日|daily/i.test(j.detail || '')) { await new Promise(res => setTimeout(res, 20000)); continue; }
@@ -7203,7 +7293,7 @@ function paperResult() {
   <table class="etab"><tr><th>題目</th><th>得分</th></tr>${qs.map((q, n) => `<tr><td><b>第 ${n + 1} 題</b> ${esc(q.title.slice(0, 40))}…${c.res[n].comment ? `<br><small>${esc(c.res[n].comment)}</small>` : ''}</td><td class="${sc[n] >= q.score * 0.8 ? 'eok' : sc[n] >= q.score * 0.6 ? 'ehalf' : 'eng'}">${sc[n]}／${q.score}</td></tr>`).join('')}</table>
   <details style="font-size:13px;color:var(--mute)"><summary>及格標準說明</summary><p>${PASS_RULE}</p></details></div>`;
   if (weakQ.length) h += `<div class="panel weak"><h2>📌 需要加強的地方</h2><p style="margin-top:0">以下題目得分未達 6 成，點進去看逐要點批改與參考答案，修改後單題再交一次：</p>${weakQ.map(([q, n]) => `<button class="btn ghost" onclick="essayAsk('${q.id}')">第 ${n + 1} 題（${sc[n]}／${q.score}）${esc(q.title.slice(0, 16))}…</button>`).join('')}</div>`;
-  h += `<div class="panel"><h2>📖 各題評分與參考答案</h2>${REF_NOTE}${qs.map((q, n) => `<details class="rv"><summary>第 ${n + 1} 題・${sc[n]}／${q.score} 分</summary><table class="etab">${c.res[n].pts.map((x, i) => `<tr><td>${esc(q.pts[i][0])}${x.note ? `<br><small>${esc(x.note)}</small>` : ''}${x.fix && x.got < x.max ? `<br><small class="efix">➕ 怎麼補：${esc(x.fix)}</small>` : ''}</td><td class="${x.got >= x.max ? 'eok' : x.got > 0 ? 'ehalf' : 'eng'}">${x.got}／${x.max}</td></tr>`).join('')}</table>${c.res[n].empty ? '' : archCheckHtml(c.res[n].arch || archLocal(q, (($('#pa' + n) || {}).value || '')), c.res[n].arch && c.res[n].arch.ai)}<div class="eref">${q.ref}</div></details>`).join('')}</div>
+  h += `<div class="panel"><h2>📖 各題評分與參考答案</h2>${REF_NOTE}${qs.map((q, n) => `<details class="rv"><summary>第 ${n + 1} 題・${sc[n]}／${q.score} 分</summary><table class="etab">${c.res[n].pts.map((x, i) => `<tr><td>${esc(q.pts[i][0])}${x.note ? `<br><small>${esc(x.note)}</small>` : ''}${x.fix && x.got < x.max ? `<br><small class="efix">➕ 怎麼補：${esc(x.fix)}</small>` : ''}</td><td class="${x.got >= x.max ? 'eok' : x.got > 0 ? 'ehalf' : 'eng'}">${x.got}／${x.max}</td></tr>`).join('')}</table>${c.res[n].empty ? '' : archCheckHtml(c.res[n].arch || archLocal(q, (($('#pa' + n) || {}).value || '')), c.res[n].arch && c.res[n].arch.ai)}${refHTML(q)}</details>`).join('')}</div>
   ${afterExamHtml(qs, c.res, sc, { paper: p, len: qs.map((q, n) => (($('#pa' + n) || {}).value || '').trim().length) })}
   <div class="row"><button class="btn" onclick="paperStart('${p.id}')">再寫一次這份考卷</button><button class="btn ghost" onclick="essayHome()">回申論題</button></div>` + passEstHtml(p.cert);
   $('#pfb').innerHTML = h; $('#pfb').scrollIntoView({ behavior: 'smooth' });
@@ -7770,7 +7860,7 @@ function quickResult() {
   <p style="font-size:14px">${stage[1]}。本次 ${qs.length} 題、約 ${c.mins} 分鐘、作答 ${cnt} 字${c.res.some(r => r.selfd) ? '（含自評）' : ''}。正式考試每科 2 小時寫 4～5 題，每題約 25 分鐘，口說的內容要能寫成 300～600 字的分點答案。</p>
   <table class="etab"><tr><th>題目</th><th>得分</th></tr>${qs.map((q, n) => `<tr><td>${ESSAY_SUBJ[q.subj].icon} ${esc(q.title.slice(0, 36))}…${c.res[n].comment ? `<br><small>${esc(c.res[n].comment)}</small>` : ''}</td><td class="${sc[n] >= q.score * 0.6 ? 'eok' : 'eng'}">${sc[n]}／${q.score}</td></tr>`).join('')}</table></div>
   ${missed.length ? `<div class="panel weak"><h2>📌 這次漏掉的要點</h2><ul style="font-size:14px;padding-left:20px">${missed.slice(0, 10).map(m => `<li>${esc(m)}</li>`).join('')}</ul></div>` : ''}
-  <div class="panel"><h2>📖 各題評分與參考答案</h2>${REF_NOTE}${qs.map((q, n) => `<details class="rv"><summary>第 ${n + 1} 題・${sc[n]}／${q.score} 分</summary><table class="etab">${c.res[n].pts.map((x, i) => `<tr><td>${esc(q.pts[i][0])}${x.note ? `<br><small>${esc(x.note)}</small>` : ''}${x.fix && x.got < x.max ? `<br><small class="efix">➕ 怎麼補：${esc(x.fix)}</small>` : ''}</td><td class="${x.got >= x.max ? 'eok' : x.got > 0 ? 'ehalf' : 'eng'}">${x.got}／${x.max}</td></tr>`).join('')}</table>${c.res[n].empty ? '' : archCheckHtml(c.res[n].arch || archLocal(q, (($('#qa' + n) || {}).value || '')), c.res[n].arch && c.res[n].arch.ai)}<div class="eref">${q.ref}</div><div class="row"><button class="btn ghost" onclick="essayAsk('${q.id}')">單題重寫這題</button></div></details>`).join('')}</div>
+  <div class="panel"><h2>📖 各題評分與參考答案</h2>${REF_NOTE}${qs.map((q, n) => `<details class="rv"><summary>第 ${n + 1} 題・${sc[n]}／${q.score} 分</summary><table class="etab">${c.res[n].pts.map((x, i) => `<tr><td>${esc(q.pts[i][0])}${x.note ? `<br><small>${esc(x.note)}</small>` : ''}${x.fix && x.got < x.max ? `<br><small class="efix">➕ 怎麼補：${esc(x.fix)}</small>` : ''}</td><td class="${x.got >= x.max ? 'eok' : x.got > 0 ? 'ehalf' : 'eng'}">${x.got}／${x.max}</td></tr>`).join('')}</table>${c.res[n].empty ? '' : archCheckHtml(c.res[n].arch || archLocal(q, (($('#qa' + n) || {}).value || '')), c.res[n].arch && c.res[n].arch.ai)}${refHTML(q)}<div class="row"><button class="btn ghost" onclick="essayAsk('${q.id}')">單題重寫這題</button></div></details>`).join('')}</div>
   ${afterExamHtml(qs, c.res, sc, { cert: c.cert, len: qs.map((q, n) => (($('#qa' + n) || {}).value || '').trim().length) })}
   <div class="row"><button class="btn pri" onclick="quickStart('${c.cert}')">🎤 再測一次（換題）</button><button class="btn ghost" onclick="essayHome()">回申論作答</button></div>` + passEstHtml(c.cert);
   $('#qfb').scrollIntoView({ behavior: 'smooth' });
