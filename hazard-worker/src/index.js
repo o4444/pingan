@@ -40,7 +40,7 @@
  *   GET  /health    → { ok, engines, perIpDailyLimit }（給你自己在瀏覽器測試，不含任何金鑰）
  *   GET  /providers → { providers: ["auto", ...] }
  *   POST /analyze   { provider, prompt, image(dataURL), stage? } → { text, engine }
- *   POST /grade     { q: { title, score, points: [{ t, s }], ref, type?: { n, secs: [段落] } }, answer }
+ *   POST /grade     { q: { title, score, points: [{ t, s }], ref, type?: { n, secs: [段落] }, laws?: ["法規名稱（115.06.30 修正）"], lawNote? }, answer }
  *                   → { points: [{ i, got, max, note, fix, err? (觀念|法條|計算|架構) }], total, max, comment, tips, arch?: [{ i, ok, why }], engine }
  *                   技師申論題 AI 批改（pe/ 小家教）：提示詞在這裡組，只回逐要點分數 JSON，不能當一般 AI 代理
  *   POST /redeem    { code } → { ok }：截圖解鎖成功時發的跨裝置解鎖碼（HMAC 驗證，不存資料）
@@ -498,7 +498,10 @@ function checkGrade(body) {
     const n = str(q.type.n, 20), secs = q.type.secs.slice(0, 8).map((x) => str(x, 60)).filter(Boolean);
     if (n && secs.length) type = { n, secs };
   }
-  return { title, ref, answer, score, points, type };
+  // 法規版本：前端依本站法規版本表帶入「法規名稱（115.06.30 修正）」，讓 AI 引用時標示版本
+  const laws = Array.isArray(q.laws) ? q.laws.slice(0, 12).map((x) => str(x, 60)).filter(Boolean) : [];
+  const lawNote = str(q.lawNote, 600) || "";
+  return { title, ref, answer, score, points, type, laws, lawNote };
 }
 
 function modelPrompt(g) {
@@ -510,13 +513,15 @@ function modelPrompt(g) {
     "3. 適合用流程圖或表格時，用文字表格（以「｜」分隔欄位）或【流程：A → B → C】表示。",
     `4. 長度配合配分 ${g.score} 分，約 ${g.score * 25}～${g.score * 35} 字，不要灌水。`,
     "5. 只能使用參考答案與評分要點中的事實；法規條次或數值不確定時不要寫條次，不可編造。",
-    "6. 只輸出 JSON：{\"answer\":\"示範答案全文，換行用 \\n\"}",
+    "6. 引用法規一律寫法規全名（不用「職安法」「設施規則」等簡稱），並在每部法規第一次出現時標示版本，例如「職業安全衛生設施規則（115.06.30 修正）」；版本日期只能使用【法規版本】所列，清單沒有的法規只寫名稱、不寫日期。若【修法提醒】指出參考答案的規定已修正，示範答案要依現行規定寫。",
+    "7. 只輸出 JSON：{\"answer\":\"示範答案全文，換行用 \\n\"}",
     "",
     `【題目】（${g.score} 分）${g.title}`,
     "【評分要點】",
     ...g.points.map((x, i) => `${i + 1}. ${x.t}（${x.s} 分）`),
     "【參考答案】",
     g.ref,
+    ...lawBlock(g),
   ].join("\n");
 }
 
@@ -534,6 +539,7 @@ function gradePrompt(g, withImage) {
     ...(g.type ? ["8. 另依【建議作答架構】逐段檢查考生答案是否有寫到該段落（有實質內容才算，只寫標題不算），回傳 arch；架構只用來講評，不影響各要點給分。"] : []),
     ...(withImage ? ["9. 附圖是考生手寫答案的原始照片，【考生答案】文字是辨識結果。文字中的 □ 或明顯辨識錯字，請以照片內容為準，不可因辨識錯誤扣分；照片中的流程圖、失誤樹也可作為得分依據。"] : []),
     "10. 沒拿滿分的要點另給 err 錯誤類型（只能填一個）：「觀念」＝觀念錯誤或理解不足；「法條」＝漏寫或寫錯法規名稱、條次、法定數值或期限；「計算」＝公式、代入、單位或答案錯誤；「架構」＝內容大致知道但沒分點、段落混亂或漏掉應有的段落。滿分的 err 留空。",
+    "11. note、fix、comment、tips 提到法規時寫法規全名，並標示版本，例如「職業安全衛生設施規則（115.06.30 修正）」；版本日期只能使用【法規版本】所列，清單沒有的法規只寫名稱。考生依現行規定作答，即使與較舊的參考答案不同，仍視為正確、不扣分。",
     "",
     "【題目】（配分 " + g.score + " 分）",
     g.title,
@@ -544,6 +550,7 @@ function gradePrompt(g, withImage) {
     "【參考答案（僅供閱卷委員參考）】",
     g.ref,
     "",
+    ...lawBlock(g),
     ...(g.type ? ["【題型】" + g.type.n, "【建議作答架構】", ...g.type.secs.map((x, i) => i + ". " + x), ""] : []),
     "【考生答案】",
     "<answer>",
@@ -555,6 +562,13 @@ function gradePrompt(g, withImage) {
       ? '{"points":[{"i":0,"got":2.5,"note":"寫到什麼、缺什麼或錯在哪（50 字內）","fix":"要補上什麼才能拿滿（40 字內，滿分留空）","err":"觀念｜法條｜計算｜架構（滿分留空）"}],"arch":[{"i":0,"ok":true,"why":"缺少時說明該補什麼（30 字內）"}],"comment":"整體評語，點出最該補的架構段落與要點（60 字內）","tips":["怎麼寫能多拿分，最多 3 點，每點 40 字內"]}'
       : '{"points":[{"i":0,"got":2.5,"note":"寫到什麼、缺什麼或錯在哪（50 字內）","fix":"要補上什麼才能拿滿（40 字內，滿分留空）","err":"觀念｜法條｜計算｜架構（滿分留空）"}],"comment":"整體評語（60 字內）","tips":["怎麼寫能多拿分，最多 3 點，每點 40 字內"]}',
   ].join("\n");
+}
+
+function lawBlock(g) {
+  const out = [];
+  if (g.laws && g.laws.length) out.push("【法規版本】（本站依全國法規資料庫整理的現行版本）", ...g.laws.map((x) => "- " + x), "");
+  if (g.lawNote) out.push("【修法提醒】", g.lawNote, "");
+  return out;
 }
 
 const ERR_TAGS = ["觀念", "法條", "計算", "架構"];
