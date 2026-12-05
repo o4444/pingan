@@ -6779,7 +6779,7 @@ function essayHome(subj) {
   mock = null; drill = null; essayCur = null; essaySubj = subj || null; setNav('essay');
   const subs = Object.entries(ESSAY_SUBJ).filter(([k, s]) => curCert === 'all' || s.cert === curCert || (s.cert === 'law' && curCert !== 'law'));
   const qs = ESSAYS.filter(essayInCert), done = qs.filter(q => S.essay[q.id]);
-  let h = `<h1>✍️ 申論題 AI 批改</h1>${certBar().replace(/setCert\('(\w+)'\)/g, "setCert('$1');essayHome()")}<p class="sub" style="margin-bottom:4px">目前：<b>${certName()}</b>　共 ${qs.length} 題（📜 歷屆 ${qs.filter(q => srcKind(q) === 'past').length}、🔥 趨勢 ${qs.filter(q => srcKind(q) === 'hot').length}）。交卷後 AI 依評分要點逐點批改。</p>${proBar()}`;
+  let h = `<h1>✍️ 申論題 AI 批改</h1>${certBar().replace(/setCert\('(\w+)'\)/g, "setCert('$1');essayHome()")}<p class="sub" style="margin-bottom:4px">目前：<b>${certName()}</b>　${(ys => ys.length ? `收錄 ${Math.min(...ys)}～${Math.max(...ys)} 年歷屆原題＋趨勢題` : '收錄歷屆原題＋趨勢題')(PAPERS.filter(paperInCert).map(p => p.year))}。交卷後 AI 依評分要點逐點批改。</p>${proBar()}`;
   if (done.length) { const sum = done.reduce((s, q) => s + S.essay[q.id].last, 0), max = done.reduce((s, q) => s + q.score, 0); h += `<div class="stat"><div><b>${done.length}</b><small>已作答題數</small></div><div><b>${Math.round(sum / max * 100)}%</b><small>最近一次平均得分率</small></div><div><b>${done.filter(q => S.essay[q.id].last / q.score < 0.6).length}</b><small>未達 60% 的題目</small></div></div>`; }
   h += dailyHtml();
   h += coachHomeHtml();
