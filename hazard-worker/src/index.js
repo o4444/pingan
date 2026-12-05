@@ -41,7 +41,7 @@
  *   GET  /providers → { providers: ["auto", ...] }
  *   POST /analyze   { provider, prompt, image(dataURL), stage? } → { text, engine }
  *   POST /grade     { q: { title, score, points: [{ t, s }], ref, type?: { n, secs: [段落] } }, answer }
- *                   → { points: [{ i, got, max, note, fix }], total, max, comment, tips, arch?: [{ i, ok, why }], engine }
+ *                   → { points: [{ i, got, max, note, fix, err? (觀念|法條|計算|架構) }], total, max, comment, tips, arch?: [{ i, ok, why }], engine }
  *                   技師申論題 AI 批改（pe/ 小家教）：提示詞在這裡組，只回逐要點分數 JSON，不能當一般 AI 代理
  *   POST /redeem    { code } → { ok }：截圖解鎖成功時發的跨裝置解鎖碼（HMAC 驗證，不存資料）
  *   POST /model     { q } → { text, engine }：技師申論題「高分示範答案」（依評分要點與參考答案改寫成考場答題格式）
@@ -533,6 +533,7 @@ function gradePrompt(g, withImage) {
     "7. 每個要點的 note 要具體講評：考生寫到了什麼、缺了什麼或哪裡寫錯；沒拿滿分的要點另寫 fix，說明要補上哪個關鍵詞、法條、數值或做法才能拿滿（滿分的 fix 留空）。不要寫「說明不夠完整」這類籠統評語。",
     ...(g.type ? ["8. 另依【建議作答架構】逐段檢查考生答案是否有寫到該段落（有實質內容才算，只寫標題不算），回傳 arch；架構只用來講評，不影響各要點給分。"] : []),
     ...(withImage ? ["9. 附圖是考生手寫答案的原始照片，【考生答案】文字是辨識結果。文字中的 □ 或明顯辨識錯字，請以照片內容為準，不可因辨識錯誤扣分；照片中的流程圖、失誤樹也可作為得分依據。"] : []),
+    "10. 沒拿滿分的要點另給 err 錯誤類型（只能填一個）：「觀念」＝觀念錯誤或理解不足；「法條」＝漏寫或寫錯法規名稱、條次、法定數值或期限；「計算」＝公式、代入、單位或答案錯誤；「架構」＝內容大致知道但沒分點、段落混亂或漏掉應有的段落。滿分的 err 留空。",
     "",
     "【題目】（配分 " + g.score + " 分）",
     g.title,
@@ -551,11 +552,12 @@ function gradePrompt(g, withImage) {
     "",
     "只輸出 JSON，不要其他文字，格式如下（points 必須涵蓋每一個要點編號）：",
     g.type
-      ? '{"points":[{"i":0,"got":2.5,"note":"寫到什麼、缺什麼或錯在哪（50 字內）","fix":"要補上什麼才能拿滿（40 字內，滿分留空）"}],"arch":[{"i":0,"ok":true,"why":"缺少時說明該補什麼（30 字內）"}],"comment":"整體評語，點出最該補的架構段落與要點（60 字內）","tips":["怎麼寫能多拿分，最多 3 點，每點 40 字內"]}'
-      : '{"points":[{"i":0,"got":2.5,"note":"寫到什麼、缺什麼或錯在哪（50 字內）","fix":"要補上什麼才能拿滿（40 字內，滿分留空）"}],"comment":"整體評語（60 字內）","tips":["怎麼寫能多拿分，最多 3 點，每點 40 字內"]}',
+      ? '{"points":[{"i":0,"got":2.5,"note":"寫到什麼、缺什麼或錯在哪（50 字內）","fix":"要補上什麼才能拿滿（40 字內，滿分留空）","err":"觀念｜法條｜計算｜架構（滿分留空）"}],"arch":[{"i":0,"ok":true,"why":"缺少時說明該補什麼（30 字內）"}],"comment":"整體評語，點出最該補的架構段落與要點（60 字內）","tips":["怎麼寫能多拿分，最多 3 點，每點 40 字內"]}'
+      : '{"points":[{"i":0,"got":2.5,"note":"寫到什麼、缺什麼或錯在哪（50 字內）","fix":"要補上什麼才能拿滿（40 字內，滿分留空）","err":"觀念｜法條｜計算｜架構（滿分留空）"}],"comment":"整體評語（60 字內）","tips":["怎麼寫能多拿分，最多 3 點，每點 40 字內"]}',
   ].join("\n");
 }
 
+const ERR_TAGS = ["觀念", "法條", "計算", "架構"];
 function parseGrade(text, g) {
   if (typeof text !== "string") return null;
   const a = text.indexOf("{"), b = text.lastIndexOf("}");
@@ -573,7 +575,7 @@ function parseGrade(text, g) {
     const x = byI.get(i) || {};
     let got = Number(x.got);
     got = Number.isFinite(got) ? Math.round(Math.min(pt.s, Math.max(0, got)) * 2) / 2 : 0;
-    return { i, got, max: pt.s, note: String(x.note || (byI.has(i) ? "" : "未評到此要點，以 0 分計")).slice(0, 120), fix: got < pt.s ? String(x.fix || "").slice(0, 100) : "" };
+    return { i, got, max: pt.s, note: String(x.note || (byI.has(i) ? "" : "未評到此要點，以 0 分計")).slice(0, 120), fix: got < pt.s ? String(x.fix || "").slice(0, 100) : "", err: got < pt.s && ERR_TAGS.includes(String(x.err || "").trim()) ? String(x.err).trim() : "" };
   });
   const total = Math.round(points.reduce((s, x) => s + x.got, 0) * 2) / 2;
   const tips = (Array.isArray(j.tips) ? j.tips : []).map((t) => String(t).slice(0, 120)).filter(Boolean).slice(0, 3);

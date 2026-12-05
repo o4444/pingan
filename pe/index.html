@@ -114,7 +114,7 @@ h2{font-size:19px;margin:0 0 10px}
 .kv dt{color:var(--mute)}.kv dd{margin:0}
 ol.steps{margin:0;padding-left:22px}ol.steps li{margin:3px 0;font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:15px}
 .warn{background:var(--hi2);color:#0b6b57;padding:1px 6px;border-radius:4px;font-weight:700}
-.archflow{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:4px 0}.archflow span{background:var(--hi2);border:1px solid #3fb39a;border-radius:999px;padding:2px 10px;font-size:13px}.archflow span.ang{border-color:#d9534f;color:#b52b27;background:transparent}.archflow i{font-style:normal;color:var(--mute);font-size:12px}.bd.qt{background:#eef4ff;color:#2b4a8b}.efix{color:#2b6e5a}
+.archflow{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:4px 0}.archflow span{background:var(--hi2);border:1px solid #3fb39a;border-radius:999px;padding:2px 10px;font-size:13px}.archflow span.ang{border-color:#d9534f;color:#b52b27;background:transparent}.archflow i{font-style:normal;color:var(--mute);font-size:12px}.bd.qt{background:#eef4ff;color:#2b4a8b}.efix{color:#2b6e5a}.etag{display:inline-block;margin-top:3px;padding:0 6px;border-radius:8px;background:#fff1e6;color:#b4520a;font-size:12px}
 .card30{background:var(--hi2);border:2px dashed #3fb39a;border-radius:12px;padding:14px 16px}
 .card30 h4{margin:0 0 6px}
 table.ut{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}
@@ -6471,6 +6471,7 @@ function records() {
   let h = `<h1>學習紀錄</h1><p class="sub">紀錄存在這台裝置的瀏覽器裡；換手機前請用下方「💾 備份與換手機」匯出，到新手機再匯入。</p>
   <div class="stat"><div><b>${done.length}</b><small>已寫申論題數</small></div><div><b>${avg ?? '—'}${avg !== null ? '%' : ''}</b><small>平均得分率</small></div><div><b>${ps.length}</b><small>寫過的整份考卷</small></div><div><b>${qk.length ? qk[qk.length - 1].lv : '—'}</b><small>最近一次技師程度</small></div></div>`;
   h += `<details class="panel"><summary><b>💾 備份與換手機</b>　<small style="color:var(--mute)">匯出學習紀錄檔，在新裝置匯入</small></summary><p style="font-size:14px">備份檔包含作答紀錄、成績、草稿、考試日期與解鎖狀態，只存在你自己的手機或雲端硬碟，本站不會上傳。${(() => { try { const c = localStorage.getItem('pe_code'); return c ? `<br>你的跨裝置解鎖碼：<b style="font-family:monospace">${esc(c)}</b>（在新手機的解鎖頁輸入即可）` : ''; } catch (e) { return ''; } })()}</p><div class="row" style="margin-top:0"><button class="btn" onclick="backupExport()">⬇️ 匯出備份檔</button><label class="btn">⬆️ 匯入備份檔<input type="file" accept=".json,application/json" hidden onchange="backupImport(this)"></label></div><div id="bkmsg" style="font-size:14px"></div></details>`;
+  h += weakLoopHtml();
   if (ps.length) h += `<div class="panel"><h2>📝 完整考試成績</h2>${ps.sort((a, b) => b.year - a.year).map(p => { const r = S.papers[p.id]; return `<div class="lrow"><span style="font-size:13px">${p.year} 年 ${CERTS[p.cert].n}・${esc(p.name)}</span><div class="bar"><i style="width:${r.best}%;background:${r.best >= 60 ? 'var(--ok)' : 'var(--ng)'}"></i></div><span>${r.best}</span></div>`; }).join('')}</div>`;
   if (qk.length) h += `<div class="panel"><h2>⚡ 快速模式技師程度</h2><p style="margin:0;font-size:14px">${qk.slice(-12).map(x => `<b style="color:var(${x.lv >= 60 ? '--ok' : '--ng'})">${x.lv}</b>`).join(' → ')}　（及格線 60）</p></div>`;
   h += essayRecHtml() + passEstHtml();
@@ -6734,7 +6735,7 @@ function essayAsk(id) {
   const q = essayById(id); if (!q) return essayHome();
   if (essayLocked(q)) return unlockView('這題屬於贊助解鎖年度的考卷，解鎖後即可練習。'); essayCur = q; setNav('essay');
   const s = ESSAY_SUBJ[q.subj], d = essayDraft(id);
-  $('#app').innerHTML = `<div class="panel"><div class="badges"><span class="bd">${CERTS[s.cert].icon} ${CERTS[s.cert].n}・${s.n}</span><span class="bd lv">配分 ${q.score} 分</span>${srcBadge(q)}${qTypeBadge(q)}</div><div class="stem">${esc(q.title)}</div>${srcKind(q) === 'past' ? `<p style="font-size:13px;color:var(--mute);margin:4px 0 0">題目依考選部歷屆試題改寫，原題請見<a href="${MOEX_Q}" target="_blank" rel="noopener">考選部考畢試題查詢</a>。</p>` : ''}
+  $('#app').innerHTML = `<div class="panel"><div class="badges"><span class="bd">${CERTS[s.cert].icon} ${CERTS[s.cert].n}・${s.n}</span><span class="bd lv">配分 ${q.score} 分</span>${srcBadge(q)}${qTypeBadge(q)}</div>${fixBanner(q)}<div class="stem">${esc(q.title)}</div>${srcKind(q) === 'past' ? `<p style="font-size:13px;color:var(--mute);margin:4px 0 0">題目依考選部歷屆試題改寫，原題請見<a href="${MOEX_Q}" target="_blank" rel="noopener">考選部考畢試題查詢</a>。</p>` : ''}
   ${ESSAY_NOTE}${archHtml(q)}<textarea id="eans" class="eans" maxlength="${ESSAY_MAX}" placeholder="在這裡作答。建議分點寫：一、… 二、…，每點先寫關鍵字，再補一兩句說明。" oninput="essayInput()">${esc(d)}</textarea>${micHtml('eans')}${drawHtml('E_' + q.id)}
   <div class="ecount"><span id="ecnt">${d.length}</span> / ${ESSAY_MAX} 字　草稿會自動存在這台裝置</div>
   <div class="row"><button class="btn pri" id="egrade" onclick="essayGrade()">📤 交卷批改</button><button class="btn" onclick="essaySelf()">✅ 對照要點自己評分</button><button class="btn ghost" onclick="essayHome(essaySubj)">回題目列表</button></div></div><div id="efb"></div>` + sponsor();
@@ -6760,7 +6761,7 @@ async function essayGrade() {
     essayLast = { q, ans };
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.points) throw new Error(r.status === 429 ? (j.detail || '今天的 AI 批改額度用完或太頻繁了') : (j.detail || j.error || 'AI 批改失敗'));
-    const pts = q.pts.map((p, i) => { const x = j.points.find(y => y.i === i) || {}; const got = Math.min(p[1], Math.max(0, Number(x.got) || 0)); return { got, max: p[1], note: x.note || '', fix: x.fix || '' }; });
+    const pts = q.pts.map((p, i) => { const x = j.points.find(y => y.i === i) || {}; const got = Math.min(p[1], Math.max(0, Number(x.got) || 0)); return { got, max: p[1], note: x.note || '', fix: x.fix || '', err: x.err || '' }; });
     essayResult(q, pts, { ai: true, comment: j.comment, tips: j.tips || [], engine: j.engine, arch: archMerge(q, j.arch, ans) });
   } catch (e) {
     btn.disabled = false; btn.textContent = '📤 交卷批改';
@@ -6784,11 +6785,12 @@ function essaySelfDone() {
   const t = $('#eans'); essayResult(q, pts, { ai: false, arch: archLocal(q, t ? t.value : '') });
 }
 
-function essayRec(q, total, pts) {
+function essayRec(q, total, pts, arch) {
   const r = S.essay[q.id] = S.essay[q.id] || { n: 0, best: 0, last: 0, miss: {} };
   r.n++; r.last = total; r.best = Math.max(r.best, total); r.at = Date.now(); r.miss = r.miss || {};
   pts.forEach((p, i) => { if (p.got < p.max / 2) r.miss[i] = (r.miss[i] || 0) + 1; else delete r.miss[i]; });
   coachRec(q, total);
+  const L = S.log[S.log.length - 1]; if (L && L.id === q.id) L.e = errTags(q, pts, arch); // 錯誤類型（弱點閉環）
   // 得分率未達 60%：把同科的觀念題考點列入錯題特訓
   if (total / q.score < 0.6 && G[q.link]) {
     const g = S.gens[q.link] = S.gens[q.link] || { n: 0, c: 0, w: 0, st: 0, t: UNITS[genUnit(q.link)].name, et: {} };
@@ -6917,17 +6919,17 @@ function coachHomeHtml() {
 
 function essayResult(q, pts, o) {
   const total = Math.round(pts.reduce((s, p) => s + p.got, 0) * 2) / 2, pc = Math.round(total / q.score * 100);
-  essayRec(q, total, pts);
+  essayRec(q, total, pts, o.arch);
   const miss = pts.map((p, i) => [p, i]).filter(([p]) => p.got < p.max);
   let h = `<div class="panel"><div class="verdict ${pc >= 60 ? 'ok' : 'ng'}">${o.ai ? '🤖 AI 批改' : '✅ 自我評分'}：<b>${total}</b> ／ ${q.score} 分（${pc}%）</div>
-  <table class="etab"><tr><th>評分要點</th><th>得分</th></tr>${pts.map((p, i) => `<tr><td><b>${i + 1}.</b> ${esc(q.pts[i][0])}${p.note ? `<br><small>${p.got >= p.max ? '✔' : p.got > 0 ? '△' : '✘'} ${esc(p.note)}</small>` : ''}${p.fix && p.got < p.max ? `<br><small class="efix">➕ 怎麼補：${esc(p.fix)}</small>` : ''}</td><td class="${p.got >= p.max ? 'eok' : p.got > 0 ? 'ehalf' : 'eng'}">${p.got}／${p.max}</td></tr>`).join('')}</table>`;
+  <table class="etab"><tr><th>評分要點</th><th>得分</th></tr>${pts.map((p, i) => `<tr><td><b>${i + 1}.</b> ${esc(q.pts[i][0])}${p.note ? `<br><small>${p.got >= p.max ? '✔' : p.got > 0 ? '△' : '✘'} ${esc(p.note)}</small>` : ''}${p.fix && p.got < p.max ? `<br><small class="efix">➕ 怎麼補：${esc(p.fix)}</small>` : ''}${p.got < p.max ? (k => `<br><small class="etag">${ERR_T[k][0]} ${ERR_T[k][1]}</small>`)(errOfPt(q, i, p)) : ''}</td><td class="${p.got >= p.max ? 'eok' : p.got > 0 ? 'ehalf' : 'eng'}">${p.got}／${p.max}</td></tr>`).join('')}</table>`;
   if (o.ai && o.comment) h += `<p><b>閱卷評語：</b>${esc(o.comment)}</p>`;
   h += archCheckHtml(o.arch, o.ai && o.arch && o.arch.ai);
   const tips = (o.tips || []).filter(Boolean);
   if (tips.length) h += `<div class="card30"><h4>📈 怎麼寫能多拿分</h4><ul style="margin:0;padding-left:20px">${tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`;
   else if (miss.length) h += `<div class="card30"><h4>📈 下次補上這些要點</h4><ul style="margin:0;padding-left:20px">${miss.map(([p, i]) => `<li>${esc(q.pts[i][0])}（${p.max - p.got} 分）</li>`).join('')}</ul></div>`;
   if (miss.length) { const more = essayPicks(q.subj, 3).filter(x => x.id !== q.id).slice(0, 2); h += `<div class="panel weak" style="margin-top:12px"><h2>📌 需要加強的地方</h2><p style="margin-top:0">這次缺了 <b>${miss.length}</b> 個要點，共少拿 ${Math.round(miss.reduce((s, [p]) => s + p.max - p.got, 0) * 2) / 2} 分。先看下方參考答案，把缺的要點用自己的話補進答案再交一次。</p>${more.map(x => `<button class="btn ghost" onclick="essayAsk('${x.id}')">✍️ 同科再寫：${esc(x.title.slice(0, 16))}…</button>`).join('')}</div>`; }
-  h += coachNoteHtml();
+  h += fixAfterHtml(q, pc) + coachNoteHtml();
   if (pc < 60 && isPro()) { const sc2 = sameConcept(q)[0]; if (sc2) h += `<div class="row"><button class="btn" onclick="essayAsk('${sc2.id}')">🔁 同觀念再出一題：${esc(sc2.title.slice(0, 18))}…</button></div>`; }
   h += `<h3 style="margin:18px 0 6px">📖 參考答案與解析</h3>${REF_NOTE}<div class="eref">${q.ref}</div>
   <div class="row"><button class="btn" id="mdlBtn" onclick="modelShow('${q.id}')">✨ 看高分示範答案（考場格式）</button></div><div id="mdlOut"></div>
@@ -6963,6 +6965,102 @@ function essayNext() {
 function essayRecHtml() {
   const qs = ESSAYS.filter(q => S.essay[q.id]); if (!qs.length) return '';
   return `<div class="panel"><h2>✍️ 申論題紀錄</h2>${qs.map(q => { const r = S.essay[q.id], p = Math.round(r.last / q.score * 100); return `<div class="lrow"><span style="font-size:13px">${ESSAY_SUBJ[q.subj].icon} ${esc(q.title.slice(0, 26))}…</span><div class="bar"><i style="width:${p}%;background:${p >= 80 ? 'var(--ok)' : p >= 60 ? 'var(--hi)' : 'var(--ng)'}"></i></div><span>${r.last}/${q.score}</span></div>`; }).join('')}<div class="row"><button class="btn" onclick="essayHome()">✍️ 繼續寫申論題</button></div></div>`;
+}
+
+// ---------- 🎯 學習紀錄與弱點閉環：錯誤類型（AI 批改 err 標籤＋本機判斷）、常考主題歸納、一鍵補弱 3 題 ----------
+// 錯誤類型存在 S.log 每筆的 e（['c','l','m','a']）；主題由題目文字自動歸納（qTopic），不另外存。
+const ERR_T = {
+  c: ['🧠', '觀念盲點', '回參考答案把定義與原理用自己的話重寫一次，再寫一題同主題的題目確認。'],
+  l: ['⚖️', '法條遺漏', '答案開頭先寫「依○○法第○條」，並背熟法定數值、頻率與期限（可用法規數值速記）。'],
+  m: ['🧮', '計算失誤', '照「已知 → 公式 → 代入（含單位）→ 答案 → 判讀」五步寫，單位換算一定要寫出來。'],
+  a: ['🧱', '架構不清', '作答前先按「📋 把架構貼進作答區」，依段落分點寫，每點關鍵詞＋一兩句說明。'],
+};
+const ERR_AI = { 觀念: 'c', 法條: 'l', 計算: 'm', 架構: 'a' };
+// AI 有回 err 就用；沒有（自評、舊版 Worker）時依評分要點文字判斷
+function errOfPt(q, i, p) {
+  if (ERR_AI[p.err]) return ERR_AI[p.err];
+  const t = (q.pts[i] || [''])[0];
+  if (/計算|公式|[=＝]|\d+(\.\d+)?\s*(ppm|dB|mg|m³|m3|%|lux|kg|m\/s|°C|℃)/i.test(t)) return 'm';
+  if (/依.{0,12}(法|規則|辦法|標準)|法第|第\s*[\d一二三四五六七八九十百]+\s*條|規則|辦法|準則|規定|罰|法定|期限|每[年月週日]|至少/.test(t)) return 'l';
+  return 'c';
+}
+function errTags(q, pts, arch) {
+  const e = []; (pts || []).forEach((p, i) => { if (p.got < p.max) e.push(errOfPt(q, i, p)); });
+  if (arch && arch.filter(a => !a.ok).length >= 2 && !e.includes('a')) e.push('a'); // 架構檢查缺 2 段以上也算架構不清
+  return e;
+}
+// 常考主題：[圖示, 名稱, 關鍵字]；科目預設主題另外加 1.5 分
+const WK_TOPICS = {
+  con: ['🏗️', '營造危害', /營造|施工|工地|鷹架|施工架|模板|支撐|開挖|擋土|墜落|屋頂|吊掛|起重機|隧道|拆除|開口|電焊|感電|局限空間|侷限空間/g],
+  psm: ['⚗️', '製程安全 PSM', /製程|PSM|HAZOP|危害分析|反應器|壓力容器|鍋爐|高壓氣體|火災|爆炸|燃燒|可燃|易燃|洩漏|儲槽|變更管理|失誤樹|FTA|事件樹|ETA|道氏|F&EI|靜電|蒸氣雲|BLEVE|安全閥/gi],
+  vent: ['🌀', '通風與採樣分析', /通風|排氣|氣罩|風管|風速|風量|換氣|採樣|監測|濃度|ppm|mg\/m|容許濃度|TWA|STEL|吸附|濾紙|檢量線|偵測極限|捕集|空氣清淨/gi],
+  phy: ['🔊', '人因／噪音／物理性危害', /人因|肌肉骨骼|重複性|搬運|抬舉|NIOSH|姿勢|工作站|噪音|dB|聽力|振動|熱危害|高溫|WBGT|輻射|照明|lux|異常氣壓|輪班|疲勞|過勞|人為失誤/gi],
+  hlth: ['🩺', '職業病與健康管理', /職業病|健康檢查|健康管理|健康服務|毒性|致癌|中毒|生物偵測|母性|工作適性|特殊健康|劑量|暴露評估|生物性/g],
+  mgmt: ['📋', '風險評估與管理系統', /風險評估|風險管理|管理系統|45001|PDCA|稽核|績效|安全文化|事故調查|虛驚|安全衛生管理|自動檢查/g],
+  law: ['⚖️', '法規實務', /職業安全衛生法|法第|第\s*[\d一二三四五六七八九十]+\s*條|規則|辦法|罰|承攬|原事業單位|雇主應|勞動檢查|通報|管理人員/g],
+};
+const TOPIC_SUBJ = { law: 'law', iseMgt: 'mgmt', iseEng: 'con', iseRisk: 'psm', iseIH: 'vent', iseErg: 'phy', oheHaz: 'hlth', oheHlth: 'hlth', oheCtl: 'vent', oheMon: 'vent', oheRisk: 'mgmt' };
+const topicCache = {};
+function qTopic(q) {
+  if (topicCache[q.id]) return topicCache[q.id];
+  const t = q.title + ' ' + q.title + ' ' + q.pts.map(p => p[0]).join(' '), d = TOPIC_SUBJ[q.subj] || 'law'; // 題目算兩次＝加重
+  let best = d, bs = 0;
+  for (const [k, v] of Object.entries(WK_TOPICS)) { const n = (t.match(v[2]) || []).length + (k === d ? 1.5 : 0); if (n > bs) { bs = n; best = k; } }
+  return topicCache[q.id] = best;
+}
+function weakStats() {
+  const qs = ESSAYS.filter(q => S.essay[q.id] && essayInCert(q)), tp = {}, er = { c: 0, l: 0, m: 0, a: 0 };
+  qs.forEach(q => { const b = tp[qTopic(q)] = tp[qTopic(q)] || { n: 0, s: 0, e: { c: 0, l: 0, m: 0, a: 0 } }; b.n++; b.s += S.essay[q.id].last / q.score; });
+  let ne = 0;
+  (S.log || []).forEach(x => { const q = x.e && essayById(x.id); if (!q || !essayInCert(q)) return; ne++; const b = tp[qTopic(q)]; x.e.forEach(t => { if (t in er) { er[t]++; if (b) b.e[t]++; } }); });
+  const rows = Object.entries(tp).map(([k, b]) => ({ k, n: b.n, pc: Math.round(b.s / b.n * 100), e: b.e })).sort((a, b) => a.pc - b.pc || b.n - a.n);
+  return { rows, er, ne, nq: qs.length };
+}
+const topE = e => Object.entries(e).sort((a, b) => b[1] - a[1])[0];
+function weakLoopHtml() {
+  const w = weakStats();
+  if (!w.nq) return `<div class="panel"><h2>🎯 弱點閉環</h2><p style="margin:0">寫幾題申論交卷批改後，這裡會統計你的<b>錯誤類型</b>（觀念盲點、法條遺漏、計算失誤、架構不清）和<b>最弱的常考主題</b>，再一鍵出 3 題補弱。</p><div class="row"><button class="btn" onclick="essayHome()">✍️ 去寫申論題</button></div></div>`;
+  const tot = w.er.c + w.er.l + w.er.m + w.er.a, te = topE(w.er), weak = w.rows[0];
+  let h = `<div class="panel" style="border:2px solid var(--ng)"><h2>🎯 弱點閉環</h2><p style="margin:0 0 6px;font-size:13px;color:var(--mute)">依這台裝置的申論批改紀錄統計：找出錯在哪 → 哪個主題最弱 → 一鍵補弱 → 再看分數有沒有上來。</p><h3 style="margin:6px 0 4px">錯誤類型${w.ne ? `（${w.ne} 次批改）` : ''}</h3>`;
+  h += tot ? Object.entries(ERR_T).map(([k, [ic, n]]) => `<div class="lrow"><span style="font-size:13px">${ic} ${n}</span><div class="bar"><i style="width:${Math.round(w.er[k] / tot * 100)}%;background:${k === te[0] ? 'var(--ng)' : 'var(--hi)'}"></i></div><span>${w.er[k]}</span></div>`).join('') + `<p class="enote" style="margin:6px 0 0">最常見：<b>${ERR_T[te[0]][0]} ${ERR_T[te[0]][1]}</b>。${ERR_T[te[0]][2]}</p>`
+    : `<p style="font-size:14px;margin:0">之前的紀錄沒有錯誤類型，下次交卷批改後就會開始統計。</p>`;
+  h += `<h3 style="margin:12px 0 4px">常考主題得分率（由弱到強）</h3><table class="etab"><tr><th>主題</th><th>題數</th><th>得分率</th></tr>${w.rows.map(r => { const e = topE(r.e); return `<tr><td>${WK_TOPICS[r.k][0]} ${WK_TOPICS[r.k][1]}${e[1] ? `<br><small>最常：${ERR_T[e[0]][1]} ${e[1]} 次</small>` : ''}</td><td>${r.n}</td><td class="${r.pc >= 80 ? 'eok' : r.pc >= 60 ? 'ehalf' : 'eng'}">${r.pc}%</td></tr>`; }).join('')}</table>`;
+  const none = Object.keys(WK_TOPICS).filter(k => !w.rows.some(r => r.k === k) && ESSAYS.some(q => essayInCert(q) && qTopic(q) === k));
+  if (none.length) h += `<p style="font-size:13px;margin:6px 0 0">還沒寫過的主題：${none.map(k => `<a onclick="fixStart('${k}')">${WK_TOPICS[k][1]}</a>`).join('、')}（點一下直接練 3 題）</p>`;
+  const more = w.rows.slice(1, 3).filter(r => r.pc < 70);
+  h += `<div class="row"><button class="btn pri" onclick="fixStart('${weak.k}')">💪 一鍵補弱：${WK_TOPICS[weak.k][1]}（3 題）</button>${more.map(r => `<button class="btn ghost" onclick="fixStart('${r.k}')">${WK_TOPICS[r.k][0]} ${WK_TOPICS[r.k][1]}</button>`).join('')}</div>`;
+  if (S.fix && S.fix.ids && S.fix.sc.length < S.fix.ids.length) { const nx = S.fix.ids.find(id => !S.fix.sc.some(x => x[0] === id)); h += `<p class="enote" style="margin:6px 0 0">「${WK_TOPICS[S.fix.k][1]}」補弱進行中：${S.fix.sc.length}／${S.fix.ids.length} 題。<button class="btn" onclick="essayAsk('${nx}')">繼續</button></p>`; }
+  return h + '</div>';
+}
+// 挑題：錯題本＞沒寫過＞得分率低；24 小時內寫過的往後排
+function fixPick(k, n = 3) {
+  const now = Date.now();
+  return ESSAYS.filter(q => essayInCert(q) && !essayLocked(q) && qTopic(q) === k).map(q => {
+    const r = S.essay[q.id]; let s = Math.random() * 0.5;
+    if (S.wrong && S.wrong[q.id]) s += 3;
+    if (!r) s += 2; else { s += (1 - r.last / q.score) * 2; if (now - (r.at || 0) < 864e5) s -= 3; }
+    return [q, s];
+  }).sort((a, b) => b[1] - a[1]).slice(0, n).map(x => x[0]);
+}
+function fixStart(k) {
+  const qs = fixPick(k);
+  if (!qs.length) { say('stand', `「${WK_TOPICS[k][1]}」目前沒有可以練的題目${isPro() ? '' : '（部分年度題目需贊助解鎖）'}。`); return; }
+  const r = weakStats().rows.find(x => x.k === k);
+  S.fix = { k, ids: qs.map(q => q.id), sc: [], before: r ? r.pc : null, at: Date.now() }; save();
+  gcEv('fix-start', '一鍵補弱 ' + WK_TOPICS[k][1]); essayAsk(qs[0].id);
+}
+function fixBanner(q) {
+  const f = S.fix; if (!f || !f.ids || !f.ids.includes(q.id) || f.sc.length >= f.ids.length) return '';
+  return `<p class="enote" style="margin:6px 0">💪 補弱演練「${WK_TOPICS[f.k][0]} ${WK_TOPICS[f.k][1]}」第 ${f.ids.indexOf(q.id) + 1}／${f.ids.length} 題　<small>${(() => { const e = topE(weakStats().rows.find(x => x.k === f.k)?.e || { c: 0 }); return e[1] ? `這個主題你最常${ERR_T[e[0]][1]}：${ERR_T[e[0]][2]}` : '作答前先貼上建議架構，分點寫。'; })()}</small></p>`;
+}
+function fixAfterHtml(q, pc) {
+  const f = S.fix; if (!f || !f.ids || !f.ids.includes(q.id) || (f.end && !f.sc.some(x => x[0] === q.id))) return '';
+  f.sc = f.sc.filter(x => x[0] !== q.id).concat([[q.id, pc]]); save();
+  const nx = f.ids.find(id => !f.sc.some(x => x[0] === id)), nm = `${WK_TOPICS[f.k][0]} ${WK_TOPICS[f.k][1]}`;
+  if (nx) return `<div class="panel weak" style="margin-top:12px"><h2>💪 補弱演練「${nm}」${f.sc.length}／${f.ids.length}</h2><p style="margin-top:0">先看下方參考答案把漏掉的補起來，再寫下一題。</p><div class="row" style="margin-top:0"><button class="btn pri" onclick="essayAsk('${nx}')">下一題補弱 ➜</button></div></div>`;
+  const avg = Math.round(f.sc.reduce((a, x) => a + x[1], 0) / f.sc.length), now = (weakStats().rows.find(x => x.k === f.k) || {}).pc;
+  if (!f.end) { f.end = Date.now(); save(); gcEv('fix-done', '補弱完成 ' + WK_TOPICS[f.k][1] + ' ' + avg); }
+  return `<div class="panel" style="margin-top:12px;border:2px solid var(--${avg >= 60 ? 'ok' : 'ng'})"><h2>🏁 補弱完成：${nm}</h2><p style="margin-top:0">這 ${f.sc.length} 題平均得分率 <b>${avg}%</b>${f.before != null && now != null ? `；這個主題整體從 <b>${f.before}%</b> → <b>${now}%</b>${now > f.before ? ' 📈' : ''}` : ''}。${avg >= 60 ? '有進步！過幾天再補一輪確認記住了。' : '還沒到 6 成，建議把 3 題參考答案各重寫一次，再補一輪。'}</p><div class="row" style="margin-top:0"><button class="btn pri" onclick="fixStart('${f.k}')">再補一輪</button><button class="btn" onclick="go('rec')">📊 看學習紀錄</button></div></div>`;
 }
 
 // ---------- 年度考卷：整份歷屆試題，算總分並對照及格標準 ----------
@@ -7005,7 +7103,7 @@ async function gradeOne(q, ans, image) {
     const j = await r.json().catch(() => ({}));
     if (r.status === 429 && tries < 2 && !/今天|每日|daily/i.test(j.detail || '')) { await new Promise(res => setTimeout(res, 20000)); continue; }
     if (!r.ok || !j.points) throw new Error(r.status === 429 ? (j.detail || 'AI 批改太頻繁或額度用完') : (j.detail || j.error || 'AI 批改失敗'));
-    return { pts: q.pts.map((p, i) => { const x = j.points.find(y => y.i === i) || {}; return { got: Math.min(p[1], Math.max(0, Number(x.got) || 0)), max: p[1], note: x.note || '', fix: x.fix || '' }; }), comment: j.comment || '', tips: (j.tips || []).filter(Boolean), arch: archMerge(q, j.arch, ans) };
+    return { pts: q.pts.map((p, i) => { const x = j.points.find(y => y.i === i) || {}; return { got: Math.min(p[1], Math.max(0, Number(x.got) || 0)), max: p[1], note: x.note || '', fix: x.fix || '', err: x.err || '' }; }), comment: j.comment || '', tips: (j.tips || []).filter(Boolean), arch: archMerge(q, j.arch, ans) };
   }
 }
 
@@ -7096,7 +7194,7 @@ function afterExamHtml(qs, res, sc, o) {
 function paperResult() {
   const c = paperCur, p = c.p, qs = p.qs.map(essayById);
   const sc = c.res.map(r => Math.round(r.pts.reduce((s, x) => s + x.got, 0) * 2) / 2), total = Math.round(sc.reduce((a, b) => a + b, 0) * 2) / 2;
-  qs.forEach((q, n) => { if (!c.res[n].empty) essayRec(q, sc[n], c.res[n].pts); });
+  qs.forEach((q, n) => { if (!c.res[n].empty) essayRec(q, sc[n], c.res[n].pts, c.res[n].arch); });
   S.papers = S.papers || {}; const pr = S.papers[p.id] = S.papers[p.id] || { n: 0, best: 0, last: 0 }; pr.n++; pr.last = total; pr.best = Math.max(pr.best, total); pr.at = Date.now(); save();
   const pass = total >= PASS, zero = total === 0, gap = Math.round((PASS - total) * 2) / 2;
   const weakQ = qs.map((q, n) => [q, n]).filter(([q, n]) => sc[n] / q.score < 0.6);
@@ -7571,7 +7669,7 @@ async function driveCmd(c) {
   if (!DV || DV.stop) return;
   if (!g) { DV.res[DV.i] = null; await dvSay('AI 批改暫時無法使用，答案已保留在畫面上，先進下一題。'); }
   else {
-    const total = Math.round(g.pts.reduce((a, p) => a + p.got, 0) * 2) / 2; essayRec(q, total, g.pts);
+    const total = Math.round(g.pts.reduce((a, p) => a + p.got, 0) * 2) / 2; essayRec(q, total, g.pts, g.arch);
     DV.res[DV.i] = { total, max: q.score };
     const miss = g.pts.map((p, k) => [p, k]).filter(([p]) => p.got < p.max).sort((a, b) => (b[0].max - b[0].got) - (a[0].max - a[0].got)).slice(0, 3);
     $('#dvlog').insertAdjacentHTML('afterbegin', `<div class="panel"><b>第 ${DV.i + 1} 題 ${total}／${q.score} 分</b>　${esc(q.title.slice(0, 40))}…<br><small>${miss.map(([p, k]) => '缺：' + esc(q.pts[k][0])).join('；') || '要點都有講到'}</small><details><summary>我的回答</summary><p style="white-space:pre-wrap;font-size:14px">${esc(ans)}</p></details></div>`);
@@ -7660,7 +7758,7 @@ function quickResult() {
   const c = quickCur, qs = c.qs;
   const sc = c.res.map(r => Math.round(r.pts.reduce((s, x) => s + x.got, 0) * 2) / 2);
   const ratio = sc.reduce((a, b) => a + b, 0) / qs.reduce((a, q) => a + q.score, 0), lv = Math.round(ratio * 100);
-  qs.forEach((q, n) => { if (!c.res[n].empty) essayRec(q, sc[n], c.res[n].pts); });
+  qs.forEach((q, n) => { if (!c.res[n].empty) essayRec(q, sc[n], c.res[n].pts, c.res[n].arch); });
   S.quick = (S.quick || []).concat({ at: Date.now(), cert: c.cert, lv }).slice(-30); save();
   const stage = lv >= 70 ? ['🏅 技師水準', '穩穩在及格線以上，維持手感並多練整份考卷'] : lv >= 60 ? ['✅ 達技師及格線', '剛好及格，答題再完整一點就更安全'] : lv >= 50 ? ['🔶 接近技師（差臨門一腳）', '若當年及格線下修有機會，但還不穩'] : lv >= 35 ? ['📘 基礎已有', '要點常漏，練習用「定義 → 法規 → 分點」固定架構'] : ['🌱 剛起步', '先從單題練習和觀念題打底'];
   const gap = Math.max(0, 60 - lv), missed = [];
