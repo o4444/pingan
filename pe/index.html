@@ -8710,18 +8710,24 @@ async function driveCmd(c) {
   }
   DV.busy = true; dvBeep(660); dvUi('⏳ AI 批改中…');
   const ans = DV.ans;
-  let g = null; try { g = await gradeOne(q, ans); } catch (e) { g = null; }
+  // 批改期間語音提示：先告知收到答案，等太久每 8 秒提醒一次，避免開車時以為當掉
+  const gp = gradeOne(q, ans).catch(() => null);
+  await dvSay('收到你的答案，AI 老師批改中，請稍候。');
+  let g, waited = 0, fin = false; gp.then(() => { fin = true; });
+  while (!fin && DV && !DV.stop) { await new Promise(r => setTimeout(r, 1000)); waited++; if (!fin && waited % 8 === 0) { dvBeep(520); await dvSay(waited >= 24 ? '批改比較久，再等一下。' : '還在批改中。'); } }
+  g = await gp;
   if (!DV || DV.stop) return;
   if (!g) { DV.res[DV.i] = null; await dvSay('AI 批改暫時無法使用，答案已保留在畫面上，先進下一題。'); }
   else {
     const total = Math.round(g.pts.reduce((a, p) => a + p.got, 0) * 2) / 2; essayRec(q, total, g.pts, g.arch);
     DV.res[DV.i] = { total, max: q.score };
     const miss = g.pts.map((p, k) => [p, k]).filter(([p]) => p.got < p.max).sort((a, b) => (b[0].max - b[0].got) - (a[0].max - a[0].got)).slice(0, 3);
-    $('#dvlog').insertAdjacentHTML('afterbegin', `<div class="panel"><b>第 ${DV.i + 1} 題 ${total}／${q.score} 分</b>　${esc(q.title.slice(0, 40))}…<br><small>${miss.map(([p, k]) => '缺：' + esc(q.pts[k][0])).join('；') || '要點都有講到'}</small><details><summary>我的回答</summary><p style="white-space:pre-wrap;font-size:14px">${esc(ans)}</p></details></div>`);
+    $('#dvlog').insertAdjacentHTML('afterbegin', `<div class="panel"><b>第 ${DV.i + 1} 題 ${total}／${q.score} 分</b>　${esc(q.title.slice(0, 40))}…<br><small>${miss.map(([p, k]) => '缺：' + esc(q.pts[k][0])).join('；') || '要點都有講到'}</small>${g.comment ? `<p style="font-size:14px;margin:6px 0"><b>🤖 AI 講評：</b>${esc(g.comment)}</p>` : ''}<details><summary>我的回答</summary><p style="white-space:pre-wrap;font-size:14px">${esc(ans)}</p></details></div>`);
     let t = `這題得 ${total} 分，滿分 ${q.score} 分。`;
     if (miss.length) t += '可以補強的要點：' + miss.map(([p, k]) => `${q.pts[k][0].split(/[：:；;（(，,。]/)[0].slice(0, 24)}，${p.got > 0 ? '講得不夠完整' : '沒有講到'}`).join('；') + '。';
     else t += '評分要點都有講到，很棒。';
-    if (g.comment) t += '老師講評：' + String(g.comment).slice(0, 120);
+    if (g.comment) t += '老師講評：' + String(g.comment) + '。';
+    const gt = (g.tips || []).filter(Boolean); if (gt.length) t += '怎麼寫能多拿分：' + gt.slice(0, 2).join('；') + '。';
     dvUi(`✅ ${total}／${q.score} 分`); await dvSay(t);
     await dvExplain(q);
   }
