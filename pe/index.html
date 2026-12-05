@@ -7690,7 +7690,7 @@ async function essayGrade() {
   essayDraft(q.id, t.value); gcEv('essay-submit', '單題申論交卷');
   const api = gradeApi();
   if (!api) return essaySelf('AI 批改服務尚未設定，先對照評分要點自己評分。');
-  if (!isPro() && aiLeft() <= 0) return essaySelf(`免費版今天 ${FREE_AI} 次 AI 批改已用完（明天恢復），先對照評分要點自己評分。<a onclick="unlockView()">贊助後不限次數 ›</a>`);
+  if (!isPro() && aiLeft() <= 0) return essaySelf(`${SPON_MSG}<a onclick="unlockView()">前往贊助 ›</a><br><small>免費版今天 ${FREE_AI} 次 AI 已用完（明天恢復），也可以先對照評分要點自己評分。</small>`);
   aiTake('單題批改');
   const btn = $('#egrade'); btn.disabled = true; btn.textContent = '⏳ AI 批改中…（約 10～40 秒）';
   say('tablet', 'AI 閱卷老師正在逐點批改，請稍等…');
@@ -8131,7 +8131,7 @@ async function paperSubmit() {
   for (let n = 0; n < qs.length; n++) {
     const q = qs[n];
     if (!ans[n]) { c.res[n] = { pts: q.pts.map(x => ({ got: 0, max: x[1], note: '空白' })), ai: true, empty: true }; continue; }
-    if (c.quota) { c.res[n] = { self: true, err: 'quota', e: new Error(`免費版今天 ${FREE_AI} 次 AI 批改已用完，明天恢復；贊助後不限次數`) }; continue; }
+    if (c.quota) { c.res[n] = { self: true, err: 'quota', e: new Error(`${SPON_MSG}（免費版今天 ${FREE_AI} 次 AI 已用完，明天恢復）`) }; continue; }
     prog.textContent = `⏳ 批改第 ${n + 1} / ${qs.length} 題…`;
     try { const g = await gradeOne(q, ans[n], await photoMerged('pa' + n, ans[n])); c.res[n] = { pts: g.pts, ai: true, comment: g.comment, tips: g.tips, arch: g.arch }; }
     catch (e) { c.res[n] = { self: true, err: String(e.message || e).slice(0, 80), e }; }
@@ -8392,12 +8392,13 @@ function voiceToggle(id) {
 const PRO_H = ['3016851b03e7ef40769ac799','b4f6f39ff25048740209701e','10cc4587078be34f8100013d','b424e148e906680ad38768fa','7782bd06a4e60a4fbfc386c3','e8263d94bc26acd0a25a7b25','b239e17995ce317df559f07f','c3eb36fcbc2aef3a0d090c92','7f09056515744bf4f8248f9f','308c2ec70e99b99be13975c0','ca1e69d07e7639df852ca8e1','0fb78c7a15326a2922cb53fc','de389ae69190558f82c8083d','65a967ee85c83fd1d9f8a6e9','fdf1873e20194cc2af4c8f87','61b305de8993e282979da06b','609d4468550d7101d32b1143','c5d9c189a76d7f50d172e255','8f2d9f54ce4ad8c208b2c07f','0a6a33757f0660e4fa064211','7083f7090b6dd38898d8913c','e531dfd543558412c7c0d4fd','48d410482450719e266a3164','9fbc8ee2b8e68b643a14738a','58bdb0cf869fddc2b4dd446c','82ba3783f1af87bfd74623e3','39dc142c06ad2af1b1395b40','77583234be0e9323835bba1a','05a45da47a6b1247663c852b','ae2c4f135c6d9a3996d2415c','36426910418dfd057384591d','648abf60b82f7d87e8c1ea7a','a41bc7faa1fc9432e3702285','8f7669bfcbc5fe3ffe0ab0a3','1e936674efddfa7e013b0ec5','6786f37a2b43c18b77c80357','6f13f6eb3d8f7cc614cdbc33','5a3509b773053928dba19ab0','14e9af0254b8a537a49ef76d','dcc32aca399a310ccf572366','4d267da1548cc1a5b67e6232','f75fc0af037d6de1565a25cc','d8280441bdac4ef6a5ac8912','bf7dcb356a1f32eb120d2494','ca257aef39a95c768a6b140a','186a0d89ba98142239f6b1e0','de360aee671c751cbc78b7a3','3bdf052cf051d19159a0cc6a','7b4174d5696a182fe558ede2','5bdc6373eef2ec0f09870e62','3f75e55999e14db7673e7b0a','8c17e91dee68dd60ce0e7add','666507d9590a2e3dd27b395e','5ea607e392f5b6d635229b7d','ad7e880dbc1c77d0dd0f1097','4d44459579d7329dbb8f6ba4','53a20f9a6908e7b30b135cd6','ad9b808eedca8fd0097884b4','2223e0ad5998a64bad8db5e2','bed00988c0e3f6cf1771bb5e','094d018f468c9d0354454e59','90cb32e120a14d3e4c53502c','2cbc4ee08119a8437c9aed98','e7096add995dcfc6bc083f2d','dd8b17a447395153d13e237f','842bf2e97ef4c02ed241d100','099106348de7201915613c16','3ec53d2f5571a6c18b4a9ede','cf6c4bfe60f23d965840e4a8','6b8fa25a8a2b34eefe88c42c','b21198d3a3b3697baafe2e98','a8bb3c60a398e12d966338ff','51e7d3114191417d8fde8823','9ea3bed10a49e1fd0e07d625','f2b54fdfc726faed4896cf76','7558cde29d3858ec7fb05498','213f3aed9346ffca2acf5ed7','621f9e805f39d3a1f9d19e08','31614e9101184a90263b0140','ec226bd7b689b0ec41901803','0bf5d6bcfc689b89cd51eb1b','90eb70af919ccb4a4dbcc15c','ec468f4c64bb89ab3a5702fc','efaf5f3031d5e46159cb6fcc','f37ae2f90f9c065bba93023e','996d9e200d49df319638bcc7','fd45226b565d5a65740e595f','1f574e11296b20e8277b0f70','18925d28a83ad2f2d10644b7','8ed0334b3bc0dd30b0fef32a','09c2a9403bf169a36fad434d','00a6d5f4d50370150d025346','1903b58181ebd39cc0c43040','49f11bc76cd387602475be7f','f47022fd27842e32364204b1','8013a04aa906550d4bff3530','b5c059ac27f905d03f4da0ce','944843e4584dd6aa1b62bc8e','4af759253414dad03716b17f','b5955dca7a5a5a051eb87ebc'];
 const FREE_QUICK = 5; // 免費版每天 AI 次數（AI 批改、拍照辨識、快速、行車、示範答案、穩定度測試共用）
 const FREE_AI = FREE_QUICK;
+const SPON_MSG = '由於流量關係，若要繼續練習，需要你的贊助才能夠繼續。';
 const aiDay = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
 const aiUsed = () => { try { const o = JSON.parse(localStorage.getItem('pe_ai_day') || '{}'); return o.d === aiDay() ? +o.n || 0 : 0; } catch (e) { return 0; } };
 const aiLeft = () => isPro() ? Infinity : Math.max(0, FREE_AI - aiUsed());
 function aiTake(what) {
   if (isPro()) return true;
-  if (aiLeft() <= 0) { unlockView(`免費版每天 ${FREE_AI} 次 AI（批改、拍照辨識、快速／行車模式共用）今天已用完，明天會再恢復。${what ? '（' + what + '）' : ''}贊助後不限次數。`); return false; }
+  if (aiLeft() <= 0) { unlockView(`${SPON_MSG}<br><small>免費版每天 ${FREE_AI} 次 AI（批改、拍照辨識、快速／行車模式共用），明天會再恢復。${what ? '（' + what + '）' : ''}</small>`); return false; }
   try { localStorage.setItem('pe_ai_day', JSON.stringify({ d: aiDay(), n: aiUsed() + 1 })); } catch (e) {}
   return true;
 }
@@ -8805,9 +8806,11 @@ async function driveEnd(early) {
   const pc = max ? Math.round(got / max * 100) : null;
   const msg = done.length ? `練習結束，批改了 ${done.length} 題，平均得分率百分之 ${pc}。${pc >= 60 ? '已經有技師及格水準，繼續保持。' : '還差一點，停車後可以看畫面上的缺漏要點。'}` : '練習結束。';
   DV.id = Date.now(); await dvSay(msg);
+  const sponEnd = !isPro() && !early && done.length;
+  if (sponEnd) await dvSay(SPON_MSG);
   try { DV.lock && DV.lock.release(); } catch (e) {} const tu = $('#tutor'); if (tu) tu.style.display = '';
   gcEv('drive-end', '行車模式結束 ' + done.length + '題'); DV.stop = true;
-  const el = $('#dvst'); if (el) { el.textContent = `🏁 ${msg}`; $('#dvq').innerHTML = `<div class="row" style="margin:0"><button class="btn pri" onclick="essaySetView('drive')">再練一次</button><button class="btn" onclick="records()">看學習紀錄</button></div>`; $('#dvans').textContent = ''; document.querySelector('.dvbtns').style.display = 'none'; }
+  const el = $('#dvst'); if (el) { el.textContent = `🏁 ${msg}${sponEnd ? '　' + SPON_MSG : ''}`; $('#dvq').innerHTML = `<div class="row" style="margin:0">${sponEnd ? '<button class="btn yel" onclick="unlockView()">☕ 贊助繼續練習</button>' : ''}<button class="btn pri" onclick="essaySetView('drive')">再練一次</button><button class="btn" onclick="records()">看學習紀錄</button></div>`; $('#dvans').textContent = ''; document.querySelector('.dvbtns').style.display = 'none'; }
   DV = null;
 }
 function quickHero() {
