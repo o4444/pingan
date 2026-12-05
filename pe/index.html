@@ -48,7 +48,7 @@ nav button{white-space:nowrap}
 .ptimer{position:sticky;top:64px;z-index:5;display:inline-block;margin-top:8px;background:var(--ink);color:#fff;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700}.ptimer.over{background:var(--ng)}
 .cnote{background:#fff7e0;border-left:4px solid #e0a800;border-radius:8px;padding:6px 10px;font-size:13px;color:#7a5a00;margin-bottom:10px}
 .cnote a{color:var(--blue);cursor:pointer;text-decoration:underline}
-.bd.src{background:#efe7fb;color:#5b2ca0}.bd.src.past{background:#e6f0ff;color:var(--blue)}.bd.src.hot{background:#fdecea;color:var(--ng)}
+.bd.src{background:#efe7fb;color:#5b2ca0}.bd.src.past{background:#e6f0ff;color:var(--blue)}.bd.src.hot{background:#fdecea;color:var(--ng)}.bd.src.tool{background:#e3f4e8;color:#1f6b3a}
 .probar{background:#fff8e1;border:2px solid #ffd34d;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:14px;line-height:1.6}.probar .btn{margin:6px 0 0;padding:6px 12px;font-size:14px;display:inline-block}.probar.on{background:#e8f6ee;border-color:var(--ok)}
 .uagree{margin:12px 0 0;background:#fff8e1;border:2px solid #ffd34d;border-radius:12px;padding:10px 12px;font-size:14px}.uagree label{display:flex;gap:8px;align-items:flex-start;margin-top:8px;cursor:pointer;line-height:1.5}.uagree input{width:20px;height:20px;flex:none;margin-top:2px}.uagmsg{color:var(--ng);font-size:13px;margin:6px 0 0}.btn.dim{opacity:.55}.uconf{margin-top:10px;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;font-size:14px;background:#fff}.uconf ul{margin:6px 0;padding-left:20px}
 .coach{background:#fffbea;border:2px solid #ffd34d;border-radius:12px;padding:10px 12px;margin:8px 0 12px;font-size:14px}.coach p{margin:4px 0}.coach a{color:var(--blue);cursor:pointer;text-decoration:underline}.coach.lock{background:#f7f7fb;border-color:var(--line)}.coach .btn{padding:6px 12px;font-size:14px;margin:4px 6px 0 0}.cwarn{color:var(--ng)}.cwq{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.cwq .eq{flex:1;min-width:220px}.cwq .btn{font-size:13px;padding:6px 10px}
@@ -145,7 +145,7 @@ table.ut td{border-bottom:1px solid #9fe0cf;padding:4px 6px}
 .tutor.min .tbub{display:none}
 @keyframes pop{from{transform:translateY(8px) scale(.96);opacity:0}to{transform:none;opacity:1}}
 main{padding-bottom:250px}
-@media(max-width:700px){.tutor{right:4px}.tutor img{height:140px}.tbub{max-width:min(230px,60vw);margin-bottom:84px;font-size:13.5px;padding:8px 10px 6px}main{padding-bottom:170px}}
+@media(max-width:700px){.tutor{right:4px}.tutor img{height:140px}.tbub{max-width:min(230px,60vw);margin-bottom:84px;font-size:13.5px;padding:8px 10px 6px}main{padding-bottom:170px}.tutor.min img{height:76px;opacity:.9}.tutor.min .tsw{display:none}.tutor.typing{opacity:0;visibility:hidden;transition:opacity .15s}}
 .spon{background:linear-gradient(135deg,var(--hi2),#fff);border:2px solid #9fe0cf;border-radius:14px;padding:16px 18px;margin-top:16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .spon p{margin:0;flex:1;min-width:200px}
 .spon a{background:var(--ink);color:#fff;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:10px}
@@ -6021,6 +6021,13 @@ function setTeacher(g) {
 setTimeout(() => document.querySelectorAll('.tsw button').forEach(b => b.classList.toggle('on', b.dataset.g === tGender)), 0);
 function tutorToggle() { clearTimeout(say._t); tutorMin = !$('#tutor').classList.contains('min'); $('#tutor').classList.toggle('min', tutorMin); }
 setTimeout(() => { const im = $('#timg'); if (im) im.onclick = tutorToggle; }, 0);
+// 手機窄螢幕：打字時先把安安老師藏起來（不遮輸入框與鍵盤上方按鈕）；往下捲動閱讀時自動收合對話框（不遮參考答案）
+const isNarrow = () => window.innerWidth < 700;
+document.addEventListener('focusin', e => { if (isNarrow() && e.target.closest && e.target.closest('textarea,input:not([type=checkbox]):not([type=radio]):not([type=button]),select')) $('#tutor').classList.add('typing'); });
+document.addEventListener('focusout', () => setTimeout(() => { const a = document.activeElement; if (!a || !a.closest || !a.closest('textarea,input,select')) $('#tutor').classList.remove('typing'); }, 120));
+let sayY = 0, sayT = 0; const _say0 = say;
+say = function (...a) { _say0.apply(this, a); sayY = window.scrollY; sayT = Date.now(); };
+window.addEventListener('scroll', () => { const t = $('#tutor'); if (Date.now() - sayT < 1500) { sayY = window.scrollY; return; } if (isNarrow() && t && !t.classList.contains('min') && Math.abs(window.scrollY - sayY) > 160) { clearTimeout(say._t); t.classList.add('min'); } }, { passive: true });
 
 function setNav(v) { voiceStop(); document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
 function go(v) { mock = null; drill = null; if (v === 'rec') records(); else essayHome(); window.scrollTo(0, 0); }
@@ -6582,10 +6589,12 @@ async function modelShow(id) {
 }
 let essayCur = null, essaySubj = null;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const essayById = id => ESSAYS.find(q => q.id === id);
+// 實務工具（營造工法、製程安全、職災案例）帶來的練習題：存在 XQ，最多留 30 題在本機，紀錄頁才找得到
+const XQ = (() => { try { return JSON.parse(localStorage.getItem('pe_xq') || '{}') || {}; } catch (e) { return {}; } })();
+const essayById = id => ESSAYS.find(q => q.id === id) || XQ[id];
 let essayFilter = 'all';
-const srcKind = q => q.src === '基礎練習' ? 'base' : /可能/.test(q.src) ? 'hot' : 'past';
-const srcBadge = q => `<span class="bd src ${srcKind(q)}">${srcKind(q) === 'past' ? '📜 歷屆 ' : srcKind(q) === 'hot' ? '🔥 ' : '📘 '}${esc(q.src)}</span>`;
+const srcKind = q => q.src === '基礎練習' ? 'base' : q.xq ? 'tool' : /可能/.test(q.src) ? 'hot' : 'past';
+const srcBadge = q => `<span class="bd src ${srcKind(q)}">${srcKind(q) === 'past' ? '📜 歷屆 ' : srcKind(q) === 'hot' ? '🔥 ' : srcKind(q) === 'tool' ? '🧰 ' : '📘 '}${esc(q.src)}</span>`;
 const MOEX_Q = 'https://wwwq.moex.gov.tw/exam/wFrmExamQandASearch.aspx';
 // 單元 → 申論考科（lawA/lawB/lawC → law；其他去掉結尾 C/K）
 const unitSubj = u => /^law/.test(u) ? 'law' : u.replace(/[CK]$/, '');
@@ -6735,7 +6744,7 @@ function essayAsk(id) {
   const q = essayById(id); if (!q) return essayHome();
   if (essayLocked(q)) return unlockView('這題屬於贊助解鎖年度的考卷，解鎖後即可練習。'); essayCur = q; setNav('essay');
   const s = ESSAY_SUBJ[q.subj], d = essayDraft(id);
-  $('#app').innerHTML = `<div class="panel"><div class="badges"><span class="bd">${CERTS[s.cert].icon} ${CERTS[s.cert].n}・${s.n}</span><span class="bd lv">配分 ${q.score} 分</span>${srcBadge(q)}${qTypeBadge(q)}</div>${fixBanner(q)}<div class="stem">${esc(q.title)}</div>${srcKind(q) === 'past' ? `<p style="font-size:13px;color:var(--mute);margin:4px 0 0">題目依考選部歷屆試題改寫，原題請見<a href="${MOEX_Q}" target="_blank" rel="noopener">考選部考畢試題查詢</a>。</p>` : ''}
+  $('#app').innerHTML = `<div class="panel"><div class="badges"><span class="bd">${CERTS[s.cert].icon} ${CERTS[s.cert].n}・${s.n}</span><span class="bd lv">配分 ${q.score} 分</span>${srcBadge(q)}${qTypeBadge(q)}</div>${fixBanner(q)}${xqBanner(q)}<div class="stem">${esc(q.title)}</div>${srcKind(q) === 'past' ? `<p style="font-size:13px;color:var(--mute);margin:4px 0 0">題目依考選部歷屆試題改寫，原題請見<a href="${MOEX_Q}" target="_blank" rel="noopener">考選部考畢試題查詢</a>。</p>` : ''}
   ${ESSAY_NOTE}${archHtml(q)}<textarea id="eans" class="eans" maxlength="${ESSAY_MAX}" placeholder="在這裡作答。建議分點寫：一、… 二、…，每點先寫關鍵字，再補一兩句說明。" oninput="essayInput()">${esc(d)}</textarea>${micHtml('eans')}${drawHtml('E_' + q.id)}
   <div class="ecount"><span id="ecnt">${d.length}</span> / ${ESSAY_MAX} 字　草稿會自動存在這台裝置</div>
   <div class="row"><button class="btn pri" id="egrade" onclick="essayGrade()">📤 交卷批改</button><button class="btn" onclick="essaySelf()">✅ 對照要點自己評分</button><button class="btn ghost" onclick="essayHome(essaySubj)">回題目列表</button></div></div><div id="efb"></div>` + sponsor();
@@ -7092,6 +7101,52 @@ function paperStart(id) {
 function paperInput(n) { const p = paperCur && paperCur.p; if (!p) return; const t = $('#pa' + n); $('#pc' + n).textContent = t.value.length; clearTimeout(paperInput['_' + n]); paperInput['_' + n] = setTimeout(() => essayDraft('P:' + p.id + ':' + p.qs[n], t.value), 400); }
 function paperQuit() { voiceStop(); clearInterval(paperTimer); paperCur = null; essayHome(); }
 
+// ---------- 🧰 實務工具 → 申論練習（工法圖解、製程安全圖解、職災案例庫的「去練習」連結） ----------
+// 連結格式：pe/#px=<encodeURIComponent(JSON)>，JSON：{ from, back, item, kind:'tool'|'case', subj:[工安科目, 職衛科目], t, pts:[[要點, 分數]], ref, kw:[關鍵詞] }
+// 內容來自網址，一律當純文字處理（esc），長度與分數都有上限。
+function xqParse(raw) {
+  let o; try { o = JSON.parse(decodeURIComponent(raw)); } catch (e) { return null; }
+  if (!o || typeof o !== 'object') return null;
+  const str = (v, n) => String(v == null ? '' : v).slice(0, n);
+  const t = str(o.t, 400).trim(); if (t.length < 8) return null;
+  const pts = (Array.isArray(o.pts) ? o.pts : []).slice(0, 8).map(p => [str(p && p[0], 400).trim(), Math.max(1, Math.min(15, Math.round(+(p && p[1]) || 0)))]).filter(p => p[0]);
+  if (pts.length < 2) return null;
+  const subjs = (Array.isArray(o.subj) ? o.subj : [o.subj]).filter(s => ESSAY_SUBJ[s]);
+  const subj = subjs.find(s => ESSAY_SUBJ[s].cert === curCert) || subjs[0] || 'iseMgt';
+  const back = /^\.\.\/[a-z]+\/[\w\-#%.=&?]*$/.test(o.back || '') ? o.back : '';
+  const id = 'x_' + (hashStr(t + pts.map(p => p[0]).join('|')) >>> 0).toString(36);
+  return { id, xq: 1, kind: o.kind === 'case' ? 'case' : 'tool', subj, link: '', title: t, pts, score: pts.reduce((a, p) => a + p[1], 0),
+    ref: esc(str(o.ref, 5000)).replace(/\n/g, '<br>'), src: o.kind === 'case' ? '職災案例練習' : '實務工具練習（非歷屆原題）',
+    from: str(o.from, 30), item: str(o.item, 40), back, kw: (Array.isArray(o.kw) ? o.kw : []).slice(0, 8).map(k => str(k, 12)).filter(k => k.length >= 2), at: Date.now() };
+}
+function xqSave() { try { const ks = Object.keys(XQ).sort((a, b) => (XQ[b].at || 0) - (XQ[a].at || 0)); ks.slice(30).forEach(k => delete XQ[k]); localStorage.setItem('pe_xq', JSON.stringify(XQ)); } catch (e) {} }
+function xqBoot() {
+  const m = /[#&]px=([^&]+)/.exec(location.hash || ''); if (!m) return false;
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  const q = xqParse(m[1]);
+  if (!q) { essayHome(); say('stand', '這個練習連結的內容不完整，先從題目列表挑一題吧！'); return true; }
+  XQ[q.id] = Object.assign(XQ[q.id] || {}, q); xqSave();
+  gcEv('xq-' + q.kind + '-' + (q.from || 'tool'), '實務工具練習：' + (q.item || q.title.slice(0, 12)));
+  essayAsk(q.id); return true;
+}
+// 和這題相關的歷屆原題：先比題目關鍵詞，不足時補同主題（qTopic）
+function xqRelated(q, n) {
+  const past = ESSAYS.filter(x => srcKind(x) === 'past' && !essayLocked(x));
+  const yr = x => +((/(\d{3})\s*年/.exec(x.src || '') || [])[1] || 0);
+  const hit = past.filter(x => q.kw.some(k => x.title.includes(k))).sort((a, b) => q.kw.filter(k => b.title.includes(k)).length - q.kw.filter(k => a.title.includes(k)).length || yr(b) - yr(a));
+  let out = hit.slice(0, n);
+  if (out.length < n) { const tp = qTopic(q); out = out.concat(past.filter(x => !out.includes(x) && qTopic(x) === tp).sort((a, b) => yr(b) - yr(a)).slice(0, n - out.length)); }
+  return { list: out, kwHit: hit.length };
+}
+function xqBanner(q) {
+  if (!q || !q.xq) return '';
+  const r = xqRelated(q, 5);
+  const tip = q.kind === 'case'
+    ? '技師考試常見「職災原因分析」題：<b>直接原因</b>（能量或危害物如何傷到人）→ <b>間接原因</b>（不安全狀況＋不安全行為）→ <b>基本原因</b>（管理缺失）→ <b>防止再發生對策</b>（對應每個原因，依消除、工程、管理、防護順序）。'
+    : '這題是依實務工具的內容自動出的練習題，問法參考技師申論常見寫法；<b>不是考選部原題</b>，參考答案也非官方。';
+  return `<div class="enote" style="background:#eef7f0;border-color:#a9d3b5;color:var(--ink);margin:6px 0">🧰 來自<b>${esc(q.from || '實務工具')}</b>${q.item ? `・${esc(q.item)}` : ''}${q.back ? `　<a href="${esc(q.back)}">← 回工具</a>` : ''}<br><small>${tip}</small>
+  ${r.list.length ? `<details style="margin-top:4px"><summary style="cursor:pointer;font-size:14px"><b>📜 相關歷屆原題（${r.list.length}）</b>${r.kwHit ? '' : '　<small>同主題</small>'}</summary>${r.list.map(essayQBtnHtml).join('')}</details>` : ''}</div>`;
+}
 function gcEv(k, t) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: 'pe-' + k, title: t, event: true }); } catch (e) {} }
 async function gradeOne(q, ans, image) {
   const api = gradeApi(); if (!api) throw new Error('AI 批改服務尚未設定');
@@ -7865,7 +7920,8 @@ document.addEventListener('keydown', e => {
   const m = { '1': 0, '2': 1, '3': 2, '4': 3, a: 0, b: 1, c: 2, d: 3 }[e.key.toLowerCase()]; if (m === undefined || !cur) return;
   if (mock && cur.chosen == null) mockAns(m); else if (!mock && document.querySelector('.opt:not(:disabled)')) answer(m);
 });
-essayHome();
+if (!xqBoot()) essayHome();
+window.addEventListener('hashchange', xqBoot);
 
 </script>
 <script>/* pingan-gc：匿名流量統計（GoatCounter），只在 GitHub Pages 正式網址啟用；不使用 cookie、不收集個人資料 */
