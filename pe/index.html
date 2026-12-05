@@ -153,6 +153,10 @@ main{padding-bottom:250px}
 
 /* v6 考試用計算機 */
 .tutor.cxon img{opacity:.3;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 16px;border-radius:999px;font-size:14px;font-weight:700;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}.toast.on{opacity:1}
+.tutor.swap img{animation:tswap .45s ease}@keyframes tswap{0%{transform:scale(.7);opacity:.3}60%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.tutor.min .tcol{position:relative}.tutor.min .tcol::before{content:'💬';position:absolute;top:-6px;left:-8px;font-size:18px;background:#fff;border:2px solid var(--ink);border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.aifail{border:2px solid #f0b37e;background:#fff6ee}
 .cxbox{margin-top:14px;border:2px solid var(--ink);border-radius:12px;background:#f3f5fa}
 .cxbox summary{cursor:pointer;font-weight:700;padding:10px 14px;list-style:none}
 .cxbox summary::-webkit-details-marker{display:none}
@@ -6006,7 +6010,7 @@ let tutorMin = false;
 function say(pose, html, acts) {
   const t = $('#tutor'), img = $('#timg'); t.classList.remove('cxon');
   if (IMG[pose] && img.dataset.p !== pose) { img.src = IMG[pose]; img.dataset.p = pose; }
-  $('#tbub').innerHTML = `<button class="x" onclick="tutorToggle()" aria-label="收合">×</button><b class="nm">安安老師</b>${html}${acts && acts.length ? `<div class="act">${acts.map(a => `<button onclick="${a[1]}">${a[0]}</button>`).join('')}</div>` : ''}`;
+  $('#tbub').innerHTML = `<button class="x" onclick="tutorToggle()" aria-label="收合安安老師">×</button><b class="nm">安安老師・${tGender === 'm' ? '男老師' : '女老師'}</b>${html}${acts && acts.length ? `<div class="act">${acts.map(a => `<button onclick="${a[1]}">${a[0]}</button>`).join('')}</div>` : ''}`;
   $('#tbub').style.animation = 'none'; void $('#tbub').offsetWidth; $('#tbub').style.animation = '';
   t.classList.toggle('min', tutorMin);
   clearTimeout(say._t);
@@ -6016,10 +6020,14 @@ function setTeacher(g) {
   tGender = g === 'm' ? 'm' : 'f'; IMG = tGender === 'm' ? IMG_M : IMG_F;
   try { localStorage.setItem('pe_teacher', tGender); } catch (e) { }
   const img = $('#timg'); if (img) { const p = img.dataset.p || 'stand'; img.src = IMG[p] || IMG.stand; img.dataset.p = p; }
-  document.querySelectorAll('.tsw button').forEach(b => b.classList.toggle('on', b.dataset.g === tGender));
+  document.querySelectorAll('.tsw button').forEach(b => { b.classList.toggle('on', b.dataset.g === tGender); b.setAttribute('aria-pressed', b.dataset.g === tGender); });
+  if (img) img.alt = '安安老師（' + (tGender === 'm' ? '男' : '女') + '老師）';
+  const t = $('#tutor'); if (t) { t.classList.remove('swap'); void t.offsetWidth; t.classList.add('swap'); }
+  toast(`已切換成${tGender === 'm' ? '男' : '女'}老師`);
+  tutorMin = false; say('wave', `嗨！接下來換<b>${tGender === 'm' ? '男老師' : '女老師'}</b>陪你練習，一起加油！`); gcEv('teacher-' + tGender, '切換老師');
 }
 setTimeout(() => document.querySelectorAll('.tsw button').forEach(b => b.classList.toggle('on', b.dataset.g === tGender)), 0);
-function tutorToggle() { clearTimeout(say._t); tutorMin = !$('#tutor').classList.contains('min'); $('#tutor').classList.toggle('min', tutorMin); }
+function tutorToggle() { clearTimeout(say._t); tutorMin = !$('#tutor').classList.contains('min'); $('#tutor').classList.toggle('min', tutorMin); const im = $('#timg'); if (im) im.title = tutorMin ? '點我展開安安老師' : '點我收合'; toast(tutorMin ? '已收合安安老師，點人像可再展開' : `${tGender === 'm' ? '男' : '女'}老師回來了`); }
 setTimeout(() => { const im = $('#timg'); if (im) im.onclick = tutorToggle; }, 0);
 // 手機窄螢幕：打字時先把安安老師藏起來（不遮輸入框與鍵盤上方按鈕）；往下捲動閱讀時自動收合對話框（不遮參考答案）
 const isNarrow = () => window.innerWidth < 700;
@@ -6670,9 +6678,9 @@ async function modelShow(id) {
     try {
       const r = await fetch(api + '/model', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: { title: q.title, score: q.score, points: q.pts.map(p => ({ t: p[0], s: p[1] })), ref: q.ref.replace(/<br>/g, '\n').replace(/<[^>]+>/g, ''), ...lawForAI(q) } }) });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok || !j.text) throw new Error(r.status === 429 ? '太頻繁了，請稍後再試' : (j.detail || j.error || r.status));
+      if (!r.ok || !j.text) throw aiErr(r, j, '示範答案產生失敗');
       t = j.text; try { localStorage.setItem(k, t); } catch (e) {}
-    } catch (e) { out.textContent = '示範答案暫時無法產生：' + (e.message || e); b.disabled = false; return; }
+    } catch (e) { out.innerHTML = `<p class="enote" role="alert">示範答案這次沒有產生。${aiMsg(e)}</p>`; b.disabled = false; b.textContent = '🔁 重試：看高分示範答案'; return; }
   }
   b.style.display = 'none'; gcEv('model-answer', '高分示範答案');
   out.innerHTML = `<div class="card30"><h4>✨ 高分示範答案（${t.length} 字）</h4><div style="white-space:pre-wrap;font-size:15px;line-height:1.8">${esc(t)}</div><p class="refnote" style="margin-top:8px">⚠️ 由 AI 依本題評分要點與參考答案改寫成考場格式，供學習答題結構；非官方答案，法規條次與數值請以全國法規資料庫為準。</p></div>`;
@@ -6771,7 +6779,7 @@ function essayHome(subj) {
   mock = null; drill = null; essayCur = null; essaySubj = subj || null; setNav('essay');
   const subs = Object.entries(ESSAY_SUBJ).filter(([k, s]) => curCert === 'all' || s.cert === curCert || (s.cert === 'law' && curCert !== 'law'));
   const qs = ESSAYS.filter(essayInCert), done = qs.filter(q => S.essay[q.id]);
-  let h = `<h1>✍️ 申論題 AI 批改</h1>${certBar().replace(/setCert\('(\w+)'\)/g, "setCert('$1');essayHome()")}<p class="sub" style="margin-bottom:4px">目前：<b>${certName()}</b>　共 ${qs.length} 題（📜 歷屆 ${qs.filter(q => srcKind(q) === 'past').length}、🔥 趨勢 ${qs.filter(q => srcKind(q) === 'hot').length}）。交卷後 AI 依評分要點逐點批改。</p>${proBar()}`;
+  let h = `<h1>✍️ 申論題 AI 批改</h1>${certBar().replace(/setCert\('(\w+)'\)/g, "setCert('$1');essayHome()")}<p class="sub" style="margin-bottom:4px">目前：<b>${certName()}</b>　${(ys => ys.length ? `收錄 ${Math.min(...ys)}～${Math.max(...ys)} 年歷屆原題＋趨勢題` : '收錄歷屆原題＋趨勢題')(PAPERS.filter(paperInCert).map(p => p.year))}。交卷後 AI 依評分要點逐點批改。</p>${proBar()}`;
   if (done.length) { const sum = done.reduce((s, q) => s + S.essay[q.id].last, 0), max = done.reduce((s, q) => s + q.score, 0); h += `<div class="stat"><div><b>${done.length}</b><small>已作答題數</small></div><div><b>${Math.round(sum / max * 100)}%</b><small>最近一次平均得分率</small></div><div><b>${done.filter(q => S.essay[q.id].last / q.score < 0.6).length}</b><small>未達 60% 的題目</small></div></div>`; }
   h += dailyHtml();
   h += coachHomeHtml();
@@ -6843,6 +6851,7 @@ function essayAsk(id) {
 }
 function essayInput() { const t = $('#eans'); if (!t) return; $('#ecnt').textContent = t.value.length; clearTimeout(essayInput._t); essayInput._t = setTimeout(() => essayDraft(essayCur.id, t.value), 400); }
 
+let essayFailE = null;
 async function essayGrade() {
   voiceStop(); const q = essayCur, t = $('#eans'); if (!q || !t) return;
   const ans = t.value.trim();
@@ -6859,12 +6868,13 @@ async function essayGrade() {
     });
     essayLast = { q, ans };
     const j = await r.json().catch(() => ({}));
-    if (!r.ok || !j.points) throw new Error(r.status === 429 ? (j.detail || '今天的 AI 批改額度用完或太頻繁了') : (j.detail || j.error || 'AI 批改失敗'));
+    if (!r.ok || !j.points) throw aiErr(r, j, 'AI 批改失敗');
     const pts = q.pts.map((p, i) => { const x = j.points.find(y => y.i === i) || {}; const got = Math.min(p[1], Math.max(0, Number(x.got) || 0)); return { got, max: p[1], note: x.note || '', fix: x.fix || '', err: x.err || '' }; });
     essayResult(q, pts, { ai: true, comment: j.comment, tips: j.tips || [], engine: j.engine, arch: archMerge(q, j.arch, ans) });
   } catch (e) {
-    btn.disabled = false; btn.textContent = '📤 交卷批改';
-    essaySelf(`AI 批改暫時無法使用（${esc(String(e.message || e).slice(0, 80))}），改成對照評分要點自己評分。`);
+    btn.disabled = false; btn.textContent = '📤 交卷批改'; essayFailE = e;
+    $('#efb').innerHTML = aiFailHtml(e, 'essayGrade()', "essaySelf(aiMsg(essayFailE))"); $('#efb').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    say('stand', '這次 AI 沒有順利批改，答案都還在。可以按「重試」，或先自己對照要點評分。'); gcEv('ai-fail-' + (e.status || e.name || 'x'), 'AI 批改失敗');
   }
 }
 
@@ -7048,7 +7058,7 @@ async function essayStability(first) {
       const g = await gradeOne(L.q, L.ans, await photoMerged('eans', L.ans));
       sc.push(Math.round(g.pts.reduce((a, p) => a + p.got, 0) * 2) / 2);
     }
-  } catch (e) { out.textContent = '批改失敗：' + (e.message || e); b.disabled = false; return; }
+  } catch (e) { out.innerHTML = `<p class="enote" role="alert">${aiMsg(e)}</p>`; b.disabled = false; return; }
   const max = Math.max(...sc), min = Math.min(...sc), gap = max - min, rel = gap / L.q.score;
   const v = rel <= 0.1 ? ['ok', '穩定：3 次分數差在配分 10% 以內，可以放心參考。'] : rel <= 0.2 ? ['hi', '小幅起伏：建議以 3 次平均為準。'] : ['ng', '起伏偏大：請以平均分數參考，也歡迎用「回報問題」告訴作者這一題。'];
   const avg = Math.round(sc.reduce((a, x) => a + x, 0) / 3 * 10) / 10;
@@ -7238,6 +7248,26 @@ function xqBanner(q) {
   ${r.list.length ? `<details style="margin-top:4px"><summary style="cursor:pointer;font-size:14px"><b>📜 相關歷屆原題（${r.list.length}）</b>${r.kwHit ? '' : '　<small>同主題</small>'}</summary>${r.list.map(essayQBtnHtml).join('')}</details>` : ''}</div>`;
 }
 function gcEv(k, t) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: 'pe-' + k, title: t, event: true }); } catch (e) {} }
+// ---------- 🛟 AI 失敗時的友善提示（逾時、額度、網路）＋重試 ----------
+const aiErr = (r, j, def) => Object.assign(new Error(r.status === 429 ? (j.detail || '太頻繁或今天額度用完') : (j.detail || j.error || def || ('錯誤碼 ' + r.status))), { status: r.status });
+function aiMsg(e) {
+  const m = String((e && e.message) || e || ''), s = e && e.status;
+  if (e && (e.name === 'TimeoutError' || e.name === 'AbortError') || /timed? ?out|逾時/i.test(m)) return '⏱️ AI 回應逾時：可能是網路較慢或服務忙碌，稍等一下再按「重試」。';
+  if (navigator.onLine === false) return '📶 目前沒有網路連線：請確認 Wi-Fi 或行動數據，連上後再按「重試」。';
+  if ((e && e.name === 'TypeError') || /Failed to fetch|NetworkError|Load failed|network/i.test(m)) return '📶 連不到 AI 服務：可能網路不穩，或公司／學校網路擋住批改網址。可改用行動數據後按「重試」。';
+  if (s === 429 || /額度|頻繁/.test(m)) return /今天|每日|daily|用完/i.test(m) ? '📊 今天的 AI 額度已經用完，明天會恢復；現在可以先對照評分要點自己評分。' : '⏳ 送出太頻繁了：請等約 1 分鐘再按「重試」。';
+  if (s >= 500) return `🛠️ AI 服務暫時忙碌（錯誤碼 ${s}），稍後按「重試」通常就會好。`;
+  return `⚠️ AI 這次沒有完成（${esc(m.slice(0, 60))}），可以按「重試」或先自己評分。`;
+}
+const aiQuota = e => /今天的 AI 額度/.test(aiMsg(e));
+function toast(msg) {
+  let el = $('#toast'); if (!el) { el = document.createElement('div'); el.id = 'toast'; el.className = 'toast'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); document.body.appendChild(el); }
+  el.textContent = msg; el.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('on'), 2400);
+}
+function aiFailHtml(e, retry, self, selfLabel) {
+  const q = aiQuota(e);
+  return `<div class="panel aifail" role="alert"><p style="margin:0 0 8px">${aiMsg(e)}</p><p style="margin:0 0 8px;font-size:13px;color:var(--mute)">你的答案都還在，不會遺失。</p><div class="row" style="margin:0"><button class="btn ${q ? '' : 'pri'}" onclick="${retry}">🔁 重試 AI 批改</button>${self ? `<button class="btn ${q ? 'pri' : 'ghost'}" onclick="${self}">✅ ${selfLabel || '改成自己評分'}</button>` : ''}</div></div>`;
+}
 async function gradeOne(q, ans, image) {
   const api = gradeApi(); if (!api) throw new Error('AI 批改服務尚未設定');
   for (let tries = 0; ; tries++) {
@@ -7247,7 +7277,7 @@ async function gradeOne(q, ans, image) {
     });
     const j = await r.json().catch(() => ({}));
     if (r.status === 429 && tries < 2 && !/今天|每日|daily/i.test(j.detail || '')) { await new Promise(res => setTimeout(res, 20000)); continue; }
-    if (!r.ok || !j.points) throw new Error(r.status === 429 ? (j.detail || 'AI 批改太頻繁或額度用完') : (j.detail || j.error || 'AI 批改失敗'));
+    if (!r.ok || !j.points) throw aiErr(r, j, 'AI 批改失敗');
     return { pts: q.pts.map((p, i) => { const x = j.points.find(y => y.i === i) || {}; return { got: Math.min(p[1], Math.max(0, Number(x.got) || 0)), max: p[1], note: x.note || '', fix: x.fix || '', err: x.err || '' }; }), comment: j.comment || '', tips: (j.tips || []).filter(Boolean), arch: archMerge(q, j.arch, ans) };
   }
 }
@@ -7268,7 +7298,7 @@ async function paperSubmit() {
     if (!ans[n]) { c.res[n] = { pts: q.pts.map(x => ({ got: 0, max: x[1], note: '空白' })), ai: true, empty: true }; continue; }
     prog.textContent = `⏳ 批改第 ${n + 1} / ${qs.length} 題…`;
     try { const g = await gradeOne(q, ans[n], await photoMerged('pa' + n, ans[n])); c.res[n] = { pts: g.pts, ai: true, comment: g.comment, tips: g.tips, arch: g.arch }; }
-    catch (e) { c.res[n] = { self: true, err: String(e.message || e).slice(0, 80) }; }
+    catch (e) { c.res[n] = { self: true, err: String(e.message || e).slice(0, 80), e }; }
   }
   prog.textContent = '';
   if (c.res.some(r => r.self)) return paperSelf();
@@ -7280,9 +7310,31 @@ function confirmInline(msg) {
   $('#pprog').innerHTML = `<div class="enote" style="margin:0">${msg}<div class="row" style="margin-top:6px"><button class="btn pri" onclick="confirmInline.ok=true;paperSubmit()">仍要交卷</button><button class="btn ghost" onclick="$('#pprog').innerHTML=''">回去繼續寫</button></div></div>`;
   return false;
 }
+// 只重批失敗的題目（作答框已鎖定，內容仍在）
+async function paperRetry() {
+  const c = paperCur; if (!c) return; const qs = c.p.qs.map(essayById), prog = $('#pprog');
+  $('#pfb').innerHTML = ''; say('tablet', '重新批改失敗的題目…');
+  for (let n = 0; n < qs.length; n++) {
+    if (!c.res[n] || !c.res[n].self) continue; const a = ($('#pa' + n).value || '').trim();
+    prog.textContent = `⏳ 重新批改第 ${n + 1} 題…`;
+    try { const g = await gradeOne(qs[n], a, await photoMerged('pa' + n, a)); c.res[n] = { pts: g.pts, ai: true, comment: g.comment, tips: g.tips, arch: g.arch }; }
+    catch (e) { c.res[n] = { self: true, err: String(e.message || e).slice(0, 80), e }; }
+  }
+  prog.textContent = ''; if (c.res.some(r => r.self)) return paperSelf(); paperResult();
+}
+async function quickRetry() {
+  const c = quickCur; if (!c) return; const prog = $('#qprog');
+  $('#qfb').innerHTML = ''; say('tablet', '重新批改失敗的題目…');
+  for (let n = 0; n < c.qs.length; n++) {
+    if (!c.res[n] || !c.res[n].self) continue; const a = ($('#qa' + n).value || '').trim();
+    prog.textContent = `⏳ 重新批改第 ${n + 1} 題…`;
+    try { c.res[n] = await gradeOne(c.qs[n], a, await photoMerged('qa' + n, a)); } catch (e) { c.res[n] = { self: true, err: String(e.message || e).slice(0, 80), e }; }
+  }
+  prog.textContent = ''; const bad = c.res.some(r => r.self); if (!bad) return quickResult(); quickShowSelf();
+}
 function paperSelf() {
   const c = paperCur, qs = c.p.qs.map(essayById), bad = c.res.map((r, n) => r.self ? n : -1).filter(n => n >= 0);
-  $('#pfb').innerHTML = `<div class="panel"><h2>✅ 部分題目需自己評分</h2><p class="enote" style="margin-top:0">AI 批改暫時無法使用（${esc(c.res[bad[0]].err)}），以下題目請對照評分要點自己評分。</p>${bad.map(n => `<h3 style="margin:14px 0 4px">第 ${n + 1} 題（${qs[n].score} 分）</h3>${qs[n].pts.map((pt, i) => `<div class="ept"><div><b>${i + 1}.</b> ${esc(pt[0])} <small>（${pt[1]} 分）</small></div><div class="eself">${[['full', '完整'], ['half', '部分'], ['none', '沒寫']].map(([v, l]) => `<label><input type="radio" name="ps${n}_${i}" value="${v}"${v === 'none' ? ' checked' : ''}> ${l}</label>`).join('')}</div></div>`).join('')}`).join('')}<div class="row"><button class="btn pri" onclick="paperSelfDone()">計算總分</button></div></div>`;
+  $('#pfb').innerHTML = `<div class="panel"><h2>✅ 部分題目需自己評分</h2>${aiFailHtml(c.res[bad[0]].e, 'paperRetry()', '', '')}<p style="font-size:14px">或在下方對照評分要點自己評分這 ${bad.length} 題：</p>${bad.map(n => `<h3 style="margin:14px 0 4px">第 ${n + 1} 題（${qs[n].score} 分）</h3>${qs[n].pts.map((pt, i) => `<div class="ept"><div><b>${i + 1}.</b> ${esc(pt[0])} <small>（${pt[1]} 分）</small></div><div class="eself">${[['full', '完整'], ['half', '部分'], ['none', '沒寫']].map(([v, l]) => `<label><input type="radio" name="ps${n}_${i}" value="${v}"${v === 'none' ? ' checked' : ''}> ${l}</label>`).join('')}</div></div>`).join('')}`).join('')}<div class="row"><button class="btn pri" onclick="paperSelfDone()">計算總分</button></div></div>`;
   $('#pfb').scrollIntoView({ behavior: 'smooth' });
 }
 function paperSelfDone() {
@@ -7377,9 +7429,13 @@ async function photoMerged(id, ans) {
   return null;
 }
 // ---------- 📷 拍照作答：手寫答案照片 → Worker /ocr 轉文字 → 填入作答框（照片不儲存） ----------
-async function photoAns(inp, id) {
-  const files = [...(inp.files || [])].slice(0, 4), t = $('#' + id), l = $('#vl_' + id), b = $('#pb_' + id);
-  inp.value = ''; if (!files.length || !t) return;
+const PHOTO_RETRY = {};
+function photoAns(inp, id) { const files = [...(inp.files || [])].slice(0, 4); inp.value = ''; return photoRun(files, id); }
+function photoRetry(id) { const f = PHOTO_RETRY[id]; if (f && f.length) photoRun(f, id); }
+async function photoRun(files, id) {
+  const t = $('#' + id), l = $('#vl_' + id), b = $('#pb_' + id);
+  if (!files.length || !t) return; delete PHOTO_RETRY[id];
+  const failAt = (i, e) => { PHOTO_RETRY[id] = files.slice(i); l.innerHTML = `${aiMsg(e).replace('AI 批改', 'AI 辨識')} <button class="btn" style="padding:3px 10px;font-size:13px" onclick="photoRetry('${id}')">🔁 重試辨識${files.length - i > 1 ? `（剩 ${files.length - i} 張）` : ''}</button>`; };
   const api = gradeApi(); if (!api) { l.textContent = '尚未設定 AI 服務，無法辨識照片。'; return; }
   if (t.readOnly) { l.textContent = '已交卷，不能再修改答案。'; return; }
   b.classList.add('on'); let got = 0, bad = 0; const shots = [];
@@ -7389,19 +7445,20 @@ async function photoAns(inp, id) {
       const image = await shrinkImage(files[i], 1800);
       const r = await fetch(api + '/ocr', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image }), signal: AbortSignal.timeout ? AbortSignal.timeout(90000) : undefined });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) { l.textContent = r.status === 429 ? '太頻繁了，請稍等一分鐘再拍。' : '辨識服務暫時無法使用（' + (j.detail || j.error || r.status) + '）。'; bad++; break; }
+      if (!r.ok) { failAt(i, aiErr(r, j, '辨識失敗')); bad++; break; }
       const txt = (j.text || '').trim();
       if (!txt) { bad++; continue; }
       shots.push({ image, txt });
       const v = (t.value.trim() ? t.value.replace(/\s+$/, '') + '\n' : '') + txt;
       t.value = v.slice(0, t.maxLength > 0 ? t.maxLength : 1e9); t.dispatchEvent(new Event('input')); got++;
       if (j.unclear) bad++;
-    } catch (e) { l.textContent = '上傳失敗：' + esc(e.message || e); bad++; break; }
+    } catch (e) { failAt(i, e); bad++; break; }
   }
   b.classList.remove('on');
   if (shots.length) { const o = PHOTO[id] && photoValid(id, t.value) ? PHOTO[id] : []; PHOTO[id] = o.concat(shots).slice(-4); }
-  if (got) { l.innerHTML = `✅ 已填入 ${got} 張照片的文字${bad ? `（有 ${bad} 張看不太清楚，□ 是辨識不出的字）` : ''}。<b>請先核對、修正錯字再交卷</b>，AI 會照作答框的文字批改。`; t.focus(); gcEv && gcEv('photo-ocr', '拍照作答'); }
-  else if (!/無法使用|頻繁|失敗/.test(l.textContent)) l.textContent = '照片裡看不到答案文字：請在光線充足處、正面拍攝整頁，字寫大一點再試。';
+  if (got && !PHOTO_RETRY[id]) { l.innerHTML = `✅ 已填入 ${got} 張照片的文字${bad ? `（有 ${bad} 張看不太清楚，□ 是辨識不出的字）` : ''}。<b>請先核對、修正錯字再交卷</b>，AI 會照作答框的文字批改。`; t.focus(); gcEv && gcEv('photo-ocr', '拍照作答'); }
+  else if (got) { l.insertAdjacentHTML('afterbegin', `✅ 已填入 ${got} 張；`); gcEv && gcEv('photo-ocr', '拍照作答'); }
+  else if (!PHOTO_RETRY[id]) l.textContent = '照片裡看不到答案文字：請在光線充足處、正面拍攝整頁，字寫大一點再試。';
 }
 function voiceText(t, s, before) {
   s = s.replace(/逗號/g, '，').replace(/句號/g, '。').replace(/頓號/g, '、').replace(/冒號/g, '：').replace(/問號/g, '？').replace(/換行/g, '\n');
@@ -7886,12 +7943,15 @@ async function quickSubmit() {
     const q = c.qs[n];
     if (ans[n].length < 10) { c.res[n] = { pts: q.pts.map(x => ({ got: 0, max: x[1], note: '未作答' })), empty: true }; continue; }
     prog.textContent = `⏳ 批改第 ${n + 1} / ${c.qs.length} 題…`;
-    try { c.res[n] = await gradeOne(q, ans[n], await photoMerged('qa' + n, ans[n])); } catch (e) { c.res[n] = { self: true, err: String(e.message || e).slice(0, 80) }; }
+    try { c.res[n] = await gradeOne(q, ans[n], await photoMerged('qa' + n, ans[n])); } catch (e) { c.res[n] = { self: true, err: String(e.message || e).slice(0, 80), e }; }
   }
   prog.textContent = '';
-  const bad = c.res.map((r, n) => r.self ? n : -1).filter(n => n >= 0);
-  if (!bad.length) return quickResult();
-  $('#qfb').innerHTML = `<div class="panel"><h2>✅ 對照要點自己評分</h2><p class="enote" style="margin-top:0">AI 批改暫時無法使用（${esc(c.res[bad[0]].err)}），請對照要點勾選你有講到的程度。</p>${bad.map(n => `<h3 style="margin:12px 0 4px">第 ${n + 1} 題</h3>${c.qs[n].pts.map((pt, i) => `<div class="ept"><div><b>${i + 1}.</b> ${esc(pt[0])} <small>（${pt[1]} 分）</small></div><div class="eself">${[['full', '完整'], ['half', '部分'], ['none', '沒講到']].map(([v, l]) => `<label><input type="radio" name="qs${n}_${i}" value="${v}"${v === 'none' ? ' checked' : ''}> ${l}</label>`).join('')}</div></div>`).join('')}`).join('')}<div class="row"><button class="btn pri" onclick="quickSelfDone()">算出技師程度</button></div></div>`;
+  if (!c.res.some(r => r.self)) return quickResult();
+  quickShowSelf();
+}
+function quickShowSelf() {
+  const c = quickCur, bad = c.res.map((r, n) => r.self ? n : -1).filter(n => n >= 0);
+  $('#qfb').innerHTML = `<div class="panel"><h2>✅ 對照要點自己評分</h2>${aiFailHtml(c.res[bad[0]].e, 'quickRetry()', '', '')}<p style="font-size:14px">或在下方對照要點勾選你有講到的程度：</p>${bad.map(n => `<h3 style="margin:12px 0 4px">第 ${n + 1} 題</h3>${c.qs[n].pts.map((pt, i) => `<div class="ept"><div><b>${i + 1}.</b> ${esc(pt[0])} <small>（${pt[1]} 分）</small></div><div class="eself">${[['full', '完整'], ['half', '部分'], ['none', '沒講到']].map(([v, l]) => `<label><input type="radio" name="qs${n}_${i}" value="${v}"${v === 'none' ? ' checked' : ''}> ${l}</label>`).join('')}</div></div>`).join('')}`).join('')}<div class="row"><button class="btn pri" onclick="quickSelfDone()">算出技師程度</button></div></div>`;
   $('#qfb').scrollIntoView({ behavior: 'smooth' });
 }
 function quickSelfDone() {
