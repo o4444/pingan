@@ -7364,7 +7364,7 @@ function toolsView() { mock = null; drill = null; setNav('tools'); $('#app').inn
 // 備份：只含學習資料（含手繪答案）；不含授權狀態、解鎖碼、AI 額度、批改服務網址
 const BK_KEYS = ['pe_tutor_v1', 'pe_exam_date', 'pe_drive', 'pe_xq', 'pe_tts_voice', 'pe_teacher', 'pe_num', 'pe_essay_view2', 'pe_essay_draft', 'pe_cert'];
 const BK_PRE = ['pe_daily_', 'pe_draw:', 'pe_model:', 'pe_qtype:'];
-const BK_DENY = ['pe_pro', 'pe_code', 'pe_grade_api', 'pe_ai_day', 'pe_consent'];
+const BK_DENY = ['pe_pro', 'pe_tok', 'pe_dev', 'pe_code', 'pe_grade_api', 'pe_ai_day', 'pe_consent'];
 const BK_V = 2;
 function bkAllowed(k, v) {
   if (typeof k !== 'string' || typeof v !== 'string' || BK_DENY.includes(k)) return false;
@@ -7637,7 +7637,7 @@ async function modelShow(id) {
     if (!aiTake('高分示範答案')) return;
     b.disabled = true; out.textContent = '⏳ AI 撰寫示範答案中，約 20～40 秒…';
     try {
-      const r = await fetch(api + '/model', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: { title: q.title, score: q.score, points: q.pts.map(p => ({ t: p[0], s: p[1] })), ref: q.ref.replace(/<br>/g, '\n').replace(/<[^>]+>/g, ''), ...lawForAI(q) } }) });
+      const r = await fetch(api + '/model', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: aiBody({ q: { title: q.title, score: q.score, points: q.pts.map(p => ({ t: p[0], s: p[1] })), ref: q.ref.replace(/<br>/g, '\n').replace(/<[^>]+>/g, ''), ...lawForAI(q) } }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.text) throw aiErr(r, j, '示範答案產生失敗');
       t = j.text; try { localStorage.setItem(k, t); } catch (e) {}
@@ -7849,7 +7849,7 @@ async function essayGrade() {
   try {
     const r = await fetch(api + '/grade', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout ? AbortSignal.timeout(75000) : undefined,
-      body: JSON.stringify({ q: { title: q.title, score: q.score, points: q.pts.map(p => ({ t: p[0], s: p[1] })), ref: q.ref.replace(/<br>/g, '\n'), type: qTypeForGrade(q), ...lawForAI(q) }, answer: ans, image: (await photoMerged('eans', ans, 'E_' + q.id)) || undefined })
+      body: aiBody({ q: { title: q.title, score: q.score, points: q.pts.map(p => ({ t: p[0], s: p[1] })), ref: q.ref.replace(/<br>/g, '\n'), type: qTypeForGrade(q), ...lawForAI(q) }, answer: ans, image: (await photoMerged('eans', ans, 'E_' + q.id)) || undefined })
     });
     essayLast = { q, ans };
     const j = await r.json().catch(() => ({}));
@@ -8243,9 +8243,11 @@ function xqBanner(q) {
 }
 function gcEv(k, t) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: 'pe-' + k, title: t, event: true }); } catch (e) {} }
 // ---------- 🛟 AI 失敗時的友善提示（逾時、額度、網路）＋重試 ----------
-const aiErr = (r, j, def) => Object.assign(new Error(r.status === 429 ? (j.detail || '太頻繁或今天額度用完') : (j.detail || j.error || def || ('錯誤碼 ' + r.status))), { status: r.status });
+const aiErr = (r, j, def) => Object.assign(new Error(r.status === 429 ? (j.detail || '太頻繁或今天額度用完') : (j.detail || j.error || def || ('錯誤碼 ' + r.status))), { status: r.status, quota: j.quota ? quotaHit(j.quota) : '' });
 function aiMsg(e) {
   const m = String((e && e.message) || e || ''), s = e && e.status;
+  if (e && e.quota === 'pro') return '🔑 這台裝置的贊助解鎖還沒完成伺服器驗證，請<a onclick="unlockView()">重新輸入一次解鎖碼</a>，就能恢復不限次數（不用再贊助）；沒有解鎖碼請私訊作者補發。';
+  if (e && e.quota) return `📊 ${e.quota === 'ip' ? '這個網路（同一個 Wi-Fi 或行動網路）' : ''}今天的免費 AI 次數已用完，明天恢復。${SPON_MSG}<a onclick="unlockView()">前往贊助 ›</a>`;
   if (e && (e.name === 'TimeoutError' || e.name === 'AbortError') || /timed? ?out|逾時/i.test(m)) return '⏱️ AI 回應逾時：可能是網路較慢或服務忙碌，稍等一下再按「重試」。';
   if (navigator.onLine === false) return '📶 目前沒有網路連線：請確認 Wi-Fi 或行動數據，連上後再按「重試」。';
   if ((e && e.name === 'TypeError') || /Failed to fetch|NetworkError|Load failed|network/i.test(m)) return '📶 連不到 AI 服務：可能網路不穩，或公司／學校網路擋住批改網址。可改用行動數據後按「重試」。';
@@ -8253,7 +8255,7 @@ function aiMsg(e) {
   if (s >= 500) return `🛠️ AI 服務暫時忙碌（錯誤碼 ${s}），稍後按「重試」通常就會好。`;
   return `⚠️ AI 這次沒有完成（${esc(m.slice(0, 60))}），可以按「重試」或先自己評分。`;
 }
-const aiQuota = e => /今天的 AI 額度/.test(aiMsg(e));
+const aiQuota = e => !!(e && e.quota) || /今天的 AI 額度/.test(aiMsg(e));
 function toast(msg) {
   let el = $('#toast'); if (!el) { el = document.createElement('div'); el.id = 'toast'; el.className = 'toast'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); document.body.appendChild(el); }
   el.textContent = msg; el.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('on'), 2400);
@@ -8267,7 +8269,7 @@ async function gradeOne(q, ans, image) {
   for (let tries = 0; ; tries++) {
     const r = await fetch(api + '/grade', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout ? AbortSignal.timeout(75000) : undefined,
-      body: JSON.stringify({ q: { title: q.title, score: q.score, points: q.pts.map(p => ({ t: p[0], s: p[1] })), ref: q.ref.replace(/<br>/g, '\n'), type: qTypeForGrade(q), ...lawForAI(q) }, answer: ans, image: image || undefined })
+      body: aiBody({ q: { title: q.title, score: q.score, points: q.pts.map(p => ({ t: p[0], s: p[1] })), ref: q.ref.replace(/<br>/g, '\n'), type: qTypeForGrade(q), ...lawForAI(q) }, answer: ans, image: image || undefined })
     });
     const j = await r.json().catch(() => ({}));
     if (r.status === 429 && tries < 2 && !/今天|每日|daily/i.test(j.detail || '')) { await new Promise(res => setTimeout(res, 20000)); continue; }
@@ -8462,7 +8464,7 @@ async function photoRun(files, id) {
     l.textContent = `⏳ AI 辨識手寫中（第 ${i + 1}／${files.length} 張），約 10～30 秒…`;
     try {
       const image = await shrinkImage(files[i], 1800);
-      const ocr = async im => { const r = await fetch(api + '/ocr', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image: im }), signal: AbortSignal.timeout ? AbortSignal.timeout(90000) : undefined }); return { r, j: await r.json().catch(() => ({})) }; };
+      const ocr = async im => { const r = await fetch(api + '/ocr', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: aiBody({ image: im }), signal: AbortSignal.timeout ? AbortSignal.timeout(90000) : undefined }); return { r, j: await r.json().catch(() => ({})) }; };
       let { r, j } = await ocr(image);
       if (!r.ok) { failAt(i, aiErr(r, j, '辨識失敗')); bad++; break; }
       // 第一次讀不到：自動把照片轉灰階、加強對比、放大後再辨識一次
@@ -8577,7 +8579,29 @@ const SPON_MSG = '由於流量關係，若要繼續練習，需要你的贊助�
 const aiDay = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
 const aiUsed = () => { try { const o = JSON.parse(localStorage.getItem('pe_ai_day') || '{}'); return o.d === aiDay() ? +o.n || 0 : 0; } catch (e) { return 0; } };
 const aiLeft = () => isPro() ? Infinity : Math.max(0, FREE_AI - aiUsed());
+// 伺服器端額度：每次交卷一個批次；真正的次數由 Worker 計算，這裡的數字只供畫面顯示
+let AI_BATCH = '';
+const rndId = () => [...crypto.getRandomValues(new Uint8Array(12))].map(x => x.toString(16).padStart(2, '0')).join('');
+const lsGet = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+const lsSet = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
+let DEV_ID = '';
+function aiBody(o) {
+  if (!DEV_ID) { DEV_ID = lsGet('pe_dev') || rndId(); lsSet('pe_dev', DEV_ID); }
+  return JSON.stringify({ ...o, dev: DEV_ID, batch: AI_BATCH || (AI_BATCH = rndId()), tok: lsGet('pe_tok') || undefined });
+}
+function quotaHit(why) {
+  if (isPro()) { lsSet('pe_tok', ''); proSync(); return 'pro'; }
+  if (why === 'device') lsSet('pe_ai_day', JSON.stringify({ d: aiDay(), n: FREE_AI }));
+  return why;
+}
+// 已解鎖但還沒有伺服器權杖：有留存解鎖碼就自動換發，不用使用者重新輸入
+async function proSync() {
+  const code = lsGet('pe_code'), api = gradeApi(); if (!isPro() || lsGet('pe_tok') || !code || !api) return;
+  try { const r = await fetch(api + '/redeem', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) }); const j = await r.json(); if (j.token) lsSet('pe_tok', j.token); } catch (e) {}
+}
+setTimeout(proSync, 1500);
 function aiTake(what) {
+  AI_BATCH = rndId();
   if (isPro()) return true;
   if (aiLeft() <= 0) { unlockView(`${SPON_MSG}<br><small>免費版每天 ${FREE_AI} 次 AI（批改、拍照辨識、快速／行車模式共用），明天會再恢復。${what ? '（' + what + '）' : ''}</small>`); return false; }
   try { localStorage.setItem('pe_ai_day', JSON.stringify({ d: aiDay(), n: aiUsed() + 1 })); } catch (e) {}
@@ -8682,7 +8706,7 @@ async function unlockShot(inp) {
     const r = await fetch(api + '/unlock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image }), signal: AbortSignal.timeout ? AbortSignal.timeout(90000) : undefined });
     const j = await r.json().catch(() => ({}));
     if (j.ok) {
-      localStorage.setItem('pe_pro', '1'); uagSave('screenshot'); gcEv('unlock-shot', '截圖解鎖成功');
+      localStorage.setItem('pe_pro', '1'); if (j.token) lsSet('pe_tok', j.token); uagSave('screenshot'); gcEv('unlock-shot', '截圖解鎖成功');
       if (j.code) { try { localStorage.setItem('pe_code', j.code); } catch (e) {} m.innerHTML = `<span style="color:var(--ok)">✅ 確認贊助，解鎖成功！感謝支持。</span><br>你的<b>跨裝置解鎖碼</b>：<b style="font-family:monospace;font-size:18px">${esc(j.code)}</b><br><small>請截圖或抄下來；換手機或清除瀏覽資料後，在本頁輸入這組碼即可再次解鎖（也可在「學習紀錄 → 備份與換手機」查看）。</small><div class="row"><button class="btn pri" onclick="essayHome()">開始寫考卷</button></div>`; return; }
       m.innerHTML = '<span style="color:var(--ok)">✅ 確認贊助，解鎖成功！感謝支持。</span>'; setTimeout(() => essayHome(), 1200); return;
     }
@@ -8699,13 +8723,15 @@ async function unlockTry() {
     const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('pe-unlock:' + raw));
     const h = [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 24);
     let ok = PRO_H.includes(h);
-    if (!ok && raw.length === 14 && gradeApi()) {
+    if (gradeApi()) {
       m.textContent = '⏳ 驗證中…';
       const r = await fetch(gradeApi() + '/redeem', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: raw }) }).catch(() => null);
       const j = r ? await r.json().catch(() => ({})) : {};
-      if (!r) { m.textContent = '連不到驗證服務，請確認網路後再試。'; return; }
-      ok = !!j.ok; if (ok) try { localStorage.setItem('pe_code', $('#ucode').value.trim().toUpperCase()); } catch (e) {}
+      if (!ok && !r) { m.textContent = '連不到驗證服務，請確認網路後再試。'; return; }
+      if (!ok && r.status === 429) { m.textContent = '太頻繁了，請稍等一分鐘再試。'; return; }
+      ok = ok || !!j.ok; if (j.token) lsSet('pe_tok', j.token);
     }
+    if (ok) lsSet('pe_code', $('#ucode').value.trim().toUpperCase()); // 留存解鎖碼，之後可自動換發權杖
     if (!ok) { m.innerHTML = '<span style="color:var(--ng)">解鎖碼不正確，請確認後再試。</span>'; return; }
     localStorage.setItem('pe_pro', '1'); uagSave('code'); gcEv('unlock-code', '解鎖碼解鎖成功');
     m.innerHTML = '<span style="color:var(--ok)">✅ 解鎖成功！</span>';
@@ -8947,13 +8973,13 @@ async function driveCmd(c) {
   DV.busy = true; dvBeep(660); dvUi('⏳ AI 批改中…');
   const ans = DV.ans;
   // 批改期間語音提示：先告知收到答案，等太久每 8 秒提醒一次，避免開車時以為當掉
-  const gp = gradeOne(q, ans).catch(() => null);
+  let gErr = null; const gp = gradeOne(q, ans).catch(e => { gErr = e; return null; });
   await dvSay('收到你的答案，AI 老師批改中，請稍候。');
   let g, waited = 0, fin = false; gp.then(() => { fin = true; });
   while (!fin && DV && !DV.stop) { await new Promise(r => setTimeout(r, 1000)); waited++; if (!fin && waited % 8 === 0) { dvBeep(520); await dvSay(waited >= 24 ? '批改比較久，再等一下。' : '還在批改中。'); } }
   g = await gp;
   if (!DV || DV.stop) return;
-  if (!g) { DV.res[DV.i] = null; await dvSay('AI 批改暫時無法使用，答案已保留在畫面上，先進下一題。'); }
+  if (!g) { DV.res[DV.i] = null; await dvSay(gErr && gErr.quota === 'pro' ? '贊助解鎖需要重新驗證，請停車後再輸入一次解鎖碼。' : gErr && gErr.quota ? '今天的免費 AI 次數已經用完，明天會恢復。' : 'AI 批改暫時無法使用，答案已保留在畫面上，先進下一題。'); }
   else {
     const total = Math.round(g.pts.reduce((a, p) => a + p.got, 0) * 2) / 2; essayRec(q, total, g.pts, g.arch);
     DV.res[DV.i] = { total, max: q.score };
