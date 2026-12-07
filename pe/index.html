@@ -7538,36 +7538,41 @@ const numSt = () => { try { return JSON.parse(localStorage.getItem('pe_num') || 
 const numSave = o => { try { localStorage.setItem('pe_num', JSON.stringify(o)); } catch (e) {} };
 let NUM = null;
 function numHtml() {
-  const xs = numItems(), st = numSt(), ok = xs.filter(x => st[x.key] && st[x.key].s >= 2).length, bad = xs.filter(x => st[x.key] && st[x.key].s < 0).length;
+  const xs = numItems(), st = numSt(), bad = numScope().filter(x => st[x.key] && st[x.key].s < 0).length;
   const byU = {}; xs.forEach(x => byU[x.u] = (byU[x.u] || 0) + 1);
-  return `<div class="panel"><h2 style="margin:0 0 4px">🔢 法規・標準數值速記</h2><p style="margin:0;font-size:14px">考試最常失分的是<b>條號、期限、濃度、次數</b>記錯。這裡收錄 <b>${xs.length}</b> 張法規與標準數值卡，記得的會越來越少出現，不熟的優先複習。</p>
-  <p style="margin:6px 0;font-size:14px">已記熟 <b>${ok}</b>・不熟 <b>${bad}</b>・未練 <b>${xs.length - ok - bad - xs.filter(x => st[x.key] && st[x.key].s >= 0 && st[x.key].s < 2).length}</b></p>
+  return `<div class="panel"><h2 style="margin:0 0 4px">🔢 法規・標準數值速記</h2><p style="margin:0;font-size:14px">考試最常失分的是<b>條號、期限、濃度、次數</b>記錯。這裡收錄 <b>${xs.length}</b> 張法規與標準數值卡，每次<b>隨機抽 20 張</b>：記得的抽走、不再重複；<b>答錯的留在抽卡庫</b>，之後還會抽到，直到整庫記完。</p>
+  ${(() => { const sc = numScope(), left = numDeck().length, p = Math.round((sc.length - left) / sc.length * 100); return `<div class="lrow" style="margin:8px 0"><span style="font-size:14px">抽卡庫剩 <b>${left}</b> / ${sc.length} 張</span><div class="bar"><i style="width:${p}%;background:var(--ok)"></i></div><span>${p}%</span></div>`; })()}
   <div class="row" style="align-items:center"><label style="font-size:14px;width:100%;min-width:0">範圍<br><select id="numu" class="nsel" onchange="NUMOPT.u=this.value;essayHome()"><option value="">全部（${xs.length} 張）</option>${Object.entries(byU).map(([k, n]) => `<option value="${k}" ${NUMOPT.u === k ? 'selected' : ''}>${UNITS[k].icon} ${esc(UNITS[k].name)}（${n}）</option>`).join('')}</select></label></div>
-  <div class="row">${(n => [20, 40].filter(x => x < n).map((x, i) => `<button class="btn ${i ? '' : 'pri'}" onclick="numStart(${x})">🃏 ${x} 張</button>`).join('') + `<button class="btn ${n > 20 ? '' : 'pri'}" onclick="numStart(999)">全部 ${n} 張</button>`)(numScope().length)}${bad ? `<button class="btn" onclick="numStart(999, true)">❗ 只練不熟 ${bad} 張</button>` : ''}${VSR && window.speechSynthesis ? '<button class="btn" onclick="numListen()">🔊 用聽的抽考（可開車用）</button>' : ''}</div>
-  <p style="margin:6px 0 0;font-size:12px;color:var(--mute)">答「不熟」的卡片會在這回合最後再出現一次。<br>法規數值以全國法規資料庫現行條文為準。</p></div>`;
+  <div class="row">${(n => n ? `<button class="btn pri" style="font-size:17px" onclick="numStart(20)">🎲 隨機抽 ${Math.min(20, n)} 張</button>${n > 40 ? '<button class="btn" onclick="numStart(40)">抽 40 張</button>' : ''}${n > 20 ? `<button class="btn" onclick="numStart(999)">剩下 ${n} 張全抽</button>` : ''}` : '<button class="btn pri" onclick="numReset()">🎉 這一輪全部記完了！重新洗牌</button>')(numDeck().length)}${bad ? `<button class="btn" onclick="numStart(999, true)">❗ 只練答錯的 ${bad} 張</button>` : ''}${VSR && window.speechSynthesis ? '<button class="btn" onclick="numListen()">🔊 用聽的抽考（可開車用）</button>' : ''}</div>
+  <p style="margin:6px 0 0;font-size:12px;color:var(--mute)">${numDeck().length && numDeck().length < numScope().length ? `想從頭再來？<a onclick="numReset()">把這個範圍重新洗牌</a>（答錯紀錄會保留）<br>` : ''}法規數值以全國法規資料庫現行條文為準。</p></div>`;
 }
 let NUMOPT = { u: '' };
 const numScope = () => { const xs = numItems(), ys = xs.filter(x => x.u === NUMOPT.u); return ys.length ? ys : xs; };
-function numPick(n, badOnly) {
-  const st = numSt(), w = x => { const r = st[x.key]; return !r ? 1 : r.s < 0 ? 0 : r.s >= 2 ? 3 : 2; };
-  const xs = badOnly ? numItems().filter(x => w(x) === 0) : numScope();
-  return shuffle(xs.slice()).sort((a, b) => w(a) - w(b)).slice(0, n);
-}
-function numStart(n, badOnly) { voiceStop(); setNav('essay'); const list = numPick(n || 20, badOnly); NUM = { list, total: list.length, size: n || 20, i: 0, show: false, ok: 0, again: new Set() }; gcEv('num-cards', '法規數值記憶卡'); numCard(); }
+// 抽卡庫：每張卡的紀錄 d = 1 表示這一輪已記得、從庫中抽走；答錯會放回（d = 0）。存在 pe_num，會一起備份
+const numDeck = () => { const st = numSt(); return numScope().filter(x => !(st[x.key] && st[x.key].d)); };
+function numPick(n, badOnly) { const st = numSt(); return shuffle(badOnly ? numScope().filter(x => st[x.key] && st[x.key].s < 0) : numDeck()).slice(0, n); }
+function numRec(c, ok) { const st = numSt(), r = st[c.key] || { s: 0 }; r.s = ok ? Math.max(0, r.s) + 1 : -1; r.d = ok ? 1 : 0; r.at = Date.now(); st[c.key] = r; numSave(st); }
+function numReset() { const st = numSt(); numScope().forEach(x => { if (st[x.key]) st[x.key].d = 0; }); numSave(st); toast('已重新洗牌，所有卡片回到抽卡庫'); essaySetView('num'); }
+function numStart(n, badOnly) { voiceStop(); setNav('essay'); const list = numPick(n || 20, badOnly); if (!list.length) return essaySetView('num'); NUM = { list, size: n || 20, i: 0, show: false, ok: 0, miss: [] }; gcEv('num-cards', '法規數值記憶卡'); numCard(); }
 function numCard() {
   const c = NUM.list[NUM.i];
-  if (!c) { $('#app').innerHTML = `<div class="panel"><h2>🔢 這回合完成！</h2><p>第一次就記得 ${NUM.ok} / ${NUM.total} 張。不熟的下次會優先出現。</p><div class="row"><button class="btn pri" onclick="numStart(${NUM.size})">再來一回合</button><button class="btn" onclick="essaySetView('num')">回法規數值</button></div></div>` + foot(); NUM = null; return; }
+  if (!c) {
+    const left = numDeck().length;
+    $('#app').innerHTML = `<div class="panel"><h2>🔢 這回合完成！</h2><p>記得 <b>${NUM.ok}</b> 張，已抽走；答錯 <b>${NUM.miss.length}</b> 張，留在抽卡庫。抽卡庫還剩 <b>${left}</b> 張。</p>
+    ${NUM.miss.length ? `<details open><summary style="cursor:pointer"><b>這回合答錯的，再看一眼</b></summary><ul style="font-size:14px;padding-left:20px">${NUM.miss.map(x => `<li style="margin:6px 0">${esc(x.q)}<br><b>${esc(x.a)}</b></li>`).join('')}</ul></details>` : ''}
+    <div class="row">${left ? `<button class="btn pri" onclick="numStart(20)">🎲 再隨機抽 ${Math.min(20, left)} 張</button>` : '<button class="btn pri" onclick="numReset()">🎉 這一輪全部記完了！重新洗牌</button>'}<button class="btn" onclick="essaySetView('num')">回法規數值</button></div></div>` + foot();
+    NUM = null; window.scrollTo(0, 0); return;
+  }
   $('#app').innerHTML = `<div class="panel"><div class="badges"><span class="bd lv">${NUM.i + 1} / ${NUM.list.length}・${UNITS[c.u].icon} ${esc(UNITS[c.u].name)}</span></div>
   <div class="stem" style="font-size:18px">${esc(c.q)}</div>
-  ${NUM.show ? `<div class="verdict ok" style="font-size:20px">${esc(c.a)}</div><p style="font-size:14px">${esc(c.ex || '')}</p>${lawBox({ title: c.q, ref: esc(c.ex || '') }) || '<p class="lawchk">數值可能隨修法或附表調整，考前請以現行法規或標準為準。</p>'}<div class="row"><button class="btn pri" onclick="numMark(1)">✔ 記得</button><button class="btn" onclick="numMark(-1)">✘ 不熟</button></div>`
+  ${NUM.show ? `<div class="verdict ok" style="font-size:20px">${esc(c.a)}</div><p style="font-size:14px">${esc(c.ex || '')}</p>${lawBox({ title: c.q, ref: esc(c.ex || '') }) || '<p class="lawchk">數值可能隨修法或附表調整，考前請以現行法規或標準為準。</p>'}<div class="row"><button class="btn pri" onclick="numMark(1)">✔ 記得</button><button class="btn" onclick="numMark(-1)">✘ 答錯／不熟</button></div>`
   : `<div class="row"><button class="btn pri" style="font-size:18px" onclick="NUM.show=true;numCard()">👀 看答案</button></div><p style="font-size:13px;color:var(--mute)">先在心裡說出答案，再翻開對照。</p>`}
   <div class="row"><button class="btn ghost" onclick="essaySetView('num')">離開</button></div></div>`;
   window.scrollTo(0, 0);
 }
 function numMark(v) {
-  const c = NUM.list[NUM.i], st = numSt(), r = st[c.key] || { s: 0 };
-  r.s = v > 0 ? Math.max(0, r.s) + 1 : -1; r.at = Date.now(); st[c.key] = r; numSave(st);
-  if (v > 0) { if (!NUM.again.has(c.key)) NUM.ok++; } else if (!NUM.again.has(c.key)) { NUM.again.add(c.key); NUM.list.push(c); } NUM.i++; NUM.show = false; numCard();
+  const c = NUM.list[NUM.i]; numRec(c, v > 0); if (v > 0) NUM.ok++; else NUM.miss.push(c);
+  NUM.i++; NUM.show = false; numCard();
 }
 // 中文數字轉阿拉伯數字（語音辨識有時輸出「六個月」）
 function cnNum(t) {
@@ -7580,6 +7585,7 @@ function cnNum(t) {
 }
 const numsOf = t => (cnNum(t).match(/\d+(?:\.\d+)?/g) || []).map(Number);
 async function numListen() {
+  if (!numDeck().length) return numReset();
   ttsUnlock(); voiceStop(); setNav('essay');
   DV = { mode: 'num', rate: +((JSON.parse(localStorage.getItem('pe_drive') || '{}').r) || 1.05), id: Date.now(), stop: false, qs: [], res: [], list: numPick(10), i: 0, ok: 0 };
   gcEv('num-listen', '法規數值語音抽考');
@@ -7587,7 +7593,7 @@ async function numListen() {
   const tu = $('#tutor'); if (tu) tu.style.display = 'none';
   $('#app').innerHTML = `<div class="dvbox"><h2>🔊 法規數值・用聽的抽考</h2><div class="dvst" id="dvst">準備中…</div><div class="dvq" id="dvq"></div><div class="dvans" id="dvans"></div>
   <div class="dvbtns"><button class="btn" onclick="numHeard('不知道')">🤔 不知道</button><button class="btn" onclick="driveEnd(true)">⏹ 結束</button></div></div>`;
-  await dvSay('法規數值抽考開始，共 10 題。聽到嗶聲後直接說出答案，不會可以說：不知道。');
+  await dvSay('法規數值抽考開始，共 ' + DV.list.length + ' 題。聽到嗶聲後直接說出答案，不會可以說：不知道。');
   numAsk();
 }
 async function numAsk() {
@@ -7611,8 +7617,7 @@ async function numHeard(t) {
   const c = DV.list[DV.i], need = numsOf(c.a), got = numsOf(t);
   const FQ = { 每年: /每年|每一年|[一1] ?年/, 每月: /每月|每個月|每一個月|[一1] ?個月/, 每週: /每[週周]|每一?個?(星期|禮拜)|[一1] ?([週周]|個?星期|個?禮拜)/ };
   const ok = !/不知道/.test(t) && (need.length > 0 ? need.every(n => got.includes(n)) : !!(FQ[c.a] && FQ[c.a].test(t)));
-  const st = numSt(), r = st[c.key] || { s: 0 }; r.s = ok ? Math.max(0, r.s) + 1 : -1; r.at = Date.now(); st[c.key] = r; numSave(st);
-  if (ok) DV.ok++;
+  numRec(c, ok); if (ok) DV.ok++;
   $('#dvst').textContent = ok ? '✅ 答對' : '❌ 答案：' + c.a;
   await dvSay(ok ? '答對了。' : `正確答案是：${c.a}。`);
   if (!DV || DV.stop) return; DV.i++; numAsk();
