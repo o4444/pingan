@@ -20,7 +20,7 @@
 body{margin:0;font-family:"Noto Sans TC",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;-webkit-font-smoothing:antialiased}
 header{background:var(--ink);color:#fff;position:sticky;top:0;z-index:5}
 .hwrap{max-width:880px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:18px;cursor:pointer}
+.logo{background:none;border:0;padding:0;color:inherit;font-family:inherit;text-align:left;display:flex;align-items:center;gap:10px;font-weight:900;font-size:18px;cursor:pointer}
 .logo .tag{background:var(--hi);color:var(--ink);font-size:12px;padding:2px 8px;border-radius:4px;font-weight:900}
 nav{margin-left:auto;display:flex;gap:4px}
 nav button{background:transparent;border:0;color:#c9d1e3;font:inherit;font-weight:500;padding:6px 12px;border-radius:6px;cursor:pointer}
@@ -171,6 +171,7 @@ main{padding-bottom:250px}
 .cxk.cxs{background:var(--ink);color:#fff;border-color:var(--ink)}
 .cxk:active{transform:translateY(1px)}
 @media(max-width:768px){.cxbox{position:sticky;bottom:0;z-index:30;box-shadow:0 -4px 14px #0002}.cxbox summary{min-height:44px;box-sizing:border-box}.cxbox summary::after{content:'▲ 展開';float:right;font-size:13px;color:var(--mute)}.cxbox[open] summary::after{content:'▼ 收合'}.cxbox[open]{max-height:62vh;overflow-y:auto}.cxbox[open] .cxhist{display:none}.cxbox .cxin{padding:6px 10px}.cxbox .cxout{font-size:19px;padding:3px 4px}}
+@media(max-width:768px){body:has(.cxbox) .tutor.min{bottom:54px}body:has(.cxbox) .tutor.min img{height:56px}body:has(.cxbox[open]) .tutor{display:none}}
 .opt{min-height:48px;line-height:1.5}
 .cxfoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;color:var(--mute)}
 .tcol{display:flex;flex-direction:column;align-items:center;pointer-events:auto}
@@ -186,7 +187,7 @@ main{padding-bottom:250px}
 </style>
 </head>
 <body>
-<header><div class="hwrap"><div class="logo" onclick="essayHome()">🎓 工安／職衛技師陪考小家教 <span class="tag">專技高考</span></div>
+<header><div class="hwrap"><button type="button" class="logo" onclick="essayHome()" aria-label="工安／職衛技師陪考小家教，回首頁">🎓 工安／職衛技師陪考小家教 <span class="tag">專技高考</span></button>
 <nav><button data-v="essay" onclick="essayHome()">📝 申論考試</button><button data-v="rec" onclick="go('rec')">📊 學習紀錄</button></nav></div><div class="stripe"></div></header>
 <main id="app"></main>
 <!--SERIES-START-->
@@ -423,7 +424,9 @@ G.cGrav = () => {
     answer: C, opts: numOptions(C, [
       { v: dw / V, type: ERR.read, why: '沒有扣除空白濾紙的重量變化。' },
       { v: net / (q * t), type: ERR.unit, why: '體積用了 L 沒換成 m³，數值差 1,000 倍。' },
-      { v: w2 / V, type: ERR.concept, why: '要用增重，不是採樣後總重。' }
+      { v: w2 / V, type: ERR.concept, why: '要用增重，不是採樣後總重。' },
+      { v: net / (t / 1000), type: ERR.read, why: '漏乘流率：採樣體積 = 流率 × 時間。' },
+      { v: net / q, type: ERR.read, why: '漏乘採樣時間：採樣體積 = 流率 × 時間。' }
     ], 2, 'mg/m³'),
     card: { [ERR.unit]: 'mg/m³ 的分母是立方公尺：L ÷ 1,000 = m³。1.7 L/min × 480 min = 816 L = 0.816 m³。' } };
 };
@@ -440,7 +443,9 @@ G.cVol = () => {
     answer: V25, opts: numOptions(V25, [
       { v: V * (P / 760) * (25 / T), type: ERR.unit, why: '溫度要用絕對溫度 K（°C + 273），不能直接用攝氏。' },
       { v: V * (760 / P) * ((273 + T) / 298), type: ERR.concept, why: '比值全部放反了。' },
-      { v: V * (P / 760) * (273 / (273 + T)), type: ERR.unit, why: '用了 273 K（0°C）；作業環境標準狀態是 25°C = 298 K。' }
+      { v: V * (P / 760) * (273 / (273 + T)), type: ERR.unit, why: '用了 273 K（0°C）；作業環境標準狀態是 25°C = 298 K。' },
+      { v: V * (P / 1013) * (298 / (273 + T)), type: ERR.unit, why: '壓力單位是 mmHg，標準大氣壓用 760；1013 是 hPa。' },
+      { v: V * (P / 760) * (T / 25), type: ERR.unit, why: '溫度要用絕對溫度 K，且 298 應在分子。' }
     ], 1, 'L'),
     card: { [ERR.unit]: '°C → K 加 273。25°C = 298 K、0°C = 273 K。氣體定律所有溫度都要用 K。' } };
 };
@@ -457,7 +462,9 @@ G.cCal = () => {
     answer: V, opts: numOptions(V, [
       { v: pre * t, type: ERR.read, why: '只用了採樣前流率；應取前後平均。' },
       { v: avg * t / 1000, type: ERR.unit, why: '題目問 L，不用換成 m³。' },
-      { v: avg * t / 60, type: ERR.unit, why: '流率是每分鐘、時間也是分鐘，不用除 60。' }
+      { v: avg * t / 60, type: ERR.unit, why: '流率是每分鐘、時間也是分鐘，不用除 60。' },
+      { v: (pre + post) * t, type: ERR.math, why: '前後流率相加後忘了除以 2。' },
+      { v: post * t, type: ERR.read, why: '只用了採樣後流率；應取前後平均。' }
     ], 1, 'L'),
     card: { [ERR.concept]: '皂泡計（肥皂泡沫流量計）是一級校正標準；轉子流量計是二級標準。校正要接上採樣介質，模擬實際阻力。' } };
 };
@@ -562,12 +569,15 @@ G.pDose = (o = {}) => {
     stem: `某勞工一日工作 8 小時，噪音暴露為：${seg.map(x => `${x.L} dBA ${x.t} 小時`).join('、')}。其噪音暴露劑量為多少 %？`,
     known: seg.map(x => `${x.L} dBA：${x.L < 80 ? '低於 80 dBA，不納入計算' : `容許 ${f(permT(x.L), 2)} hr，實際 ${x.t} hr`}`).concat(['求：劑量 D（%）']),
     formula: { expr: 'D = t₁/T₁ + t₂/T₂ + … ；Tᵢ = 8 ÷ 2^((Lᵢ − 90)/5)', vars: 'tᵢ：實際暴露時間；Tᵢ：該音壓級容許時間', cond: '80 dBA 以上才納入計算；D ≧ 100% 即超過容許標準，≧ 50%（相當 85 dBA）須戴防音防護具並實施聽力保護計畫。', plain: '每一段「用掉了該音量允許時間的幾成」加起來，就是當天用掉的噪音額度。', mnemonic: '「實際除容許，80 以下不算」' },
-    steps: used.map(x => `${x.L} dBA：${x.t} ÷ ${f(permT(x.L), 2)} = ${f(x.t / permT(x.L), 3)}`).concat([`D = <b>${fmt(D * 100, 1)}%</b>${D > 0 ? `（相當 TWA = 16.61 log(${f(D, 3)}) + 90 = ${f(twa, 1)} dBA）` : ''}`, D >= 1 ? '≧ 100% → 超過容許暴露標準' : D >= 0.5 ? '≧ 50% → 應使勞工戴用防音防護具並納入聽力保護計畫' : '< 50%']),
+    steps: used.map(x => `${x.L} dBA：${x.t} ÷ ${f(permT(x.L), 2)} = ${f(x.t / permT(x.L), 3)}`).concat([`D = <b>${fmt(D * 100, 1)}%</b>${D > 0 ? `（相當 TWA = 16.61 log(${f(D, 3)}) + 90 = ${f(twa, 1)} dBA）` : ''}`, D > 1 + 1e-9 ? '> 100% → 超過容許暴露標準' : D >= 0.5 ? '≧ 50% → 應使勞工戴用防音防護具並納入聽力保護計畫' : '< 50%']),
     check: '劑量 100% 等於 90 dBA 暴露滿 8 小時 ✔',
     answer: D * 100, opts: numOptions(D * 100, [
       { v: Dall * 100, type: ERR.law, why: '低於 80 dBA 的時段不納入劑量計算。' },
       { v: used.reduce((a, x) => a + x.t * permT(x.L), 0) / 8 * 100, type: ERR.concept, why: '應是實際時間「除以」容許時間。' },
-      { v: used.reduce((a, x) => a + x.t / (8 / Math.pow(2, (x.L - 90) / 3)), 0) * 100, type: ERR.law, why: '交換率用了 3 dB；我國是 5 dB。' }
+      { v: used.reduce((a, x) => a + x.t / (8 / Math.pow(2, (x.L - 90) / 3)), 0) * 100, type: ERR.law, why: '交換率用了 3 dB；我國是 5 dB。' },
+      { v: 8 / permT(seg.reduce((a, x) => a + x.L * x.t, 0) / 8) * 100, type: ERR.concept, why: '不能先把分貝算術平均再查容許時間；要各時段 t/T 分別計算後相加。' },
+      { v: Math.max(...used.map(x => x.t / permT(x.L))) * 100, type: ERR.read, why: '只算了劑量最大的時段，其他時段也要加總。' },
+      { v: used.reduce((a, x) => a + x.t / (8 / Math.pow(2, (x.L - 85) / 5)), 0) * 100, type: ERR.law, why: '準則音壓級用了 85 dBA；我國容許暴露是 90 dBA 對 8 小時。' }
     ], 1, '%'),
     card: { [ERR.law]: '噪音劑量計設定（依我國法規）：準則音壓級 90 dBA、交換率 5 dB、閾值 80 dBA、A 權衡、慢速（Slow）動特性。' } };
 };
@@ -616,7 +626,9 @@ G.pLeq = () => {
     answer: leq, opts: dbOptions(leq, [
       { v: seg.reduce((a, x) => a + x.L * x.t, 0) / 8, type: ERR.concept, why: '分貝不能做算術加權平均。' },
       { v: 10 * log10(e), type: ERR.read, why: '忘了除以總時間 8 小時。' },
-      { v: Math.max(...seg.map(x => x.L)), type: ERR.concept, why: '最大值不等於均能音量。' }
+      { v: Math.max(...seg.map(x => x.L)), type: ERR.concept, why: '最大值不等於均能音量。' },
+      { v: 10 * log10(seg.reduce((a, x) => a + Math.pow(10, x.L / 10), 0) / n), type: ERR.read, why: '只做能量平均，沒有乘上各時段的時間。' },
+      { v: 10 * log10(seg.reduce((a, x) => a + Math.pow(10, x.L / 10), 0)), type: ERR.concept, why: '這是音源同時存在時的相加，不是分時段的均能音量。' }
     ], 1, 'dBA'), card: DB_CARD };
 };
 
@@ -652,8 +664,11 @@ G.pWBGTt = () => {
     check: '答案介於兩點 WBGT 之間，且靠近停留較久的那一點 ✔',
     answer: tw, opts: numOptions(tw, [
       { v: (w1 + w2) / 2, type: ERR.concept, why: '沒有用時間加權。' },
-      { v: (w1 * t1 + w2 * t2) / 8, type: ERR.read, why: '高溫作業以 1 小時（60 分鐘）時量平均判定。' },
-      { v: (w1 * t2 + w2 * t1) / 60, type: ERR.read, why: '時間對錯位置了。' }
+      { v: (w1 * t2 + w2 * t1) / 60, type: ERR.read, why: '時間對錯位置了。' },
+      { v: Math.max(w1, w2), type: ERR.concept, why: '直接取較高的一點，沒有做時間加權。' },
+      { v: w1 * 0.7 + w2 * 0.3, type: ERR.concept, why: '0.7、0.3 是 WBGT 計算式的權重，這裡要用作業時間加權。' },
+      { v: w1 * t1 / 60, type: ERR.read, why: '漏加 B 點的部分。' },
+      { v: w2 * t2 / 60, type: ERR.read, why: '漏加 A 點的部分。' }
     ], 2, '°C'),
     card: { [ERR.law]: '高溫作業勞工作息時間標準（WBGT °C）：輕工作 30.6／31.4／32.2／33.0；中度 28.0／29.4／31.1／32.6；重工作 25.9／27.9／30.0／32.1（依序為連續、75/25、50/50、25/75 作業休息比）。' } };
 };
@@ -669,8 +684,10 @@ G.pLux = () => {
     check: '距離越遠、斜射角越大，照度越低 ✔',
     answer: E, opts: numOptions(E, [
       { v: I * Math.cos(th * Math.PI / 180) / d, type: ERR.concept, why: '要除以距離「平方」。' },
-      { v: I / (d * d), type: th ? ERR.read : ERR.math, why: '斜射要乘 cos θ。' },
-      { v: I * Math.sin(th * Math.PI / 180 || 0.5236) / (d * d), type: ERR.concept, why: '入射角對法線，要用 cos 不是 sin。' }
+      ...(th ? [{ v: I / (d * d), type: ERR.read, why: '斜射要乘 cos θ。' }, { v: I * Math.sin(th * Math.PI / 180) / (d * d), type: ERR.concept, why: '入射角對法線，要用 cos 不是 sin。' }] : []),
+      { v: E / (4 * Math.PI), type: ERR.concept, why: '4πd² 用在由光通量（lm）求照度；光度（cd）直接除以 d²。' },
+      { v: I * Math.cos(th * Math.PI / 180) / (2 * d), type: ERR.math, why: 'd² 是 d × d，不是 2 × d。' },
+      { v: E / 10.764, type: ERR.unit, why: '這是呎燭光（fc）；題目問 lux，不用除 10.76。' }
     ], 1, 'lux'),
     card: { [ERR.concept]: '照度單位 lux = lm/m²。照度計受光器要做餘弦修正與色修正（視感度修正），量測前先暴露於光源數分鐘使其穩定。' } };
 };
@@ -922,7 +939,9 @@ G.pSPL = (o = {}) => {
     check: '94 dB 約 1 Pa ✔',
     answer: P, opts: numOptions(P, [
       { v: 2e-5 * Math.pow(10, L / 10), type: ERR.concept, why: '音壓用 20，不是 10。' },
-      { v: 2e-6 * Math.pow(10, L / 20), type: ERR.unit, why: '基準是 2 × 10⁻⁵ Pa。' }
+      { v: 2e-6 * Math.pow(10, L / 20), type: ERR.unit, why: '基準是 2 × 10⁻⁵ Pa。' },
+      { v: P * Math.SQRT2, type: ERR.concept, why: '題目問有效音壓（rms），不用乘 √2 換成峰值。' },
+      { v: 2e-4 * Math.pow(10, L / 20), type: ERR.unit, why: '20 μPa = 2 × 10⁻⁵ Pa，次方少了一位。' }
     ], 3, 'Pa'), card: {} };
 };
 
@@ -1239,7 +1258,9 @@ G.fAvail = () => {
     check: '修復時間越短，可用度越接近 100% ✔',
     answer: A * 100, opts: pctOptions(A, [
       { v: mttr / (mtbf + mttr), type: ERR.read, why: '這是不可用度（停機比例）。' },
-      { v: 1 - mttr / mtbf, type: ERR.concept, why: '分母應為 MTBF + MTTR，不是 MTBF。' }
+      { v: 1 - mttr / mtbf, type: ERR.concept, why: '分母應為 MTBF + MTTR，不是 MTBF。' },
+      { v: mtbf / (mtbf + 24 * mttr), type: ERR.unit, why: 'MTTR 已經是小時，不用再乘 24。' },
+      { v: Math.exp(-1), type: ERR.concept, why: 'e⁻¹ ≈ 36.8% 是運轉到 MTBF 時的可靠度，不是可用度。' }
     ]), card: { [ERR.concept]: '可用度 A = MTBF/(MTBF+MTTR)。提高可用度：延長 MTBF（預防保養、提高品質）或縮短 MTTR（備品、模組化、訓練）。' } };
 };
 G.fLOPA = () => {
@@ -1356,7 +1377,10 @@ G.eShock = () => {
     answer: I, opts: numOptions(I, [
       { v: I / 1000, type: ERR.unit, why: '算出來是安培（A），要乘 1,000 換成 mA。' },
       { v: V / Rb * 1000, type: ERR.read, why: Rc ? '漏加接觸電阻；串聯電阻要相加。' : '' },
-      { v: V * (Rb + Rc) / 1000, type: ERR.concept, why: '歐姆定律是 I = V/R，不是 V × R。' }
+      { v: V * (Rb + Rc) / 1000, type: ERR.concept, why: '歐姆定律是 I = V/R，不是 V × R。' },
+      { v: I * Math.SQRT2, type: ERR.concept, why: '不用乘 √2：題目的電壓與感電電流都以有效值計。' },
+      { v: (Rb + Rc) / V, type: ERR.concept, why: '分子分母顛倒：I = V ÷ R。' },
+      { v: I / 10, type: ERR.unit, why: '1 A = 1,000 mA，換算時少了一位。' }
     ].filter(d => d.why), 1, 'mA'), card: { [ERR.concept]: '感電危害取決於電流大小、路徑、時間；漏電斷路器高感度高速型：30 mA 以下、0.1 秒內動作。', [ERR.unit]: '1 A = 1,000 mA；1 kΩ = 1,000 Ω。' } };
 };
 G.eTwoHand = () => {
@@ -1402,7 +1426,8 @@ G.mFR = () => {
     answer: v, opts: numOptions(v, [
       { v: k * 1e5 / w.H, type: ERR.unit, why: '基準是每「百萬」工時（10⁶），不是十萬。' },
       { v: k * 1e6 / (w.n * w.d * 8), type: ERR.read, why: '總經歷工時要包含加班時數。' },
-      { v: k / w.n * 1000, type: ERR.concept, why: '這是千人率，FR 用經歷工時計算。' }
+      { v: k / w.n * 1000, type: ERR.concept, why: '這是千人率，FR 用經歷工時計算。' },
+      { v: k * 2e5 / w.H, type: ERR.law, why: '20 萬工時是美國 OSHA 的基準，我國用百萬工時。' }
     ].filter(x => w.ot || x.type !== ERR.read), 2), card: STAT_CARD };
 };
 G.mSR = () => {
@@ -1416,7 +1441,10 @@ G.mSR = () => {
     answer: v, opts: numOptions(v, [
       ...(death ? [{ v: Math.floor((days[0] + days[1]) * 1e6 / w.H), type: ERR.concept, why: '死亡要以 6,000 日計入損失日數。' }] : []),
       { v: Math.floor(tot * 1e5 / w.H), type: ERR.unit, why: '基準是每百萬工時（10⁶）。' },
-      { v: Math.floor((tot + 2) * 1e6 / w.H), type: ERR.concept, why: '受傷當日不計入損失日數。' }
+      { v: Math.floor((tot + 2) * 1e6 / w.H), type: ERR.concept, why: '受傷當日不計入損失日數。' },
+      { v: Math.floor((2 + (death ? 1 : 0)) * 1e6 / w.H), type: ERR.concept, why: '這是用「次數」算的失能傷害頻率 FR；SR 要用損失日數。' },
+      { v: Math.floor(Math.max(...days) * 1e6 / w.H), type: ERR.read, why: '只計入其中一件，損失日數要全部加總。' },
+      { v: Math.floor(tot * 2e5 / w.H), type: ERR.law, why: '20 萬工時是美國 OSHA 的基準，我國用百萬工時。' }
     ], 0), card: STAT_CARD };
 };
 G.mFSI = () => {
@@ -1445,7 +1473,10 @@ G.mCI = () => {
     answer: v, opts: numOptions(v, [
       { v: x + 1.96 * s / Math.sqrt(n), type: ERR.concept, why: 'σ 未知且小樣本，應用 t 分配而不是 z = 1.96。' },
       { v: x + t * s, type: ERR.concept, why: '要用標準誤 s/√n，不是 s。' },
-      { v: x - half, type: ERR.read, why: '這是下限，題目問上限。' }
+      { v: x - half, type: ERR.read, why: '這是下限，題目問上限。' },
+      { v: x + t * s / n, type: ERR.math, why: '標準誤是除以 √n，不是 n。' },
+      { v: half, type: ERR.read, why: '這只是誤差界限，還要加上 x̄。' },
+      { v: x + 2 * half, type: ERR.concept, why: '2 倍誤差界限是整個區間寬度；上限只加 1 倍。' }
     ], 3), card: { [ERR.concept]: '信賴區間：σ 已知用 z（95% → 1.96），σ 未知用 t（自由度 n − 1）；區間寬度與 1/√n 成正比。' } };
 };
 G.mT = () => {
@@ -1493,7 +1524,7 @@ G.kRWL = () => {
     stem: `勞工搬運紙箱：水平距離 H = ${c.H} cm、起始垂直高度 V = ${c.V} cm、垂直移動距離 D = ${c.D} cm、扭轉角度 A = ${c.A}°，頻率乘數 FM = ${c.FM}、握持乘數 CM = ${c.CM}。依 NIOSH 抬舉公式，建議重量極限 RWL 為多少 kg？`,
     known: [`HM = 25/${c.H} = ${f(c.m[0], 3)}`, `VM = 1 − 0.003 × |${c.V} − 75| = ${f(c.m[1], 3)}`, `DM = 0.82 + 4.5/${c.D} = ${f(c.m[2], 3)}`, `AM = 1 − 0.0032 × ${c.A} = ${f(c.m[3], 3)}`, `FM = ${c.FM}、CM = ${c.CM}`],
     formula: NIOSH_F,
-    steps: [`HM × VM = ${f(c.m[0], 3)} × ${f(c.m[1], 3)}`, `DM × AM = ${f(c.m[2], 3)} × ${f(c.m[3], 3)}`, `FM × CM = ${c.FM} × ${c.CM}`, `RWL = LC × HM × VM × DM × AM × FM × CM = 23 × ${c.m.map(x => f(x, 3)).join(' × ')}`, `= <b>${f(v, 2)} kg</b>（各乘數保留原值計算，中途取 3 位時末位可能差 0.01～0.02）`],
+    steps: [`HM × VM = ${f(c.m[0], 3)} × ${f(c.m[1], 3)}`, `DM × AM = ${f(c.m[2], 3)} × ${f(c.m[3], 3)}`, `FM × CM = ${c.FM} × ${c.CM}`, `RWL = LC × HM × VM × DM × AM × FM × CM = 23 × ${c.m.map(x => f(x, 3)).join(' × ')}`, `乘數保留原值連乘：<b>${f(v, 2)} kg</b>（本題答案）`, `乘數先取 3 位再連乘：${f(23 * c.m.reduce((a, x) => a * Number(f(x, 3)), 1), 2)} kg${f(23 * c.m.reduce((a, x) => a * Number(f(x, 3)), 1), 2) === f(v, 2) ? '（兩種算法相同）' : '（差異只來自中途進位；申論時寫明取幾位即可）'}`],
     check: 'RWL 一定 ≦ 23 kg ✔',
     answer: v, opts: numOptions(v, [
       { v: 25 * c.m.reduce((a, x) => a * x, 1), type: ERR.concept, why: '負荷常數 LC 是 23 kg。' },
@@ -1527,7 +1558,9 @@ G.kAnth = () => {
     answer: v, opts: numOptions(v, [
       { v: hi ? a.m + 1.96 * a.s : a.m - 1.96 * a.s, type: ERR.concept, why: '單尾 5% 用 z = 1.645；1.96 是雙尾 95%。' },
       { v: hi ? a.m - z * a.s : a.m + z * a.s, type: ERR.concept, why: `正負號用反了：第 ${hi ? 95 : 5} 百分位要${hi ? '加' : '減'}。` },
-      { v: hi ? a.m + a.s : a.m - a.s, type: ERR.concept, why: '要乘 z 值 1.645。' }
+      { v: hi ? a.m + a.s : a.m - a.s, type: ERR.concept, why: '要乘 z 值 1.645。' },
+      { v: a.m, type: ERR.read, why: '這是平均值（第 50 百分位）。' },
+      { v: hi ? a.m + 2.576 * a.s : a.m - 2.576 * a.s, type: ERR.concept, why: '2.576 是雙尾 99% 的 z 值；第 5、95 百分位用 1.645。' }
     ], 1, 'cm'), card: { [ERR.concept]: '人體計測設計三原則：極端值設計（5th／95th）、可調整設計（5th～95th）、平均值設計（無法調整且非關鍵時）。' } };
 };
 G.kRest = () => {
@@ -1612,7 +1645,10 @@ G.hMUC = () => {
     answer: v, opts: numOptions(v, [
       { v: pel / r[1], type: ERR.concept, why: '應乘以 APF，不是除。' },
       { v: r[1], type: ERR.read, why: '漏乘容許濃度。' },
-      { v: r[1] * pel * 10, type: ERR.math, why: '數值多乘了 10，請重算。' }
+      { v: r[1] * pel * 10, type: ERR.math, why: '數值多乘了 10，請重算。' },
+      { v: r[1] + pel, type: ERR.concept, why: 'MUC 是相乘，不是相加。' },
+      { v: pel, type: ERR.read, why: '這是容許濃度本身；配戴後可用到 APF 倍。' },
+      { v: r[1] * pel / 2, type: ERR.concept, why: '多除了 2：MUC 直接等於 APF × 容許濃度。' }
     ], 0, 'ppm'), card: { [ERR.concept]: '呼吸防護具選用：依危害種類、濃度（所需 APF = C/PEL）、氧濃度（< 18% 須供氣式）、IDLH、密合度測試結果。' } };
 };
 
@@ -1643,7 +1679,9 @@ G.xHQ = () => {
     answer: v, opts: numOptions(v, [
       { v: cdi * c.rfd, type: ERR.concept, why: 'HQ = CDI ÷ RfD。' },
       { v: C * IR * EF * ED / (BW * 70 * 365) / c.rfd, type: ERR.concept, why: '非致癌的 AT 用暴露期間 ED × 365，不是終生 70 年。' },
-      { v: C * IR / BW / c.rfd, type: ERR.read, why: '漏乘每年暴露天數比例 EF/365。' }
+      { v: C * IR / BW / c.rfd, type: ERR.read, why: '漏乘每年暴露天數比例 EF/365。' },
+      { v: c.rfd / cdi, type: ERR.concept, why: '分子分母顛倒：HQ = CDI ÷ RfD。' },
+      { v: cdi / c.rfd * BW, type: ERR.read, why: '漏除體重 BW。' }
     ], 2), card: { [ERR.concept]: '非致癌：HQ = CDI/RfD，RfD = NOAEL/(UF × MF)；HI = ΣHQ。致癌：Risk = CDI × SF。' } };
 };
 G.xX95 = () => {
@@ -6938,6 +6976,7 @@ function say(pose, html, acts) {
   $('#tbub').style.animation = 'none'; void $('#tbub').offsetWidth; $('#tbub').style.animation = '';
   t.classList.toggle('min', tutorMin);
   clearTimeout(say._t);
+  if (cxNarrow() && document.querySelector('.cxbox')) { t.classList.add('min'); return; } // 手機做計算題時老師自動收小，點人像可展開
   if (!tutorMin && window.innerWidth < 700) say._t = setTimeout(() => t.classList.add('min'), 12000);
 }
 function setTeacher(g) {
@@ -7055,7 +7094,7 @@ function numCard() {
   if (!c) { $('#app').innerHTML = `<div class="panel"><h2>🔢 這回合完成！</h2><p>記得 ${NUM.ok} / ${NUM.list.length} 張。不熟的下次會優先出現。</p><div class="row"><button class="btn pri" onclick="numStart()">再來 20 張</button><button class="btn" onclick="essaySetView('num')">回法規數值</button></div></div>` + foot(); NUM = null; return; }
   $('#app').innerHTML = `<div class="panel"><div class="badges"><span class="bd lv">${NUM.i + 1} / ${NUM.list.length}・${UNITS[c.u].icon} ${esc(UNITS[c.u].name)}</span></div>
   <div class="stem" style="font-size:18px">${esc(c.q)}</div>
-  ${NUM.show ? `<div class="verdict ok" style="font-size:20px">${esc(c.a)}</div><p style="font-size:14px">${esc(c.ex || '')}</p><div class="row"><button class="btn pri" onclick="numMark(1)">✔ 記得</button><button class="btn" onclick="numMark(-1)">✘ 不熟</button></div>`
+  ${NUM.show ? `<div class="verdict ok" style="font-size:20px">${esc(c.a)}</div><p style="font-size:14px">${esc(c.ex || '')}</p>${lawBox({ title: c.q, ref: esc(c.ex || '') }) || '<p class="lawchk">數值可能隨修法或附表調整，考前請以現行法規或標準為準。</p>'}<div class="row"><button class="btn pri" onclick="numMark(1)">✔ 記得</button><button class="btn" onclick="numMark(-1)">✘ 不熟</button></div>`
   : `<div class="row"><button class="btn pri" style="font-size:18px" onclick="NUM.show=true;numCard()">👀 看答案</button></div><p style="font-size:13px;color:var(--mute)">先在心裡說出答案，再翻開對照。</p>`}
   <div class="row"><button class="btn ghost" onclick="essaySetView('num')">離開</button></div></div>`;
   window.scrollTo(0, 0);
@@ -7125,11 +7164,31 @@ function calcHtml() {
 }
 function startCalc(k) {
   voiceStop(); mock = null; gcEv('calc-' + k, '計算題 ' + k);
-  if (k.startsWith('mix-')) { const c = k.slice(4), gs = shuffle(Object.values(UNITS).filter(u => !u.con && u.cert === c).flatMap(u => u.gens)).slice(0, 10); drill = { queue: gs, i: 0, ok: 0, n: 0, label: CERTS[c].n + '計算綜合練習', start: {}, calc: k }; }
+  if (k.startsWith('err-')) {
+    const t = ERR[k.slice(4)], sc = g => { const x = S.gens[g]; return x ? ((x.et && x.et[t]) || 0) * 3 + (x.w || 0) - (x.st || 0) : 0; };
+    const gs = shuffle(calcUnits().flatMap(([, u]) => u.gens).filter(g => TYPEMAP[g] && TYPEMAP[g].has(t))).sort((a, b) => sc(b) - sc(a)).slice(0, 5);
+    if (!gs.length) return toast('這個類科沒有這類錯因的題型');
+    drill = { queue: gs, i: 0, ok: 0, n: 0, label: `「${t}」特訓`, start: {}, calc: k, type: t };
+  } else if (k.startsWith('mix-')) { const c = k.slice(4), gs = shuffle(Object.values(UNITS).filter(u => !u.con && u.cert === c).flatMap(u => u.gens)).slice(0, 10); drill = { queue: gs, i: 0, ok: 0, n: 0, label: CERTS[c].n + '計算綜合練習', start: {}, calc: k }; }
   else { drill = buildDrill(shuffle(UNITS[k].gens.slice()), UNITS[k].name); drill.calc = k; }
   drillQ();
 }
 function calcOne(g) { voiceStop(); mock = null; drill = { queue: [g, g, g], i: 0, ok: 0, n: 0, label: genTitle(g), start: {}, calc: genUnit(g) }; drillQ(); }
+// 計算題錯因統計（依目前類科），一鍵針對最常錯的錯因出 5 題
+function calcErrStats() {
+  const et = {}; let n = 0, c = 0;
+  const units = calcUnits().map(([k, u]) => { const r = { k, u, n: 0, c: 0, et: {} }; u.gens.forEach(g => { const x = S.gens[g]; if (!x) return; r.n += x.n; r.c += x.c; Object.entries(x.et || {}).forEach(([t, v]) => { r.et[t] = (r.et[t] || 0) + v; et[t] = (et[t] || 0) + v; }); }); n += r.n; c += r.c; return r; }).filter(r => r.n);
+  return { n, c, units: units.sort((a, b) => a.c / a.n - b.c / b.n), et: Object.entries(et).sort((a, b) => b[1] - a[1]) };
+}
+const ERR_KEY = t => Object.keys(ERR).find(k => ERR[k] === t);
+function calcErrHtml() {
+  const s = calcErrStats(), head = '<div class="panel" id="calcerr"><h2>🧮 計算題錯因分析</h2>';
+  if (!s.n) return head + `<p style="font-size:14px">還沒有計算題紀錄。練過之後，這裡會統計你最常犯的錯（觀念、單位、運算、法規、題意），並幫你出特訓題。</p><button class="btn" onclick="essayHome();essaySetView('calc')">去練計算題</button></div>`;
+  const tot = s.et.reduce((a, x) => a + x[1], 0), top = s.et[0];
+  return head + `<p style="margin:0 0 8px;font-size:14px">做過 ${s.n} 題，答對 ${Math.round(s.c / s.n * 100)}%。</p>
+  ${top ? s.et.map(([t, v]) => `<div class="lrow"><span style="font-size:14px">${t}</span><div class="bar"><i style="width:${Math.round(v / tot * 100)}%;background:var(--ng)"></i></div><span>${v} 次</span></div>`).join('') + `<div class="row"><button class="btn pri" onclick="startCalc('err-${ERR_KEY(top[0])}')">🎯 針對「${top[0]}」出 5 題</button></div>` : '<p style="font-size:14px">目前沒有答錯，繼續保持！</p>'}
+  <details style="margin-top:8px"><summary style="cursor:pointer;font-size:14px">各單元答對率</summary>${s.units.map(r => { const e = Object.entries(r.et).sort((a, b) => b[1] - a[1])[0], p = Math.round(r.c / r.n * 100); return `<div class="lrow"><span style="font-size:13px">${r.u.icon} ${esc(r.u.name)}<br><small>${r.n} 題${e ? `・最常錯：${e[0]}` : ''}</small></span><div class="bar"><i style="width:${p}%;background:${p >= 60 ? 'var(--ok)' : 'var(--ng)'}"></i></div><span>${p}%</span></div>`; }).join('')}</details></div>`;
+}
 function drillEnd() {
   const d = drill;
   if (d.calc) {
@@ -7196,9 +7255,16 @@ function feedback(q, i) {
   <div class="sc"><b class="t">步驟 1｜萃取已知條件</b><ul>${q.known.map(k => `<li>${k}</li>`).join('')}</ul></div>`;
   if (q.formula.expr !== '—') h += `<div class="sc"><b class="t">步驟 2｜核心公式與口訣</b><div class="formula">${q.formula.expr}</div><dl class="kv"><dt>變數</dt><dd>${q.formula.vars}</dd><dt>適用條件</dt><dd>${q.formula.cond}</dd><dt>白話</dt><dd>${q.formula.plain}</dd><dt>口訣</dt><dd><b>${q.formula.mnemonic}</b></dd></dl></div>`;
   h += `<div class="sc"><b class="t">步驟 3｜代入與單位檢核</b><ol class="steps">${q.steps.map(s => `<li>${s}</li>`).join('')}</ol><p style="margin:8px 0 0">🔎 合理性檢查：${q.check}</p></div></div>`;
+  if (!q.isCon) h += essaySkel(q, c) + lawBox({ title: q.stem, ref: [q.formula.cond, ...q.known, ...Object.values(q.card || {})].join(' ') });
   h += `<div class="stage"><h3><span>階段三</span>30 秒精華觀念卡</h3><div class="card30">${card(q, o)}</div></div></div>`;
   if (!o.correct && !mock) h += weakAdvice([q.unit], '這題錯了，需要加強');
   return h;
+}
+// 計算題的申論寫法：用同一題的數據排成考卷上的寫作順序
+function essaySkel(q, c) {
+  const li = a => a.map(x => `<li>${x}</li>`).join(''), kn = q.known.filter(k => !/^求[：:]/.test(k)), F = q.formula;
+  return `<details class="sc" style="margin-top:10px"><summary style="cursor:pointer"><b>✍️ 這題在申論考卷怎麼寫</b></summary>
+  <ol class="steps"><li><b>原理與公式</b>：${F.expr}<br><small>${F.vars}</small></li><li><b>適用條件或假設</b>：${F.cond}</li><li><b>已知條件</b>（含單位）<ul>${li(kn)}</ul></li><li><b>代入計算</b>（每步都寫，步驟有分）<ul>${li(q.steps)}</ul></li><li><b>答案</b>：${c.text}</li><li><b>判定與對策</b>：把結果和法規或基準比較，再依「工程控制 → 行政管理 → 個人防護具」補 1～2 項改善對策。題目只要求計算時，這段寫一句結論即可。</li></ol></details>`;
 }
 function card(q, o) {
   if (o.correct) return `<h4>🧠 記住這句</h4><p style="margin:0">${q.formula.plain}<br><b>${q.formula.mnemonic}</b></p>`;
@@ -7460,7 +7526,7 @@ function records() {
   h += `<details class="panel"><summary><b>💾 備份與換手機</b>　<small style="color:var(--mute)">匯出學習紀錄檔，在新裝置匯入</small></summary><p style="font-size:14px">備份檔包含作答紀錄、成績、草稿、手繪答案與考試日期，<b>不包含贊助解鎖狀態及解鎖碼</b>。更換裝置後，請重新輸入解鎖碼。備份檔只存在你自己的手機或雲端硬碟，本站不會上傳。${(() => { try { const c = localStorage.getItem('pe_code'); return c ? `<br>你的跨裝置解鎖碼：<b style="font-family:monospace">${esc(c)}</b>（在新手機的解鎖頁輸入即可）` : ''; } catch (e) { return ''; } })()}</p><div class="row" style="margin-top:0"><button class="btn" onclick="backupExport()">⬇️ 匯出備份檔</button><label class="btn">⬆️ 匯入備份檔<input type="file" accept=".json,application/json" hidden onchange="backupImport(this)"></label></div><div id="bkmsg" style="font-size:14px"></div></details>`;
   h += `<div class="panel"><h2>🎯 加強練習</h2><p style="margin:0 0 8px;font-size:14px">依科目自己挑題，針對弱科一題一題寫、AI 逐點批改。</p><button class="btn pri" onclick="essaySetView('subj')">📚 依科目挑題練習</button></div>`;
   h += subjRankHtml() + trendHtml();
-  h += weakLoopHtml();
+  h += weakLoopHtml() + calcErrHtml();
   if (ps.length) h += `<div class="panel"><h2>📝 完整考試成績</h2>${ps.sort((a, b) => b.year - a.year).map(p => { const r = S.papers[p.id]; return `<div class="lrow"><span style="font-size:13px">${p.year} 年 ${CERTS[p.cert].n}・${esc(p.name)}</span><div class="bar"><i style="width:${r.best}%;background:${r.best >= 60 ? 'var(--ok)' : 'var(--ng)'}"></i></div><span>${r.best}</span></div>`; }).join('')}</div>`;
   if (qk.length) h += `<div class="panel"><h2>⚡ 快速模式技師程度</h2><p style="margin:0;font-size:14px">${qk.slice(-12).map(x => `<b style="color:var(${x.lv >= 60 ? '--ok' : '--ng'})">${x.lv}</b>`).join(' → ')}　（及格線 60）</p></div>`;
   h += essayRecHtml() + passEstHtml();
@@ -8302,6 +8368,11 @@ function aiMsg(e) {
   return `⚠️ AI 這次沒有完成（${esc(m.slice(0, 60))}），可以按「重試」或先自己評分。`;
 }
 const aiQuota = e => !!(e && e.quota) || /今天的 AI 額度/.test(aiMsg(e));
+// 沒有 href 的文字連結與老師人像：補上鍵盤操作（Tab 移動、Enter／空白鍵啟動）
+const A11Y_SEL = 'a[onclick]:not([href]),#timg';
+function a11yFix() { document.querySelectorAll(A11Y_SEL).forEach(e => { if (!e.hasAttribute('tabindex')) { e.tabIndex = 0; e.setAttribute('role', 'button'); } }); }
+new MutationObserver(a11yFix).observe(document.body, { childList: true, subtree: true }); a11yFix();
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches(A11Y_SEL)) { e.preventDefault(); e.target.click(); } });
 function toast(msg) {
   let el = $('#toast'); if (!el) { el = document.createElement('div'); el.id = 'toast'; el.className = 'toast'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); document.body.appendChild(el); }
   el.textContent = msg; el.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('on'), 2400);
