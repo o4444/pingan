@@ -16,7 +16,7 @@ def cut(a, b, new):  # 從 a 開頭到 b 之前換成 new
 
 # ---- 題庫與科目 ----
 cut('const ESSAY_SUBJ = {', 'const ES = (', "const ESSAY_SUBJ = {\n  sa: { cert: 'ise', n: '職業安全管理', icon: '🦺' },\n  hy: { cert: 'ohe', n: '職業衛生管理', icon: '🧪' }\n};\n")
-cut('const ESSAYS = [', "if (typeof module !== 'undefined') module.exports", "const ESSAYS = [], PAPERS = [], TRENDS = [], OHE_SAF = [];\nconst FULL_YEARS = [{ year: 115, cert: 'ise', ids: [] }, { year: 115, cert: 'ohe', ids: [] }];\nconst EX = (id, subj, link, score, src, title, pts, ref) => ({ id, subj, link, score, src, title, pts, ref });\n" + rd('data_sa115.js') + rd('data_hy115.js') + rd('data_sa.js') + rd('data_hy.js') + rd('data_sa113.js') + rd('data_hy113.js') + rd('data_sa112.js') + rd('data_hy112.js') + rd('data_sa111.js') + rd('data_hy111.js'))
+cut('const ESSAYS = [', "if (typeof module !== 'undefined') module.exports", "const ESSAYS = [], PAPERS = [], TRENDS = [], OHE_SAF = [];\nconst FULL_YEARS = [{ year: 115, cert: 'ise', ids: [] }, { year: 115, cert: 'ohe', ids: [] }];\nconst EX = (id, subj, link, score, src, title, pts, ref) => ({ id, subj, link, score, src, title, pts, ref });\n" + rd('data_sa115.js') + rd('data_hy115.js') + rd('data_sa.js') + rd('data_hy.js') + rd('data_sa113.js') + rd('data_hy113.js') + rd('data_sa112.js') + rd('data_hy112.js') + rd('data_sa111.js') + rd('data_hy111.js') + rd('data_sa110.js'))
 cut('const CERTS = {', 'const UN = ', "const CERTS = {\n  all: { n: '全部', icon: '🎓', full: '職業安全管理甲級＋職業衛生管理甲級' },\n  ise: { n: '甲安', icon: '🦺', full: '職業安全管理甲級（甲安）' },\n  ohe: { n: '甲衛', icon: '🧪', full: '職業衛生管理甲級（甲衛）' },\n  law: { n: '共同法規', icon: '⚖️', full: '職業安全衛生法規' }\n};\n")
 cut('const EXAM_SUBJ = {', '\n', "const EXAM_SUBJ = { ise: ['sa'], ohe: ['hy'] };")
 cut('const TOPIC_SUBJ = {', '\n', "const TOPIC_SUBJ = { sa: 'law', hy: 'hlth' };")
@@ -43,7 +43,7 @@ sub("ref: q.ref.replace(/<br>/g, '\\n'), type: qTypeForGrade(q)", "exam: 'skillA
 sub("['trend', '🔮 趨勢考題']]", "['one', '✍️ 單題練習']]")
 sub("essaySubj = subj || null;", "if (essayView === 'trend') essayView = 'full'; essaySubj = subj || (essayView === 'one' && { ise: 'sa', ohe: 'hy' }[curCert]) || null;")
 sub("<button class=\"btn ghost\" onclick=\"essayHome()\">← 所有科目</button>", "")
-cut("<li>📜 <b>歷屆原題整份考</b>", '\n', "<li>📜 <b>歷屆術科整份考</b>：111～115 年甲安、甲衛共 30 份考卷，每份 5 題、每題 20 分，照 60 分及格線算分。</li>")
+cut("<li>📜 <b>歷屆原題整份考</b>", '\n', "<li>📜 <b>歷屆術科整份考</b>：110～115 年甲安、甲衛共 31 份考卷（110 年目前只有甲安第 1 梯次），每份 5 題、每題 20 分，照 60 分及格線算分。</li>")
 sub("收錄 ${Math.min(...ys)}～${Math.max(...ys)} 年歷屆原題＋趨勢題`", "收錄 ${[...new Set(ys)].sort().join('、')} 年術科考題`")
 sub("'收錄歷屆原題＋趨勢題'", "'收錄歷屆術科考題'")
 cut('跟正式考試一樣：每科一份原題考卷', '</p>', '跟正式術科一樣：一份 5 題、每題 20 分，交卷後先看解析，AI 再逐題給分，看總分有沒有達 ${PASS} 分。想先快速知道程度，可以用「⚡ 快速模式」。')
@@ -104,9 +104,9 @@ def meta(p, v):
     global s
     s, n = re.subn(r'(<meta (?:name|property)="' + re.escape(p) + r'" content=")[^"]*(")', lambda m: m[1] + v + m[2], s)
     if n != 1: raise SystemExit('meta ' + p)
-meta('description', '職業安全管理甲級（甲安）、職業衛生管理甲級（甲衛）術科免費陪考：111～115 年術科考題、評分要點與解析，寫完 AI 逐點批改，另有計算題、法規數值卡與行車模式。')
+meta('description', '職業安全管理甲級（甲安）、職業衛生管理甲級（甲衛）術科免費陪考：110～115 年術科考題、評分要點與解析，寫完 AI 逐點批改，另有計算題、法規數值卡與行車模式。')
 meta('og:title', '甲安／甲衛術科 AI 陪考小家教')
-meta('og:description', '術科問答寫完，先看解析，AI 再逐點給分，告訴你漏了哪些要點。111～115 年甲安、甲衛術科共 150 題，通勤也能用聽的、用講的練。')
+meta('og:description', '術科問答寫完，先看解析，AI 再逐點給分，告訴你漏了哪些要點。110～115 年甲安、甲衛術科共 155 題，通勤也能用聽的、用講的練。')
 meta('og:url', 'https://o4444.github.io/pingan/ja/')
 meta('og:image', 'https://o4444.github.io/pingan/ja/og.jpg')
 meta('og:image:alt', '甲安甲衛術科寫完誰幫你改？AI 逐點批改')
