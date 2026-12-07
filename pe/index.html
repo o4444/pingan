@@ -170,6 +170,8 @@ main{padding-bottom:250px}
 .cxk.cxn{background:#fff}
 .cxk.cxs{background:var(--ink);color:#fff;border-color:var(--ink)}
 .cxk:active{transform:translateY(1px)}
+@media(max-width:768px){.cxbox{position:sticky;bottom:0;z-index:30;box-shadow:0 -4px 14px #0002}.cxbox summary{min-height:44px;box-sizing:border-box}.cxbox summary::after{content:'▲ 展開';float:right;font-size:13px;color:var(--mute)}.cxbox[open] summary::after{content:'▼ 收合'}.cxbox[open]{max-height:62vh;overflow-y:auto}.cxbox[open] .cxhist{display:none}.cxbox .cxin{padding:6px 10px}.cxbox .cxout{font-size:19px;padding:3px 4px}}
+.opt{min-height:48px;line-height:1.5}
 .cxfoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;color:var(--mute)}
 .tcol{display:flex;flex-direction:column;align-items:center;pointer-events:auto}
 .tsw{display:flex;gap:2px;margin:2px 0 6px;background:#fff;border:1px solid #cfd8cf;border-radius:999px;padding:2px;box-shadow:0 2px 6px #0002}
@@ -209,7 +211,7 @@ main{padding-bottom:250px}
 // 監測、通風、毒理等題型與題庫沿用作業環境監測乙級小家教（wem）
 const R = (a, b, s = 1) => a + s * Math.floor(Math.random() * (Math.floor((b - a) / s + 1e-9) + 1));
 const pick = a => a[Math.floor(Math.random() * a.length)];
-const f = (v, d) => (Math.round(v * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d);
+const f = (v, d) => (Math.round(v * Math.pow(10, d) * (1 + 1e-12)) / Math.pow(10, d)).toFixed(d); // 1e-12：避免 1.005 這類浮點誤差少進一位
 const fmt = (v, d = 0) => Number(f(v, d)).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const log10 = Math.log10;
@@ -224,10 +226,13 @@ const ERR = {
 };
 
 // 數值選項：正解 + 誘答（各自帶錯誤類型）
+// 誘答防呆：排除非有限值、負數、四捨五入後顯示為 0、超過物理上限（機率 > 1、濃度 > 100%）、與其他選項太接近者；不足 3 個自動以比例補足
+let optMax = Infinity;
+const optSane = (v, text) => isFinite(v) && v > 0 && v <= optMax && parseFloat(text.replace(/,/g, '')) !== 0;
 function numOptions(ans, dists, dec, unit) {
   const show = v => fmt(v, dec) + (unit ? ' ' + unit : '');
   const opts = [{ v: ans, text: show(ans), correct: true }];
-  const ok = v => isFinite(v) && v > 0 && opts.every(o => o.text !== show(v) && Math.abs(v - o.v) / Math.max(Math.abs(o.v), 1e-9) > 0.02);
+  const ok = v => optSane(v, show(v)) && opts.every(o => o.text !== show(v) && Math.abs(v - o.v) / Math.max(Math.abs(o.v), 1e-9) > 0.02);
   for (const d of dists) { if (opts.length >= 4) break; if (ok(d.v)) opts.push({ v: d.v, text: show(d.v), correct: false, type: d.type, why: d.why }); }
   const fillers = [1.5, 0.6, 2, 0.8, 1.25, 0.4, 3, 1.1, 0.9];
   for (const k of fillers) { if (opts.length >= 4) break; const v = ans * k; if (ok(v)) opts.push({ v, text: show(v), correct: false, type: ERR.math, why: '數值計算或位數處理有誤，請分段重算、每一步都寫下單位。' }); }
@@ -871,7 +876,7 @@ G.cVent = () => {
     stem: `某作業場所使用第${['', '一', '二', '三'][kind]}種有機溶劑，作業時間內 1 小時之消費量為 ${W} g。依有機溶劑中毒預防規則，整體換氣裝置每分鐘換氣量至少為多少 m³？`,
     known: [`W = ${W} g（1 小時消費量）`, '第一種 Q = 0.3W；第二種 Q = 0.04W；第三種 Q = 0.01W', '求：Q（m³/min）'],
     formula: { expr: 'Q = k × W', vars: 'Q：每分鐘換氣量（m³/min）；W：1 小時有機溶劑消費量（g）；k：第一種 0.3、第二種 0.04、第三種 0.01', cond: '依有機溶劑中毒預防規則；W 用「每小時」消費量（g）。', plain: '毒性越高（第一種）乘的係數越大，需要的換氣量越多。', mnemonic: '「一種 0.3、二種 0.04、三種 0.01」' },
-    steps: [`第${['', '一', '二', '三'][kind]}種：k = ${k}`, `Q = ${k} × ${W} = <b>${fmt(Q, 1)} m³/min</b>`],
+    steps: [`第${['', '一', '二', '三'][kind]}種：k = ${k}`, `Q = ${k} × ${W} = <b>${fmt(Q, 2)} m³/min</b>`],
     check: '同樣消費量，第一種需要的換氣量是第二種的 7.5 倍 ✔',
     answer: Q, opts: numOptions(Q, [0.3, 0.04, 0.01].filter(x => x !== k).map(x => ({ v: x * W, type: ERR.law, why: `係數用錯：第${['', '一', '二', '三'][kind]}種是 ${k}。` })).concat([{ v: k * W / 60, type: ERR.unit, why: 'W 已經是每小時消費量（g），公式直接得到每分鐘換氣量，不必再除 60。' }]), 2, 'm³/min'),
     card: { [ERR.law]: '有機溶劑中毒預防規則整體換氣量：第一種 0.3W、第二種 0.04W、第三種 0.01W（m³/min；W 為 1 小時消費量 g）。' } };
@@ -1159,7 +1164,7 @@ const sci = (v, d = 2) => { if (!isFinite(v) || v <= 0) return '—'; let e = Ma
 function sciOptions(ans, dists, unit) {
   const show = v => sci(v) + (unit ? ' ' + unit : '');
   const opts = [{ v: ans, text: show(ans), correct: true }];
-  const ok = v => isFinite(v) && v > 0 && opts.every(o => o.text !== show(v) && Math.abs(v - o.v) / o.v > 0.05);
+  const ok = v => isFinite(v) && v > 0 && v <= optMax && opts.every(o => o.text !== show(v) && Math.abs(v - o.v) / o.v > 0.05);
   for (const d of dists) { if (opts.length >= 4) break; if (ok(d.v)) opts.push({ v: d.v, text: show(d.v), correct: false, type: d.type, why: d.why }); }
   for (const k of [10, 0.1, 2, 0.5, 100]) { if (opts.length >= 4) break; const v = ans * k; if (ok(v)) opts.push({ v, text: show(v), correct: false, type: ERR.math, why: '科學記號的次方或位數處理有誤，請把每個因子寫成 a × 10ⁿ 再相乘。' }); }
   return shuffle(opts);
@@ -1371,10 +1376,10 @@ G.eTwoHand = () => {
 G.eFall = () => {
   const L = pick([1.2, 1.5, 1.8, 2.0]), d = pick([1.0, 1.2, 1.75]), h = pick([1.5, 1.8]), s = pick([0.5, 1.0]), v = L + d + h + s;
   return { level: 2, title: '工安｜墜落淨空距離',
-    stem: `勞工使用背負式安全帶，錨點設於 D 型環同高之結構上，使用長度 ${L} m 之繫索，緩衝器最大伸展量 ${d} m，D 型環至腳底距離 ${h} m，安全餘裕 ${s} m。錨點下方至少需多少公尺淨空才不會撞擊下方地面？`,
+    stem: `勞工使用背負式安全帶，錨點設於 D 型環同高之結構上，使用長度 ${L} m 之繫索，緩衝器最大伸展量 ${d} m，D 型環至腳底距離 ${h} m，安全餘裕 ${s} m。計入安全餘裕，錨點下方至少需多少公尺淨空？`,
     known: [`繫索長 ${L} m`, `緩衝伸展 ${d} m`, `D 環至腳底 ${h} m`, `安全餘裕 ${s} m`, '求：所需淨空'],
-    formula: { expr: '淨空 = 繫索長 + 緩衝伸展 + D 環至腳底 + 安全餘裕', vars: '錨點與 D 環同高時，自由落下距離 ≈ 繫索長', cond: '錨點越高自由落下越短；錨點低於 D 環時落下距離更長。', plain: '人會先自由落下一條繫索長、緩衝器再拉長一段，加上身體的高度，下方還要留空間。', mnemonic: '「索長、伸展、身高、餘裕四段加」' },
-    steps: [`${L} + ${d} + ${h} + ${s} = <b>${f(v, 2)} m</b>`],
+    formula: { expr: '淨空 = 繫索長 + 緩衝伸展 + D 環至腳底 + 安全餘裕', vars: '錨點與 D 環同高時，自由落下距離 ≈ 繫索長', cond: '淨空從錨點往下量。錨點高於 D 環時自由落下縮短、低於 D 環時增長；安全餘裕依題目給定，沒給就要在答案中寫明假設值。', plain: '人會先自由落下一條繫索長、緩衝器再拉長一段，加上身體的高度，下方還要留空間。', mnemonic: '「索長、伸展、身高、餘裕四段加」' },
+    steps: [`① 自由落下（錨點與 D 環同高＝繫索長）：${f(L, 2)} m`, `② 加緩衝器伸展：${f(L, 2)} + ${f(d, 2)} = ${f(L + d, 2)} m`, `③ 加 D 環至腳底：${f(L + d, 2)} + ${f(h, 2)} = ${f(L + d + h, 2)} m`, `④ 加安全餘裕：${f(L + d + h, 2)} + ${f(s, 2)} = <b>${f(v, 2)} m</b>`],
     check: '淨空不足時改用捲揚式防墜器或提高錨點 ✔',
     answer: v, opts: numOptions(v, [
       { v: L + h + s, type: ERR.read, why: '漏算緩衝器伸展量。' },
@@ -1387,13 +1392,13 @@ G.eFall = () => {
 const STAT_CARD = { [ERR.unit]: '失能傷害頻率 FR 以「每百萬經歷工時」計，取到小數點後 2 位；嚴重率 SR 也以百萬工時計，取整數（小數捨去）。', [ERR.concept]: '失能傷害：損失工作日 1 日以上（含死亡、永久全失能、永久部分失能、暫時全失能）；死亡與永久全失能各以 6,000 日計。' };
 function workHours() { const n = R(80, 900, 10), d = pick([250, 260, 280, 300]), h = 8, ot = R(0, 40) * 1000; return { n, d, h, ot, H: n * d * h + ot }; }
 G.mFR = () => {
-  const w = workHours(), k = R(1, 8), v = Math.round(k * 1e6 / w.H * 100) / 100;
+  const w = workHours(), k = R(1, Math.max(1, Math.min(8, Math.floor(w.H * 15 / 1e6)))), v = Math.round(k * 1e6 / w.H * 100) / 100;
   return { level: 2, title: '管理｜失能傷害頻率 FR',
     stem: `某工廠員工 ${w.n} 人，全年工作 ${w.d} 天、每天 8 小時${w.ot ? `，另加班總計 ${w.ot.toLocaleString()} 小時` : ''}。該年度發生失能傷害 ${k} 次，其失能傷害頻率 FR 為何？`,
     known: [`總經歷工時 = ${w.n} × ${w.d} × 8${w.ot ? ` + ${w.ot}` : ''} = ${w.H.toLocaleString()} 小時`, `失能傷害次數 = ${k}`, '求：FR（取小數 2 位）'],
     formula: { expr: 'FR = 失能傷害次數 × 10⁶ ÷ 總經歷工時', vars: '總經歷工時含加班', cond: 'FR 取到小數點後第 2 位。', plain: '每 100 萬工時發生幾次失能傷害，用來比較不同規模單位。', mnemonic: '「次數乘百萬，除工時」' },
     steps: [`總經歷工時 = ${w.H.toLocaleString()} hr`, `FR = ${k} × 10⁶ ÷ ${w.H.toLocaleString()} = <b>${f(v, 2)}</b>`],
-    check: '一般製造業 FR 多在 0～數之間 ✔',
+    check: '次數相同時，工時越多 FR 越小 ✔',
     answer: v, opts: numOptions(v, [
       { v: k * 1e5 / w.H, type: ERR.unit, why: '基準是每「百萬」工時（10⁶），不是十萬。' },
       { v: k * 1e6 / (w.n * w.d * 8), type: ERR.read, why: '總經歷工時要包含加班時數。' },
@@ -1403,7 +1408,7 @@ G.mFR = () => {
 G.mSR = () => {
   const w = workHours(), death = Math.random() < 0.4, days = [R(3, 60), R(5, 120)], tot = days[0] + days[1] + (death ? 6000 : 0), v = Math.floor(tot * 1e6 / w.H);
   return { level: 3, title: '管理｜失能傷害嚴重率 SR',
-    stem: `某事業單位年度總經歷工時 ${w.H.toLocaleString()} 小時，發生失能傷害：暫時全失能 2 件，分別損失 ${days[0]} 日、${days[1]} 日${death ? '；另有死亡 1 件' : ''}。其失能傷害嚴重率 SR 為何？`,
+    stem: `某事業單位年度總經歷工時 ${w.H.toLocaleString()} 小時，發生失能傷害：暫時全失能 2 件，分別損失 ${days[0]} 日、${days[1]} 日${death ? '；另有死亡 1 件' : ''}。其失能傷害嚴重率 SR 為何？（取整數，小數捨去）`,
     known: [`總經歷工時 = ${w.H.toLocaleString()} hr`, `損失日數 = ${days[0]} + ${days[1]}${death ? ' + 6,000（死亡）' : ''} = ${tot.toLocaleString()} 日`, '求：SR（取整數）'],
     formula: { expr: 'SR = 總損失日數 × 10⁶ ÷ 總經歷工時', vars: '死亡、永久全失能以 6,000 日計', cond: 'SR 取整數，小數捨去。', plain: '每百萬工時損失多少工作日，反映傷害的嚴重程度。', mnemonic: '「日數乘百萬，死亡算六千」' },
     steps: [`總損失日數 = ${tot.toLocaleString()}`, `SR = ${tot} × 10⁶ ÷ ${w.H.toLocaleString()} = ${f(tot * 1e6 / w.H, 2)} → <b>${v}</b>`],
@@ -1415,13 +1420,13 @@ G.mSR = () => {
     ], 0), card: STAT_CARD };
 };
 G.mFSI = () => {
-  const FR = R(50, 800) / 100, SR = R(20, 900), v = Math.sqrt(FR * SR / 1000);
+  const FR = R(50, 800) / 100, SR = Math.max(1, Math.round(FR * R(5, 150))), v = /* SR ÷ FR＝平均每次損失 5～150 日，避免不合理組合 */ Math.sqrt(FR * SR / 1000);
   return { level: 1, title: '管理｜綜合傷害指數 FSI',
     stem: `某公司年度失能傷害頻率 FR = ${f(FR, 2)}，失能傷害嚴重率 SR = ${SR}。其綜合傷害指數為何？`,
     known: [`FR = ${f(FR, 2)}`, `SR = ${SR}`, '求：FSI'],
     formula: { expr: 'FSI = √(FR × SR ÷ 1000)', vars: 'FR：頻率；SR：嚴重率', cond: '取小數點後 2 位。', plain: '把頻率與嚴重率合成一個指標，方便比較整體職災表現。', mnemonic: '「FR 乘 SR 除千開根號」' },
     steps: [`FR × SR ÷ 1000 = ${f(FR * SR / 1000, 4)}`, `√ = <b>${f(v, 2)}</b>`],
-    check: '介於 0 與 FR、SR 之間 ✔',
+    check: `平均每次傷害損失日數 = SR ÷ FR ≈ ${f(SR / FR, 0)} 日，數據合理 ✔`,
     answer: v, opts: numOptions(v, [
       { v: FR * SR / 1000, type: ERR.math, why: '最後還要開根號。' },
       { v: Math.sqrt(FR * SR), type: ERR.concept, why: '根號內要先除以 1,000。' },
@@ -1430,11 +1435,11 @@ G.mFSI = () => {
 };
 const TT = { 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262, 10: 2.228, 11: 2.201, 12: 2.179, 14: 2.145, 15: 2.131, 19: 2.093, 24: 2.064 };
 G.mCI = () => {
-  const n = pick([5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16, 20, 25]), df = n - 1, t = TT[df], x = R(30, 120) / 10, s = R(8, 30) / 10, half = t * s / Math.sqrt(n), v = x + half;
+  const n = pick([5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16, 20, 25]), df = n - 1, t = TT[df], x = R(60, 150) / 10, s = R(8, 30) / 10, half = t * s / Math.sqrt(n), v = x + half;
   return { level: 3, title: '統計｜母體平均數 95% 信賴區間',
     stem: `自常態母體隨機抽樣 ${n} 筆，樣本平均數 x̄ = ${f(x, 1)}，樣本標準差 s = ${f(s, 1)}（母體標準差未知）。母體平均數 μ 之 95% 信賴區間「上限」為何？（t₀.₀₂₅,${df} = ${t}）`,
     known: [`n = ${n}，自由度 = ${df}`, `x̄ = ${f(x, 1)}，s = ${f(s, 1)}`, `t₀.₀₂₅,${df} = ${t}`, '求：上限 = x̄ + t·s/√n'],
-    formula: { expr: 'x̄ ± t(α/2, n−1) × s ÷ √n', vars: 's/√n：平均數的標準誤', cond: 'σ 未知、小樣本 → 用 t 分配；σ 已知或大樣本才用 z = 1.96。', plain: '樣本平均數加減「t 值 × 標準誤」，就是母體平均可能落在的範圍。', mnemonic: '「σ 未知用 t，標準誤除根號 n」' },
+    formula: { expr: 'x̄ ± t(α/2, n−1) × s ÷ √n', vars: 's/√n：平均數的標準誤', cond: 'σ 未知、小樣本 → 用 t 分配；σ 已知或大樣本才用 z = 1.96。若量測值不可能為負（濃度、次數）而下限算出負值，應說明並以 0 為下限。', plain: '樣本平均數加減「t 值 × 標準誤」，就是母體平均可能落在的範圍。', mnemonic: '「σ 未知用 t，標準誤除根號 n」' },
     steps: [`標準誤 = ${f(s, 1)} ÷ √${n} = ${f(s / Math.sqrt(n), 4)}`, `誤差界限 = ${t} × ${f(s / Math.sqrt(n), 4)} = ${f(half, 4)}`, `上限 = ${f(x, 1)} + ${f(half, 4)} = <b>${f(v, 3)}</b>`],
     check: `區間對稱於 x̄；下限 = ${f(x - half, 3)} ✔`,
     answer: v, opts: numOptions(v, [
@@ -1481,23 +1486,23 @@ G.iTWA = o => G.cTWA(o); G.iMix = o => G.cMix(o); G.iDose = o => G.pDose(o); G.i
 
 // ---------------- 人因工程 ----------------
 const NIOSH_F = { expr: 'RWL = 23 × (25/H) × [1 − 0.003|V − 75|] × (0.82 + 4.5/D) × (1 − 0.0032A) × FM × CM', vars: 'H：水平距離 cm；V：起始垂直高度 cm；D：垂直移動距離 cm；A：扭轉角度；FM：頻率乘數；CM：握持乘數', cond: 'NIOSH 1991 抬舉公式；H < 25 取 25，D < 25 取 25。', plain: '從 23 kg 的理想重量開始，每個不理想的條件都打折扣。', mnemonic: '「23 公斤，六個乘數打折」' };
-function nioshCase() { const H = R(25, 60, 5), V = R(0, 150, 15), D = R(25, 120, 5), A = pick([0, 30, 45, 60, 90]), FM = pick([1, 0.94, 0.88, 0.84, 0.75]), CM = pick([1, 0.95, 0.9]); const m = [25 / H, 1 - 0.003 * Math.abs(V - 75), 0.82 + 4.5 / D, 1 - 0.0032 * A, FM, CM]; return { H, V, D, A, FM, CM, m, rwl: 23 * m.reduce((a, x) => a * x, 1) }; }
+function nioshCase() { const H = R(25, 60, 5), V = R(0, 150, 15), D = R(25, Math.min(120, Math.max(V, 175 - V)), 5) /* 終點高度落在 0～175 cm */, A = pick([0, 30, 45, 60, 90]), FM = pick([1, 0.94, 0.88, 0.84, 0.75]), CM = pick([1, 0.95, 0.9]); const m = [25 / H, 1 - 0.003 * Math.abs(V - 75), 0.82 + 4.5 / D, 1 - 0.0032 * A, FM, CM]; return { H, V, D, A, FM, CM, m, rwl: 23 * m.reduce((a, x) => a * x, 1) }; }
 G.kRWL = () => {
   const c = nioshCase(), v = c.rwl;
   return { level: 3, title: '人因｜NIOSH 建議重量極限 RWL',
     stem: `勞工搬運紙箱：水平距離 H = ${c.H} cm、起始垂直高度 V = ${c.V} cm、垂直移動距離 D = ${c.D} cm、扭轉角度 A = ${c.A}°，頻率乘數 FM = ${c.FM}、握持乘數 CM = ${c.CM}。依 NIOSH 抬舉公式，建議重量極限 RWL 為多少 kg？`,
     known: [`HM = 25/${c.H} = ${f(c.m[0], 3)}`, `VM = 1 − 0.003 × |${c.V} − 75| = ${f(c.m[1], 3)}`, `DM = 0.82 + 4.5/${c.D} = ${f(c.m[2], 3)}`, `AM = 1 − 0.0032 × ${c.A} = ${f(c.m[3], 3)}`, `FM = ${c.FM}、CM = ${c.CM}`],
     formula: NIOSH_F,
-    steps: [`RWL = 23 × ${c.m.map(x => f(x, 3)).join(' × ')}`, `= <b>${f(v, 2)} kg</b>`],
+    steps: [`HM × VM = ${f(c.m[0], 3)} × ${f(c.m[1], 3)}`, `DM × AM = ${f(c.m[2], 3)} × ${f(c.m[3], 3)}`, `FM × CM = ${c.FM} × ${c.CM}`, `RWL = LC × HM × VM × DM × AM × FM × CM = 23 × ${c.m.map(x => f(x, 3)).join(' × ')}`, `= <b>${f(v, 2)} kg</b>（各乘數保留原值計算，中途取 3 位時末位可能差 0.01～0.02）`],
     check: 'RWL 一定 ≦ 23 kg ✔',
     answer: v, opts: numOptions(v, [
       { v: 25 * c.m.reduce((a, x) => a * x, 1), type: ERR.concept, why: '負荷常數 LC 是 23 kg。' },
       { v: 23 * c.m.slice(0, 4).reduce((a, x) => a * x, 1), type: ERR.read, why: '漏乘頻率乘數 FM 與握持乘數 CM。' },
       { v: 23 * (c.H / 25) * c.m.slice(1).reduce((a, x) => a * x, 1), type: ERR.concept, why: '水平乘數 HM = 25/H，不是 H/25。' }
-    ], 2, 'kg'), card: { [ERR.concept]: 'NIOSH 抬舉公式 LC = 23 kg；HM = 25/H、VM = 1 − 0.003|V − 75|、DM = 0.82 + 4.5/D、AM = 1 − 0.0032A。' } };
+    ], 2, 'kg'), card: { [ERR.concept]: 'NIOSH 抬舉公式 LC = 23 kg；HM = 25/H、VM = 1 − 0.003|V − 75|、DM = 0.82 + 4.5/D、AM = 1 − 0.0032A。注意 VM 是 0.003、AM 才是 0.0032，兩個係數不要混用。' } };
 };
 G.kLI = () => {
-  const c = nioshCase(), L = Math.round(c.rwl * pick([0.6, 0.9, 1.3, 1.8, 2.5, 3.4])), v = L / c.rwl;
+  const c = nioshCase(); c.rwl = Number(f(c.rwl, 2)); const L = Math.round(c.rwl * pick([0.6, 0.9, 1.3, 1.8, 2.5, 3.4])), v = L / c.rwl;
   return { level: 1, title: '人因｜抬舉指數 LI',
     stem: `某搬運作業經 NIOSH 抬舉公式計算之建議重量極限 RWL = ${f(c.rwl, 2)} kg，實際搬運物重 ${L} kg。其抬舉指數 LI 為何？`,
     known: [`L = ${L} kg`, `RWL = ${f(c.rwl, 2)} kg`, '求：LI'],
@@ -1963,7 +1968,16 @@ const GU = {};
 for (const [k, u] of Object.entries(UNITS)) for (const g of u.gens) if (!GU[g]) GU[g] = k;
 const CONCEPTS = [...new Set(Object.values(POOL).flat())];
 
-function makeQuestion(genKey, keep) { const q = G[genKey](keep || {}); q.gen = genKey; q.unit = GU[genKey] || q.unit; q.keep = q.keep || {}; return q; }
+// 選項上限：機率、可靠度 ≦ 1；可用度、爆炸界限、需氧濃度等百分比 ≦ 100
+const OPT_MAX = { fFTA: 1, fRel: 1, fExp: 1, mPois: 1, xCancer: 1, fAvail: 100, cBreak: 100, eLeCh: 100, eJones: 100, eMOC: 100 };
+for (const [k, m] of Object.entries(OPT_MAX)) { const g = G[k]; G[k] = o => { optMax = m; try { return g(o); } finally { optMax = Infinity; } }; }
+// 題幹明示答案位數（依正解選項的顯示位數）
+function roundNote(q) {
+  const c = (q.opts || []).find(o => o.correct); if (!c || typeof c.v !== 'number' || /四捨五入|捨去|小數點?後?第/.test(q.stem)) return '';
+  const m = /^[\d,]+(?:\.(\d+))?/.exec(c.text); if (!m) return ''; const d = (m[1] || '').length;
+  return /× 10/.test(c.text) ? `（以科學記號表示，係數四捨五入至小數點後第 ${d} 位）` : d ? `（四捨五入至小數點後第 ${d} 位）` : '（四捨五入至整數）';
+}
+function makeQuestion(genKey, keep) { const q = G[genKey](keep || {}); q.stem += roundNote(q); q.gen = genKey; q.unit = GU[genKey] || q.unit; q.keep = q.keep || {}; return q; }
 
 // ---------- 申論題題庫（AI 批改用；評分要點分數加總 = 配分） ----------
 // subj：考科；link：答得差時併入錯題特訓的觀念題考點
@@ -7246,7 +7260,7 @@ function cxEval(src) {
     const c = s[i];
     const m = /^(\d+\.?\d*|\.\d+)(E[+-]?\d+)?/.exec(s.slice(i));
     if (m) { toks.push({ t: 'n', v: parseFloat(m[0].replace('E', 'e')) }); i += m[0].length; continue; }
-    const w = /^(sqrt|sin|cos|tan|log|ln|pi|Ans)/.exec(s.slice(i));
+    const w = /^(sqrt|sin|cos|tan|log|ln|exp|pi|Ans)/.exec(s.slice(i));
     if (w) { const n = w[0]; if (n === 'pi') toks.push({ t: 'n', v: Math.PI }); else if (n === 'Ans') toks.push({ t: 'n', v: CX.ans }); else toks.push({ t: 'f', v: n }); i += n.length; continue; }
     if ('+-*/^()'.includes(c)) { toks.push({ t: c }); i++; continue; }
     throw new Error('bad');
@@ -7257,7 +7271,7 @@ function cxEval(src) {
   let depth = 0; T.forEach(k => { if (k.t === '(') depth++; if (k.t === ')') depth--; }); while (depth-- > 0) T.push({ t: ')' });
   let p = 0; const peek = () => T[p], eat = t => { if (!T[p] || T[p].t !== t) throw new Error('bad'); p++; };
   const rad = x => CX.deg ? x * Math.PI / 180 : x;
-  const F = { sqrt: Math.sqrt, sin: x => Math.sin(rad(x)), cos: x => Math.cos(rad(x)), tan: x => Math.tan(rad(x)), log: Math.log10, ln: Math.log };
+  const F = { sqrt: Math.sqrt, sin: x => Math.sin(rad(x)), cos: x => Math.cos(rad(x)), tan: x => Math.tan(rad(x)), log: Math.log10, ln: Math.log, exp: Math.exp };
   function expr() { let v = term(); while (peek() && (peek().t === '+' || peek().t === '-')) { const o = T[p++].t; const r = term(); v = o === '+' ? v + r : v - r; } return v; }
   function term() { let v = unary(); while (peek() && (peek().t === '*' || peek().t === '/')) { const o = T[p++].t; const r = unary(); v = o === '*' ? v * r : v / r; } return v; }
   function unary() { if (peek() && peek().t === '-') { p++; return -unary(); } if (peek() && peek().t === '+') { p++; return unary(); } return power(); }
@@ -7267,20 +7281,26 @@ function cxEval(src) {
 }
 function cxFmt(v) { if (!isFinite(v)) return '錯誤'; if (v === 0) return '0'; const a = Math.abs(v); if (a >= 1e10 || a < 1e-6) return v.toExponential(6).replace('e', ' × 10^'); return String(parseFloat(v.toPrecision(10))); }
 function calcBox() {
-  const K = [['sin(', 'cos(', 'tan(', 'log(', 'ln('], ['√(', '^', '(', ')', 'π'], ['7', '8', '9', '÷', '⌫'], ['4', '5', '6', '×', 'AC'], ['1', '2', '3', '−', 'Ans'], ['0', '.', 'E', '+', '=']];
-  const lab = { 'sin(': 'sin', 'cos(': 'cos', 'tan(': 'tan', 'log(': 'log', 'ln(': 'ln', '√(': '√', '^': 'xʸ', 'E': '×10ⁿ' };
-  return `<details class="cxbox" open><summary>🧮 考試用計算機 <small>（${CX.deg ? 'DEG 度' : 'RAD 弧度'}）</small></summary>
+  const K = [['sin(', 'cos(', 'tan(', 'log(', 'ln('], ['√(', '^', '(', ')', 'π'], ['^2', '^(-1)', '10^(', 'exp(', 'CE'], ['7', '8', '9', '÷', '⌫'], ['4', '5', '6', '×', 'AC'], ['1', '2', '3', '−', 'Ans'], ['0', '.', 'E', '+', '=']];
+  const lab = { 'sin(': 'sin', 'cos(': 'cos', 'tan(': 'tan', 'log(': 'log', 'ln(': 'ln', '√(': '√', '^': 'xʸ', 'E': '×10ⁿ', '^2': 'x²', '^(-1)': '1/x', '10^(': '10ˣ', 'exp(': 'eˣ' };
+  const aria = { '⌫': '退格', CE: '清除最後一項', AC: '全部清除' };
+  return `<details class="cxbox" ${(CX.open === undefined ? !cxNarrow() : CX.open) ? 'open' : ''} ontoggle="cxToggle(this)"><summary>🧮 考試用計算機 <small>（${CX.deg ? 'DEG 度' : 'RAD 弧度'}）</small></summary>
   <div class="cxwrap"><div class="cxhist" id="cxh">${CX.hist || '&nbsp;'}</div>
-  <input id="cx" class="cxin" type="text" autocomplete="off" spellcheck="false" ${CX_TOUCH ? 'inputmode="none" readonly' : ''} placeholder="例：120*(21-6)/(21-12) 或 300*64/22.4" onfocus="cxAway()" onkeydown="if(event.key==='Enter'){event.preventDefault();cxKey('=')}">
+  <input id="cx" class="cxin" type="text" autocomplete="off" spellcheck="false" ${CX_TOUCH ? 'inputmode="none" readonly' : ''} placeholder="例：120*(21-6)/(21-12) 或 300*64/22.4" onfocus="cxAway()" onkeydown="if(event.key==='Enter'){event.preventDefault();cxKey('=')}else if(event.key==='Escape'){event.preventDefault();cxKey('AC')}">
   <div class="cxout" id="cxo">= 0</div>
-  <div class="cxkeys">${K.flat().map(k => `<button type="button" class="cxk${'=AC⌫'.includes(k) ? ' cxs' : /[\d.]/.test(k) ? ' cxn' : ''}" onclick="cxKey('${k}')">${lab[k] || k}</button>`).join('')}</div>
-  <div class="cxfoot"><button type="button" class="cxk" style="width:auto;padding:4px 10px" onclick="CX.deg=!CX.deg;this.closest('details').querySelector('summary small').textContent='（'+(CX.deg?'DEG 度':'RAD 弧度')+'）';this.textContent=CX.deg?'切換成 RAD':'切換成 DEG'">${CX.deg ? '切換成 RAD' : '切換成 DEG'}</button><small>${CX_TOUCH ? '用上方按鍵輸入（不會跳出手機鍵盤）' : '可直接用鍵盤輸入，Enter 計算'}；log＝常用對數、ln＝自然對數</small></div></div></details>`;
+  <div class="cxkeys">${K.flat().map(k => `<button type="button" class="cxk${['=', 'AC', 'CE', '⌫'].includes(k) ? ' cxs' : /^[\d.]$/.test(k) ? ' cxn' : ''}"${aria[k] ? ` aria-label="${aria[k]}"` : ''} onclick="cxKey('${k}')">${lab[k] || k}</button>`).join('')}</div>
+  <div class="cxfoot"><button type="button" class="cxk" style="width:auto;padding:4px 10px" onclick="CX.deg=!CX.deg;this.closest('details').querySelector('summary small').textContent='（'+(CX.deg?'DEG 度':'RAD 弧度')+'）';this.textContent=CX.deg?'切換成 RAD':'切換成 DEG'">${CX.deg ? '切換成 RAD' : '切換成 DEG'}</button><small>${CX_TOUCH ? '用上方按鍵輸入（不會跳出手機鍵盤）' : '可直接用鍵盤輸入，Enter 計算、Esc 清除'}；log＝常用對數、ln＝自然對數</small></div></div></details>`;
 }
+const cxNarrow = () => typeof matchMedia === 'function' && matchMedia('(max-width: 768px)').matches;
+function cxToggle(d) { CX.open = d.open; if (!d.open || !cxNarrow()) return; cxAway();
+  const st = document.querySelector('#app .stem'), hd = document.querySelector('header'); // 題幹捲到計算機上方，邊看數字邊按
+  if (st) scrollTo({ top: Math.max(0, st.getBoundingClientRect().top + scrollY - (hd && /sticky|fixed/.test(getComputedStyle(hd).position) ? hd.offsetHeight : 0) - 8), behavior: 'smooth' }); }
 function cxKey(k) {
   const el = document.getElementById('cx'); if (!el) return;
   cxAway();
   if (k === 'AC') { el.value = ''; document.getElementById('cxo').textContent = '= 0'; return; }
-  if (k === '⌫') { el.value = el.value.slice(0, -1); return; }
+  if (k === '⌫') { el.value = el.value.replace(/(?:(?:sin|cos|tan|log|ln|exp|sqrt|√)\(|Ans|.)$/, ''); return; } // sin( 這類一次刪掉
+  if (k === 'CE') { el.value = el.value.replace(/(?:(?:\d+\.?\d*|\.\d+)(?:E[+-]?\d*)?|(?:sin|cos|tan|log|ln|exp|sqrt|√)\(|Ans|.)\s*$/, ''); return; }
   if (k === '=') {
     if (!el.value.trim()) return;
     try { const v = cxEval(el.value); CX.ans = v; CX.hist = el.value + ' ='; document.getElementById('cxh').textContent = CX.hist; document.getElementById('cxo').textContent = '= ' + cxFmt(v); el.value = ''; el.placeholder = 'Ans = ' + cxFmt(v); }
