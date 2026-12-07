@@ -8956,7 +8956,7 @@ function quickQuit() { voiceStop(); clearInterval(quickTimer); quickCur = null; 
 async function quickSubmit() {
   const c = quickCur; if (!c || c.done) return; voiceStop();
   const ans = c.qs.map((q, n) => ($('#qa' + n).value || '').trim());
-  if (ans.every(a => a.length < 10)) { $('#qprog').textContent = '還沒作答喔，至少說一題再交卷。'; return; }
+  if (ans.every(a => a.length < 10)) { let any = false; for (let n = 0; n < ans.length && !any; n++) any = !!(await drawImg('Q' + n)) || photoValid('qa' + n, ans[n]); if (!any) { $('#qprog').textContent = '還沒作答喔，至少寫、說或畫一題再交卷。'; return; } }
   if (!aiTake('快速模式')) return;
   c.done = true; clearInterval(quickTimer); gcEv('quick-submit', '快速模式交卷'); c.mins = Math.max(1, Math.round((Date.now() - c.start) / 60000));
   document.querySelectorAll('textarea[id^="qa"]').forEach(t => { t.readOnly = true; }); $('#qsubmit').disabled = true;
