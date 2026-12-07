@@ -135,7 +135,7 @@ table.ut td{border-bottom:1px solid #9fe0cf;padding:4px 6px}
 .stat small{color:var(--mute)}
 .lrow{display:grid;grid-template-columns:130px 1fr 70px;gap:10px;align-items:center;margin:8px 0;font-size:15px}
 .lrow .bar{margin:0;height:10px}
-.rv{border-top:1px solid var(--line);padding:12px 0}
+.explain .rv:first-of-type{border-top:0}.rv{scroll-margin-top:110px;border-top:1px solid var(--line);padding:12px 0}
 .rv summary{cursor:pointer;font-weight:500}
 .foot{color:var(--mute);font-size:13px;margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
 .foot a{color:var(--blue)}
@@ -7628,7 +7628,8 @@ async function numHeard(t) {
   const ok = !/不知道/.test(t) && (need.length > 0 ? need.every(n => got.includes(n)) : !!(FQ[c.a] && FQ[c.a].test(t)));
   numRec(c, ok); if (ok) DV.ok++;
   $('#dvst').textContent = ok ? '✅ 答對' : '❌ 答案：' + c.a;
-  await dvSay(ok ? '答對了。' : `正確答案是：${c.a}。`);
+  $('#dvans').textContent = `📖 ${c.a}。${c.ex || ''}`;
+  await dvSay((ok ? '答對了。' : `正確答案是：${c.a}。`) + String(c.ex || '').slice(0, 90));
   if (!DV || DV.stop) return; DV.i++; numAsk();
 }
 // ---------- 🧮 計算題：沿用 52 種隨機數字計算題產生器（每題附已知、公式、步驟、驗算、口訣） ----------
@@ -8129,7 +8130,12 @@ function lawBox(q) {
   if (notes.length) h += `<div class="lawnote"><b>⚠️ ${y ? `本題為 ${y} 年考題，以下法規已修正` : '近期修法提醒'}</b>（參考答案若與下列不同，<b>以現行規定為準</b>）<ul>${notes.map(n => `<li><b>${n.law}</b>（${n.d}）：${n.t}</li>`).join('')}</ul></div>`;
   return h + `<p class="lawchk">版本為本站 ${LAW_CHECKED} 依全國法規資料庫查核，點法規名稱可看現行條文；考試以考選部公告之命題依據為準。</p></div>`;
 }
-const refHTML = q => `<div class="eref">${lawTag(q.ref)}</div>${lawBox(q)}`;
+const refHTML = q => `${String(q.ref || '').trim() ? `<div class="eref">${lawTag(q.ref)}</div>` : ''}${lawBox(q)}`;
+// 交卷後的解析（評分要點＋參考答案）：不依賴 AI，批改中、批改失敗、次數用完都直接展開
+const explainBody = q => `<b>評分要點</b><ol style="font-size:15px;margin:6px 0 10px;padding-left:24px">${q.pts.map(p => `<li>${esc(p[0])}（${p[1]} 分）</li>`).join('')}</ol>${String(q.ref || '').trim() ? '<b>參考答案</b>' : ''}${refHTML(q)}`;
+const explainOne = (q, note) => `<div class="panel explain"><h2>📖 參考答案與解析</h2>${note ? `<p class="enote" style="margin-top:0">${note}</p>` : ''}${REF_NOTE}${explainBody(q)}</div>`;
+const explainAll = (qs, res) => `<div class="panel explain"><h2>📖 各題解析與參考答案</h2>${REF_NOTE}${qs.map((q, n) => { const r = res && res[n], g = r && r.pts ? Math.round(r.pts.reduce((a, x) => a + x.got, 0) * 2) / 2 : null; return `<details class="rv" open><summary><b>第 ${n + 1} 題解析</b>${g === null ? (res ? '（尚未批改）' : '') : `・${g}／${q.score} 分`}</summary><p style="font-size:14px;color:var(--mute);margin:6px 0">${esc(q.title)}</p>${r && r.comment ? `<p style="font-size:14px"><b>閱卷評語：</b>${esc(r.comment)}</p>` : ''}${explainBody(q)}</details>`; }).join('')}</div>`;
+const explainWait = '<div class="panel"><p style="margin:0"><b>⏳ AI 批改中，可以先看下方解析</b>，批改好會自動顯示分數。</p></div>';
 // 送 AI 批改／示範答案時一併帶入版本表與修法提醒
 const lawForAI = q => ({ laws: qLaws(q).filter(r => r[1]).map(r => `${r[0]}（${lawVerTxt(r)}）`), lawNote: qLawNotes(q).map(n => `${n.law}（${n.d}）：${n.t}`).join('\n').slice(0, 600) || undefined });
 let essayLast = null;
@@ -8443,7 +8449,8 @@ async function essayGrade() {
   if (!isPro() && aiLeft() <= 0) return essaySelf(`${SPON_MSG}<a onclick="unlockView()">前往贊助 ›</a><br><small>免費版今天 ${FREE_AI} 次 AI 已用完（明天恢復），也可以先對照評分要點自己評分。</small>`);
   aiTake('單題批改');
   const btn = $('#egrade'); btn.disabled = true; btn.textContent = '⏳ AI 批改中…（約 10～40 秒）';
-  say('tablet', 'AI 閱卷老師正在逐點批改，請稍等…');
+  $('#efb').innerHTML = explainWait + explainOne(q);
+  say('tablet', 'AI 閱卷老師正在逐點批改，可以先往下看解析。');
   try {
     const r = await fetch(api + '/grade', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout ? AbortSignal.timeout(75000) : undefined,
@@ -8456,8 +8463,8 @@ async function essayGrade() {
     essayResult(q, pts, { ai: true, comment: j.comment, tips: j.tips || [], engine: j.engine, arch: archMerge(q, j.arch, ans) });
   } catch (e) {
     btn.disabled = false; btn.textContent = '📤 交卷批改'; essayFailE = e;
-    $('#efb').innerHTML = aiFailHtml(e, 'essayGrade()', ''); $('#efb').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    say('stand', '這次 AI 沒有順利批改，答案都還在。可以按「重試」，或先自己對照要點評分。'); gcEv('ai-fail-' + (e.status || e.name || 'x'), 'AI 批改失敗');
+    $('#efb').innerHTML = aiFailHtml(e, 'essayGrade()', '') + explainOne(q, 'AI 還沒批改，先對照解析看看漏了哪些要點。'); $('#efb').scrollIntoView({ behavior: 'smooth' });
+    say('stand', '這次 AI 沒有順利批改，答案都還在。可以按「重試」，解析已經放在下面。'); gcEv('ai-fail-' + (e.status || e.name || 'x'), 'AI 批改失敗');
   }
 }
 
@@ -8465,7 +8472,7 @@ async function essayGrade() {
 function essaySelf(why) {
   voiceStop(); const q = essayCur; if (!q) return;
   const t = $('#eans'); if (t) essayDraft(q.id, t.value);
-  $('#efb').innerHTML = `<div class="panel"><h2>⏸ 這次還沒批改</h2>${why ? `<p class="enote" style="margin-top:0">${why}</p>` : ''}<p style="font-size:14px;margin-top:0">答案和畫的圖都已保留在這台裝置，稍後再按「重新送 AI 批改」即可，不用重寫。</p><div class="row"><button class="btn pri" onclick="essayGrade()">🔁 重新送 AI 批改</button></div><details style="margin-top:10px"><summary>📖 先看評分要點與參考解析（非官方）</summary><ol style="font-size:14px">${q.pts.map(p => `<li>${esc(p[0])}（${p[1]} 分）</li>`).join('')}</ol><div style="font-size:14px">${q.ref}</div></details></div>`;
+  $('#efb').innerHTML = `<div class="panel"><h2>⏸ 這次還沒批改</h2>${why ? `<p class="enote" style="margin-top:0">${why}</p>` : ''}<p style="font-size:14px;margin-top:0">答案和畫的圖都已保留在這台裝置，稍後再按「重新送 AI 批改」即可，不用重寫。</p><div class="row"><button class="btn pri" onclick="essayGrade()">🔁 重新送 AI 批改</button></div></div>${explainOne(q)}`;
   $('#efb').scrollIntoView({ behavior: 'smooth' });
 }
 
@@ -8892,7 +8899,8 @@ async function paperSubmit() {
   document.querySelectorAll('textarea[id^="pa"]').forEach(t => { t.readOnly = true; });
   const btn = $('#psubmit'); btn.disabled = true;
   c.res = []; const prog = $('#pprog');
-  say('tablet', '整份考卷批改中，一題一題來，請稍等…');
+  $('#pfb').innerHTML = (c.quota ? '' : explainWait) + explainAll(qs);
+  say('tablet', '整份考卷批改中，一題一題來。可以先往下看各題解析。');
   for (let n = 0; n < qs.length; n++) {
     const q = qs[n];
     if (!ans[n] && !(await drawImg('P_' + c.p.id + '_' + q.id))) { c.res[n] = { pts: q.pts.map(x => ({ got: 0, max: x[1], note: '空白' })), ai: true, empty: true }; streamRow('pprog', n, q, c.res[n]); continue; }
@@ -8914,8 +8922,8 @@ function confirmInline(msg) {
 // 只重批失敗的題目（作答框已鎖定，內容仍在）
 async function paperRetry() {
   const c = paperCur; if (!c) return; const qs = c.p.qs.map(essayById), prog = $('#pprog');
-  if (c.quota) { if (!aiTake('整份考卷')) return; c.quota = false; }
-  $('#pfb').innerHTML = ''; say('tablet', '重新批改失敗的題目…');
+  if (c.quota) { if (!isPro() && aiLeft() <= 0) return toast('今天的免費 AI 次數已用完，明天恢復'); aiTake('整份考卷'); c.quota = false; }
+  $('#pfb').innerHTML = explainWait + explainAll(qs, c.res); say('tablet', '重新批改失敗的題目…');
   for (let n = 0; n < qs.length; n++) {
     if (!c.res[n] || !c.res[n].self) continue; const a = ($('#pa' + n).value || '').trim();
     prog.textContent = `⏳ 重新批改第 ${n + 1} 題…`;
@@ -8926,7 +8934,8 @@ async function paperRetry() {
 }
 async function quickRetry() {
   const c = quickCur; if (!c) return; const prog = $('#qprog');
-  $('#qfb').innerHTML = ''; say('tablet', '重新批改失敗的題目…');
+  if (c.res.some(r => r.err === 'quota')) { if (!isPro() && aiLeft() <= 0) return toast('今天的免費 AI 次數已用完，明天恢復'); aiTake('快速模式'); }
+  $('#qfb').innerHTML = explainWait + explainAll(c.qs, c.res); say('tablet', '重新批改失敗的題目…');
   for (let n = 0; n < c.qs.length; n++) {
     if (!c.res[n] || !c.res[n].self) continue; const a = ($('#qa' + n).value || '').trim();
     prog.textContent = `⏳ 重新批改第 ${n + 1} 題…`;
@@ -8936,7 +8945,7 @@ async function quickRetry() {
 }
 function paperSelf() {
   const c = paperCur, bad = c.res.map((r, n) => r.self ? n : -1).filter(n => n >= 0);
-  $('#pfb').innerHTML = `<div class="panel"><h2>⏸ 第 ${bad.map(n => n + 1).join('、')} 題還沒批改</h2>${aiFailHtml(c.res[bad[0]].e, 'paperRetry()', '', '')}<p style="font-size:14px">答案與畫的圖都已保留，按「重試」只會重新批改這 ${bad.length} 題，其他題的分數不會重算。</p></div>`;
+  $('#pfb').innerHTML = `<div class="panel"><h2>⏸ 第 ${bad.map(n => n + 1).join('、')} 題還沒批改</h2>${aiFailHtml(c.res[bad[0]].e, 'paperRetry()', '', '')}<p style="font-size:14px">答案與畫的圖都已保留，按「重試」只會重新批改這 ${bad.length} 題，其他題的分數不會重算。下方是全部題目的解析。</p></div>` + explainAll(c.p.qs.map(essayById), c.res);
   $('#pfb').scrollIntoView({ behavior: 'smooth' });
 }
 // ---------- 交卷後：整體解析（失分結構）＋推薦下一步 ----------
@@ -9006,11 +9015,11 @@ function paperResult() {
   const weakQ = qs.map((q, n) => [q, n]).filter(([q, n]) => sc[n] / q.score < 0.6);
   let h = `<div class="panel"><div class="verdict ${pass ? 'ok' : 'ng'}">${pYr(p)}「${esc(p.name)}」：<b>${total}</b> / 100 分　${pass ? '✅ 達及格標準 60 分' : zero ? '✘ 0 分，此科 0 分即不及格' : `✘ 距 60 分還差 ${gap} 分`}</div>
   <p style="font-size:14px">作答時間約 ${c.mins} 分鐘（限時 ${p.min} 分鐘）${c.mins > p.min ? '，<b>超時了</b>，正式考試要控制時間' : ''}。${c.res.some(r => !r.ai) ? '部分題目為自評分數。' : ''}</p>
-  <table class="etab"><tr><th>題目</th><th>得分</th></tr>${qs.map((q, n) => `<tr><td><b>第 ${n + 1} 題</b> ${esc(q.title.slice(0, 40))}…${c.res[n].comment ? `<br><small>${esc(c.res[n].comment)}</small>` : ''}</td><td class="${sc[n] >= q.score * 0.8 ? 'eok' : sc[n] >= q.score * 0.6 ? 'ehalf' : 'eng'}">${sc[n]}／${q.score}</td></tr>`).join('')}</table>
+  <table class="etab"><tr><th>題目</th><th>得分</th></tr>${qs.map((q, n) => `<tr><td><b>第 ${n + 1} 題</b> ${esc(q.title.slice(0, 40))}… <a onclick="$('#ex${n}').scrollIntoView({behavior:'smooth'})">看解析 ›</a>${c.res[n].comment ? `<br><small>${esc(c.res[n].comment)}</small>` : ''}</td><td class="${sc[n] >= q.score * 0.8 ? 'eok' : sc[n] >= q.score * 0.6 ? 'ehalf' : 'eng'}">${sc[n]}／${q.score}</td></tr>`).join('')}</table>
   <details style="font-size:13px;color:var(--mute)"><summary>及格標準說明</summary><p>${PASS_RULE}</p></details></div>`;
+  h += `<div class="panel"><h2>📖 各題解析與參考答案</h2>${REF_NOTE}${qs.map((q, n) => `<details class="rv" open id="ex${n}"><summary><b>第 ${n + 1} 題解析</b>・${sc[n]}／${q.score} 分</summary><p style="font-size:14px;color:var(--mute);margin:6px 0">${esc(q.title)}</p><table class="etab">${c.res[n].pts.map((x, i) => `<tr><td>${esc(q.pts[i][0])}${x.note ? `<br><small>${esc(x.note)}</small>` : ''}${x.fix && x.got < x.max ? `<br><small class="efix">➕ 怎麼補：${esc(x.fix)}</small>` : ''}</td><td class="${x.got >= x.max ? 'eok' : x.got > 0 ? 'ehalf' : 'eng'}">${x.got}／${x.max}</td></tr>`).join('')}</table>${c.res[n].empty ? '' : archCheckHtml(c.res[n].arch || archLocal(q, (($('#pa' + n) || {}).value || '')), c.res[n].arch && c.res[n].arch.ai)}${refHTML(q)}</details>`).join('')}</div>`;
   if (weakQ.length) h += `<div class="panel weak"><h2>📌 需要加強的地方</h2><p style="margin-top:0">以下題目得分未達 6 成，點進去看逐要點批改與參考答案，修改後單題再交一次：</p>${weakQ.map(([q, n]) => `<button class="btn ghost" onclick="essayAsk('${q.id}')">第 ${n + 1} 題（${sc[n]}／${q.score}）${esc(q.title.slice(0, 16))}…</button>`).join('')}</div>`;
-  h += `<div class="panel"><h2>📖 各題評分與參考答案</h2>${REF_NOTE}${qs.map((q, n) => `<details class="rv"><summary>第 ${n + 1} 題・${sc[n]}／${q.score} 分</summary><table class="etab">${c.res[n].pts.map((x, i) => `<tr><td>${esc(q.pts[i][0])}${x.note ? `<br><small>${esc(x.note)}</small>` : ''}${x.fix && x.got < x.max ? `<br><small class="efix">➕ 怎麼補：${esc(x.fix)}</small>` : ''}</td><td class="${x.got >= x.max ? 'eok' : x.got > 0 ? 'ehalf' : 'eng'}">${x.got}／${x.max}</td></tr>`).join('')}</table>${c.res[n].empty ? '' : archCheckHtml(c.res[n].arch || archLocal(q, (($('#pa' + n) || {}).value || '')), c.res[n].arch && c.res[n].arch.ai)}${refHTML(q)}</details>`).join('')}</div>
-  ${afterExamHtml(qs, c.res, sc, { paper: p, len: qs.map((q, n) => (($('#pa' + n) || {}).value || '').trim().length) })}
+  h += `${afterExamHtml(qs, c.res, sc, { paper: p, len: qs.map((q, n) => (($('#pa' + n) || {}).value || '').trim().length) })}
   <div class="row"><button class="btn" onclick="paperStart('${p.id}')">再寫一次這份考卷</button><button class="btn ghost" onclick="essayHome()">回申論題</button></div>` + passEstHtml(p.cert);
   $('#pfb').innerHTML = h; $('#pfb').scrollIntoView({ behavior: 'smooth' });
   say(pass ? 'clap' : 'desk', pass ? `<b>${total}</b> 分，達到 60 分及格標準！技師考試是六科平均，其他科也要穩住。` : `<b>${total}</b> 分，距 60 分還差 <b>${gap}</b> 分。先看未達 6 成的題目缺了哪些要點，補強後再考一次。`);
@@ -9662,13 +9671,14 @@ async function quickSubmit() {
   const c = quickCur; if (!c || c.done) return; voiceStop();
   const ans = c.qs.map((q, n) => ($('#qa' + n).value || '').trim());
   if (ans.every(a => a.length < 10)) { let any = false; for (let n = 0; n < ans.length && !any; n++) any = !!(await drawImg('Q' + n)) || photoValid('qa' + n, ans[n]); if (!any) { $('#qprog').textContent = '還沒作答喔，至少寫、說或畫一題再交卷。'; return; } }
-  if (!aiTake('快速模式')) return;
+  const quota = !isPro() && aiLeft() <= 0; if (!quota) aiTake('快速模式'); // 次數用完也照常顯示解析，答案不會消失
   c.done = true; clearInterval(quickTimer); gcEv('quick-submit', '快速模式交卷'); c.mins = Math.max(1, Math.round((Date.now() - c.start) / 60000));
   document.querySelectorAll('textarea[id^="qa"]').forEach(t => { t.readOnly = true; }); $('#qsubmit').disabled = true;
-  c.res = []; const prog = $('#qprog'); say('tablet', '批改中，稍等一下…');
+  c.res = []; const prog = $('#qprog'); $('#qfb').innerHTML = (quota ? '' : explainWait) + explainAll(c.qs); say('tablet', '批改中，可以先往下看各題解析。');
   for (let n = 0; n < c.qs.length; n++) {
     const q = c.qs[n];
     if (ans[n].length < 10 && !(await drawImg('Q' + n)) && !photoValid('qa' + n, ans[n])) { c.res[n] = { pts: q.pts.map(x => ({ got: 0, max: x[1], note: '未作答' })), empty: true }; streamRow('qprog', n, q, c.res[n]); continue; }
+    if (quota) { c.res[n] = { self: true, err: 'quota', e: Object.assign(new Error('今天的免費 AI 次數已用完'), { quota: 'device' }) }; continue; }
     prog.textContent = `⏳ 批改第 ${n + 1} / ${c.qs.length} 題…`;
     try { c.res[n] = await gradeOne(q, ans[n], await photoMerged('qa' + n, ans[n], 'Q' + n)); streamRow('qprog', n, q, c.res[n]); } catch (e) { c.res[n] = { self: true, err: String(e.message || e).slice(0, 80), e }; }
   }
@@ -9678,7 +9688,7 @@ async function quickSubmit() {
 }
 function quickShowSelf() {
   const c = quickCur, bad = c.res.map((r, n) => r.self ? n : -1).filter(n => n >= 0);
-  $('#qfb').innerHTML = `<div class="panel"><h2>⏸ 第 ${bad.map(n => n + 1).join('、')} 題還沒批改</h2>${aiFailHtml(c.res[bad[0]].e, 'quickRetry()', '', '')}<p style="font-size:14px">答案與畫的圖都已保留，按「重試」只會重新批改沒改到的題目。</p></div>`;
+  $('#qfb').innerHTML = `<div class="panel"><h2>⏸ 第 ${bad.map(n => n + 1).join('、')} 題還沒批改</h2>${aiFailHtml(c.res[bad[0]].e, 'quickRetry()', '', '')}<p style="font-size:14px">答案與畫的圖都已保留，按「重試」只會重新批改沒改到的題目。下方是全部題目的解析。</p></div>` + explainAll(c.qs, c.res);
   $('#qfb').scrollIntoView({ behavior: 'smooth' });
 }
 function quickResult() {
@@ -9696,9 +9706,9 @@ function quickResult() {
   <div class="gauge"><div class="gbar"><i style="width:${Math.min(100, lv)}%"></i><b style="left:60%"></b></div><div class="glab"><span>0</span><span style="left:60%">及格 60</span><span style="right:0">100</span></div></div>
   <div class="verdict ${lv >= 60 ? 'ok' : 'ng'}">技師程度 <b>${lv}</b> 分　${stage[0]}${gap ? `　距及格線還差 <b>${gap}</b> 分` : ''}</div>
   <p style="font-size:14px">${stage[1]}。本次 ${qs.length} 題、約 ${c.mins} 分鐘、作答 ${cnt} 字${c.res.some(r => r.selfd) ? '（含自評）' : ''}。正式考試每科 2 小時寫 4～5 題，每題約 25 分鐘，口說的內容要能寫成 300～600 字的分點答案。</p>
-  <table class="etab"><tr><th>題目</th><th>得分</th></tr>${qs.map((q, n) => `<tr><td>${ESSAY_SUBJ[q.subj].icon} ${esc(q.title.slice(0, 36))}…${c.res[n].comment ? `<br><small>${esc(c.res[n].comment)}</small>` : ''}</td><td class="${sc[n] >= q.score * 0.6 ? 'eok' : 'eng'}">${sc[n]}／${q.score}</td></tr>`).join('')}</table></div>
+  <table class="etab"><tr><th>題目</th><th>得分</th></tr>${qs.map((q, n) => `<tr><td>${ESSAY_SUBJ[q.subj].icon} ${esc(q.title.slice(0, 36))}… <a onclick="$('#ex${n}').scrollIntoView({behavior:'smooth'})">看解析 ›</a>${c.res[n].comment ? `<br><small>${esc(c.res[n].comment)}</small>` : ''}</td><td class="${sc[n] >= q.score * 0.6 ? 'eok' : 'eng'}">${sc[n]}／${q.score}</td></tr>`).join('')}</table></div>
   ${missed.length ? `<div class="panel weak"><h2>📌 這次漏掉的要點</h2><ul style="font-size:14px;padding-left:20px">${missed.slice(0, 10).map(m => `<li>${esc(m)}</li>`).join('')}</ul></div>` : ''}
-  <div class="panel"><h2>📖 各題評分與參考答案</h2>${REF_NOTE}${qs.map((q, n) => `<details class="rv"><summary>第 ${n + 1} 題・${sc[n]}／${q.score} 分</summary><table class="etab">${c.res[n].pts.map((x, i) => `<tr><td>${esc(q.pts[i][0])}${x.note ? `<br><small>${esc(x.note)}</small>` : ''}${x.fix && x.got < x.max ? `<br><small class="efix">➕ 怎麼補：${esc(x.fix)}</small>` : ''}</td><td class="${x.got >= x.max ? 'eok' : x.got > 0 ? 'ehalf' : 'eng'}">${x.got}／${x.max}</td></tr>`).join('')}</table>${c.res[n].empty ? '' : archCheckHtml(c.res[n].arch || archLocal(q, (($('#qa' + n) || {}).value || '')), c.res[n].arch && c.res[n].arch.ai)}${refHTML(q)}<div class="row"><button class="btn ghost" onclick="essayAsk('${q.id}')">單題重寫這題</button></div></details>`).join('')}</div>
+  <div class="panel"><h2>📖 各題解析與參考答案</h2>${REF_NOTE}${qs.map((q, n) => `<details class="rv" open id="ex${n}"><summary><b>第 ${n + 1} 題解析</b>・${sc[n]}／${q.score} 分</summary><p style="font-size:14px;color:var(--mute);margin:6px 0">${esc(q.title)}</p><table class="etab">${c.res[n].pts.map((x, i) => `<tr><td>${esc(q.pts[i][0])}${x.note ? `<br><small>${esc(x.note)}</small>` : ''}${x.fix && x.got < x.max ? `<br><small class="efix">➕ 怎麼補：${esc(x.fix)}</small>` : ''}</td><td class="${x.got >= x.max ? 'eok' : x.got > 0 ? 'ehalf' : 'eng'}">${x.got}／${x.max}</td></tr>`).join('')}</table>${c.res[n].empty ? '' : archCheckHtml(c.res[n].arch || archLocal(q, (($('#qa' + n) || {}).value || '')), c.res[n].arch && c.res[n].arch.ai)}${refHTML(q)}<div class="row"><button class="btn ghost" onclick="essayAsk('${q.id}')">單題重寫這題</button></div></details>`).join('')}</div>
   ${afterExamHtml(qs, c.res, sc, { cert: c.cert, len: qs.map((q, n) => (($('#qa' + n) || {}).value || '').trim().length) })}
   <div class="row"><button class="btn pri" onclick="quickStart('${c.cert}')">🎤 再測一次（換題）</button><button class="btn ghost" onclick="essayHome()">回申論作答</button></div>` + passEstHtml(c.cert);
   $('#qfb').scrollIntoView({ behavior: 'smooth' });
