@@ -2342,7 +2342,7 @@ ESSAYS.push(
     ['第五類 自反應物質及有機過氧化物（如有機過氧化物、硝酸酯類）', 4],
     ['第六類 氧化性液體（如過氯酸、過氧化氫、硝酸）', 4]
   ], '公共危險物品共分六類：<br>一、第一類：氧化性固體，例：氯酸鹽類、過氯酸鹽類、過錳酸鹽類、硝酸鹽類。<br>二、第二類：易燃固體，例：硫化磷、紅磷、硫磺、鐵粉、金屬粉、鎂。<br>三、第三類：發火性液體、發火性固體及禁水性物質，例：鉀、鈉、烷基鋁、烷基鋰、黃磷。<br>四、第四類：易燃液體及可燃液體，例：特殊易燃物（乙醚、二硫化碳）、第一石油類（汽油、丙酮）、酒精類、第二石油類（燈油、柴油）。<br>五、第五類：自反應物質及有機過氧化物，例：有機過氧化物、硝酸酯類、硝基化合物。<br>六、第六類：氧化性液體，例：過氯酸、過氧化氫、硝酸。<br>（實務：應依類別分區儲存、管制數量，並主動提供消防救災單位化學品種類、數量與位置資訊。）'),
-  EX('p113eng2', 'iseEng', 'con_iseEngC', 25, '113 年職業衛生技師', '請說明靜電引起火災爆炸的原因，以及預防與控制方法。', [
+  EX('p113eng2', 'law', 'con_iseEngC', 25, '113 年職業衛生技師', '請說明靜電引起火災爆炸的原因，以及預防與控制方法。', [
     ['帶電機制：摩擦、剝離、流動、噴出、攪拌、感應等使電荷分離並累積', 6],
     ['爆炸條件：靜電放電能量大於可燃物最小著火能量，且可燃物濃度在爆炸範圍內', 4],
     ['接地與等電位連結（儲槽、管線、容器、灌裝設備）', 5],
@@ -6894,7 +6894,7 @@ let cur = null, curUnit = null, isVariant = false, mock = null, drill = null;
 
 // ---------- 類科篩選（共同法規會同時出現在兩類科） ----------
 let curCert = (() => { try { const c = localStorage.getItem('pe_cert'); return c === 'ise' || c === 'ohe' ? c : 'all'; } catch (e) { return 'all'; } })();
-function setCert(c) { curCert = CERTS[c] ? c : 'all'; try { localStorage.setItem('pe_cert', curCert); } catch (e) { } home(); }
+function setCert(c) { curCert = CERTS[c] ? c : 'all'; try { localStorage.setItem('pe_cert', curCert); } catch (e) { } if (typeof lawLabelSync === 'function') lawLabelSync(); home(); }
 const inCert = u => curCert === 'all' || u.cert === curCert || (u.cert === 'law' && curCert !== 'law');
 const certUnits = () => Object.entries(UNITS).filter(([k, u]) => inCert(u));
 const certGens = () => certUnits().flatMap(([k, u]) => u.gens);
@@ -7361,21 +7361,63 @@ function calcRun() { const o = document.getElementById('calcOut'); if (!o) retur
 function toolsView() { mock = null; drill = null; setNav('tools'); $('#app').innerHTML = `<h1>計算工具</h1><p class="sub">練習題算完想驗證，或現場想快速估算職災統計、爆炸下限、NIOSH 抬舉、氣罩風量、致癌風險、時量平均、噪音劑量，都可以用這裡。</p>` + toolsHtml() + sponsor() + foot(); calcRun(); window.scrollTo(0, 0); say('present', '選一個工具、輸入數字就會即時算出來。下面有考選部、職安署和全國法規資料庫的連結，法規數值以現行條文為準。'); }
 
 // ---------- 💾 備份與換手機：把本頁的 localStorage（pe_ 開頭）匯出成檔案 ----------
-function backupExport() {
-  const o = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('pe_') && !k.startsWith('pe_draw:')) o[k] = localStorage.getItem(k); } } catch (e) {}
-  const blob = new Blob([JSON.stringify({ app: 'pe-tutor', v: 1, at: new Date().toISOString(), data: o })], { type: 'application/json' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '技師小家教備份_' + todayStr() + '.json'; document.body.appendChild(a); a.click(); a.remove();
-  gcEv('backup-export', '匯出備份'); $('#bkmsg').textContent = '✅ 已匯出備份檔（手機在「下載」或「檔案」裡），可存到雲端硬碟或傳給自己。';
+// 備份：只含學習資料（含手繪答案）；不含授權狀態、解鎖碼、AI 額度、批改服務網址
+const BK_KEYS = ['pe_tutor_v1', 'pe_exam_date', 'pe_drive', 'pe_xq', 'pe_tts_voice', 'pe_teacher', 'pe_num', 'pe_essay_view2', 'pe_essay_draft', 'pe_cert'];
+const BK_PRE = ['pe_daily_', 'pe_draw:', 'pe_model:', 'pe_qtype:'];
+const BK_DENY = ['pe_pro', 'pe_code', 'pe_grade_api', 'pe_ai_day', 'pe_consent'];
+const BK_V = 2;
+function bkAllowed(k, v) {
+  if (typeof k !== 'string' || typeof v !== 'string' || BK_DENY.includes(k)) return false;
+  if (!(BK_KEYS.includes(k) || BK_PRE.some(p => k.startsWith(p) && k.length <= p.length + 80))) return false;
+  if (k.startsWith('pe_draw:')) return /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(v) && v.length < 3_000_000;
+  if (v.length > 2_000_000) return false;
+  if (k === 'pe_tutor_v1' || k === 'pe_essay_draft' || k === 'pe_xq' || k === 'pe_drive' || k === 'pe_num') { try { const o = JSON.parse(v); if (!o || typeof o !== 'object') return false; } catch (e) { return false; } }
+  return true;
 }
+async function bkHash(o) { const t = JSON.stringify(o, Object.keys(o).sort()); const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+function bkSummary(d) { let essay = 0, draws = 0; try { essay = Object.keys((JSON.parse(d.pe_tutor_v1 || '{}').essay) || {}).length; } catch (e) {} draws = Object.keys(d).filter(k => k.startsWith('pe_draw:')).length; return { essay, draws, keys: Object.keys(d).length }; }
+async function backupExport() {
+  const o = {}; let skip = 0;
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!k || !k.startsWith('pe_')) continue; const v = localStorage.getItem(k); if (bkAllowed(k, v)) o[k] = v; else if (!BK_DENY.includes(k)) skip++; } } catch (e) {}
+  // 匯出前完整性檢查：主紀錄可解析、手繪圖格式正確
+  try { if (o.pe_tutor_v1) JSON.parse(o.pe_tutor_v1); } catch (e) { $('#bkmsg').textContent = '學習紀錄格式異常，無法匯出，請聯絡作者。'; return; }
+  const sum = bkSummary(o), hash = await bkHash(o).catch(() => '');
+  const blob = new Blob([JSON.stringify({ app: 'pe-tutor', v: BK_V, at: new Date().toISOString(), sum, hash, data: o })], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '技師小家教備份_' + todayStr() + '.json'; document.body.appendChild(a); a.click(); a.remove();
+  gcEv('backup-export', '匯出備份'); $('#bkmsg').textContent = `✅ 已匯出備份檔：申論紀錄 ${sum.essay} 題、手繪答案 ${sum.draws} 張${skip ? `（略過 ${skip} 筆格式異常資料）` : ''}。手機在「下載」或「檔案」裡，可存到雲端硬碟。贊助解鎖狀態不會放進備份，換裝置請重新輸入解鎖碼。`;
+}
+let BK_UNDO = null;
+function bkSnapshot() { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('pe_') && !BK_DENY.includes(k)) o[k] = localStorage.getItem(k); } return o; }
+function bkRestore(snap) { const now = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('pe_') && !BK_DENY.includes(k)) now.push(k); } now.forEach(k => localStorage.removeItem(k)); Object.entries(snap).forEach(([k, v]) => localStorage.setItem(k, v)); }
+function backupUndo() { if (!BK_UNDO) return; try { bkRestore(BK_UNDO); BK_UNDO = null; S = load(); $('#bkmsg').innerHTML = '<span style="color:var(--ok)">↩️ 已復原到匯入前的資料。</span>'; setTimeout(records, 800); } catch (e) { $('#bkmsg').textContent = '復原失敗：' + (e.message || e); } }
 function backupImport(inp) {
   const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
+  if (f.size > 40_000_000) { $('#bkmsg').textContent = '匯入失敗：檔案太大，不是技師小家教的備份檔。'; return; }
   const rd = new FileReader();
-  rd.onload = () => {
+  rd.onload = async () => {
+    let j;
     try {
-      const j = JSON.parse(rd.result); if (!j || j.app !== 'pe-tutor' || typeof j.data !== 'object') throw new Error('不是技師小家教的備份檔');
-      Object.entries(j.data).forEach(([k, v]) => { if (k.startsWith('pe_') && typeof v === 'string') localStorage.setItem(k, v); });
-      S = load(); gcEv('backup-import', '匯入備份'); $('#bkmsg').innerHTML = '<span style="color:var(--ok)">✅ 匯入完成！</span>'; setTimeout(records, 800);
-    } catch (e) { $('#bkmsg').textContent = '匯入失敗：' + (e.message || e); }
+      j = JSON.parse(rd.result);
+      if (!j || j.app !== 'pe-tutor' || typeof j.data !== 'object' || Array.isArray(j.data)) throw new Error('不是技師小家教的備份檔');
+      if (![1, 2].includes(j.v)) throw new Error(`備份檔版本 ${esc(String(j.v))} 不支援，請更新網頁後再試`);
+      if (j.v >= 2 && j.hash && j.hash !== await bkHash(j.data)) throw new Error('備份檔內容和建立時不一致（可能被修改或損毀）');
+    } catch (e) { $('#bkmsg').textContent = '匯入失敗：' + (e.message || e); return; }
+    const ok = {}, skipped = [];
+    Object.entries(j.data).forEach(([k, v]) => { if (bkAllowed(k, v)) ok[k] = v; else skipped.push(k); });
+    const sum = bkSummary(ok);
+    if (!sum.keys) { $('#bkmsg').textContent = '匯入失敗：備份檔裡沒有可匯入的學習資料。'; return; }
+    const auth = skipped.filter(k => BK_DENY.includes(k)).length;
+    if (!confirm(`要匯入這份備份嗎？\n\n建立時間：${String(j.at || '未知').slice(0, 16).replace('T', ' ')}\n申論紀錄：${sum.essay} 題\n手繪答案：${sum.draws} 張\n${skipped.length ? `略過 ${skipped.length} 筆（${auth ? '含授權、API 網址等不允許匯入的資料，' : ''}或格式不符）\n` : ''}\n目前這台裝置的學習紀錄會被備份內容取代（贊助解鎖狀態不受影響）。匯入後若有問題，可按「復原匯入前資料」。`)) return;
+    const snap = bkSnapshot();
+    try {
+      Object.entries(ok).forEach(([k, v]) => localStorage.setItem(k, v));
+      const t = load(); if (!t || !t.essay) throw new Error('匯入後學習紀錄無法讀取');
+      S = t; BK_UNDO = snap; gcEv('backup-import', '匯入備份');
+      $('#bkmsg').innerHTML = `<span style="color:var(--ok)">✅ 匯入完成：申論紀錄 ${sum.essay} 題、手繪答案 ${sum.draws} 張。</span> <button class="btn" style="padding:3px 10px;font-size:13px" onclick="backupUndo()">↩️ 復原匯入前資料</button>`;
+    } catch (e) {
+      try { bkRestore(snap); S = load(); } catch (e2) {}
+      $('#bkmsg').textContent = '匯入失敗，已自動還原原本的資料：' + (e.message || e) + (/quota/i.test(String(e)) ? '（手機空間不足，可先清掉一些手繪圖）' : '');
+    }
   };
   rd.readAsText(f);
 }
@@ -7626,7 +7668,13 @@ function weakAdvice(units, title) {
 }
 const CALC_NOTE = `<div class="cnote">🧮 計算題練習：選項只是幫你檢查答案；申論考試要寫出<b>公式 → 代入 → 單位 → 答案</b>，步驟都有分。<a onclick="essaySetView('calc')">回計算題列表 ›</a></div>`;
 const CON_NOTE = `<div class="cnote">📌 觀念題：選擇題只用來建立觀念，並非實際考題；<b>技師考試全部是申論題</b>。<a onclick="essayHome()">去寫申論題 ›</a></div>`;
-const essayInCert = q => { const c = ESSAY_SUBJ[q.subj].cert; return curCert === 'all' || c === curCert || (c === 'law' && curCert !== 'law'); };
+// 職衛第一科「職業安全衛生法規與職業安全概論」含職業安全概論題；只出現在職衛考卷的 law 題不列入工安「勞工安全衛生法規」
+let LAW_OHE_ONLY = null;
+function lawOheOnly() { if (LAW_OHE_ONLY) return LAW_OHE_ONLY; const ise = new Set(), ohe = new Set(); PAPERS.forEach(p => p.qs.forEach(id => (p.cert === 'ise' ? ise : p.cert === 'ohe' ? ohe : new Set()).add(id))); LAW_OHE_ONLY = new Set([...ohe].filter(id => !ise.has(id) && (essayById(id) || {}).subj === 'law')); return LAW_OHE_ONLY; }
+const essayInCert = q => { const c = ESSAY_SUBJ[q.subj].cert; if (c === 'law' && curCert === 'ise' && lawOheOnly().has(q.id)) return false; return curCert === 'all' || c === curCert || (c === 'law' && curCert !== 'law'); };
+// 第一科名稱依類科顯示
+function lawLabelSync() { if (ESSAY_SUBJ.law) ESSAY_SUBJ.law.n = curCert === 'ohe' ? '職業安全衛生法規與職業安全概論' : curCert === 'ise' ? '勞工安全衛生法規' : '職業安全衛生法規'; }
+lawLabelSync();
 function essayDraft(id, v) {
   try { const d = JSON.parse(localStorage.getItem('pe_essay_draft') || '{}'); if (v === undefined) return d[id] || ''; if (v) d[id] = v; else delete d[id]; localStorage.setItem('pe_essay_draft', JSON.stringify(d)); } catch (e) { return ''; }
 }
@@ -8555,7 +8603,7 @@ const UNLOCK_DISC = `<details id="udisc" class="udisc"><summary>⚖️ 贊助與
 <li><b>提供者與贊助性質</b>：本網頁由 Portaly 創作者「AI宅運用」個人製作維護，聯絡、申訴與退款請求請透過<a href="${SPONSOR}" target="_blank" rel="noopener noreferrer">Portaly 創作者頁面</a>聯繫作者。贊助為自願支持，<b>贊助 100 元以上</b>可解鎖本頁所列內容；款項由 Portaly 平台代收，付款與收據另依 Portaly 平台條款辦理。</li>
 <li><b>數位內容與 7 日解除權</b>：解鎖功能屬「非以有形媒介提供之數位內容」，會在你<b>付款並通過截圖或解鎖碼驗證後立即提供</b>。如本交易適用消費者保護法，依《通訊交易解除權合理例外情事適用準則》第 2 條第 5 款，經你事先同意並開始提供後，不適用同法第 19 條第 1 項之 7 日解除權。若因本網頁問題而無法解鎖、重複付款或付款未完成，請聯繫作者，作者會協助處理退款或補發解鎖碼。</li>
 <li><b>非官方網站</b>：本網頁為個人製作的學習工具，與考選部、勞動部及其他政府機關無任何關聯。題目依考選部公開之考畢試題整理改寫，依著作權法第 9 條第 1 項第 5 款，依法令舉行之考試試題不得為著作權之標的；本站的整理、改寫、解析與參考答案為作者創作，請勿未經同意轉載或販售；趨勢題為依公開資訊推導之模擬題，不代表實際命題。</li>
-<li><b>不保證考試結果</b>：題目、參考答案、AI 批改分數、技師程度與過關機率估算僅供練習參考，不代表閱卷委員實際評分，亦不保證及格或錄取。法規條文與數值請以全國法規資料庫現行條文及主管機關公告為準。</li>
+<li><b>不保證考試結果</b>：題目、參考答案、AI 批改分數、技師程度與 AI 學習準備度估算僅供練習參考，不代表閱卷委員實際評分，亦不保證及格或錄取。法規條文與數值請以全國法規資料庫現行條文及主管機關公告為準。</li>
 <li><b>內容正確性</b>：作者盡力確保內容正確，但無法保證完全無誤、即時或完整；若發現錯誤歡迎回報，作者將盡速更正。</li>
 <li><b>服務變更</b>：網頁內容、題庫、功能與免費範圍可能因維護或法規、平台變動而調整，作者會盡量事先公告。AI 批改依賴第三方服務，可能因額度或故障暫時無法使用。已解鎖的年度考卷，不會因之後調整而被收回（違反第 7 點者除外）。</li>
 <li><b>解鎖方式</b>：解鎖狀態儲存在你自己裝置的瀏覽器，清除瀏覽資料或更換裝置時，可再輸入同一組解鎖碼。解鎖碼與贊助截圖限本人使用，請勿轉售、分享或提供他人；經查明冒用、偽造截圖或重複使用者，作者得於通知並給予說明機會後撤銷其解鎖。</li>
@@ -9066,7 +9114,7 @@ function essayTrendHtml() {
   <p style="font-size:12px;color:var(--mute)">趨勢題為依公開資訊推導之模擬題，不代表實際命題。事件資料來源：勞動部新聞稿、監察院調查報告與媒體報導。</p>`;
 }
 
-// ---------- 過關機率：依考試科目數、每科題數與配分，用作答紀錄估算 ----------
+// ---------- AI 學習準備度估算（原「過關機率」）：依考試科目數、每科題數與配分，用作答紀錄估算 ----------
 const EXAM_SUBJ = { ise: ['law', 'iseMgt', 'iseEng', 'iseErg', 'iseIH', 'iseRisk'], ohe: ['law', 'oheHaz', 'oheHlth', 'oheCtl', 'oheMon', 'oheRisk'] };
 function normCdf(z) { const t = 1 / (1 + 0.2316419 * Math.abs(z)), d = 0.3989423 * Math.exp(-z * z / 2), p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; }
 // 該科實際考卷平均題數（多為 4～5 題、每題 20～25 分）
@@ -9089,7 +9137,7 @@ function passEst(cert) {
 function passEstHtml(cert) {
   const cs = cert ? [cert] : curCert === 'ise' || curCert === 'ohe' ? [curCert] : ['ise', 'ohe'];
   return cs.map(c => {
-    const e = passEst(c); if (!e.total) return `<div class="panel"><h2>🎯 ${CERTS[c].n}考試準備度</h2><p style="margin:0;font-size:14px">還沒有作答紀錄。至少 4 科、共 8 題以上的申論作答（或一整份年度考卷）後，這裡會依考試的科目數、題數與配分估算達到及格標準的機率。</p></div>`;
+    const e = passEst(c); if (!e.total) return `<div class="panel"><h2>🎯 ${CERTS[c].n} AI 學習準備度估算</h2><p style="margin:0;font-size:14px">還沒有作答紀錄。至少 4 科、共 8 題以上的申論作答（或一整份年度考卷）後，這裡會依考試的科目數、題數與配分估算達到及格標準的機率。</p></div>`;
     const pct = x => x >= 0.995 ? '99%↑' : x < 0.01 ? '<1%' : Math.round(x * 100) + '%';
     const lvl = e.p60 >= 0.7 ? ['ok', '很有機會'] : e.p60 >= 0.4 ? ['hi', '五五波，差臨門一腳'] : e.p60 >= 0.15 ? ['ng', '還要加把勁'] : ['ng', '目前離及格還有距離'];
     const need = Math.max(0, Math.round((360 - e.mu * 6) * 10) / 10);
@@ -9100,14 +9148,14 @@ function passEstHtml(cert) {
     tips.push(`考試共 <b>6 科</b>、每科約 <b>${qn} 題</b>（每題約 ${per} 分），看的是<b>六科平均</b>：6 科總分要到 <b>360 分</b>。${need ? `以目前水準估計總分約 ${Math.round(e.mu * 6)} 分，還差約 <b>${need} 分</b>，平均每科要多拿 ${Math.round(need / 6 * 10) / 10} 分，大約是每科多寫對 ${Math.max(1, Math.round(need / 6 / per * 10) / 10)} 題的份量。` : '以目前水準估計已超過 360 分，重點是穩定發揮。'}`);
     tips.push(`每題配分大（約 ${per} 分），<b>空白一題就少 ${per} 分</b>，整科最多只剩 ${100 - per} 分可拿；不會的題目也要寫出相關法規、定義與分點，通常能拿到部分分數。任一科 0 分就直接不及格。`);
     if (weak && strong && strong.mean - weak.mean >= 10) tips.push(`最弱的是「${ESSAY_SUBJ[weak.s].n}」（約 ${Math.round(weak.mean)} 分），最強的是「${ESSAY_SUBJ[strong.s].n}」（約 ${Math.round(strong.mean)} 分）。平均制可以截長補短，但把弱科拉到 50 分以上，比把強科從 80 拉到 90 容易得多。`);
-    if (e.done < 6) tips.push(`有 <b>${6 - e.done} 科還沒練習</b>，暫以 40 分估，所以機率的誤差很大；每科都寫幾題，估計才會準。`);
-    if (e.p60 < 0.5 && e.p50 > e.p60 + 0.1) tips.push(`若當年及格人數不足到考人數 16%，及格線會下修（最低 50 分）；以 50 分計，過關機率約 ${pct(e.p50)}，但不能把希望放在下修上。`);
-    return `<div class="panel" style="border:2px solid var(--${lvl[0] === 'ok' ? 'ok' : lvl[0] === 'hi' ? 'hi' : 'ng'})"><h2>🎯 ${CERTS[c].n}考試準備度</h2>
+    if (e.done < 6) tips.push(`有 <b>${6 - e.done} 科還沒練習</b>，暫以 40 分估，所以估算的誤差很大；每科都寫幾題，估計才會準。`);
+    if (e.p60 < 0.5 && e.p50 > e.p60 + 0.1) tips.push(`若當年及格人數不足到考人數 16%，及格線會下修（最低 50 分）；以 50 分計，準備度約 ${pct(e.p50)}，但不能把希望放在下修上。`);
+    return `<div class="panel" style="border:2px solid var(--${lvl[0] === 'ok' ? 'ok' : lvl[0] === 'hi' ? 'hi' : 'ng'})"><h2>🎯 ${CERTS[c].n} AI 學習準備度估算</h2>
     <p style="margin:0 0 6px;font-size:13px;color:var(--mute)">資料量：依 <b>${e.total}</b> 題作答紀錄，涵蓋 <b>${e.done}／6</b> 科（每科以最近一次得分計）</p>
-    ${e.done >= 4 && e.total >= 8 ? `<div class="verdict ${lvl[0] === 'ok' ? 'ok' : 'ng'}">達 60 分及格標準的機率約 <b>${pct(e.p60)}</b>　<small>（預估六科平均 ${Math.round(e.mu * 10) / 10} 分，${lvl[1]}）</small></div>` : `<div class="verdict ng">資料還不夠，先不估機率　<small>（需至少 4 科、共 8 題；目前 ${e.done} 科、${e.total} 題。已練科目平均約 ${Math.round(e.subj.filter(x => !x.zero).reduce((a, x) => a + x.mean, 0) / Math.max(1, e.done))} 分）</small></div>`}
+    ${e.done >= 4 && e.total >= 8 ? `<div class="verdict ${lvl[0] === 'ok' ? 'ok' : 'ng'}">AI 學習準備度約 <b>${pct(e.p60)}</b>　<small>（以你的練習分數推估六科平均 ${Math.round(e.mu * 10) / 10} 分，${lvl[1]}）</small></div><p style="margin:6px 0;font-size:13px;color:var(--ng)">⚠️ 這是依 AI 批改分數做的學習準備度估算，<b>尚未用實際考生的考試成績校準，不是真實的及格機率</b>。AI 給分可能和閱卷委員不同，題目也可能比正式考試簡單或困難。</p>` : `<div class="verdict ng">資料還不夠，先不估機率　<small>（需至少 4 科、共 8 題；目前 ${e.done} 科、${e.total} 題。已練科目平均約 ${Math.round(e.subj.filter(x => !x.zero).reduce((a, x) => a + x.mean, 0) / Math.max(1, e.done))} 分）</small></div>`}
     <table class="etab"><tr><th>科目</th><th>平均題數</th><th>預估分數</th></tr>${e.subj.map(x => `<tr><td>${ESSAY_SUBJ[x.s].icon} ${ESSAY_SUBJ[x.s].n}<br><small>${x.zero ? '尚未練習（暫以 40 分估）' : `依 ${x.n} 題作答紀錄`}</small></td><td>${Math.round(x.k * 10) / 10}</td><td class="${x.zero ? '' : x.mean >= 60 ? 'eok' : x.mean >= 50 ? 'ehalf' : 'eng'}">${x.zero ? '—' : Math.round(x.mean)}</td></tr>`).join('')}</table>
     <ul style="font-size:14px;padding-left:20px">${tips.map(t => `<li>${t}</li>`).join('')}</ul>
-    <details style="font-size:13px;color:var(--mute)"><summary>機率怎麼算的？</summary><p>用每科最近一次的申論題得分率當你的實力，考慮每科實際考卷的題數（題數少、每題配分大，抽到不熟的題目時分數起伏更大），以及作答題數太少造成的估計誤差，用常態分布估算「六科平均 ≥ 60 分」的機率。AI 或自評分數會和閱卷老師有落差，請當參考，不是保證。</p></details></div>`;
+    <details style="font-size:13px;color:var(--mute)"><summary>準備度怎麼算的？有什麼限制？</summary><p>用每科最近一次的申論題得分率當你的實力，考慮每科實際考卷的題數（題數少、每題配分大，抽到不熟的題目時分數起伏更大），以及作答題數太少造成的估計誤差，用常態分布估算「六科平均 ≥ 60 分」的機率。AI 或自評分數會和閱卷老師有落差，請當參考，不是保證。</p></details></div>`;
   }).join('');
 }
 
