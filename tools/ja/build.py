@@ -26,7 +26,9 @@ cut('const MOEX_Q = ', '\n', "const MOEX_Q = 'https://www.wdasec.gov.tw/';")
 cut('function passEstHtml(cert) {', "\ndocument.addEventListener('keydown'", "function passEstHtml() { return ''; }\n")
 
 # ---- 本機資料分開存；贊助解鎖、免費次數與老師設定和技師版共用 ----
-SHARED = 'pro tok code ai_day dev consent grade_api teacher tts_voice'.split()
+SHARED = 'site pro tok code ai_day dev consent grade_api teacher tts_voice'.split()
+s, _n = re.subn(r'\n<script>/\* 上次選甲安.*?</script>', '', s); assert _n == 1
+sub("const SITE = 'pe'", "const SITE = 'ja'")
 i = s.index('<script>'); s = s[:i] + re.sub(r'\bpe_(?!(?:' + '|'.join(SHARED) + r')\b)', 'ja_', s[i:])
 
 # ---- 批改請求註明考試 ----

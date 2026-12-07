@@ -196,7 +196,7 @@ main{padding-bottom:250px}
 </style>
 </head>
 <body>
-<header><div class="hwrap"><button type="button" class="logo" onclick="essayHome()" aria-label="甲安／甲衛術科陪考小家教，回首頁">🎓 甲安／甲衛術科陪考小家教 <span class="tag">技能檢定</span></button>
+<header><div class="hwrap"><button type="button" class="logo" onclick="essayHome()" aria-label="技師／甲級陪考小家教，回首頁">🎓 技師／甲級陪考小家教 <span class="tag">工安・職衛</span></button>
 <nav><button data-v="essay" onclick="essayHome()">📝 問答考試</button><button data-v="rec" onclick="go('rec')">📊 學習紀錄</button></nav></div><div class="stripe"></div></header>
 <main id="app"></main>
 <!--SERIES-START-->
@@ -2830,7 +2830,16 @@ function weakGens() {
 }
 function topErr() { const es = Object.entries(S.errs).sort((a, b) => b[1] - a[1]); return es.length ? es[0] : null; }
 function sponsor() { return `<div class="spon"><p>☕ <b>覺得好用？請作者喝杯咖啡</b><br><small style="color:var(--mute)">這個陪考網頁免費使用，贊助能支持持續新增題目與功能。</small></p><a href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored">贊助支持</a></div>`; }
-function certBar() { return `<div class="cert" role="group" aria-label="選擇證照">${Object.entries(CERTS).filter(([k]) => k === 'ise' || k === 'ohe').map(([k, c]) => `<button class="${k === curCert ? 'on' : ''}" onclick="setCert('${k}')" title="${c.full}">${c.icon} ${c.n}</button>`).join('')}</div>`; }
+// 四個考試共用一個選單：技師在 pe/，甲級術科在 ja/（由 tools/ja/build.py 產生）；記住上次選的考試
+const SITE = 'ja';
+const EXAMS4 = [['pe', 'ise', '🦺', '工安技師', '工業安全技師'], ['pe', 'ohe', '🧪', '職衛技師', '職業衛生技師'], ['ja', 'ise', '🏅', '甲安', '職業安全管理甲級（術科）'], ['ja', 'ohe', '🏅', '甲衛', '職業衛生管理甲級（術科）']];
+function examGo(site, c) {
+  voiceStop(); try { localStorage.setItem('pe_site', site); if (site !== SITE) localStorage.setItem(site + '_cert', c); } catch (e) {}
+  gcEv('exam-' + site + '-' + c, '選考試 ' + site + ' ' + c);
+  if (site !== SITE) { location.href = '../' + site + '/'; return; }
+  setCert(c); essayHome();
+}
+function certBar() { return `<div class="cert" role="group" aria-label="選擇考試">${EXAMS4.map(([st, c, ic, n, full]) => { const on = st === SITE && c === curCert; return `<button class="${on ? 'on' : ''}" aria-pressed="${on}" onclick="examGo('${st}','${c}')" title="${full}">${ic} ${n}</button>`; }).join('')}</div>`; }
 
 function home() {
   setNav('home');
@@ -3776,7 +3785,7 @@ function dailyPlan() {
   const o = { d, must, weak }; try { localStorage.setItem(key, JSON.stringify(o)); } catch (e) {} return o;
 }
 function dailyHtml() {
-  if (curCert === 'all') return `<div class="panel daily"><h2 style="margin:0 0 6px">🎯 你要考哪一個？</h2><p style="margin:0 0 8px;font-size:14px">一次只準備一個類科，選好後題目、每日任務與統計都會只針對這個類科（之後可隨時切換）。</p><div class="row" style="margin:0">${['ise', 'ohe'].map(c => `<button class="btn pri" style="font-size:17px" onclick="setCert('${c}');essayHome()">${CERTS[c].icon} ${CERTS[c].full}</button>`).join('')}</div></div>`;
+  if (curCert === 'all') return `<div class="panel daily"><h2 style="margin:0 0 6px">🎯 你要考哪一個？</h2><p style="margin:0 0 8px;font-size:14px">一次只準備一個類科，選好後題目、每日任務與統計都會只針對這個類科（之後可隨時切換）。</p><div class="row" style="margin:0">${EXAMS4.map(([st, c, ic, n, full]) => `<button class="btn pri" style="font-size:17px" onclick="examGo('${st}','${c}')">${ic} ${full}</button>`).join('')}</div></div>`;
   const ed = examDate(), t0 = new Date(todayStr() + 'T00:00:00').getTime();
   const left = ed ? Math.round((new Date(ed + 'T00:00:00').getTime() - t0) / 864e5) : null;
   const pl0 = dailyPlan(), all0 = pl0.must.concat(pl0.weak), n0 = all0.filter(id => S.essay[id] && (S.essay[id].at || 0) >= t0).length;
@@ -3796,7 +3805,7 @@ function essayHome(subj) {
   mock = null; drill = null; essayCur = null; if (essayView === 'trend') essayView = 'full'; essaySubj = subj || (essayView === 'one' && { ise: 'sa', ohe: 'hy' }[curCert]) || null; setNav('essay');
   const subs = Object.entries(ESSAY_SUBJ).filter(([k, s]) => curCert === 'all' || s.cert === curCert || (s.cert === 'law' && curCert !== 'law'));
   const qs = ESSAYS.filter(essayInCert), done = qs.filter(q => S.essay[q.id]);
-  let h = `<h1>✍️ 問答題 AI 批改</h1>${certBar().replace(/setCert\('(\w+)'\)/g, "setCert('$1');essayHome()")}<p class="sub" style="margin-bottom:4px">目前：<b>${certName()}</b>　${(ys => ys.length ? `收錄 ${[...new Set(ys)].sort().join('、')} 年術科考題（改寫）` : '收錄歷屆術科考題')(PAPERS.filter(paperInCert).map(p => p.year))}。交卷後 AI 依評分要點逐點批改。</p>${proBar()}`;
+  let h = `<h1>✍️ 問答題 AI 批改</h1>${certBar()}<p class="sub" style="margin-bottom:4px">目前：<b>${certName()}</b>　${(ys => ys.length ? `收錄 ${[...new Set(ys)].sort().join('、')} 年術科考題（改寫）` : '收錄歷屆術科考題')(PAPERS.filter(paperInCert).map(p => p.year))}。交卷後 AI 依評分要點逐點批改。</p>${proBar()}`;
   if (done.length) { const sum = done.reduce((s, q) => s + S.essay[q.id].last, 0), max = done.reduce((s, q) => s + q.score, 0); const low = done.filter(q => S.essay[q.id].last / q.score < 0.6).length; h += `<div class="stat"><div><b><span style="color:var(${low ? '--ng' : '--ok'})">${low}</span>／${done.length}</b><small>分數未達 60%／已作答</small></div><div><b>${Math.round(sum / max * 100)}%</b><small>最近一次平均得分率</small></div></div>`; }
   h += `<div class="vtab" role="tablist">${[['full', '📝 完整考試'], ['quick', '⚡ 快速模式'], ['drive', '🚗 行車模式'], ['calc', '🧮 計算題'], ['num', '🔢 法規數值'], ['one', '✍️ 單題練習']].map(([k, n]) => `<button role="tab" class="${essayView === k ? 'on' : ''}" onclick="essaySetView('${k}')">${n}</button>`).join('')}</div>`;
   h += `<details class="panel sell" style="margin:8px 0;padding:10px 14px;background:linear-gradient(90deg,#fff8e1,#eef7ff)"><summary style="cursor:pointer"><b>🏆 為什麼這樣練會越來越接近及格？</b> <small style="color:var(--mute)">歷屆原卷＋AI 閱卷老師＋通勤也能練</small></summary>
