@@ -48,7 +48,7 @@ nav button{white-space:nowrap}
 .ptimer{position:sticky;top:64px;z-index:5;display:inline-block;margin-top:8px;background:var(--ink);color:#fff;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700}.ptimer.over{background:var(--ng)}
 .cnote{background:#fff7e0;border-left:4px solid #e0a800;border-radius:8px;padding:6px 10px;font-size:13px;color:#7a5a00;margin-bottom:10px}
 .cnote a{color:var(--blue);cursor:pointer;text-decoration:underline}
-.bd.src{background:#efe7fb;color:#5b2ca0}.bd.src.past{background:#e6f0ff;color:var(--blue)}.bd.src.hot{background:#fdecea;color:var(--ng)}.bd.src.tool{background:#e3f4e8;color:#1f6b3a}
+.bd.src{background:#efe7fb;color:#5b2ca0}.bd.src.past{background:#e6f0ff;color:var(--blue)}.bd.src.adapt{background:#fff3d6;color:#7a4b00}.srcnote{font-size:13px;color:var(--mute);margin:4px 0 0}.ydots{display:flex;gap:2px;margin-top:4px}.ydots i{flex:1;max-width:26px;text-align:center;font:600 11px/18px inherit;font-style:normal;font-size:11px;line-height:18px;border-radius:4px;background:#eef1f5;color:#5b6675}.ydots i.on{background:var(--blue);color:#fff}.tkrow{display:block;width:100%;text-align:left;font:inherit;background:none;border:0;border-bottom:1px solid var(--line);padding:8px 2px;cursor:pointer;color:var(--ink)}.tkrow small{color:var(--mute)}.tksch{display:flex;gap:6px;margin:8px 0}.tksch input{flex:1;min-width:0;font:inherit;font-size:16px;padding:8px 10px;border:2px solid var(--line);border-radius:10px}.bd.src.hot{background:#fdecea;color:var(--ng)}.bd.src.tool{background:#e3f4e8;color:#1f6b3a}
 .probar{background:#fff8e1;border:2px solid #ffd34d;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:14px;line-height:1.6}.probar .btn{margin:6px 0 0;padding:6px 12px;font-size:14px;display:inline-block}.probar.on{background:#e8f6ee;border-color:var(--ok)}
 .uagree{margin:12px 0 0;background:#fff8e1;border:2px solid #ffd34d;border-radius:12px;padding:10px 12px;font-size:14px}.uagree label{display:flex;gap:8px;align-items:flex-start;margin-top:8px;cursor:pointer;line-height:1.5}.uagree input{width:20px;height:20px;flex:none;margin-top:2px}.uagmsg{color:var(--ng);font-size:13px;margin:6px 0 0}.btn.dim{opacity:.55}.uconf{margin-top:10px;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;font-size:14px;background:#fff}.uconf ul{margin:6px 0;padding-left:20px}
 .coach{background:#fffbea;border:2px solid #ffd34d;border-radius:12px;padding:10px 12px;margin:8px 0 12px;font-size:14px}.coach p{margin:4px 0}.coach a{color:var(--blue);cursor:pointer;text-decoration:underline}.coach.lock{background:#f7f7fb;border-color:var(--line)}.coach .btn{padding:6px 12px;font-size:14px;margin:4px 6px 0 0}.cwarn{color:var(--ng)}.cwq{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.cwq .eq{flex:1;min-width:220px}.cwq .btn{font-size:13px;padding:6px 10px}
@@ -7652,8 +7652,20 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const XQ = (() => { try { return JSON.parse(localStorage.getItem('pe_xq') || '{}') || {}; } catch (e) { return {}; } })();
 const essayById = id => ESSAYS.find(q => q.id === id) || XQ[id];
 let essayFilter = 'all';
-const srcKind = q => q.src === '基礎練習' ? 'base' : q.xq ? 'tool' : /可能/.test(q.src) ? 'hot' : 'past';
-const srcBadge = q => `<span class="bd src ${srcKind(q)}">${srcKind(q) === 'past' ? '📜 歷屆 ' : srcKind(q) === 'hot' ? '🔥 ' : srcKind(q) === 'tool' ? '🧰 ' : '📘 '}${esc(q.src)}</span>`;
+const srcKind = q => q.src === '基礎練習' ? 'base' : q.xq ? 'tool' : /可能|趨勢/.test(q.src) ? 'hot' : 'past';
+// 出處等級：依題目資料的 src 判斷，畫面標籤與說明都讀這裡（原題／題型改編／改寫題／相關考試／模擬題…）
+const SRC_LV = {
+  orig: ['past', '📜 歷屆原題', '題目依考選部公布試題收錄（表格、附圖可能以文字整理），正式內容以原卷為準。'],
+  adapt: ['adapt', '✏️ 題型改編', '原卷有圖表，這題改用文字或調整數據出題，和原卷不完全相同。'],
+  rew: ['adapt', '✏️ 歷屆改寫', '依該年考題重新改寫文字，不是逐字原題。'],
+  rel: ['adapt', '📎 相關考試改寫', '取材自高考、地方特考、公共衛生師等相關考試，不是技師考題。'],
+  hot: ['hot', '🔮 模擬題', '依近年事件與修法推導，從未在考場出現，不代表實際命題。'],
+  base: ['', '📘 基礎練習', '打底用的自編練習題，不是歷屆考題。'],
+  tool: ['tool', '🧰 工具出題', '依實務工具內容自動出題，不是考選部原題。']
+};
+const srcLevel = q => { const k = srcKind(q); return k !== 'past' ? k : /相關考試/.test(q.src) ? 'rel' : /改編/.test(q.src) ? 'adapt' : /原題/.test(q.src) ? 'orig' : 'rew'; };
+const srcBadge = q => { const l = srcLevel(q), [c, n] = SRC_LV[l], y = l === 'hot' || l === 'base' ? '' : '・' + (l === 'tool' ? q.src : q.src.replace(/（[^）]*）/g, '')); return `<span class="bd src ${c}">${n}${esc(y)}</span>`; };
+const srcNote = q => { const l = srcLevel(q); return `<p class="srcnote">${SRC_LV[l][2]}${srcKind(q) === 'past' ? `<a href="${MOEX_Q}" target="_blank" rel="noopener">查考選部原卷</a>` : ''}</p>`; };
 const MOEX_Q = 'https://wwwq.moex.gov.tw/exam/wFrmExamQandASearch.aspx';
 // 單元 → 申論考科（lawA/lawB/lawC → law；其他去掉結尾 C/K）
 const unitSubj = u => /^law/.test(u) ? 'law' : u.replace(/[CK]$/, '');
@@ -7771,7 +7783,7 @@ function essayHome(subj) {
     h += `<div class="row" style="margin:0 0 8px"><button class="btn ghost" onclick="essayHome()">← 所有科目</button></div><h2 style="margin:4px 0">${s.icon} ${s.n}${s.cert !== 'law' ? ` <small style="font-weight:500;color:var(--mute)">${CERTS[s.cert].icon} ${CERTS[s.cert].n}</small>` : ''}</h2>`;
     const ps = PAPERS.filter(p => paperInCert(p) && p.qs.length && (essayById(p.qs[0]) || {}).subj === k).sort((a, b) => b.year - a.year || a.cert.localeCompare(b.cert));
     if (ps.length) h += `<div class="panel"><h3 style="margin:0 0 4px">📜 這科的歷屆整份考卷</h3><p style="margin:0;font-size:13px;color:var(--mute)">一次寫完整份（100 分），交卷看有沒有達 60 分。</p>${ps.map(paperBtnHtml).join('')}</div>`;
-    h += `<div class="efil" role="group" aria-label="題目來源">${[['all', '全部'], ['past', '📜 歷屆題'], ['hot', '🔥 可能考題'], ['base', '📘 基礎練習'], ['todo', '尚未作答'], ['low', '未達 60%']].map(([f, n]) => `<button class="${essayFilter === f ? 'on' : ''}" onclick="essayFilter='${f}';essayHome(essaySubj)">${n}</button>`).join('')}</div>`;
+    h += `<div class="efil" role="group" aria-label="題目來源">${[['all', '全部'], ['past', '📜 歷屆題'], ['hot', '🔮 模擬題'], ['base', '📘 基礎練習'], ['todo', '尚未作答'], ['low', '未達 60%']].map(([f, n]) => `<button class="${essayFilter === f ? 'on' : ''}" onclick="essayFilter='${f}';essayHome(essaySubj)">${n}</button>`).join('')}</div>`;
     const fil = q => essayFilter === 'all' || srcKind(q) === essayFilter || (essayFilter === 'todo' && !S.essay[q.id]) || (essayFilter === 'low' && S.essay[q.id] && S.essay[q.id].last / q.score < 0.6);
     const list = ESSAYS.filter(q => q.subj === k && essayInCert(q) && fil(q));
     h += `<div class="panel"><h3 style="margin:0 0 4px">✍️ 單題練習（${list.length} 題）</h3>${list.length ? list.map(essayQBtnHtml).join('') : '<p style="font-size:14px">這個篩選條件下沒有題目。</p>'}</div>`;
@@ -7825,7 +7837,7 @@ function essayAsk(id) {
   const q = essayById(id); if (!q) return essayHome();
   if (essayLocked(q)) return unlockView('這題屬於贊助解鎖年度的考卷，解鎖後即可練習。'); essayCur = q; setNav('essay');
   const s = ESSAY_SUBJ[q.subj], d = essayDraft(id);
-  $('#app').innerHTML = `<div class="panel"><div class="badges"><span class="bd">${CERTS[s.cert].icon} ${CERTS[s.cert].n}・${s.n}</span><span class="bd lv">配分 ${q.score} 分</span>${srcBadge(q)}${qTypeBadge(q)}</div>${fixBanner(q)}${xqBanner(q)}<div class="stem">${esc(q.title)}</div>${srcKind(q) === 'past' ? `<p style="font-size:13px;color:var(--mute);margin:4px 0 0">題目依考選部歷屆試題改寫，原題請見<a href="${MOEX_Q}" target="_blank" rel="noopener">考選部考畢試題查詢</a>。</p>` : ''}
+  $('#app').innerHTML = `<div class="panel"><div class="badges"><span class="bd">${CERTS[s.cert].icon} ${CERTS[s.cert].n}・${s.n}</span><span class="bd lv">配分 ${q.score} 分</span>${srcBadge(q)}${qTypeBadge(q)}</div>${fixBanner(q)}${xqBanner(q)}<div class="stem">${esc(q.title)}</div>${srcNote(q)}
   ${ESSAY_NOTE}${archHtml(q)}<textarea id="eans" class="eans" maxlength="${ESSAY_MAX}" placeholder="在這裡作答。建議分點寫：一、… 二、…，每點先寫關鍵字，再補一兩句說明。" oninput="essayInput()">${esc(d)}</textarea>${micHtml('eans')}${drawHtml('E_' + q.id)}
   <div class="ecount"><span id="ecnt">${d.length}</span> / ${ESSAY_MAX} 字　草稿會自動存在這台裝置</div>
   <div class="row"><button class="btn pri" id="egrade" onclick="essayGrade()">📤 交卷批改</button><button class="btn ghost" onclick="essayHome(essaySubj)">回題目列表</button></div></div><div id="efb"></div>` + sponsor();
@@ -8183,9 +8195,9 @@ function paperStart(id) {
   if (paperLocked(p)) return unlockView(`${p.year} 年${CERTS[p.cert].n}「${esc(p.name)}」整份考卷需要贊助解鎖。`); paperCur = { p, start: Date.now(), done: false }; setNav('essay');
   const qs = p.qs.map(essayById);
   $('#app').innerHTML = `<div class="panel"><div class="badges"><span class="bd src past">📜 ${pYr(p)} ${CERTS[p.cert].full || CERTS[p.cert].n}</span><span class="bd lv">${esc(p.name)}・100 分</span></div>
-  <p style="margin:6px 0 0;font-size:14px">考試時間 ${p.min} 分鐘（倒數僅供參考，時間到不會自動交卷）。${p.mine ? '題目依你的錯題與弱科從歷屆題、趨勢題中挑選' : `題目依考選部 ${p.year} 年試題改寫`}，原題請見<a href="${MOEX_Q}" target="_blank" rel="noopener">考選部考畢試題查詢</a>。</p>
+  <p style="margin:6px 0 0;font-size:14px">考試時間 ${p.min} 分鐘（倒數僅供參考，時間到不會自動交卷）。${p.mine ? '題目依你的錯題與弱科從歷屆題、趨勢題中挑選' : (n => `題目依考選部 ${p.year} 年試題收錄${n ? `，其中 ${n} 題為改寫或改編（題號旁有標示）` : ''}`)(qs.filter(q => srcLevel(q) !== 'orig').length)}，原卷請見<a href="${MOEX_Q}" target="_blank" rel="noopener">考選部考畢試題查詢</a>。</p>
   <div class="ptimer" id="ptimer">⏱ 剩餘 ${p.min}:00</div>${ESSAY_NOTE}</div>
-  ${qs.map((q, n) => `<div class="panel"><div class="badges"><span class="bd lv">第 ${n + 1} 題・${q.score} 分</span></div><div class="stem">${esc(q.title)}</div><textarea id="pa${n}" class="eans" maxlength="${ESSAY_MAX}" placeholder="作答區（分點寫：一、二、三…）" oninput="paperInput(${n})">${esc(essayDraft('P:' + p.id + ':' + q.id))}</textarea>${micHtml('pa' + n)}${drawHtml('P_' + p.id + '_' + q.id)}<div class="ecount"><span id="pc${n}">0</span> / ${ESSAY_MAX} 字</div></div>`).join('')}
+  ${qs.map((q, n) => `<div class="panel"><div class="badges"><span class="bd lv">第 ${n + 1} 題・${q.score} 分</span>${p.mine || srcLevel(q) !== 'orig' ? srcBadge(q) : ''}</div><div class="stem">${esc(q.title)}</div><textarea id="pa${n}" class="eans" maxlength="${ESSAY_MAX}" placeholder="作答區（分點寫：一、二、三…）" oninput="paperInput(${n})">${esc(essayDraft('P:' + p.id + ':' + q.id))}</textarea>${micHtml('pa' + n)}${drawHtml('P_' + p.id + '_' + q.id)}<div class="ecount"><span id="pc${n}">0</span> / ${ESSAY_MAX} 字</div></div>`).join('')}
   <div class="panel"><div class="row" style="margin-top:0"><button class="btn pri" id="psubmit" onclick="paperSubmit()">📤 整份交卷批改</button><button class="btn ghost" onclick="paperQuit()">離開（草稿會保留）</button></div><div id="pprog" style="margin-top:8px;font-size:14px"></div></div><div id="pfb"></div>` + sponsor();
   qs.forEach((q, n) => { $('#pc' + n).textContent = $('#pa' + n).value.length; delete DRAW['P_' + p.id + '_' + q.id]; drawAutoOpen('P_' + p.id + '_' + q.id); });
   clearInterval(paperTimer); paperTimer = setInterval(() => { const el = $('#ptimer'); if (!el || !paperCur) return clearInterval(paperTimer); const left = p.min * 60 - Math.floor((Date.now() - paperCur.start) / 1000); el.textContent = left > 0 ? `⏱ 剩餘 ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : '⏱ 時間到！可以繼續寫完再交卷'; if (left <= 0) el.classList.add('over'); }, 1000);
@@ -9125,11 +9137,36 @@ function topicStats(cert) {
   const yrs = [...new Set(ps.map(p => p.year))].sort();
   return { rows: rows.filter(r => r.qs.length).sort((a, b) => b.yrs.size - a.yrs.size || b.qs.length - a.qs.length), yrs, n: seen.size };
 }
+// 歷屆整份考卷題目（不重複），附年度與科目；供主題與關鍵字跨年統計
+function paperQs(cert) { const seen = new Set(), o = []; PAPERS.filter(p => p.cert === cert).forEach(p => p.qs.forEach(id => { const q = essayById(id); if (q && !seen.has(id)) { seen.add(id); o.push({ q, y: p.year }); } })); return o; }
+const yDots = (yrs, on) => `<span class="ydots" role="img" aria-label="出現年度：${[...on].sort().join('、')}">${yrs.map(y => `<i class="${on.has(y) ? 'on' : ''}">${y}</i>`).join('')}</span>`;
+function topicMine(qs) { const r = qs.map(q => S.essay[q.id] && S.essay[q.id].last / q.score).filter(x => typeof x === 'number'); return r.length ? `・你寫過 ${r.length} 題，平均 ${Math.round(r.reduce((a, x) => a + x, 0) / r.length * 100)}%` : ''; }
+function topicRow(cert, r, t) {
+  const last = Math.max(...r.yrs), gap = t.yrs[t.yrs.length - 1] - last;
+  return `<button type="button" class="tkrow" onclick="topicOpen('${cert}','${r.n}')"><b>${r.n}</b>${r.yrs.size === t.yrs.length ? ' 🔥年年考' : ''}<br><small>${r.yrs.size}/${t.yrs.length} 年、${r.qs.length} 題${gap ? `・已 ${gap} 年沒考` : ''}${topicMine(r.qs)}</small>${yDots(t.yrs, r.yrs)}</button>`;
+}
 function topicHtml() {
-  const cs = ['ise', 'ohe'].filter(c => curCert === 'all' || curCert === 'law' || curCert === c);
+  const cs = ['ise', 'ohe'].filter(c => curCert === 'all' || curCert === 'law' || curCert === c), TOP = 8;
   return cs.map(c => { const t = topicStats(c); if (!t.n) return ''; return `<details class="panel" ${cs.length === 1 ? 'open' : ''}><summary><b>📊 ${CERTS[c].n}歷屆高頻考點</b>　<small style="color:var(--mute)">${t.yrs[0]}～${t.yrs[t.yrs.length - 1]} 年 ${t.n} 題</small></summary>
-  <p style="font-size:13px;margin:6px 0">依題目文字的關鍵詞統計，一題可能同時屬於多個主題。<b>年年都考</b>的主題請優先準備。</p>
-  <table class="etab" style="font-size:14px"><tr><th>主題</th><th style="width:76px">出現</th></tr>${t.rows.slice(0, 15).map(r => `<tr><td><details><summary><b>${r.n}</b>${r.yrs.size === t.yrs.length ? ' 🔥年年考' : ''}</summary>${r.qs.slice(0, 8).map(q => `<a href="javascript:void 0" style="display:block;font-size:13px;margin:3px 0" onclick="essayAsk('${q.id}')">${ESSAY_SUBJ[q.subj].icon} ${esc(q.title.slice(0, 40))}…</a>`).join('')}</details></td><td>${r.yrs.size}/${t.yrs.length} 年<br><small>${r.qs.length} 題</small></td></tr>`).join('')}</table></details>`; }).join('');
+  <form class="tksch" onsubmit="event.preventDefault();topicSearch('${c}',this.k.value)"><input name="k" type="search" maxlength="40" placeholder="查關鍵字考過幾年，例：局部排氣" aria-label="查關鍵字考過幾年"><button class="btn pri">查詢</button></form>
+  <div id="tkout_${c}" aria-live="polite"></div>
+  <p style="font-size:13px;margin:6px 0">藍色是有考的年度，點主題看各年題目。依題目文字的關鍵詞統計，一題可能屬於多個主題；過去常考不代表今年一定會考。</p>
+  ${t.rows.slice(0, TOP).map(r => topicRow(c, r, t)).join('')}${t.rows.length > TOP ? `<details style="margin-top:8px"><summary style="cursor:pointer">其他 ${t.rows.length - TOP} 個主題</summary>${t.rows.slice(TOP).map(r => topicRow(c, r, t)).join('')}</details>` : ''}</details>`; }).join('');
+}
+function topicList(cert, name, hit) {
+  const out = $('#tkout_' + cert); if (!out) return;
+  const yrs = [...new Set(PAPERS.filter(p => p.cert === cert).map(p => p.year))].sort(), on = new Set(hit.map(x => x.y));
+  out.innerHTML = `<div class="panel" style="margin:6px 0;background:#f7f9fc"><div class="row" style="margin:0;justify-content:space-between"><b>「${esc(name)}」</b><button type="button" class="btn ghost" style="padding:2px 10px" onclick="this.closest('.panel').remove()">✕ 關閉</button></div>
+  ${hit.length ? `<p style="margin:4px 0;font-size:14px">${yrs.length} 年中有 <b>${on.size}</b> 年考過，共 <b>${hit.length}</b> 題${topicMine(hit.map(x => x.q))}</p>${yDots(yrs, on)}${[...on].sort((a, b) => b - a).map((y, i) => { const l = hit.filter(x => x.y === y); return `<details ${i ? '' : 'open'} style="margin-top:8px"><summary style="cursor:pointer"><b>${y} 年</b>（${l.length} 題）</summary>${l.map(x => essayQBtnHtml(x.q)).join('')}</details>`; }).join('')}` : `<p style="margin:4px 0;font-size:14px">${yrs[0]}～${yrs[yrs.length - 1]} 年${CERTS[cert].n}考卷的題目裡沒有這個詞。可以換短一點的詞或同義詞再查。</p>`}</div>`;
+  out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function topicOpen(cert, name) { const t = TOPICS.find(x => x[0] === name); if (!t) return; gcEv('topic-open', '高頻考點 ' + name); topicList(cert, name, paperQs(cert).filter(x => t[1].test(x.q.title))); }
+// 多個詞以空格分開＝都要出現；不分大小寫、全形半形，臺／台視為相同
+const kwNorm = t => String(t).normalize('NFKC').toLowerCase().replace(/臺/g, '台');
+function topicSearch(cert, raw) {
+  const ws = kwNorm(raw).split(/[\s,、，]+/).filter(Boolean); if (!ws.length) return;
+  gcEv('topic-search', '高頻考點關鍵字查詢');
+  topicList(cert, raw.trim(), paperQs(cert).filter(x => { const t = kwNorm(x.q.title); return ws.every(w => t.includes(w)); }));
 }
 function essayTrendHtml() {
   const kindN = { hit: '📌 已入題', law: '⚖️ 修法', stat: '📊 統計熱點' };
