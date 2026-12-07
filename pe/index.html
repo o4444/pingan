@@ -48,7 +48,7 @@ nav button{white-space:nowrap}
 .ptimer{position:sticky;top:64px;z-index:5;display:inline-block;margin-top:8px;background:var(--ink);color:#fff;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700}.ptimer.over{background:var(--ng)}
 .cnote{background:#fff7e0;border-left:4px solid #e0a800;border-radius:8px;padding:6px 10px;font-size:13px;color:#7a5a00;margin-bottom:10px}
 .cnote a{color:var(--blue);cursor:pointer;text-decoration:underline}
-.bd.src{background:#efe7fb;color:#5b2ca0}.bd.src.past{background:#e6f0ff;color:var(--blue)}.bd.src.adapt{background:#fff3d6;color:#7a4b00}.srcnote{font-size:13px;color:var(--mute);margin:4px 0 0}.ydots{display:flex;gap:2px;margin-top:4px}.ydots i{flex:1;max-width:26px;text-align:center;font:600 11px/18px inherit;font-style:normal;font-size:11px;line-height:18px;border-radius:4px;background:#eef1f5;color:#5b6675}.ydots i.on{background:var(--blue);color:#fff}.tkrow{display:block;width:100%;text-align:left;font:inherit;background:none;border:0;border-bottom:1px solid var(--line);padding:8px 2px;cursor:pointer;color:var(--ink)}.tkrow small{color:var(--mute)}.tksch{display:flex;gap:6px;margin:8px 0}.tksch input{flex:1;min-width:0;font:inherit;font-size:16px;padding:8px 10px;border:2px solid var(--line);border-radius:10px}.bd.src.hot{background:#fdecea;color:var(--ng)}.bd.src.tool{background:#e3f4e8;color:#1f6b3a}
+.bd.src{background:#efe7fb;color:#5b2ca0}.bd.src.past{background:#e6f0ff;color:var(--blue)}.bd.src.adapt{background:#fff3d6;color:#7a4b00}.estnote{font-size:13px;margin:8px 0;padding:8px 10px 8px 26px;background:#fff6e0;border:1px solid #ecd08a;border-radius:10px}.srcnote{font-size:13px;color:var(--mute);margin:4px 0 0}.ydots{display:flex;gap:2px;margin-top:4px}.ydots i{flex:1;max-width:26px;text-align:center;font:600 11px/18px inherit;font-style:normal;font-size:11px;line-height:18px;border-radius:4px;background:#eef1f5;color:#5b6675}.ydots i.on{background:var(--blue);color:#fff}.tkrow{display:block;width:100%;text-align:left;font:inherit;background:none;border:0;border-bottom:1px solid var(--line);padding:8px 2px;cursor:pointer;color:var(--ink)}.tkrow small{color:var(--mute)}.tksch{display:flex;gap:6px;margin:8px 0}.tksch input{flex:1;min-width:0;font:inherit;font-size:16px;padding:8px 10px;border:2px solid var(--line);border-radius:10px}.bd.src.hot{background:#fdecea;color:var(--ng)}.bd.src.tool{background:#e3f4e8;color:#1f6b3a}
 .probar{background:#fff8e1;border:2px solid #ffd34d;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:14px;line-height:1.6}.probar .btn{margin:6px 0 0;padding:6px 12px;font-size:14px;display:inline-block}.probar.on{background:#e8f6ee;border-color:var(--ok)}
 .uagree{margin:12px 0 0;background:#fff8e1;border:2px solid #ffd34d;border-radius:12px;padding:10px 12px;font-size:14px}.uagree label{display:flex;gap:8px;align-items:flex-start;margin-top:8px;cursor:pointer;line-height:1.5}.uagree input{width:20px;height:20px;flex:none;margin-top:2px}.uagmsg{color:var(--ng);font-size:13px;margin:6px 0 0}.btn.dim{opacity:.55}.uconf{margin-top:10px;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;font-size:14px;background:#fff}.uconf ul{margin:6px 0;padding-left:20px}
 .coach{background:#fffbea;border:2px solid #ffd34d;border-radius:12px;padding:10px 12px;margin:8px 0 12px;font-size:14px}.coach p{margin:4px 0}.coach a{color:var(--blue);cursor:pointer;text-decoration:underline}.coach.lock{background:#f7f7fb;border-color:var(--line)}.coach .btn{padding:6px 12px;font-size:14px;margin:4px 6px 0 0}.cwarn{color:var(--ng)}.cwq{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.cwq .eq{flex:1;min-width:220px}.cwq .btn{font-size:13px;padding:6px 10px}
@@ -1916,6 +1916,7 @@ const POOL = {
   lawC: byG('mLaw', 'mPel', 'mReg', 'mGhs', 'pLawN', 'pLawH'),
   iseRiskC: byG('rMeth', 'rPsm'),
   iseEngC: byG('eFire', 'eElec', 'eMach'),
+  oheSafC: byG('eFire', 'eElec', 'eMach'), // 職衛第一科「職業安全概論」：同一批火災爆炸・電氣・機械觀念題，弱點獨立統計
   iseMgtC: byG('gTheo', 'gStat'),
   iseIHC: byG('hBase', 'pSnd', 'pHeat', 'pLight'),
   iseErgC: byG('kErg'),
@@ -1949,6 +1950,7 @@ const UNITS = {
   iseErgC: UN('ise', '人因工程', '🧍', ['con_iseErgC'], 'iseErgC'),
   iseErgK: UN('ise', '人因工程計算（NIOSH・人體計測）', '📐', ['kRWL', 'kLI', 'kAnth', 'kRest']),
   oheHazC: UN('ohe', '危害辨識與職業病概論', '☣️', ['con_oheHazC'], 'oheHazC'),
+  oheSafC: UN('ohe', '職業安全概論：火災爆炸・電氣・機械', '🦺', ['con_oheSafC'], 'oheSafC'),
   oheHlthC: UN('ohe', '職業衛生與健康管理實務', '🩺', ['con_oheHlthC'], 'oheHlthC'),
   oheCtlC: UN('ohe', '作業環境控制工程', '🌀', ['con_oheCtlC'], 'oheCtlC'),
   oheCtlK: UN('ohe', '控制工程計算（通風・防護具）', '💨', ['cVent', 'cDil', 'hHood', 'hVP', 'hFan', 'hPurge', 'hMUC', 'pDist']),
@@ -1959,7 +1961,7 @@ const UNITS = {
 };
 const GU = {};
 for (const [k, u] of Object.entries(UNITS)) for (const g of u.gens) if (!GU[g]) GU[g] = k;
-const CONCEPTS = Object.values(POOL).flat();
+const CONCEPTS = [...new Set(Object.values(POOL).flat())];
 
 function makeQuestion(genKey, keep) { const q = G[genKey](keep || {}); q.gen = genKey; q.unit = GU[genKey] || q.unit; q.keep = q.keep || {}; return q; }
 
@@ -1972,6 +1974,7 @@ const ESSAY_SUBJ = {
   iseRisk: { cert: 'ise', n: '風險危害評估', icon: '🔍' },
   iseIH: { cert: 'ise', n: '工業衛生概論', icon: '🌡️' },
   iseErg: { cert: 'ise', n: '人因工程', icon: '🧍' },
+  oheSaf: { cert: 'ohe', n: '職業安全概論', icon: '🦺' },
   oheHaz: { cert: 'ohe', n: '危害辨識與職業病概論', icon: '☣️' },
   oheHlth: { cert: 'ohe', n: '職業衛生與健康管理實務', icon: '🩺' },
   oheCtl: { cert: 'ohe', n: '作業環境控制工程', icon: '🌀' },
@@ -6861,6 +6864,11 @@ TRENDS.push(
 );
 
 
+// 職衛第一科是「法規＋職業安全概論」合併科目（107 年以前舊制另有「工業安全概論」一科）：
+// 屬於職業安全概論的題目在此改歸 oheSaf，弱點、補強與特訓才不會和法規混在一起。新增年度時請把這類題號加進來。
+const OHE_SAF = ('p113eng2 y114l3 y114l4 y112ol3 y112ol4 y111l3 y111l4 y115ol3 y115ol4 y110l3 y110l4 y109l2 y109l3 y108l3 y108l4 ' +
+  'y107s1 y107s2 y107s3 y107s4 y106s1 y106s2 y106s3 y106s4 y105s1 y105s2 y105s3 y105s4 y105s5').split(' ');
+OHE_SAF.forEach(id => { const q = ESSAYS.find(x => x.id === id); if (q) { q.subj = 'oheSaf'; q.link = 'con_oheSafC'; } });
 if (typeof module !== 'undefined') module.exports = { G, UNITS, CERTS, ERR, makeQuestion, UNIT_TABLE, GENERIC_CARD, CONCEPTS, CGRP, POOL, ESSAYS, ESSAY_SUBJ, PAPERS, FULL_YEARS };
 
 </script>
@@ -7429,7 +7437,7 @@ function records() {
   const avg = done.length ? Math.round(done.reduce((a, q) => a + S.essay[q.id].last / q.score, 0) / done.length * 100) : null;
   let h = `<h1>學習紀錄</h1><p class="sub">紀錄存在這台裝置的瀏覽器裡；換手機前請用下方「💾 備份與換手機」匯出，到新手機再匯入。</p>
   <div class="stat"><div><b>${done.length}</b><small>已寫申論題數</small></div><div><b>${avg ?? '—'}${avg !== null ? '%' : ''}</b><small>平均得分率</small></div><div><b>${ps.length}</b><small>寫過的整份考卷</small></div><div><b>${qk.length ? qk[qk.length - 1].lv : '—'}</b><small>最近一次技師程度</small></div></div>`;
-  h += `<details class="panel"><summary><b>💾 備份與換手機</b>　<small style="color:var(--mute)">匯出學習紀錄檔，在新裝置匯入</small></summary><p style="font-size:14px">備份檔包含作答紀錄、成績、草稿、考試日期與解鎖狀態，只存在你自己的手機或雲端硬碟，本站不會上傳。${(() => { try { const c = localStorage.getItem('pe_code'); return c ? `<br>你的跨裝置解鎖碼：<b style="font-family:monospace">${esc(c)}</b>（在新手機的解鎖頁輸入即可）` : ''; } catch (e) { return ''; } })()}</p><div class="row" style="margin-top:0"><button class="btn" onclick="backupExport()">⬇️ 匯出備份檔</button><label class="btn">⬆️ 匯入備份檔<input type="file" accept=".json,application/json" hidden onchange="backupImport(this)"></label></div><div id="bkmsg" style="font-size:14px"></div></details>`;
+  h += `<details class="panel"><summary><b>💾 備份與換手機</b>　<small style="color:var(--mute)">匯出學習紀錄檔，在新裝置匯入</small></summary><p style="font-size:14px">備份檔包含作答紀錄、成績、草稿、手繪答案與考試日期，<b>不包含贊助解鎖狀態及解鎖碼</b>。更換裝置後，請重新輸入解鎖碼。備份檔只存在你自己的手機或雲端硬碟，本站不會上傳。${(() => { try { const c = localStorage.getItem('pe_code'); return c ? `<br>你的跨裝置解鎖碼：<b style="font-family:monospace">${esc(c)}</b>（在新手機的解鎖頁輸入即可）` : ''; } catch (e) { return ''; } })()}</p><div class="row" style="margin-top:0"><button class="btn" onclick="backupExport()">⬇️ 匯出備份檔</button><label class="btn">⬆️ 匯入備份檔<input type="file" accept=".json,application/json" hidden onchange="backupImport(this)"></label></div><div id="bkmsg" style="font-size:14px"></div></details>`;
   h += `<div class="panel"><h2>🎯 加強練習</h2><p style="margin:0 0 8px;font-size:14px">依科目自己挑題，針對弱科一題一題寫、AI 逐點批改。</p><button class="btn pri" onclick="essaySetView('subj')">📚 依科目挑題練習</button></div>`;
   h += subjRankHtml() + trendHtml();
   h += weakLoopHtml();
@@ -7671,7 +7679,7 @@ const MOEX_Q = 'https://wwwq.moex.gov.tw/exam/wFrmExamQandASearch.aspx';
 const unitSubj = u => /^law/.test(u) ? 'law' : u.replace(/[CK]$/, '');
 function essayPicks(subj, n) {
   const sc = q => { const r = S.essay[q.id]; return (r ? r.last / q.score : -1) + (srcKind(q) === 'past' ? -0.5 : srcKind(q) === 'hot' ? -0.3 : 0); };
-  return ESSAYS.filter(q => q.subj === subj).sort((a, b) => sc(a) - sc(b)).slice(0, n);
+  return ESSAYS.filter(q => q.subj === subj && essayInCert(q)).sort((a, b) => sc(a) - sc(b)).slice(0, n);
 }
 // 需要加強的地方：依答錯的單元列出觀念特訓與申論常考題
 function weakAdvice(units, title) {
@@ -7684,8 +7692,14 @@ const CON_NOTE = `<div class="cnote">📌 觀念題：選擇題只用來建立�
 let LAW_OHE_ONLY = null;
 function lawOheOnly() { if (LAW_OHE_ONLY) return LAW_OHE_ONLY; const ise = new Set(), ohe = new Set(); PAPERS.forEach(p => p.qs.forEach(id => (p.cert === 'ise' ? ise : p.cert === 'ohe' ? ohe : new Set()).add(id))); LAW_OHE_ONLY = new Set([...ohe].filter(id => !ise.has(id) && (essayById(id) || {}).subj === 'law')); return LAW_OHE_ONLY; }
 const essayInCert = q => { const c = ESSAY_SUBJ[q.subj].cert; if (c === 'law' && curCert === 'ise' && lawOheOnly().has(q.id)) return false; return curCert === 'all' || c === curCert || (c === 'law' && curCert !== 'law'); };
-// 第一科名稱依類科顯示
-function lawLabelSync() { if (ESSAY_SUBJ.law) ESSAY_SUBJ.law.n = curCert === 'ohe' ? '職業安全衛生法規與職業安全概論' : curCert === 'ise' ? '勞工安全衛生法規' : '職業安全衛生法規'; }
+// 法規名稱依類科顯示
+function lawLabelSync() { if (ESSAY_SUBJ.law) ESSAY_SUBJ.law.n = curCert === 'ise' ? '勞工安全衛生法規' : '職業安全衛生法規'; }
+// 「考科」和「練習分類」分開：職衛第一科＝法規＋職業安全概論，準備度與抽題以考科計，弱點以分類計
+const examName = (cert, s) => cert === 'ohe' && s === 'law' ? '職業安全衛生法規與職業安全概論' : cert === 'ise' && s === 'law' ? '勞工安全衛生法規' : ESSAY_SUBJ[s].n;
+const inExam = (cert, s, q) => q.subj === s ? !(s === 'law' && cert === 'ise' && lawOheOnly().has(q.id)) : cert === 'ohe' && s === 'law' && q.subj === 'oheSaf';
+const studySubj = cert => EXAM_SUBJ[cert].flatMap(s => cert === 'ohe' && s === 'law' ? ['law', 'oheSaf'] : [s]);
+// 這份考卷有沒有這個分類：一般看第一題；職業安全概論和法規同卷，有一題就算
+const paperHas = (p, k) => p.qs.length > 0 && (k === 'oheSaf' ? p.qs.some(i => (essayById(i) || {}).subj === k) : (essayById(p.qs[0]) || {}).subj === k);
 lawLabelSync();
 function essayDraft(id, v) {
   try { const d = JSON.parse(localStorage.getItem('pe_essay_draft') || '{}'); if (v === undefined) return d[id] || ''; if (v) d[id] = v; else delete d[id]; localStorage.setItem('pe_essay_draft', JSON.stringify(d)); } catch (e) { return ''; }
@@ -7781,7 +7795,7 @@ function essayHome(subj) {
   else {
     const k = essaySubj, s = ESSAY_SUBJ[k];
     h += `<div class="row" style="margin:0 0 8px"><button class="btn ghost" onclick="essayHome()">← 所有科目</button></div><h2 style="margin:4px 0">${s.icon} ${s.n}${s.cert !== 'law' ? ` <small style="font-weight:500;color:var(--mute)">${CERTS[s.cert].icon} ${CERTS[s.cert].n}</small>` : ''}</h2>`;
-    const ps = PAPERS.filter(p => paperInCert(p) && p.qs.length && (essayById(p.qs[0]) || {}).subj === k).sort((a, b) => b.year - a.year || a.cert.localeCompare(b.cert));
+    const ps = PAPERS.filter(p => paperInCert(p) && paperHas(p, k)).sort((a, b) => b.year - a.year || a.cert.localeCompare(b.cert));
     if (ps.length) h += `<div class="panel"><h3 style="margin:0 0 4px">📜 這科的歷屆整份考卷</h3><p style="margin:0;font-size:13px;color:var(--mute)">一次寫完整份（100 分），交卷看有沒有達 60 分。</p>${ps.map(paperBtnHtml).join('')}</div>`;
     h += `<div class="efil" role="group" aria-label="題目來源">${[['all', '全部'], ['past', '📜 歷屆題'], ['hot', '🔮 模擬題'], ['base', '📘 基礎練習'], ['todo', '尚未作答'], ['low', '未達 60%']].map(([f, n]) => `<button class="${essayFilter === f ? 'on' : ''}" onclick="essayFilter='${f}';essayHome(essaySubj)">${n}</button>`).join('')}</div>`;
     const fil = q => essayFilter === 'all' || srcKind(q) === essayFilter || (essayFilter === 'todo' && !S.essay[q.id]) || (essayFilter === 'low' && S.essay[q.id] && S.essay[q.id].last / q.score < 0.6);
@@ -7810,8 +7824,8 @@ function essaySubjGridHtml(subs) {
   return `<div style="margin:2px 0 10px"><label for="qsin" style="font-size:14px;font-weight:700">🔍 搜尋歷屆考題</label><input id="qsin" type="search" value="${esc(qSearch)}" placeholder="輸入關鍵字，例如：失誤樹 102、勒沙特列、承攬" oninput="qSearchRun(this.value)" style="width:100%;box-sizing:border-box;font-size:16px;padding:10px;margin-top:4px;border:1px solid #ccd;border-radius:10px"><div id="qsres">${qSearchHtml()}</div></div><p style="margin:2px 0 8px;font-size:14px">或選一個科目開始寫申論；每科都有歷屆整份考卷和單題練習。</p><div class="sgrid">${subs.map(([k, s]) => {
     const list = ESSAYS.filter(q => q.subj === k && essayInCert(q)), done = list.filter(q => S.essay[q.id]);
     const pct = done.length ? Math.round(done.reduce((a, q) => a + S.essay[q.id].last / q.score, 0) / done.length * 100) : null;
-    const np = PAPERS.filter(p => paperInCert(p) && p.qs.length && (essayById(p.qs[0]) || {}).subj === k).length;
-    return `<button class="scard" onclick="essayHome('${k}')"><span class="si">${s.icon}</span><b>${s.n}</b>${s.cert !== 'law' && curCert === 'all' ? `<small>${CERTS[s.cert].icon} ${CERTS[s.cert].n}</small>` : s.cert === 'law' ? '<small>工安、職衛共同科目</small>' : ''}<small>${list.length} 題・歷屆考卷 ${np} 份</small><small>${done.length ? `已寫 ${done.length} 題・平均 <b style="color:var(${pct >= 60 ? '--ok' : '--ng'})">${pct}%</b>` : '尚未作答'}</small></button>`;
+    const np = PAPERS.filter(p => paperInCert(p) && paperHas(p, k)).length;
+    return `<button class="scard" onclick="essayHome('${k}')"><span class="si">${s.icon}</span><b>${s.n}</b>${s.cert !== 'law' && curCert === 'all' ? `<small>${CERTS[s.cert].icon} ${CERTS[s.cert].n}</small>` : s.cert === 'law' && curCert !== 'ohe' ? '<small>工安、職衛共同科目</small>' : curCert === 'ohe' && (k === 'law' || k === 'oheSaf') ? '<small>第一科合併考科</small>' : ''}<small>${list.length} 題・歷屆考卷 ${np} 份</small><small>${done.length ? `已寫 ${done.length} 題・平均 <b style="color:var(${pct >= 60 ? '--ok' : '--ng'})">${pct}%</b>` : '尚未作答'}</small></button>`;
   }).join('')}</div>`;
 }
 function pickYear(y) { S.peYear = y; save(); essayHome(); gcEv('year-' + y, '選年份 ' + y); }
@@ -7921,7 +7935,7 @@ function coachRec(q, total) {
 const bigr = t => { const x = String(t).replace(/<[^>]+>|[（）()、，。；：「」\s\d]/g, ''), o = new Set(); for (let i = 0; i < x.length - 1; i++) o.add(x.slice(i, i + 2)); return o; };
 function sameConcept(q, n = 1, skip) {
   const a = bigr(q.title + q.pts.map(p => p[0]).join('')), sk = skip || new Set([q.id]);
-  return ESSAYS.filter(x => x.subj === q.subj && !sk.has(x.id) && !essayLocked(x)).map(x => {
+  return ESSAYS.filter(x => x.subj === q.subj && essayInCert(x) && !sk.has(x.id) && !essayLocked(x)).map(x => {
     const b = bigr(x.title + x.pts.map(p => p[0]).join('')); let c = 0; b.forEach(t => { if (a.has(t)) c++; });
     const r = S.essay[x.id], recent = r && Date.now() - (r.at || 0) < 864e5 ? 0.5 : 0;
     return [x, c / Math.sqrt(a.size * b.size || 1) - recent];
@@ -7951,7 +7965,7 @@ function driveFrom(kind, k) {
   else if (kind === 'mine') ids = ((S.mine || {}).qs || []).slice();
   else if (kind === 'subj') {
     const ws = wrongs.filter(q => q.subj === k); const seen = new Set(ws.map(q => q.id));
-    const more = ws.length ? sameConcept(ws[0], 3, seen) : ESSAYS.filter(q => q.subj === k && !essayLocked(q) && !S.essay[q.id]).sort(() => Math.random() - 0.5).slice(0, 3);
+    const more = ws.length ? sameConcept(ws[0], 3, seen) : ESSAYS.filter(q => q.subj === k && essayInCert(q) && !essayLocked(q) && !S.essay[q.id]).sort(() => Math.random() - 0.5).slice(0, 3);
     ids = [...ws.slice(0, 3), ...more].slice(0, 5).map(q => q.id);
   }
   if (!ids.length) return alert(kind === 'wrong' ? '錯題本目前是空的。' : kind === 'mine' ? '請先產生一份個人模擬考。' : '這科目前沒有可練的題目。');
@@ -7959,7 +7973,7 @@ function driveFrom(kind, k) {
 }
 function boostStart(k) {
   const ws = Object.keys(S.wrong || {}).map(essayById).filter(q => q && q.subj === k && !essayLocked(q));
-  const seed = ws.sort((a, b) => S.wrong[b.id].at - S.wrong[a.id].at)[0] || ESSAYS.find(q => q.subj === k);
+  const seed = ws.sort((a, b) => S.wrong[b.id].at - S.wrong[a.id].at)[0] || ESSAYS.find(q => q.subj === k && essayInCert(q));
   const x = seed && (sameConcept(seed, 1, new Set(ws.map(q => q.id)))[0] || seed); if (x) essayAsk(x.id);
 }
 // 每週弱點分析
@@ -7975,7 +7989,7 @@ function coachWeekHtml() {
   const diff = b.avg === null ? '' : a.avg - b.avg, weak = rows.filter(r => r[1] < 60), focus = (weak[0] || rows[0])[0];
   const missCnt = {}; a.lg.forEach(x => { const q = essayById(x.id), r = S.essay[x.id]; Object.keys((r && r.miss) || {}).forEach(i => { const t = q.pts[i] && q.pts[i][0]; if (t) missCnt[t] = (missCnt[t] || 0) + 1; }); });
   const tops = Object.entries(missCnt).sort((u, v) => v[1] - u[1]).slice(0, 5);
-  const allW = Object.keys(a.by), untouched = (EXAM_SUBJ[curCert] || EXAM_SUBJ.ise).filter(k => !allW.includes(k));
+  const allW = Object.keys(a.by), untouched = studySubj(EXAM_SUBJ[curCert] ? curCert : 'ise').filter(k => !allW.includes(k));
   return `<div class="panel"><h2>📊 本週弱點分析</h2><p style="margin:0 0 6px;font-size:13px;color:var(--mute)">最近 7 天（${new Date(now - W).toLocaleDateString('zh-TW')} 起）</p>
   <div class="stat"><div><b>${a.n}</b><small>本週作答題數${b.n ? `（上週 ${b.n}）` : ''}</small></div><div><b>${a.avg}%</b><small>平均得分率${diff === '' ? '' : `（${diff >= 0 ? '↑' : '↓'}${Math.abs(diff)}）`}</small></div><div><b>${Object.keys(S.wrong || {}).length}</b><small>錯題本題數</small></div></div>
   <table class="etab"><tr><th>科目</th><th>題數</th><th>平均</th></tr>${rows.map(([k, v, n, f]) => `<tr><td>${coachLabel(k)}${f ? `<br><small>未達 6 成 ${f} 題${S.boost[k] ? '・補強中' : ''}</small>` : ''}</td><td>${n}</td><td class="${v >= 80 ? 'eok' : v >= 60 ? 'ehalf' : 'eng'}">${v}%</td></tr>`).join('')}</table>
@@ -7995,10 +8009,10 @@ function coachBoostHtml() {
 }
 // 考前個人模擬考：依錯題、補強科目、弱科挑題，湊滿 100 分
 function mineBuild() {
-  const cert = EXAM_SUBJ[curCert] ? curCert : 'ise', subs = EXAM_SUBJ[cert];
+  const cert = EXAM_SUBJ[curCert] ? curCert : 'ise', subs = studySubj(cert);
   const rate = k => { const xs = ESSAYS.filter(q => q.subj === k && S.essay[q.id]); return xs.length ? xs.reduce((a, q) => a + S.essay[q.id].last / q.score, 0) / xs.length : 0.4; };
   const order = subs.slice().sort((a, b) => (S.boost[b] ? 1 : 0) - (S.boost[a] ? 1 : 0) || rate(a) - rate(b));
-  const ok = q => q && subs.includes(q.subj) && !essayLocked(q) && q.score >= 15 && q.score <= 30, pool = [], seen = new Set();
+  const ok = q => q && subs.includes(q.subj) && essayInCert(q) && !essayLocked(q) && q.score >= 15 && q.score <= 30, pool = [], seen = new Set();
   const add = q => { if (ok(q) && !seen.has(q.id)) { seen.add(q.id); pool.push(q); } };
   Object.keys(S.wrong || {}).map(essayById).filter(ok).sort((a, b) => S.wrong[a.id].at - S.wrong[b.id].at).forEach(q => { add(sameConcept(q, 1, seen)[0]); add(q); });
   order.forEach(k => essayPicks(k, 6).forEach(add));
@@ -8114,7 +8128,7 @@ const WK_TOPICS = {
   mgmt: ['📋', '風險評估與管理系統', /風險評估|風險管理|管理系統|45001|PDCA|稽核|績效|安全文化|事故調查|虛驚|安全衛生管理|自動檢查/g],
   law: ['⚖️', '法規實務', /職業安全衛生法|法第|第\s*[\d一二三四五六七八九十]+\s*條|規則|辦法|罰|承攬|原事業單位|雇主應|勞動檢查|通報|管理人員/g],
 };
-const TOPIC_SUBJ = { law: 'law', iseMgt: 'mgmt', iseEng: 'con', iseRisk: 'psm', iseIH: 'vent', iseErg: 'phy', oheHaz: 'hlth', oheHlth: 'hlth', oheCtl: 'vent', oheMon: 'vent', oheRisk: 'mgmt' };
+const TOPIC_SUBJ = { law: 'law', oheSaf: 'psm', iseMgt: 'mgmt', iseEng: 'con', iseRisk: 'psm', iseIH: 'vent', iseErg: 'phy', oheHaz: 'hlth', oheHlth: 'hlth', oheCtl: 'vent', oheMon: 'vent', oheRisk: 'mgmt' };
 const topicCache = {};
 function qTopic(q) {
   if (topicCache[q.id]) return topicCache[q.id];
@@ -8387,7 +8401,7 @@ function afterExamHtml(qs, res, sc, o) {
     if (np.length) why = `把 ${p.year} 年其他科也寫完，才能算整年六科平均是否達 ${PASS} 分：`;
     else { np = pick2(PAPERS.filter(x => x.cert === p.cert && x.id !== p.id && paperSubj(x) === paperSubj(p))).slice(0, 1); if (np.length) why = '換一年同一科，檢查是不是真的會了：'; }
   } else if (focus.length && EXAM_SUBJ[o.cert]) {
-    np = pick2(PAPERS.filter(x => x.cert === o.cert && paperSubj(x) === focus[0][0])).slice(0, 1);
+    np = pick2(PAPERS.filter(x => x.cert === o.cert && paperHas(x, focus[0][0]))).slice(0, 1);
     if (np.length) why = `快速模式只抽幾題；用最弱的「${ESSAY_SUBJ[focus[0][0]].n}」寫一整份考卷，才知道正式考會拿幾分：`;
   }
   if (np.length) recs.push(`<h3 style="margin:12px 0 4px">📜 推薦考卷</h3><p style="margin:0;font-size:13px;color:var(--mute)">${why}</p>${np.map(paperBtnHtml).join('')}`);
@@ -8891,7 +8905,7 @@ async function driveStart(cert, preset) {
   const subs = EXAM_SUBJ[cert].slice().sort(() => Math.random() - 0.5), qs = Array.isArray(preset) ? preset.map(essayById).filter(Boolean) : [];
   for (let k = 0; !preset && qs.length < n && k < n * 3; k++) {
     const s = subs[k % subs.length];
-    const pool = ESSAYS.filter(q => q.subj === s && srcKind(q) !== 'base' && q.score >= 20 && q.score <= 25 && !essayLocked(q) && !qs.includes(q) && q.title.length < 400 && !/[=√^∑∫λ]|計算|試求|多少/.test(q.title));
+    const pool = ESSAYS.filter(q => inExam(cert, s, q) && srcKind(q) !== 'base' && q.score >= 20 && q.score <= 25 && !essayLocked(q) && !qs.includes(q) && q.title.length < 400 && !/[=√^∑∫λ]|計算|試求|多少/.test(q.title));
     if (pool.length) qs.push(pool[Math.floor(Math.random() * pool.length)]);
   }
   if (!qs.length) return alert('目前沒有可以用講的練習的題目。');
@@ -9050,7 +9064,7 @@ function quickStart(cert) {
   const subs = EXAM_SUBJ[cert].slice().sort(() => Math.random() - 0.5);
   const qs = [];
   for (const s of subs) {
-    const pool = ESSAYS.filter(q => q.subj === s && srcKind(q) !== 'base' && q.score >= 20 && q.score <= 25 && !qs.includes(q));
+    const pool = ESSAYS.filter(q => inExam(cert, s, q) && srcKind(q) !== 'base' && q.score >= 20 && q.score <= 25 && !qs.includes(q));
     if (pool.length) qs.push(pool[Math.floor(Math.random() * pool.length)]);
     if (qs.length === QUICK_N) break;
   }
@@ -9185,14 +9199,14 @@ function subjQn(cert, s) { const ps = PAPERS.filter(p => p.cert === cert && p.qs
 function passEst(cert) {
   const PRIOR = 0.4; // 尚未練習的科目暫以 40 分估
   const subj = EXAM_SUBJ[cert].map(s => {
-    const rs = ESSAYS.filter(q => q.subj === s && S.essay[q.id]).map(q => S.essay[q.id].last / q.score);
+    const qs = ESSAYS.filter(q => inExam(cert, s, q) && S.essay[q.id]), rs = qs.map(q => S.essay[q.id].last / q.score);
     const n = rs.length, k = subjQn(cert, s);
     const m = n ? rs.reduce((a, b) => a + b, 0) / n : PRIOR;
     // 題目間得分率的變異：樣本少時向 0.04（標準差 20%）收縮
     const v0 = n > 1 ? rs.reduce((a, b) => a + (b - m) ** 2, 0) / (n - 1) : 0.04, v = (v0 * n + 0.04 * 3) / (n + 3);
     // 一科成績 = k 題加總：考卷抽題的變異 v/k，加上「平均能力估不準」的變異 v/n（未練習給大的不確定）
     const sd = 100 * Math.sqrt(v / k + (n ? v / n : 0.06));
-    return { s, n, k, mean: 100 * m, sd, zero: n === 0 };
+    return { s, n, k, mean: 100 * m, sd, zero: n === 0, saf: cert === 'ohe' && s === 'law' ? qs.filter(q => q.subj === 'oheSaf').length : null };
   });
   const mu = subj.reduce((a, x) => a + x.mean, 0) / 6, sd = Math.sqrt(subj.reduce((a, x) => a + x.sd * x.sd, 0)) / 6;
   return { subj, mu, sd, p60: normCdf((mu - 60) / sd), p50: normCdf((mu - 50) / sd), done: subj.filter(x => !x.zero).length, total: subj.reduce((a, x) => a + x.n, 0) };
@@ -9200,9 +9214,11 @@ function passEst(cert) {
 function passEstHtml(cert) {
   const cs = cert ? [cert] : curCert === 'ise' || curCert === 'ohe' ? [curCert] : ['ise', 'ohe'];
   return cs.map(c => {
-    const e = passEst(c); if (!e.total) return `<div class="panel"><h2>🎯 ${CERTS[c].n} AI 學習準備度估算</h2><p style="margin:0;font-size:14px">還沒有作答紀錄。至少 4 科、共 8 題以上的申論作答（或一整份年度考卷）後，這裡會依考試的科目數、題數與配分估算達到及格標準的機率。</p></div>`;
+    const e = passEst(c), zn = 6 - e.done;
+    const note = `<ul class="estnote"><li>這是<b>學習準備度，不是真實及格率</b>；還沒有用實際考生的成績校準。</li><li>${zn ? `還沒練習的 <b>${zn} 科</b>用<b>預設 40 分</b>代入，不是你的實力。` : '六科都有作答紀錄，沒有使用預設分數。'}</li><li><b>AI 批改分數不等於正式閱卷分數</b>，實際給分可能較高或較低。</li></ul>`;
+    if (!e.total) return `<div class="panel"><h2>🎯 ${CERTS[c].n} AI 學習準備度估算</h2><p style="margin:0;font-size:14px">還沒有作答紀錄。至少 4 科、共 8 題以上的申論作答（或一整份年度考卷）後，這裡會依考試的科目數、題數與配分估算學習準備度。</p>${note}</div>`;
     const pct = x => x >= 0.995 ? '99%↑' : x < 0.01 ? '<1%' : Math.round(x * 100) + '%';
-    const lvl = e.p60 >= 0.7 ? ['ok', '很有機會'] : e.p60 >= 0.4 ? ['hi', '五五波，差臨門一腳'] : e.p60 >= 0.15 ? ['ng', '還要加把勁'] : ['ng', '目前離及格還有距離'];
+    const lvl = e.p60 >= 0.7 ? ['ok', '練習表現穩定'] : e.p60 >= 0.4 ? ['hi', '練習表現接近 60 分'] : e.p60 >= 0.15 ? ['ng', '還要加把勁'] : ['ng', '練習分數離 60 分還有距離'];
     const need = Math.max(0, Math.round((360 - e.mu * 6) * 10) / 10);
     const weak = e.subj.filter(x => !x.zero).sort((a, b) => a.mean - b.mean)[0];
     const strong = e.subj.filter(x => !x.zero).sort((a, b) => b.mean - a.mean)[0];
@@ -9210,15 +9226,15 @@ function passEstHtml(cert) {
     const tips = [];
     tips.push(`考試共 <b>6 科</b>、每科約 <b>${qn} 題</b>（每題約 ${per} 分），看的是<b>六科平均</b>：6 科總分要到 <b>360 分</b>。${need ? `以目前水準估計總分約 ${Math.round(e.mu * 6)} 分，還差約 <b>${need} 分</b>，平均每科要多拿 ${Math.round(need / 6 * 10) / 10} 分，大約是每科多寫對 ${Math.max(1, Math.round(need / 6 / per * 10) / 10)} 題的份量。` : '以目前水準估計已超過 360 分，重點是穩定發揮。'}`);
     tips.push(`每題配分大（約 ${per} 分），<b>空白一題就少 ${per} 分</b>，整科最多只剩 ${100 - per} 分可拿；不會的題目也要寫出相關法規、定義與分點，通常能拿到部分分數。任一科 0 分就直接不及格。`);
-    if (weak && strong && strong.mean - weak.mean >= 10) tips.push(`最弱的是「${ESSAY_SUBJ[weak.s].n}」（約 ${Math.round(weak.mean)} 分），最強的是「${ESSAY_SUBJ[strong.s].n}」（約 ${Math.round(strong.mean)} 分）。平均制可以截長補短，但把弱科拉到 50 分以上，比把強科從 80 拉到 90 容易得多。`);
+    if (weak && strong && strong.mean - weak.mean >= 10) tips.push(`最弱的是「${examName(c, weak.s)}」（約 ${Math.round(weak.mean)} 分），最強的是「${examName(c, strong.s)}」（約 ${Math.round(strong.mean)} 分）。平均制可以截長補短，但把弱科拉到 50 分以上，比把強科從 80 拉到 90 容易得多。`);
     if (e.done < 6) tips.push(`有 <b>${6 - e.done} 科還沒練習</b>，暫以 40 分估，所以估算的誤差很大；每科都寫幾題，估計才會準。`);
     if (e.p60 < 0.5 && e.p50 > e.p60 + 0.1) tips.push(`若當年及格人數不足到考人數 16%，及格線會下修（最低 50 分）；以 50 分計，準備度約 ${pct(e.p50)}，但不能把希望放在下修上。`);
     return `<div class="panel" style="border:2px solid var(--${lvl[0] === 'ok' ? 'ok' : lvl[0] === 'hi' ? 'hi' : 'ng'})"><h2>🎯 ${CERTS[c].n} AI 學習準備度估算</h2>
     <p style="margin:0 0 6px;font-size:13px;color:var(--mute)">資料量：依 <b>${e.total}</b> 題作答紀錄，涵蓋 <b>${e.done}／6</b> 科（每科以最近一次得分計）</p>
-    ${e.done >= 4 && e.total >= 8 ? `<div class="verdict ${lvl[0] === 'ok' ? 'ok' : 'ng'}">AI 學習準備度約 <b>${pct(e.p60)}</b>　<small>（以你的練習分數推估六科平均 ${Math.round(e.mu * 10) / 10} 分，${lvl[1]}）</small></div><p style="margin:6px 0;font-size:13px;color:var(--ng)">⚠️ 這是依 AI 批改分數做的學習準備度估算，<b>尚未用實際考生的考試成績校準，不是真實的及格機率</b>。AI 給分可能和閱卷委員不同，題目也可能比正式考試簡單或困難。</p>` : `<div class="verdict ng">資料還不夠，先不估機率　<small>（需至少 4 科、共 8 題；目前 ${e.done} 科、${e.total} 題。已練科目平均約 ${Math.round(e.subj.filter(x => !x.zero).reduce((a, x) => a + x.mean, 0) / Math.max(1, e.done))} 分）</small></div>`}
-    <table class="etab"><tr><th>科目</th><th>平均題數</th><th>預估分數</th></tr>${e.subj.map(x => `<tr><td>${ESSAY_SUBJ[x.s].icon} ${ESSAY_SUBJ[x.s].n}<br><small>${x.zero ? '尚未練習（暫以 40 分估）' : `依 ${x.n} 題作答紀錄`}</small></td><td>${Math.round(x.k * 10) / 10}</td><td class="${x.zero ? '' : x.mean >= 60 ? 'eok' : x.mean >= 50 ? 'ehalf' : 'eng'}">${x.zero ? '—' : Math.round(x.mean)}</td></tr>`).join('')}</table>
+    ${e.done >= 4 && e.total >= 8 ? `<div class="verdict ${lvl[0] === 'ok' ? 'ok' : 'ng'}">AI 學習準備度約 <b>${pct(e.p60)}</b>　<small>（以你的練習分數推估六科平均 ${Math.round(e.mu * 10) / 10} 分，${lvl[1]}）</small></div>` : `<div class="verdict ng">資料還不夠，先不估準備度　<small>（需至少 4 科、共 8 題；目前 ${e.done} 科、${e.total} 題。已練科目平均約 ${Math.round(e.subj.filter(x => !x.zero).reduce((a, x) => a + x.mean, 0) / Math.max(1, e.done))} 分）</small></div>`}
+    ${note}<table class="etab"><tr><th>科目</th><th>平均題數</th><th>練習推估分數</th></tr>${e.subj.map(x => `<tr><td>${ESSAY_SUBJ[x.s].icon} ${examName(c, x.s)}<br><small>${x.zero ? '尚未練習（預設 40 分代入）' : `依 ${x.n} 題作答紀錄${x.saf === null ? '' : `（法規 ${x.n - x.saf} 題、職業安全概論 ${x.saf} 題${x.saf && x.n - x.saf ? '' : '，<b>只練了一半</b>'}）`}`}</small></td><td>${Math.round(x.k * 10) / 10}</td><td class="${x.zero ? '' : x.mean >= 60 ? 'eok' : x.mean >= 50 ? 'ehalf' : 'eng'}">${x.zero ? '—' : Math.round(x.mean)}</td></tr>`).join('')}</table>
     <ul style="font-size:14px;padding-left:20px">${tips.map(t => `<li>${t}</li>`).join('')}</ul>
-    <details style="font-size:13px;color:var(--mute)"><summary>準備度怎麼算的？有什麼限制？</summary><p>用每科最近一次的申論題得分率當你的實力，考慮每科實際考卷的題數（題數少、每題配分大，抽到不熟的題目時分數起伏更大），以及作答題數太少造成的估計誤差，用常態分布估算「六科平均 ≥ 60 分」的機率。AI 或自評分數會和閱卷老師有落差，請當參考，不是保證。</p></details></div>`;
+    <details style="font-size:13px;color:var(--mute)"><summary>準備度怎麼算的？有什麼限制？</summary><p>用每科最近一次的申論題得分率當你的實力，考慮每科實際考卷的題數（題數少、每題配分大，抽到不熟的題目時分數起伏更大），以及作答題數太少造成的估計誤差，假設分數呈常態分布，換算成「練習表現達到六科平均 60 分」的程度。預設 40 分、常態分布和權重都是模型假設，沒有考選部資料佐證，請只用來比較自己前後的進步。</p></details></div>`;
   }).join('');
 }
 
