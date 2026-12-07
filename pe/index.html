@@ -7881,6 +7881,22 @@ function coachNoteHtml() {
   bd.forEach(([, k]) => { h += `<p>✅ 「${coachLabel(k)}」補強完成！</p>`; });
   return h + '</div>';
 }
+// ⭐ 贊助模式改用行車模式（用講的）：錯題本、個人模擬考、補強科目、每週主攻科目
+function driveFrom(kind, k) {
+  if (!isPro()) return unlockView('用講的練錯題、個人模擬考是贊助專屬功能。');
+  const cert = EXAM_SUBJ[curCert] ? curCert : 'ise', wr = S.wrong || {};
+  const wrongs = Object.keys(wr).map(essayById).filter(q => q && essayInCert(q) && !essayLocked(q)).sort((a, b) => wr[b.id].at - wr[a.id].at);
+  let ids = [];
+  if (kind === 'wrong') ids = wrongs.slice(0, 10).map(q => q.id);
+  else if (kind === 'mine') ids = ((S.mine || {}).qs || []).slice();
+  else if (kind === 'subj') {
+    const ws = wrongs.filter(q => q.subj === k); const seen = new Set(ws.map(q => q.id));
+    const more = ws.length ? sameConcept(ws[0], 3, seen) : ESSAYS.filter(q => q.subj === k && !essayLocked(q) && !S.essay[q.id]).sort(() => Math.random() - 0.5).slice(0, 3);
+    ids = [...ws.slice(0, 3), ...more].slice(0, 5).map(q => q.id);
+  }
+  if (!ids.length) return alert(kind === 'wrong' ? '錯題本目前是空的。' : kind === 'mine' ? '請先產生一份個人模擬考。' : '這科目前沒有可練的題目。');
+  driveStart(cert, ids);
+}
 function boostStart(k) {
   const ws = Object.keys(S.wrong || {}).map(essayById).filter(q => q && q.subj === k && !essayLocked(q));
   const seed = ws.sort((a, b) => S.wrong[b.id].at - S.wrong[a.id].at)[0] || ESSAYS.find(q => q.subj === k);
@@ -7905,17 +7921,17 @@ function coachWeekHtml() {
   <table class="etab"><tr><th>科目</th><th>題數</th><th>平均</th></tr>${rows.map(([k, v, n, f]) => `<tr><td>${coachLabel(k)}${f ? `<br><small>未達 6 成 ${f} 題${S.boost[k] ? '・補強中' : ''}</small>` : ''}</td><td>${n}</td><td class="${v >= 80 ? 'eok' : v >= 60 ? 'ehalf' : 'eng'}">${v}%</td></tr>`).join('')}</table>
   ${tops.length ? `<h3 style="margin:10px 0 4px">本週最常漏掉的要點</h3><ol style="font-size:14px;padding-left:20px;margin:0">${tops.map(([t, c]) => `<li>${esc(t)}${c > 1 ? `（${c} 次）` : ''}</li>`).join('')}</ol>` : ''}
   <div class="card30" style="margin-top:10px"><h4>🧭 下週建議</h4><ul style="margin:0;padding-left:20px"><li>主攻「${coachLabel(focus)}」：每天 1 題，寫完對照參考答案把漏掉的要點補進答案。</li>${untouched.length ? `<li>本週沒碰到：${untouched.map(coachLabel).join('、')}，至少各寫 1 題，避免考試出現 0 分科目。</li>` : ''}<li>週末用「🎯 個人模擬考」整份測一次，確認弱點有沒有補起來。</li></ul></div>
-  <div class="row"><button class="btn pri" onclick="boostStart('${focus}')">練「${ESSAY_SUBJ[focus].n}」</button><button class="btn" onclick="mineStart()">🎯 產生個人模擬考</button></div></div>`;
+  <div class="row"><button class="btn pri" onclick="boostStart('${focus}')">練「${ESSAY_SUBJ[focus].n}」</button><button class="btn" onclick="driveFrom('subj','${focus}')">🚗 用講的練</button><button class="btn" onclick="mineStart()">🎯 產生個人模擬考</button></div></div>`;
 }
 function coachWrongHtml() {
   const ws = Object.entries(S.wrong || {}).map(([id, w]) => [essayById(id), w]).filter(x => x[0]).sort((a, b) => b[1].at - a[1].at);
   if (!ws.length) return '<div class="panel"><h2>📕 錯題本</h2><p style="margin:0">目前沒有錯題。得分率未達 6 成的題目會自動收進來，之後寫到 8 成以上就會自動移出。</p></div>';
-  return `<div class="panel"><h2>📕 錯題本（${ws.length} 題）</h2><p style="margin:0 0 6px;font-size:14px">得分率未達 6 成自動收藏，重寫達 8 成自動移出。「同觀念」會出一題觀念相近的新題目。</p>${ws.map(([q, w]) => `<div class="cwq"><button class="eq" onclick="essayAsk('${q.id}')">${srcBadge(q)} <span class="bd">${coachLabel(q.subj)}</span><br><span>${esc(q.title)}</span><small>錯 ${w.n} 次・最近 ${w.pc}%・${new Date(w.at).toLocaleDateString('zh-TW')}</small></button><button class="btn ghost" onclick="sameAgain('${q.id}')">🔁 同觀念再出一題</button></div>`).join('')}</div>`;
+  return `<div class="panel"><h2>📕 錯題本（${ws.length} 題）</h2><p style="margin:0 0 6px;font-size:14px">得分率未達 6 成自動收藏，重寫達 8 成自動移出。「同觀念」會出一題觀念相近的新題目。</p><div class="row" style="margin:0 0 8px"><button class="btn" onclick="driveFrom('wrong')">🚗 錯題用講的練（行車模式）</button></div>${ws.map(([q, w]) => `<div class="cwq"><button class="eq" onclick="essayAsk('${q.id}')">${srcBadge(q)} <span class="bd">${coachLabel(q.subj)}</span><br><span>${esc(q.title)}</span><small>錯 ${w.n} 次・最近 ${w.pc}%・${new Date(w.at).toLocaleDateString('zh-TW')}</small></button><button class="btn ghost" onclick="sameAgain('${q.id}')">🔁 同觀念再出一題</button></div>`).join('')}</div>`;
 }
 function coachBoostHtml() {
   const bs = Object.entries(S.boost || {});
   if (!bs.length) return '';
-  return `<div class="panel" style="border:2px solid var(--ng)"><h2>⚠️ 補強中</h2>${bs.map(([k, b]) => `<p style="margin:4px 0">「${coachLabel(k)}」連續答錯 ${BOOST_N} 次（${new Date(b.at).toLocaleDateString('zh-TW')}），補強進度 <b>${b.ok}/2</b>。<button class="btn pri" onclick="boostStart('${k}')">繼續補強</button></p>`).join('')}</div>`;
+  return `<div class="panel" style="border:2px solid var(--ng)"><h2>⚠️ 補強中</h2>${bs.map(([k, b]) => `<p style="margin:4px 0">「${coachLabel(k)}」連續答錯 ${BOOST_N} 次（${new Date(b.at).toLocaleDateString('zh-TW')}），補強進度 <b>${b.ok}/2</b>。<button class="btn pri" onclick="boostStart('${k}')">繼續補強</button><button class="btn" onclick="driveFrom('subj','${k}')">🚗 用講的補強</button></p>`).join('')}</div>`;
 }
 // 考前個人模擬考：依錯題、補強科目、弱科挑題，湊滿 100 分
 function mineBuild() {
@@ -7943,7 +7959,7 @@ function coachView(tab) {
   const tabs = [['week', '📊 每週分析'], ['wrong', `📕 錯題本（${Object.keys(S.wrong || {}).length}）`], ['mock', '🎯 個人模擬考']];
   let h = `<h1>⭐ 弱點教練</h1><p class="sub">贊助專屬。紀錄存在這台裝置；錯題自動收藏、同觀念再出題、連續答錯 ${BOOST_N} 次自動安排補強。</p>${coachBoostHtml()}<div class="vtab" style="grid-template-columns:repeat(3,1fr)">${tabs.map(([k, n]) => `<button class="${coachTab === k ? 'on' : ''}" onclick="coachView('${k}')">${n}</button>`).join('')}</div>`;
   if (coachTab === 'wrong') h += coachWrongHtml();
-  else if (coachTab === 'mock') { const m = S.mine, r = m && (S.papers || {}).mine; h += `<div class="panel"><h2>🎯 考前個人模擬考</h2><p style="margin-top:0;font-size:14px">依你的錯題（含同觀念新題）、補強中的科目與得分率最低的科目挑題，湊成一份 100 分的考卷，每科最多 2 題。每次產生都會依最新紀錄重挑。</p>${m ? `<p style="font-size:14px">上一份：${new Date(m.made).toLocaleDateString('zh-TW')}・${m.qs.length} 題${r ? `・最近 ${r.last} 分` : ''}</p>` : ''}<div class="row"><button class="btn pri" onclick="mineStart()">產生新的個人模擬考</button>${m ? `<button class="btn" onclick="paperStart('mine')">再寫上一份</button>` : ''}</div></div>`; }
+  else if (coachTab === 'mock') { const m = S.mine, r = m && (S.papers || {}).mine; h += `<div class="panel"><h2>🎯 考前個人模擬考</h2><p style="margin-top:0;font-size:14px">依你的錯題（含同觀念新題）、補強中的科目與得分率最低的科目挑題，湊成一份 100 分的考卷，每科最多 2 題。每次產生都會依最新紀錄重挑。</p>${m ? `<p style="font-size:14px">上一份：${new Date(m.made).toLocaleDateString('zh-TW')}・${m.qs.length} 題${r ? `・最近 ${r.last} 分` : ''}</p>` : ''}<div class="row"><button class="btn pri" onclick="mineStart()">產生新的個人模擬考</button>${m ? `<button class="btn" onclick="driveFrom('mine')">🚗 用講的考這份</button>` : ''}${m ? `<button class="btn" onclick="paperStart('mine')">再寫上一份</button>` : ''}</div></div>`; }
   else h += coachWeekHtml();
   h += sponsor() + foot(); $('#app').innerHTML = h; window.scrollTo(0, 0);
   say('present', coachTab === 'wrong' ? '錯題要重寫到 8 成才算真的會。也可以按「同觀念再出一題」換題目練。' : coachTab === 'mock' ? '考前一週每天寫一份個人模擬考，專打弱點。' : '每週看一次弱點分析，下週就主攻最弱的那一科。');
@@ -8781,18 +8797,18 @@ function dvUi(st) {
   $('#dvans').textContent = DV.ans || '';
   $('#dvpause').textContent = DV.pause ? '▶️ 繼續' : '⏸ 暫停';
 }
-async function driveStart(cert) {
+async function driveStart(cert, preset) {
   ttsUnlock(); voiceStop(); setNav('essay');
   if (!aiLeft()) return aiTake('行車模式');
   const n = Math.min(isPro() ? 99 : 5, parseInt(($('#dvN') || {}).value) || 3), rate = +($('#dvR') || {}).value || 1.05;
   try { localStorage.setItem('pe_drive', JSON.stringify({ n, r: String(rate) })); } catch (e) {}
-  const subs = EXAM_SUBJ[cert].slice().sort(() => Math.random() - 0.5), qs = [];
-  for (let k = 0; qs.length < n && k < n * 3; k++) {
+  const subs = EXAM_SUBJ[cert].slice().sort(() => Math.random() - 0.5), qs = Array.isArray(preset) ? preset.map(essayById).filter(Boolean) : [];
+  for (let k = 0; !preset && qs.length < n && k < n * 3; k++) {
     const s = subs[k % subs.length];
     const pool = ESSAYS.filter(q => q.subj === s && srcKind(q) !== 'base' && q.score >= 20 && q.score <= 25 && !essayLocked(q) && !qs.includes(q) && q.title.length < 400 && !/[=√^∑∫λ]|計算|試求|多少/.test(q.title));
     if (pool.length) qs.push(pool[Math.floor(Math.random() * pool.length)]);
   }
-  if (!qs.length) return;
+  if (!qs.length) return alert('目前沒有可以用講的練習的題目。');
   // 一進行車模式就先詢問麥克風權限，避免唸完題目才跳出權限視窗
   try { const ms = await navigator.mediaDevices.getUserMedia({ audio: true }); ms.getTracks().forEach(t => t.stop()); }
   catch (e) { alert('行車模式需要麥克風才能聽你作答，請在瀏覽器網址列左邊允許麥克風後再按一次開始。'); return; }
