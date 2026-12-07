@@ -8226,10 +8226,10 @@ async function paperSubmit() {
   say('tablet', '整份考卷批改中，一題一題來，請稍等…');
   for (let n = 0; n < qs.length; n++) {
     const q = qs[n];
-    if (!ans[n] && !(await drawImg('P_' + c.p.id + '_' + q.id))) { c.res[n] = { pts: q.pts.map(x => ({ got: 0, max: x[1], note: '空白' })), ai: true, empty: true }; continue; }
+    if (!ans[n] && !(await drawImg('P_' + c.p.id + '_' + q.id))) { c.res[n] = { pts: q.pts.map(x => ({ got: 0, max: x[1], note: '空白' })), ai: true, empty: true }; streamRow('pprog', n, q, c.res[n]); continue; }
     if (c.quota) { c.res[n] = { self: true, err: 'quota', e: new Error(`${SPON_MSG}（免費版今天 ${FREE_AI} 次 AI 已用完，明天恢復）`) }; continue; }
     prog.textContent = `⏳ 批改第 ${n + 1} / ${qs.length} 題…`;
-    try { const g = await gradeOne(q, ans[n], await photoMerged('pa' + n, ans[n], 'P_' + c.p.id + '_' + q.id)); c.res[n] = { pts: g.pts, ai: true, comment: g.comment, tips: g.tips, arch: g.arch }; }
+    try { const g = await gradeOne(q, ans[n], await photoMerged('pa' + n, ans[n], 'P_' + c.p.id + '_' + q.id)); c.res[n] = { pts: g.pts, ai: true, comment: g.comment, tips: g.tips, arch: g.arch }; streamRow('pprog', n, q, c.res[n]); }
     catch (e) { c.res[n] = { self: true, err: String(e.message || e).slice(0, 80), e }; }
   }
   prog.textContent = '';
@@ -8250,7 +8250,7 @@ async function paperRetry() {
   for (let n = 0; n < qs.length; n++) {
     if (!c.res[n] || !c.res[n].self) continue; const a = ($('#pa' + n).value || '').trim();
     prog.textContent = `⏳ 重新批改第 ${n + 1} 題…`;
-    try { const g = await gradeOne(qs[n], a, await photoMerged('pa' + n, a, 'P_' + c.p.id + '_' + qs[n].id)); c.res[n] = { pts: g.pts, ai: true, comment: g.comment, tips: g.tips, arch: g.arch }; }
+    try { const g = await gradeOne(qs[n], a, await photoMerged('pa' + n, a, 'P_' + c.p.id + '_' + qs[n].id)); c.res[n] = { pts: g.pts, ai: true, comment: g.comment, tips: g.tips, arch: g.arch }; streamRow('pprog', n, qs[n], c.res[n]); }
     catch (e) { c.res[n] = { self: true, err: String(e.message || e).slice(0, 80), e }; }
   }
   prog.textContent = ''; if (c.res.some(r => r.self)) return paperSelf(); paperResult();
@@ -8261,7 +8261,7 @@ async function quickRetry() {
   for (let n = 0; n < c.qs.length; n++) {
     if (!c.res[n] || !c.res[n].self) continue; const a = ($('#qa' + n).value || '').trim();
     prog.textContent = `⏳ 重新批改第 ${n + 1} 題…`;
-    try { c.res[n] = await gradeOne(c.qs[n], a, await photoMerged('qa' + n, a, 'Q' + n)); } catch (e) { c.res[n] = { self: true, err: String(e.message || e).slice(0, 80), e }; }
+    try { c.res[n] = await gradeOne(c.qs[n], a, await photoMerged('qa' + n, a, 'Q' + n)); streamRow('qprog', n, c.qs[n], c.res[n]); } catch (e) { c.res[n] = { self: true, err: String(e.message || e).slice(0, 80), e }; }
   }
   prog.textContent = ''; const bad = c.res.some(r => r.self); if (!bad) return quickResult(); quickShowSelf();
 }
@@ -8316,7 +8316,19 @@ function afterExamHtml(qs, res, sc, o) {
   if (recs.length) h += `<div class="panel"><h2>🎯 推薦下一步</h2><p style="margin-top:0;font-size:14px">依這次失分最多的科目挑題：沒寫過的優先，歷屆題排前面，並附一題趨勢題。</p>${recs.join('')}</div>`;
   return h;
 }
+// 邊批改邊顯示：每改完一題就先列出該題得分，減少等待感
+function streamRow(sel, n, q, r) {
+  const pg = $('#' + sel); if (!pg) return;
+  let box = $('#' + sel + 'L'); if (!box) { box = document.createElement('div'); box.id = sel + 'L'; box.className = 'streamL'; box.setAttribute('aria-live', 'polite'); pg.insertAdjacentElement('afterend', box); }
+  const old = box.querySelector(`[data-n="${n}"]`); if (old) old.remove();
+  let h;
+  if (r && r.self) h = `<b>第 ${n + 1} 題</b>　⏸ 這題沒改到，等一下可以重試`;
+  else { const got = Math.round(r.pts.reduce((a, x) => a + x.got, 0) * 2) / 2, ok = got / q.score >= 0.6; h = `<b>第 ${n + 1} 題</b>　<b style="color:var(${ok ? '--ok' : '--ng'})">${got}</b>／${q.score} 分${r.empty ? '（未作答）' : r.comment ? `<br><small style="color:var(--mute)">${esc(String(r.comment).slice(0, 60))}${String(r.comment).length > 60 ? '…' : ''}</small>` : ''}`; }
+  box.insertAdjacentHTML('beforeend', `<div data-n="${n}" style="padding:6px 10px;margin:4px 0;border-left:4px solid var(--line,#ccd);background:var(--bg2,#f6f7fb);border-radius:6px;font-size:14px">${h}</div>`);
+}
+function streamClear(sel) { const b = $('#' + sel + 'L'); if (b) b.remove(); }
 function paperResult() {
+  streamClear('pprog');
   const c = paperCur, p = c.p, qs = p.qs.map(essayById);
   const sc = c.res.map(r => Math.round(r.pts.reduce((s, x) => s + x.got, 0) * 2) / 2), total = Math.round(sc.reduce((a, b) => a + b, 0) * 2) / 2;
   qs.forEach((q, n) => { if (!c.res[n].empty) essayRec(q, sc[n], c.res[n].pts, c.res[n].arch); });
@@ -8963,9 +8975,9 @@ async function quickSubmit() {
   c.res = []; const prog = $('#qprog'); say('tablet', '批改中，稍等一下…');
   for (let n = 0; n < c.qs.length; n++) {
     const q = c.qs[n];
-    if (ans[n].length < 10 && !(await drawImg('Q' + n)) && !photoValid('qa' + n, ans[n])) { c.res[n] = { pts: q.pts.map(x => ({ got: 0, max: x[1], note: '未作答' })), empty: true }; continue; }
+    if (ans[n].length < 10 && !(await drawImg('Q' + n)) && !photoValid('qa' + n, ans[n])) { c.res[n] = { pts: q.pts.map(x => ({ got: 0, max: x[1], note: '未作答' })), empty: true }; streamRow('qprog', n, q, c.res[n]); continue; }
     prog.textContent = `⏳ 批改第 ${n + 1} / ${c.qs.length} 題…`;
-    try { c.res[n] = await gradeOne(q, ans[n], await photoMerged('qa' + n, ans[n], 'Q' + n)); } catch (e) { c.res[n] = { self: true, err: String(e.message || e).slice(0, 80), e }; }
+    try { c.res[n] = await gradeOne(q, ans[n], await photoMerged('qa' + n, ans[n], 'Q' + n)); streamRow('qprog', n, q, c.res[n]); } catch (e) { c.res[n] = { self: true, err: String(e.message || e).slice(0, 80), e }; }
   }
   prog.textContent = '';
   if (!c.res.some(r => r.self)) return quickResult();
@@ -8977,6 +8989,7 @@ function quickShowSelf() {
   $('#qfb').scrollIntoView({ behavior: 'smooth' });
 }
 function quickResult() {
+  streamClear('qprog');
   const c = quickCur, qs = c.qs;
   const sc = c.res.map(r => Math.round(r.pts.reduce((s, x) => s + x.got, 0) * 2) / 2);
   const ratio = sc.reduce((a, b) => a + b, 0) / qs.reduce((a, q) => a + q.score, 0), lv = Math.round(ratio * 100);
