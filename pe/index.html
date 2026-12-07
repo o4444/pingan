@@ -135,7 +135,7 @@ table.ut td{border-bottom:1px solid #9fe0cf;padding:4px 6px}
 .stat small{color:var(--mute)}
 .lrow{display:grid;grid-template-columns:130px 1fr 70px;gap:10px;align-items:center;margin:8px 0;font-size:15px}
 .lrow .bar{margin:0;height:10px}
-.explain .rv:first-of-type{border-top:0}.rv{scroll-margin-top:110px;border-top:1px solid var(--line);padding:12px 0}
+.explain .rv:first-of-type{border-top:0}.dvex{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.dvex[hidden]{display:none}.dvex .btn{flex:1;min-height:64px;font-size:20px}.rv{scroll-margin-top:110px;border-top:1px solid var(--line);padding:12px 0}
 .rv summary{cursor:pointer;font-weight:500}
 .foot{color:var(--mute);font-size:13px;margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
 .foot a{color:var(--blue)}
@@ -9411,7 +9411,7 @@ function driveHero() {
   const certs = ['ise', 'ohe'].filter(c => curCert === 'all' || curCert === 'law' || curCert === c);
   const ok = VSR && window.speechSynthesis;
   return `<div class="dvbox"><h2>🚗 行車模式：開車、通勤用聽的練申論</h2>
-  <p style="margin:0 0 6px;font-size:15px">老師會<b>朗讀題目</b>，唸完自動開麥克風聽你回答；說<b>「作答完畢」</b>就交卷，<b>馬上唸解析</b>，接著<b>唸出 AI 給的分數、漏掉的要點與講評</b>，再自動進下一題。全程不用看螢幕、不用按。</p>
+  <p style="margin:0 0 6px;font-size:15px">老師會<b>朗讀題目</b>，唸完自動開麥克風聽你回答；說<b>「作答完畢」</b>就交卷，<b>馬上唸解析</b>（每段後嗶一聲，可說<b>「好了」</b>直接聽分數，或說<b>「下一題」</b>），接著<b>唸出 AI 給的分數、漏掉的要點與講評</b>，再自動進下一題。全程不用看螢幕、不用按。</p>
   <p style="margin:0 0 6px;font-size:14px">語音指令：「<b>再唸一次</b>」重唸題目、「<b>下一點</b>」分點、「<b>跳過</b>」換下一題、「<b>結束練習</b>」停止。停下來想答案沒關係：45 秒沒聲音會先提醒，90 秒才自動交卷。需要算式的計算題不會出現在行車模式。</p>
   <p style="margin:0 0 8px;font-size:13px;color:#ffd34d">⚠️ 請在停車時設定好、把手機固定在支架上再出發，開車時不要看或操作手機，注意路況優先。${isPro() ? '' : `免費版與快速模式共用次數（剩 ${quickLeft()} 次）。`}</p>
   ${ok ? `<div class="dvopt">題數 <select id="dvN">${[3, 5, 10].map(n => `<option ${+o.n === n ? 'selected' : ''} ${!isPro() && n > 5 ? 'disabled' : ''}>${n}${!isPro() && n > 5 ? '（贊助）' : ''}</option>`).join('')}</select>${isPro() ? '' : '<small style="color:#ffd34d">　免費版每趟最多 5 題</small>'}　語音 <select id="dvV" style="max-width:220px" onchange="ttsSetVoice(this.value)"><option>載入中…</option></select>　語速 <select id="dvR">${[['0.9', '慢'], ['1.05', '一般'], ['1.25', '快']].map(([v, t]) => `<option value="${v}" ${(o.r || '1.05') === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
@@ -9456,7 +9456,7 @@ function ttsTest() {
 }
 function dvSay(text) {
   return new Promise(ok => {
-    if (!DV || DV.stop) return ok();
+    if (!DV || DV.stop) return ok(); DV.sayOk = ok;
     // Chrome：cancel 後立刻 speak 會被吞掉，所以只在正在念時才 cancel，並稍等再念
     const busy = speechSynthesis.speaking || speechSynthesis.pending; if (busy) speechSynthesis.cancel();
     const parts = String(text).replace(/<[^>]+>/g, '').replace(/[\u2474-\u2487]/g, c => '第' + (c.charCodeAt(0) - 0x2473) + '小題，').replace(/[≤≦]/g, '小於等於').replace(/[≥≧]/g, '大於等於').replace(/\s+/g, ' ').split(/(?<=[。！？；：\n])/).reduce((a, x) => { const l = a[a.length - 1]; if (l && (l + x).length < 90) a[a.length - 1] = l + x; else if (x.trim()) a.push(x); return a; }, []);
@@ -9503,6 +9503,7 @@ async function driveStart(cert, preset) {
   gcEv('drive-start', '行車模式開始');
   try { DV.lock = await navigator.wakeLock.request('screen'); } catch (e) {}
   $('#app').innerHTML = `<div class="dvbox"><h2>🚗 行車模式・${CERTS[cert].n}</h2><div class="dvst" id="dvst"></div><div class="dvq" id="dvq"></div><div class="dvans" id="dvans"></div><details class="dvtype" style="margin:6px 0"><summary style="cursor:pointer;font-size:14px;color:#ffd34d">⌨️ 太吵聽不清楚？停車時改用打字補充</summary><textarea id="dvtxt" rows="4" style="width:100%;box-sizing:border-box;font-size:16px;margin-top:6px" placeholder="辨識錯的字可以在這裡修正，或直接打字作答" onfocus="dvTypeStart()"></textarea><button class="btn pri" style="margin-top:6px;min-height:44px" onclick="dvTypeSend()">用這段文字交卷</button></details>
+  <div id="dvex" class="dvex" hidden><button class="btn yel" id="dvexs" onclick="dvCut('score')">✅ 好了，聽分數</button><button class="btn" onclick="dvCut('next')">⏭ 下一題</button><button class="btn" id="dvexp" onclick="dvHold()">⏸ 暫停</button></div>
   <div class="dvbtns"><button class="btn" id="dvpause" onclick="drivePause()">⏸ 暫停</button><button class="btn" onclick="driveCmd('repeat')">🔁 再唸一次</button><button class="btn" onclick="driveCmd('done')">📤 作答完畢</button><button class="btn" onclick="driveCmd('skip')">⏭ 跳過</button></div>
   <div class="row"><button class="btn" style="background:transparent;color:#fff;border-color:#ffffff80" onclick="driveEnd(true)">⏹ 結束練習</button></div></div><div id="dvlog"></div>`;
   window.scrollTo(0, 0); const tu = $('#tutor'); if (tu) tu.style.display = 'none';
@@ -9568,6 +9569,7 @@ async function dvRemind(id) {
   const h = DV.heard; driveListen(); DV.heard = h; DV.warned = 1;
 }
 function dvStopRec() { if (!DV) return; clearInterval(DV.tick); const r = DV.rec; DV.rec = null; if (r) { r.onend = r.onresult = r.onerror = null; try { r.abort(); } catch (e) {} } }
+const dvOff = () => !DV || DV.stop || DV.ending;
 async function driveCmd(c) {
   if (!DV || DV.busy) return;
   if (c === 'end') return driveEnd(true);
@@ -9579,47 +9581,94 @@ async function driveCmd(c) {
     DV.res[DV.i] = null; DV.busy = true;
     await dvSay(c === 'skip' ? '好，跳過這題。' : '沒有聽到你的答案，先跳過這題。');
     $('#dvlog').insertAdjacentHTML('afterbegin', `<div class="panel"><b>第 ${DV.i + 1} 題（跳過）</b>　${esc(q.title.slice(0, 40))}…</div>`);
-    await dvExplain(q);
+    await dvExplain(q, false); if (dvOff()) return; dvExOff();
     DV.busy = false; DV.i++; return driveAsk();
   }
   DV.busy = true; dvBeep(660); dvUi('📖 先聽解析，AI 同時批改中…');
   const ans = DV.ans;
   // 先念解析、同時送 AI 批改，念完再念分數；解析念完還沒批好才每 8 秒提醒一次，避免開車時以為當掉
-  let gErr = null; const gp = gradeOne(q, ans).catch(e => { gErr = e; return null; });
-  $('#dvlog').insertAdjacentHTML('afterbegin', `<div class="panel"><div class="dvscore"><b>第 ${DV.i + 1} 題（批改中）</b></div>${esc(q.title.slice(0, 40))}…<details><summary>我的回答</summary><p style="white-space:pre-wrap;font-size:14px">${esc(ans)}</p></details></div>`);
-  const card = $('#dvlog .dvscore');
-  await dvSay('收到你的答案。先聽解析，等一下告訴你分數。');
-  await dvExplain(q); if (!DV || DV.stop) return;
-  let g, waited = 0, fin = false; gp.then(() => { fin = true; });
-  await Promise.resolve(); if (!fin) dvUi('⏳ 解析念完了，等 AI 給分數…');
-  while (!fin && DV && !DV.stop) { await new Promise(r => setTimeout(r, 1000)); waited++; if (!fin && waited % 8 === 0) { dvBeep(520); await dvSay(waited >= 24 ? '批改比較久，再等一下。' : '還在批改中。'); } }
-  g = await gp;
-  if (!DV || DV.stop) return;
-  if (!g) { DV.res[DV.i] = null; card.innerHTML = `<b>第 ${DV.i + 1} 題（沒有批改到）</b>`; dvUi('⚠️ 這題沒有批改到'); await dvSay(gErr && gErr.quota === 'pro' ? '贊助解鎖需要重新驗證，請停車後再輸入一次解鎖碼。' : gErr && gErr.quota ? '今天的免費 AI 次數已經用完，明天會恢復。' : '這題 AI 暫時沒辦法給分數，答案已保留在畫面上，先進下一題。'); }
-  else {
-    const total = Math.round(g.pts.reduce((a, p) => a + p.got, 0) * 2) / 2; essayRec(q, total, g.pts, g.arch);
-    DV.res[DV.i] = { total, max: q.score };
+  const D = DV, no = D.i;
+  $('#dvlog').insertAdjacentHTML('afterbegin', `<div class="panel"><div class="dvscore"><b>第 ${no + 1} 題（批改中）</b></div>${esc(q.title.slice(0, 40))}…<details><summary>我的回答</summary><p style="white-space:pre-wrap;font-size:14px">${esc(ans)}</p></details></div>`);
+  const card = $('#dvlog .dvscore'); let gErr = null, out = null, fin = false;
+  // 分數一到就記錄並更新畫面；就算已經跳到下一題也不會漏掉
+  const gp = gradeOne(q, ans).then(g => {
+    const total = Math.round(g.pts.reduce((a, p) => a + p.got, 0) * 2) / 2; essayRec(q, total, g.pts, g.arch); D.res[no] = { total, max: q.score };
     const miss = g.pts.map((p, k) => [p, k]).filter(([p]) => p.got < p.max).sort((a, b) => (b[0].max - b[0].got) - (a[0].max - a[0].got)).slice(0, 3);
-    card.innerHTML = `<b>第 ${DV.i + 1} 題 ${total}／${q.score} 分</b><br><small>${miss.map(([p, k]) => '缺：' + esc(q.pts[k][0])).join('；') || '要點都有講到'}</small>${g.comment ? `<p style="font-size:14px;margin:6px 0"><b>🤖 AI 講評：</b>${esc(g.comment)}</p>` : ''}`;
-    let t = `這題得 ${total} 分，滿分 ${q.score} 分。`;
+    card.innerHTML = `<b>第 ${no + 1} 題 ${total}／${q.score} 分</b><br><small>${miss.map(([p, k]) => '缺：' + esc(q.pts[k][0])).join('；') || '要點都有講到'}</small>${g.comment ? `<p style="font-size:14px;margin:6px 0"><b>🤖 AI 講評：</b>${esc(g.comment)}</p>` : ''}`;
+    out = { g, total, miss };
+  }).catch(e => { gErr = e; D.res[no] = null; card.innerHTML = `<b>第 ${no + 1} 題（沒有批改到）</b>`; }).then(() => { fin = true; }); D.pend = (D.pend || []).concat(gp);
+  await dvExplain(q, true); if (dvOff()) return;
+  const next = () => { if (dvOff()) return; dvExOff(); DV.busy = false; DV.i++; driveAsk(); };
+  if (DV.cut === 'next' && no < DV.qs.length - 1) return next(); // 最後一題沒有下一題，改成等分數
+  DV.cut = ''; $('#dvexs').hidden = $('#dvexp').hidden = true;
+  if (!fin) { dvUi('⏳ 等 AI 給分數…'); await dvSay('等 AI 給分數。'); }
+  for (let w = 1; !fin && !dvOff() && DV.cut !== 'next'; w++) { await Promise.race([gp, new Promise(r => setTimeout(r, 1000))]); if (!fin && !dvOff() && DV.cut !== 'next' && w % 8 === 0) { dvBeep(520); await dvSay(w >= 24 ? '批改比較久，再等一下。' : '還在批改中。'); } }
+  if (dvOff()) return;
+  if (DV.cut === 'next') return next();
+  if (!out) { dvUi('⚠️ 這題沒有批改到'); await dvSay(gErr && gErr.quota === 'pro' ? '贊助解鎖需要重新驗證，請停車後再輸入一次解鎖碼。' : gErr && gErr.quota ? '今天的免費 AI 次數已經用完，明天會恢復。' : '這題 AI 暫時沒辦法給分數，答案已保留在畫面上，先進下一題。'); }
+  else {
+    const { g, total, miss } = out;
+    let t = `分數出來了。這題得 ${total} 分，滿分 ${q.score} 分。`;
     if (miss.length) t += '可以補強的要點：' + miss.map(([p, k]) => `${q.pts[k][0].split(/[：:；;（(，,。]/)[0].slice(0, 24)}，${p.got > 0 ? '講得不夠完整' : '沒有講到'}`).join('；') + '。';
     else t += '評分要點都有講到，很棒。';
     if (g.comment) t += '老師講評：' + String(g.comment) + '。';
     const gt = (g.tips || []).filter(Boolean); if (gt.length) t += '怎麼寫能多拿分：' + gt.slice(0, 2).join('；') + '。';
-    dvUi(`✅ ${total}／${q.score} 分`); await dvSay('分數出來了。' + t);
+    dvUi(`✅ ${total}／${q.score} 分`); await dvSay(t);
   }
-  DV.busy = false; if (!DV || DV.stop) return;
-  DV.i++; driveAsk();
+  next();
+}
+// 解析中途跳過：'score' 直接聽分數、'next' 直接下一題（分數仍會在背景記錄）
+function dvExOff() { const e = $('#dvex'), b = document.querySelector('.dvbtns'); if (e) e.hidden = true; if (b) b.style.display = ''; if (DV) { DV.ex = false; DV.cut = ''; } }
+function dvHold() {
+  if (dvOff() || !DV.ex) return; const b = $('#dvexp');
+  if (DV.hold) { const go = DV.unhold; DV.hold = DV.unhold = null; b.textContent = '⏸ 暫停'; return go(); }
+  DV.hold = new Promise(r => { DV.unhold = r; }); b.textContent = '▶️ 繼續'; dvShut();
+}
+function dvCut(c) {
+  if (dvOff() || !DV.ex) return; DV.cut = c; const go = DV.unhold; DV.hold = DV.unhold = null; if (go) go(); dvShut();
+}
+function dvShut() {
+  DV.id = Date.now() + Math.random(); speechSynthesis.cancel(); clearTimeout(DV.ttsDog);
+  const a = DV.sayOk, b = DV.gapOk; DV.sayOk = DV.gapOk = null; if (b) b(); if (a) a();
+}
+const DV_NEXT = /下一?[題提個]|跳過/, DV_OK = /好了|好啦|知道了?|懂了?|夠了|了解|瞭解|可以了|分數|\bok\b/i, DV_NOTYET = /不知道|不懂|不夠|不了解|不瞭解|還沒|繼續/;
+const dvHear = t => /結束練習/.test(t) ? 'end' : DV_NEXT.test(t) ? 'next' : DV_OK.test(t) && !DV_NOTYET.test(t) ? 'score' : '';
+// 嗶一聲後聽 3 秒（正在說話就延長到 6 秒）。老師念的時候不開麥克風，避免收到自己的聲音或讓車用藍牙切成通話模式
+function dvGap() {
+  return new Promise(ok => {
+    if (dvOff() || DV.cut) return ok();
+    dvBeep(); dvUi('🎙 可以說「好了」聽分數，或「下一題」');
+    const D = DV, r = new VSR(); let hit = '', to, done = false;
+    const end = () => { if (done) return; done = true; clearTimeout(to); D.gapOk = null; r.onresult = r.onerror = r.onend = r.onspeechstart = null; try { r.abort(); } catch (e) {} if (DV !== D || D.ending) return ok(); if (hit === 'end') { ok(); return driveEnd(true); } if (hit) D.cut = hit; setTimeout(ok, 250); };
+    const wait = ms => { clearTimeout(to); to = setTimeout(end, ms); };
+    D.gapOk = end; r.lang = 'zh-TW'; r.continuous = true; r.interimResults = true;
+    r.onspeechstart = () => { if (!hit) wait(6000); };
+    r.onresult = e => { const t = [...e.results].map(x => x[0].transcript).join(''), h = dvHear(t); if (!h) { hit = ''; return; } hit = h; wait(h === 'score' ? 900 : 50); }; // 「好了，下一題」：先等 0.9 秒看後面有沒有接「下一題」
+    r.onerror = () => {}; wait(3000);
+    try { r.start(); } catch (e) {}
+  });
 }
 // 朗讀參考解析：先唸評分要點，再唸解析摘要；畫面同步顯示完整解析
-async function dvExplain(q) {
-  if (!DV || DV.stop) return;
+async function dvExplain(q, scored) {
+  if (dvOff()) return;
+  DV.ex = true; DV.cut = ''; const ex = $('#dvex'), bs = document.querySelector('.dvbtns'); if (ex) { ex.hidden = false; $('#dvexs').hidden = !scored; $('#dvexp').hidden = false; $('#dvexp').textContent = '⏸ 暫停'; } DV.hold = null; if (bs) bs.style.display = 'none';
   const log = $('#dvlog .panel');
   if (log) log.insertAdjacentHTML('beforeend', `<details open><summary>📖 解析與評分要點（非官方參考答案）</summary><ol style="font-size:14px;margin:6px 0">${q.pts.map(p => `<li>${esc(p[0])}（${p[1]} 分）</li>`).join('')}</ol>${q.ref ? `<div style="font-size:14px">${q.ref}</div>` : ''}</details>`);
-  dvUi('📖 朗讀解析中…');
-  const keys = q.pts.map((p, k) => `第${k + 1}點，${p[0].replace(/[（(][^）)]*[）)]/g, '').slice(0, 60)}`).join('。');
-  const ref = String(q.ref || '').replace(/<br\s*\/?>/g, '。').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
-  await dvSay('參考解析。評分要點有：' + keys + '。' + (ref ? '補充說明：' + ref.slice(0, 260) : ''));
+  const keys = q.pts.map((p, k) => `第${k + 1}點，${p[0].replace(/[（(][^）)]*[）)]/g, '').slice(0, 60)}。`), h = Math.ceil(keys.length / 2);
+  const ref = String(q.ref || '').replace(/<br\s*\/?>/g, '。').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').slice(0, 260);
+  let cut = ref.length; if (ref.length > 150) { const m = ref.slice(0, 160).search(/[。；][^。；]*$/); cut = m > 60 ? m + 1 : 130; }
+  const segs = [keys.slice(0, h).join(''), keys.slice(h).join(''), ref ? '補充說明：' + ref.slice(0, cut) : '', ref.slice(cut)].filter(x => x.trim());
+  const sec = Math.round(segs.join('').length / (4.3 * (DV.rate || 1)) / 10) * 10 + (segs.length - 1) * 3, min = Math.max(1, Math.round(sec / 30) / 2);
+  const dur = sec < 50 ? `${Math.max(10, sec)} 秒` : min % 1 ? (min > 1 ? `${Math.floor(min)} 分半` : '半分鐘') : `${min} 分鐘`;
+  const how = scored ? '說「好了」直接聽分數，或說「下一題」' : '說「下一題」';
+  dvUi(`📖 朗讀解析中（約 ${dur}）`);
+  await dvSay(`${scored ? '收到你的答案。' : ''}先聽解析，大約 ${dur}。${DV.told ? '聽懂了，' : '中間聽到嗶一聲，如果懂了，'}可以${how}。`); if (DV) DV.told = true; if (!dvOff() && DV.hold) await DV.hold;
+  for (let k = 0; k < segs.length; k++) {
+    if (dvOff() || DV.cut) break;
+    dvUi(`📖 朗讀解析中（${k + 1}／${segs.length} 段）`); await dvSay(segs[k]);
+    if (!dvOff() && DV.hold) { dvUi('⏸ 已暫停，按「繼續」接著聽解析'); await DV.hold; k--; continue; }
+    if (k < segs.length - 1 && !dvOff() && !DV.cut) { await dvGap(); if (!dvOff() && DV.hold) { dvUi('⏸ 已暫停，按「繼續」接著聽解析'); await DV.hold; } }
+  }
 }
 function drivePause() {
   if (!DV) return;
@@ -9627,11 +9676,12 @@ function drivePause() {
   DV.pause = true; dvStopRec(); speechSynthesis.cancel(); dvUi('⏸ 已暫停，按「繼續」接著回答這題');
 }
 async function driveEnd(early) {
-  if (!DV) return; dvStopRec(); speechSynthesis.cancel();
+  if (!DV || DV.ending) return; dvStopRec(); dvExOff(); dvShut(); DV.ending = true;
+  if (!early && DV.pend) { dvUi('⏳ 等最後的分數…'); await Promise.race([Promise.all(DV.pend), new Promise(r => setTimeout(r, 15000))]); }
   const done = DV.res.filter(Boolean), got = done.reduce((a, r) => a + r.total, 0), max = done.reduce((a, r) => a + r.max, 0);
   const pc = max ? Math.round(got / max * 100) : null;
   const msg = done.length ? `練習結束，批改了 ${done.length} 題，平均得分率百分之 ${pc}。${pc >= 60 ? '已經有技師及格水準，繼續保持。' : '還差一點，停車後可以看畫面上的缺漏要點。'}` : '練習結束。';
-  DV.id = Date.now(); await dvSay(msg);
+  DV.id = Date.now() + Math.random(); await dvSay(msg);
   const sponEnd = !isPro() && !early && done.length;
   if (sponEnd) await dvSay(SPON_MSG);
   try { DV.lock && DV.lock.release(); } catch (e) {} const tu = $('#tutor'); if (tu) tu.style.display = '';
