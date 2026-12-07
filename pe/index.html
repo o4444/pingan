@@ -7780,7 +7780,7 @@ function essayAsk(id) {
   $('#app').innerHTML = `<div class="panel"><div class="badges"><span class="bd">${CERTS[s.cert].icon} ${CERTS[s.cert].n}・${s.n}</span><span class="bd lv">配分 ${q.score} 分</span>${srcBadge(q)}${qTypeBadge(q)}</div>${fixBanner(q)}${xqBanner(q)}<div class="stem">${esc(q.title)}</div>${srcKind(q) === 'past' ? `<p style="font-size:13px;color:var(--mute);margin:4px 0 0">題目依考選部歷屆試題改寫，原題請見<a href="${MOEX_Q}" target="_blank" rel="noopener">考選部考畢試題查詢</a>。</p>` : ''}
   ${ESSAY_NOTE}${archHtml(q)}<textarea id="eans" class="eans" maxlength="${ESSAY_MAX}" placeholder="在這裡作答。建議分點寫：一、… 二、…，每點先寫關鍵字，再補一兩句說明。" oninput="essayInput()">${esc(d)}</textarea>${micHtml('eans')}${drawHtml('E_' + q.id)}
   <div class="ecount"><span id="ecnt">${d.length}</span> / ${ESSAY_MAX} 字　草稿會自動存在這台裝置</div>
-  <div class="row"><button class="btn pri" id="egrade" onclick="essayGrade()">📤 交卷批改</button><button class="btn" onclick="essaySelf()">✅ 對照要點自己評分</button><button class="btn ghost" onclick="essayHome(essaySubj)">回題目列表</button></div></div><div id="efb"></div>` + sponsor();
+  <div class="row"><button class="btn pri" id="egrade" onclick="essayGrade()">📤 交卷批改</button><button class="btn ghost" onclick="essayHome(essaySubj)">回題目列表</button></div></div><div id="efb"></div>` + sponsor();
   drawAutoOpen('E_' + q.id); window.scrollTo(0, 0);
   say('think', `先想一下這題要點大概有幾個，再分點寫。${gradeApi() ? '' : '<br>（AI 批改服務尚未設定，交卷後會改成對照要點自己評分。）'}`);
 }
@@ -7801,7 +7801,7 @@ async function essayGrade() {
   try {
     const r = await fetch(api + '/grade', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout ? AbortSignal.timeout(75000) : undefined,
-      body: JSON.stringify({ q: { title: q.title, score: q.score, points: q.pts.map(p => ({ t: p[0], s: p[1] })), ref: q.ref.replace(/<br>/g, '\n'), type: qTypeForGrade(q), ...lawForAI(q) }, answer: ans, image: (await photoMerged('eans', ans)) || undefined })
+      body: JSON.stringify({ q: { title: q.title, score: q.score, points: q.pts.map(p => ({ t: p[0], s: p[1] })), ref: q.ref.replace(/<br>/g, '\n'), type: qTypeForGrade(q), ...lawForAI(q) }, answer: ans, image: (await photoMerged('eans', ans, 'E_' + q.id)) || undefined })
     });
     essayLast = { q, ans };
     const j = await r.json().catch(() => ({}));
@@ -7810,7 +7810,7 @@ async function essayGrade() {
     essayResult(q, pts, { ai: true, comment: j.comment, tips: j.tips || [], engine: j.engine, arch: archMerge(q, j.arch, ans) });
   } catch (e) {
     btn.disabled = false; btn.textContent = '📤 交卷批改'; essayFailE = e;
-    $('#efb').innerHTML = aiFailHtml(e, 'essayGrade()', "essaySelf(aiMsg(essayFailE))"); $('#efb').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    $('#efb').innerHTML = aiFailHtml(e, 'essayGrade()', ''); $('#efb').scrollIntoView({ behavior: 'smooth', block: 'center' });
     say('stand', '這次 AI 沒有順利批改，答案都還在。可以按「重試」，或先自己對照要點評分。'); gcEv('ai-fail-' + (e.status || e.name || 'x'), 'AI 批改失敗');
   }
 }
@@ -7819,16 +7819,8 @@ async function essayGrade() {
 function essaySelf(why) {
   voiceStop(); const q = essayCur; if (!q) return;
   const t = $('#eans'); if (t) essayDraft(q.id, t.value);
-  $('#efb').innerHTML = `<div class="panel"><h2>✅ 對照評分要點自己評分</h2>${why ? `<p class="enote" style="margin-top:0">${why}</p>` : ''}<p style="font-size:14px;color:var(--mute);margin-top:0">逐點檢查你的答案：寫完整且正確選「完整」，只寫到關鍵字或說明不完整選「部分」（給一半），沒寫到或寫錯選「沒寫」。請誠實評分，才知道要補哪裡。</p>
-  ${q.pts.map((p, i) => `<div class="ept"><div><b>${i + 1}.</b> ${esc(p[0])} <small>（${p[1]} 分）</small></div><div class="eself" role="radiogroup">${[['full', '完整'], ['half', '部分'], ['none', '沒寫']].map(([v, n]) => `<label><input type="radio" name="es${i}" value="${v}"${v === 'none' ? ' checked' : ''}> ${n}</label>`).join('')}</div></div>`).join('')}
-  <div class="row"><button class="btn pri" onclick="essaySelfDone()">計算分數並看參考答案</button></div></div>`;
+  $('#efb').innerHTML = `<div class="panel"><h2>⏸ 這次還沒批改</h2>${why ? `<p class="enote" style="margin-top:0">${why}</p>` : ''}<p style="font-size:14px;margin-top:0">答案和畫的圖都已保留在這台裝置，稍後再按「重新送 AI 批改」即可，不用重寫。</p><div class="row"><button class="btn pri" onclick="essayGrade()">🔁 重新送 AI 批改</button></div><details style="margin-top:10px"><summary>📖 先看評分要點與參考解析（非官方）</summary><ol style="font-size:14px">${q.pts.map(p => `<li>${esc(p[0])}（${p[1]} 分）</li>`).join('')}</ol><div style="font-size:14px">${q.ref}</div></details></div>`;
   $('#efb').scrollIntoView({ behavior: 'smooth' });
-  say('pointup', '對照每個要點，看看自己寫到幾成。');
-}
-function essaySelfDone() {
-  const q = essayCur;
-  const pts = q.pts.map((p, i) => { const v = (document.querySelector(`input[name="es${i}"]:checked`) || {}).value; return { got: v === 'full' ? p[1] : v === 'half' ? p[1] / 2 : 0, max: p[1], note: v === 'full' ? '自評：完整' : v === 'half' ? '自評：部分' : '自評：沒寫到' }; });
-  const t = $('#eans'); essayResult(q, pts, { ai: false, arch: archLocal(q, t ? t.value : '') });
 }
 
 function essayRec(q, total, pts, arch) {
@@ -7993,7 +7985,7 @@ async function essayStability(first) {
   try {
     for (let k = 0; k < 2; k++) {
       out.textContent = `⏳ 第 ${k + 2} 次批改中…`;
-      const g = await gradeOne(L.q, L.ans, await photoMerged('eans', L.ans));
+      const g = await gradeOne(L.q, L.ans, await photoMerged('eans', L.ans, 'E_' + L.q.id));
       sc.push(Math.round(g.pts.reduce((a, p) => a + p.got, 0) * 2) / 2);
     }
   } catch (e) { out.innerHTML = `<p class="enote" role="alert">${aiMsg(e)}</p>`; b.disabled = false; return; }
@@ -8237,7 +8229,7 @@ async function paperSubmit() {
     if (!ans[n]) { c.res[n] = { pts: q.pts.map(x => ({ got: 0, max: x[1], note: '空白' })), ai: true, empty: true }; continue; }
     if (c.quota) { c.res[n] = { self: true, err: 'quota', e: new Error(`${SPON_MSG}（免費版今天 ${FREE_AI} 次 AI 已用完，明天恢復）`) }; continue; }
     prog.textContent = `⏳ 批改第 ${n + 1} / ${qs.length} 題…`;
-    try { const g = await gradeOne(q, ans[n], await photoMerged('pa' + n, ans[n])); c.res[n] = { pts: g.pts, ai: true, comment: g.comment, tips: g.tips, arch: g.arch }; }
+    try { const g = await gradeOne(q, ans[n], await photoMerged('pa' + n, ans[n], 'P_' + c.p.id + '_' + q.id)); c.res[n] = { pts: g.pts, ai: true, comment: g.comment, tips: g.tips, arch: g.arch }; }
     catch (e) { c.res[n] = { self: true, err: String(e.message || e).slice(0, 80), e }; }
   }
   prog.textContent = '';
@@ -8258,7 +8250,7 @@ async function paperRetry() {
   for (let n = 0; n < qs.length; n++) {
     if (!c.res[n] || !c.res[n].self) continue; const a = ($('#pa' + n).value || '').trim();
     prog.textContent = `⏳ 重新批改第 ${n + 1} 題…`;
-    try { const g = await gradeOne(qs[n], a, await photoMerged('pa' + n, a)); c.res[n] = { pts: g.pts, ai: true, comment: g.comment, tips: g.tips, arch: g.arch }; }
+    try { const g = await gradeOne(qs[n], a, await photoMerged('pa' + n, a, 'P_' + c.p.id + '_' + qs[n].id)); c.res[n] = { pts: g.pts, ai: true, comment: g.comment, tips: g.tips, arch: g.arch }; }
     catch (e) { c.res[n] = { self: true, err: String(e.message || e).slice(0, 80), e }; }
   }
   prog.textContent = ''; if (c.res.some(r => r.self)) return paperSelf(); paperResult();
@@ -8269,19 +8261,14 @@ async function quickRetry() {
   for (let n = 0; n < c.qs.length; n++) {
     if (!c.res[n] || !c.res[n].self) continue; const a = ($('#qa' + n).value || '').trim();
     prog.textContent = `⏳ 重新批改第 ${n + 1} 題…`;
-    try { c.res[n] = await gradeOne(c.qs[n], a, await photoMerged('qa' + n, a)); } catch (e) { c.res[n] = { self: true, err: String(e.message || e).slice(0, 80), e }; }
+    try { c.res[n] = await gradeOne(c.qs[n], a, await photoMerged('qa' + n, a, 'Q' + n)); } catch (e) { c.res[n] = { self: true, err: String(e.message || e).slice(0, 80), e }; }
   }
   prog.textContent = ''; const bad = c.res.some(r => r.self); if (!bad) return quickResult(); quickShowSelf();
 }
 function paperSelf() {
-  const c = paperCur, qs = c.p.qs.map(essayById), bad = c.res.map((r, n) => r.self ? n : -1).filter(n => n >= 0);
-  $('#pfb').innerHTML = `<div class="panel"><h2>✅ 部分題目需自己評分</h2>${aiFailHtml(c.res[bad[0]].e, 'paperRetry()', '', '')}<p style="font-size:14px">或在下方對照評分要點自己評分這 ${bad.length} 題：</p>${bad.map(n => `<h3 style="margin:14px 0 4px">第 ${n + 1} 題（${qs[n].score} 分）</h3>${qs[n].pts.map((pt, i) => `<div class="ept"><div><b>${i + 1}.</b> ${esc(pt[0])} <small>（${pt[1]} 分）</small></div><div class="eself">${[['full', '完整'], ['half', '部分'], ['none', '沒寫']].map(([v, l]) => `<label><input type="radio" name="ps${n}_${i}" value="${v}"${v === 'none' ? ' checked' : ''}> ${l}</label>`).join('')}</div></div>`).join('')}`).join('')}<div class="row"><button class="btn pri" onclick="paperSelfDone()">計算總分</button></div></div>`;
+  const c = paperCur, bad = c.res.map((r, n) => r.self ? n : -1).filter(n => n >= 0);
+  $('#pfb').innerHTML = `<div class="panel"><h2>⏸ 第 ${bad.map(n => n + 1).join('、')} 題還沒批改</h2>${aiFailHtml(c.res[bad[0]].e, 'paperRetry()', '', '')}<p style="font-size:14px">答案與畫的圖都已保留，按「重試」只會重新批改這 ${bad.length} 題，其他題的分數不會重算。</p></div>`;
   $('#pfb').scrollIntoView({ behavior: 'smooth' });
-}
-function paperSelfDone() {
-  const c = paperCur, qs = c.p.qs.map(essayById);
-  c.res = c.res.map((r, n) => !r.self ? r : { pts: qs[n].pts.map((pt, i) => { const v = (document.querySelector(`input[name="ps${n}_${i}"]:checked`) || {}).value; return { got: v === 'full' ? pt[1] : v === 'half' ? pt[1] / 2 : 0, max: pt[1], note: '自評' }; }), ai: false });
-  paperResult();
 }
 // ---------- 交卷後：整體解析（失分結構）＋推薦下一步 ----------
 const paperSubj = p => (essayById(p.qs[0]) || {}).subj;
@@ -8357,10 +8344,24 @@ function micHtml(id) {
 // 拍照作答的原始照片：交卷時合併成一張附給 AI，避免辨識錯字被扣分（只在記憶體，不儲存）
 const PHOTO = {};
 const photoValid = (id, ans) => (PHOTO[id] || []).some(x => String(ans || '').includes(x.txt.slice(0, 15)));
-async function photoMerged(id, ans) {
-  if (!photoValid(id, ans)) { delete PHOTO[id]; return null; }
+// 讀取「畫圖輔助」的圖；整張空白就當沒畫
+async function drawImg(key) {
+  if (!key) return null;
+  let d = null; try { d = localStorage.getItem('pe_draw:' + key); } catch (e) {}
+  if (!d) return null;
+  const im = await new Promise(ok => { const x = new Image(); x.onload = () => ok(x); x.onerror = () => ok(null); x.src = d; });
+  if (!im) return null;
+  const c = document.createElement('canvas'); c.width = 180; c.height = 112; const g = c.getContext('2d'); g.drawImage(im, 0, 0, 180, 112);
+  const a = g.getImageData(0, 0, 180, 112).data; let ink = 0; for (let i = 0; i < a.length; i += 4) if (a[i] + a[i + 1] + a[i + 2] < 600) ink++;
+  return ink > 15 ? im : null;
+}
+async function photoMerged(id, ans, dkey) {
+  const hasP = photoValid(id, ans); if (!hasP) delete PHOTO[id];
+  const dim = await drawImg(dkey).catch(() => null);
+  if (!hasP && !dim) return null;
   try {
-    const ims = await Promise.all(PHOTO[id].map(x => new Promise((ok, ng) => { const im = new Image(); im.onload = () => ok(im); im.onerror = ng; im.src = x.image; })));
+    const ims = hasP ? await Promise.all(PHOTO[id].map(x => new Promise((ok, ng) => { const im = new Image(); im.onload = () => ok(im); im.onerror = ng; im.src = x.image; }))) : [];
+    if (dim) ims.push(dim);
     const W = 1000, hs = ims.map(im => im.height * W / im.width), H = hs.reduce((a, b) => a + b, 0), k = Math.min(1, 3200 / H);
     const c = document.createElement('canvas'); c.width = Math.round(W * k); c.height = Math.round(H * k);
     const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
@@ -8644,7 +8645,7 @@ function drawHtml(key) {
   ${['#1f2a37', '#d93025', '#1a73e8'].map((c, i) => `<button type="button" class="dcol${i ? '' : ' on'}" style="background:${c}" aria-label="顏色" onclick="drawColor('${key}','${c}',this)"></button>`).join('')}
   <input id="dt_${key}" class="dtext" placeholder="文字工具：先輸入文字，再點畫布放上去"><button type="button" onclick="drawUndo('${key}')">↶ 復原</button><button type="button" onclick="drawClear('${key}')">🗑 清除</button></div>
   <canvas id="dc_${key}" class="dcanvas" width="900" height="560"></canvas>
-  <small style="color:var(--mute)">圖只存在這台裝置，<b>不會送 AI 批改</b>；請在答案文字中用一兩句說明圖的重點（例如：頂端事件為…，由 A 與 B 經 AND 閘造成）。正式考試請照樣畫在試卷上。</small></div></div>`;
+  <small style="color:var(--mute)">交卷時<b>圖會一起送 AI 批改</b>，失誤樹、流程圖、示意圖畫得正確可以得分；文字中再用一兩句說明圖的重點更穩。正式考試請照樣畫在試卷上。</small></div></div>`;
 }
 function drawState(key) {
   if (DRAW[key]) return DRAW[key];
@@ -8964,7 +8965,7 @@ async function quickSubmit() {
     const q = c.qs[n];
     if (ans[n].length < 10) { c.res[n] = { pts: q.pts.map(x => ({ got: 0, max: x[1], note: '未作答' })), empty: true }; continue; }
     prog.textContent = `⏳ 批改第 ${n + 1} / ${c.qs.length} 題…`;
-    try { c.res[n] = await gradeOne(q, ans[n], await photoMerged('qa' + n, ans[n])); } catch (e) { c.res[n] = { self: true, err: String(e.message || e).slice(0, 80), e }; }
+    try { c.res[n] = await gradeOne(q, ans[n], await photoMerged('qa' + n, ans[n], 'Q' + n)); } catch (e) { c.res[n] = { self: true, err: String(e.message || e).slice(0, 80), e }; }
   }
   prog.textContent = '';
   if (!c.res.some(r => r.self)) return quickResult();
@@ -8972,13 +8973,8 @@ async function quickSubmit() {
 }
 function quickShowSelf() {
   const c = quickCur, bad = c.res.map((r, n) => r.self ? n : -1).filter(n => n >= 0);
-  $('#qfb').innerHTML = `<div class="panel"><h2>✅ 對照要點自己評分</h2>${aiFailHtml(c.res[bad[0]].e, 'quickRetry()', '', '')}<p style="font-size:14px">或在下方對照要點勾選你有講到的程度：</p>${bad.map(n => `<h3 style="margin:12px 0 4px">第 ${n + 1} 題</h3>${c.qs[n].pts.map((pt, i) => `<div class="ept"><div><b>${i + 1}.</b> ${esc(pt[0])} <small>（${pt[1]} 分）</small></div><div class="eself">${[['full', '完整'], ['half', '部分'], ['none', '沒講到']].map(([v, l]) => `<label><input type="radio" name="qs${n}_${i}" value="${v}"${v === 'none' ? ' checked' : ''}> ${l}</label>`).join('')}</div></div>`).join('')}`).join('')}<div class="row"><button class="btn pri" onclick="quickSelfDone()">算出技師程度</button></div></div>`;
+  $('#qfb').innerHTML = `<div class="panel"><h2>⏸ 第 ${bad.map(n => n + 1).join('、')} 題還沒批改</h2>${aiFailHtml(c.res[bad[0]].e, 'quickRetry()', '', '')}<p style="font-size:14px">答案與畫的圖都已保留，按「重試」只會重新批改沒改到的題目。</p></div>`;
   $('#qfb').scrollIntoView({ behavior: 'smooth' });
-}
-function quickSelfDone() {
-  const c = quickCur;
-  c.res = c.res.map((r, n) => !r.self ? r : { pts: c.qs[n].pts.map((pt, i) => { const v = (document.querySelector(`input[name="qs${n}_${i}"]:checked`) || {}).value; return { got: v === 'full' ? pt[1] : v === 'half' ? pt[1] / 2 : 0, max: pt[1], note: '自評' }; }), selfd: true });
-  quickResult();
 }
 function quickResult() {
   const c = quickCur, qs = c.qs;
