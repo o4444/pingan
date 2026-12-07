@@ -7790,7 +7790,7 @@ let essayFailE = null;
 async function essayGrade() {
   voiceStop(); const q = essayCur, t = $('#eans'); if (!q || !t) return;
   const ans = t.value.trim();
-  if (ans.length < 20) { say('stand', '答案太短了，至少寫幾個重點再交卷喔！'); t.focus(); return; }
+  if (ans.length < 20 && !(await drawImg('E_' + q.id)) && !photoValid('eans', ans)) { say('stand', '答案太短了，至少寫幾個重點，或在畫圖輔助畫出答案再交卷喔！'); t.focus(); return; }
   essayDraft(q.id, t.value); gcEv('essay-submit', '單題申論交卷');
   const api = gradeApi();
   if (!api) return essaySelf('AI 批改服務尚未設定，先對照評分要點自己評分。');
@@ -8226,7 +8226,7 @@ async function paperSubmit() {
   say('tablet', '整份考卷批改中，一題一題來，請稍等…');
   for (let n = 0; n < qs.length; n++) {
     const q = qs[n];
-    if (!ans[n]) { c.res[n] = { pts: q.pts.map(x => ({ got: 0, max: x[1], note: '空白' })), ai: true, empty: true }; continue; }
+    if (!ans[n] && !(await drawImg('P_' + c.p.id + '_' + q.id))) { c.res[n] = { pts: q.pts.map(x => ({ got: 0, max: x[1], note: '空白' })), ai: true, empty: true }; continue; }
     if (c.quota) { c.res[n] = { self: true, err: 'quota', e: new Error(`${SPON_MSG}（免費版今天 ${FREE_AI} 次 AI 已用完，明天恢復）`) }; continue; }
     prog.textContent = `⏳ 批改第 ${n + 1} / ${qs.length} 題…`;
     try { const g = await gradeOne(q, ans[n], await photoMerged('pa' + n, ans[n], 'P_' + c.p.id + '_' + q.id)); c.res[n] = { pts: g.pts, ai: true, comment: g.comment, tips: g.tips, arch: g.arch }; }
@@ -8963,7 +8963,7 @@ async function quickSubmit() {
   c.res = []; const prog = $('#qprog'); say('tablet', '批改中，稍等一下…');
   for (let n = 0; n < c.qs.length; n++) {
     const q = c.qs[n];
-    if (ans[n].length < 10) { c.res[n] = { pts: q.pts.map(x => ({ got: 0, max: x[1], note: '未作答' })), empty: true }; continue; }
+    if (ans[n].length < 10 && !(await drawImg('Q' + n)) && !photoValid('qa' + n, ans[n])) { c.res[n] = { pts: q.pts.map(x => ({ got: 0, max: x[1], note: '未作答' })), empty: true }; continue; }
     prog.textContent = `⏳ 批改第 ${n + 1} / ${c.qs.length} 題…`;
     try { c.res[n] = await gradeOne(q, ans[n], await photoMerged('qa' + n, ans[n], 'Q' + n)); } catch (e) { c.res[n] = { self: true, err: String(e.message || e).slice(0, 80), e }; }
   }
