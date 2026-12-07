@@ -553,12 +553,16 @@ function checkGrade(body) {
   // 法規版本：前端依本站法規版本表帶入「法規名稱（115.06.30 修正）」，讓 AI 引用時標示版本
   const laws = Array.isArray(q.laws) ? q.laws.slice(0, 12).map((x) => str(x, 60)).filter(Boolean) : [];
   const lawNote = str(q.lawNote, 600) || "";
-  return { title, ref, answer, score, points, type, laws, lawNote };
+  const exam = q.exam === "skillA" ? "skillA" : "";
+  return { title, ref, answer, score, points, type, laws, lawNote, exam };
 }
+
+// 考試別：甲級術科小家教（ja/）帶 exam: "skillA"，其餘為技師
+const examRole = (g) => g.exam === "skillA" ? "台灣技術士技能檢定職業安全管理甲級、職業衛生管理甲級術科" : "台灣專門職業及技術人員高等考試（工業安全技師、職業衛生技師）";
 
 function modelPrompt(g) {
   return [
-    "你是台灣專門職業及技術人員高等考試（工業安全技師／職業衛生技師）的資深閱卷委員。請依下列題目、評分要點與參考答案，寫一份考生在考場可拿高分的「示範答案」。",
+    "你是" + examRole(g) + "的資深閱卷委員。請依下列題目、評分要點與參考答案，寫一份考生在考場可拿高分的「示範答案」。",
     "規則：",
     "1. 用繁體中文，考場答題格式：開頭一段破題（定義或背景，若有法源寫出法規名稱與條次），再用「一、二、三、」分點作答，必要時用「(一)(二)」細分，最後一段結論或管理建議。",
     "2. 每個評分要點都要涵蓋，每點寫出關鍵詞再用一兩句說明或舉例；計算題寫出公式、代入、單位與答案。",
@@ -579,7 +583,7 @@ function modelPrompt(g) {
 
 function gradePrompt(g, withImage) {
   return [
-    "你是台灣專門職業及技術人員高等考試（工業安全技師、職業衛生技師）的資深閱卷委員，請嚴格依「評分要點」批改考生申論題答案。",
+    "你是" + examRole(g) + "的資深閱卷委員，請嚴格依「評分要點」批改考生" + (g.exam === "skillA" ? "術科問答題答案。題目若要求列舉固定項數，考生列出足夠且正確的項目即可拿滿該要點，條列簡答不必長篇說明。" : "申論題答案。"),
     "評分規則：",
     "1. 每個要點只能給 0 到該要點配分之間的分數，以 0.5 分為單位。",
     "2. 考生沒寫到或寫錯就給 0；只寫關鍵字、沒有說明或說明不完整，給部分分數；寫完整且正確才給滿分。",
