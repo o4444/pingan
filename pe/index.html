@@ -8185,7 +8185,7 @@ function aiMsg(e) {
   if (e && (e.name === 'TimeoutError' || e.name === 'AbortError') || /timed? ?out|逾時/i.test(m)) return '⏱️ AI 回應逾時：可能是網路較慢或服務忙碌，稍等一下再按「重試」。';
   if (navigator.onLine === false) return '📶 目前沒有網路連線：請確認 Wi-Fi 或行動數據，連上後再按「重試」。';
   if ((e && e.name === 'TypeError') || /Failed to fetch|NetworkError|Load failed|network/i.test(m)) return '📶 連不到 AI 服務：可能網路不穩，或公司／學校網路擋住批改網址。可改用行動數據後按「重試」。';
-  if (s === 429 || /額度|頻繁/.test(m)) return /今天|每日|daily|用完/i.test(m) ? '📊 今天的 AI 額度已經用完，明天會恢復；現在可以先對照評分要點自己評分。' : '⏳ 送出太頻繁了：請等約 1 分鐘再按「重試」。';
+  if (s === 429 || /額度|頻繁/.test(m)) return /今天|每日|daily|用完/i.test(m) ? '📊 今天的 AI 額度已經用完，明天會恢復；答案已保留，明天再按「重試」即可。' : '⏳ 送出太頻繁了：請等約 1 分鐘再按「重試」。';
   if (s >= 500) return `🛠️ AI 服務暫時忙碌（錯誤碼 ${s}），稍後按「重試」通常就會好。`;
   return `⚠️ AI 這次沒有完成（${esc(m.slice(0, 60))}），可以按「重試」或先自己評分。`;
 }
