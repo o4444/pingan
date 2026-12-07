@@ -43,11 +43,16 @@
  *   POST /grade     { q: { title, score, points: [{ t, s }], ref, type?: { n, secs: [段落] }, laws?: ["法規名稱（115.06.30 修正）"], lawNote? }, answer }
  *                   → { points: [{ i, got, max, note, fix, err? (觀念|法條|計算|架構) }], total, max, comment, tips, arch?: [{ i, ok, why }], engine }
  *                   技師申論題 AI 批改（pe/ 小家教）：提示詞在這裡組，只回逐要點分數 JSON，不能當一般 AI 代理
- *   POST /redeem    { code } → { ok }：截圖解鎖成功時發的跨裝置解鎖碼（HMAC 驗證，不存資料）
+ *   POST /redeem    { code } → { ok, token? }：驗證解鎖碼（截圖解鎖發的 14 碼或作者發的碼），成功時發贊助權杖
+ *   /grade、/ocr、/model 另可帶 { dev, batch, tok }：有效權杖不限次數；否則每裝置每天 5 次（同 batch 算一次）、
+ *                   每 IP 每天 IP_DAILY_LIMIT 次（預設 100，可在後台變數調整），超過回 429 { quota }（見 quota.js）
  *   POST /model     { q } → { text, engine }：技師申論題「高分示範答案」（依評分要點與參考答案改寫成考場答題格式）
  *   POST /ocr       { image(dataURL) } → { text, engine }
  *                   拍照批改：辨識手寫申論答案照片為文字（提示詞固定在這裡，照片不儲存）
  */
+
+import { PeQuota, isAuthorCode, ipKey } from "./quota.js";
+export { PeQuota };
 
 const DEFAULT_ORIGINS = "https://o4444.github.io";
 const MAX_BODY_BYTES = 4_500_000;
@@ -75,6 +80,8 @@ const OPENAI_LIKE = {
   openrouter: ["https://openrouter.ai/api/v1/chat/completions", "OPENROUTER_API_KEY", "OPENROUTER_MODEL", false],
 };
 
+const peStub = (env) => (env.QUOTA ? env.QUOTA.get(env.QUOTA.idFromName("main")) : null);
+const issueToken = async (env) => { try { const s = peStub(env); return s ? await s.issue() : undefined; } catch { return undefined; } };
 const dailyLimit = (env) => Math.max(1, parseInt(env.DAILY_LIMIT || "100", 10) || 100);
 
 export default {
@@ -103,6 +110,7 @@ async function handle(req, env) {
         engines: autoChain(env, "main").map((s) => s.name),
         perIpDailyLimit: env.RL ? dailyLimit(env) : null,
         perIpMinuteLimit: env.RLM ? true : null,
+        peQuota: !!env.QUOTA,
       }), { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
     }
 
@@ -159,9 +167,11 @@ async function handle(req, env) {
     } catch {
       return json({ error: "bad json" }, 400);
     }
-    if (route === "redeem") return json({ ok: await checkCode(env, body && body.code) });
+    if (!body || typeof body !== "object") return json({ error: "bad json" }, 400);
     let p, provider, stage = "main", grade = null, unlock = false, ocr = false, model = false;
-    if (route === "unlock" || route === "ocr") {
+    if (route === "redeem") {
+      /* 下面限速後處理，避免被暴力猜碼 */
+    } else if (route === "unlock" || route === "ocr") {
       const m = typeof body.image === "string" && body.image.length <= MAX_IMAGE_CHARS
         ? body.image.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/) : null;
       if (!m) return json({ error: "bad image" }, 400);
@@ -207,6 +217,11 @@ async function handle(req, env) {
       } catch { /* 綁定故障時不阻擋服務 */ }
     }
 
+    if (route === "redeem") {
+      const ok = (await isAuthorCode(body.code)) || (await checkCode(env, body.code));
+      return json(ok ? { ok, token: await issueToken(env) } : { ok });
+    }
+
     // 每個 IP 每日次數上限（有綁定 KV「RL」才啟用；IP 只存雜湊；計數非原子操作，僅作概略限制）
     if (env.RL) {
       const limit = dailyLimit(env);
@@ -219,11 +234,34 @@ async function handle(req, env) {
       } catch { /* KV 故障或超過免費寫入次數時不阻擋服務 */ }
     }
 
+    // 技師小家教免費額度（Durable Object「QUOTA」）；綁定故障時不阻擋服務
+    let spent = null;
+    const quota = route === "grade" || route === "ocr" || route === "model" ? peStub(env) : null;
+    if (quota) {
+      try {
+        if (!(body.tok && (await quota.verify(body.tok)))) {
+          const id = (v) => (typeof v === "string" && /^[A-Za-z0-9-]{8,64}$/.test(v) ? v : "");
+          const u = {
+            dev: id(body.dev) && (await sha("dev:" + body.dev)),
+            batch: id(body.batch) || "none",
+            ip: await sha(ipKey(req.headers.get("CF-Connecting-IP") || "unknown")),
+            ipLimit: Math.max(1, parseInt(env.IP_DAILY_LIMIT || "100", 10) || 100),
+          };
+          const t = await quota.take(u);
+          if (!t.ok) {
+            return json({ error: "free quota", quota: t.why, detail: t.why === "ip" ? "這個網路今天的免費 AI 次數已用完" : "今天的免費 AI 次數已用完" }, 429);
+          }
+          spent = { ...u, day: t.day };
+        }
+      } catch { /* 不阻擋 */ }
+    }
+    const refund = async () => { if (spent) try { await quota.refund(spent); } catch { /* 忽略 */ } };
+
     try {
       if (unlock) {
         const r = await runAuto(env, stage, p, (t) => !!parseJSON(t));
         const u = await judgeUnlock(env, parseJSON(r.text), p.b64);
-        if (u.ok) u.code = await makeCode(env);
+        if (u.ok) { u.code = await makeCode(env); u.token = await issueToken(env); }
         return json(u);
       }
       if (ocr) {
@@ -233,7 +271,7 @@ async function handle(req, env) {
         catch (e) {
           if (e && e.status === 429) throw e;
           try { r = await runAuto(env, stage, { ...p, prompt: OCR_PROMPT2 }, (t) => { const j = parseJSON(t); return !!j && typeof j.text === "string" && j.text.trim().length >= 2; }); }
-          catch (e2) { return json({ text: "", unclear: true, engine: "none", detail: String((e2 && e2.detail) || "").slice(0, 200) }); }
+          catch (e2) { await refund(); return json({ text: "", unclear: true, engine: "none", detail: String((e2 && e2.detail) || "").slice(0, 200) }); }
         }
         const j = parseJSON(r.text);
         return json({ text: String(j.text).replace(/\r/g, "").trim().slice(0, GRADE_MAX.answer), unclear: !!j.unclear, engine: r.engine });
@@ -250,6 +288,7 @@ async function handle(req, env) {
       const text = await callProvider(provider, env, p);
       return json({ text, engine: provider });
     } catch (e) {
+      await refund();
       const status = e && e.status === 429 ? 429 : 502;
       return json({ error: "upstream failed", detail: String((e && e.detail) || "").slice(0, 300) }, status);
     }
@@ -298,15 +337,17 @@ async function judgeUnlock(env, o, b64) {
   if (!d && String(o.order_id || "").replace(/\s/g, "").length < 4) why.push("看不到日期，也看不到贊助編號");
   if (o.suspicious) why.push("截圖疑似經過修改");
   if (why.length) return { ok: false, why };
-  // 防止同一張圖或同一筆訂單重複使用（有綁定 KV「PRO」才啟用，只存雜湊）
-  if (env.PRO) {
+  // 防止同一張圖或同一筆訂單重複使用（只存雜湊）
+  const store = peStub(env);
+  if (store) {
+    let fresh = true;
     try {
       const ks = ["img:" + (await sha(b64.slice(0, 200000)))];
       const oid = String(o.order_id || "").replace(/\s/g, "");
       if (oid.length >= 4) ks.push("ord:" + (await sha(oid)));
-      for (const k of ks) if (await env.PRO.get(k)) return { ok: false, why: ["這張截圖／這筆贊助已經用來解鎖過了"] };
-      for (const k of ks) await env.PRO.put(k, "1");
-    } catch { /* KV 故障時不阻擋 */ }
+      fresh = await store.claim(ks);
+    } catch { /* 故障時不阻擋 */ }
+    if (!fresh) return { ok: false, why: ["這張截圖／這筆贊助已經用來解鎖過了，請改輸入當時拿到的解鎖碼"] };
   }
   return { ok: true, amount: amt };
 }

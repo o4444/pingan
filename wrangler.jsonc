@@ -14,6 +14,9 @@
 	"keep_vars": true,
 	"observability": { "enabled": false },
 	"ai": { "binding": "AI" },
+	// 技師小家教的免費額度與贊助權杖（hazard-worker/src/quota.js）；部署時自動建立，migrations 請勿刪改
+	"durable_objects": { "bindings": [{ "name": "QUOTA", "class_name": "PeQuota" }] },
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["PeQuota"] }],
 	"unsafe": {
 		"bindings": [
 			{ "name": "RLM", "type": "ratelimit", "namespace_id": "4401", "simple": { "limit": 20, "period": 60 } }
