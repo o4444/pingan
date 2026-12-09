@@ -46,7 +46,7 @@
  *                   → { points: [{ i, got, max, note, fix, err? (觀念|法條|計算|架構) }], total, max, comment, tips, arch?: [{ i, ok, why }], engine }
  *                   技師申論題 AI 批改（pe/ 小家教）：提示詞在這裡組，只回逐要點分數 JSON，不能當一般 AI 代理
  *   POST /redeem    { code } → { ok, token? }：驗證解鎖碼（截圖解鎖發的 14 碼或作者發的碼），成功時發贊助權杖
- *   /grade、/ocr、/model 另可帶 { dev, batch, tok }：有效權杖不限次數；否則每裝置每天 5 次（同 batch 算一次）、
+ *   /grade、/ocr、/model 另可帶 { dev, batch, tok }：有效權杖不限次數；否則每裝置每天 5 題（一題算一次；讀照片不扣題數，每天最多 20 張）、
  *                   每 IP 每天 IP_DAILY_LIMIT 次（預設 100，可在後台變數調整），超過回 429 { quota }（見 quota.js）
  *   GET  /usage     → 每天 AI 用量頁（手機可看）；全站用到 AI_FREE_STOP 次（預設 500）就暫停免費使用者，留給贊助者
  *   POST /model     { q } → { text, engine }：技師申論題「高分示範答案」（依評分要點與參考答案改寫成考場答題格式）
@@ -258,13 +258,14 @@ async function handle(req, env) {
           const u = {
             dev: id(body.dev) && (await sha("dev:" + body.dev)),
             batch: id(body.batch) || "none",
+            kind: route === "ocr" ? "#ocr" : "#use",
             ip: await sha(ipKey(req.headers.get("CF-Connecting-IP") || "unknown")),
             ipLimit: Math.max(1, parseInt(env.IP_DAILY_LIMIT || "100", 10) || 100),
             stop: freeStop(env),
           };
           const t = await quota.take(u);
           if (!t.ok) {
-            return json({ error: "free quota", quota: t.why, detail: t.why === "full" ? "今天全站的免費 AI 額度已用完" : t.why === "ip" ? "這個網路今天的免費 AI 次數已用完" : "今天的免費 AI 次數已用完" }, 429);
+            return json({ error: "free quota", quota: t.why, detail: t.why === "full" ? "今天全站的免費 AI 額度已用完" : t.why === "photo" ? "今天的免費讀照片張數已用完" : t.why === "ip" ? "這個網路今天的免費 AI 次數已用完" : "今天的免費 AI 次數已用完" }, 429);
           }
           spent = { ...u, day: t.day };
         }

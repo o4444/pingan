@@ -8236,7 +8236,7 @@ async function modelShow(id) {
       const r = await fetch(api + '/model', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: aiBody({ q: { title: q.title, score: q.score, points: q.pts.map(p => ({ t: p[0], s: p[1] })), ref: q.ref.replace(/<br>/g, '\n').replace(/<[^>]+>/g, ''), ...lawForAI(q) } }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.text) throw aiErr(r, j, '示範答案產生失敗');
-      t = j.text; try { localStorage.setItem(k, t); } catch (e) {}
+      aiUse(); t = j.text; try { localStorage.setItem(k, t); } catch (e) {}
     } catch (e) { out.innerHTML = `<p class="enote" role="alert">示範答案這次沒有產生。${aiMsg(e)}</p>`; b.disabled = false; b.textContent = '🔁 重試：看高分示範答案'; return; }
   }
   b.style.display = 'none'; gcEv('model-answer', '高分示範答案');
@@ -8456,7 +8456,7 @@ async function essayGrade() {
   essayDraft(q.id, t.value); gcEv('essay-submit', '單題申論交卷');
   const api = gradeApi();
   if (!api) return essaySelf('AI 批改服務尚未設定，先對照評分要點自己評分。');
-  if (!isPro() && aiLeft() <= 0) return essaySelf(`${SPON_MSG}<a onclick="unlockView()">前往贊助 ›</a><br><small>免費版今天 ${FREE_AI} 次 AI 已用完（明天恢復），也可以先對照評分要點自己評分。</small>`);
+  if (!isPro() && aiLeft() <= 0) return essaySelf(`${SPON_MSG}<a onclick="unlockView()">前往贊助 ›</a><br><small>免費版今天 ${FREE_AI} 題 AI 批改已用完（明天恢復），也可以先對照評分要點自己評分。</small>`);
   aiTake('單題批改');
   const btn = $('#egrade'); btn.disabled = true; btn.textContent = '⏳ AI 批改中…（約 10～40 秒）';
   $('#efb').innerHTML = explainWait + explainOne(q);
@@ -8470,7 +8470,7 @@ async function essayGrade() {
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.points) throw aiErr(r, j, 'AI 批改失敗');
     const pts = q.pts.map((p, i) => { const x = j.points.find(y => y.i === i) || {}; const got = Math.min(p[1], Math.max(0, Number(x.got) || 0)); return { got, max: p[1], note: x.note || '', fix: x.fix || '', err: x.err || '' }; });
-    essayResult(q, pts, { ai: true, comment: j.comment, tips: j.tips || [], engine: j.engine, arch: archMerge(q, j.arch, ans) });
+    aiUse(); essayResult(q, pts, { ai: true, comment: j.comment, tips: j.tips || [], engine: j.engine, arch: archMerge(q, j.arch, ans) });
   } catch (e) {
     btn.disabled = false; btn.textContent = '📤 交卷批改'; essayFailE = e;
     $('#efb').innerHTML = aiFailHtml(e, 'essayGrade()', '') + explainOne(q, 'AI 還沒批改，先對照解析看看漏了哪些要點。'); $('#efb').scrollIntoView({ behavior: 'smooth' });
@@ -8863,6 +8863,7 @@ function aiMsg(e) {
   const m = String((e && e.message) || e || ''), s = e && e.status;
   if (e && e.quota === 'pro') return '🔑 這台裝置的贊助解鎖還沒完成伺服器驗證，請<a onclick="unlockView()">重新輸入一次解鎖碼</a>，就能恢復不限次數（不用再贊助）；沒有解鎖碼請私訊作者補發。';
   if (e && e.quota === 'full') return `📊 今天全站的免費 AI 額度已用完，剩下的保留給贊助者，下午 3～4 點恢復。這次不扣你的免費次數，可以先對照解析。<a onclick="unlockView()">前往贊助 ›</a>`;
+  if (e && e.quota === 'photo') return '📷 今天的免費讀照片張數已用完，明天恢復。可以改用打字或語音作答。';
   if (e && e.quota) return `📊 ${e.quota === 'ip' ? '這個網路（同一個 Wi-Fi 或行動網路）' : ''}今天的免費 AI 次數已用完，明天恢復。${SPON_MSG}<a onclick="unlockView()">前往贊助 ›</a>`;
   if (e && (e.name === 'TimeoutError' || e.name === 'AbortError') || /timed? ?out|逾時/i.test(m)) return '⏱️ AI 回應逾時：可能是網路較慢或服務忙碌，稍等一下再按「重試」。';
   if (navigator.onLine === false) return '📶 目前沒有網路連線：請確認 Wi-Fi 或行動數據，連上後再按「重試」。';
@@ -8887,6 +8888,7 @@ function aiFailHtml(e, retry, self, selfLabel) {
 }
 async function gradeOne(q, ans, image) {
   const api = gradeApi(); if (!api) throw new Error('AI 批改服務尚未設定');
+  if (aiLeft() <= 0) throw Object.assign(new Error('今天的免費 AI 次數已用完'), { status: 429, quota: 'device' });
   for (let tries = 0; ; tries++) {
     const r = await fetch(api + '/grade', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout ? AbortSignal.timeout(75000) : undefined,
@@ -8895,7 +8897,7 @@ async function gradeOne(q, ans, image) {
     const j = await r.json().catch(() => ({}));
     if (r.status === 429 && tries < 2 && !/今天|每日|daily/i.test(j.detail || '')) { await new Promise(res => setTimeout(res, 20000)); continue; }
     if (!r.ok || !j.points) throw aiErr(r, j, 'AI 批改失敗');
-    return { pts: q.pts.map((p, i) => { const x = j.points.find(y => y.i === i) || {}; return { got: Math.min(p[1], Math.max(0, Number(x.got) || 0)), max: p[1], note: x.note || '', fix: x.fix || '', err: x.err || '' }; }), comment: j.comment || '', tips: (j.tips || []).filter(Boolean), arch: archMerge(q, j.arch, ans) };
+    aiUse(); return { pts: q.pts.map((p, i) => { const x = j.points.find(y => y.i === i) || {}; return { got: Math.min(p[1], Math.max(0, Number(x.got) || 0)), max: p[1], note: x.note || '', fix: x.fix || '', err: x.err || '' }; }), comment: j.comment || '', tips: (j.tips || []).filter(Boolean), arch: archMerge(q, j.arch, ans) };
   }
 }
 
@@ -8903,7 +8905,8 @@ async function paperSubmit() {
   const c = paperCur; if (!c || c.done) return; const p = c.p, qs = p.qs.map(essayById);
   const ans = qs.map((q, n) => ($('#pa' + n).value || '').trim());
   const empty = ans.map((a, n) => a ? 0 : n + 1).filter(Boolean);
-  if (empty.length && !confirmInline(`第 ${empty.join('、')} 題還沒寫，空白會以 0 分計。仍要交卷嗎？`)) return;
+  const todo = qs.length - empty.length, short = aiLeft() > 0 && todo > aiLeft();
+  if ((empty.length || short) && !confirmInline(`${empty.length ? `第 ${empty.join('、')} 題還沒寫，空白會以 0 分計。` : ''}${short ? `免費版一題算一次，今天還可批改 ${aiLeft()} 題，這份有 ${todo} 題要批改，超過的題目今天只會顯示解析。` : ''}仍要交卷嗎？`)) return;
   ans.forEach((a, n) => essayDraft('P:' + p.id + ':' + qs[n].id, $('#pa' + n).value));
   if (!isPro() && aiLeft() <= 0) { c.quota = true; } else { aiTake('整份考卷'); c.quota = false; }
   voiceStop(); c.done = true; clearInterval(paperTimer); gcEv('paper-submit', '年度考卷交卷'); c.mins = Math.round((Date.now() - c.start) / 60000);
@@ -8915,7 +8918,7 @@ async function paperSubmit() {
   for (let n = 0; n < qs.length; n++) {
     const q = qs[n];
     if (!ans[n] && !(await drawImg('P_' + c.p.id + '_' + q.id))) { c.res[n] = { pts: q.pts.map(x => ({ got: 0, max: x[1], note: '空白' })), ai: true, empty: true }; streamRow('pprog', n, q, c.res[n]); continue; }
-    if (c.quota) { c.res[n] = { self: true, err: 'quota', e: new Error(`${SPON_MSG}（免費版今天 ${FREE_AI} 次 AI 已用完，明天恢復）`) }; continue; }
+    if (c.quota) { c.res[n] = { self: true, err: 'quota', e: new Error(`${SPON_MSG}（免費版今天 ${FREE_AI} 題 AI 批改已用完，明天恢復）`) }; continue; }
     prog.textContent = `⏳ 批改第 ${n + 1} / ${qs.length} 題…`;
     try { const g = await gradeOne(q, ans[n], await photoMerged('pa' + n, ans[n], 'P_' + c.p.id + '_' + q.id)); c.res[n] = { pts: g.pts, ai: true, comment: g.comment, tips: g.tips, arch: g.arch }; streamRow('pprog', n, q, c.res[n]); }
     catch (e) { c.res[n] = { self: true, err: String(e.message || e).slice(0, 80), e }; }
@@ -9196,7 +9199,7 @@ function voiceToggle(id) {
 
 // ---------- 贊助解鎖：免費版開放最新年度整份考卷＋快速模式 3 次 ----------
 const PRO_H = ['3016851b03e7ef40769ac799','b4f6f39ff25048740209701e','10cc4587078be34f8100013d','b424e148e906680ad38768fa','7782bd06a4e60a4fbfc386c3','e8263d94bc26acd0a25a7b25','b239e17995ce317df559f07f','c3eb36fcbc2aef3a0d090c92','7f09056515744bf4f8248f9f','308c2ec70e99b99be13975c0','ca1e69d07e7639df852ca8e1','0fb78c7a15326a2922cb53fc','de389ae69190558f82c8083d','65a967ee85c83fd1d9f8a6e9','fdf1873e20194cc2af4c8f87','61b305de8993e282979da06b','609d4468550d7101d32b1143','c5d9c189a76d7f50d172e255','8f2d9f54ce4ad8c208b2c07f','0a6a33757f0660e4fa064211','7083f7090b6dd38898d8913c','e531dfd543558412c7c0d4fd','48d410482450719e266a3164','9fbc8ee2b8e68b643a14738a','58bdb0cf869fddc2b4dd446c','82ba3783f1af87bfd74623e3','39dc142c06ad2af1b1395b40','77583234be0e9323835bba1a','05a45da47a6b1247663c852b','ae2c4f135c6d9a3996d2415c','36426910418dfd057384591d','648abf60b82f7d87e8c1ea7a','a41bc7faa1fc9432e3702285','8f7669bfcbc5fe3ffe0ab0a3','1e936674efddfa7e013b0ec5','6786f37a2b43c18b77c80357','6f13f6eb3d8f7cc614cdbc33','5a3509b773053928dba19ab0','14e9af0254b8a537a49ef76d','dcc32aca399a310ccf572366','4d267da1548cc1a5b67e6232','f75fc0af037d6de1565a25cc','d8280441bdac4ef6a5ac8912','bf7dcb356a1f32eb120d2494','ca257aef39a95c768a6b140a','186a0d89ba98142239f6b1e0','de360aee671c751cbc78b7a3','3bdf052cf051d19159a0cc6a','7b4174d5696a182fe558ede2','5bdc6373eef2ec0f09870e62','3f75e55999e14db7673e7b0a','8c17e91dee68dd60ce0e7add','666507d9590a2e3dd27b395e','5ea607e392f5b6d635229b7d','ad7e880dbc1c77d0dd0f1097','4d44459579d7329dbb8f6ba4','53a20f9a6908e7b30b135cd6','ad9b808eedca8fd0097884b4','2223e0ad5998a64bad8db5e2','bed00988c0e3f6cf1771bb5e','094d018f468c9d0354454e59','90cb32e120a14d3e4c53502c','2cbc4ee08119a8437c9aed98','e7096add995dcfc6bc083f2d','dd8b17a447395153d13e237f','842bf2e97ef4c02ed241d100','099106348de7201915613c16','3ec53d2f5571a6c18b4a9ede','cf6c4bfe60f23d965840e4a8','6b8fa25a8a2b34eefe88c42c','b21198d3a3b3697baafe2e98','a8bb3c60a398e12d966338ff','51e7d3114191417d8fde8823','9ea3bed10a49e1fd0e07d625','f2b54fdfc726faed4896cf76','7558cde29d3858ec7fb05498','213f3aed9346ffca2acf5ed7','621f9e805f39d3a1f9d19e08','31614e9101184a90263b0140','ec226bd7b689b0ec41901803','0bf5d6bcfc689b89cd51eb1b','90eb70af919ccb4a4dbcc15c','ec468f4c64bb89ab3a5702fc','efaf5f3031d5e46159cb6fcc','f37ae2f90f9c065bba93023e','996d9e200d49df319638bcc7','fd45226b565d5a65740e595f','1f574e11296b20e8277b0f70','18925d28a83ad2f2d10644b7','8ed0334b3bc0dd30b0fef32a','09c2a9403bf169a36fad434d','00a6d5f4d50370150d025346','1903b58181ebd39cc0c43040','49f11bc76cd387602475be7f','f47022fd27842e32364204b1','8013a04aa906550d4bff3530','b5c059ac27f905d03f4da0ce','944843e4584dd6aa1b62bc8e','4af759253414dad03716b17f','b5955dca7a5a5a051eb87ebc','7798c75a790d2225299c4681','72a37c96935871cf662c33b7','c89f3faa082a2be0d61c7e22','63cdace99b09035c5c4ddbce','624bdcf8b8bcdaa2f489da2c','159c0d177a97cfa6b8b6ebe7','4d00cd0819e48f50446beda3','aff19a159c39a19d3a106073','7a5a0c8d2263c442144744bb','2021510950d35a171ad690b8','57de3c77ccf75ad4c0fce1a0','58866c65a802fa08f29222bc','9a27815b5fe8af452207888e','ac0dd50008a4653cff82ce99','8a33d9c8255f0223dfc20471','20142ddefb180d68233d6296','72fbfa928cfb19ee4c3acd46','a3dd49d1b9b10a7aef14c68a','d5871c09c14e645f8595fb6d','968fa4b05c5146d704406b6c','63e6dbfbcf61720da384e20f','95232d7ab912553446b422a6','21b4df4acab0ae75f5b5bb9a','a37b411a96a62f959a227d13','9db34df9a0f800d982542e10','8a0fc61cd8f83216d9561bf7','64781a2a751224cbbe39191c','a307ee79d930916cc966de41','677748ce6c7fdb96d499e365','96e73d921af3b3c7c5a8baab','1c54dc5941306a74f92110bc','b4d0188c3ae327082450cc12','f69bec0c2c17958218213025','f26b2e447230936c087fbea5','805053e88fffa818a86d71ff','63364f621e1d000ab2a11b63','0ea9dd5e15d873f326fcad84','0da3d6b2ac53d728f4d0ab21','274e5be9ede0ef3e3521079c','470d5545c79cbef528597699','3a0a1e102612cfbf1ec70ab7','54345c230f6c080aef55e717','00ef870f15286b9173c8a423','d92cccf6f93351849dadda9c','26d24e6d3e0abd419cdac908','65877a010ae34b93868c92fe','71cc6e9b7355504f7108f857','b8582bcbf035983d28b5b251','95c3d741b85cccefe2acde6f','8f791d70d57d64262715153f'];
-const FREE_QUICK = 5; // 免費版每天 AI 次數（AI 批改、拍照辨識、快速、行車、示範答案、穩定度測試共用）
+const FREE_QUICK = 5; // 免費版每天 AI 批改題數，一題算一次（單題、整份考卷、快速、行車、示範答案、穩定度測試共用；拍照辨識不扣）
 const FREE_AI = FREE_QUICK;
 const SPON_MSG = '由於流量關係，若要繼續練習，需要你的贊助才能夠繼續。';
 const aiDay = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
@@ -9215,7 +9218,6 @@ function aiBody(o) {
 function quotaHit(why) {
   if (isPro()) { lsSet('pe_tok', ''); proSync(); return 'pro'; }
   if (why === 'device') lsSet('pe_ai_day', JSON.stringify({ d: aiDay(), n: FREE_AI }));
-  if (why === 'full' && AI_BATCH && quotaHit.b !== AI_BATCH) { quotaHit.b = AI_BATCH; lsSet('pe_ai_day', JSON.stringify({ d: aiDay(), n: Math.max(0, aiUsed() - 1) })); } // 全站額度用完，不算這台裝置的次數
   return why;
 }
 // 已解鎖但還沒有伺服器權杖：有留存解鎖碼就自動換發，不用使用者重新輸入
@@ -9227,10 +9229,11 @@ setTimeout(proSync, 1500);
 function aiTake(what) {
   AI_BATCH = rndId();
   if (isPro()) return true;
-  if (aiLeft() <= 0) { unlockView(`${SPON_MSG}<br><small>免費版每天 ${FREE_AI} 次 AI（批改、拍照辨識、快速／行車模式共用），明天會再恢復。${what ? '（' + what + '）' : ''}</small>`); return false; }
-  try { localStorage.setItem('pe_ai_day', JSON.stringify({ d: aiDay(), n: aiUsed() + 1 })); } catch (e) {}
+  if (aiLeft() <= 0) { unlockView(`${SPON_MSG}<br><small>免費版每天可用 AI 批改 ${FREE_AI} 題（單題、整份考卷、快速／行車模式共用），明天會再恢復。${what ? '（' + what + '）' : ''}</small>`); return false; }
   return true;
 }
+// 一題算一次：AI 成功批改一題（或產生一份示範答案）才扣
+function aiUse() { if (!isPro()) lsSet('pe_ai_day', JSON.stringify({ d: aiDay(), n: aiUsed() + 1 })); }
 const isPro = () => { try { return localStorage.getItem('pe_pro') === '1'; } catch (e) { return false; } };
 const quickLeft = () => aiLeft();
 const freeYear = cert => Math.max(...FULL_YEARS.filter(f => f.cert === cert).map(f => f.year));
@@ -9243,7 +9246,7 @@ function essayLocked(q) {
 function proBar() {
   if (isPro()) return '<div class="probar on">🔓 已贊助解鎖：所有年度整份考卷、AI 批改／拍照批改／快速／行車模式不限次數。感謝支持！</div>';
   const yrs = ['ise', 'ohe'].filter(c => curCert === c || !['ise', 'ohe'].includes(curCert)).map(c => `${freeYear(c)} 年${CERTS[c].n}`).join('、');
-  return `<div class="probar">免費版：開放 <b>${yrs}</b>整份考卷、今天 AI 批改剩 <b>${aiLeft()}</b> / ${FREE_AI} 次（每天恢復）。<button class="btn yel" onclick="unlockView()">🔓 贊助解鎖全部年份</button></div>`;
+  return `<div class="probar">免費版：開放 <b>${yrs}</b>整份考卷、今天 AI 批改剩 <b>${aiLeft()}</b> / ${FREE_AI} 題（一題算一次，每天恢復）。<button class="btn yel" onclick="unlockView()">🔓 贊助解鎖全部年份</button></div>`;
 }
 // 贊助解鎖頁的法律免責聲明（改版時更新 DISC_V，同意紀錄會跟著版本）
 const DISC_V = 'v3（2026-12-02）';
@@ -9277,8 +9280,8 @@ function sponsorGo() {
 function unlockView(why) {
   gcEv('unlock-view', '開啟贊助解鎖頁'); voiceStop(); setNav('essay');
   $('#app').innerHTML = `<div class="panel unlock"><h1 style="margin:0 0 6px">🔓 贊助解鎖</h1>${why ? `<p class="enote" style="margin-top:0">${why}</p>` : ''}
-  <p style="margin:0">贊助作者後即可解鎖：</p><ul style="margin:6px 0;padding-left:20px"><li>所有歷屆年度的<b>整份原題考卷</b>（之後新增的年份也包含）</li><li>🤖 AI 批改、📷 拍照批改、⚡ 快速模式、🚗 行車模式<b>全部不限次數</b>（免費版每天共 ${FREE_AI} 次）</li><li>這些年份考卷裡的加強練習</li><li>⭐ <b>弱點教練</b>：每週弱點分析、錯題自動收藏、相同觀念再次出題、連續答錯 3 次自動安排補強、考前依弱點產生個人模擬考</li></ul>
-  <p style="font-size:14px;margin:6px 0">免費版可使用：最新年度整份考卷（${['ise', 'ohe'].map(c => `${freeYear(c)} 年${CERTS[c].n}`).join('、')}）、每天 ${FREE_AI} 次 AI（批改、拍照、快速、行車共用，每天恢復）、計算題與法規數值不限次數。</p>
+  <p style="margin:0">贊助作者後即可解鎖：</p><ul style="margin:6px 0;padding-left:20px"><li>所有歷屆年度的<b>整份原題考卷</b>（之後新增的年份也包含）</li><li>🤖 AI 批改、📷 拍照批改、⚡ 快速模式、🚗 行車模式<b>全部不限次數</b>（免費版每天共 ${FREE_AI} 題）</li><li>這些年份考卷裡的加強練習</li><li>⭐ <b>弱點教練</b>：每週弱點分析、錯題自動收藏、相同觀念再次出題、連續答錯 3 次自動安排補強、考前依弱點產生個人模擬考</li></ul>
+  <p style="font-size:14px;margin:6px 0">免費版可使用：最新年度整份考卷（${['ise', 'ohe'].map(c => `${freeYear(c)} 年${CERTS[c].n}`).join('、')}）、每天 AI 批改 ${FREE_AI} 題（一題算一次，整份考卷有幾題就算幾次；單題、快速、行車共用，每天恢復）、計算題與法規數值不限次數。</p>
   ${UAGREE}
   <div class="row"><button class="btn pri dim" id="ugo" onclick="sponsorGo()">☕ 前往贊助</button></div><div id="ugo2"></div>
   <div class="panel" style="margin:12px 0 0;background:#f4fbf7;border:2px solid var(--ok)"><b>📸 已贊助？上傳贊助成功截圖，立即解鎖</b>
@@ -9425,7 +9428,7 @@ function driveHero() {
   return `<div class="dvbox"><h2>🚗 行車模式：開車、通勤用聽的練申論</h2>
   <p style="margin:0 0 6px;font-size:15px">老師會<b>朗讀題目</b>，唸完自動開麥克風聽你回答；說<b>「作答完畢」</b>就交卷，<b>馬上唸解析</b>（每段後嗶一聲，可說<b>「好了」</b>直接聽分數，或說<b>「下一題」</b>），接著<b>唸出 AI 給的分數、漏掉的要點與講評</b>，再自動進下一題。全程不用看螢幕、不用按。</p>
   <p style="margin:0 0 6px;font-size:14px">語音指令：「<b>再唸一次</b>」重唸題目、「<b>下一點</b>」分點、「<b>跳過</b>」換下一題、「<b>結束練習</b>」停止。停下來想答案沒關係：45 秒沒聲音會先提醒，90 秒才自動交卷。需要算式的計算題不會出現在行車模式。</p>
-  <p style="margin:0 0 8px;font-size:13px;color:#ffd34d">⚠️ 請在停車時設定好、把手機固定在支架上再出發，開車時不要看或操作手機，注意路況優先。${isPro() ? '' : `免費版與快速模式共用次數（剩 ${quickLeft()} 次）。`}</p>
+  <p style="margin:0 0 8px;font-size:13px;color:#ffd34d">⚠️ 請在停車時設定好、把手機固定在支架上再出發，開車時不要看或操作手機，注意路況優先。${isPro() ? '' : `免費版一題算一次，今天還可批改 ${quickLeft()} 題。`}</p>
   ${ok ? `<div class="dvopt">題數 <select id="dvN">${[3, 5, 10].map(n => `<option ${+o.n === n ? 'selected' : ''} ${!isPro() && n > 5 ? 'disabled' : ''}>${n}${!isPro() && n > 5 ? '（贊助）' : ''}</option>`).join('')}</select>${isPro() ? '' : '<small style="color:#ffd34d">　免費版每趟最多 5 題</small>'}　語音 <select id="dvV" style="max-width:220px" onchange="ttsSetVoice(this.value)"><option>載入中…</option></select>　語速 <select id="dvR">${[['0.9', '慢'], ['1.05', '一般'], ['1.25', '快']].map(([v, t]) => `<option value="${v}" ${(o.r || '1.05') === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
   <div class="row" style="margin-top:6px"><button class="btn" onclick="ttsTest()">🔊 先測試聲音</button>${certs.map(c => `<button class="btn pri" style="font-size:18px" onclick="driveStart('${c}')">🚗 開始 ${CERTS[c].n}</button>`).join('')}</div><div id="dvVnote" style="font-size:12px;color:#cfe;margin-top:4px"></div><div id="dvtest" style="font-size:14px;margin-top:6px"></div>`
   : '<p>這個瀏覽器不支援語音朗讀或語音辨識，請改用 Android 的 Chrome 或 iPhone 的 Safari。</p>'}</div>`;
@@ -9498,7 +9501,7 @@ function dvUi(st) {
 async function driveStart(cert, preset) {
   ttsUnlock(); voiceStop(); setNav('essay');
   if (!aiLeft()) return aiTake('行車模式');
-  const n = Math.min(isPro() ? 99 : 5, parseInt(($('#dvN') || {}).value) || 3), rate = +($('#dvR') || {}).value || 1.05;
+  const n = Math.min(isPro() ? 99 : aiLeft(), parseInt(($('#dvN') || {}).value) || 3), rate = +($('#dvR') || {}).value || 1.05;
   try { localStorage.setItem('pe_drive', JSON.stringify({ n, r: String(rate) })); } catch (e) {}
   const subs = EXAM_SUBJ[cert].slice().sort(() => Math.random() - 0.5), qs = Array.isArray(preset) ? preset.map(essayById).filter(Boolean) : [];
   for (let k = 0; !preset && qs.length < n && k < n * 3; k++) {
@@ -9706,7 +9709,7 @@ function quickHero() {
   return `<div class="qhero"><div class="qh1">⚡ 快速模式：用說的，5～10 分鐘知道你離技師多遠</div>
   <p>隨機抽 ${QUICK_N} 題不同科目的歷屆申論題，按下麥克風<b>直接口說作答</b>（每題約 ${QUICK_MIN} 分鐘），AI 照評分要點批改，算出你的「技師程度」。</p>
   ${last ? `<p style="margin:4px 0">上次：<b>${last.lv}</b> 分（技師及格線 60）${h.length > 1 ? `　最近 ${h.length} 次：${h.map(x => x.lv).join(' → ')}` : ''}</p>` : ''}
-  <p style="margin:4px 0">${isPro() ? '已贊助：不限次數' : `今天 AI 剩 <b>${aiLeft()}</b> / ${FREE_AI} 次（每天恢復）${quickLeft() ? '' : '，<a style="color:#ffd34d" onclick="unlockView()">贊助後不限次數 ›</a>'}`}</p>
+  <p style="margin:4px 0">${isPro() ? '已贊助：不限次數' : `今天 AI 批改剩 <b>${aiLeft()}</b> / ${FREE_AI} 題（每天恢復）${quickLeft() ? '' : '，<a style="color:#ffd34d" onclick="unlockView()">贊助後不限次數 ›</a>'}`}</p>
   <div class="row" style="margin-top:6px">${['ise', 'ohe'].filter(c => curCert === 'all' || curCert === 'law' || curCert === c).map(c => `<button class="btn pri" onclick="quickStart('${c}')">🎤 開始 ${CERTS[c].n}快測</button>`).join('')}</div></div>`;
 }
 function quickStart(cert) {
