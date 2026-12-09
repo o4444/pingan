@@ -5962,7 +5962,7 @@ function essayLocked(q) {
   return ps.length > 0 && ps.every(paperLocked);
 }
 function proBar() {
-  if (isPro()) return '<div class="probar on">🔓 已贊助解鎖：AI 批改／拍照批改／快速／行車模式不限次數。感謝支持！</div>';
+  if (isPro()) return '<div class="probar on">🔓 已贊助解鎖：AI 批改／拍照批改／快速／行車模式不限次數。感謝支持！<br><small>AI 服務額度滿載時可能需稍後再試。</small></div>';
   const yrs = ['ise', 'ohe'].filter(c => curCert === c || !['ise', 'ohe'].includes(curCert)).map(c => `114、115 年${CERTS[c].n}`).join('、');
   return `<div class="probar">免費版：開放 <b>${yrs}</b>整份考卷、今天 AI 批改剩 <b>${aiLeft()}</b> / ${FREE_AI} 次（每天恢復）。<button class="btn yel" onclick="unlockView()">🔓 贊助解鎖不限次 AI</button></div>`;
 }
@@ -5992,13 +5992,13 @@ function uagSave(how) { try { localStorage.setItem('pe_consent', JSON.stringify(
 // 第二次確認：列出重點，按「確認，前往贊助」才開啟 Portaly
 function sponsorGo() {
   if (!uagOk()) return uagNeed();
-  $('#ugo2').innerHTML = `<div class="uconf"><b>再確認一次</b><ul><li>贊助為自願支持，款項由 Portaly 代收，<b>100 元以上</b>可解鎖不限次 AI 批改、快速與行車模式，113 年以前的年度考卷也包含在內；甲級術科小家教同步解鎖。</li><li>付款並通過驗證後立即解鎖，之後不適用 7 日內無條件退款；<b>重複付款或無法解鎖</b>仍可透過 Portaly 創作者頁面聯繫作者退款。</li><li>題目與 AI 分數僅供練習，不保證考試結果；本網頁與技能檢定中心無關。</li></ul><div class="row" style="margin-top:6px"><a class="btn pri" href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored" onclick="uagSave('sponsor');gcEv('sponsor-go','確認前往贊助');$('#ugo2').innerHTML='<p class=uagmsg>已開啟贊助頁。贊助完成後，回到這裡上傳截圖解鎖。</p>'">確認，前往贊助</a><button class="btn ghost" onclick="$('#ugo2').innerHTML=''">取消</button></div></div>`;
+  $('#ugo2').innerHTML = `<div class="uconf"><b>再確認一次</b><ul><li>贊助為自願支持，款項由 Portaly 代收，<b>100 元以上</b>可解鎖不限次 AI 批改、快速與行車模式，113 年以前的年度考卷也包含在內；甲級術科小家教同步解鎖。</li><li>AI 服務額度滿載時可能需稍後再試。</li><li>付款並通過驗證後立即解鎖，之後不適用 7 日內無條件退款；<b>重複付款或無法解鎖</b>仍可透過 Portaly 創作者頁面聯繫作者退款。</li><li>題目與 AI 分數僅供練習，不保證考試結果；本網頁與技能檢定中心無關。</li></ul><div class="row" style="margin-top:6px"><a class="btn pri" href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored" onclick="uagSave('sponsor');gcEv('sponsor-go','確認前往贊助');$('#ugo2').innerHTML='<p class=uagmsg>已開啟贊助頁。贊助完成後，回到這裡上傳截圖解鎖。</p>'">確認，前往贊助</a><button class="btn ghost" onclick="$('#ugo2').innerHTML=''">取消</button></div></div>`;
   return false;
 }
 function unlockView(why) {
   gcEv('unlock-view', '開啟贊助解鎖頁'); voiceStop(); setNav('essay');
   $('#app').innerHTML = `<div class="panel unlock"><h1 style="margin:0 0 6px">🔓 贊助解鎖</h1>${why ? `<p class="enote" style="margin-top:0">${why}</p>` : ''}
-  <p style="margin:0">贊助作者後即可解鎖：</p><ul style="margin:6px 0;padding-left:20px"><li>113 年以前（持續新增）的<b>整份術科考卷</b>（114、115 年全部免費）；同一台裝置上，甲級術科小家教也會一起解鎖</li><li>🤖 AI 批改、📷 拍照批改、⚡ 快速模式、🚗 行車模式<b>全部不限次數</b>（免費版每天共 ${FREE_AI} 次）</li><li>這些年份考卷裡的加強練習</li><li>⭐ <b>弱點教練</b>：每週弱點分析、錯題自動收藏、相同觀念再次出題、連續答錯 3 次自動安排補強、考前依弱點產生個人模擬考</li></ul>
+  <p style="margin:0">贊助作者後即可解鎖：</p><ul style="margin:6px 0;padding-left:20px"><li>113 年以前（持續新增）的<b>整份術科考卷</b>（114、115 年全部免費）；同一台裝置上，甲級術科小家教也會一起解鎖</li><li>🤖 AI 批改、📷 拍照批改、⚡ 快速模式、🚗 行車模式<b>全部不限次數</b>（免費版每天共 ${FREE_AI} 次）<br><small>※ AI 服務額度滿載時可能需稍後再試。</small></li><li>這些年份考卷裡的加強練習</li><li>⭐ <b>弱點教練</b>：每週弱點分析、錯題自動收藏、相同觀念再次出題、連續答錯 3 次自動安排補強、考前依弱點產生個人模擬考</li></ul>
   <p style="font-size:14px;margin:6px 0">免費版可使用：最近兩年整份考卷（${['ise', 'ohe'].map(c => `114、115 年${CERTS[c].n}`).join('、')}）、每天 ${FREE_AI} 次 AI（批改、拍照、快速、行車共用，每天恢復）、計算題與法規數值不限次數。</p>
   ${UAGREE}
   <div class="row"><button class="btn pri dim" id="ugo" onclick="sponsorGo()">☕ 前往贊助</button></div><div id="ugo2"></div>
