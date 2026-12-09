@@ -7,7 +7,10 @@ import { DurableObject } from "cloudflare:workers";
 
 export const FREE_BATCHES = 5; // 每裝置每天次數（須與 pe/index.html 的 FREE_AI 一致）
 export const BATCH_CALLS = 12; // 每次（一份考卷、一次拍照…）最多幾次 AI 呼叫
+export const FREE_STOP = 500; // 全站當天 AI 用到幾次後暫停免費使用者，其餘留給贊助者（後台變數 AI_FREE_STOP 可調，0＝不保留）
 const DAY = 864e5, TZ = 8 * 36e5;
+/** Gemini 額度日：太平洋時間午夜換日（台灣夏天 15:00、冬天 16:00） */
+const aiDay = (t = Date.now()) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit" }).format(t);
 const today = () => new Date(Date.now() + TZ).toISOString().slice(0, 10);
 const hex = (u8) => [...u8].map((b) => b.toString(16).padStart(2, "0")).join("");
 
@@ -18,13 +21,31 @@ export class PeQuota extends DurableObject {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS batch (day TEXT, dev TEXT, id TEXT, n INTEGER, PRIMARY KEY (day, dev, id)) WITHOUT ROWID;
       CREATE TABLE IF NOT EXISTS ip (day TEXT, ip TEXT, n INTEGER, PRIMARY KEY (day, ip)) WITHOUT ROWID;
       CREATE TABLE IF NOT EXISTS used (k TEXT PRIMARY KEY) WITHOUT ROWID;
+      CREATE TABLE IF NOT EXISTS usage (day TEXT, k TEXT, n INTEGER, PRIMARY KEY (day, k)) WITHOUT ROWID;
       CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT) WITHOUT ROWID;`);
   }
   one(q, ...a) { return this.sql.exec(q, ...a).toArray()[0]; }
 
+  /** 全站用量統計：只有次數，沒有個人資料 */
+  note(keys) {
+    const day = aiDay();
+    for (const k of keys) this.sql.exec("INSERT INTO usage VALUES (?,?,1) ON CONFLICT DO UPDATE SET n=n+1", day, k);
+  }
+  used() { return (this.one("SELECT n FROM usage WHERE day=? AND k='all'", aiDay()) || {}).n || 0; }
+  stats() {
+    const days = {};
+    for (const r of this.sql.exec("SELECT day, k, n FROM usage WHERE day>=? ORDER BY day DESC", aiDay(Date.now() - 13 * DAY))) (days[r.day] = days[r.day] || {})[r.k] = r.n;
+    return { today: aiDay(), days, freeDevices: this.one("SELECT COUNT(DISTINCT dev) AS c FROM batch WHERE day=?", today()).c };
+  }
+
   /** 扣一次 AI 呼叫；同一個批次（同一次交卷）只算一次免費次數 */
-  async take({ dev, batch, ip, ipLimit }) {
+  async take({ dev, batch, ip, ipLimit, stop }) {
     const day = today();
+    // 全站額度快用完：先暫停免費使用者，留給贊助者；已經開始批改的同一份考卷讓它批完
+    if (stop && this.used() >= stop && !(dev && this.one("SELECT 1 AS x FROM batch WHERE day=? AND dev=? AND id=?", day, dev, batch))) {
+      this.note(["stop"]);
+      return { ok: false, why: "full" };
+    }
     if (((this.one("SELECT n FROM ip WHERE day=? AND ip=?", day, ip) || {}).n || 0) >= ipLimit) return { ok: false, why: "ip" };
     if (dev) {
       const b = this.one("SELECT n FROM batch WHERE day=? AND dev=? AND id=?", day, dev, batch);
@@ -49,6 +70,7 @@ export class PeQuota extends DurableObject {
   alarm() {
     this.sql.exec("DELETE FROM batch WHERE day<?", today());
     this.sql.exec("DELETE FROM ip WHERE day<?", today());
+    this.sql.exec("DELETE FROM usage WHERE day<?", aiDay(Date.now() - 60 * DAY));
   }
 
   /** 贊助截圖／贊助編號（雜湊）只能用一次 */

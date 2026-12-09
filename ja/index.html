@@ -5585,6 +5585,7 @@ const aiErr = (r, j, def) => Object.assign(new Error(r.status === 429 ? (j.detai
 function aiMsg(e) {
   const m = String((e && e.message) || e || ''), s = e && e.status;
   if (e && e.quota === 'pro') return '🔑 這台裝置的贊助解鎖還沒完成伺服器驗證，請<a onclick="unlockView()">重新輸入一次解鎖碼</a>，就能恢復不限次數（不用再贊助）；沒有解鎖碼請私訊作者補發。';
+  if (e && e.quota === 'full') return `📊 今天全站的免費 AI 額度已用完，剩下的保留給贊助者，下午 3～4 點恢復。這次不扣你的免費次數，可以先對照解析。<a onclick="unlockView()">前往贊助 ›</a>`;
   if (e && e.quota) return `📊 ${e.quota === 'ip' ? '這個網路（同一個 Wi-Fi 或行動網路）' : ''}今天的免費 AI 次數已用完，明天恢復。${SPON_MSG}<a onclick="unlockView()">前往贊助 ›</a>`;
   if (e && (e.name === 'TimeoutError' || e.name === 'AbortError') || /timed? ?out|逾時/i.test(m)) return '⏱️ AI 回應逾時：可能是網路較慢或服務忙碌，稍等一下再按「重試」。';
   if (navigator.onLine === false) return '📶 目前沒有網路連線：請確認 Wi-Fi 或行動數據，連上後再按「重試」。';
@@ -5937,6 +5938,7 @@ function aiBody(o) {
 function quotaHit(why) {
   if (isPro()) { lsSet('pe_tok', ''); proSync(); return 'pro'; }
   if (why === 'device') lsSet('pe_ai_day', JSON.stringify({ d: aiDay(), n: FREE_AI }));
+  if (why === 'full' && AI_BATCH && quotaHit.b !== AI_BATCH) { quotaHit.b = AI_BATCH; lsSet('pe_ai_day', JSON.stringify({ d: aiDay(), n: Math.max(0, aiUsed() - 1) })); } // 全站額度用完，不算這台裝置的次數
   return why;
 }
 // 已解鎖但還沒有伺服器權杖：有留存解鎖碼就自動換發，不用使用者重新輸入
@@ -6338,7 +6340,7 @@ async function driveCmd(c) {
   for (let w = 1; !fin && !dvOff() && DV.cut !== 'next'; w++) { await Promise.race([gp, new Promise(r => setTimeout(r, 1000))]); if (!fin && !dvOff() && DV.cut !== 'next' && w % 8 === 0) { dvBeep(520); await dvSay(w >= 24 ? '批改比較久，再等一下。' : '還在批改中。'); } }
   if (dvOff()) return;
   if (DV.cut === 'next') return next();
-  if (!out) { dvUi('⚠️ 這題沒有批改到'); await dvSay(gErr && gErr.quota === 'pro' ? '贊助解鎖需要重新驗證，請停車後再輸入一次解鎖碼。' : gErr && gErr.quota ? '今天的免費 AI 次數已經用完，明天會恢復。' : '這題 AI 暫時沒辦法給分數，答案已保留在畫面上，先進下一題。'); }
+  if (!out) { dvUi('⚠️ 這題沒有批改到'); await dvSay(gErr && gErr.quota === 'pro' ? '贊助解鎖需要重新驗證，請停車後再輸入一次解鎖碼。' : gErr && gErr.quota === 'full' ? '今天全站的免費 AI 額度已經用完，下午三到四點會恢復。' : gErr && gErr.quota ? '今天的免費 AI 次數已經用完，明天會恢復。' : '這題 AI 暫時沒辦法給分數，答案已保留在畫面上，先進下一題。'); }
   else {
     const { g, total, miss } = out;
     let t = `分數出來了。這題得 ${total} 分，滿分 ${q.score} 分。`;

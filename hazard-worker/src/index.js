@@ -25,6 +25,8 @@
  *   PRO_MAX_DAYS        贊助日期需在幾天內（預設 14）
  *   PRO_RECIPIENT       截圖上需出現的平台／收款者關鍵字，逗號分隔（預設 portaly,o4444,ai宅運用）
  *   KV 綁定「PRO」       選填：記錄已用過的截圖與訂單編號雜湊，防止同一筆贊助重複解鎖
+ *   AI_FREE_STOP        全站當天 AI 用到幾次後暫停免費使用者（預設 500；0＝不保留）
+ *   USAGE_KEY           選填：設了之後 /usage 要加 ?key=這個值 才能看
  *   APP_TOKEN           存取碼（會寫在網頁原始碼裡，只能擋一般濫用，不建議依賴）
  *   其他服務（保留，自動模式不使用）：ANTHROPIC_API_KEY、OPENAI_API_KEY、GROQ_API_KEY、OPENROUTER_API_KEY
  *   以及對應的 ANTHROPIC_MODEL / OPENAI_MODEL / GROQ_MODEL / OPENROUTER_MODEL
@@ -46,12 +48,13 @@
  *   POST /redeem    { code } → { ok, token? }：驗證解鎖碼（截圖解鎖發的 14 碼或作者發的碼），成功時發贊助權杖
  *   /grade、/ocr、/model 另可帶 { dev, batch, tok }：有效權杖不限次數；否則每裝置每天 5 次（同 batch 算一次）、
  *                   每 IP 每天 IP_DAILY_LIMIT 次（預設 100，可在後台變數調整），超過回 429 { quota }（見 quota.js）
+ *   GET  /usage     → 每天 AI 用量頁（手機可看）；全站用到 AI_FREE_STOP 次（預設 500）就暫停免費使用者，留給贊助者
  *   POST /model     { q } → { text, engine }：技師申論題「高分示範答案」（依評分要點與參考答案改寫成考場答題格式）
  *   POST /ocr       { image(dataURL) } → { text, engine }
  *                   拍照批改：辨識手寫申論答案照片為文字（提示詞固定在這裡，照片不儲存）
  */
 
-import { PeQuota, isAuthorCode, ipKey } from "./quota.js";
+import { PeQuota, FREE_STOP, isAuthorCode, ipKey } from "./quota.js";
 export { PeQuota };
 
 const DEFAULT_ORIGINS = "https://o4444.github.io";
@@ -80,6 +83,7 @@ const OPENAI_LIKE = {
   openrouter: ["https://openrouter.ai/api/v1/chat/completions", "OPENROUTER_API_KEY", "OPENROUTER_MODEL", false],
 };
 
+const freeStop = (env) => { const n = parseInt(env.AI_FREE_STOP ?? "", 10); return Number.isFinite(n) && n >= 0 ? n : FREE_STOP; };
 const peStub = (env) => (env.QUOTA ? env.QUOTA.get(env.QUOTA.idFromName("main")) : null);
 const issueToken = async (env) => { try { const s = peStub(env); return s ? await s.issue() : undefined; } catch { return undefined; } };
 const dailyLimit = (env) => Math.max(1, parseInt(env.DAILY_LIMIT || "100", 10) || 100);
@@ -112,6 +116,15 @@ async function handle(req, env) {
         perIpMinuteLimit: env.RLM ? true : null,
         peQuota: !!env.QUOTA,
       }), { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
+    }
+
+    // 用量頁：給作者看每天用了幾次（只有總次數，沒有個人資料）。設了後台變數 USAGE_KEY 就要用 /usage?key=… 才能看
+    if (req.method === "GET" && url.pathname === "/usage") {
+      const text = { "Content-Type": "text/plain; charset=utf-8" };
+      if (env.USAGE_KEY && url.searchParams.get("key") !== env.USAGE_KEY) return new Response("需要正確的 key", { status: 403, headers: text });
+      const q = peStub(env);
+      if (!q) return new Response("尚未啟用用量統計", { status: 503, headers: text });
+      return new Response(usageHtml(await q.stats(), freeStop(env)), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
     }
 
     const origin = req.headers.get("Origin") || "";
@@ -235,31 +248,42 @@ async function handle(req, env) {
     }
 
     // 技師小家教免費額度（Durable Object「QUOTA」）；綁定故障時不阻擋服務
-    let spent = null;
+    let spent = null, pro = false;
     const quota = route === "grade" || route === "ocr" || route === "model" ? peStub(env) : null;
     if (quota) {
       try {
-        if (!(body.tok && (await quota.verify(body.tok)))) {
+        pro = !!(body.tok && (await quota.verify(body.tok)));
+        if (!pro) {
           const id = (v) => (typeof v === "string" && /^[A-Za-z0-9-]{8,64}$/.test(v) ? v : "");
           const u = {
             dev: id(body.dev) && (await sha("dev:" + body.dev)),
             batch: id(body.batch) || "none",
             ip: await sha(ipKey(req.headers.get("CF-Connecting-IP") || "unknown")),
             ipLimit: Math.max(1, parseInt(env.IP_DAILY_LIMIT || "100", 10) || 100),
+            stop: freeStop(env),
           };
           const t = await quota.take(u);
           if (!t.ok) {
-            return json({ error: "free quota", quota: t.why, detail: t.why === "ip" ? "這個網路今天的免費 AI 次數已用完" : "今天的免費 AI 次數已用完" }, 429);
+            return json({ error: "free quota", quota: t.why, detail: t.why === "full" ? "今天全站的免費 AI 額度已用完" : t.why === "ip" ? "這個網路今天的免費 AI 次數已用完" : "今天的免費 AI 次數已用完" }, 429);
           }
           spent = { ...u, day: t.day };
         }
       } catch { /* 不阻擋 */ }
     }
+    // 記錄全站用量（/usage 頁），失敗不影響批改
+    const note = async (keys) => { try { const s = peStub(env); if (s) await s.note(keys); } catch { /* 忽略 */ } };
+    const run = async (...a) => {
+      try {
+        const r = await runAuto(...a);
+        await note(["all", pro ? "pro" : "free", "r:" + route, "e:" + r.engine]);
+        return r;
+      } catch (e) { await note(["fail"]); throw e; }
+    };
     const refund = async () => { if (spent) try { await quota.refund(spent); } catch { /* 忽略 */ } };
 
     try {
       if (unlock) {
-        const r = await runAuto(env, stage, p, (t) => !!parseJSON(t));
+        const r = await run(env, stage, p, (t) => !!parseJSON(t));
         const u = await judgeUnlock(env, parseJSON(r.text), p.b64);
         if (u.ok) { u.code = await makeCode(env); u.token = await issueToken(env); }
         return json(u);
@@ -267,24 +291,24 @@ async function handle(req, env) {
       if (ocr) {
         // 空白結果不算成功：讓下一個引擎再試；全部引擎都讀不到才回空白
         let r;
-        try { r = await runAuto(env, stage, p, (t) => { const j = parseJSON(t); return !!j && typeof j.text === "string" && j.text.replace(/[□\s]/g, "").length >= 2; }); }
+        try { r = await run(env, stage, p, (t) => { const j = parseJSON(t); return !!j && typeof j.text === "string" && j.text.replace(/[□\s]/g, "").length >= 2; }); }
         catch (e) {
           if (e && e.status === 429) throw e;
-          try { r = await runAuto(env, stage, { ...p, prompt: OCR_PROMPT2 }, (t) => { const j = parseJSON(t); return !!j && typeof j.text === "string" && j.text.trim().length >= 2; }); }
+          try { r = await run(env, stage, { ...p, prompt: OCR_PROMPT2 }, (t) => { const j = parseJSON(t); return !!j && typeof j.text === "string" && j.text.trim().length >= 2; }); }
           catch (e2) { await refund(); return json({ text: "", unclear: true, engine: "none", detail: String((e2 && e2.detail) || "").slice(0, 200) }); }
         }
         const j = parseJSON(r.text);
         return json({ text: String(j.text).replace(/\r/g, "").trim().slice(0, GRADE_MAX.answer), unclear: !!j.unclear, engine: r.engine });
       }
       if (model) {
-        const r = await runAuto(env, stage, p, (t) => { const j = parseJSON(t); return !!j && typeof j.answer === "string" && j.answer.length > 80; });
+        const r = await run(env, stage, p, (t) => { const j = parseJSON(t); return !!j && typeof j.answer === "string" && j.answer.length > 80; });
         return json({ text: String(parseJSON(r.text).answer).replace(/\r/g, "").slice(0, 6000), engine: r.engine });
       }
       if (grade) {
-        const r = await runAuto(env, stage, p, (t) => !!parseGrade(t, grade));
+        const r = await run(env, stage, p, (t) => !!parseGrade(t, grade));
         return json({ ...parseGrade(r.text, grade), engine: r.engine });
       }
-      if (provider === "auto") return json(await runAuto(env, stage, p));
+      if (provider === "auto") return json(await run(env, stage, p));
       const text = await callProvider(provider, env, p);
       return json({ text, engine: provider });
     } catch (e) {
@@ -659,4 +683,19 @@ function parseGrade(text, g) {
     if (arch.length) out.arch = arch;
   }
   return out;
+}
+
+/* ===== 用量頁 ===== */
+function usageHtml({ today, days, freeDevices }, stop) {
+  const g = (d, k) => (days[d] && days[d][k]) || 0;
+  const eng = (d) => Object.entries(days[d] || {}).filter(([k]) => k.startsWith("e:")).sort((a, b) => b[1] - a[1])
+    .map(([k, n]) => k.slice(2).replace(/[^\w.-]/g, "") + " " + n).join("、") || "—";
+  const used = g(today, "all"), pct = stop ? Math.min(100, Math.round(used / stop * 100)) : 0;
+  const list = [...new Set([today, ...Object.keys(days)])];
+  return `<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>AI 用量</title>
+<style>body{font:16px/1.6 system-ui,sans-serif;margin:0;padding:20px;color:#0c2f3d;background:#f7f5ee}main{max-width:720px;margin:auto}h1{font-size:22px;margin:0 0 8px}b.n{font-size:44px;line-height:1.2}.bar{height:14px;background:#dfe7ea;border-radius:4px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:${pct >= 100 ? "#d3302f" : "#14805e"}}.t{overflow-x:auto}table{border-collapse:collapse;width:100%;background:#fff;font-size:15px}th,td{padding:8px;border-bottom:1px solid #dfe7ea;text-align:right;white-space:nowrap}th:first-child,td:first-child,th:last-child,td:last-child{text-align:left}small{color:#3f5a66}</style>
+<main><h1>今天的 AI 用量</h1><b class="n">${used}</b> 次${stop ? `，用到 ${stop} 次會暫停免費學員<div class="bar"><i style="width:${pct}%"></i></div>` : "（沒有設定保留額度）"}
+<p>${stop && used >= stop ? "<b>免費學員已暫停批改，剩下的額度留給贊助者。</b><br>" : ""}今天用過 AI 的免費裝置：${freeDevices} 台<small>（台灣時間 0 點起算）</small></p>
+<div class="t"><table><tr><th>額度日</th><th>合計</th><th>免費</th><th>贊助</th><th>讀照片</th><th>失敗</th><th>擋下</th><th>使用的 AI</th></tr>${list.map((d) => `<tr><td>${d.slice(5)}</td><td><b>${g(d, "all")}</b></td><td>${g(d, "free")}</td><td>${g(d, "pro")}</td><td>${g(d, "r:ocr")}</td><td>${g(d, "fail")}</td><td>${g(d, "stop")}</td><td>${eng(d)}</td></tr>`).join("")}</table></div>
+<p><small>額度日從台灣時間下午開始（夏天 3 點、冬天 4 點），和 Gemini 重置時間相同。「失敗」是所有 AI 都沒有成功回覆；「擋下」是免費額度用完後被暫停的請求。只統計次數，不含個人資料。</small></p></main></html>`;
 }
