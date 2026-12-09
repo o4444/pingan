@@ -12,12 +12,12 @@
 <meta name="description" content="工業安全技師、職業衛生技師（專技高考）免費陪考網頁：職安法規、風險危害評估（FTA、ETA、LOPA）、爆炸界限、職災統計與應用統計、NIOSH 抬舉公式、通風工程、暴露與致癌風險評估，計算題隨機出題、答錯診斷錯因並針對弱點特訓。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="工業安全技師／職業衛生技師・甲安／甲衛 AI 陪考小家教">
-<meta property="og:description" content="申論寫完，AI 逐點批改，告訴你漏了哪些要點。收錄 105～115 年歷屆原題，通勤時也能用聽的、用講的練。115 年整份考卷免費練。">
+<meta property="og:description" content="申論寫完，AI 逐點批改，告訴你漏了哪些要點。收錄 105～115 年歷屆原題，通勤時也能用聽的、用講的練。115 年整份考卷免費練。甲安、甲衛術科 109～115 年 185 題也能練。">
 <meta property="og:url" content="https://o4444.github.io/pingan/pe/">
-<meta property="og:image" content="https://o4444.github.io/pingan/pe/og.jpg?v=2">
+<meta property="og:image" content="https://o4444.github.io/pingan/pe/og.jpg?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="申論寫完誰幫你改？AI 逐點批改，通勤也能練">
+<meta property="og:image:alt" content="申論寫完誰幫你改？AI 逐點批改，通勤也能練，甲安、甲衛術科也能練">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../icon.png">
 <title>工業安全技師／職業衛生技師・甲安／甲衛 AI 陪考小家教</title>
@@ -9244,7 +9244,7 @@ function essayLocked(q) {
   return ps.length > 0 && ps.every(paperLocked);
 }
 function proBar() {
-  if (isPro()) return '<div class="probar on">🔓 已贊助解鎖：所有年度整份考卷、AI 批改／拍照批改／快速／行車模式不限次數。感謝支持！</div>';
+  if (isPro()) return '<div class="probar on">🔓 已贊助解鎖：所有年度整份考卷、AI 批改／拍照批改／快速／行車模式不限次數。感謝支持！<br><small>AI 服務額度滿載時可能需稍後再試。</small></div>';
   const yrs = ['ise', 'ohe'].filter(c => curCert === c || !['ise', 'ohe'].includes(curCert)).map(c => `${freeYear(c)} 年${CERTS[c].n}`).join('、');
   return `<div class="probar">免費版：開放 <b>${yrs}</b>整份考卷、今天 AI 批改剩 <b>${aiLeft()}</b> / ${FREE_AI} 題（一題算一次，每天恢復）。<button class="btn yel" onclick="unlockView()">🔓 贊助解鎖全部年份</button></div>`;
 }
@@ -9274,13 +9274,13 @@ function uagSave(how) { try { localStorage.setItem('pe_consent', JSON.stringify(
 // 第二次確認：列出重點，按「確認，前往贊助」才開啟 Portaly
 function sponsorGo() {
   if (!uagOk()) return uagNeed();
-  $('#ugo2').innerHTML = `<div class="uconf"><b>再確認一次</b><ul><li>贊助為自願支持，款項由 Portaly 代收，<b>100 元以上</b>可解鎖所有年度整份考卷與不限次快速模式。</li><li>付款並通過驗證後立即解鎖，之後不適用 7 日內無條件退款；<b>重複付款或無法解鎖</b>仍可透過 Portaly 創作者頁面聯繫作者退款。</li><li>題目與 AI 分數僅供練習，不保證考試結果；本網頁與考選部無關。</li></ul><div class="row" style="margin-top:6px"><a class="btn pri" href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored" onclick="uagSave('sponsor');gcEv('sponsor-go','確認前往贊助');$('#ugo2').innerHTML='<p class=uagmsg>已開啟贊助頁。贊助完成後，回到這裡上傳截圖解鎖。</p>'">確認，前往贊助</a><button class="btn ghost" onclick="$('#ugo2').innerHTML=''">取消</button></div></div>`;
+  $('#ugo2').innerHTML = `<div class="uconf"><b>再確認一次</b><ul><li>贊助為自願支持，款項由 Portaly 代收，<b>100 元以上</b>可解鎖所有年度整份考卷與不限次快速模式。</li><li>AI 服務額度滿載時可能需稍後再試。</li><li>付款並通過驗證後立即解鎖，之後不適用 7 日內無條件退款；<b>重複付款或無法解鎖</b>仍可透過 Portaly 創作者頁面聯繫作者退款。</li><li>題目與 AI 分數僅供練習，不保證考試結果；本網頁與考選部無關。</li></ul><div class="row" style="margin-top:6px"><a class="btn pri" href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored" onclick="uagSave('sponsor');gcEv('sponsor-go','確認前往贊助');$('#ugo2').innerHTML='<p class=uagmsg>已開啟贊助頁。贊助完成後，回到這裡上傳截圖解鎖。</p>'">確認，前往贊助</a><button class="btn ghost" onclick="$('#ugo2').innerHTML=''">取消</button></div></div>`;
   return false;
 }
 function unlockView(why) {
   gcEv('unlock-view', '開啟贊助解鎖頁'); voiceStop(); setNav('essay');
   $('#app').innerHTML = `<div class="panel unlock"><h1 style="margin:0 0 6px">🔓 贊助解鎖</h1>${why ? `<p class="enote" style="margin-top:0">${why}</p>` : ''}
-  <p style="margin:0">贊助作者後即可解鎖：</p><ul style="margin:6px 0;padding-left:20px"><li>所有歷屆年度的<b>整份原題考卷</b>（之後新增的年份也包含）</li><li>🤖 AI 批改、📷 拍照批改、⚡ 快速模式、🚗 行車模式<b>全部不限次數</b>（免費版每天共 ${FREE_AI} 題）</li><li>這些年份考卷裡的加強練習</li><li>⭐ <b>弱點教練</b>：每週弱點分析、錯題自動收藏、相同觀念再次出題、連續答錯 3 次自動安排補強、考前依弱點產生個人模擬考</li></ul>
+  <p style="margin:0">贊助作者後即可解鎖：</p><ul style="margin:6px 0;padding-left:20px"><li>所有歷屆年度的<b>整份原題考卷</b>（之後新增的年份也包含）</li><li>🤖 AI 批改、📷 拍照批改、⚡ 快速模式、🚗 行車模式<b>全部不限次數</b>（免費版每天共 ${FREE_AI} 題）<br><small>※ AI 服務額度滿載時可能需稍後再試。</small></li><li>這些年份考卷裡的加強練習</li><li>⭐ <b>弱點教練</b>：每週弱點分析、錯題自動收藏、相同觀念再次出題、連續答錯 3 次自動安排補強、考前依弱點產生個人模擬考</li></ul>
   <p style="font-size:14px;margin:6px 0">免費版可使用：最新年度整份考卷（${['ise', 'ohe'].map(c => `${freeYear(c)} 年${CERTS[c].n}`).join('、')}）、每天 AI 批改 ${FREE_AI} 題（一題算一次，整份考卷有幾題就算幾次；單題、快速、行車共用，每天恢復）、計算題與法規數值不限次數。</p>
   ${UAGREE}
   <div class="row"><button class="btn pri dim" id="ugo" onclick="sponsorGo()">☕ 前往贊助</button></div><div id="ugo2"></div>
