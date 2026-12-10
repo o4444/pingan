@@ -568,8 +568,9 @@ const CONCEPTS = [
 G.concept = (o = {}) => {
   let pool = CONCEPTS.map((c, i) => ({ c, i }));
   if (o.grp) { const same = pool.filter(x => x.c.g === o.grp && x.i !== o.not); pool = same.length ? same : pool.filter(x => x.c.g === o.grp); }
-  const pk = pick(pool), c = pk.c;
+  const pk = pick(pool), c = pk.c, cf = (typeof CFIG !== 'undefined') ? CFIG.find(x => c.q.includes(x[0])) : null;
   return {
+    ...(cf ? { fig: cf[1], hl: cf[2], src: cf[3] || ((MEMO.find(m => m.k === cf[2]) || {}).src) || '' } : {}),
     unit: 'concept', level: 0, title: `觀念｜${CGRP[c.g] || '法規與基本知識'}`, stem: c.q, keep: { grp: c.g, not: pk.i },
     known: ['觀念題：先判斷題目在問哪一個法規或定義'],
     formula: { expr: '—', vars: '—', cond: '—', plain: c.ex, mnemonic: '先講結論，再記住出處' },
@@ -1102,6 +1103,16 @@ const FIG = (() => {
 
   };
 })();
+// 觀念題對應圖解：[題目關鍵字, 圖解, 重點標示, 依據(未填則取同標示背誦題)]
+const CFIG = [
+  ['空氣中氧氣濃度未滿', 'o2', 'o2'], ['交換率', 'noise', '', '職業安全衛生設施規則第 300 條'],
+  ['八小時日時量平均音壓級之容許標準', 'noise', 'nTWA'], ['峰值超過多少分貝', 'noise', 'nPeak'], ['暴露劑量超過 50%', 'noise', 'nHCP'],
+  ['換氣次數已達每小時 20 次', 'confine', '', '職業安全衛生設施規則第 29-1～29-7 條'],
+  ['死亡災害時，雇主應於多少小時', 'mgmt', 'rep8'], ['不屬於職業安全衛生法第 37 條', 'mgmt', 'rep3'], ['新僱勞工之一般安全衛生教育訓練', 'mgmt', 'edu3'],
+  ['於高度多少公尺以上之處所作業', 'height', 'h2m'], ['護欄之上欄杆高度', 'rail', 'railH'], ['高敏感度、高速型', 'elcb', 'elcbI'],
+  ['設置局部排氣裝置之氣罩時', 'lev', 'levHood'], ['「高壓」係指何種電壓範圍', 'volt', '', '職業安全衛生設施規則第 3 條'],
+  ['固定點源逸散的高毒性', 'lev', '', '特定化學物質危害預防標準第 17 條']
+];
 G.memo = (o = {}) => {
   let pool = MEMO.map((m, i) => ({ m, i }));
   if (o.grp) { const same = pool.filter(x => x.m.fig === o.grp && x.i !== o.not); pool = same.length ? same : pool.filter(x => x.i !== o.not); }
