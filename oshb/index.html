@@ -1295,10 +1295,14 @@ function markOpts(q, i) { document.querySelectorAll('.opt').forEach((b, j) => { 
 function feedback(q, i) {
   const o = q.opts[i], ci = q.opts.findIndex(x => x.correct), c = q.opts[ci];
   let h = `<div class="panel"><div class="verdict ${o.correct ? 'ok' : 'ng'}">${o.correct ? '✔ 答對了！' : '✘ 答錯了'}　正確答案：(${L[ci]}) ${c.text}</div>`;
-  h += `<div class="stage"><h3><span>階段一</span>錯誤診斷</h3>`;
-  h += o.correct ? `<span class="etype okt">觀念正確</span><p style="margin:4px 0 0">先別急著認定學會，變形題做對了才算數。其他選項各代表一種錯法：</p><ul>${q.opts.filter(x => !x.correct).map(x => `<li><b>${x.text}</b>：${x.type}。${x.why}</li>`).join('')}</ul>`
-    : `<span class="etype">${o.type}</span><p style="margin:4px 0 0">你選了 <b>${o.text}</b>：${o.why}</p>`;
-  h += `</div><div class="stage"><h3><span>重點</span>正確答案與關鍵${q.formula.expr !== '—' ? '公式' : '觀念'}</h3><p style="margin:0 0 6px">正確答案：<b>${c.text}</b></p>${q.formula.expr !== '—' ? `<div class="formula">${q.formula.expr}</div><p style="margin:6px 0 0">口訣：<b>${q.formula.mnemonic}</b></p>` : `<p style="margin:0">${q.formula.plain}</p>`}</div>${figHtml(q)}<details class="more"><summary>📖 看完整解析（${q.formula.expr !== '—' ? '已知條件、代入計算' : '考點判斷、法規依據'}、30 秒觀念卡）</summary>`;
+  const keyH = `<div class="stage"><h3><span>重點</span>正確答案與關鍵${q.formula.expr !== '—' ? '公式' : '觀念'}</h3><p style="margin:0 0 6px">正確答案：<b>${c.text}</b></p>${q.formula.expr !== '—' ? `<div class="formula">${q.formula.expr}</div><p style="margin:6px 0 0">口訣：<b>${q.formula.mnemonic}</b></p>` : `<p style="margin:0">${q.formula.plain}</p>`}</div>${figHtml(q)}`;
+  if (o.correct) {
+    h += keyH.replace('<span>重點</span>正確答案與關鍵', '<span>重點</span>你答對了，先記住這個');
+    h += `<div class="stage"><h3><span>延伸</span>其他選項的常見誤區</h3><p style="margin:0 0 4px">這些錯誤選項代表常見的錯法，考試時要避開：</p><ul>${q.opts.filter(x => !x.correct).map(x => `<li><b>${x.text}</b>：${x.type}。${x.why}</li>`).join('')}</ul><p style="margin:6px 0 0;color:#64748b">先別急著認定學會，變形題也做對才算真的掌握。</p></div>`;
+  } else {
+    h += `<div class="stage"><h3><span>階段一</span>錯誤診斷</h3><span class="etype">${o.type}</span><p style="margin:4px 0 0">你選了 <b>${o.text}</b>：${o.why}</p></div>` + keyH;
+  }
+  h += `<details class="more"><summary>📖 看完整解析（${q.formula.expr !== '—' ? '已知條件、代入計算' : '考點判斷、法規依據'}、30 秒觀念卡）</summary>`;
   if (q.formula.expr === '—') {
     h += `<div class="stage"><h3><span>階段二</span>兩步驟解析（觀念／背誦題不用計算）</h3>
   <div class="sc"><b class="t">步驟 1｜判斷考點</b><ul>${q.known.map(k => `<li>${k}</li>`).join('')}</ul></div>
