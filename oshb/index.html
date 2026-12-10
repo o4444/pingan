@@ -1298,11 +1298,17 @@ function feedback(q, i) {
   h += `<div class="stage"><h3><span>階段一</span>錯誤診斷</h3>`;
   h += o.correct ? `<span class="etype okt">觀念正確</span><p style="margin:4px 0 0">先別急著認定學會，變形題做對了才算數。其他選項各代表一種錯法：</p><ul>${q.opts.filter(x => !x.correct).map(x => `<li><b>${x.text}</b>：${x.type}。${x.why}</li>`).join('')}</ul>`
     : `<span class="etype">${o.type}</span><p style="margin:4px 0 0">你選了 <b>${o.text}</b>：${o.why}</p>`;
-  h += `</div><div class="stage"><h3><span>重點</span>正確答案與關鍵${q.formula.expr !== '—' ? '公式' : '觀念'}</h3><p style="margin:0 0 6px">正確答案：<b>${c.text}</b></p>${q.formula.expr !== '—' ? `<div class="formula">${q.formula.expr}</div><p style="margin:6px 0 0">口訣：<b>${q.formula.mnemonic}</b></p>` : `<p style="margin:0">${q.formula.plain}</p>`}</div>${figHtml(q)}<details class="more"><summary>📖 看完整解析（已知條件、代入計算、30 秒觀念卡）</summary>`;
+  h += `</div><div class="stage"><h3><span>重點</span>正確答案與關鍵${q.formula.expr !== '—' ? '公式' : '觀念'}</h3><p style="margin:0 0 6px">正確答案：<b>${c.text}</b></p>${q.formula.expr !== '—' ? `<div class="formula">${q.formula.expr}</div><p style="margin:6px 0 0">口訣：<b>${q.formula.mnemonic}</b></p>` : `<p style="margin:0">${q.formula.plain}</p>`}</div>${figHtml(q)}<details class="more"><summary>📖 看完整解析（${q.formula.expr !== '—' ? '已知條件、代入計算' : '考點判斷、法規依據'}、30 秒觀念卡）</summary>`;
+  if (q.formula.expr === '—') {
+    h += `<div class="stage"><h3><span>階段二</span>兩步驟解析（觀念／背誦題不用計算）</h3>
+  <div class="sc"><b class="t">步驟 1｜判斷考點</b><ul>${q.known.map(k => `<li>${k}</li>`).join('')}</ul></div>
+  <div class="sc"><b class="t">步驟 2｜法規依據與正確答案</b><ol class="steps">${q.steps.map(s => `<li>${s}</li>`).join('')}</ol><p style="margin:8px 0 0">🔎 ${q.check}</p></div></div>`;
+  } else {
   h += `<div class="stage"><h3><span>階段二</span>三段式鷹架解析</h3>
   <div class="sc"><b class="t">步驟 1｜萃取已知條件</b><ul>${q.known.map(k => `<li>${k}</li>`).join('')}</ul></div>`;
   if (q.formula.expr !== '—') h += `<div class="sc"><b class="t">步驟 2｜核心公式與口訣</b><div class="formula">${q.formula.expr}</div><dl class="kv"><dt>變數</dt><dd>${q.formula.vars}</dd><dt>適用條件</dt><dd>${q.formula.cond}</dd><dt>白話</dt><dd>${q.formula.plain}</dd><dt>口訣</dt><dd><b>${q.formula.mnemonic}</b></dd></dl></div>`;
   h += `<div class="sc"><b class="t">步驟 3｜代入與單位檢核</b><ol class="steps">${q.steps.map(s => `<li>${s}</li>`).join('')}</ol><p style="margin:8px 0 0">🔎 合理性檢查：${q.check}</p></div></div>`;
+  }
   h += `<div class="stage"><h3><span>階段三</span>30 秒精華觀念卡</h3><div class="card30">${card(q, o)}</div></div></details></div>`;
   return h;
 }
