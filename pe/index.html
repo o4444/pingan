@@ -9042,7 +9042,7 @@ function paperResult() {
   const yPass = yAll && yAvg >= PASS && yp.every(x => sp0[x.id].last > 0);
   const one = SITE === 'ja' ? '術科' : '這一科';
   shareLast = yPass
-    ? { title: `${p.year} 年${CERTS[p.cert].n}・${yp.length} 科全部寫完`, score: String(yAvg), unit: ' 分（平均）', ok: true, note: `🏆 若是 ${p.year} 年考試，已達技師及格標準`, sub: `${yp.length} 科平均 ${yAvg} 分、沒有 0 分・練習分數・${day}` }
+    ? { title: `${p.year} 年${CERTS[p.cert].n}・${yp.length} 科全部寫完`, score: String(yAvg), unit: ' 分（平均）', ok: true, note: `🏆 若是 ${p.year} 年考試，已達技師及格標準`, big: [`若是 ${p.year} 年考試`, '🏆 已達技師及格標準'], sub: `${yp.length} 科平均 ${yAvg} 分、沒有 0 分・練習分數・${day}` }
     : { title: `${pYr(p)}${SITE !== 'ja' && CERTS[p.cert] ? CERTS[p.cert].n + '・' : ''}${p.name}`, score: String(total), unit: '／100 分', ok: pass, note: pass ? `✅ ${one}達 60 分` : `${one}距 60 分還差 ${gap} 分，繼續加油`, sub: `${qs.length} 題・作答約 ${c.mins} 分鐘・${day}` };
   $('#pfb').innerHTML = h; $('#pfb').scrollIntoView({ behavior: 'smooth' });
   say(pass ? 'clap' : 'desk', pass ? `<b>${total}</b> 分，達到 60 分及格標準！技師考試是六科平均，其他科也要穩住。` : `<b>${total}</b> 分，距 60 分還差 <b>${gap}</b> 分。先看未達 6 成的題目缺了哪些要點，補強後再考一次。`);
@@ -9838,10 +9838,16 @@ function shareDraw(o) {
   g.fillStyle = '#5fd9bf'; g.fillRect(0, 0, W, 14);
   g.textBaseline = 'top'; g.fillStyle = '#5fd9bf'; g.font = F(900, 40); g.fillText('我今天練了申論', 80, 90);
   g.fillStyle = '#fff'; fit(o.title, 900, 56, W - 160); g.fillText(o.title, 80, 160);
-  g.fillStyle = o.ok ? '#ffd23f' : '#fff'; g.font = F(900, 260); const sw = g.measureText(o.score).width; g.fillText(o.score, 80, 270);
-  g.fillStyle = '#d3e1e6'; g.font = F(700, 64); g.fillText(o.unit, 100 + sw, 430);
-  g.fillStyle = o.ok ? '#ffd23f' : '#5fd9bf'; fit(o.note, 900, 48, W - 160); g.fillText(o.note, 80, 580);
-  g.fillStyle = '#d3e1e6'; g.font = F(500, 34); g.fillText(o.sub, 80, 660);
+  const ss = o.big ? 220 : 260; g.fillStyle = o.ok ? '#ffd23f' : '#fff'; g.font = F(900, ss); const sw = g.measureText(o.score).width; g.fillText(o.score, 80, 262);
+  g.fillStyle = '#d3e1e6'; g.font = F(700, 64); g.fillText(o.unit, 100 + sw, 262 + ss * 0.62);
+  if (o.big) { // 整年平均及格：「已達技師及格標準」放大
+    g.fillStyle = '#5fd9bf'; fit(o.big[0], 900, 42, W - 160); g.fillText(o.big[0], 80, 548);
+    g.fillStyle = '#ffd23f'; fit(o.big[1], 900, 88, W - 160); g.fillText(o.big[1], 80, 600);
+    g.fillStyle = '#d3e1e6'; g.font = F(500, 32); g.fillText(o.sub, 80, 716);
+  } else {
+    g.fillStyle = o.ok ? '#ffd23f' : '#5fd9bf'; fit(o.note, 900, 48, W - 160); g.fillText(o.note, 80, 580);
+    g.fillStyle = '#d3e1e6'; g.font = F(500, 34); g.fillText(o.sub, 80, 660);
+  }
   g.fillStyle = '#ffd23f'; g.fillRect(0, 780, W, 300);
   g.fillStyle = '#0c2f3d'; g.font = F(900, 52); g.fillText('技師・甲級陪考小家教', 80, 820);
   g.font = F(700, 32); g.fillText('AI 逐點批改・通勤也能用講的練', 80, 896); g.fillText('掃碼一起練，每天免費批改 5 題', 80, 946);
