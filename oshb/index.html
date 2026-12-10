@@ -925,8 +925,37 @@ const MEMO = [
   { k: 'rep8', fig: 'mgmt', q: '發生職業安全衛生法第 37 條第 2 項所定職業災害（如死亡災害），雇主應於多少時間內通報勞動檢查機構？', a: '8 小時', d: ['2 小時', '24 小時', '48 小時'], src: '職業安全衛生法第 37 條', ex: '死亡、罹災 3 人以上、罹災 1 人以上且需住院治療等災害，應於 8 小時內通報勞動檢查機構。' },
   { k: 'rep3', fig: 'mgmt', q: '職業安全衛生法第 37 條規定，發生災害之罹災人數在多少人以上時，雇主應於 8 小時內通報？', a: '3 人', d: ['2 人', '5 人', '10 人'], src: '職業安全衛生法第 37 條', ex: '罹災人數 3 人以上；或罹災 1 人以上且需住院治療；或死亡災害。' },
   { k: 'edu3', fig: 'mgmt', q: '新僱勞工或在職勞工變更工作前，一般安全衛生教育訓練時數不得少於多少？', a: '3 小時', d: ['1 小時', '6 小時', '12 小時'], src: '職業安全衛生教育訓練規則', ex: '一般安全衛生教育訓練不得少於 3 小時（特定作業另有規定）。' }
+  ,
+  { k: 'openGrid', fig: 'open', q: '開口護蓋為柵狀構造者，其柵條間隔不得大於多少？', a: '3 公分', d: ['5 公分', '8 公分', '10 公分'], src: '營造安全衛生設施標準第 21 條', ex: '柵狀護蓋的柵條間隔不得大於 3 公分，避免腳或物料掉入。' },
+  { k: 'openCar', fig: 'open', q: '供車輛通行之開口護蓋，得以車輛後軸載重之幾倍設計？', a: '2 倍', d: ['1.5 倍', '3 倍', '4 倍'], src: '營造安全衛生設施標準第 21 條', ex: '護蓋應能讓人員及車輛安全通過；供車輛通行者，得以車輛後軸載重之 2 倍設計，且不得妨礙車輛正常通行。' },
+  { k: 'openYellow', fig: 'open', q: '臨時性開口處使用之護蓋，表面應漆以何種顏色並書以警告訊息？', a: '黃色', d: ['紅色', '綠色', '白色'], src: '營造安全衛生設施標準第 21 條', ex: '臨時性開口的護蓋表面漆黃色並寫警告訊息；護蓋上也不得放置機動設備或超過設計強度之重物。' },
+  { k: 'slRope', fig: 'sling', q: '起重機具之吊掛用鋼索，其安全係數應在多少以上？', a: '6', d: ['4', '5', '10'], src: '起重升降機具安全規則第 65 條', ex: '吊掛用鋼索安全係數 ≥ 6（安全係數 = 斷裂荷重 ÷ 所受最大荷重）。' },
+  { k: 'slChain', fig: 'sling', q: '一般吊掛用吊鏈（不符合伸長率等特定條件者），其安全係數應在多少以上？', a: '5', d: ['3', '6', '8'], src: '起重升降機具安全規則第 66 條', ex: '吊鏈安全係數原則上 ≥ 5；符合以斷裂荷重 1/2 拉伸時伸長率 0.5% 以下等特定條件者，得為 4 以上。' },
+  { k: 'slHook', fig: 'sling', q: '起重機具之吊鉤，其安全係數應在多少以上？', a: '4', d: ['2', '3', '6'], src: '起重升降機具安全規則第 67 條', ex: '吊鉤安全係數 ≥ 4；馬鞍環（卸扣）安全係數 ≥ 5。' },
+  { k: 'slWire', fig: 'sling', q: '吊掛用鋼索一撚間有多少比例以上素線截斷者，不得使用？', a: '10%', d: ['5%', '7%', '15%'], src: '起重升降機具安全規則第 68 條', ex: '鋼索一撚間素線截斷 10% 以上、直徑減少達公稱直徑 7% 以上、扭結、顯著變形或腐蝕者，不得供吊掛使用。' },
+  { k: 'slDia', fig: 'sling', q: '吊掛用鋼索直徑減少達公稱直徑多少以上者，不得使用？', a: '7%', d: ['5%', '10%', '15%'], src: '起重升降機具安全規則第 68 條', ex: '直徑減少達公稱直徑 7% 以上的鋼索不得使用（素線截斷則是 10%，兩者別記反）。' },
+  { k: 'slChainLen', fig: 'sling', q: '吊鏈之延伸長度超過製造時長度多少以上者，不得供吊掛使用？', a: '5%', d: ['3%', '7%', '10%'], src: '起重升降機具安全規則第 69 條', ex: '吊鏈延伸長度超過製造時 5% 以上、斷面直徑減少超過製造時 10%、或有龜裂者，不得使用。' },
+  { k: 'levOut', fig: 'lev', q: '依特定化學物質危害預防標準設置之局部排氣裝置，其排氣口應置於何處？', a: '室外', d: ['室內天花板', '作業位置正上方', '機房內'], src: '特定化學物質危害預防標準第 17 條', ex: '排氣口應置於室外，避免抽走的有害物又回流到作業場所。' },
+  { k: 'levFan', fig: 'lev', q: '局部排氣裝置設有除塵裝置或廢氣處理裝置者，排氣機原則上應置於該裝置之哪個位置？', a: '之後', d: ['之前', '氣罩旁', '任意位置皆可'], src: '特定化學物質危害預防標準第 17 條', ex: '排氣機置於除塵或廢氣處理裝置之後，讓乾淨的氣體通過排氣機；但無爆炸之虞且不致腐蝕排氣機者不在此限。' },
+  { k: 'levHood', fig: 'lev', q: '局部排氣裝置如為外裝型或接受型氣罩，應如何設置？', a: '儘量接近各該發生源', d: ['儘量遠離發生源', '統一設在屋頂', '設在導管末端'], src: '特定化學物質危害預防標準第 17 條', ex: '氣罩應置於每一發生源；外裝型、接受型氣罩要儘量接近發生源。導管也應儘量縮短、減少彎曲。' },
+  { k: 'cfRec', fig: 'confine', q: '局限空間作業之進入許可、人員進出點名登記等紀錄，應保存多久？', a: '3 年', d: ['1 年', '5 年', '10 年'], src: '職業安全衛生設施規則第 29-6 條', ex: '進入許可由雇主、工作場所負責人或現場作業主管簽署後才能進入，並點名登記；紀錄保存 3 年。' },
+  { k: 'cfO2', fig: 'confine', q: '於通風不充分場所從事焊接、加熱等有明火或火花之作業時，不得以何者作為通風換氣之用？', a: '氧氣', d: ['新鮮空氣', '送風機送風', '排氣機抽氣'], src: '職業安全衛生設施規則第 174 條', ex: '用氧氣換氣會讓火更旺、衣物易燃，明火作業時不得以氧氣作為通風或換氣之用。' },
+  { k: 'cfOut', fig: 'confine', q: '局限空間作業區域超出監視人員目視範圍時，應使勞工佩戴什麼？', a: '全身背負式安全帶及可偵測人員活動之裝置', d: ['安全帽及反光背心', '防塵口罩', '耳塞及耳罩'], src: '職業安全衛生設施規則第 29-7 條', ex: '看不到人時，要靠全身背負式安全帶（方便拉出救援）與能偵測人員活動的裝置，並備妥緊急救援設備。' },
+  { k: 'exSup', fig: 'excav', q: '露天開挖深度在多少以上，使勞工進入開挖面作業者，應設擋土支撐？', a: '1.5 公尺', d: ['1 公尺', '2 公尺', '3 公尺'], src: '營造安全衛生設施標準第 71 條', ex: '開挖深度 ≥ 1.5 公尺且有人進入開挖面 → 設擋土支撐（地質特殊或替代方法經專任工程人員或執業技師簽認者除外）。' },
+  { k: 'exChief', fig: 'excav', q: '露天開挖垂直深度達多少以上者，雇主應指定露天開挖作業主管？', a: '1.5 公尺', d: ['1 公尺', '2 公尺', '3 公尺'], src: '營造安全衛生設施標準第 66 條', ex: '開挖垂直深度 1.5 公尺以上指定露天開挖作業主管，在現場指揮並檢點。' },
+  { k: 'exSpoil', fig: 'excav', q: '開挖出之土石，不得堆積於開挖面上方或多寬之坡肩範圍內？', a: '與開挖面高度等值之寬度', d: ['1 公尺寬', '開挖面高度一半之寬度', '固定 2 公尺寬'], src: '營造安全衛生設施標準第 65 條', ex: '挖多深，坡肩就要留多寬：土石不得堆在開挖面上方或與開挖面高度等值的坡肩寬度範圍內。' },
+  { k: 'stH', fig: 'stack', q: '營造工地磚、瓦、木塊、管料、鋼筋、鋼材等營建材料之堆放，其高度不得超過多少？', a: '1.8 公尺', d: ['1.5 公尺', '2 公尺', '2.5 公尺'], src: '營造安全衛生設施標準第 35 條', ex: '營建材料應置於穩固平坦處、整齊緊靠堆置，高度 ≤ 1.8 公尺。' },
+  { k: 'stOpen', fig: 'stack', q: '營建材料儲存位置鄰近開口部分時，應距離該開口部分多少以上？', a: '2 公尺', d: ['1 公尺', '1.5 公尺', '3 公尺'], src: '營造安全衛生設施標準第 35 條', ex: '堆料離開口至少 2 公尺，避免物料或人從開口掉落。' },
+  { k: 'stDoor', fig: 'stack', q: '營造工地之物料，不得儲存於距庫門或升降機多少範圍以內？', a: '2 公尺', d: ['1 公尺', '3 公尺', '5 公尺'], src: '營造安全衛生設施標準第 29 條', ex: '庫門與升降機前 2 公尺內不得儲存物料，保持進出與搬運動線暢通。' },
+  { k: 'ppeAnc', fig: 'ppe', q: '安全帶或安全母索繫固之錨錠，至少應能承受每人多少拉力？', a: '2,300 公斤', d: ['1,150 公斤', '1,500 公斤', '3,000 公斤'], src: '營造安全衛生設施標準第 23 條', ex: '錨錠至少要能承受每人 2,300 公斤的拉力，墜落衝擊時才不會被拉脫。' },
+  { k: 'ppeHarn', fig: 'ppe', q: '於無護籠之垂直固定梯、局限空間、屋頂或施工架組拆等作業，應使勞工使用何種防墜器具？', a: '全身背負式安全帶及捲揚式防墜器', d: ['腰掛式安全帶', '胸式安全帶', '以繩索綁於腰部'], src: '職業安全衛生設施規則第 281 條', ex: '這些場所墜落風險高，應使用符合 CNS 14253-1 的全身背負式安全帶，並搭配捲揚式防墜器。' },
+  { k: 'ppeVest', fig: 'ppe', q: '於有車輛往來之作業場所，雇主應使勞工穿著何種防護具？', a: '反光背心', d: ['防火衣', '雨衣', '防護圍裙'], src: '職業安全衛生設施規則第 280-1 條', ex: '有車輛往來處，穿反光背心讓駕駛看得到人。' },
+  { k: 'ppeWeld', fig: 'ppe', q: '使勞工從事電焊、氣焊作業時，雇主應供給何種防護具？', a: '安全面罩、防護眼鏡及防護手套', d: ['防塵口罩', '耳塞', '反光背心'], src: '職業安全衛生設施規則第 284 條', ex: '焊接有強光、火花與熱，應供給安全面罩、防護眼鏡及防護手套。' },
+  { k: 'exLEL', fig: 'explo', q: '易燃氣體或蒸氣之濃度達爆炸下限值之多少以上時，應立即使勞工退避至安全場所？', a: '30%', d: ['10%', '50%', '100%'], src: '職業安全衛生設施規則第 177 條', ex: '濃度達爆炸下限 30% 以上：立即退避、停止使用煙火及可能成為點火源的機具，並加強通風。' },
+  { k: 'exCert', fig: 'explo', q: '中央主管機關公告後新裝或換裝之防爆電氣設備，應符合什麼規定？', a: '使用合格品並張貼安全標示', d: ['只要廠商出具保證書', '每年送驗一次即可', '自行漆紅色標示'], src: '職業安全衛生設施規則第 177-2 條', ex: '新裝或換裝的防爆電氣設備，應使用符合指定標準的合格品，並張貼安全標示。' },
+  { k: 'exPort', fig: 'explo', q: '移動式或攜帶式防爆電氣設備，應於何時檢查其外部結構、移動電線及防爆結構連接狀態？', a: '每次使用前', d: ['每月一次', '每年一次', '故障後再檢查'], src: '職業安全衛生設施規則第 177-3 條', ex: '攜帶式防爆設備每次使用前都要檢查，發現損壞應即修復。' }
 ];
-const FIG_T = { rail: '護欄構造與尺寸', fixladder: '固定梯', height: '墜落防止與上下設備', roof: '屋頂作業', ladder: '移動梯與合梯', scaffold: '施工架工作臺與安全網', elcb: '感電防止用漏電斷路器', noise: '噪音法規數值', o2: '缺氧', drop: '高處物件飛落', volt: '電壓分級', mgmt: '職災通報與教育訓練' };
+const FIG_T = { rail: '護欄構造與尺寸', fixladder: '固定梯', height: '墜落防止與上下設備', roof: '屋頂作業', ladder: '移動梯與合梯', scaffold: '施工架工作臺與安全網', elcb: '感電防止用漏電斷路器', noise: '噪音法規數值', o2: '缺氧', drop: '高處物件飛落', volt: '電壓分級', mgmt: '職災通報與教育訓練', open: '開口與護蓋', sling: '起重吊掛用具', lev: '局部排氣裝置', confine: '局限空間作業', excav: '露天開挖與擋土', stack: '物料堆積', ppe: '個人防護具與安全帶', explo: '防爆與爆炸下限' };
 // SVG 圖解：hl 為本題重點，紅色標示
 const FIG = (() => {
   const I = '#14213d', Y = '#f2b705', RD = '#c0392b', MU = '#6b7690', BG = '#f6f4ee';
@@ -1005,7 +1034,72 @@ const FIG = (() => {
     mgmt: hl => svg(`<line x1="60" y1="120" x2="560" y2="120" stroke="${I}" stroke-width="4"/><circle cx="60" cy="120" r="12" fill="${RD}"/><circle cx="560" cy="120" r="12" fill="${Y}" stroke="${I}"/>
       ${lab(60, 92, '職災發生', false)}${lab(620, 92, '通報勞動檢查機構', false, 'end')}${tag(320, 152, '8 小時內', hl === 'rep8')}
       ${lab(60, 200, '應通報（職安法第 37 條第 2 項）：', false, 'start', 14)}${tag(60, 236, '死亡災害', false, 'start')}${tag(190, 236, '罹災 3 人以上', hl === 'rep3', 'start')}${tag(360, 236, '罹災 1 人以上且需住院', false, 'start')}
-      ${tag(60, 292, '新僱／變更工作：一般安全衛生教育訓練 ≥ 3 小時', hl === 'edu3', 'start')}`)
+      ${tag(60, 292, '新僱／變更工作：一般安全衛生教育訓練 ≥ 3 小時', hl === 'edu3', 'start')}`),
+    open: hl => svg(`<rect x="0" y="200" width="200" height="120" fill="${BG}"/><rect x="440" y="200" width="200" height="120" fill="${BG}"/><line x1="0" y1="200" x2="200" y2="200" stroke="${I}" stroke-width="3"/><line x1="440" y1="200" x2="640" y2="200" stroke="${I}" stroke-width="3"/>
+      <rect x="200" y="200" width="240" height="90" fill="#1c2a4a"/><rect x="0" y="290" width="640" height="30" fill="${BG}"/>${lab(320, 260, '開口', false, 'middle', 15).replace('fill="#14213d"', 'fill="#fff"')}
+      <rect x="186" y="184" width="268" height="16" fill="${Y}" stroke="${hl === 'openYellow' ? RD : I}" stroke-width="${hl === 'openYellow' ? 3 : 2}"/>${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => `<line x1="${206 + i * 28}" y1="186" x2="${196 + i * 28}" y2="198" stroke="${I}" stroke-width="3"/>`).join('')}
+      ${tag(320, 166, '臨時開口護蓋：漆黃色＋警告訊息', hl === 'openYellow')}
+      <g transform="translate(470,30)">${[0, 1, 2, 3, 4].map(i => `<rect x="${i * 26}" y="0" width="12" height="70" fill="${Y}" stroke="${I}"/>`).join('')}</g>
+      ${dimH(482, 496, 104, '柵狀：柵條間隔 ≤ 3 cm', hl === 'openGrid')}${lab(535, 22, '柵狀護蓋放大', false, 'middle', 13)}
+      <g transform="translate(40,110)"><rect x="0" y="0" width="110" height="46" rx="6" fill="#e8ecf3" stroke="${I}" stroke-width="2"/><circle cx="25" cy="56" r="13" fill="${I}"/><circle cx="85" cy="56" r="13" fill="${I}"/></g>
+      ${tag(14, 40, '供車輛通行：以後軸載重 2 倍設計', hl === 'openCar', 'start')}${tag(14, 76, '上面不得放機動設備或超重物', false, 'start')}
+      ${lab(320, 312, '高度 2 m 以上開口：設護欄、護蓋或安全網（營造標準第 19、21 條）', false, 'middle', 13)}`),
+    sling: hl => svg(`<rect x="0" y="290" width="640" height="30" fill="${BG}"/><line x1="0" y1="290" x2="640" y2="290" stroke="${I}" stroke-width="3"/>
+      <line x1="320" y1="0" x2="320" y2="40" stroke="${I}" stroke-width="4"/><path d="M320 40 q0 26 -14 26 q-14 0 -14 -14" fill="none" stroke="${hl === 'slHook' ? RD : I}" stroke-width="7" stroke-linecap="round"/>
+      <line x1="314" y1="66" x2="220" y2="220" stroke="${hl === 'slRope' || hl === 'slWire' || hl === 'slDia' ? RD : I}" stroke-width="4"/><g stroke="${hl === 'slChain' || hl === 'slChainLen' ? RD : MU}" stroke-width="4" stroke-dasharray="8 5"><line x1="314" y1="66" x2="420" y2="220"/></g>
+      <rect x="200" y="220" width="240" height="70" fill="#e8ecf3" stroke="${I}" stroke-width="3"/>${lab(320, 262, '吊掛物', false)}
+      ${tag(300, 52, '吊鉤 SF ≥ 4', hl === 'slHook', 'end')}${tag(150, 120, '鋼索 SF ≥ 6', hl === 'slRope', 'end')}${tag(450, 120, '吊鏈 SF ≥ 5', hl === 'slChain', 'start')}
+      ${lab(14, 170, '鋼索不得使用：', false, 'start', 14)}${tag(14, 200, '一撚間素線斷 ≥ 10%', hl === 'slWire', 'start')}${tag(14, 234, '直徑減少 ≥ 7%', hl === 'slDia', 'start')}
+      ${lab(626, 170, '吊鏈不得使用：', false, 'end', 14)}${tag(626, 200, '延伸 > 5%', hl === 'slChainLen', 'end')}${tag(626, 234, '斷面直徑減少 > 10%', false, 'end')}
+      ${lab(320, 312, 'SF（安全係數）＝ 斷裂荷重 ÷ 所受最大荷重（起重升降機具安全規則第 65～69 條）', false, 'middle', 12)}`),
+    lev: hl => svg(`<rect x="0" y="280" width="470" height="40" fill="${BG}"/><line x1="0" y1="280" x2="470" y2="280" stroke="${I}" stroke-width="3"/>
+      <rect x="470" y="0" width="12" height="320" fill="${MU}"/>${lab(560, 300, '室外', false)}${lab(400, 300, '室內作業場所', false, 'middle', 13)}
+      <rect x="40" y="220" width="110" height="60" fill="#e8ecf3" stroke="${I}" stroke-width="2"/>${lab(95, 256, '發生源', false, 'middle', 13)}
+      <path d="M50 190 L140 190 L118 160 L72 160 Z" fill="${Y}" stroke="${hl === 'levHood' ? RD : I}" stroke-width="${hl === 'levHood' ? 3 : 2}"/>
+      <path d="M95 160 L95 100 L250 100" fill="none" stroke="${I}" stroke-width="14" stroke-linejoin="round"/><path d="M95 160 L95 100 L250 100" fill="none" stroke="#e8ecf3" stroke-width="8" stroke-linejoin="round"/>
+      <rect x="250" y="70" width="90" height="60" rx="6" fill="#e8ecf3" stroke="${I}" stroke-width="2"/>${lab(295, 106, '除塵／處理', false, 'middle', 12)}
+      <line x1="340" y1="100" x2="380" y2="100" stroke="${I}" stroke-width="10"/><circle cx="405" cy="100" r="24" fill="#fff" stroke="${hl === 'levFan' ? RD : I}" stroke-width="${hl === 'levFan' ? 4 : 3}"/>${lab(405, 106, '排氣機', false, 'middle', 11)}
+      <path d="M429 100 L540 100 L540 30" fill="none" stroke="${hl === 'levOut' ? RD : I}" stroke-width="10" stroke-linejoin="round"/>${lab(540, 20, '↑', hl === 'levOut', 'middle', 18)}
+      ${tag(160, 214, '氣罩儘量接近發生源', hl === 'levHood', 'start')}${tag(150, 50, '導管短、彎曲少', false)}
+      ${tag(405, 160, '排氣機在處理裝置之後', hl === 'levFan')}${tag(626, 70, '排氣口置於室外', hl === 'levOut', 'end')}
+      ${lab(14, 312, '特定化學物質危害預防標準第 17 條', false, 'start', 12)}`),
+    confine: hl => svg(`<rect x="0" y="100" width="640" height="10" fill="${BG}"/><line x1="0" y1="110" x2="200" y2="110" stroke="${I}" stroke-width="3"/><line x1="280" y1="110" x2="640" y2="110" stroke="${I}" stroke-width="3"/>
+      <rect x="150" y="110" width="320" height="200" fill="#e8ecf3" stroke="${I}" stroke-width="3"/><rect x="200" y="106" width="80" height="8" fill="#fff"/>${lab(400, 296, '局限空間', false, 'middle', 13)}
+      ${person(240, 290)}<path d="M240 232 L240 110 L240 40" fill="none" stroke="${hl === 'cfOut' ? RD : MU}" stroke-width="2" stroke-dasharray="5 4"/>
+      <g stroke="${I}" stroke-width="4"><line x1="240" y1="30" x2="205" y2="104"/><line x1="240" y1="30" x2="275" y2="104"/></g>${person(330, 100, .8)}
+      <circle cx="560" cy="80" r="20" fill="#fff" stroke="${I}" stroke-width="3"/><path d="M540 80 L470 80 L470 140" fill="none" stroke="${I}" stroke-width="8"/>${lab(560, 50, '送風機', false, 'middle', 12)}
+      ${tag(360, 30, '監視人員＋進入許可（紀錄存 3 年）', hl === 'cfRec', 'start')}${tag(626, 140, '連續通風；明火作業不得用氧氣', hl === 'cfO2', 'end')}
+      ${tag(626, 190, '作業前測定氧氣、危害物濃度', false, 'end')}${tag(626, 240, '看不到人：全身背負式安全帶＋偵測裝置', hl === 'cfOut', 'end')}
+      ${lab(14, 20, '職業安全衛生設施規則第 29-1～29-7、174 條', false, 'start', 12)}`),
+    excav: hl => svg(`<rect x="0" y="90" width="640" height="230" fill="${BG}"/><line x1="0" y1="90" x2="640" y2="90" stroke="${I}" stroke-width="3"/>
+      <rect x="260" y="90" width="120" height="200" fill="#fff" stroke="${I}" stroke-width="3"/>${[0, 1, 2].map(i => `<rect x="262" y="${130 + i * 55}" width="116" height="8" fill="${hl === 'exSup' ? RD : Y}" stroke="${I}"/>`).join('')}
+      <rect x="140" y="80" width="120" height="10" fill="${RD}" opacity=".25"/>${dimH(140, 260, 40, '坡肩寬 = 開挖深度：禁堆土石', hl === 'exSpoil')}
+      <path d="M10 90 Q45 50 80 90 Z" fill="#b08d57" stroke="${I}" stroke-width="2"/>${lab(45, 110, '土石堆在範圍外', false, 'middle', 12)}
+      <g stroke="${hl === 'exSup' || hl === 'exChief' ? RD : MU}" stroke-width="2"><line x1="400" y1="90" x2="400" y2="290"/><line x1="393" y1="90" x2="407" y2="90"/><line x1="393" y1="290" x2="407" y2="290"/></g>${lab(400, 82, '開挖深度', false, 'middle', 12)}${tag(422, 196, '≥ 1.5 m：設擋土支撐', hl === 'exSup', 'start')}${tag(422, 240, '≥ 1.5 m：指定開挖作業主管', hl === 'exChief', 'start')}
+      ${lab(14, 312, '營造安全衛生設施標準第 65、66、71 條', false, 'start', 12)}`),
+    stack: hl => svg(`<rect x="0" y="270" width="420" height="50" fill="${BG}"/><rect x="520" y="270" width="120" height="50" fill="${BG}"/><line x1="0" y1="270" x2="420" y2="270" stroke="${I}" stroke-width="3"/><line x1="520" y1="270" x2="640" y2="270" stroke="${I}" stroke-width="3"/>
+      <rect x="420" y="270" width="100" height="50" fill="#1c2a4a"/><text x="470" y="302" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">開口</text>
+      ${[0, 1, 2, 3, 4].map(r => [0, 1, 2].map(c => `<rect x="${120 + c * 50 + (r % 2) * 10}" y="${246 - r * 26}" width="46" height="24" fill="#d9a066" stroke="${I}"/>`).join('')).join('')}
+      ${dimV(100, 270, 116, '≤ 1.8 m', hl === 'stH')}${dimH(280, 420, 226, '距開口 ≥ 2 m', hl === 'stOpen')}
+      <rect x="20" y="40" width="70" height="80" fill="#e8ecf3" stroke="${I}" stroke-width="2"/>${lab(55, 86, '庫門', false, 'middle', 13)}
+      ${tag(110, 60, '庫門、升降機前 2 m 內不得儲存物料', hl === 'stDoor', 'start')}${lab(185, 300, '磚、瓦、木塊、管料、鋼材', false, 'middle', 12)}
+      ${lab(626, 30, '營造安全衛生設施標準第 29、35 條', false, 'end', 12)}`),
+    ppe: hl => svg(`<rect x="0" y="290" width="640" height="30" fill="${BG}"/><line x1="0" y1="290" x2="640" y2="290" stroke="${I}" stroke-width="3"/>
+      <rect x="250" y="20" width="140" height="14" fill="${I}"/><circle cx="320" cy="44" r="8" fill="none" stroke="${hl === 'ppeAnc' ? RD : I}" stroke-width="4"/>
+      <line x1="320" y1="52" x2="320" y2="150" stroke="${hl === 'ppeHarn' ? RD : MU}" stroke-width="3"/>${person(320, 285, 2)}
+      <g fill="none" stroke="${hl === 'ppeHarn' ? RD : Y}" stroke-width="5"><path d="M305 196 L320 228 L335 196 M320 228 L320 245"/><path d="M300 245 L340 245"/><path d="M308 252 L304 268 M332 252 L336 268"/></g>
+      ${tag(400, 48, '錨錠：每人 ≥ 2,300 kg', hl === 'ppeAnc', 'start')}${tag(14, 110, '全身背負式＋捲揚式防墜器', hl === 'ppeHarn', 'start')}${lab(14, 136, '無護籠固定梯、局限空間、屋頂、施工架組拆', false, 'start', 12)}
+      ${tag(14, 200, '車輛往來處：反光背心', hl === 'ppeVest', 'start')}${tag(626, 170, '電焊／氣焊：安全面罩、', hl === 'ppeWeld', 'end')}${tag(626, 204, '防護眼鏡、防護手套', hl === 'ppeWeld', 'end')}
+      ${lab(626, 312, '營造標準第 23 條；設施規則第 280-1、281、284 條', false, 'end', 12)}`),
+    explo: hl => { const X = v => 60 + v * 5.2;
+      return svg(`<defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#2bb673"/><stop offset=".3" stop-color="${Y}"/><stop offset="1" stop-color="${RD}"/></linearGradient></defs>
+      <rect x="60" y="90" width="520" height="26" rx="13" fill="url(#lg)"/>${lab(60, 140, '0', false, 'middle', 13)}${lab(580, 140, '100%（爆炸下限 LEL）', false, 'end', 13)}
+      <line x1="${X(30)}" y1="76" x2="${X(30)}" y2="130" stroke="${hl === 'exLEL' ? RD : I}" stroke-width="4"/>${tag(X(30), 66, '≥ 30% LEL：立即退避、停止煙火、加強通風', hl === 'exLEL', 'start')}
+      ${lab(320, 36, '易燃氣體／蒸氣濃度', false)}
+      <rect x="60" y="180" width="120" height="100" rx="10" fill="#e8ecf3" stroke="${I}" stroke-width="3"/><text x="120" y="226" text-anchor="middle" font-size="22" font-weight="900" fill="${I}">Ex</text>${lab(120, 256, '防爆電氣設備', false, 'middle', 12)}
+      ${tag(200, 214, '新裝／換裝：合格品＋張貼安全標示', hl === 'exCert', 'start')}${tag(200, 258, '移動式／攜帶式：每次使用前檢查', hl === 'exPort', 'start')}
+      ${lab(14, 312, '職業安全衛生設施規則第 177、177-2、177-3 條', false, 'start', 12)}`); }
+
   };
 })();
 G.memo = (o = {}) => {
