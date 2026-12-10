@@ -113,5 +113,6 @@ meta('og:image:alt', '申論寫完誰幫你改？AI 逐點批改，甲安、甲�
 s = re.sub(r'<title>[^<]*</title>', '<title>甲安／甲衛術科 AI 陪考小家教</title>', s, count=1)
 s = s.replace('https://o4444.github.io/pingan/pe/', 'https://o4444.github.io/pingan/ja/').replace('copyright.html', '../pe/copyright.html').replace('../pe/../pe/', '../pe/')
 os.makedirs(f'{R}/ja', exist_ok=True)
+s = s.replace('href="privacy.html"', 'href="../pe/privacy.html"')  # ja 資料夾沒有隱私權政策頁，連到技師版那份
 open(f'{R}/ja/index.html', 'w', encoding='utf-8').write(s)
 print('ok', round(len(s.encode()) / 1e6, 2), 'MB')

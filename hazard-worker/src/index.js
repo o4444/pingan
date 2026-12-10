@@ -48,6 +48,8 @@
  *   POST /redeem    { code } → { ok, token? }：驗證解鎖碼（截圖解鎖發的 14 碼或作者發的碼），成功時發贊助權杖
  *   /grade、/ocr、/model 另可帶 { dev, batch, tok }：有效權杖不限次數；否則每裝置每天 5 題（一題算一次；讀照片不扣題數，每天最多 20 張）、
  *                   每 IP 每天 IP_DAILY_LIMIT 次（預設 100，可在後台變數調整），超過回 429 { quota }（見 quota.js）
+ *   POST /report    { exam, round, result, months, feats, text, nick, ok } → 上榜回報（不用 AI）
+ *   GET  /reports   → 回報與心得列表（需設 USAGE_KEY，?key=）
  *   GET  /usage     → 每天 AI 用量頁（手機可看）；全站用到 AI_FREE_STOP 次（預設 500）就暫停免費使用者，留給贊助者
  *   POST /model     { q } → { text, engine }：技師申論題「高分示範答案」（依評分要點與參考答案改寫成考場答題格式）
  *   POST /ocr       { image(dataURL) } → { text, engine }
@@ -119,12 +121,21 @@ async function handle(req, env) {
     }
 
     // 用量頁：給作者看每天用了幾次（只有總次數，沒有個人資料）。設了後台變數 USAGE_KEY 就要用 /usage?key=… 才能看
+    // 回報列表：含心得，一定要設 USAGE_KEY 並帶 ?key= 才能看
+    if (req.method === "GET" && url.pathname === "/reports") {
+      const text = { "Content-Type": "text/plain; charset=utf-8" };
+      if (!env.USAGE_KEY) return new Response("請先在 Cloudflare 後台設定 USAGE_KEY，再用 /reports?key=你設的值 查看", { status: 403, headers: text });
+      if (url.searchParams.get("key") !== env.USAGE_KEY) return new Response("需要正確的 key", { status: 403, headers: text });
+      const q = peStub(env);
+      if (!q) return new Response("尚未啟用", { status: 503, headers: text });
+      return new Response(reportsHtml(await q.reports()), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
+    }
     if (req.method === "GET" && url.pathname === "/usage") {
       const text = { "Content-Type": "text/plain; charset=utf-8" };
       if (env.USAGE_KEY && url.searchParams.get("key") !== env.USAGE_KEY) return new Response("需要正確的 key", { status: 403, headers: text });
       const q = peStub(env);
       if (!q) return new Response("尚未啟用用量統計", { status: 503, headers: text });
-      return new Response(usageHtml(await q.stats(), freeStop(env)), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
+      return new Response(usageHtml(await q.stats(), freeStop(env), await q.reportStats(), !!env.USAGE_KEY), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
     }
 
     const origin = req.headers.get("Origin") || "";
@@ -162,7 +173,7 @@ async function handle(req, env) {
       return json({ providers: available });
     }
 
-    const route = url.pathname === "/grade" ? "grade" : url.pathname === "/analyze" ? "analyze" : url.pathname === "/unlock" ? "unlock" : url.pathname === "/ocr" ? "ocr" : url.pathname === "/redeem" ? "redeem" : url.pathname === "/model" ? "model" : "";
+    const route = url.pathname === "/grade" ? "grade" : url.pathname === "/analyze" ? "analyze" : url.pathname === "/unlock" ? "unlock" : url.pathname === "/ocr" ? "ocr" : url.pathname === "/redeem" ? "redeem" : url.pathname === "/model" ? "model" : url.pathname === "/report" ? "report" : "";
     if (req.method !== "POST" || !route) {
       return json({ error: "not found" }, 404);
     }
@@ -181,6 +192,21 @@ async function handle(req, env) {
       return json({ error: "bad json" }, 400);
     }
     if (!body || typeof body !== "object") return json({ error: "bad json" }, 400);
+    // 上榜回報：不用 AI，存進 Durable Object；只收考試、結果與心得，不收姓名與聯絡方式
+    if (route === "report") {
+      const q = peStub(env);
+      if (!q) return json({ error: "unavailable", detail: "回報功能暫時無法使用" }, 503);
+      const str = (v, n) => (typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f<>]/g, " ").trim().slice(0, n) : "");
+      const result = ["pass", "near", "fail", "wait"].includes(body.result) ? body.result : "";
+      const exam = str(body.exam, 30), round = str(body.round, 20);
+      if (!result || !exam || !round) return json({ error: "bad report", detail: "請填寫考試、年度與結果" }, 400);
+      const ok = await q.addReport({
+        ip: await sha(ipKey(req.headers.get("CF-Connecting-IP") || "unknown")), site: str(body.site, 8), exam, round, result,
+        months: str(body.months, 12), feats: (Array.isArray(body.feats) ? body.feats : []).slice(0, 10).map((x) => str(x, 16)).filter(Boolean).join("、"),
+        text: str(body.text, 200), nick: str(body.nick, 12), ok: body.ok === true,
+      });
+      return ok ? json({ ok: true }) : json({ error: "too many", detail: "今天已經回報過了，謝謝！" }, 429);
+    }
     let p, provider, stage = "main", grade = null, unlock = false, ocr = false, model = false;
     if (route === "redeem") {
       /* 下面限速後處理，避免被暴力猜碼 */
@@ -687,7 +713,7 @@ function parseGrade(text, g) {
 }
 
 /* ===== 用量頁 ===== */
-function usageHtml({ today, days, freeDevices }, stop) {
+function usageHtml({ today, days, freeDevices }, stop, rp = { by: {}, ok: 0 }, keyed = false) {
   const g = (d, k) => (days[d] && days[d][k]) || 0;
   const eng = (d) => Object.entries(days[d] || {}).filter(([k]) => k.startsWith("e:")).sort((a, b) => b[1] - a[1])
     .map(([k, n]) => k.slice(2).replace(/[^\w.-]/g, "") + " " + n).join("、") || "—";
@@ -698,5 +724,16 @@ function usageHtml({ today, days, freeDevices }, stop) {
 <main><h1>今天的 AI 用量</h1><b class="n">${used}</b> 次${stop ? `，用到 ${stop} 次會暫停免費學員<div class="bar"><i style="width:${pct}%"></i></div>` : "（沒有設定保留額度）"}
 <p>${stop && used >= stop ? "<b>免費學員已暫停批改，剩下的額度留給贊助者。</b><br>" : ""}今天用過 AI 的免費裝置：${freeDevices} 台<small>（台灣時間 0 點起算）</small></p>
 <div class="t"><table><tr><th>額度日</th><th>合計</th><th>免費</th><th>贊助</th><th>讀照片</th><th>失敗</th><th>擋下</th><th>使用的 AI</th></tr>${list.map((d) => `<tr><td>${d.slice(5)}</td><td><b>${g(d, "all")}</b></td><td>${g(d, "free")}</td><td>${g(d, "pro")}</td><td>${g(d, "r:ocr")}</td><td>${g(d, "fail")}</td><td>${g(d, "stop")}</td><td>${eng(d)}</td></tr>`).join("")}</table></div>
+<h1 style="margin-top:20px">上榜回報</h1><p>考上 <b>${rp.by.pass || 0}</b>・差一點 ${rp.by.near || 0}・沒過 ${rp.by.fail || 0}・等成績 ${rp.by.wait || 0}・同意公開 ${rp.ok} 筆<br><small>${keyed ? "心得列表：網址改成 /reports?key=你設的值" : "要看心得列表，請先在後台設定 USAGE_KEY"}</small></p>
 <p><small>額度日從台灣時間下午開始（夏天 3 點、冬天 4 點），和 Gemini 重置時間相同。「失敗」是所有 AI 都沒有成功回覆；「擋下」是免費額度用完後被暫停的請求。只統計次數，不含個人資料。</small></p></main></html>`;
+}
+
+function reportsHtml(rows) {
+  const e = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const R = { pass: "🎉 考上", near: "差一點", fail: "沒過", wait: "等成績" };
+  const d = (t) => new Date(t + 8 * 36e5).toISOString().slice(0, 10);
+  return `<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>上榜回報</title>
+<style>body{font:16px/1.6 system-ui,sans-serif;margin:0;padding:20px;color:#0c2f3d;background:#f7f5ee}main{max-width:760px;margin:auto}.c{background:#fff;border-radius:10px;padding:12px 16px;margin:10px 0;border-left:5px solid #dfe7ea}.c.ok{border-left-color:#14805e}small{color:#3f5a66}</style>
+<main><h1>上榜回報（${rows.length} 筆）</h1><p><small>綠色邊框＝同意公開，可以用在宣傳；沒同意的只能做統計與改進參考。</small></p>
+${rows.map((r) => `<div class="c${r.ok ? " ok" : ""}"><b>${R[r.result] || e(r.result)}</b>　${e(r.exam)}・${e(r.round)}　<small>${d(r.at)}・${e(r.site)}・用了 ${e(r.months)}${r.ok ? "・✅ 同意公開" : "・不公開"}</small>${r.feats ? `<br><small>有幫助：${e(r.feats)}</small>` : ""}${r.text ? `<p style="margin:6px 0 0">${e(r.text)}${r.nick ? `　—— ${e(r.nick)}` : ""}</p>` : ""}</div>`).join("") || "<p>還沒有回報。</p>"}</main></html>`;
 }

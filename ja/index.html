@@ -4745,7 +4745,7 @@ function records() {
   h += weakLoopHtml() + calcErrHtml();
   if (ps.length) h += `<div class="panel"><h2>📝 完整考試成績</h2>${ps.sort((a, b) => b.year - a.year).map(p => { const r = S.papers[p.id]; return `<div class="lrow"><span style="font-size:13px">${p.year} 年 ${CERTS[p.cert].n}・${esc(p.name)}</span><div class="bar"><i style="width:${r.best}%;background:${r.best >= 60 ? 'var(--ok)' : 'var(--ng)'}"></i></div><span>${r.best}</span></div>`; }).join('')}</div>`;
   if (qk.length) h += `<div class="panel"><h2>⚡ 快速模式術科程度</h2><p style="margin:0;font-size:14px">${qk.slice(-12).map(x => `<b style="color:var(${x.lv >= 60 ? '--ok' : '--ng'})">${x.lv}</b>`).join(' → ')}　（及格線 60）</p></div>`;
-  h += essayRecHtml() + passEstHtml();
+  h += essayRecHtml() + passEstHtml() + reportCta();
   h += `<div class="panel"><button class="btn ghost" onclick="confirmReset=true;records()">清除所有紀錄</button>${confirmReset ? `<div class="confirm">確定要清除嗎？清除後無法復原（贊助解鎖狀態會保留）。<div class="row"><button class="btn" style="border-color:var(--ng);color:var(--ng)" onclick="S=blank();save();confirmReset=false;records()">確定清除</button><button class="btn ghost" onclick="confirmReset=false;records()">取消</button></div></div>` : ''}</div>`;
   h += sponsor() + foot(); $('#app').innerHTML = h; window.scrollTo(0, 0);
 }
@@ -4763,7 +4763,7 @@ function trendHtml() {
   const diff = last[last.length - 1].s - last[0].s;
   return `<div class="panel"><h2>📈 模擬考成績趨勢</h2><svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:520px;height:auto" role="img" aria-label="最近 ${last.length} 次整份考卷成績趨勢"><line x1="10" x2="${W - 10}" y1="${Y(60)}" y2="${Y(60)}" stroke="#d33" stroke-dasharray="4 3"/><polyline fill="none" stroke="#2b6cb0" stroke-width="2.5" points="${last.map((x, i) => X(i) + ',' + Y(x.s)).join(' ')}"/>${last.map((x, i) => `<circle cx="${X(i)}" cy="${Y(x.s)}" r="3.5" fill="${x.s >= 60 ? '#2f855a' : '#c53030'}"><title>${esc(x.n)}：${x.s} 分</title></circle>`).join('')}</svg><p style="margin:4px 0 0;font-size:14px">最近 ${last.length} 次：${last.map(x => `<b style="color:var(${x.s >= 60 ? '--ok' : '--ng'})">${x.s}</b>`).join(' → ')}　${diff > 0 ? `比第一次進步 <b>${diff}</b> 分 👍` : diff < 0 ? `比第一次少 ${-diff} 分，回頭看錯題本` : '持平'}（紅虛線＝60 分及格）</p></div>`;
 }
-function foot() { return `<div class="foot">甲安、甲衛術科為問答與計算題；本頁題目依公告試題改寫。問答題；本頁題目依技能檢定中心歷屆試題整理。問答題由 AI 依評分要點批改，分數僅供練習參考。原卷請至<a href="https://wwwq.moex.gov.tw/exam/wFrmExamQandASearch.aspx" target="_blank" rel="noopener">技能檢定中心</a>；法規數值請以<a href="https://law.moj.gov.tw/" target="_blank" rel="noopener">全國法規資料庫</a>現行條文為準。　<a href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored">☕ 贊助作者</a>　<a href="privacy.html">🔒 隱私權政策</a>　<a href="../pe/copyright.html">© 著作權聲明</a><br>© 2026 AI宅運用・甲級術科小家教。本站整理編寫之解析、評分要點、題型與程式，未經同意請勿轉載、改作或商用；歡迎分享本站網址。</div>`; }
+function foot() { return `<div class="foot">甲安、甲衛術科為問答與計算題；本頁題目依公告試題改寫。問答題；本頁題目依技能檢定中心歷屆試題整理。問答題由 AI 依評分要點批改，分數僅供練習參考。原卷請至<a href="https://wwwq.moex.gov.tw/exam/wFrmExamQandASearch.aspx" target="_blank" rel="noopener">技能檢定中心</a>；法規數值請以<a href="https://law.moj.gov.tw/" target="_blank" rel="noopener">全國法規資料庫</a>現行條文為準。　<a href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored">☕ 贊助作者</a>　<a href="../pe/privacy.html">🔒 隱私權政策</a>　<a href="../pe/copyright.html">© 著作權聲明</a><br>© 2026 AI宅運用・甲級術科小家教。本站整理編寫之解析、評分要點、題型與程式，未經同意請勿轉載、改作或商用；歡迎分享本站網址。</div>`; }
 // 原站提示：被整頁搬到其他網域時，提醒使用者內容可能不是最新版（本機開檔、App 內不顯示）
 (function () {
   const h = location.hostname; if (!/^https?:$/.test(location.protocol) || !h || h === 'o4444.github.io' || h === 'localhost' || h === '127.0.0.1' || window.Capacitor) return;
@@ -5085,7 +5085,7 @@ function essayHome(subj) {
   const qs = ESSAYS.filter(essayInCert), done = qs.filter(q => S.essay[q.id]);
   let h = `<h1>✍️ 問答題 AI 批改</h1>${certBar()}<p class="sub" style="margin-bottom:4px">目前：<b>${certName()}</b>　${(ys => ys.length ? `收錄 ${[...new Set(ys)].sort().join('、')} 年術科考題` : '收錄歷屆術科考題')(PAPERS.filter(paperInCert).map(p => p.year))}。交卷後 AI 依評分要點逐點批改。</p>${proBar()}`;
   if (done.length) { const sum = done.reduce((s, q) => s + S.essay[q.id].last, 0), max = done.reduce((s, q) => s + q.score, 0); const low = done.filter(q => S.essay[q.id].last / q.score < 0.6).length; h += `<div class="stat"><div><b><span style="color:var(${low ? '--ng' : '--ok'})">${low}</span>／${done.length}</b><small>分數未達 60%／已作答</small></div><div><b>${Math.round(sum / max * 100)}%</b><small>最近一次平均得分率</small></div></div>`; }
-  h += `<div class="vtab" role="tablist">${[['full', '📝 完整考試'], ['quick', '⚡ 快速模式'], ['drive', '🚗 行車模式'], ['calc', '🧮 計算題'], ['num', '🔢 法規數值'], ['one', '✍️ 單題練習']].map(([k, n]) => `<button role="tab" class="${essayView === k ? 'on' : ''}" onclick="essaySetView('${k}')">${n}</button>`).join('')}</div>`;
+  h += `<div class="vtab" role="tablist">${[['full', '📝 完整考試'], ['quick', '⚡ 快速模式'], ['drive', '🚗 行車模式'], ['calc', '🧮 計算題'], ['num', '🔢 法規數值'], ['law', '📜 修法考點'], ['one', '✍️ 單題練習']].map(([k, n]) => `<button role="tab" class="${essayView === k ? 'on' : ''}" onclick="essaySetView('${k}')">${n}</button>`).join('')}</div>`;
   h += `<details class="panel sell" style="margin:8px 0;padding:10px 14px;background:linear-gradient(90deg,#fff8e1,#eef7ff)"><summary style="cursor:pointer"><b>🏆 為什麼這樣練會越來越接近及格？</b> <small style="color:var(--mute)">歷屆原卷＋AI 閱卷老師＋通勤也能練</small></summary>
   <ul style="margin:8px 0 4px;padding-left:20px;font-size:14px;line-height:1.7">
   <li>📜 <b>歷屆術科整份考</b>：109～115 年甲安、甲衛共 37 份考卷（110 年目前只有甲安第 1 梯次），每份 5 題、每題 20 分，照 60 分及格線算分。</li>
@@ -5102,6 +5102,7 @@ function essayHome(subj) {
   else if (essayView === 'calc') h += calcHtml();
   else if (essayView === 'num') h += numHtml();
   else if (essayView === 'trend') h += essayTrendHtml();
+  else if (essayView === 'law') h += lawHotHtml();
   else if (!essaySubj || !ESSAY_SUBJ[essaySubj]) h += essaySubjGridHtml(subs);
   else {
     const k = essaySubj, s = ESSAY_SUBJ[k];
@@ -5113,7 +5114,7 @@ function essayHome(subj) {
     const list = ESSAYS.filter(q => q.subj === k && essayInCert(q) && fil(q));
     h += `<div class="panel"><h3 style="margin:0 0 4px">✍️ 單題練習（${list.length} 題）</h3>${list.length ? list.map(essayQBtnHtml).join('') : '<p style="font-size:14px">這個篩選條件下沒有題目。</p>'}</div>`;
   }
-  h += passEstHtml();
+  h += passEstHtml() + reportCta();
   h += `<details class="panel"><summary><b>⚙️ AI 批改設定</b>　<small style="color:var(--mute)">${gradeApi() ? '已設定批改服務' : '尚未設定：目前只能自己評分'}</small></summary><p style="font-size:14px">填入 AI 批改服務（Cloudflare Worker）網址，只存在這台裝置。</p><div class="row" style="margin-top:0"><input id="gapi" value="${esc(gradeApi())}" placeholder="https://xxx.workers.dev" style="flex:1;min-width:220px;font:inherit;padding:8px 10px;border:2px solid var(--line);border-radius:10px"><button class="btn" onclick="try{localStorage.setItem('pe_grade_api',document.getElementById('gapi').value.trim())}catch(e){};essayHome()">儲存</button></div></details>`;
   h += sponsor() + foot(); $('#app').innerHTML = h; window.scrollTo(0, 0);
   say('desk', done.length ? `已經寫了 <b>${done.length}</b> 題問答題。寫問答要「破題 → 分點 → 每點有說明」，閱卷老師是照要點給分的！` : `甲級術科以問答題為主。挑一題試寫看看，寫完我請 AI 照評分要點幫你打分數。<br>小訣竅：<b>分點作答、每點寫出關鍵字再補一句說明</b>。`);
@@ -5757,7 +5758,8 @@ function paperResult() {
   h += `<div class="panel"><h2>📖 各題解析與參考答案</h2>${REF_NOTE}${qs.map((q, n) => `<details class="rv" open id="ex${n}"><summary><b>第 ${n + 1} 題解析</b>・${sc[n]}／${q.score} 分</summary><p style="font-size:14px;color:var(--mute);margin:6px 0">${esc(q.title)}</p><table class="etab">${c.res[n].pts.map((x, i) => `<tr><td>${esc(q.pts[i][0])}${x.note ? `<br><small>${esc(x.note)}</small>` : ''}${x.fix && x.got < x.max ? `<br><small class="efix">➕ 怎麼補：${esc(x.fix)}</small>` : ''}</td><td class="${x.got >= x.max ? 'eok' : x.got > 0 ? 'ehalf' : 'eng'}">${x.got}／${x.max}</td></tr>`).join('')}</table>${c.res[n].empty ? '' : archCheckHtml(c.res[n].arch || archLocal(q, (($('#pa' + n) || {}).value || '')), c.res[n].arch && c.res[n].arch.ai)}${refHTML(q)}</details>`).join('')}</div>`;
   if (weakQ.length) h += `<div class="panel weak"><h2>📌 需要加強的地方</h2><p style="margin-top:0">以下題目得分未達 6 成，點進去看逐要點批改與參考答案，修改後單題再交一次：</p>${weakQ.map(([q, n]) => `<button class="btn ghost" onclick="essayAsk('${q.id}')">第 ${n + 1} 題（${sc[n]}／${q.score}）${esc(q.title.slice(0, 16))}…</button>`).join('')}</div>`;
   h += `${afterExamHtml(qs, c.res, sc, { paper: p, len: qs.map((q, n) => (($('#pa' + n) || {}).value || '').trim().length) })}
-  <div class="row"><button class="btn" onclick="paperStart('${p.id}')">再寫一次這份考卷</button><button class="btn ghost" onclick="essayHome()">回問答題</button></div>` + passEstHtml(p.cert);
+  <div class="row">${shareBtn()}<button class="btn" onclick="paperStart('${p.id}')">再寫一次這份考卷</button><button class="btn ghost" onclick="essayHome()">回問答題</button></div>` + passEstHtml(p.cert);
+  shareLast = { title: `${pYr(p)}${p.name}`, score: String(total), unit: '／100 分', ok: pass, note: pass ? '✅ 達 60 分及格線' : `距 60 分還差 ${gap} 分，繼續加油`, sub: `${qs.length} 題・作答約 ${c.mins} 分鐘・${new Date().toLocaleDateString('zh-TW')}` };
   $('#pfb').innerHTML = h; $('#pfb').scrollIntoView({ behavior: 'smooth' });
   say(pass ? 'clap' : 'desk', pass ? `<b>${total}</b> 分，達到 60 分及格標準！再寫一份不同梯次，確認不是運氣。` : `<b>${total}</b> 分，距 60 分還差 <b>${gap}</b> 分。先看未達 6 成的題目缺了哪些要點，補強後再考一次。`);
 }
@@ -6489,6 +6491,7 @@ function quickResult() {
   const ratio = sc.reduce((a, b) => a + b, 0) / qs.reduce((a, q) => a + q.score, 0), lv = Math.round(ratio * 100);
   qs.forEach((q, n) => { if (!c.res[n].empty) essayRec(q, sc[n], c.res[n].pts, c.res[n].arch); });
   S.quick = (S.quick || []).concat({ at: Date.now(), cert: c.cert, lv }).slice(-30); save();
+  shareLast = { title: `${CERTS[c.cert] ? CERTS[c.cert].n : ''} 快速模式`, score: String(lv), unit: ' 分', ok: lv >= 60, note: lv >= 60 ? '✅ 達 60 分及格線' : `距 60 分還差 ${60 - lv} 分，繼續加油`, sub: `${qs.length} 題・約 ${Math.max(1, Math.round((Date.now() - c.start) / 60000))} 分鐘・${new Date().toLocaleDateString('zh-TW')}` };
   const stage = lv >= 70 ? ['🏅 甲級水準', '穩穩在及格線以上，維持手感並多練整份考卷'] : lv >= 60 ? ['✅ 達術科及格線', '剛好及格，答題再完整一點就更安全'] : lv >= 50 ? ['🔶 接近及格（差臨門一腳）', '離 60 分不遠，但還不穩'] : lv >= 35 ? ['📘 基礎已有', '要點常漏，練習用「定義 → 法規 → 分點」固定架構'] : ['🌱 剛起步', '先從單題練習和觀念題打底'];
   const gap = Math.max(0, 60 - lv), missed = [];
   qs.forEach((q, n) => c.res[n].pts.forEach((x, i) => { if (x.got < x.max / 2) missed.push(`${ESSAY_SUBJ[q.subj].n}：${q.pts[i][0]}`); }));
@@ -6501,9 +6504,126 @@ function quickResult() {
   ${missed.length ? `<div class="panel weak"><h2>📌 這次漏掉的要點</h2><ul style="font-size:14px;padding-left:20px">${missed.slice(0, 10).map(m => `<li>${esc(m)}</li>`).join('')}</ul></div>` : ''}
   <div class="panel"><h2>📖 各題解析與參考答案</h2>${REF_NOTE}${qs.map((q, n) => `<details class="rv" open id="ex${n}"><summary><b>第 ${n + 1} 題解析</b>・${sc[n]}／${q.score} 分</summary><p style="font-size:14px;color:var(--mute);margin:6px 0">${esc(q.title)}</p><table class="etab">${c.res[n].pts.map((x, i) => `<tr><td>${esc(q.pts[i][0])}${x.note ? `<br><small>${esc(x.note)}</small>` : ''}${x.fix && x.got < x.max ? `<br><small class="efix">➕ 怎麼補：${esc(x.fix)}</small>` : ''}</td><td class="${x.got >= x.max ? 'eok' : x.got > 0 ? 'ehalf' : 'eng'}">${x.got}／${x.max}</td></tr>`).join('')}</table>${c.res[n].empty ? '' : archCheckHtml(c.res[n].arch || archLocal(q, (($('#qa' + n) || {}).value || '')), c.res[n].arch && c.res[n].arch.ai)}${refHTML(q)}<div class="row"><button class="btn ghost" onclick="essayAsk('${q.id}')">單題重寫這題</button></div></details>`).join('')}</div>
   ${afterExamHtml(qs, c.res, sc, { cert: c.cert, len: qs.map((q, n) => (($('#qa' + n) || {}).value || '').trim().length) })}
-  <div class="row"><button class="btn pri" onclick="quickStart('${c.cert}')">🎤 再測一次（換題）</button><button class="btn ghost" onclick="essayHome()">回問答作答</button></div>` + passEstHtml(c.cert);
+  <div class="row">${shareBtn()}<button class="btn pri" onclick="quickStart('${c.cert}')">🎤 再測一次（換題）</button><button class="btn ghost" onclick="essayHome()">回問答作答</button></div>` + passEstHtml(c.cert);
   $('#qfb').scrollIntoView({ behavior: 'smooth' });
   say(lv >= 60 ? 'clap' : 'desk', `術科程度 <b>${lv}</b> 分${gap ? `，距及格線差 <b>${gap}</b> 分` : '，已達及格線'}。${missed.length ? '把漏掉的要點念熟，下次口說時就會自然講出來。' : '要點都有講到，很棒！'}`);
+}
+
+// ---------- 📜 修法考點：近年修法集中整理，連到相關考題 ----------
+// 只放已查證的修法；新增時寫明修正日期與重點，kw 用來找相關考題（比對題目、評分要點、參考答案）
+// LAW_NOTE 的修法要找相關考題時用的關鍵詞（法規名稱太常出現，不能直接用）；沒列的不顯示（例如已併入上面的監測辦法）
+const LAW_HOT_KW = {
+  '職業安全衛生法': /第\s*4[01]\s*條|有期徒刑|罰金|霸凌|不法侵害/,
+  '職業安全衛生管理辦法': /一般性風險評估|變更管理|採購管理|承攬管理/,
+  '勞工健康保護規則': /勞工健康保護規則|勞工健康服務|臨場健康服務/,
+  '危害性化學品標示及通識規則': /安全資料表|SDS|標示及通識|GHS/,
+  '職業災害勞工保護法': /職業災害勞工保護法/,
+};
+const LAW_HOT = [
+  { law: '職業安全衛生法施行細則', d: '115.06.26 修正', t: '第 51 條：職業災害統計按月報備的門檻由 50 人降為 30 人。第 38 條修正為 9 款。第 46 條之 1 重大職災的急救搶救措施，增列清點人員、現場管制等。', kw: /職業災害統計|按月.{0,8}報|月報表|搶救|清點人員|現場管制/ },
+  { law: '勞工作業環境監測實施辦法', d: '115.06.12 修正', t: '第 9 條：監測計畫通報由實施 15 日前改為 10 日前（部分條文 116 年施行）。另新增 1-溴丙烷、甲醛、環氧乙烷等 13 項有害物納入定期監測。', kw: /監測計畫|監測.{0,6}(通報|登錄)|(通報|登錄).{0,6}監測|1-溴丙烷|環氧乙烷/ },
+  { law: '營造安全衛生設施標準', d: '115.06.30 修正', t: '第 18 條之 1 已刪除，相關題目請依第 18 條作答。第 6 條改為工作前應實施風險評估。', kw: /第\s*18\s*條之\s*1|營造安全衛生設施標準第\s*(6|18)\s*條/ },
+  { law: '勞工作業場所容許暴露標準', d: '114.04.11 修正', t: '粉塵、甲醛、甲苯等部分物質的容許濃度修正，116.01.01 起適用。作答數值請以最新附表為準。', kw: /容許暴露標準|結晶型游離二氧化矽/ },
+  { law: '職業安全衛生管理系統', d: '指引改為 CNS 45001', t: '舊題的「職業安全衛生管理系統指引」五大要素，現行作答請改依 CNS 45001（ISO 45001）架構：組織全景、領導、規劃、支援、營運、績效評估、改善。', kw: /管理系統指引|45001/ },
+  ...LAW_NOTE.filter(n => LAW_HOT_KW[n.law]).map(n => ({ law: n.law, d: n.d, t: n.t, kw: LAW_HOT_KW[n.law] })),
+];
+function lawHotQs(it) {
+  return ESSAYS.filter(q => essayInCert(q) && it.kw.test([q.title, (q.pts || []).map(p => p[0]).join('、'), String(q.ref || '').replace(/<[^>]+>/g, '')].join('\n')))
+    .sort((a, b) => qYear(b) - qYear(a));
+}
+const lawQBtn = q => { const r = S.essay[q.id], lk = essayLocked(q); return `<button class="btn ghost" style="text-align:left;margin:3px 4px 3px 0" onclick="essayAsk('${q.id}')">${lk ? '🔒 ' : r ? '✅ ' : ''}${qYear(q) ? qYear(q) + ' 年・' : ''}${esc(q.title.replace(/<[^>]+>/g, '').slice(0, 22))}…</button>`; };
+function lawHotHtml() {
+  const tip = ESSAYS.filter(q => essayInCert(q) && /修法提醒/.test(String(q.ref || ''))).sort((a, b) => qYear(b) - qYear(a));
+  return `<div class="panel" style="border-left:5px solid #c62828"><h2 style="margin:0 0 4px">📜 修法考點：舊題要用新法作答</h2>
+  <p style="margin:0;font-size:14px">歷屆題目出題時的法規，很多已經修正。考試以現行法規閱卷，背到舊條文會失分。下面整理近年會影響作答的修法，點題目就能直接練。</p>
+  <p style="margin:6px 0 0;font-size:12px;color:var(--mute)">整理到 ${LAW_CHECKED}；條文以<a href="https://law.moj.gov.tw/" target="_blank" rel="noopener">全國法規資料庫</a>為準。</p></div>
+  ${LAW_HOT.map((it, i) => { const qs = lawHotQs(it); return `<details class="panel"${i < 3 ? ' open' : ''}><summary><b>${esc(it.law)}</b>　<small style="color:var(--mute)">${esc(it.d)}${qs.length ? `・相關考題 ${qs.length} 題` : ''}</small></summary><p style="font-size:14px;line-height:1.7;margin:8px 0">${esc(it.t)}</p>${qs.length ? `<div>${qs.slice(0, 6).map(lawQBtn).join('')}</div>${qs.length > 6 ? `<details><summary style="font-size:13px">再看 ${qs.length - 6} 題</summary>${qs.slice(6, 30).map(lawQBtn).join('')}</details>` : ''}` : '<p style="font-size:13px;color:var(--mute);margin:0">目前這個考試沒有直接相關的題目。</p>'}</details>`; }).join('')}
+  ${tip.length ? `<details class="panel"><summary><b>💡 解析裡有修法提醒的題目</b>　<small style="color:var(--mute)">${tip.length} 題</small></summary><p style="font-size:13px;color:var(--mute)">這些題目的參考答案已依新法改寫，解析中有標註新舊差異。</p>${tip.map(lawQBtn).join('')}</details>` : ''}`;
+}
+
+// ---------- 📤 成績分享卡：畫成圖片，分享到 LINE／FB（只有分數，不含答案） ----------
+const SHARE_URL = 'https://o4444.github.io/pingan/ja/';
+const SHARE_QR = '1111111011100000011000111111110000010011100001101001000001101110100110010111100010111011011101010010011100100101110110111010110011101110001011101100000101000011101011010000011111111010101010101010111111100000000101000100111100000000100010111110011101001111110010011110101110000000011101111110100011111001110100001100001111010010101010001010110010110110101101001101010110010001001010000000001110110001011111001111111111100101001001011010110010110101011011011000001100111111100101100101010100010111101011101100111100010110110011101101010111101000110010100011100001001011100000000011110100101011010011001111110010000000010011111101110001000111111110111100010011101011101100000100100101001111000100101011101011011111010111111100010111010010101010011110100001101110100111101111010101011111000001000001010011111001101111111110101010010100110101010'; // 上面網址的 QR code（29×29），由 tools 產生
+let shareLast = null;
+const shareBtn = () => `<button class="btn yel" onclick="shareCard()">📤 分享成績卡</button>`;
+function shareDraw(o) {
+  const W = 1080, H = 1080, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  const F = (w, s) => `${w} ${s}px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`;
+  const fit = (t, w, s, max) => { g.font = F(w, s); while (g.measureText(t).width > max && s > 20) { s -= 2; g.font = F(w, s); } return s; };
+  g.fillStyle = '#0c2f3d'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#5fd9bf'; g.fillRect(0, 0, W, 14);
+  g.textBaseline = 'top'; g.fillStyle = '#5fd9bf'; g.font = F(900, 40); g.fillText('我今天練了問答', 80, 90);
+  g.fillStyle = '#fff'; fit(o.title, 900, 56, W - 160); g.fillText(o.title, 80, 160);
+  g.fillStyle = o.ok ? '#ffd23f' : '#fff'; g.font = F(900, 260); const sw = g.measureText(o.score).width; g.fillText(o.score, 80, 270);
+  g.fillStyle = '#d3e1e6'; g.font = F(700, 64); g.fillText(o.unit, 100 + sw, 430);
+  g.fillStyle = o.ok ? '#ffd23f' : '#5fd9bf'; fit(o.note, 900, 48, W - 160); g.fillText(o.note, 80, 580);
+  g.fillStyle = '#d3e1e6'; g.font = F(500, 34); g.fillText(o.sub, 80, 660);
+  g.fillStyle = '#ffd23f'; g.fillRect(0, 780, W, 300);
+  g.fillStyle = '#0c2f3d'; g.font = F(900, 52); g.fillText('技師・甲級陪考小家教', 80, 820);
+  g.font = F(700, 32); g.fillText('AI 逐點批改・通勤也能用講的練', 80, 896); g.fillText('掃碼一起練，每天免費批改 5 題', 80, 946);
+  g.font = F(500, 22); g.fillText('AI 分數供練習參考，不是正式閱卷分數', 80, 1012);
+  const n = Math.round(Math.sqrt(SHARE_QR.length)), bx = 790, by = 806, cell = Math.floor(232 / (n + 2));
+  g.fillStyle = '#fff'; g.fillRect(bx, by, cell * (n + 2), cell * (n + 2)); g.fillStyle = '#000';
+  for (let i = 0; i < SHARE_QR.length; i++) if (SHARE_QR[i] === '1') g.fillRect(bx + cell * (1 + i % n), by + cell * (1 + Math.floor(i / n)), cell, cell);
+  return c;
+}
+async function shareCard() {
+  const o = shareLast; if (!o) return;
+  const c = shareDraw(o), name = '陪考小家教成績.png';
+  const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+  gcEv('share-card', '成績分享卡');
+  try {
+    const f = new File([blob], name, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: `我在陪考小家教練問答，${o.title} ${o.score}${o.unit}！一起練：${SHARE_URL}` }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  const u = URL.createObjectURL(blob);
+  const box = document.createElement('div'); box.className = 'panel'; box.id = 'shareBox';
+  box.innerHTML = `<h3 style="margin:0 0 6px">📤 成績卡</h3><img src="${u}" alt="成績分享卡" style="width:100%;max-width:420px;border-radius:10px;display:block"><p style="font-size:14px">手機可長按圖片儲存或分享；電腦請按下載。</p><div class="row"><a class="btn pri" href="${u}" download="${name}">下載圖片</a><button class="btn ghost" onclick="this.closest('#shareBox').remove()">關閉</button></div>`;
+  const old = $('#shareBox'); if (old) old.remove();
+  const at = $('#pfb') && $('#pfb').innerHTML ? $('#pfb') : $('#qfb'); (at || $('#app')).prepend(box); box.scrollIntoView({ behavior: 'smooth' });
+}
+
+// ---------- 🎉 上榜回報：考完回報結果與心得（同意才可能公開） ----------
+const RP_EXAMS = ['工業安全技師', '職業衛生技師', '職業安全管理甲級（甲安）', '職業衛生管理甲級（甲衛）', '其他'];
+const RP_FEATS = ['AI 逐點批改', '整份歷屆考卷', '行車／通勤模式', '拍照批改', '弱點分析與錯題本', '計算題', '法規數值卡', '修法考點'];
+const reportCta = () => `<div class="panel" style="background:linear-gradient(90deg,#fff8e1,#e8fff7)"><b>🎉 考完了嗎？</b> 不管有沒有考上，都歡迎回報結果，幫作者知道哪裡有用、哪裡要改。<div class="row" style="margin-top:6px"><button class="btn pri" onclick="reportView()">回報考試結果</button></div></div>`;
+function reportView(msg) {
+  setNav(''); voiceStop();
+  let done = null; try { done = JSON.parse(localStorage.getItem('ja_report') || 'null'); } catch (e) {}
+  const y = new Date().getFullYear() - 1911;
+  $('#app').innerHTML = `<h1>🎉 回報考試結果</h1><p class="sub">考上了、差一點，或這次沒過都可以回報。你的回饋會用來改進題目和功能。</p>
+  ${done ? `<div class="panel" style="border-left:5px solid var(--ok)">你在 ${new Date(done.at).toLocaleDateString()} 回報過了，謝謝！還有新的考試結果，可以再填一次。</div>` : ''}
+  ${msg ? `<p class="enote" role="alert">${esc(msg)}</p>` : ''}
+  <div class="panel"><form id="rpf" onsubmit="event.preventDefault();reportSend()" style="display:grid;gap:12px;font-size:15px">
+  <label>考試<br><select id="rpE" required style="font:inherit;padding:8px;width:100%">${RP_EXAMS.map((x, i) => `<option${i === ({ ise: SITE === 'ja' ? 2 : 0, ohe: SITE === 'ja' ? 3 : 1 }[curCert] ?? 0) ? ' selected' : ''}>${x}</option>`).join('')}</select></label>
+  <label>年度與梯次<br><input id="rpY" required maxlength="20" value="${y} 年" placeholder="例如：115 年第 3 梯次" style="font:inherit;padding:8px;width:100%;box-sizing:border-box"></label>
+  <fieldset style="border:0;padding:0;margin:0"><legend>結果</legend>${[['pass', '🎉 考上了'], ['near', '差一點'], ['fail', '這次沒過，繼續練'], ['wait', '還在等成績']].map(([v, n], i) => `<label style="display:inline-block;margin:4px 12px 4px 0"><input type="radio" name="rpR" value="${v}"${i ? '' : ' checked'}> ${n}</label>`).join('')}</fieldset>
+  <label>大約用了多久<br><select id="rpM" style="font:inherit;padding:8px;width:100%">${['1 週內', '1 個月內', '1～3 個月', '3 個月以上'].map(x => `<option>${x}</option>`).join('')}</select></label>
+  <fieldset style="border:0;padding:0;margin:0"><legend>最有幫助的功能（可複選）</legend>${RP_FEATS.map(x => `<label style="display:inline-block;margin:4px 12px 4px 0"><input type="checkbox" name="rpF" value="${x}"> ${x}</label>`).join('')}</fieldset>
+  <label>心得或建議（選填，200 字內）<br><textarea id="rpT" maxlength="200" rows="4" placeholder="例如：通勤時用講的練，最常漏的要點都補起來了。" style="font:inherit;padding:8px;width:100%;box-sizing:border-box"></textarea></label>
+  <label>暱稱（選填，12 字內）<br><input id="rpN" maxlength="12" placeholder="例如：台中工安人" style="font:inherit;padding:8px;width:100%;box-sizing:border-box"></label>
+  <p style="margin:0;font-size:13px;color:var(--ng)">請不要填真實姓名、准考證號碼、電話、公司名稱等可以認出你的資料。</p>
+  <label style="font-size:14px"><input type="checkbox" id="rpOk"> 我同意作者把<b>心得、暱稱、考試與結果</b>放在網站或宣傳上（不勾選也可以送出，只作統計與改進參考）</label>
+  <div class="row" style="margin:0"><button class="btn pri" id="rpBtn">送出</button><button type="button" class="btn ghost" onclick="essayHome()">取消</button></div>
+  </form></div>
+  <p style="font-size:12px;color:var(--mute)">送出的內容存在本站的 Cloudflare 伺服器，只有作者看得到。想刪除可以透過「回報問題」告訴作者。詳見<a href="../pe/privacy.html">隱私權政策</a>。</p>` + foot();
+  window.scrollTo(0, 0);
+  say('stand', '考完辛苦了！填完按送出就好。'); const tt = $('#tutor'); if (tt) tt.classList.add('min'); // 表單較長，老師先收小
+}
+async function reportSend() {
+  const api = gradeApi(), b = $('#rpBtn'); if (!api) return reportView('尚未設定 AI 服務網址，暫時無法送出。');
+  const v = id => ($('#' + id).value || '').trim();
+  const body = { exam: v('rpE'), round: v('rpY'), result: (document.querySelector('input[name=rpR]:checked') || {}).value || 'wait', months: v('rpM'), feats: [...document.querySelectorAll('input[name=rpF]:checked')].map(x => x.value), text: v('rpT'), nick: v('rpN'), ok: $('#rpOk').checked, site: SITE };
+  b.disabled = true; b.textContent = '送出中…';
+  try {
+    const r = await fetch(api + '/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.detail || '送出失敗，請稍後再試');
+  } catch (e) { b.disabled = false; b.textContent = '送出'; return toast(String(e.message || e)); }
+  lsSet('ja_report', JSON.stringify({ at: Date.now(), result: body.result }));
+  gcEv('report-' + body.result, '上榜回報');
+  $('#app').innerHTML = `<h1>🙏 謝謝你的回報</h1><div class="panel"><p style="margin-top:0">${body.result === 'pass' ? '恭喜考上！你的經驗會幫到下一位考生。' : body.result === 'wait' ? '祝你放榜順利！有結果歡迎再回來填一次。' : '辛苦了！下一次一定更接近，繼續一起練。'}</p><div class="row"><button class="btn pri" onclick="essayHome()">回問答考試</button></div></div>` + foot();
+  say('clap', body.result === 'pass' ? '恭喜考上！🎉' : '謝謝回報，我們繼續加油！');
 }
 
 // ---------- 🔮 趨勢考題：近年事件 → 可能考法 ----------

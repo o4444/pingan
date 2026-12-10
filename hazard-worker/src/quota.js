@@ -22,9 +22,23 @@ export class PeQuota extends DurableObject {
       CREATE TABLE IF NOT EXISTS ip (day TEXT, ip TEXT, n INTEGER, PRIMARY KEY (day, ip)) WITHOUT ROWID;
       CREATE TABLE IF NOT EXISTS used (k TEXT PRIMARY KEY) WITHOUT ROWID;
       CREATE TABLE IF NOT EXISTS usage (day TEXT, k TEXT, n INTEGER, PRIMARY KEY (day, k)) WITHOUT ROWID;
+      CREATE TABLE IF NOT EXISTS report (at INTEGER, ip TEXT, site TEXT, exam TEXT, round TEXT, result TEXT, months TEXT, feats TEXT, text TEXT, nick TEXT, ok INTEGER);
       CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT) WITHOUT ROWID;`);
   }
   one(q, ...a) { return this.sql.exec(q, ...a).toArray()[0]; }
+
+  /** 上榜回報：同一個 IP（雜湊）每天最多 3 筆 */
+  addReport(r) {
+    const day0 = Date.now() - DAY;
+    if (this.one("SELECT COUNT(*) AS c FROM report WHERE ip=? AND at>?", r.ip, day0).c >= 3) return false;
+    this.sql.exec("INSERT INTO report VALUES (?,?,?,?,?,?,?,?,?,?,?)", Date.now(), r.ip, r.site, r.exam, r.round, r.result, r.months, r.feats, r.text, r.nick, r.ok ? 1 : 0);
+    return true;
+  }
+  reportStats() {
+    const c = {}; for (const x of this.sql.exec("SELECT result, COUNT(*) AS n FROM report GROUP BY result")) c[x.result] = x.n;
+    return { by: c, ok: this.one("SELECT COUNT(*) AS n FROM report WHERE ok=1").n };
+  }
+  reports() { return this.sql.exec("SELECT at, site, exam, round, result, months, feats, text, nick, ok FROM report ORDER BY at DESC LIMIT 500").toArray(); }
 
   /** 全站用量統計：只有次數，沒有個人資料 */
   note(keys) {
