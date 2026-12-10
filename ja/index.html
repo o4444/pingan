@@ -5759,7 +5759,14 @@ function paperResult() {
   if (weakQ.length) h += `<div class="panel weak"><h2>📌 需要加強的地方</h2><p style="margin-top:0">以下題目得分未達 6 成，點進去看逐要點批改與參考答案，修改後單題再交一次：</p>${weakQ.map(([q, n]) => `<button class="btn ghost" onclick="essayAsk('${q.id}')">第 ${n + 1} 題（${sc[n]}／${q.score}）${esc(q.title.slice(0, 16))}…</button>`).join('')}</div>`;
   h += `${afterExamHtml(qs, c.res, sc, { paper: p, len: qs.map((q, n) => (($('#pa' + n) || {}).value || '').trim().length) })}
   <div class="row">${shareBtn()}<button class="btn" onclick="paperStart('${p.id}')">再寫一次這份考卷</button><button class="btn ghost" onclick="essayHome()">回問答題</button></div>` + passEstHtml(p.cert);
-  shareLast = { title: `${pYr(p)}${p.name}`, score: String(total), unit: '／100 分', ok: pass, note: pass ? '✅ 達 60 分及格線' : `距 60 分還差 ${gap} 分，繼續加油`, sub: `${qs.length} 題・作答約 ${c.mins} 分鐘・${new Date().toLocaleDateString('zh-TW')}` };
+  // 成績卡：一份考卷只代表一科；同一年各科都寫完、平均達及格且沒有 0 分，才寫「已達術科及格標準」
+  const day = new Date().toLocaleDateString('zh-TW'), yp = PAPERS.filter(x => x.cert === p.cert && x.year === p.year && !x.mine), sp0 = S.papers || {};
+  const yAll = SITE !== 'ja' && yp.length > 1 && yp.every(x => sp0[x.id]), yAvg = yAll ? Math.round(yp.reduce((a, x) => a + sp0[x.id].last, 0) / yp.length * 10) / 10 : 0;
+  const yPass = yAll && yAvg >= PASS && yp.every(x => sp0[x.id].last > 0);
+  const one = SITE === 'ja' ? '術科' : '這一科';
+  shareLast = yPass
+    ? { title: `${p.year} 年${CERTS[p.cert].n}・${yp.length} 科全部寫完`, score: String(yAvg), unit: ' 分（平均）', ok: true, note: `🏆 若是 ${p.year} 年考試，已達術科及格標準`, sub: `${yp.length} 科平均 ${yAvg} 分、沒有 0 分・練習分數・${day}` }
+    : { title: `${pYr(p)}${SITE !== 'ja' && CERTS[p.cert] ? CERTS[p.cert].n + '・' : ''}${p.name}`, score: String(total), unit: '／100 分', ok: pass, note: pass ? `✅ ${one}達 60 分` : `${one}距 60 分還差 ${gap} 分，繼續加油`, sub: `${qs.length} 題・作答約 ${c.mins} 分鐘・${day}` };
   $('#pfb').innerHTML = h; $('#pfb').scrollIntoView({ behavior: 'smooth' });
   say(pass ? 'clap' : 'desk', pass ? `<b>${total}</b> 分，達到 60 分及格標準！再寫一份不同梯次，確認不是運氣。` : `<b>${total}</b> 分，距 60 分還差 <b>${gap}</b> 分。先看未達 6 成的題目缺了哪些要點，補強後再考一次。`);
 }
@@ -6491,7 +6498,7 @@ function quickResult() {
   const ratio = sc.reduce((a, b) => a + b, 0) / qs.reduce((a, q) => a + q.score, 0), lv = Math.round(ratio * 100);
   qs.forEach((q, n) => { if (!c.res[n].empty) essayRec(q, sc[n], c.res[n].pts, c.res[n].arch); });
   S.quick = (S.quick || []).concat({ at: Date.now(), cert: c.cert, lv }).slice(-30); save();
-  shareLast = { title: `${CERTS[c.cert] ? CERTS[c.cert].n : ''} 快速模式`, score: String(lv), unit: ' 分', ok: lv >= 60, note: lv >= 60 ? '✅ 達 60 分及格線' : `距 60 分還差 ${60 - lv} 分，繼續加油`, sub: `${qs.length} 題・約 ${Math.max(1, Math.round((Date.now() - c.start) / 60000))} 分鐘・${new Date().toLocaleDateString('zh-TW')}` };
+  shareLast = { title: `${CERTS[c.cert] ? CERTS[c.cert].n : ''} 快速模式`, score: String(lv), unit: ' 分', ok: lv >= 60, note: lv >= 60 ? '✅ 本次程度達 60 分' : `本次程度距 60 分還差 ${60 - lv} 分，繼續加油`, sub: `${qs.length} 題・約 ${Math.max(1, Math.round((Date.now() - c.start) / 60000))} 分鐘・${new Date().toLocaleDateString('zh-TW')}` };
   const stage = lv >= 70 ? ['🏅 甲級水準', '穩穩在及格線以上，維持手感並多練整份考卷'] : lv >= 60 ? ['✅ 達術科及格線', '剛好及格，答題再完整一點就更安全'] : lv >= 50 ? ['🔶 接近及格（差臨門一腳）', '離 60 分不遠，但還不穩'] : lv >= 35 ? ['📘 基礎已有', '要點常漏，練習用「定義 → 法規 → 分點」固定架構'] : ['🌱 剛起步', '先從單題練習和觀念題打底'];
   const gap = Math.max(0, 60 - lv), missed = [];
   qs.forEach((q, n) => c.res[n].pts.forEach((x, i) => { if (x.got < x.max / 2) missed.push(`${ESSAY_SUBJ[q.subj].n}：${q.pts[i][0]}`); }));
