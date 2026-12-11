@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>營造職安尺寸圖解｜護欄、施工架、開挖數字一張圖看懂</title>
+<meta name="description" content="把《營造安全衛生設施標準》的尺寸畫成剖面圖：護欄 90 公分、工作臺 40 公分、開挖 1.5 公尺……點圖上的數字就看到條文、白話說明和現場常見缺失。可遮住數字自我測驗。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="營造職安尺寸圖解｜點數字看條文">
+<meta property="og:description" content="18 張營造安全剖面圖：護欄、護蓋、安全網、施工架、開挖、模板支撐、鋼構、拆除、梯子。點數字看條文與白話。">
+<meta property="og:url" content="https://o4444.github.io/pingan/size/">
+<meta name="twitter:card" content="summary">
+<style>
+/* VOICE  工地師傅也看得懂：數字放大、一句白話
+   IDEA   施工圖上的尺寸線＝可以點的按鈕
+   COLOUR 安全黃結構、警示橘尺寸、深灰底線 */
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f1,#121417);--card:light-dark(#fff,#1c2026);--ink:light-dark(#1b1f24,#eef0f3);--mute:light-dark(#5b6470,#a5adb8);--line:light-dark(#dcdfe4,#2e343c);--soft:light-dark(#eceae4,#262b33);--y:#f2b705;--o:#e8590c;--b:#3b82c4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif;line-height:1.6}
+header{background:var(--y);color:#1b1f24;padding:14px 16px 12px;border-bottom:6px solid #1b1f24;background-image:repeating-linear-gradient(135deg,transparent 0 22px,rgba(0,0,0,.06) 22px 44px)}
+.hwrap{max-width:1080px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+h1{margin:0;font-size:clamp(20px,5vw,28px);font-weight:900;letter-spacing:.02em;flex:1 1 260px}
+h1 small{display:block;font-size:13px;font-weight:600;opacity:.8;letter-spacing:0}
+.hbtn{border:2px solid #1b1f24;background:#fff;color:#1b1f24;border-radius:999px;padding:6px 12px;font-weight:700;font-size:14px;cursor:pointer;min-height:40px}
+.hbtn[aria-pressed=true]{background:#1b1f24;color:var(--y)}
+nav.tabs{max-width:1080px;margin:10px auto 0;display:flex;gap:6px;padding:0 12px;flex-wrap:wrap}
+nav.tabs button{border:0;background:var(--soft);color:var(--ink);padding:8px 14px;border-radius:10px 10px 0 0;font-weight:700;font-size:15px;cursor:pointer;min-height:42px}
+nav.tabs button[aria-selected=true]{background:var(--card);box-shadow:0 -3px 0 var(--o) inset}
+main{max-width:1080px;margin:0 auto;padding:0 12px 24px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:0 12px 12px 12px;padding:14px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+#q{flex:1 1 200px;min-height:42px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--bg);color:var(--ink)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 12px;font-size:14px;cursor:pointer;min-height:36px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.layout{display:grid;grid-template-columns:240px 1fr;gap:14px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}}
+#list{display:flex;flex-direction:column;gap:6px;max-height:720px;overflow:auto}
+@media(max-width:760px){#list{flex-direction:row;overflow-x:auto;max-height:none;padding-bottom:6px;scroll-snap-type:x mandatory}#list button{flex:0 0 auto;scroll-snap-align:start}}
+#list button{display:flex;gap:8px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 10px;cursor:pointer;font-size:15px;min-height:46px}
+#list button b{font-size:20px}
+#list button small{display:block;color:var(--mute);font-size:12px}
+#list button[aria-current=true]{border-color:var(--o);box-shadow:0 0 0 2px var(--o) inset;background:light-dark(#fff4e6,#2a2018)}
+.dtitle{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.dtitle h2{margin:0;font-size:22px}
+.dtitle .law{font-size:13px;color:var(--mute)}
+.stage{background:light-dark(#fbfaf7,#171a1f);border:1px solid var(--line);border-radius:12px;margin:8px 0;padding:4px}
+.stage svg{display:block;width:100%;height:auto;max-height:62vh}
+.hint{font-size:13px;color:var(--mute);margin:0 0 6px}
+svg .dm{cursor:pointer}
+svg .dm rect{fill:var(--o);stroke:#fff;stroke-width:1.5}
+svg .dm text{fill:#fff;font-weight:800;font-size:12px;pointer-events:none}
+svg .dm:hover rect,svg .dm:focus rect,svg .dm.on rect{fill:#b5400a}
+svg .dm:focus{outline:none}
+svg .dm.on rect{stroke:var(--y);stroke-width:3}
+svg .dl{stroke:var(--o);stroke-width:1.4;fill:none}
+svg .lab{fill:var(--mute);font-size:11px}
+.info{border-left:6px solid var(--o);background:light-dark(#fff4e6,#2a2018);border-radius:10px;padding:10px 12px;margin:8px 0;min-height:76px}
+.info .v{font-size:26px;font-weight:900;color:var(--o);line-height:1.2}
+.info .n{font-weight:800}
+.info .a{font-size:13px;color:var(--mute)}
+.info .a a{color:inherit}
+.dims{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;margin:8px 0}
+.dims button{display:flex;justify-content:space-between;gap:6px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:7px 10px;cursor:pointer;font-size:14px;min-height:44px}
+.dims button b{color:var(--o);white-space:nowrap}
+.dims button.on{border-color:var(--o)}
+.box{border:1px dashed var(--line);border-radius:10px;padding:8px 12px;margin:8px 0}
+.box h3{margin:0 0 4px;font-size:15px}
+.box ul{margin:0;padding-left:20px}
+.tip{background:var(--y);color:#1b1f24;font-weight:800;border-radius:10px;padding:8px 12px;margin:8px 0}
+body.quiz svg .dm:not(.seen) text{visibility:hidden}
+body.quiz svg .dm:not(.seen) rect{fill:#5b6470}
+body.quiz .dims button:not(.seen) b{color:transparent;background:var(--soft);border-radius:6px}
+body.quiz .info.hide .v{color:transparent;background:var(--soft);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+td.v{font-weight:800;color:var(--o);white-space:nowrap}
+tr.grp th{background:var(--y);color:#1b1f24}
+.note{font-size:13px;color:var(--mute)}
+a{color:var(--b)}
+@media print{header .hbtn,nav.tabs,.tools,#pinganTools,#pinganFbCard,.noprint{display:none!important}body{background:#fff;color:#000}.panel{border:0;padding:0}main{max-width:none}}
+</style>
+</head>
+<body>
+<header><div class="hwrap">
+<h1>📏 營造職安尺寸圖解<small>點圖上的橘色數字，看條文、白話和現場常見缺失</small></h1>
+<button class="hbtn" id="quizBtn" aria-pressed="false">🙈 遮住數字考自己</button>
+<button class="hbtn" id="themeBtn" aria-label="切換深淺色">🌓</button>
+</div></header>
+<nav class="tabs" role="tablist">
+<button role="tab" data-t="fig" aria-selected="true">📐 圖解</button>
+<button role="tab" data-t="tbl" aria-selected="false">📋 數字速查表</button>
+<button role="tab" data-t="src" aria-selected="false">ℹ️ 說明與來源</button>
+</nav>
+<main>
+<section class="panel" id="p-fig">
+<div class="tools"><input id="q" type="search" placeholder="搜尋：護欄、40公分、開挖、1.5m…" aria-label="搜尋"></div>
+<div class="chips" id="chips"></div>
+<div class="layout">
+<div id="list" aria-label="圖解清單"></div>
+<div id="detail"></div>
+</div>
+</section>
+<section class="panel" id="p-tbl" hidden>
+<div class="tools"><button class="hbtn noprint" onclick="window.print()">🖨️ 列印／存成 PDF</button><span class="note">LINE、FB 內開啟時若沒反應，請點右上角「用瀏覽器開啟」再列印。</span></div>
+<div id="tbl"></div>
+</section>
+<section class="panel" id="p-src" hidden>
+<h2 style="margin-top:0">說明與來源</h2>
+<p>本頁把營造工地最常被問、最常被檢查的「數字」畫成示意剖面圖，給工安新人、現場工程師、師傅和準備職安考試的人快速對照。圖為示意，不按比例。</p>
+<ul>
+<li>主要依據：《營造安全衛生設施標準》（勞動部，<a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060014" target="_blank" rel="noopener">全國法規資料庫全文</a>）。</li>
+<li>梯子、上下設備、落物部分條文出自《職業安全衛生設施規則》（<a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060009" target="_blank" rel="noopener">全文</a>），圖上已分別標註。</li>
+<li>數字依 2026 年 12 月查詢的條文整理。法規會修正，正式判定、教育訓練教材或檢查紀錄請以全國法規資料庫最新條文為準。</li>
+<li>本頁只列條文的重點數字，未列出全部要件與例外；「白話」是幫助理解的說法，不是法律意見。</li>
+<li>圖與文字為平安收工自行繪製撰寫。</li>
+</ul>
+</section>
+<!-- pingan-tools start -->
+<style>
+#pinganTools{box-sizing:border-box;max-width:560px;margin:28px auto 0;padding:16px 18px;border-radius:14px;background:#fff;border:1px solid #d8dee6;box-shadow:0 2px 10px rgba(0,0,0,.08);font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#1f2933;line-height:1.5;position:relative;z-index:1;clear:both;text-align:left}
+#pinganTools .ptl-t{font-size:17px;font-weight:800;margin:0 0 10px;text-align:center}
+#pinganTools .ptl-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#pinganTools .ptl-g a{display:flex;gap:8px;align-items:center;min-height:52px;padding:8px 10px;border:1px solid #e4e7eb;border-radius:10px;text-decoration:none;color:#1f2933!important;background:#f8f9fa}
+#pinganTools .ptl-g a:hover{border-color:#d9480f;background:#fff4e6}
+#pinganTools .ptl-i{font-size:22px;flex:0 0 auto}
+#pinganTools .ptl-n{font-size:14px;font-weight:700;display:block}
+#pinganTools .ptl-d{font-size:12px;color:#52606d;display:block}
+#pinganTools .ptl-s{margin-top:14px;padding-top:12px;border-top:1px dashed #d8dee6;text-align:center}
+#pinganTools .ptl-s p{margin:0 0 8px;font-size:14px;color:#52606d}
+#pinganTools .ptl-s a{display:inline-block;min-height:44px;line-height:44px;padding:0 22px;border-radius:999px;background:#e8590c;color:#fff!important;font-weight:700;font-size:15px;text-decoration:none}
+#pinganTools .ptl-s a:hover{background:#d9480f}
+@media (max-width:360px){#pinganTools .ptl-g{grid-template-columns:1fr}}
+@media (max-width:600px){#pinganTools{margin:20px 12px 0}}
+@media print{#pinganTools{display:none!important}}
+</style>
+<div id="pinganTools" role="navigation" aria-label="平安收工其他免費工具"><p class="ptl-t">🧰 平安收工的其他免費工具</p><div class="ptl-g"><a href="https://o4444.github.io/pingan/method/" data-k="tool-method"><span class="ptl-i">🏗️</span><span><span class="ptl-n">營造施工工法圖解</span><span class="ptl-d">新人看懂工法與危害</span></span></a><a href="https://o4444.github.io/pingan/" data-k="tool-game"><span class="ptl-i">🦺</span><span><span class="ptl-n">平安收工</span><span class="ptl-d">當一天工安的模擬遊戲</span></span></a><a href="https://o4444.github.io/pingan/sbia/" data-k="tool-sbia"><span class="ptl-i">🗣️</span><span><span class="ptl-n">工地溝通對戰</span><span class="ptl-d">像寶可夢一樣練習跟師傅溝通</span></span></a><a href="https://o4444.github.io/pingan/psm/" data-k="tool-psm"><span class="ptl-i">🏭</span><span><span class="ptl-n">化工製程安全圖解</span><span class="ptl-d">新人看懂製程危害與評估</span></span></a><a href="https://o4444.github.io/pingan/cases/" data-k="tool-cases"><span class="ptl-i">📚</span><span><span class="ptl-n">職災案例宣導庫</span><span class="ptl-d">晨會、講師用</span></span></a><a href="https://o4444.github.io/pingan/hazard/" data-k="tool-hazard"><span class="ptl-i">🔍</span><span><span class="ptl-n">全員找找看</span><span class="ptl-d">拍照找危害</span></span></a><a href="https://o4444.github.io/pingan/jarvis/" data-k="tool-jarvis"><span class="ptl-i">🛡️</span><span><span class="ptl-n">賈維斯-ESH</span><span class="ptl-d">環安衛管理系統</span></span></a><a href="https://o4444.github.io/pingan/career/" data-k="tool-career"><span class="ptl-i">🧭</span><span><span class="ptl-n">工安入門建議</span><span class="ptl-d">適合哪種工安</span></span></a><a href="https://o4444.github.io/pingan/oshb/" data-k="tool-oshb"><span class="ptl-i">📘</span><span><span class="ptl-n">職安乙級陪考</span><span class="ptl-d">AI 小家教</span></span></a><a href="https://o4444.github.io/pingan/pe/" data-k="tool-pe"><span class="ptl-i">🎓</span><span><span class="ptl-n">工安／工衛技師陪考</span><span class="ptl-d">AI 小家教</span></span></a><a href="https://o4444.github.io/pingan/ja/" data-k="tool-ja"><span class="ptl-i">🏅</span><span><span class="ptl-n">甲安／甲衛術科陪考</span><span class="ptl-d">AI 小家教</span></span></a><a href="https://o4444.github.io/pingan/wem/" data-k="tool-wem"><span class="ptl-i">🧪</span><span><span class="ptl-n">作業環境監測乙級</span><span class="ptl-d">AI 小家教</span></span></a><a href="https://o4444.github.io/pingan/env/" data-k="tool-env"><span class="ptl-i">🌏</span><span><span class="ptl-n">空水廢毒陪考</span><span class="ptl-d">環保專責 AI 小家教</span></span></a><a href="https://o4444.github.io/pingan/f25/" data-k="tool-f25"><span class="ptl-i">🩺</span><span><span class="ptl-n">F25 白卡預審</span><span class="ptl-d">體檢報告格式預審</span></span></a></div><div class="ptl-s"><p>☕ 覺得好用？請作者喝杯咖啡，支持持續新增工具與案例。</p><a href="https://portaly.cc/o4444/support" target="_blank" rel="noopener noreferrer sponsored" data-k="sponsor">贊助支持</a></div></div>
+<script>/* pingan-gc-tools：統計其他工具與贊助點擊 */
+(function(){try{var c=document.getElementById("pinganTools");if(!c)return;c.addEventListener("click",function(e){var a=e.target.closest("a");if(!a)return;try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:(a.dataset.k||"tool")+location.pathname,title:a.dataset.k==="sponsor"?"贊助點擊":"其他工具點擊",event:true})}catch(x){}})}catch(e){}})();
+</script>
+<!-- pingan-tools end -->
+<!-- pingan-fb-card start -->
+<style>
+#pinganFbCard{box-sizing:border-box;max-width:560px;margin:28px auto 24px;padding:16px 18px;border-radius:14px;background:#fff;border:1px solid #d8dee6;box-shadow:0 2px 10px rgba(0,0,0,.08);font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#1f2933;text-align:center;line-height:1.6;position:relative;z-index:1;clear:both}
+#pinganFbCard .pfb-t{font-size:17px;font-weight:800;margin:0 0 4px}
+#pinganFbCard .pfb-d{font-size:14px;color:#52606d;margin:0 0 12px}
+#pinganFbCard a{display:inline-block;min-height:44px;line-height:44px;padding:0 22px;border-radius:999px;background:#1877f2;color:#fff!important;font-weight:700;font-size:15px;text-decoration:none}
+#pinganFbCard a:hover{background:#166fe5}
+#pinganFbCard .pfb-row{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap}
+#pinganFbCard .pfb-qr{display:flex;flex-direction:column;align-items:center;font-size:12px;color:#52606d}
+#pinganFbCard .pfb-qr svg{width:132px;height:132px;display:block}
+@media (max-width:600px){#pinganFbCard{margin:20px 12px 170px}}
+</style>
+<div id="pinganFbCard" role="complementary" aria-label="追蹤職安衛粉專">
+<p class="pfb-t">👍 按讚追蹤「職安衛」粉專，才能搶先看</p>
+<p class="pfb-d">不定期推出新的免費工安工具，第一時間通知你。</p>
+<div class="pfb-row"><a href="https://www.facebook.com/share/1C5UNcLiEi/" target="_blank" rel="noopener">前往粉專按讚追蹤</a><div class="pfb-qr"><svg role="img" aria-label="職安衛粉專 QR Code" xmlns="http://www.w3.org/2000/svg" width="132" height="132" class="segno"><g transform="scale(4)"><path fill="#fff" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#111" d="M2 2.5h7m1 0h2m1 0h2m3 0h5m1 0h7m-29 1h1m5 0h1m1 0h1m3 0h3m3 0h1m3 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m2 0h2m2 0h3m2 0h1m3 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h5m1 0h1m2 0h1m4 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h1m2 0h3m1 0h1m2 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m3 0h2m1 0h2m3 0h2m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-21 1h3m3 0h1m1 0h4m-20 1h1m1 0h2m1 0h3m1 0h1m2 0h1m1 0h1m2 0h1m4 0h1m2 0h1m1 0h2m-24 1h1m1 0h4m2 0h1m1 0h5m1 0h4m3 0h1m-29 1h1m2 0h1m1 0h2m2 0h2m3 0h1m1 0h1m1 0h1m2 0h1m1 0h2m1 0h2m-28 1h4m4 0h1m4 0h2m3 0h1m4 0h2m3 0h1m-28 1h1m1 0h1m2 0h3m3 0h1m1 0h4m1 0h1m5 0h2m-27 1h1m1 0h1m2 0h1m1 0h1m2 0h3m1 0h2m1 0h3m2 0h2m2 0h3m-29 1h1m5 0h2m1 0h3m1 0h2m2 0h1m1 0h2m1 0h3m1 0h3m-28 1h1m3 0h1m4 0h1m1 0h1m1 0h1m4 0h2m2 0h2m2 0h1m-23 1h2m1 0h3m1 0h2m4 0h4m2 0h2m1 0h1m-27 1h1m2 0h1m6 0h2m4 0h1m2 0h1m2 0h1m1 0h3m-28 1h1m5 0h2m1 0h3m3 0h2m1 0h1m1 0h2m1 0h1m2 0h1m-24 1h1m1 0h1m2 0h2m7 0h1m1 0h1m1 0h2m3 0h1m-26 1h1m3 0h8m4 0h2m1 0h7m-19 1h6m4 0h1m1 0h1m3 0h5m-29 1h7m1 0h1m1 0h2m1 0h1m2 0h2m1 0h2m1 0h1m1 0h2m1 0h1m-28 1h1m5 0h1m1 0h8m2 0h1m1 0h1m3 0h2m-26 1h1m1 0h3m1 0h1m4 0h2m4 0h1m2 0h5m1 0h3m-29 1h1m1 0h3m1 0h1m1 0h4m2 0h2m1 0h2m2 0h1m2 0h2m2 0h1m-29 1h1m1 0h3m1 0h1m1 0h2m2 0h3m2 0h1m1 0h1m3 0h1m2 0h1m1 0h1m-29 1h1m5 0h1m5 0h1m2 0h2m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m-28 1h7m1 0h1m1 0h2m6 0h4m3 0h1m1 0h1"/></g></svg><span>手機掃碼追蹤</span></div></div>
+</div>
+
+<!-- pingan-fb-card end -->
+</main>
+<script>
+{
+const LAW={E:'N0060014',F:'N0060009'};
+const lawName={E:'營造標準',F:'設施規則'};
+// ---------- SVG helpers ----------
+const ink='var(--ink)',mute='var(--mute)',Y='#f2b705',O='#e8590c',B='#3b82c4',G='#9aa3ae',SOFT='var(--soft)';
+const L=(x1,y1,x2,y2,c=ink,w=2,ex='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${ex}/>`;
+const R=(x,y,w,h,f=SOFT,s='none',ex='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" stroke="${s}" ${ex}/>`;
+const P=(pts,f='none',s=ink,w=2,ex='')=>`<polygon points="${pts}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linejoin="round" ${ex}/>`;
+const PL=(pts,s=ink,w=2,ex='')=>`<polyline points="${pts}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${ex}/>`;
+const T=(x,y,t,sz=11,a='middle')=>`<text class="lab" x="${x}" y="${y}" font-size="${sz}" text-anchor="${a}">${t}</text>`;
+const tw=s=>{let n=0;for(const c of s)n+=c.charCodeAt(0)>255?12:6.8;return n+14};
+let CUR=null;
+const pill=(x,y,k)=>{const v=CUR.d[k].v,w=tw(v);return `<g class="dm" data-k="${k}" tabindex="0" role="button" aria-label="${CUR.d[k].n}"><rect x="${x-w/2}" y="${y-10}" width="${w}" height="20" rx="10"/><text x="${x}" y="${y+4}" text-anchor="middle">${v}</text></g>`};
+const tk=(x,y)=>`<line class="dl" x1="${x-4}" y1="${y+4}" x2="${x+4}" y2="${y-4}" stroke-width="2"/>`;
+const dV=(x,y1,y2,k,px=x,py=(y1+y2)/2)=>`<line class="dl" x1="${x}" y1="${y1}" x2="${x}" y2="${y2}"/>${tk(x,y1)}${tk(x,y2)}`+pill(px,py,k);
+const dH=(y,x1,x2,k,px=(x1+x2)/2,py=y)=>`<line class="dl" x1="${x1}" y1="${y}" x2="${x2}" y2="${y}"/>${tk(x1,y)}${tk(x2,y)}`+pill(px,py,k);
+const lead=(x1,y1,x2,y2)=>`<line class="dl" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-dasharray="3 2"/>`;
+const ground=(y,x1=8,x2=352)=>R(x1,y,x2-x1,10,SOFT)+L(x1,y,x2,y,ink,2);
+const man=(x,y,s=1)=>{const h=s*14;return `<g stroke="${ink}" stroke-width="2" stroke-linecap="round" fill="none"><circle cx="${x}" cy="${y-3.4*h}" r="${0.42*h}" fill="var(--card)"/><path d="M${x-0.55*h} ${y-3.7*h}a${0.55*h} ${0.5*h} 0 0 1 ${1.1*h} 0z" fill="${Y}" stroke="${Y}"/>${L(x,y-2.95*h,x,y-1.5*h,ink,2)}${L(x,y-1.5*h,x-0.6*h,y,ink,2)}${L(x,y-1.5*h,x+0.6*h,y,ink,2)}${L(x,y-2.6*h,x-0.8*h,y-1.9*h,ink,2)}${L(x,y-2.6*h,x+0.8*h,y-1.9*h,ink,2)}</g>`};
+const hatch=(x,y,w,h)=>{let s='';for(let i=0;i<w+h;i+=8)s+=L(x+Math.max(0,i-h),y+Math.min(h,i),x+Math.min(w,i),y+Math.max(0,i-w),G,1);return s};
+const SVG=b=>`<svg viewBox="0 0 360 240" xmlns="http://www.w3.org/2000/svg" role="img" font-family="system-ui,'Noto Sans TC',sans-serif">${b}</svg>`;
+
+// ---------- 資料 ----------
+// d: 尺寸 {v 顯示值, n 名稱, a [法規代碼, 條號], x 白話}
+const CH=[['all','全部'],['fall','墜落防護'],['scaf','施工架'],['exc','開挖'],['struct','模板・鋼構・拆除'],['misc','物料・梯子']];
+const D=[
+{id:'rail',ch:'fall',i:'🚧',t:'護欄',s:'上欄杆、中欄杆、腳趾板',
+ d:{h:{v:'≥90cm',n:'上欄杆高度',a:['E',20],x:'從地板量到上欄杆頂端要 90 公分以上，大約到成人腰部以上。'},
+    gap:{v:'≤55cm',n:'欄杆之間的空隙',a:['E',20],x:'上欄杆、中欄杆、腳趾板之間，任何一個空隙都不能超過 55 公分，所以通常一定要有中欄杆。'},
+    toe:{v:'≥10cm',n:'腳趾板高度',a:['E',20],x:'貼地的那片板子高 10 公分以上（木製厚 1 公分以上），擋住工具材料被踢下去。'},
+    post:{v:'木≤2m／鋼管≤2.5m',n:'杆柱間距',a:['E',20],x:'木製杆柱間距不超過 2 公尺；鋼管護欄杆柱間距 2.5 公尺以下。'},
+    dia:{v:'鋼管Φ≥3.8cm',n:'鋼管直徑',a:['E',20],x:'用鋼管做的上欄杆、中欄杆、杆柱，直徑要 3.8 公分以上。'},
+    load:{v:'75kg',n:'耐受荷重',a:['E',20],x:'護欄任何一點往任何方向推 75 公斤，不能明顯變形。'},
+    pile:{v:'前方2m不堆料',n:'護欄前方淨空',a:['E',20],x:'護欄前方 2 公尺內不能堆放物料，避免有人踩上去翻過護欄。'}},
+ tip:'口訣：九十高、五五縫、腳趾十、七五推',
+ miss:['只有上欄杆，沒有中欄杆（空隙超過 55 公分）','腳趾板拆掉沒裝回去','為了吊料拆一段護欄，吊完沒復原','護欄邊堆模板、鋼筋，人站上去就高過護欄'],
+ svg:()=>ground(190,8,300)+hatch(300,190,52,40)+T(326,236,'開口邊緣')+L(70,190,70,95,ink,4)+L(250,190,250,95,ink,4)+L(58,100,262,100,Y,6)+L(58,145,262,145,Y,5)+R(58,178,204,12,Y)+dV(35,190,100,'h')+dV(285,145,100,'gap')+dV(285,190,178,'toe',318,168)+dH(220,70,250,'post')+`<line class="dl" x1="185" y1="70" x2="185" y2="96" marker-end="url(#ar)"/>`+pill(185,62,'load')+pill(85,40,'pile')+pill(290,40,'dia')},
+{id:'cover',ch:'fall',i:'🟨',t:'護蓋',s:'開口護蓋、柵條間隔',
+ d:{gap:{v:'≤3cm',n:'柵條間隔',a:['E',21],x:'格柵式護蓋的柵條間隔 3 公分以下，避免工具、小物件掉下去。'},
+    truck:{v:'車輛：後軸載重×2',n:'車輛通行的強度',a:['E',21],x:'會有車子壓過的護蓋，要用車輛後軸載重的 2 倍來設計。'},
+    warn:{v:'漆黃色＋警告字',n:'臨時開口標示',a:['E',21],x:'臨時性開口的護蓋，表面漆黃色並寫上警告訊息。'},
+    fix:{v:'固定防移動',n:'防止掀開滑落',a:['E',21],x:'護蓋要固定好，不能滑動、掉落、被掀開或移位。'}},
+ tip:'口訣：柵三公分、車壓兩倍、黃底警告、固定不動',
+ miss:['用一片夾板蓋住、沒固定也沒標示，被當成一般地板','護蓋被推車撞開沒人復原','護蓋強度不夠，人一踩就破'],
+ svg:()=>R(20,25,320,195,SOFT)+T(60,40,'樓板（平面圖）',11,'start')+R(105,65,150,115,'#2b2f36')+(()=>{let s='';for(let x=113;x<=247;x+=12)s+=L(x,70,x,175,Y,6);return s})()+R(105,65,150,115,'none',Y,'stroke-width="4"')+lead(161,178,170,205)+dH(198,155,167,'gap',175,212)+pill(180,50,'warn')+pill(295,125,'truck')+pill(62,125,'fix')},
+{id:'net',ch:'fall',i:'🕸️',t:'安全網',s:'攔截高度、延伸距離',
+ d:{drop:{v:'≤7m',n:'攔截高度',a:['E',22],x:'工作面到安全網的距離（攔截高度）不能超過 7 公尺，太遠人掉下去衝擊太大。'},
+    ext:{v:'2.5～4m',n:'延伸距離',a:['E',22],x:'安全網要從建築物邊緣往外伸出：攔截高度 1.5 公尺以下伸 2.5 公尺；1.5～3 公尺伸 3 公尺；超過 3 公尺伸 4 公尺。'},
+    week:{v:'每週檢查',n:'檢查頻率',a:['E',22],x:'安全網和組件每週檢查一次，有破損、劣化要更換。'}},
+ tip:'口訣：網離七米內，越高伸越遠（2.5→3→4）',
+ miss:['網張太低，超過 7 公尺','網伸出去不夠遠，人掉在網外','網上堆滿掉落的雜物沒清','網子日曬劣化沒換'],
+ svg:()=>R(20,20,90,205,SOFT,ink,'stroke-width="2"')+L(20,60,110,60)+L(20,110,110,110)+L(20,160,110,160)+man(95,60,.8)+L(110,60,150,60,mute,1,'stroke-dasharray="3 3"')+`<path d="M110 150 Q205 175 300 146" fill="none" stroke="${B}" stroke-width="3" stroke-dasharray="6 3"/>`+L(300,146,300,160,ink,3)+dV(140,60,150,'drop',160,105)+dH(195,110,300,'ext')+pill(280,40,'week')+T(250,135,'安全網')},
+{id:'life',ch:'fall',i:'🪢',t:'安全母索',s:'高度、錨錠間距、強度',
+ d:{H:{v:'H>3.8m',n:'水平母索設置高度',a:['E',23],x:'水平安全母索設置的高度要大於 3.8 公尺，人墜落時才不會撞到地面。'},
+    L:{v:'L=4(H−3)≤10m',n:'錨錠（支柱）間距',a:['E',23],x:'錨錠間距 L 用 4×(H−3) 算，而且最多 10 公尺。例：H=5m → L=8m。'},
+    str:{v:'≥2300kg',n:'母索斷裂強度',a:['E',23],x:'安全母索最小斷裂強度 2,300 公斤以上；錨錠每人要能承受 2,300 公斤拉力。'},
+    one:{v:'垂直母索1條1人',n:'垂直母索使用人數',a:['E',23],x:'垂直安全母索原則上一條只給一個人用。'}},
+ tip:'口訣：二三〇〇拉不斷、三點八以上掛、L＝4(H−3)',
+ miss:['母索掛在不牢固的欄杆或管線上','一條垂直母索好幾個人共用','母索下垂太多，墜落時撞到下層'],
+ svg:()=>ground(210)+L(60,210,60,70,ink,5)+L(300,210,300,70,ink,5)+`<circle cx="60" cy="80" r="5" fill="${O}"/><circle cx="300" cy="80" r="5" fill="${O}"/>`+`<path d="M60 80 Q180 92 300 80" fill="none" stroke="${B}" stroke-width="3"/>`+L(180,86,200,140,ink,1.5,'stroke-dasharray="4 2"')+man(200,190,.9)+dV(30,210,80,'H')+dH(48,60,300,'L')+pill(275,120,'str')+pill(105,150,'one')},
+{id:'warn',ch:'fall',i:'🚩',t:'警示線',s:'可代替護欄的條件',
+ d:{dist:{v:'距邊緣≥2m',n:'警示線距開口邊緣',a:['E',24],x:'警示線要設在距離開口或開放邊線 2 公尺以上的地方，線內才可以作業。'},
+    ht:{v:'高≥90cm',n:'警示線高度',a:['E',24],x:'杆柱高度 90 公分以上。'},
+    slope:{v:'坡度<15°',n:'適用坡度',a:['E',24],x:'只有在坡度小於 15 度的地方，才能用警示線代替護欄。'},
+    sp:{v:'杆柱≤2.5m',n:'杆柱間距',a:['E',24],x:'警示線杆柱間距 2.5 公尺以下。'},
+    ten:{v:'張力≥225kg',n:'警示繩張力',a:['E',24],x:'警示繩要能承受 225 公斤以上的張力。'}},
+ tip:'警示線＝人不准越過的線，不是防墜設備；越過線就要有護欄或安全帶',
+ miss:['警示線拉在邊緣旁邊（不到 2 公尺）','用塑膠警示帶隨便綁，強度不夠','斜屋頂也用警示線'],
+ svg:()=>ground(170,8,300)+hatch(300,170,52,50)+T(325,165,'邊緣')+L(200,170,200,108,ink,4)+L(200,110,60,110,O,2,'stroke-dasharray="8 4"')+`<polygon points="130,110 140,110 135,122" fill="${O}"/><polygon points="90,110 100,110 95,122" fill="${O}"/>`+man(120,170,.75)+dH(196,200,300,'dist')+dV(225,170,110,'ht',240,140)+pill(70,60,'slope')+pill(200,60,'sp')+pill(300,95,'ten')+T(110,215,'← 線內可作業',11)},
+{id:'roof',ch:'fall',i:'🏠',t:'屋頂作業',s:'陡屋頂、易踏穿屋頂',
+ d:{ang:{v:'>34°（2:3）',n:'陡屋頂的定義',a:['E',18],x:'斜度超過 34 度（高底比 2:3 以上）或滑溜的屋頂，要設工作臺。'},
+    wk:{v:'工作臺≥40cm',n:'工作臺寬度',a:['E',18],x:'陡屋頂上要設寬 40 公分以上的工作臺，加上安裝牢固的吊梯。'},
+    sky:{v:'踏板≥30cm',n:'易踏穿材料上的踏板',a:['E',18],x:'石綿板、採光罩、鐵皮等容易踩穿的屋頂，要鋪寬 30 公分以上的踏板。'},
+    under:{v:'下方格柵或安全網',n:'易踏穿屋頂下方',a:['E',18],x:'易踏穿屋頂下方適當範圍，要裝堅固格柵或安全網。'}},
+ tip:'口訣：陡屋 40、易踏穿 30、下方再張網',
+ miss:['直接踩在採光罩上走','鐵皮屋頂沒有安全母索就上去','清水溝、修漏水的「小工程」最常沒防護'],
+ svg:()=>P('40,200 180,80 320,200','var(--soft)',ink,3)+L(20,200,340,200)+`<path d="M80 200 A40 40 0 0 0 72 174" fill="none" stroke="${O}" stroke-width="2"/>`+pill(118,186,'ang')+`<g transform="rotate(-40.6 110 140)">${R(80,132,60,10,Y,ink)}</g>`+pill(95,105,'wk')+`<g transform="rotate(40.6 255 145)">${R(228,136,54,9,B,'none','opacity=".55"')}${R(222,128,66,8,Y,ink)}</g>`+pill(285,112,'sky')+pill(180,222,'under')},
+{id:'drop',ch:'fall',i:'🔩',t:'防止物體飛落',s:'固定、覆網、滑槽',
+ d:{fix:{v:'>12kg·m 要固定',n:'高處物件固定',a:['E',26],x:'放在高處的物件，位能（重量×高度）超過 12 公斤‧公尺就要固定好。例：3 公斤的工具放在 4 公尺高＝12。'},
+    mesh:{v:'網目≤2cm',n:'覆網網目',a:['E',27],x:'防止小物件落下的覆網，方形網目邊長 2 公分以下（其他形狀 4 平方公分以下）。'},
+    low:{v:'最低點離工作面≥3m',n:'覆網高度',a:['E',27],x:'覆網最低點要離下方工作面 3 公尺以上。'},
+    chute:{v:'≥3m投物：滑槽',n:'高處投下物體',a:['F',237],x:'從 3 公尺以上丟東西下來，要設滑槽和承受設備，並派人監視。'}},
+ tip:'口訣：十二要綁、三米要槽',
+ miss:['工具放在施工架邊緣沒繫繩','從樓上直接把廢料往下丟','下方通道沒有防護棚'],
+ svg:()=>R(20,30,110,12,SOFT,ink)+L(20,42,20,230,ink,3)+man(80,30,.7)+`<rect x="105" y="20" width="12" height="10" fill="${O}"/>`+L(111,30,111,20,mute,1)+pill(80,64,'fix')+`<path d="M130 120 L330 120" stroke="${B}" stroke-width="3" stroke-dasharray="2 3"/>`+pill(230,104,'mesh')+L(130,230,340,230)+man(250,228,.75)+dV(310,120,228,'low',300,170)+PL('150,40 180,40 225,210',G,8)+R(205,205,45,22,'none',ink)+pill(200,75,'chute')},
+{id:'plat',ch:'scaf',i:'🪜',t:'施工架工作臺',s:'寬度、縫隙、踏板搭接',
+ d:{w:{v:'寬≥40cm',n:'工作臺寬度',a:['E',48],x:'2 公尺以上施工架的工作臺寬度要 40 公分以上。'},
+    gap:{v:'縫隙≤3cm',n:'踏板間縫隙',a:['E',48],x:'踏板之間的縫隙 3 公分以下，避免卡腳或小東西掉下去。'},
+    top:{v:'立柱頂高出≥1m',n:'工作臺與立柱頂',a:['E',48],x:'工作臺要低於施工架立柱頂端 1 公尺以上，讓上面還能裝護欄。'},
+    oh:{v:'突出≥10cm',n:'踏板突出支撐點',a:['E',48],x:'踏板端要突出支撐點 10 公分以上，但不能超過板長的 18 分之 1（太長會翹）。'},
+    ov:{v:'重疊≥20cm',n:'踏板重疊',a:['E',48],x:'踏板重疊搭接時，重疊部分 20 公分以上。'},
+    pl:{v:'木踏板 寬20 厚3.5 長360',n:'木製活動踏板',a:['E',48],x:'木製活動踏板寬 20 公分以上、厚 3.5 公分以上、長 3.6 公尺以上（寬超過 30 公分者厚 6 公分、長 4 公尺以上）；支撐點至少 2 處（木板 3 處）。'},
+    cov:{v:'構臺覆工板縫≤3cm',n:'施工構臺覆工板',a:['E','62-1'],x:'2 公尺以上施工構臺的覆工板間隙也是 3 公分以下。'}},
+ tip:'口訣：四十寬、三公分縫、十公分突出、二十重疊',
+ miss:['只鋪一片踏板（寬度不足 40 公分）','踏板沒有固定，一踩就翻','工作臺內側離牆太遠沒有防護'],
+ svg:()=>ground(225)+L(40,225,40,30,ink,4)+L(120,225,120,30,ink,4)+R(42,120,36,8,Y,ink)+R(82,120,36,8,Y,ink)+L(36,128,124,128,ink,3)+dH(100,40,120,'w')+lead(80,128,80,148)+pill(80,158,'gap')+dV(146,120,30,'top',146,75)+T(270,112,'踏板側面',12)+R(185,150,115,7,Y,ink)+R(288,143,62,7,Y,ink)+P('200,157 194,168 206,168',ink,ink,1)+P('294,157 288,168 300,168',ink,ink,1)+P('342,150 336,161 348,161',ink,ink,1)+dH(182,185,200,'oh',200,196)+dH(128,288,300,'ov',300,128)+pill(270,222,'pl')+pill(270,60,'cov')},
+{id:'tie',ch:'scaf',i:'🧱',t:'壁連座',s:'施工架與結構物連接',
+ d:{v:{v:'垂直≤5.5m',n:'一般施工架：垂直間隔',a:['E',45],x:'施工架與結構體的連接（壁連座），垂直方向間隔 5.5 公尺以下。'},
+    h:{v:'水平≤7.5m',n:'一般施工架：水平間隔',a:['E',45],x:'水平方向間隔 7.5 公尺以下。'},
+    tube:{v:'單管 垂直5m×水平5.5m',n:'鋼管單管施工架',a:['E',59],x:'單管施工架的壁連座：垂直 5 公尺、水平 5.5 公尺以內。'},
+    frame:{v:'框式 垂直9m×水平8m',n:'鋼管框式施工架',a:['E',59],x:'框式施工架（高度未滿 5 公尺者除外）：垂直 9 公尺、水平 8 公尺以內。'}},
+ tip:'口訣：一般五五、七五；單管五、五五；框式九、八',
+ miss:['外牆施工時壁連座被拆掉沒裝回','為了貼磁磚整排拆掉壁連座','壁連座鎖在不牢固的窗框上'],
+ svg:()=>R(10,15,340,210,SOFT)+(()=>{let s='';for(let x=30;x<=330;x+=30)s+=L(x,20,x,220,G,2);for(let y=30;y<=220;y+=24)s+=L(30,y,330,y,G,1.5);return s})()+[[60,54],[240,54],[60,174],[240,174],[150,114],[330,114]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="${O}" stroke="#fff" stroke-width="2"/>`).join('')+dV(40,174,54,'v',40,140)+dH(200,60,240,'h')+pill(250,92,'tube')+pill(140,30,'frame')+T(320,235,'● 壁連座',11,'end')},
+{id:'tube',ch:'scaf',i:'🔧',t:'鋼管施工架構造',s:'立柱間距、橫檔、框式水平梁',
+ d:{col:{v:'立柱縱向≤1.85m',n:'單管立柱縱向間距',a:['E',60],x:'單管施工架立柱縱向（沿牆方向）間距 1.85 公尺以下。'},
+    beam:{v:'梁間≤1.5m',n:'單管立柱梁間方向間距',a:['E',60],x:'梁間方向（垂直牆方向）間距 1.5 公尺以下。'},
+    first:{v:'第一根橫檔≤2m',n:'第一根橫檔高度',a:['E',60],x:'第一根橫檔離地 2 公尺以下。'},
+    led:{v:'橫檔間距≤2m',n:'橫檔垂直間距',a:['E',60],x:'橫檔垂直間距 2 公尺以下。'},
+    load:{v:'立柱載重≤400kg',n:'單管立柱載重',a:['E',60],x:'單管施工架每根立柱間的載重限制在 400 公斤。'},
+    fr5:{v:'框式每5層水平梁',n:'框式施工架水平梁',a:['E',61],x:'框式施工架最上層及每隔 5 層要設水平梁。'},
+    fr20:{v:'>20m：主框架≤2m',n:'高度超過 20 公尺的框式',a:['E',61],x:'框式高度超過 20 公尺或架上載物時，主框架高度 2 公尺以下、框架間距 1.85 公尺以下。'}},
+ tip:'口訣：一八五、一點五、兩米橫檔、四百公斤',
+ miss:['立柱底座沒有墊板、直接放在軟土上','交叉拉桿拆掉沒有補水平構件','架上堆太多材料超載'],
+ svg:()=>ground(220)+[60,140,220,300].map(x=>L(x,220,x,20,ink,4)).join('')+[170,120,70].map(y=>L(50,y,310,y,Y,4)).join('')+L(60,120,140,170,G,2)+L(140,120,60,170,G,2)+dH(30,60,140,'col')+dV(330,220,170,'first',272,196)+dV(330,170,120,'led',272,146)+pill(220,95,'load')+pill(180,240-38,'beam')},
+{id:'smgr',ch:'scaf',i:'🏗️',t:'施工架管理門檻',s:'作業主管、設計、上下設備',
+ d:{m5:{v:'≥5m 組拆：作業主管',n:'作業主管門檻',a:['E',41],x:'高度 5 公尺以上施工架的組配、拆除，要指派施工架組配作業主管在場指揮。'},
+    d7:{v:'≥7m＋立面≥330m²：設計',n:'事先設計與計算書',a:['E',40],x:'高度 7 公尺以上且立面面積 330 平方公尺以上的施工架，要事先設計、備妥強度計算書與施工圖說（懸吊式、懸臂式、施工構臺不論大小都要）。'},
+    w30:{v:'走到上下設備≤30m',n:'上下設備距離',a:['E',51],x:'施工架上任何一點，走到最近的上下設備（樓梯、爬梯）不超過 30 公尺。'},
+    st20:{v:'組拆踏板≥20cm',n:'組拆時的踏板',a:['E',42],x:'紮緊、拆卸、傳遞構件時，要鋪寬 20 公分以上的踏板並使用安全帶。'}},
+ tip:'口訣：五米主管、七米設計、三十米有梯',
+ miss:['組拆時作業主管不在現場','施工架太長只有一座樓梯','組拆時沒掛安全帶'],
+ svg:()=>ground(220)+(()=>{let s='';for(let x=30;x<=130;x+=25)s+=L(x,220,x,30,G,2.5);for(let y=200;y>=30;y-=20)s+=L(30,y,130,y,G,1.5);return s})()+L(10,120,350,120,O,1.5,'stroke-dasharray="6 4"')+L(10,80,350,80,O,1.5,'stroke-dasharray="6 4"')+T(14,116,'5m',11,'start')+T(14,76,'7m',11,'start')+pill(250,120,'m5')+pill(250,80,'d7')+`<line class="dl" x1="32" y1="208" x2="128" y2="208" marker-end="url(#ar)"/>`+pill(250,200,'w30')+man(80,40,.6)+pill(250,40,'st20')},
+{id:'slope',ch:'exc',i:'⛰️',t:'開挖坡度',s:'依地質決定傾斜度',
+ d:{ang:{v:'依地質查表',n:'開挖面傾斜度',a:['E',64],x:'不設擋土支撐時，開挖面的斜度要依地質決定，點下方各地質看數字。'},
+    sand:{v:'砂質：≤35°、高≤5m',n:'砂質土壤',a:['E',64],x:'砂質土壤：傾斜度 35 度以下（1.5:1），開挖面高度 5 公尺以下。'},
+    blast:{v:'爆破易崩：≤45°、高≤2m',n:'因爆破易崩壞的地層',a:['E',64],x:'因爆破等易崩壞的地層：傾斜度 45 度以下（1:1），高度 2 公尺以下。'},
+    rock:{v:'岩盤／硬黏土 90°／75°',n:'岩盤或堅硬黏土',a:['E',64],x:'岩盤或堅硬黏土：高度未滿 5 公尺 90 度以下；5 公尺以上 75 度以下。'},
+    other:{v:'其他 90°／75°／60°',n:'其他地層',a:['E',64],x:'其他地層：高度未滿 2 公尺 90 度以下；2～5 公尺 75 度以下；5 公尺以上 60 度以下。'},
+    spoil:{v:'坡肩寬＝開挖高 不堆土',n:'土石堆置',a:['E',65],x:'挖出的土石不能堆在開挖面上方，也不能堆在寬度等於開挖高度的坡肩範圍內。'}},
+ tip:'砂三五、爆四五；岩土越深越要緩',
+ miss:['挖出來的土直接堆在溝邊','下雨後沒巡查就下去作業','為了省空間把坡挖成垂直'],
+ svg:()=>`<path d="M8 60 L130 60 L210 195 L352 195 L352 235 L8 235 Z" fill="var(--soft)" stroke="${ink}" stroke-width="2.5"/>`+`<path d="M210 195 A30 30 0 0 0 194 168" fill="none" stroke="${O}" stroke-width="2"/>`+pill(255,170,'ang')+`<path d="M20 60 Q45 32 70 60 Z" fill="#a0784a" stroke="${ink}"/>`+T(45,54,'土堆',10)+dH(40,70,130,'spoil',100,26)+man(325,195,.75)+T(120,150,'開挖面',12)},
+{id:'shore',ch:'exc',i:'🕳️',t:'開挖深度與擋土支撐',s:'1.5 公尺門檻',
+ d:{dep:{v:'深≥1.5m',n:'開挖深度門檻',a:['E',71],x:'開挖垂直深度 1.5 公尺以上，而且有人要進入開挖面作業，就要設擋土支撐。'},
+    mgr:{v:'≥1.5m：作業主管',n:'露天開挖作業主管',a:['E',66],x:'開挖垂直深度 1.5 公尺以上，要指派露天開挖作業主管在場。'},
+    chk:{v:'每週＋4級地震後',n:'擋土支撐檢查',a:['E',75],x:'擋土支撐設置後，每週和 4 級以上地震後都要檢查。'},
+    pat:{v:'作業前、大雨後巡查',n:'開挖面巡查',a:['E',65],x:'作業前、大雨或 4 級以上地震後，指定專人確認開挖面有無崩塌危險。'}},
+ tip:'口訣：一米五，主管到、擋土上',
+ miss:['埋管只挖一下下，沒做擋土就下去','擋土支撐被拆來當作業空間','溝邊停機具、堆土石'],
+ svg:()=>`<path d="M8 50 L120 50 L120 205 L240 205 L240 50 L352 50 L352 235 L8 235 Z" fill="var(--soft)" stroke="${ink}" stroke-width="2.5"/>`+L(124,40,124,215,ink,4)+L(236,40,236,215,ink,4)+L(124,100,236,100,Y,6)+L(124,155,236,155,Y,6)+man(180,205,.8)+dV(95,50,205,'dep',80,128)+pill(180,25,'mgr')+pill(300,110,'chk')+pill(300,150,'pat')},
+{id:'form',ch:'struct',i:'🧱',t:'模板支撐',s:'可調鋼管支柱、水平繫條',
+ d:{nj:{v:'可調支柱不得連接',n:'可調鋼管支柱',a:['E',135],x:'可調鋼管支柱不能把兩支接起來用。'},
+    tie:{v:'>3.5m：每2m繫條',n:'可調支柱水平繫條',a:['E',135],x:'可調鋼管支柱高度超過 3.5 公尺，每 2 公尺內要設兩方向的水平繫條。'},
+    des:{v:'≥7m＋≥330m²：技師設計',n:'事先設計',a:['E',131],x:'模板支撐高度 7 公尺以上且面積 330 平方公尺以上，要由專任工程人員或技師設計，備妥施工圖說和強度計算書。'},
+    pipe:{v:'一般鋼管 每2m繫條',n:'一般鋼管支柱',a:['E',134],x:'以一般鋼管當支柱，高度每 2 公尺內設水平繫條。'},
+    hs:{v:'型鋼柱>4m 每4m繫條',n:'型鋼組合鋼柱',a:['E',137],x:'型鋼組合鋼柱高度超過 4 公尺，每 4 公尺內設水平繫條。'},
+    wood:{v:'木支柱 接頭≤1、淨高≤4m',n:'木材支柱',a:['E',138],x:'木材支柱每支接頭最多 1 處、淨高不超過 4 公尺，每 2 公尺設水平繫條。'}},
+ tip:'口訣：可調不接、三米五起每兩米綁',
+ miss:['支柱不夠長就兩支接起來','灌漿前沒檢查支撐','支柱底下墊磚塊、空心磚'],
+ svg:()=>R(15,32,330,14,SOFT,ink,'stroke-width="2"')+T(180,28,'樓板模板',11)+ground(212)+[50,110,170,230,290].map(x=>L(x,46,x,212,ink,3)+R(x-6,46,12,6,G)+R(x-8,206,16,6,G)).join('')+L(40,130,300,130,Y,4)+L(40,170,300,170,Y,4)+dV(25,212,46,'des',100,90)+dV(330,212,130,'tie',262,190)+pill(240,112,'nj')},
+{id:'steel',ch:'struct',i:'🏢',t:'鋼構組配',s:'安全網、舖板、緊固層數',
+ d:{net:{v:'落差>2層或7.5m：張網',n:'鋼構安全網',a:['E',151],x:'鋼構組配時，落距差超過 2 層樓或 7.5 公尺以上，要張設安全網。'},
+    deck:{v:'鋼梁下2層或7.5m：舖板',n:'作業面下方舖板',a:['E',151],x:'鋼梁正下方 2 層樓或 7.5 公尺範圍內，要安裝密實的舖板或其他防護措施。'},
+    bolt:{v:'未緊固≤4層',n:'未緊固層數',a:['E',152],x:'還沒鎖固（螺栓未鎖緊、未焊接）的鋼構不能超過 4 層樓。'},
+    lift:{v:'吊>6m：兩端拉索',n:'長構件吊運',a:['E',148],x:'吊運長度超過 6 公尺的構架，兩端要用拉索紮緊控制。'}},
+ tip:'口訣：七點五張網、四層要鎖緊',
+ miss:['鋼梁上行走沒有母索','螺栓臨時鎖兩顆就往上蓋','吊件下方有人通行'],
+ svg:()=>ground(225)+[20,100,180].map(x=>L(x,225,x,15,ink,5)).join('')+(()=>{let s='';for(let y=200;y>=25;y-=25)s+=L(20,y,180,y,ink,3);return s})()+`<path d="M20 128 Q100 140 180 128" fill="none" stroke="${B}" stroke-width="3" stroke-dasharray="6 3"/>`+man(90,25,.6)+dV(200,25,128,'net',272,60)+pill(272,150,'bolt')+pill(100,165,'deck')+pill(275,200,'lift')},
+{id:'demo',ch:'struct',i:'🏚️',t:'構造物拆除',s:'作業區範圍、承受臺',
+ d:{H:{v:'H',n:'構造物高度',a:['E',159],x:'H 是被拆除構造物的高度，用來算作業區範圍。'},
+    r:{v:'半徑≥1.5H',n:'重力錘作業區',a:['E',159],x:'用重力錘拆除時，作業區半徑要達構造物高度的 1.5 倍以上，區內禁止人員進入。'},
+    arm:{v:'夾斗曲臂：運行線外8m',n:'夾斗、曲臂機具',a:['E',159],x:'用夾斗或曲臂機具拆除時，作業區要大於機具運行線 8 公尺以上。'},
+    plat:{v:'承受臺寬≥1.5m',n:'承受臺',a:['E',160],x:'承受臺寬 1.5 公尺以上，能承受每平方公尺 600 公斤以上活載重，位置不超過拆除層下方 2 層。'}},
+ tip:'口訣：一點五倍圈起來',
+ miss:['拆除範圍沒有圍起來，路人可進入','由下往上拆、先拆承重構件'],
+ svg:()=>ground(215)+`<path d="M50 215 A120 120 0 0 1 290 215" fill="none" stroke="${O}" stroke-width="2" stroke-dasharray="7 5"/>`+R(150,135,40,80,SOFT,ink,'stroke-width="2.5"')+hatch(150,135,40,80)+dV(135,215,135,'H')+dH(232,170,290,'r')+R(190,165,30,5,Y,ink)+pill(285,150,'plat')+pill(90,60,'arm')},
+{id:'stack',ch:'misc',i:'📦',t:'物料堆放',s:'高度、離開口距離、袋裝層數',
+ d:{ht:{v:'≤1.8m',n:'磚、木塊、鋼筋等堆高',a:['E',35],x:'磚瓦、木塊、管料、鋼筋等堆放高度不超過 1.8 公尺。'},
+    open:{v:'離開口≥2m',n:'鄰近開口堆放距離',a:['E',35],x:'物料堆放要距離開口部分 2 公尺以上。'},
+    bag:{v:'袋裝≤10層',n:'袋裝材料層數',a:['E',36],x:'袋裝材料（水泥等）堆放不超過 10 層，每 2 層交錯一次。'},
+    bag5:{v:'5層以上向內退縮',n:'袋裝退縮',a:['E',36],x:'堆到 5 層以上要向內退縮，讓整堆穩定。'},
+    door:{v:'庫門、升降機前2m淨空',n:'出入口前淨空',a:['E',29],x:'庫門或升降機出入口 2 公尺範圍內不能堆放物料。'}},
+ tip:'口訣：一米八、離口兩米、袋裝十層五層縮',
+ miss:['鋼筋堆在樓板開口旁','水泥袋堆太高沒交錯','升降機門口擋滿材料'],
+ svg:()=>ground(200,8,300)+hatch(300,200,52,32)+(()=>{let s='';for(let y=100;y<200;y+=10)for(let x=40+(y/10%2)*8;x<104;x+=16)s+=R(x,y,15,9,'#c96f4a',ink,'stroke-width=".6"');return s})()+dV(25,200,100,'ht')+dH(218,110,300,'open')+(()=>{let s='';for(let i=0;i<10;i++){const k=i<5?0:(i-4)*4;s+=R(150+k,190-i*10,80-2*k,9,'#d9d0bd',ink,'stroke-width=".8"')}return s})()+pill(190,72,'bag')+pill(190,48,'bag5')+pill(290,120,'door')},
+{id:'ladder',ch:'misc',i:'🪜',t:'梯子與上下設備',s:'高差 1.5m、合梯 75°、固定梯',
+ d:{up:{v:'高差>1.5m：上下設備',n:'安全上下設備',a:['F',228],x:'高低差超過 1.5 公尺的作業場所，要設安全上下設備（樓梯、爬梯），不能爬模板、鋼筋上下。'},
+    a75:{v:'合梯≤75°',n:'合梯角度',a:['F',230],x:'合梯梯腳與地面角度 75 度以內，兩梯腳要有繫材扣牢；不能把合梯當成兩個工作面之間的上下設備。'},
+    mw:{v:'移動梯寬≥30cm',n:'移動梯寬度',a:['F',229],x:'移動梯寬度 30 公分以上，要有防滑、防轉動措施。'},
+    top:{v:'梯頂突出≥60cm',n:'固定梯頂端',a:['F',37],x:'固定梯的梯頂要突出板面 60 公分以上，方便上下時抓握。'},
+    wall:{v:'踏條離牆≥16.5cm',n:'踏條與牆距離',a:['F',37],x:'踏條和牆壁之間淨距 16.5 公分以上，腳才踩得進去。'},
+    cage:{v:'>6m：離地2m起護籠',n:'固定梯護籠',a:['F',37],x:'梯長超過 6 公尺，每 9 公尺以下設平台，離梯底 2 公尺以上要有護籠（每 6 公尺以下設平台者可免）。'},
+    st:{v:'階梯寬≥56cm、≤60°',n:'工作用階梯',a:['F',29],x:'工作用階梯寬度不小於 56 公分，斜度不大於 60 度，梯級面深度不小於 15 公分。'}},
+ tip:'口訣：一點五設梯、合梯七五、頂出六十',
+ miss:['合梯騎馬式站在頂端作業','用合梯跨上施工架或樓板','移動梯沒人扶、沒固定'],
+ svg:()=>ground(220)+R(10,150,70,70,SOFT,ink)+PL('95,220 70,150',ink,3)+PL('103,220 78,150',ink,3)+dV(20,220,150,'up',88,132)+PL('130,220 165,95 200,220',ink,3)+L(140,185,190,185,G,2)+`<path d="M200 220 A26 26 0 0 0 193 196" fill="none" stroke="${O}" stroke-width="2"/>`+pill(165,75,'a75')+R(330,40,22,180,SOFT,ink)+L(298,20,298,220,ink,3)+L(316,20,316,220,ink,3)+(()=>{let s='';for(let y=40;y<220;y+=18)s+=L(298,y,330,y,ink,1.5);return s})()+`<path d="M292 110 Q262 120 292 130 M292 140 Q262 150 292 160 M292 80 Q262 90 292 100" fill="none" stroke="${G}" stroke-width="2"/>`+L(316,40,352,40,ink,2)+dV(286,40,20,'top',282,10)+dH(232,316,330,'wall',300,232)+pill(140,30,'cage')}
+];
+// ---------- 狀態 ----------
+let chSel='all',cur=D[0].id,dimSel=null,quiz=false;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const lawLink=a=>{const [c,n]=a;return `<a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=${LAW[c]}&flno=${n}" target="_blank" rel="noopener">${lawName[c]} 第 ${n} 條</a>`};
+const seen=new Set();
+function chips(){$('#chips').innerHTML=CH.map(([k,n])=>`<button class="chip" data-c="${k}" aria-pressed="${k===chSel}">${n}</button>`).join('')}
+function match(it,q){if(!q)return true;q=q.replace(/\s|公分/g,m=>m==='公分'?'cm':'').toLowerCase();const hay=(it.t+it.s+it.tip+Object.values(it.d).map(d=>d.v+d.n+d.x).join('')).replace(/\s|公分/g,m=>m==='公分'?'cm':'').toLowerCase();return hay.includes(q)}
+function list(){const q=$('#q').value.trim();const arr=D.filter(it=>(chSel==='all'||it.ch===chSel)&&match(it,q));$('#list').innerHTML=arr.length?arr.map(it=>`<button data-id="${it.id}" aria-current="${it.id===cur}"><b>${it.i}</b><span>${it.t}<small>${it.s}</small></span></button>`).join(''):'<p class="note">找不到符合的項目</p>';if(arr.length&&!arr.some(i=>i.id===cur)){cur=arr[0].id;detail()}}
+function detail(){const it=D.find(i=>i.id===cur);CUR=it;dimSel=null;
+ const arts=[...new Set(Object.values(it.d).map(d=>d.a.join('|')))].map(s=>lawLink(s.split('|')));
+ const svg=SVG(`<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${O}"/></marker></defs>`+it.svg());
+ $('#detail').innerHTML=`<div class="dtitle"><h2>${it.i} ${it.t}</h2><span class="law">${arts.join('、')}</span></div>
+ <div class="stage">${svg}</div><p class="hint">${quiz?'🙈 測驗模式：先想答案，再點灰色標籤翻開':'👆 點橘色數字看說明（示意圖，不按比例）'}</p>
+ <div class="info" id="info"><span class="note">點圖上或下方任一個數字，這裡會顯示條文與白話說明。</span></div>
+ <div class="dims">${Object.entries(it.d).map(([k,d])=>`<button data-k="${k}" class="${seen.has(it.id+k)?'seen':''}"><span>${d.n}</span><b>${esc(d.v)}</b></button>`).join('')}</div>
+ <div class="tip">💡 ${it.tip}</div>
+ <div class="box"><h3>⚠️ 現場常見缺失</h3><ul>${it.miss.map(m=>`<li>${m}</li>`).join('')}</ul></div>`;
+ $('#detail').querySelectorAll('svg .dm').forEach(g=>{if(seen.has(it.id+g.dataset.k))g.classList.add('seen')});
+ $('#list').querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.id===cur));
+ if(location.hash.slice(1)!==cur)history.replaceState(null,'','#'+cur);
+}
+function pick(k){const it=CUR,d=it.d[k];if(!d)return;dimSel=k;seen.add(it.id+k);
+ $('#detail').querySelectorAll('[data-k]').forEach(e=>{const on=e.dataset.k===k;e.classList.toggle('on',on);if(on)e.classList.add('seen')});
+ $('#info').className='info';$('#info').innerHTML=`<div class="n">${d.n}</div><div class="v">${esc(d.v)}</div><div>${d.x}</div><div class="a">📖 ${lawLink(d.a)}</div>`;
+ try{if(window.goatcounter&&window.goatcounter.count&&!pick.c){pick.c=1;window.goatcounter.count({path:'size-dim'+location.pathname,title:'尺寸圖解｜點數字',event:true})}}catch(e){}
+}
+function table(){const groups=CH.slice(1);$('#tbl').innerHTML=`<h2 style="margin:0 0 8px">營造職安數字速查表</h2><p class="note">依《營造安全衛生設施標準》等條文整理，示意摘要，正式內容以全國法規資料庫為準。</p><table><thead><tr><th>項目</th><th>重點</th><th>數字</th><th>條文</th></tr></thead><tbody>${groups.map(([g,gn])=>`<tr class="grp"><th colspan="4">${gn}</th></tr>`+D.filter(i=>i.ch===g).map(it=>Object.values(it.d).map((d,j)=>`<tr>${j===0?`<td rowspan="${Object.keys(it.d).length}"><a href="#${it.id}" data-go="${it.id}">${it.i} ${it.t}</a></td>`:''}<td>${d.n}</td><td class="v">${esc(d.v)}</td><td>${lawName[d.a[0]]} §${d.a[1]}</td></tr>`).join('')).join('')).join('')}</tbody></table>`}
+function tab(t){document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));['fig','tbl','src'].forEach(k=>$('#p-'+k).hidden=k!==t)}
+// ---------- 事件 ----------
+document.addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){chSel=c.dataset.c;chips();list();return}
+ const b=e.target.closest('#list button');if(b){cur=b.dataset.id;detail();if(innerWidth<760)$('#detail').scrollIntoView({behavior:'smooth',block:'start'});return}
+ const dm=e.target.closest('#detail [data-k]');if(dm){pick(dm.dataset.k);return}
+ const tb=e.target.closest('nav.tabs button');if(tb){tab(tb.dataset.t);return}
+ const go=e.target.closest('[data-go]');if(go){e.preventDefault();cur=go.dataset.go;chSel='all';chips();list();detail();tab('fig');scrollTo(0,0)}});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('svg .dm')){e.preventDefault();pick(e.target.dataset.k)}});
+$('#q').addEventListener('input',list);
+$('#quizBtn').onclick=()=>{quiz=!quiz;document.body.classList.toggle('quiz',quiz);$('#quizBtn').setAttribute('aria-pressed',quiz);seen.clear();detail()};
+$('#themeBtn').onclick=()=>{const r=document.documentElement,n=r.dataset.theme==='dark'?'light':(r.dataset.theme==='light'?'':'dark');if(n)r.dataset.theme=n;else delete r.dataset.theme;try{localStorage.setItem('pingan-size-theme',n)}catch(e){}};
+try{const t=localStorage.getItem('pingan-size-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
+const h=location.hash.slice(1);if(D.some(i=>i.id===h))cur=h;else if(['tbl','src'].includes(h))tab(h);
+chips();list();detail();table();
+window.__S={D,detail,pick,setCur:id=>{cur=id;detail()}};
+}
+</script>
+<!-- pingan-goatcounter start -->
+<script>/* 匿名流量統計：只在正式網址 *.github.io 啟用，不用 cookie */
+(function(){try{if(!/\.github\.io$/.test(location.hostname))return;var g=document.createElement("script");g.async=true;g.src="https://gc.zgo.at/count.js";g.setAttribute("data-goatcounter","https://pingan.goatcounter.com/count");document.head.appendChild(g);
+var f=document.getElementById("pinganFbCard");if(f)f.addEventListener("click",function(e){if(!e.target.closest("a"))return;try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:"fb-card"+location.pathname,title:"粉專卡片點擊｜營造職安尺寸圖解",event:true})}catch(x){}})}catch(e){}})();
+</script>
+<!-- pingan-goatcounter end -->
+</body>
+</html>
