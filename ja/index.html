@@ -20,6 +20,9 @@
 <meta property="og:image:alt" content="申論寫完誰幫你改？AI 逐點批改，甲安、甲衛術科也能練">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0c2f3d">
+<link rel="apple-touch-icon" href="app-icon-192.png">
 <title>甲安／甲衛術科 AI 陪考小家教</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -197,7 +200,7 @@ main{padding-bottom:250px}
 </head>
 <body>
 <header><div class="hwrap"><button type="button" class="logo" onclick="essayHome()" aria-label="技師／甲級陪考小家教，回首頁">🎓 技師／甲級陪考小家教 <span class="tag">工安・職衛</span></button>
-<nav><button data-v="essay" onclick="essayHome()">📝 問答考試</button><button data-v="rec" onclick="go('rec')">📊 學習紀錄</button></nav></div><div class="stripe"></div></header>
+<nav><button data-v="essay" onclick="essayHome()">📝 問答考試</button><button data-v="rec" onclick="go('rec')">📊 學習紀錄</button><button id="aaBtn" style="padding:6px 8px" onclick="zoomCycle()" aria-label="調整字體大小" title="字體大小">Aa</button></nav></div><div class="stripe"></div></header>
 <main id="app"></main>
 <!--SERIES-START-->
 <style>
@@ -5153,7 +5156,57 @@ function sprintHtml(open) {
   `<p style="margin:8px 0 4px;font-size:14px"><b style="color:#c0392b">${ph[1]}</b>：${ph[2]}</p>
   <b style="font-size:14px">今天 ${dl(days[0].d)}</b><ul style="margin:2px 0 6px;padding-left:4px;list-style:none;font-size:14px">${td.map(row).join('')}</ul>${nd === td.length ? '<p style="margin:0 0 6px;font-size:14px">🎉 今天的衝刺任務完成了！</p>' : ''}${aiN}
   ${days.length > 1 ? `<details style="margin-top:6px"><summary style="cursor:pointer;font-size:14px"><b>接下來 ${days.length - 1} 天</b></summary><ul style="margin:4px 0;padding-left:18px;font-size:13px;line-height:1.7">${days.slice(1).map(x => `<li><b>${dl(x.d)}</b>${x.L === 0 ? '　🏁 考試日，加油！' : x.L === 1 || x.L === 7 || x.L === 14 || x.L === 60 ? `　<small style="color:#c0392b">進入${sprintPh(x.L)[1]}</small>` : ''}${x.tk.length ? '：' + x.tk.map(t => t.ic + ' ' + esc(t.t)).join('；') : ''}</li>`).join('')}</ul><p style="margin:0;font-size:12px;color:var(--mute)">每天依最新成績重新排：弱科會優先，寫過的考卷往後排。</p></details>` : ''}
-  <p style="margin:6px 0 0;font-size:12px;color:var(--mute)">分期：打底（60 天以上）→ 強化（15～60 天）→ 衝刺（8～14 天）→ 考前一週 → 考前一天。考試日期在上方「📅」可修改。</p></details>`;
+  <p style="margin:6px 0 0;font-size:12px;color:var(--mute)">分期：打底（60 天以上）→ 強化（15～60 天）→ 衝刺（8～14 天）→ 考前一週 → 考前一天。考試日期在上方「📅」可修改。</p><div class="row" style="margin:6px 0 0"><button class="btn ghost" onclick="(e=>{if(e){e.open=true;e.scrollIntoView({behavior:'smooth'})}})(document.getElementById('toolsBox'))">⏰ 設定每天提醒我練</button></div></details>`;
+}
+// ---------- 🧰 方便小工具：字體大小、加到主畫面（離線備援）、行事曆提醒（都不用 AI） ----------
+const ZOOMS = [1, 1.15, 1.3];
+function zoomApply() { let z = 1; try { z = +localStorage.getItem('ja_zoom') || 1; } catch (e) {} const a = $('#app'); if (a) a.style.zoom = z === 1 ? '' : z; const b = $('#aaBtn'); if (b) b.textContent = z === 1 ? 'Aa' : z < 1.2 ? 'A＋' : 'A⁺⁺'; return z; }
+try { zoomApply(); } catch (e) {}
+function zoomCycle() { let z = 1; try { z = +localStorage.getItem('ja_zoom') || 1; } catch (e) {} const n = ZOOMS[(ZOOMS.indexOf(z) + 1) % ZOOMS.length]; try { localStorage.setItem('ja_zoom', String(n)); } catch (e) {} zoomApply(); gcEv('zoom-' + Math.round(n * 100), '字體大小 ' + Math.round(n * 100) + '%'); }
+let instEv = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEv = e; });
+const isApp = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true || !!window.Capacitor; } catch (e) { return false; } };
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.Capacitor) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+function installApp() {
+  gcEv('install', '加到主畫面'); const tip = $('#instTip');
+  if (instEv) { instEv.prompt(); instEv.userChoice.then(c => { if (c && c.outcome === 'accepted' && tip) tip.textContent = '✅ 已加到主畫面，之後點圖示就能直接開。'; }).finally(() => { instEv = null; }); return; }
+  const ua = navigator.userAgent, ios = /iphone|ipad|ipod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), inApp = /Line\/|FBAN|FBAV|Instagram/i.test(ua);
+  if (tip) tip.innerHTML = inApp ? '你現在是在 LINE／FB 裡開的網頁：請先按右上角選單，選「用預設瀏覽器開啟」，再照下面的步驟。<br>' : '';
+  if (tip) tip.innerHTML += ios ? '📱 <b>iPhone／iPad</b>：用 Safari 開本頁 → 按下方「分享」按鈕（方框加向上箭頭）→ 往下滑選「<b>加入主畫面</b>」→「新增」。' : '📱 <b>Android</b>：按 Chrome 右上角「⋮」→「<b>加到主畫面</b>」或「<b>安裝應用程式</b>」。<br>💻 <b>電腦</b>：網址列右邊的「安裝」圖示。';
+}
+// 行事曆提醒：每天固定時間練＋考試日（技師另加報名期間）；iPhone／Outlook 用 .ics，Android 用 Google 日曆
+function calData() {
+  const t = (($('#calT') || {}).value || '20:00').split(':').map(Number), ed = examDate();
+  const st = new Date(); st.setHours(t[0] || 20, t[1] || 0, 0, 0); if (st.getTime() < Date.now()) st.setDate(st.getDate() + 1);
+  const z = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''), url = location.href.split(/[?#]/)[0];
+  const until = ed && ed > todayStr() ? z(new Date(ed + 'T23:59:00')) : '';
+  return { st, en: new Date(st.getTime() + 30 * 6e4), z, url, ed: ed > todayStr() ? ed : '', rr: 'RRULE:FREQ=DAILY;' + (until ? 'UNTIL=' + until : 'COUNT=90'), title: `練問答：${CERTS[curCert] ? CERTS[curCert].n : ''}（陪考小家教）`, desc: `打開今日任務與考前衝刺計畫：${url}` };
+}
+function calIcs() {
+  const o = calData(), d8 = s => s.replace(/-/g, '');
+  const day1 = s => { const d = new Date(s + 'T00:00:00'); d.setDate(d.getDate() + 1); return d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0'); };
+  const uid = k => `${k}-${Date.now()}@o4444.github.io`, stamp = o.z(new Date());
+  const ev = [`BEGIN:VEVENT\r\nUID:${uid('daily')}\r\nDTSTAMP:${stamp}\r\nDTSTART:${o.z(o.st)}\r\nDTEND:${o.z(o.en)}\r\n${o.rr}\r\nSUMMARY:${o.title}\r\nDESCRIPTION:${o.desc}\r\nURL:${o.url}\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:${o.title}\r\nTRIGGER:PT0M\r\nEND:VALARM\r\nEND:VEVENT`];
+  const allDay = (k, s, e, sum, tr) => ev.push(`BEGIN:VEVENT\r\nUID:${uid(k)}\r\nDTSTAMP:${stamp}\r\nDTSTART;VALUE=DATE:${d8(s)}\r\nDTEND;VALUE=DATE:${day1(e)}\r\nSUMMARY:${sum}\r\nURL:${o.url}\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:${sum}\r\nTRIGGER:${tr}\r\nEND:VALARM\r\nEND:VEVENT`);
+  if (o.ed) allDay('exam', o.ed, o.ed, `🏁 考試日：${CERTS[curCert] ? CERTS[curCert].n : ''}（記得帶入場證、身分證）`, '-PT6H');
+  const x = SITE !== 'ja' && typeof nextSched === 'function' ? nextSched() : null;
+  if (x && x.reg[1] >= todayStr()) allDay('reg', x.reg[0], x.reg[1], `📝 甲級術科報名期間（${ymd(x.reg[1])} 下午 5 時截止）`, '-PT6H');
+  const ics = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//pingan//tutor//ZH\r\nCALSCALE:GREGORIAN\r\n${ev.join('\r\n')}\r\nEND:VCALENDAR\r\n`;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' })); a.download = '陪考小家教提醒.ics'; document.body.appendChild(a); a.click(); a.remove();
+  gcEv('cal-ics', '下載行事曆提醒'); const m = $('#calMsg'); if (m) m.textContent = '已下載。iPhone 會直接跳出「加入行事曆」；其他裝置請打開下載的檔案。';
+}
+function calGoogle() {
+  const o = calData(); gcEv('cal-google', 'Google 日曆提醒');
+  open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(o.title)}&dates=${o.z(o.st)}/${o.z(o.en)}&details=${encodeURIComponent(o.desc)}&recur=${encodeURIComponent(o.rr)}`, '_blank', 'noopener');
+}
+const calHtml = () => `<div style="font-size:14px"><div class="row" style="margin:4px 0;align-items:center"><label>每天幾點提醒 <input type="time" id="calT" value="20:00" style="font:inherit;padding:6px 8px;border:2px solid var(--line);border-radius:10px"></label></div>
+<div class="row" style="margin:4px 0"><button class="btn" onclick="calIcs()">📅 加入手機行事曆</button><button class="btn ghost" onclick="calGoogle()">Google 日曆</button></div>
+<small style="color:var(--mute)">每天提醒一次，到考試日為止${SITE !== 'ja' ? '，另加考試日與報名期間' : '，另加考試日'}；${examDate() ? '' : '還沒設定考試日期，先提醒 90 天；'}不會收集你的資料。</small><div id="calMsg" style="font-size:13px;margin-top:4px"></div></div>`;
+function toolsHtml() {
+  return `<details class="panel" id="toolsBox" ontoggle="if(this.open)gcEv('tools-open','開啟方便小工具')"><summary><b>🧰 方便小工具</b>　<small style="color:var(--mute)">加到主畫面・每天提醒・字體放大</small></summary>
+  ${isApp() ? '<p style="font-size:14px;margin:8px 0">✅ 你已經從主畫面開啟，像 App 一樣使用。</p>' : `<h3 style="margin:10px 0 4px;font-size:16px">📲 加到手機主畫面</h3><p style="font-size:14px;margin:0 0 4px">像 App 一樣一點就開，不用再找網址；沒網路時也能看上次開過的題目和解析（AI 批改仍需網路）。</p><div class="row" style="margin:4px 0"><button class="btn pri" onclick="installApp()">📲 加到主畫面</button></div><div id="instTip" style="font-size:14px"></div>`}
+  <h3 style="margin:12px 0 4px;font-size:16px">⏰ 每天提醒我練</h3>${calHtml()}
+  <h3 style="margin:12px 0 4px;font-size:16px">🔍 字體大小</h3><p style="font-size:14px;margin:0 0 4px">題目字太小？按右上角「Aa」或下面的按鈕切換 100%／115%／130%。</p><div class="row" style="margin:4px 0"><button class="btn" onclick="zoomCycle()">🔍 切換字體大小</button></div></details>`;
 }
 function essayHome(subj) {
   voiceStop();
@@ -5192,7 +5245,7 @@ function essayHome(subj) {
     const list = ESSAYS.filter(q => q.subj === k && essayInCert(q) && fil(q));
     h += `<div class="panel"><h3 style="margin:0 0 4px">✍️ 單題練習（${list.length} 題）</h3>${list.length ? list.map(essayQBtnHtml).join('') : '<p style="font-size:14px">這個篩選條件下沒有題目。</p>'}</div>`;
   }
-  h += passEstHtml() + reportCta();
+  h += passEstHtml() + reportCta() + toolsHtml();
   h += `<details class="panel"><summary><b>⚙️ AI 批改設定</b>　<small style="color:var(--mute)">${gradeApi() ? '已設定批改服務' : '尚未設定：目前只能自己評分'}</small></summary><p style="font-size:14px">填入 AI 批改服務（Cloudflare Worker）網址，只存在這台裝置。</p><div class="row" style="margin-top:0"><input id="gapi" value="${esc(gradeApi())}" placeholder="https://xxx.workers.dev" style="flex:1;min-width:220px;font:inherit;padding:8px 10px;border:2px solid var(--line);border-radius:10px"><button class="btn" onclick="try{localStorage.setItem('pe_grade_api',document.getElementById('gapi').value.trim())}catch(e){};essayHome()">儲存</button></div></details>`;
   h += sponsor() + foot(); $('#app').innerHTML = h; window.scrollTo(0, 0);
   say('desk', done.length ? `已經寫了 <b>${done.length}</b> 題問答題。寫問答要「破題 → 分點 → 每點有說明」，閱卷老師是照要點給分的！` : `甲級術科以問答題為主。挑一題試寫看看，寫完我請 AI 照評分要點幫你打分數。<br>小訣竅：<b>分點作答、每點寫出關鍵字再補一句說明</b>。`);
