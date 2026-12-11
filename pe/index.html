@@ -8355,6 +8355,83 @@ function dailyHtml() {
   ${pl.weak.length ? `<b style="font-size:14px">💪 弱點補強</b><ul style="margin:2px 0 0;padding-left:4px;list-style:none;font-size:14px">${pl.weak.map(li).join('')}</ul>` : ''}</details>`;
   return h;
 }
+// ---------- 🏁 考前衝刺計畫：依距離考試天數分期，排出每天要做的事（不用 AI；免費版照每天 5 題額度排） ----------
+const SPRINT_PH = [
+  [60, '打底期', '每 4 天寫一份整份考卷，其他天完成今日任務。先把每一科都寫過一輪，找出弱科。'],
+  [14, '強化期', '每 3 天一份整份考卷，弱科優先；其他天做今日任務，加上錯題重寫或法規數值。'],
+  [7, '衝刺期', '每 2 天一份整份考卷練時間分配；中間那天看修法考點、背法規數值、重寫錯題。'],
+  [1, '考前一週', '不再大量寫新題：模擬考與錯題重寫輪流，每天背一輪法規數值與修法。'],
+  [0, '考前一天', '輕鬆複習數值，檢查應考物品與交通，早點睡。']
+];
+const sprintPh = L => SPRINT_PH.find(x => L > x[0]) || SPRINT_PH[4];
+function sprintCkGet() { try { return JSON.parse(localStorage.getItem('pe_sprint_ck') || '{}'); } catch (e) { return {}; } }
+function sprintCk(k, on) {
+  const o = sprintCkGet(), d = todayStr(), a = new Set(o[d] || []); on ? a.add(k) : a.delete(k); o[d] = [...a];
+  Object.keys(o).sort().slice(0, -30).forEach(x => delete o[x]);
+  try { localStorage.setItem('pe_sprint_ck', JSON.stringify(o)); } catch (e) {}
+  if (on) gcEv('sprint-ck', '衝刺計畫打勾'); const box = $('#sprint'); if (box) { box.outerHTML = sprintHtml(true); }
+}
+// 弱科優先的整份考卷順序：沒寫過的科目算 4 成；同一科先挑沒寫過、再挑最久沒寫的
+function sprintPapers(n) {
+  const cert = EXAM_SUBJ[curCert] ? curCert : 'ise', subs = studySubj(cert);
+  const rate = k => { const xs = ESSAYS.filter(q => q.subj === k && S.essay[q.id]); return xs.length ? xs.reduce((a, q) => a + S.essay[q.id].last / q.score, 0) / xs.length : 0.4; };
+  const order = subs.slice().sort((a, b) => rate(a) - rate(b)), sp = S.papers || {};
+  const cand = PAPERS.filter(p => paperInCert(p) && !p.mine && !paperLocked(p) && p.qs.length).sort((a, b) => ((sp[a.id] || {}).at || 0) - ((sp[b.id] || {}).at || 0) || b.year - a.year);
+  const out = []; if (!cand.length) return out;
+  for (let j = 0; out.length < n && j < n * order.length; j++) {
+    const k = order[j % order.length], p = cand.find(x => !out.includes(x) && paperHas(x, k)) || cand.find(x => !out.includes(x));
+    if (p) out.push(p); else break;
+  }
+  while (out.length < n) out.push(cand[out.length % cand.length]);
+  return out;
+}
+function sprintLow() {
+  const cert = EXAM_SUBJ[curCert] ? curCert : 'ise', subs = studySubj(cert);
+  const low = k => ESSAYS.filter(q => q.subj === k && S.essay[q.id] && S.essay[q.id].last / q.score < 0.6).length;
+  const k = subs.slice().sort((a, b) => low(b) - low(a))[0];
+  essayView = 'subj'; essayFilter = low(k) ? 'low' : 'todo'; essayHome(k);
+}
+function sprintTasks(L, dn, paper, t0) {
+  const pro = isPro(), sp = S.papers || {}, T = [];
+  const P = p => p && T.push({ k: 'paper:' + p.id, ic: '📝', t: `整份考卷：${pYr(p)}${SITE !== 'ja' && CERTS[p.cert] ? CERTS[p.cert].n + '・' : ''}${p.name}（${p.qs.length} 題・限時 ${p.min} 分鐘）`, go: `paperStart('${p.id}')`, auto: () => ((sp[p.id] || {}).at || 0) >= t0, ai: 1 });
+  const D = () => T.push({ k: 'daily', ic: '🎯', t: '完成上方「今日任務」5 題', go: `(e=>{if(e){e.open=true;e.scrollIntoView({behavior:'smooth'})}})(document.querySelector('details.daily'))`, auto: () => { const pl = dailyPlan(), a = pl.must.concat(pl.weak); return a.length > 0 && a.every(id => S.essay[id] && (S.essay[id].at || 0) >= t0); }, ai: 1 });
+  const N = (n = 20) => T.push({ k: 'num', ic: '🔢', t: `法規數值卡 ${n} 張（不熟的優先）`, go: `numStart(${n})` });
+  const W = () => T.push(pro ? { k: 'wrong', ic: '📕', t: '錯題本重寫 2 題（寫到 8 成才會移出）', go: `coachView('wrong')`, ai: 1 } : { k: 'wrong', ic: '✏️', t: '重寫 2 題未達 6 成的題目', go: 'sprintLow()', ai: 1 });
+  const Lw = () => T.push({ k: 'law', ic: '📜', t: '看一遍「修法考點」，確認沒有背到舊法', go: `essaySetView('law')` });
+  if (L <= 0) return T;
+  if (L === 1) { N(10); T.push({ k: 'bring', ic: '🎒', t: '檢查入場證、身分證、筆、計算器與考場交通' }, { k: 'rest', ic: '😴', t: '不寫新題，早點睡' }); return T; }
+  if (L <= 7) {
+    if (dn % 2 === 0) { if (pro) T.push({ k: 'mock', ic: '🎯', t: '考前個人模擬考 1 份（依弱點挑題）', go: 'mineStart()', auto: () => ((sp.mine || {}).at || 0) >= t0, ai: 1 }); else P(paper()); }
+    else { W(); N(); Lw(); }
+    return T;
+  }
+  const cyc = L > 60 ? 4 : L > 14 ? 3 : 2;
+  if (dn % cyc === 0) P(paper());
+  else if (L <= 14) { Lw(); N(); W(); }
+  else { D(); dn % 2 ? N() : (pro ? W() : N()); }
+  return T;
+}
+function sprintHtml(open) {
+  if (curCert === 'all') return '';
+  const ed = examDate(), t0 = new Date(todayStr() + 'T00:00:00').getTime();
+  const left = ed ? Math.round((new Date(ed + 'T00:00:00').getTime() - t0) / 864e5) : null;
+  const head = s => `<details class="panel daily" id="sprint" style="padding:10px 14px"${open ? ' open' : ''} ontoggle="if(this.open)gcEv('sprint-open','開啟衝刺計畫')"><summary style="cursor:pointer;font-size:15px"><b>🏁 考前衝刺計畫</b>　${s}　<small style="color:var(--mute)">點開 ▾</small></summary>`;
+  const dateIn = `<div class="row" style="margin:8px 0"><label style="font-size:14px">考試日期 <input type="date" value="${esc(ed)}" onchange="setExamDate(this.value)" style="font:inherit;padding:6px 8px;border:2px solid var(--line);border-radius:10px"></label></div>`;
+  if (left === null || left < 0) return head('｜ 先設定考試日期') + `<p style="margin:8px 0 0;font-size:14px">設定考試日期後，會依剩下的天數分成打底、強化、衝刺、考前一週，排出每天要寫哪一份考卷、背什麼。</p>${dateIn}</details>`;
+  if (left === 0) return head('｜ 今天考試，加油！') + '<p style="margin:8px 0 0;font-size:14px">深呼吸，先寫最有把握的題目，每題都要分點作答、留時間寫完。考完歡迎回來回報結果！</p></details>';
+  const dn0 = Math.floor(t0 / 864e5), ck = new Set(sprintCkGet()[todayStr()] || []);
+  const ps = sprintPapers(7); let pi = 0; const paper = () => ps[pi++];
+  const days = []; for (let i = 0; i < Math.min(7, left + 1); i++) days.push({ i, L: left - i, d: new Date(t0 + i * 864e5), tk: sprintTasks(left - i, dn0 + i, paper, t0 + i * 864e5) });
+  const isDone = x => x.auto ? x.auto() : ck.has(x.k), td = days[0].tk, nd = td.filter(isDone).length, ph = sprintPh(left);
+  const wk = '日一二三四五六', dl = d => `${d.getMonth() + 1}/${d.getDate()}（${wk[d.getDay()]}）`;
+  const row = x => { const ok = isDone(x); return `<li class="${ok ? 'dn' : ''}" style="display:flex;gap:8px;align-items:flex-start">${x.auto ? `<span>${ok ? '✅' : '⬜'}</span>` : `<input type="checkbox" aria-label="完成：${esc(x.t)}"${ok ? ' checked' : ''} onchange="sprintCk('${x.k}',this.checked)" style="margin-top:4px">`}<span>${x.ic} ${x.go ? `<a href="javascript:void 0" onclick="gcEv('sprint-go','衝刺計畫開始任務');${esc(x.go)}">${esc(x.t)}</a>` : esc(x.t)}</span></li>`; };
+  const aiN = td.some(x => x.ai) && !isPro() ? `<p style="margin:4px 0 0;font-size:12px;color:var(--mute)">免費版每天 AI 批改 ${FREE_AI} 題，計畫已照這個量安排：寫整份考卷那天不另排今日任務。</p>` : '';
+  return head(`${ph[1]}・距離考試 ${left} 天　｜　今天 <b>${nd}／${td.length}</b>${td.length && nd === td.length ? ' 🎉' : ''}`) +
+  `<p style="margin:8px 0 4px;font-size:14px"><b style="color:#c0392b">${ph[1]}</b>：${ph[2]}</p>
+  <b style="font-size:14px">今天 ${dl(days[0].d)}</b><ul style="margin:2px 0 6px;padding-left:4px;list-style:none;font-size:14px">${td.map(row).join('')}</ul>${nd === td.length ? '<p style="margin:0 0 6px;font-size:14px">🎉 今天的衝刺任務完成了！</p>' : ''}${aiN}
+  ${days.length > 1 ? `<details style="margin-top:6px"><summary style="cursor:pointer;font-size:14px"><b>接下來 ${days.length - 1} 天</b></summary><ul style="margin:4px 0;padding-left:18px;font-size:13px;line-height:1.7">${days.slice(1).map(x => `<li><b>${dl(x.d)}</b>${x.L === 0 ? '　🏁 考試日，加油！' : x.L === 1 || x.L === 7 || x.L === 14 || x.L === 60 ? `　<small style="color:#c0392b">進入${sprintPh(x.L)[1]}</small>` : ''}${x.tk.length ? '：' + x.tk.map(t => t.ic + ' ' + esc(t.t)).join('；') : ''}</li>`).join('')}</ul><p style="margin:0;font-size:12px;color:var(--mute)">每天依最新成績重新排：弱科會優先，寫過的考卷往後排。</p></details>` : ''}
+  <p style="margin:6px 0 0;font-size:12px;color:var(--mute)">分期：打底（60 天以上）→ 強化（15～60 天）→ 衝刺（8～14 天）→ 考前一週 → 考前一天。考試日期在上方「📅」可修改。</p></details>`;
+}
 function essayHome(subj) {
   voiceStop();
   mock = null; drill = null; essayCur = null; essaySubj = subj || null; setNav('essay');
@@ -8372,6 +8449,7 @@ function essayHome(subj) {
   <li>📈 <b>弱點閉環</b>：錯的要點自動收進錯題，同觀念再出一題，直到真的會。</li></ul>
   <p style="margin:4px 0 0;font-size:13px;color:var(--mute)">技師考試靠的是「寫得出完整要點」，關鍵在反覆練。每天一點點，累積起來就是你的底氣。（AI 分數僅供練習參考）</p></details>`;
   h += dailyHtml();
+  h += sprintHtml();
   h += coachHomeHtml();
   if (essayView === 'full' || essayView === 'year') h += essayYearHtml();
   else if (essayView === 'quick') h += quickHero();
@@ -8653,7 +8731,8 @@ function essayResult(q, pts, o) {
   <div class="row"><button class="btn" id="mdlBtn" onclick="modelShow('${q.id}')">✨ 看高分示範答案（考場格式）</button></div><div id="mdlOut"></div>
   ${o.ai ? `<details class="panel" style="margin-top:10px"><summary><b>🔁 檢查 AI 給分穩不穩</b>　<small style="color:var(--mute)">同一份答案再批 2 次比較分數</small></summary><p style="font-size:13px;margin:6px 0">AI 閱卷可能有些微起伏。按下後會用同一份答案再批改 2 次（約 1 分鐘，會用掉 2 次批改額度），比較 3 次分數差多少。</p><div class="row" style="margin-top:0"><button class="btn" id="stabBtn" onclick="essayStability(${total})">開始檢查</button></div><div id="stabOut" style="font-size:14px"></div></details>` : ''}
   <p style="font-size:13px;color:var(--mute)">${o.ai ? `批改引擎：${esc(o.engine || 'AI')}。` : ''}分數僅供練習參考；法規條文與數值以全國法規資料庫現行條文為準。</p>
-  <div class="row"><button class="btn pri" onclick="essayRetry()">✏️ 修改答案再交一次</button><button class="btn" onclick="essayNext()">下一題</button><button class="btn ghost" onclick="essayHome(essaySubj)">回題目列表</button></div></div>`;
+  <div class="row">${o.ai ? shareBtn() : ''}<button class="btn pri" onclick="essayRetry()">✏️ 修改答案再交一次</button><button class="btn" onclick="essayNext()">下一題</button><button class="btn ghost" onclick="essayHome(essaySubj)">回題目列表</button></div></div>`;
+  if (o.ai) shareLast = { title: `${SITE !== 'ja' && CERTS[curCert] && curCert !== 'all' ? CERTS[curCert].n + '・' : ''}${(ESSAY_SUBJ[q.subj] || {}).n || ''}・單題`, score: String(total), unit: `／${q.score} 分`, ok: pc >= 60, note: pc >= 80 ? `✅ 這一題拿到 ${pc}%，寫得很完整` : pc >= 60 ? `✅ 這一題達 6 成（${pc}%）` : `這一題 ${pc}%，補上缺的要點再挑戰`, sub: `${q.title.length > 20 ? q.title.slice(0, 20) + '…' : q.title}・${new Date().toLocaleDateString('zh-TW')}` };
   $('#efb').innerHTML = h; $('#efb').scrollIntoView({ behavior: 'smooth' });
   const b = $('#egrade'); if (b) { b.disabled = true; b.textContent = '已交卷'; }
   say(pc >= 80 ? 'clap' : pc >= 60 ? 'face' : 'desk', pc >= 80 ? `<b>${total}</b> 分，寫得很完整！看看參考答案還有沒有可以補的細節。` : pc >= 60 ? `<b>${total}</b> 分，及格了！把缺的要點補上，分數還能再往上。` : `<b>${total}</b> 分，還差一些。先看缺了哪些要點，修改後再交一次，記得分點寫。`, pc < 60 && G[q.link] ? [['🎯 練這科觀念題', `startDrill(['${q.link}'])`]] : []);
@@ -9283,12 +9362,13 @@ function uagSave(how) { try { localStorage.setItem('pe_consent', JSON.stringify(
 // 第二次確認：列出重點，按「確認，前往贊助」才開啟 Portaly
 function sponsorGo() {
   if (!uagOk()) return uagNeed();
-  $('#ugo2').innerHTML = `<div class="uconf"><b>再確認一次</b><ul><li>贊助為自願支持，款項由 Portaly 代收，<b>100 元以上</b>可解鎖所有年度整份考卷與不限次快速模式。</li><li>AI 服務額度滿載時可能需稍後再試。</li><li>付款並通過驗證後立即解鎖，之後不適用 7 日內無條件退款；<b>重複付款或無法解鎖</b>仍可透過 Portaly 創作者頁面聯繫作者退款。</li><li>題目與 AI 分數僅供練習，不保證考試結果；本網頁與考選部無關。</li></ul><div class="row" style="margin-top:6px"><a class="btn pri" href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored" onclick="uagSave('sponsor');gcEv('sponsor-go','確認前往贊助');$('#ugo2').innerHTML='<p class=uagmsg>已開啟贊助頁。贊助完成後，回到這裡上傳截圖解鎖。</p>'">確認，前往贊助</a><button class="btn ghost" onclick="$('#ugo2').innerHTML=''">取消</button></div></div>`;
+  $('#ugo2').innerHTML = `<div class="uconf"><b>再確認一次</b><ul><li>贊助為自願支持，款項由 Portaly 代收，<b>100 元以上</b>可解鎖所有年度整份考卷與不限次快速模式。</li><li><b>一次贊助，沒有使用期限</b>，不是月費、不會自動扣款。</li><li>AI 服務額度滿載時可能需稍後再試。</li><li>付款並通過驗證後立即解鎖，之後不適用 7 日內無條件退款；<b>重複付款或無法解鎖</b>仍可透過 Portaly 創作者頁面聯繫作者退款。</li><li>題目與 AI 分數僅供練習，不保證考試結果；本網頁與考選部無關。</li></ul><div class="row" style="margin-top:6px"><a class="btn pri" href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored" onclick="uagSave('sponsor');gcEv('sponsor-go','確認前往贊助');$('#ugo2').innerHTML='<p class=uagmsg>已開啟贊助頁。贊助完成後，回到這裡上傳截圖解鎖。</p>'">確認，前往贊助</a><button class="btn ghost" onclick="$('#ugo2').innerHTML=''">取消</button></div></div>`;
   return false;
 }
 function unlockView(why) {
   gcEv('unlock-view', '開啟贊助解鎖頁'); voiceStop(); setNav('essay');
   $('#app').innerHTML = `<div class="panel unlock"><h1 style="margin:0 0 6px">🔓 贊助解鎖</h1>${why ? `<p class="enote" style="margin-top:0">${why}</p>` : ''}
+  <p style="margin:0 0 10px;padding:8px 12px;background:#fff8e1;border:2px solid #f0c040;border-radius:10px;font-size:16px">💡 <b>一次贊助，沒有使用期限</b><br><small style="font-size:13px">不是月費、不會自動扣款；解鎖後之後新增的年份也包含。</small></p>
   <p style="margin:0">贊助作者後即可解鎖：</p><ul style="margin:6px 0;padding-left:20px"><li>所有歷屆年度的<b>整份原題考卷</b>（之後新增的年份也包含）</li><li>🤖 AI 批改、📷 拍照批改、⚡ 快速模式、🚗 行車模式<b>全部不限次數</b>（免費版每天共 ${FREE_AI} 題）<br><small>※ AI 服務額度滿載時可能需稍後再試。</small></li><li>這些年份考卷裡的加強練習</li><li>⭐ <b>弱點教練</b>：每週弱點分析、錯題自動收藏、相同觀念再次出題、連續答錯 3 次自動安排補強、考前依弱點產生個人模擬考</li></ul>
   <p style="font-size:14px;margin:6px 0">免費版可使用：最新年度整份考卷（${['ise', 'ohe'].map(c => `${freeYear(c)} 年${CERTS[c].n}`).join('、')}）、每天 AI 批改 ${FREE_AI} 題（一題算一次，整份考卷有幾題就算幾次；單題、快速、行車共用，每天恢復）、計算題與法規數值不限次數。</p>
   ${UAGREE}
@@ -9843,10 +9923,10 @@ function shareDraw(o) {
   if (o.big) { // 整年平均及格：「已達技師及格標準」放大
     g.fillStyle = '#5fd9bf'; fit(o.big[0], 900, 42, W - 160); g.fillText(o.big[0], 80, 548);
     g.fillStyle = '#ffd23f'; fit(o.big[1], 900, 88, W - 160); g.fillText(o.big[1], 80, 600);
-    g.fillStyle = '#d3e1e6'; g.font = F(500, 32); g.fillText(o.sub, 80, 716);
+    g.fillStyle = '#d3e1e6'; fit(o.sub, 500, 32, W - 160); g.fillText(o.sub, 80, 716);
   } else {
     g.fillStyle = o.ok ? '#ffd23f' : '#5fd9bf'; fit(o.note, 900, 48, W - 160); g.fillText(o.note, 80, 580);
-    g.fillStyle = '#d3e1e6'; g.font = F(500, 34); g.fillText(o.sub, 80, 660);
+    g.fillStyle = '#d3e1e6'; fit(o.sub, 500, 34, W - 160); g.fillText(o.sub, 80, 660);
   }
   g.fillStyle = '#ffd23f'; g.fillRect(0, 780, W, 300);
   g.fillStyle = '#0c2f3d'; g.font = F(900, 52); g.fillText('技師・甲級陪考小家教', 80, 820);
@@ -9870,7 +9950,7 @@ async function shareCard() {
   const box = document.createElement('div'); box.className = 'panel'; box.id = 'shareBox';
   box.innerHTML = `<h3 style="margin:0 0 6px">📤 成績卡</h3><img src="${u}" alt="成績分享卡" style="width:100%;max-width:420px;border-radius:10px;display:block"><p style="font-size:14px">手機可長按圖片儲存或分享；電腦請按下載。</p><div class="row"><a class="btn pri" href="${u}" download="${name}">下載圖片</a><button class="btn ghost" onclick="this.closest('#shareBox').remove()">關閉</button></div>`;
   const old = $('#shareBox'); if (old) old.remove();
-  const at = $('#pfb') && $('#pfb').innerHTML ? $('#pfb') : $('#qfb'); (at || $('#app')).prepend(box); box.scrollIntoView({ behavior: 'smooth' });
+  const at = ['#pfb', '#qfb', '#efb'].map(k => $(k)).find(e => e && e.innerHTML); (at || $('#app')).prepend(box); box.scrollIntoView({ behavior: 'smooth' });
 }
 
 // ---------- 🎉 上榜回報：考完回報結果與心得（同意才可能公開） ----------
