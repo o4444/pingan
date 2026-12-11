@@ -1224,6 +1224,33 @@ const FIG = (() => {
       ${dimH(140, 360, 282, '長 L', false)}${dimV(120, 260, 110, '高 H', false)}${lab(412, 252, '寬 W', false, 'start', 14)}
       <circle cx="500" cy="150" r="22" fill="#fff" stroke="${I}" stroke-width="3"/>${lab(500, 190, '換氣 Q', true, 'middle', 13)}
       ${tag(14, 30, '體積 = L × W × H（m³）', false, 'start')}${tag(626, 30, 'Q（m³/min）× 60 = m³/hr', true, 'end')}${tag(626, 290, 'ACH = Q（m³/hr）÷ 體積', true, 'end')}`),
+    c_solvent: () => { const rows = [['第一種', '0.3', true], ['第二種', '0.04', false], ['第三種', '0.01', false]];
+      return svg(`<rect x="0" y="0" width="640" height="320" fill="#fff"/>${lab(14, 26, '整體換氣：每分鐘換氣量 = 每小時消費量 × 係數', false, 'start', 14)}
+      <rect x="40" y="50" width="300" height="${rows.length * 44 + 36}" fill="#fff" stroke="${I}" stroke-width="2"/>${lab(115, 74, '溶劑種類', false, 'middle', 13)}${lab(265, 74, '係數', false, 'middle', 13)}${rows.map((r, i) => `<rect x="41" y="${87 + i * 44}" width="298" height="42" fill="${i === 0 ? '#fdecea' : '#fff'}"/>${lab(115, 114 + i * 44, r[0], r[2], 'middle', 15)}${lab(265, 114 + i * 44, r[1], r[2], 'middle', 17)}`).join('')}<line x1="40" y1="86" x2="340" y2="86" stroke="${I}"/><line x1="190" y1="50" x2="190" y2="${86 + rows.length * 44}" stroke="${I}"/>
+      ${tag(626, 80, 'Q（m³/min）= W（g/hr）× 係數', true, 'end')}${tag(626, 140, '算出即「每分鐘」，不用再 × 60', false, 'end')}${tag(626, 200, '越毒（第一種）係數越大', false, 'end')}
+      ${lab(626, 250, '多種同時使用：分別計算後相加', false, 'end', 13)}${lab(14, 304, '有機溶劑中毒預防規則第 15 條；數字請以題目為準', false, 'start', 12)}`); },
+    c_solventAllow: () => svg(`<rect x="0" y="0" width="640" height="320" fill="#fff"/>
+      <rect x="90" y="50" width="230" height="200" fill="#e8ecf3" stroke="${I}" stroke-width="3"/><rect x="90" y="50" width="230" height="60" fill="#fff" stroke="${MU}" stroke-dasharray="6 5"/>${lab(205, 86, '4 m 以上不計', true, 'middle', 14)}
+      <line x1="90" y1="110" x2="320" y2="110" stroke="${RD}" stroke-width="2.5"/>${dimV(78, 110, 250, '≤ 4 m', true)}${dimH(90, 320, 262, '長 × 寬', false)}
+      ${lab(205, 190, '計入氣積', false, 'middle', 15)}
+      ${tag(626, 60, '氣積 = 長 × 寬 × min(高, 4)', true, 'end')}${tag(626, 110, '氣積 > 150 m³ → 以 150 m³ 計', true, 'end')}
+      ${tag(626, 170, '第一種 1/15', false, 'end')}${tag(626, 210, '第二種 2/5', false, 'end')}${tag(626, 250, '第三種 3/2', false, 'end')}
+      ${lab(14, 26, '容許消費量（g/hr）= 係數 × 氣積（m³）', false, 'start', 14)}${lab(14, 312, '有機溶劑中毒預防規則附表；數字請以題目為準', false, 'start', 12)}`),
+    c_dilution: () => svg(`<rect x="0" y="0" width="640" height="320" fill="#fff"/>
+      <rect x="150" y="80" width="240" height="160" fill="#e8ecf3" stroke="${I}" stroke-width="3"/>${lab(270, 140, '室內濃度控制在 C ppm', false, 'middle', 14)}
+      <ellipse cx="270" cy="200" rx="40" ry="16" fill="${Y}" stroke="${I}" stroke-width="2"/>${lab(270, 206, '蒸發 W', true, 'middle', 13)}
+      <path d="M40 160 L140 160" stroke="${I}" stroke-width="4" marker-end="url(#dl)"/>${lab(80, 140, '新鮮空氣 Q', true, 'middle', 13)}
+      <path d="M400 160 L500 160" stroke="${MU}" stroke-width="4" marker-end="url(#dl)"/>${lab(450, 140, '排出', false, 'middle', 13)}
+      <defs><marker id="dl" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="8" refY="5" viewBox="0 0 10 10" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="${I}"/></marker></defs>
+      ${tag(320, 36, 'Q（m³/min）= 24.45 × 10³ × W ÷ (60 × M × C)', true)}
+      ${lab(14, 276, 'W：g/hr　M：分子量　C：ppm　24.45：25°C、1 atm 莫耳體積（L）', false, 'start', 13)}
+      ${lab(14, 300, '÷ 60：hr → min；實務再乘安全係數 K', false, 'start', 13)}`),
+    c_ventFresh: () => { const rows = [['未滿 5.7', '0.6'], ['5.7～未滿 14.2', '0.4'], ['14.2～未滿 28.3', '0.3'], ['28.3 以上', '0.14']];
+      return svg(`<rect x="0" y="0" width="640" height="320" fill="#fff"/>${lab(14, 26, '機械通風：先算「每人佔有氣積」再查表', false, 'start', 14)}
+      <rect x="30" y="46" width="340" height="${rows.length * 40 + 34}" fill="#fff" stroke="${I}" stroke-width="2"/>${lab(130, 68, '每人佔有氣積（m³）', false, 'middle', 13)}${lab(305, 68, 'm³/min·人', false, 'middle', 13)}<line x1="30" y1="80" x2="370" y2="80" stroke="${I}"/><line x1="240" y1="46" x2="240" y2="${80 + rows.length * 40}" stroke="${I}"/>
+      ${rows.map((r, i) => `${lab(135, 106 + i * 40, r[0], false, 'middle', 14)}${lab(305, 106 + i * 40, r[1], i === 0, 'middle', 16)}`).join('')}
+      ${tag(626, 80, '每人佔有氣積 = 氣積 ÷ 人數', true, 'end')}${tag(626, 140, '總量 = 每人所需量 × 人數', true, 'end')}${tag(626, 200, '空間越擠 → 每人要越多風', false, 'end')}
+      ${lab(14, 304, '職業安全衛生設施規則第 312 條；數字請以題目為準', false, 'start', 12)}`); },
     c_noiseDist: () => svg(`<rect x="0" y="0" width="640" height="320" fill="#fff"/>
       ${[50, 100, 140].map((r, i) => `<circle cx="200" cy="170" r="${r}" fill="none" stroke="${i === 2 ? RD : MU}" stroke-width="2" ${i === 1 ? '' : 'stroke-dasharray="6 5"'}/>`).join('')}<circle cx="200" cy="170" r="10" fill="${I}"/>${lab(200, 200, '點音源', false, 'middle', 12)}
       <line x1="200" y1="170" x2="250" y2="170" stroke="${I}" stroke-width="3"/>${lab(226, 162, 'r₁', true, 'middle', 14)}<line x1="200" y1="170" x2="340" y2="170" stroke="${RD}" stroke-width="2" stroke-dasharray="4 3"/>${lab(310, 162, 'r₂', true, 'middle', 14)}
@@ -1774,7 +1801,7 @@ function figGate(q) { // 已計次或贊助者直接顯示；否則消耗一次�
   if (figUsed() >= FIG_FREE) { gcEv('fig-locked', '圖解解析額度用完'); return figLocked(q); }
   q._figOk = true; figInc(); gcEv('fig-view', '圖解解析（免費）'); return figShow(q);
 }
-const CALC_T = { liftSling: '吊角與吊索張力', craneBoom: '吊桿仰角與高壓線淨距', shock: '感電電流路徑', ventQ: '開口面風量', ventDuct: '導管截面與風速', ventHood: '外裝式氣罩控制距離', ventACH: '換氣次數', noiseDist: '點音源距離衰減', noiseT: '噪音容許時間與劑量', noiseDose: '噪音容許時間與劑量', noiseTWA: '噪音容許時間與劑量', noiseAdd: '音壓級合成速查', chemPPM: 'ppm 與 mg/m³ 換算', chemMix: '混合物相加效應', heat: 'WBGT 綜合溫度熱指數', heatTWA: 'WBGT 綜合溫度熱指數', statFR: '職災統計指標', statSR: '職災統計指標', statFSI: '職災統計指標', statKR: '職災統計指標', chemTWA: '時量平均濃度', chemDust: '時量平均濃度與粉塵採樣' };
+const CALC_T = { liftSling: '吊角與吊索張力', craneBoom: '吊桿仰角與高壓線淨距', shock: '感電電流路徑', ventQ: '開口面風量', ventDuct: '導管截面與風速', ventHood: '外裝式氣罩控制距離', ventACH: '換氣次數', noiseDist: '點音源距離衰減', noiseT: '噪音容許時間與劑量', noiseDose: '噪音容許時間與劑量', noiseTWA: '噪音容許時間與劑量', noiseAdd: '音壓級合成速查', chemPPM: 'ppm 與 mg/m³ 換算', chemMix: '混合物相加效應', heat: 'WBGT 綜合溫度熱指數', heatTWA: 'WBGT 綜合溫度熱指數', statFR: '職災統計指標', statSR: '職災統計指標', statFSI: '職災統計指標', statKR: '職災統計指標', chemTWA: '時量平均濃度', chemDust: '時量平均濃度與粉塵採樣', solvent: '有機溶劑整體換氣量', solventAllow: '有機溶劑容許消費量', dilution: '理論稀釋換氣量', ventFresh: '每人所需新鮮空氣量' };
 const CALC_ALIAS = { noiseT: 'noiseEx', noiseDose: 'noiseEx', noiseTWA: 'noiseEx', heatTWA: 'heat', statFR: 'stat', statSR: 'stat', statFSI: 'stat', statKR: 'stat', chemDust: 'chemTWA' };
 function calcFig(q) { // 計算題示意圖：免費、不扣圖解額度
   const ck = (typeof CALC_ALIAS !== 'undefined' && CALC_ALIAS[q && q.gen]) || (q && q.gen);
