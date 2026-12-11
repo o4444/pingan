@@ -5154,7 +5154,7 @@ function sprintHtml(open) {
   const aiN = td.some(x => x.ai) && !isPro() ? `<p style="margin:4px 0 0;font-size:12px;color:var(--mute)">免費版每天 AI 批改 ${FREE_AI} 題，計畫已照這個量安排：寫整份考卷那天不另排今日任務。</p>` : '';
   return head(`${ph[1]}・距離考試 ${left} 天　｜　今天 <b>${nd}／${td.length}</b>${td.length && nd === td.length ? ' 🎉' : ''}`) +
   `<p style="margin:8px 0 4px;font-size:14px"><b style="color:#c0392b">${ph[1]}</b>：${ph[2]}</p>
-  <b style="font-size:14px">今天 ${dl(days[0].d)}</b><ul style="margin:2px 0 6px;padding-left:4px;list-style:none;font-size:14px">${td.map(row).join('')}</ul>${nd === td.length ? '<p style="margin:0 0 6px;font-size:14px">🎉 今天的衝刺任務完成了！</p>' : ''}${aiN}
+  ${left <= 30 ? proNudge('sprint', left) : ''}<b style="font-size:14px">今天 ${dl(days[0].d)}</b><ul style="margin:2px 0 6px;padding-left:4px;list-style:none;font-size:14px">${td.map(row).join('')}</ul>${nd === td.length ? '<p style="margin:0 0 6px;font-size:14px">🎉 今天的衝刺任務完成了！</p>' : ''}${aiN}
   ${days.length > 1 ? `<details style="margin-top:6px"><summary style="cursor:pointer;font-size:14px"><b>接下來 ${days.length - 1} 天</b></summary><ul style="margin:4px 0;padding-left:18px;font-size:13px;line-height:1.7">${days.slice(1).map(x => `<li><b>${dl(x.d)}</b>${x.L === 0 ? '　🏁 考試日，加油！' : x.L === 1 || x.L === 7 || x.L === 14 || x.L === 60 ? `　<small style="color:#c0392b">進入${sprintPh(x.L)[1]}</small>` : ''}${x.tk.length ? '：' + x.tk.map(t => t.ic + ' ' + esc(t.t)).join('；') : ''}</li>`).join('')}</ul><p style="margin:0;font-size:12px;color:var(--mute)">每天依最新成績重新排：弱科會優先，寫過的考卷往後排。</p></details>` : ''}
   <p style="margin:6px 0 0;font-size:12px;color:var(--mute)">分期：打底（60 天以上）→ 強化（15～60 天）→ 衝刺（8～14 天）→ 考前一週 → 考前一天。考試日期在上方「📅」可修改。</p><div class="row" style="margin:6px 0 0"><button class="btn ghost" onclick="(e=>{if(e){e.open=true;e.scrollIntoView({behavior:'smooth'})}})(document.getElementById('toolsBox'))">⏰ 設定每天提醒我練</button></div></details>`;
 }
@@ -5890,7 +5890,7 @@ function paperResult() {
   h += `<div class="panel"><h2>📖 各題解析與參考答案</h2>${REF_NOTE}${qs.map((q, n) => `<details class="rv" open id="ex${n}"><summary><b>第 ${n + 1} 題解析</b>・${sc[n]}／${q.score} 分</summary><p style="font-size:14px;color:var(--mute);margin:6px 0">${esc(q.title)}</p><table class="etab">${c.res[n].pts.map((x, i) => `<tr><td>${esc(q.pts[i][0])}${x.note ? `<br><small>${esc(x.note)}</small>` : ''}${x.fix && x.got < x.max ? `<br><small class="efix">➕ 怎麼補：${esc(x.fix)}</small>` : ''}</td><td class="${x.got >= x.max ? 'eok' : x.got > 0 ? 'ehalf' : 'eng'}">${x.got}／${x.max}</td></tr>`).join('')}</table>${c.res[n].empty ? '' : archCheckHtml(c.res[n].arch || archLocal(q, (($('#pa' + n) || {}).value || '')), c.res[n].arch && c.res[n].arch.ai)}${refHTML(q)}</details>`).join('')}</div>`;
   if (weakQ.length) h += `<div class="panel weak"><h2>📌 需要加強的地方</h2><p style="margin-top:0">以下題目得分未達 6 成，點進去看逐要點批改與參考答案，修改後單題再交一次：</p>${weakQ.map(([q, n]) => `<button class="btn ghost" onclick="essayAsk('${q.id}')">第 ${n + 1} 題（${sc[n]}／${q.score}）${esc(q.title.slice(0, 16))}…</button>`).join('')}</div>`;
   h += `${afterExamHtml(qs, c.res, sc, { paper: p, len: qs.map((q, n) => (($('#pa' + n) || {}).value || '').trim().length) })}
-  <div class="row">${shareBtn()}<button class="btn" onclick="paperStart('${p.id}')">再寫一次這份考卷</button><button class="btn ghost" onclick="essayHome()">回問答題</button></div>` + passEstHtml(p.cert);
+  ${proNudge('paper', p)}<div class="row">${shareBtn()}<button class="btn" onclick="paperStart('${p.id}')">再寫一次這份考卷</button><button class="btn ghost" onclick="essayHome()">回問答題</button></div>` + passEstHtml(p.cert);
   // 成績卡：一份考卷只代表一科；同一年各科都寫完、平均達及格且沒有 0 分，才寫「已達術科及格標準」
   const day = new Date().toLocaleDateString('zh-TW'), yp = PAPERS.filter(x => x.cert === p.cert && x.year === p.year && !x.mine), sp0 = S.papers || {};
   const yAll = SITE !== 'ja' && yp.length > 1 && yp.every(x => sp0[x.id]), yAvg = yAll ? Math.round(yp.reduce((a, x) => a + sp0[x.id].last, 0) / yp.length * 10) / 10 : 0;
@@ -6093,7 +6093,7 @@ setTimeout(proSync, 1500);
 function aiTake(what) {
   AI_BATCH = rndId();
   if (isPro()) return true;
-  if (aiLeft() <= 0) { unlockView(`${SPON_MSG}<br><small>免費版每天可用 AI 批改 ${FREE_AI} 題（單題、整份考卷、快速／行車模式共用），明天會再恢復。${what ? '（' + what + '）' : ''}</small>`); return false; }
+  if (aiLeft() <= 0) { const t0 = new Date(todayStr() + 'T00:00:00').getTime(), td = ESSAYS.filter(q => S.essay[q.id] && (S.essay[q.id].at || 0) >= t0), av = td.length ? Math.round(td.reduce((a, q) => a + S.essay[q.id].last / q.score, 0) / td.length * 100) : 0; unlockSrc = 'quota'; unlockView(`${td.length ? `👏 你今天已經練了 <b>${td.length}</b> 題，平均得分率 <b>${av}%</b>，${av >= 60 ? '手感正熱' : '正是把弱點補起來的時候'}。<br>` : ''}${SPON_MSG}<br><small>免費版每天可用 AI 批改 ${FREE_AI} 題（單題、整份考卷、快速／行車模式共用），明天會再恢復。${what ? '（' + what + '）' : ''}</small>`); return false; }
   return true;
 }
 // 一題算一次：AI 成功批改一題（或產生一份示範答案）才扣
@@ -6132,7 +6132,7 @@ const UAGREE = `<div class="uagree" id="uagree"><b>✅ 贊助或解鎖前請確�
 <label><input type="checkbox" id="uag2" onchange="uagChk()"> 我了解解鎖內容屬數位內容，<b>於我付款並通過驗證後立即提供</b>；開始提供後，<b>不適用</b>消費者保護法第 19 條的 7 日內解除契約（無條件退款）。</label>
 <div id="uagmsg" class="uagmsg" aria-live="polite"></div></div>`;
 function uagOk() { return !!($('#uag1') && $('#uag1').checked && $('#uag2') && $('#uag2').checked); }
-function uagChk() { const ok = uagOk(); $('#uagmsg').textContent = ''; $('#ushot').disabled = !ok; $('#ugo').classList.toggle('dim', !ok); }
+function uagChk() { const ok = uagOk(); if (ok) gcEv('unlock-agree', '解鎖頁勾選同意'); $('#uagmsg').textContent = ''; $('#ushot').disabled = !ok; $('#ugo').classList.toggle('dim', !ok); }
 function uagNeed() { const m = $('#uagmsg'); m.textContent = '請先勾選上面兩個確認項目。'; $('#uagree').scrollIntoView({ behavior: 'smooth', block: 'center' }); return false; }
 function uagSave(how) { try { localStorage.setItem('pe_consent', JSON.stringify({ v: DISC_V, how, at: new Date().toISOString() })); } catch (e) {} }
 // 第二次確認：列出重點，按「確認，前往贊助」才開啟 Portaly
@@ -6141,7 +6141,25 @@ function sponsorGo() {
   $('#ugo2').innerHTML = `<div class="uconf"><b>再確認一次</b><ul><li>贊助為自願支持，款項由 Portaly 代收，<b>100 元以上</b>可解鎖不限次 AI 批改、快速與行車模式，113 年以前的年度考卷也包含在內；甲級術科小家教同步解鎖。</li><li><b>一次贊助，沒有使用期限</b>，不是月費、不會自動扣款。</li><li>AI 服務額度滿載時可能需稍後再試。</li><li>付款並通過驗證後立即解鎖，之後不適用 7 日內無條件退款；<b>重複付款或無法解鎖</b>仍可透過 Portaly 創作者頁面聯繫作者退款。</li><li>題目與 AI 分數僅供練習，不保證考試結果；本網頁與技能檢定中心無關。</li></ul><div class="row" style="margin-top:6px"><a class="btn pri" href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored" onclick="uagSave('sponsor');gcEv('sponsor-go','確認前往贊助');$('#ugo2').innerHTML='<p class=uagmsg>已開啟贊助頁。贊助完成後，回到這裡上傳截圖解鎖。</p>'">確認，前往贊助</a><button class="btn ghost" onclick="$('#ugo2').innerHTML=''">取消</button></div></div>`;
   return false;
 }
+// 贊助提醒：只對免費版、只出現在「剛好需要」的時刻（考卷交完、成績卡、考前 30 天、額度用完），一行字、不跳視窗
+let unlockSrc = '';
+function nudgeGo(kind, why) { gcEv('nudge-' + kind, '贊助提醒點擊：' + kind); unlockSrc = kind; unlockView(why); }
+function nudgeNext(p) {
+  // 同一科、最近一個要贊助才能寫的年度考卷
+  const k = p.qs.length ? essayById(p.qs[0]).subj : '', nx = PAPERS.filter(x => x !== p && !x.mine && x.cert === p.cert && paperLocked(x) && (!k || paperHas(x, k))).sort((a, b) => b.year - a.year)[0];
+  return nx ? `下一份同科考卷：<b>${pYr(nx)}${esc(nx.name)}</b>` : '其他年度的整份考卷';
+}
+function proNudge(kind, o) {
+  if (isPro()) return '';
+  const box = (t, why) => `<div class="nudge" style="margin:10px 0;padding:10px 14px;background:#fff8e1;border:2px solid #f0c040;border-radius:12px;font-size:14px;line-height:1.6">${t}<br><button class="btn" style="margin-top:6px" onclick="nudgeGo('${kind}', ${esc(JSON.stringify(why || ''))})">⭐ 看贊助解鎖內容</button> <small style="color:var(--mute)">一次贊助，沒有使用期限</small></div>`;
+  if (kind === 'paper') return box(`📈 想知道下一份會不會更好？${nudgeNext(o)}在贊助解鎖年度裡。歷屆每一年都寫過一遍，最能看出自己穩不穩。`, '用同一科的其他年度考卷再練一次，最能確認程度穩不穩。');
+  if (kind === 'share') return box('想把每一年都練過一遍？贊助解鎖全部年度整份考卷，AI 批改不限次（額度滿載時可能需稍後再試）。', '');
+  if (kind === 'sprint') return box(`⏰ 剩 ${o} 天：衝刺期最需要的「個人模擬考」「錯題本」和全部年度考卷，都在贊助解鎖裡。`, '考前衝刺：個人模擬考依你的弱點挑題，錯題本幫你重寫到 8 成。');
+  return '';
+}
 function unlockView(why) {
+  const src = unlockSrc || (/免費版每天/.test(why || '') ? 'quota' : /年度/.test(why || '') ? 'year' : /專屬/.test(why || '') ? 'feature' : 'menu'); unlockSrc = '';
+  gcEv('unlock-from-' + src, '開啟贊助解鎖頁（來源：' + src + '）');
   gcEv('unlock-view', '開啟贊助解鎖頁'); voiceStop(); setNav('essay');
   $('#app').innerHTML = `<div class="panel unlock"><h1 style="margin:0 0 6px">🔓 贊助解鎖</h1>${why ? `<p class="enote" style="margin-top:0">${why}</p>` : ''}
   <p style="margin:0 0 10px;padding:8px 12px;background:#fff8e1;border:2px solid #f0c040;border-radius:10px;font-size:16px">💡 <b>一次贊助，沒有使用期限</b><br><small style="font-size:13px">不是月費、不會自動扣款；解鎖後之後新增的年份也包含。</small></p>
@@ -6192,7 +6210,7 @@ async function unlockShot(inp) {
   const f = inp.files && inp.files[0], m = $('#ushotmsg'); if (!f) return;
   if (!uagOk()) { inp.value = ''; return uagNeed(); }
   const api = gradeApi(); if (!api) { m.textContent = '解鎖服務尚未設定，請改用解鎖碼。'; return; }
-  inp.disabled = true; m.textContent = '⏳ AI 檢查截圖中，約 10～30 秒…';
+  inp.disabled = true; m.textContent = '⏳ AI 檢查截圖中，約 10～30 秒…'; gcEv('unlock-shot-try', '上傳贊助截圖');
   try {
     const image = await shrinkImage(f);
     const r = await fetch(api + '/unlock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image }), signal: AbortSignal.timeout ? AbortSignal.timeout(90000) : undefined });
@@ -6202,6 +6220,7 @@ async function unlockShot(inp) {
       if (j.code) { try { localStorage.setItem('pe_code', j.code); } catch (e) {} m.innerHTML = `<span style="color:var(--ok)">✅ 確認贊助，解鎖成功！感謝支持。</span><br>你的<b>跨裝置解鎖碼</b>：<b style="font-family:monospace;font-size:18px">${esc(j.code)}</b><br><small>請截圖或抄下來；換手機或清除瀏覽資料後，在本頁輸入這組碼即可再次解鎖（也可在「學習紀錄 → 備份與換手機」查看）。</small><div class="row"><button class="btn pri" onclick="essayHome()">開始寫考卷</button></div>`; return; }
       m.innerHTML = '<span style="color:var(--ok)">✅ 確認贊助，解鎖成功！感謝支持。</span>'; setTimeout(() => essayHome(), 1200); return;
     }
+    gcEv('unlock-shot-fail', '贊助截圖未通過');
     if (j.why) m.innerHTML = `<span style="color:var(--ng)">沒有通過：${j.why.map(esc).join('；')}。</span><br>請換一張清楚的「贊助成功」截圖再試；若確定已贊助，請私訊作者附上截圖，作者會給你解鎖碼。`;
     else m.textContent = r.status === 429 ? '太頻繁了，請稍等一分鐘再試。' : '解鎖服務暫時無法使用（' + (j.detail || j.error || r.status) + '），請稍後再試或私訊作者取得解鎖碼。';
   } catch (e) { m.textContent = '上傳失敗：' + (e.message || e) + '。請稍後再試或改用解鎖碼。'; }
@@ -6724,7 +6743,7 @@ async function shareCard() {
   } catch (e) { if (e && e.name === 'AbortError') return; }
   const u = URL.createObjectURL(blob);
   const box = document.createElement('div'); box.className = 'panel'; box.id = 'shareBox';
-  box.innerHTML = `<h3 style="margin:0 0 6px">📤 成績卡</h3><img src="${u}" alt="成績分享卡" style="width:100%;max-width:420px;border-radius:10px;display:block"><p style="font-size:14px">手機可長按圖片儲存或分享；電腦請按下載。</p><div class="row"><a class="btn pri" href="${u}" download="${name}">下載圖片</a><button class="btn ghost" onclick="this.closest('#shareBox').remove()">關閉</button></div>`;
+  box.innerHTML = `<h3 style="margin:0 0 6px">📤 成績卡</h3><img src="${u}" alt="成績分享卡" style="width:100%;max-width:420px;border-radius:10px;display:block"><p style="font-size:14px">手機可長按圖片儲存或分享；電腦請按下載。</p><div class="row"><a class="btn pri" href="${u}" download="${name}">下載圖片</a><button class="btn ghost" onclick="this.closest('#shareBox').remove()">關閉</button></div>${proNudge('share')}`;
   const old = $('#shareBox'); if (old) old.remove();
   const at = ['#pfb', '#qfb', '#efb'].map(k => $(k)).find(e => e && e.innerHTML); (at || $('#app')).prepend(box); box.scrollIntoView({ behavior: 'smooth' });
 }
