@@ -1174,7 +1174,62 @@ const FIG = (() => {
     plat: hl => svg(`<rect x="0" y="0" width="640" height="320" fill="#fff"/><rect x="80" y="160" width="300" height="14" fill="${Y}" stroke="${I}" stroke-width="2"/><rect x="350" y="146" width="250" height="14" fill="${Y}" stroke="${I}" stroke-width="2"/>
       ${[110, 365, 570].map(x => `<path d="M${x} ${x === 365 ? 174 : x === 570 ? 160 : 174} l-12 22 l24 0z" fill="${I}"/>`).join('')}
       ${dimH(80, 110, 214, '突出 ≥ 10 cm 且 ≤ 板長 1/18', hl === 'plOh')}${dimH(350, 380, 112, '重疊 ≥ 20 cm', hl === 'plOv')}
-      ${tag(320, 50, '工作臺寬 ≥ 40 cm（2 m 以上施工架）', hl === 'plW')}${tag(320, 290, '木踏板：寬 ≥ 20、厚 ≥ 3.5 cm、長 ≥ 3.6 m', hl === 'plWood')}${lab(620, 240, '踏板側面', false, 'end', 13)}`)
+      ${tag(320, 50, '工作臺寬 ≥ 40 cm（2 m 以上施工架）', hl === 'plW')}${tag(320, 290, '木踏板：寬 ≥ 20、厚 ≥ 3.5 cm、長 ≥ 3.6 m', hl === 'plWood')}${lab(620, 240, '踏板側面', false, 'end', 13)}`),
+    c_liftSling: () => svg(`<rect x="0" y="290" width="640" height="30" fill="${BG}"/><line x1="0" y1="290" x2="640" y2="290" stroke="${I}" stroke-width="3"/>
+      <line x1="320" y1="0" x2="320" y2="30" stroke="${I}" stroke-width="4"/><path d="M320 30 q0 22 -12 22 q-12 0 -12 -12" fill="none" stroke="${I}" stroke-width="6" stroke-linecap="round"/>
+      <line x1="320" y1="52" x2="190" y2="210" stroke="${RD}" stroke-width="4"/><line x1="320" y1="52" x2="450" y2="210" stroke="${RD}" stroke-width="4"/>
+      <line x1="320" y1="52" x2="320" y2="210" stroke="${MU}" stroke-width="2" stroke-dasharray="6 5"/>
+      <path d="M282 98 A60 60 0 0 0 358 98" fill="none" stroke="${I}" stroke-width="2.5"/>${lab(320, 132, 'θ 吊角', true, 'middle', 15)}${lab(352, 168, 'θ/2', false, 'start', 13)}
+      <rect x="170" y="210" width="300" height="70" fill="#e8ecf3" stroke="${I}" stroke-width="3"/>${lab(320, 252, '吊掛物重 W', false)}
+      ${tag(214, 120, '張力 T', true, 'end')}${tag(426, 120, '張力 T', true, 'start')}
+      ${tag(14, 30, '每條張力 T = W ÷ (n × cos(θ/2))', false, 'start')}${tag(626, 30, 'n = 吊索條數', false, 'end')}
+      ${lab(626, 180, 'θ 60° → T ≈ 0.58 W', false, 'end', 13)}${lab(626, 202, 'θ 90° → T ≈ 0.71 W', false, 'end', 13)}${lab(626, 224, 'θ 120° → T = 1.0 W', true, 'end', 13)}
+      ${lab(14, 312, '吊角越大，每條吊索張力越大；吊角是兩條吊索之間的夾角', false, 'start', 12)}`),
+    c_craneBoom: () => svg(`<rect x="0" y="290" width="640" height="30" fill="${BG}"/><line x1="0" y1="290" x2="640" y2="290" stroke="${I}" stroke-width="3"/>
+      <rect x="60" y="240" width="130" height="40" rx="6" fill="${Y}" stroke="${I}" stroke-width="2"/><circle cx="85" cy="282" r="9" fill="${I}"/><circle cx="165" cy="282" r="9" fill="${I}"/>
+      <line x1="150" y1="240" x2="262" y2="80" stroke="${I}" stroke-width="7" stroke-linecap="round"/><circle cx="150" cy="240" r="5" fill="${RD}"/>
+      <path d="M200 240 A50 50 0 0 0 179 199" fill="none" stroke="${I}" stroke-width="2"/>${lab(212, 228, 'θ', true, 'start', 15)}${lab(190, 150, 'L', true, 'end', 16)}
+      <line x1="200" y1="40" x2="640" y2="40" stroke="${RD}" stroke-width="3"/><rect x="590" y="40" width="10" height="250" fill="${MU}"/>${lab(470, 30, '高壓架空線', true, 'middle', 13)}
+      <g stroke="${MU}" stroke-width="2" stroke-dasharray="5 4"><line x1="262" y1="80" x2="560" y2="80"/></g>
+      <g stroke="${RD}" stroke-width="2"><line x1="520" y1="40" x2="520" y2="80"/><line x1="513" y1="40" x2="527" y2="40"/><line x1="513" y1="80" x2="527" y2="80"/></g>${tag(510, 66, '淨距 = 電線高 − H', true, 'end')}
+      ${dimV(40, 290, 240, 'h₀', false)}<g stroke="${MU}" stroke-width="2"><line x1="300" y1="80" x2="300" y2="290"/></g>${tag(312, 180, 'H = h₀ + L × sin θ', false, 'start')}
+      ${tag(312, 232, 'R = L × cos θ（作業半徑）', false, 'start')}${lab(626, 312, '淨距不足 → 停電、移線或改變作業位置', false, 'end', 12)}`),
+    c_shock: () => svg(`<rect x="0" y="290" width="640" height="30" fill="${BG}"/><line x1="0" y1="290" x2="640" y2="290" stroke="${I}" stroke-width="3"/>
+      ${['R', 'S', 'T'].map((p, i) => `<line x1="40" y1="${30 + i * 26}" x2="600" y2="${30 + i * 26}" stroke="${i === 0 ? RD : I}" stroke-width="3"/>${lab(30, 35 + i * 26, p, i === 0, 'end', 13)}`).join('')}
+      ${person(320, 288, 1.7)}<path d="M320 30 L320 150 L320 288" fill="none" stroke="${RD}" stroke-width="3" stroke-dasharray="8 5"/>
+      <g stroke="${I}" stroke-width="3"><line x1="300" y1="300" x2="340" y2="300"/><line x1="306" y1="307" x2="334" y2="307"/><line x1="313" y1="314" x2="327" y2="314"/></g>
+      ${tag(340, 120, '人體電阻 R（題目給定，常用 1,000 Ω）', false, 'start')}${tag(14, 140, '線電壓 V（如 22,800 V）', false, 'start')}
+      ${tag(14, 180, '碰到一相 → 對地電壓 = V ÷ √3', true, 'start')}${tag(14, 220, '電流 I = 對地電壓 ÷ R', true, 'start')}
+      ${lab(626, 250, '約 100 mA 就可能引起心室顫動', false, 'end', 13)}${lab(626, 272, '人體 → 大地形成迴路', false, 'end', 13)}`),
+    c_ventQ: () => svg(`<rect x="0" y="0" width="640" height="320" fill="#fff"/>
+      <rect x="200" y="60" width="240" height="170" fill="#e8ecf3" stroke="${I}" stroke-width="4"/><rect x="230" y="90" width="180" height="110" fill="#fff" stroke="${RD}" stroke-width="3"/>
+      ${[0, 1, 2].map(r => [0, 1, 2].map(c => `<text x="${262 + c * 58}" y="${125 + r * 34}" text-anchor="middle" font-size="18" fill="${MU}">●→</text>`).join('')).join('')}
+      ${dimH(230, 410, 250, '寬 W', false)}${dimV(500, 200, 90, '高 H', false)}
+      ${tag(14, 30, '開口面積 A = W × H（cm 先換成 m）', true, 'start')}${tag(14, 290, 'Q（m³/s）= 面風速 V × A', true, 'start')}${tag(626, 290, '× 60 → m³/min', false, 'end')}
+      ${lab(626, 24, '氣罩／包圍式開口正面', false, 'end', 13)}`),
+    c_ventDuct: () => svg(`<rect x="0" y="0" width="640" height="320" fill="#fff"/>
+      <rect x="40" y="110" width="360" height="100" fill="#e8ecf3" stroke="${I}" stroke-width="3"/><ellipse cx="400" cy="160" rx="24" ry="50" fill="#fff" stroke="${I}" stroke-width="3"/>
+      ${[0, 1, 2].map(i => `<text x="${120 + i * 90}" y="168" font-size="22" fill="${MU}">→</text>`).join('')}${lab(220, 100, '風量 Q', false)}
+      <g stroke="${RD}" stroke-width="2"><line x1="450" y1="110" x2="450" y2="210"/><line x1="443" y1="110" x2="457" y2="110"/><line x1="443" y1="210" x2="457" y2="210"/></g>${lab(462, 166, '內徑 D', true, 'start', 15)}
+      ${tag(14, 250, '截面積 A = π × D² ÷ 4（D 用 m）', true, 'start')}${tag(14, 290, '導管風速 V = Q ÷ A（Q 用 m³/s）', true, 'start')}
+      ${lab(626, 40, 'D 減半 → A 剩 1/4 → 風速變 4 倍', false, 'end', 13)}`),
+    c_ventHood: () => svg(`<rect x="0" y="270" width="640" height="50" fill="${BG}"/><line x1="0" y1="270" x2="640" y2="270" stroke="${I}" stroke-width="3"/>
+      <path d="M150 40 L150 90 L110 140 L250 140 L210 90 L210 40 Z" fill="${Y}" stroke="${I}" stroke-width="2"/><line x1="110" y1="140" x2="250" y2="140" stroke="${RD}" stroke-width="4"/>
+      <rect x="140" y="250" width="80" height="20" fill="#e8ecf3" stroke="${I}" stroke-width="2"/><circle cx="180" cy="246" r="6" fill="${RD}"/>${lab(180, 300, '發生源', false, 'middle', 13)}
+      ${dimV(270, 246, 140, 'X', true)}${tag(282, 110, '開口面積 A', true, 'start')}${tag(282, 200, 'X：氣罩開口到發生源距離', false, 'start')}
+      ${tag(626, 40, 'Q = 60 × V × (10X² + A)', true, 'end')}${lab(626, 70, 'V：發生源處要達到的控制風速', false, 'end', 13)}${lab(626, 92, '無凸緣係數 1；有凸緣 × 0.75', false, 'end', 13)}
+      ${lab(626, 250, 'X 加倍，10X² 變 4 倍 → 氣罩要儘量靠近', false, 'end', 13)}`),
+    c_ventACH: () => svg(`<rect x="0" y="0" width="640" height="320" fill="#fff"/>
+      <path d="M140 110 L360 110 L440 60 L220 60 Z" fill="#eef1f6" stroke="${I}" stroke-width="2"/><rect x="140" y="110" width="220" height="150" fill="#e8ecf3" stroke="${I}" stroke-width="3"/><path d="M360 110 L440 60 L440 210 L360 260" fill="#dfe5ee" stroke="${I}" stroke-width="2"/>
+      ${dimH(140, 360, 282, '長 L', false)}${dimV(120, 260, 110, '高 H', false)}${lab(412, 252, '寬 W', false, 'start', 14)}
+      <circle cx="500" cy="150" r="22" fill="#fff" stroke="${I}" stroke-width="3"/>${lab(500, 190, '換氣 Q', true, 'middle', 13)}
+      ${tag(14, 30, '體積 = L × W × H（m³）', false, 'start')}${tag(626, 30, 'Q（m³/min）× 60 = m³/hr', true, 'end')}${tag(626, 290, 'ACH = Q（m³/hr）÷ 體積', true, 'end')}`),
+    c_noiseDist: () => svg(`<rect x="0" y="0" width="640" height="320" fill="#fff"/>
+      ${[50, 100, 140].map((r, i) => `<circle cx="200" cy="170" r="${r}" fill="none" stroke="${i === 2 ? RD : MU}" stroke-width="2" ${i === 1 ? '' : 'stroke-dasharray="6 5"'}/>`).join('')}<circle cx="200" cy="170" r="10" fill="${I}"/>${lab(200, 200, '點音源', false, 'middle', 12)}
+      <line x1="200" y1="170" x2="250" y2="170" stroke="${I}" stroke-width="3"/>${lab(226, 162, 'r₁', true, 'middle', 14)}<line x1="200" y1="170" x2="340" y2="170" stroke="${RD}" stroke-width="2" stroke-dasharray="4 3"/>${lab(310, 162, 'r₂', true, 'middle', 14)}
+      ${tag(626, 60, 'L₂ = L₁ − 20 × log₁₀(r₂ ÷ r₁)', true, 'end')}${tag(626, 120, '距離加倍 → 約 −6 dB', true, 'end')}${tag(626, 170, '距離 10 倍 → −20 dB', false, 'end')}
+      ${lab(626, 290, '適用：點音源、自由音場', false, 'end', 13)}`)
+
   };
 })();
 // 觀念題對應圖解：[題目關鍵字, 圖解, 重點標示, 依據(未填則取同標示背誦題)]
@@ -1677,8 +1732,14 @@ function figGate(q) { // 已計次或贊助者直接顯示；否則消耗一次�
   if (figUsed() >= FIG_FREE) { gcEv('fig-locked', '圖解解析額度用完'); return figLocked(q); }
   q._figOk = true; figInc(); gcEv('fig-view', '圖解解析（免費）'); return figShow(q);
 }
+const CALC_T = { liftSling: '吊角與吊索張力', craneBoom: '吊桿仰角與高壓線淨距', shock: '感電電流路徑', ventQ: '開口面風量', ventDuct: '導管截面與風速', ventHood: '外裝式氣罩控制距離', ventACH: '換氣次數', noiseDist: '點音源距離衰減' };
+function calcFig(q) { // 計算題示意圖：免費、不扣圖解額度
+  if (!q || !CALC_T[q.gen] || !FIG['c_' + q.gen]) return '';
+  try { gcEv('calcfig-' + q.gen, '計算示意圖'); } catch (e) {}
+  return `<div class="stage"><h3><span>示意圖</span>${CALC_T[q.gen]}</h3><div class="figbox">${FIG['c_' + q.gen]()}</div><p class="figsrc">計算題示意圖免費看；數字請以題目為準。</p></div>`;
+}
 function figHtml(q) {
-  if (!q || !q.fig) return '';
+  if (!q || !q.fig) return calcFig(q);
   if (!FIG_LAZY || q._figOk || isPro()) return figGate(q);
   const id = 'fq' + (++figSeq); FIGQ[id] = q;
   return `<div id="${id}" class="stage"><h3><span>圖解</span>${FIG_T[q.fig]}</h3><button class="btn ghost" onclick="this.parentNode.outerHTML=figGate(FIGQ['${id}'])">📐 看圖解解析（免費剩 ${Math.max(0, FIG_FREE - figUsed())} 次）</button></div>`;
