@@ -315,7 +315,7 @@ function renderHL() {
   items.push(zero.length ? `😴 ${per}沒人開過：${zero.map(r => r.name).join("、")}` : `✅ 每個工具${per}都有人用`);
   const sp = rows.filter(r => r.sponsor > 0);
   items.push(sp.length ? `💰 贊助按鈕被點 <b>${fmt(sp.reduce((s, r) => s + r.sponsor, 0))}</b> 次：${sp.map(r => r.name + " " + r.sponsor).join("、")}（實際贊助請看 Portaly）` : `💰 ${per}沒有人點贊助按鈕`);
-  if (AIJ) items.push(`🤖 技師 AI 今天已用 <b>${fmt(AIJ.used)}</b> 次${AIJ.stop ? `，免費學員還能用約 <b class="${AIJ.left ? "up" : "down"}">${fmt(AIJ.left)}</b> 題` : ""}`);
+  if (AIJ) items.push(`🤖 技師 AI 今天已用 <b>${fmt(AIJ.used)}</b> 次${AIJ.stop ? `，免費學員還能用約 <b class="${AIJ.left ? "up" : "down"}">${fmt(AIJ.left)}</b> 題` : ""}${AIJ.engines ? (c => `；免費 AI 容量估計還剩 <b>${fmt(c.known)}</b> 次${c.open ? `（另有 ${c.open} 個備援）` : ""}${c.list.some(x => x.hit) ? `，<span class="down">${c.list.filter(x => x.hit).map(x => engLabel(x.n)).join("、")} 今天撞到上限</span>` : ""}`)(capInfo(AIJ)) : ""}`);
   const upd = rows.filter(r => r.commit && Date.now() - new Date(r.commit.date) < 7 * 864e5);
   if (upd.length) items.push(`🛠 最近 7 天有更新：${upd.map(r => r.name).join("、")}`);
   ul.innerHTML = items.map(x => `<li>${x}</li>`).join("");
@@ -398,6 +398,30 @@ async function loadAI() {
     box.textContent = "讀不到 AI 用量（" + (e.message || e) + "），等 Worker 部署完成後再按重新整理。";
   }
 }
+// 免費 AI 容量：依每個 AI 今天的成功次數、撞到上限次數與估計上限，算出今天大概還能批改幾題
+const engLabel = n => /^gemini-.*lite/.test(n) ? "Gemini Flash-Lite" : /^gemini-/.test(n) ? "Gemini Flash（主力）" : /^gemma/.test(n) ? "Gemma（Google）"
+  : /^mistral/.test(n) ? "Mistral" : n === "workers-ai" ? "Cloudflare Workers AI" : /\//.test(n) ? "Groq" : n;
+function capInfo(j) {
+  const d = j.day || {}, lim = j.limits || {};
+  const list = (j.engines || []).map(n => {
+    const ok = d["e:" + n] || 0, hit = d["q:" + n] || 0, err = d["x:" + n] || 0, L = lim[n] ?? null;
+    const left = hit ? 0 : L == null ? null : Math.max(0, L - ok);
+    return {n, ok, hit, err, L, left};
+  });
+  const known = list.filter(x => x.left != null).reduce((s, x) => s + x.left, 0);
+  const open = list.filter(x => x.left == null && !x.hit).length;  // 上限不明、今天還沒撞到上限的備援
+  return {list, known, open};
+}
+function capHtml(j) {
+  if (!j.engines) return '<p class="dim" style="font-size:13px">（等 Worker 更新後會顯示各個 AI 的免費容量）</p>';
+  const c = capInfo(j);
+  const st = x => x.hit ? `<b class="down">今天撞到上限 ${x.hit} 次</b>` : x.left === 0 ? '<b class="down">估計已用完</b>' : x.L != null && x.left <= x.L * 0.2 ? '<b style="color:var(--warn)">快用完</b>' : '<span class="up">可用</span>';
+  return `<div style="margin-top:12px"><b>🔋 免費 AI 容量（今天，估計）</b>：明確上限的 AI 還剩約 <b class="${c.known ? "up" : "down"}">${fmt(c.known)}</b> 次${c.open ? `，另有 ${c.open} 個上限不明的備援 AI 可以接手` : ""}。
+    <div style="overflow-x:auto"><table style="margin-top:6px"><thead><tr><th>AI（依使用順序）</th><th class="num">今天成功</th><th class="num">估計每日上限</th><th class="num">估計剩下</th><th>狀態</th></tr></thead><tbody>
+    ${c.list.map(x => `<tr><td>${engLabel(x.n)}<div class="url">${x.n}</div></td><td class="num">${fmt(x.ok)}</td><td class="num">${x.L == null ? '<span class="dim">不明</span>' : fmt(x.L)}</td><td class="num">${x.left == null ? '<span class="dim">—</span>' : fmt(x.left)}</td><td>${st(x)}${x.err ? `<div class="dim" style="font-size:12px">其他錯誤 ${x.err} 次</div>` : ""}</td></tr>`).join("")}
+    </tbody></table></div>
+    <p class="dim" style="font-size:12px;margin:6px 0 0">一次批改會依序試這些 AI，前一個額度用完（429）就自動換下一個，所以真正能批改的量是全部加起來。「撞到上限」也可能只是每分鐘上限，過一下就會恢復；同一個 AI 撞到後，這裡就先當它今天用完。「估計上限」來自各家公開或後台觀察的數字，各家隨時會調整，請以 Google AI Studio、Cloudflare 後台為準；可在 Cloudflare 後台設 AI_DAILY_LIMITS 修正。Gemini 在台灣時間下午換日，Cloudflare Workers AI 在早上 8 點換日。</p></div>`;
+}
 function renderAI() {
   const j = AIJ, box = $("#aiBody"); if (!j) return;
   const d = j.day || {}, g = (o, k) => (o && o[k]) || 0;
@@ -420,6 +444,7 @@ function renderAI() {
       + `　<b style="font-size:18px;color:${j.left ? "var(--ok)" : "var(--warn)"}">${j.left ? "免費學員還能用約 " + fmt(j.left) + " 題" : "免費學員已暫停，剩下留給贊助者"}</b>` : "（沒有設定保留額度）"}</div>
     ${j.stop ? `<div class="meter"><i class="${pct >= 80 ? "hot" : ""}" style="width:${pct}%"></i></div>` : ""}
     <div class="row"><span>今天用過的免費裝置 <b>${fmt(j.freeDevices)}</b> 台（每台每天 ${j.freePerDevice} 題）</span><span>今天使用的 AI：${engOf(d)}</span></div>
+    ${capHtml(j)}
     <div class="seg" id="aiSpan" style="margin:14px 0 8px">${spans.map(([n, t]) => `<button data-n="${n}" class="${n === aiSpan ? "on" : ""}">${t}</button>`).join("")}</div>
     <div class="row">
       <span>期間合計 <b>${fmt(tot)}</b></span><span>日平均 <b>${fmt(Math.round(tot / aiSpan))}</b></span>
