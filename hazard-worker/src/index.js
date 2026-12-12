@@ -139,7 +139,7 @@ async function handle(req, env) {
         if (env.USAGE_KEY && url.searchParams.get("key") !== env.USAGE_KEY) return new Response(JSON.stringify({ error: "key" }), { status: 403, headers: h });
         const q = peStub(env);
         if (!q) return new Response(JSON.stringify({ error: "unavailable" }), { status: 503, headers: h });
-        const st = await q.stats(), stop = freeStop(env), d = st.days[st.today] || {};
+        const st = await q.stats(parseInt(url.searchParams.get("days") || "60", 10) || 60), stop = freeStop(env), d = st.days[st.today] || {};
         return new Response(JSON.stringify({ today: st.today, used: d.all || 0, stop, left: stop ? Math.max(0, stop - (d.all || 0)) : null, day: d, days: st.days, freeDevices: st.freeDevices, freePerDevice: FREE_USES }), { headers: h });
       }
       if (env.USAGE_KEY && url.searchParams.get("key") !== env.USAGE_KEY) return new Response("需要正確的 key", { status: 403, headers: text });
