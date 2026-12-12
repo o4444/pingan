@@ -42,6 +42,17 @@ tr:last-child td{border-bottom:0}
 .acts .btn{padding:4px 8px;font-size:13px}
 .dim{color:var(--muted)}
 .fresh{color:var(--ok)}
+.ai{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:16px}
+.ai h2{font-size:16px;margin:0 0 8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ai .big{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+.ai .meter{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0 8px}
+.ai .meter i{display:block;height:100%;background:var(--accent)}
+.ai .meter i.hot{background:var(--warn)}
+.ai .row{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--muted)}
+.ai .row b{color:var(--ink)}
+.ai .days{display:flex;gap:6px;align-items:flex-end;height:60px;margin-top:10px}
+.ai .days div{flex:1;background:var(--bar);border-radius:3px 3px 0 0;min-height:2px;position:relative}
+.ai .days span{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:11px;color:var(--muted)}
 .foot{color:var(--muted);font-size:13px;margin-top:14px}
 @media (max-width:720px){.hide-m{display:none}}
 </style>
@@ -72,6 +83,11 @@ tr:last-child td{border-bottom:0}
   <div class="kpi"><div class="l">贊助點擊（區間）</div><div class="v" id="kSp">–</div></div>
   <div class="kpi"><div class="l">最熱門</div><div class="v" id="kTop" style="font-size:18px">–</div></div>
 </div>
+
+<section class="ai" id="ai">
+  <h2><span>🤖 技師小家教 AI 用量（今天）</span><a class="btn" style="padding:2px 10px;font-size:13px" href="https://pingan.mrchenshenhao.workers.dev/usage" target="_blank" rel="noopener">完整用量頁 ↗</a></h2>
+  <div id="aiBody" class="dim">讀取中…</div>
+</section>
 
 <table>
   <thead><tr>
@@ -251,6 +267,46 @@ document.addEventListener("click", e => {
 });
 
 load().then(loadCommits);
+
+// ====== 技師小家教 AI 用量（Cloudflare Worker /usage?format=json）======
+const AI_API = "https://pingan.mrchenshenhao.workers.dev/usage?format=json";
+const aiKey = () => { try { return localStorage.getItem("dash-usage-key") || ""; } catch (e) { return ""; } };
+async function loadAI() {
+  const box = $("#aiBody");
+  try {
+    const k = aiKey();
+    const r = await fetch(AI_API + (k ? "&key=" + encodeURIComponent(k) : ""), {cache: "no-store"});
+    if (r.status === 403) {
+      box.innerHTML = '用量頁有設密碼（USAGE_KEY），請輸入一次，只存在這台裝置：<input id="aiK" class="search" style="max-width:220px" placeholder="USAGE_KEY"> <button class="btn" id="aiKs">儲存</button>';
+      $("#aiKs").onclick = () => { try { localStorage.setItem("dash-usage-key", $("#aiK").value.trim()); } catch (e) {} loadAI(); };
+      return;
+    }
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json(), d = j.day || {}, g = k => d[k] || 0;
+    const pct = j.stop ? Math.min(100, Math.round(j.used / j.stop * 100)) : 0;
+    const eng = Object.entries(d).filter(([k]) => k.startsWith("e:")).sort((a, b) => b[1] - a[1]).map(([k, n]) => k.slice(2) + " " + n).join("、") || "—";
+    const list = Object.keys(j.days || {}).sort().slice(-7);
+    const max = Math.max(1, ...list.map(x => (j.days[x] || {}).all || 0));
+    box.className = "";
+    box.innerHTML = `
+      <div><span class="big">${fmt(j.used)}</span> 次${j.stop ? ` ／ ${fmt(j.stop)} 次`
+        + `　<b style="font-size:18px;color:${j.left ? "var(--ok)" : "var(--warn)"}">${j.left ? "免費學員還能用約 " + fmt(j.left) + " 題" : "免費學員已暫停，剩下留給贊助者"}</b>` : "（沒有設定保留額度）"}</div>
+      ${j.stop ? `<div class="meter"><i class="${pct >= 80 ? "hot" : ""}" style="width:${pct}%"></i></div>` : ""}
+      <div class="row">
+        <span>免費 <b>${fmt(g("free"))}</b></span><span>贊助 <b>${fmt(g("pro"))}</b></span>
+        <span>讀照片 <b>${fmt(g("r:ocr"))}</b></span><span>失敗 <b>${fmt(g("fail"))}</b></span><span>被擋下 <b>${fmt(g("stop"))}</b></span>
+        <span>今天用過的免費裝置 <b>${fmt(j.freeDevices)}</b> 台（每台每天 ${j.freePerDevice} 題）</span>
+        <span>使用的 AI：${eng}</span>
+      </div>
+      <div class="days" title="最近 7 個額度日的 AI 次數">${list.map(x => { const n = (j.days[x] || {}).all || 0; return `<div style="height:${Math.max(3, n / max * 100)}%" title="${x}：${n} 次"><span>${x.slice(5)}</span></div>`; }).join("")}</div>
+      <p class="dim" style="font-size:12px;margin:24px 0 0">額度日 ${j.today}，台灣時間下午換日（冬天 4 點、夏天 3 點，和 Gemini 同步）。一題批改＝1 次，讀一張照片也算 1 次，所以「還能用約幾題」是估計值。每分鐘自動更新。</p>`;
+  } catch (e) {
+    box.className = "dim";
+    box.textContent = "讀不到 AI 用量（" + (e.message || e) + "），等 Worker 部署完成後再按重新整理。";
+  }
+}
+loadAI(); setInterval(loadAI, 60000);
+$("#reload").addEventListener("click", loadAI);
 </script>
 </body>
 </html>

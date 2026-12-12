@@ -56,7 +56,7 @@
  *                   拍照批改：辨識手寫申論答案照片為文字（提示詞固定在這裡，照片不儲存）
  */
 
-import { PeQuota, FREE_STOP, isAuthorCode, ipKey } from "./quota.js";
+import { PeQuota, FREE_STOP, FREE_USES, isAuthorCode, ipKey } from "./quota.js";
 export { PeQuota };
 
 const DEFAULT_ORIGINS = "https://o4444.github.io";
@@ -132,6 +132,16 @@ async function handle(req, env) {
     }
     if (req.method === "GET" && url.pathname === "/usage") {
       const text = { "Content-Type": "text/plain; charset=utf-8" };
+      // ?format=json：給儀表板（o4444.github.io/pingan/dash/）讀，只有次數，沒有個人資料
+      if (url.searchParams.get("format") === "json") {
+        const o = req.headers.get("Origin") || "";
+        const h = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": DEFAULT_ORIGINS.split(",").includes(o) ? o : DEFAULT_ORIGINS.split(",")[0], Vary: "Origin" };
+        if (env.USAGE_KEY && url.searchParams.get("key") !== env.USAGE_KEY) return new Response(JSON.stringify({ error: "key" }), { status: 403, headers: h });
+        const q = peStub(env);
+        if (!q) return new Response(JSON.stringify({ error: "unavailable" }), { status: 503, headers: h });
+        const st = await q.stats(), stop = freeStop(env), d = st.days[st.today] || {};
+        return new Response(JSON.stringify({ today: st.today, used: d.all || 0, stop, left: stop ? Math.max(0, stop - (d.all || 0)) : null, day: d, days: st.days, freeDevices: st.freeDevices, freePerDevice: FREE_USES }), { headers: h });
+      }
       if (env.USAGE_KEY && url.searchParams.get("key") !== env.USAGE_KEY) return new Response("需要正確的 key", { status: 403, headers: text });
       const q = peStub(env);
       if (!q) return new Response("尚未啟用用量統計", { status: 503, headers: text });
