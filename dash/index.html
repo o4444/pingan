@@ -55,6 +55,34 @@ tr:last-child td{border-bottom:0}
 .ai .days span{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:11px;color:var(--muted)}
 .foot{color:var(--muted);font-size:13px;margin-top:14px}
 @media (max-width:720px){.hide-m{display:none}}
+.hl{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:16px}
+.hl h2{font-size:16px;margin:0 0 6px}
+.hl ul{margin:0;padding:0;list-style:none}
+.hl li{padding:5px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.hl li:last-child{border-bottom:0}
+.up{color:var(--ok);font-weight:600}.down{color:#dc2626;font-weight:600}
+@media (prefers-color-scheme:dark){.down{color:#f87171}}
+.delta{display:block;font-size:12px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;align-items:center}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 12px;font-size:14px;cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.chips label{font-size:14px;color:var(--muted);margin-left:auto;cursor:pointer}
+tr.grp td{background:var(--bg);font-weight:700;font-size:14px}
+@media (max-width:720px){
+  body{font-size:16px}
+  table.tools thead{display:none}
+  table.tools,table.tools tbody,table.tools tr,table.tools td{display:block;width:100%}
+  table.tools tr{border-bottom:1px solid var(--line);padding:10px 14px}
+  table.tools tr:last-child{border-bottom:0}
+  table.tools td{border:0;padding:3px 0;text-align:left;font-size:15px}
+  table.tools td[data-l]::before{content:attr(data-l) "：";color:var(--muted);font-size:14px}
+  table.tools td.name a{font-size:17px}
+  table.tools .viz .b{display:none}
+  table.tools .delta{display:inline;margin-left:6px}
+  table.tools td.acts .btn{padding:8px 14px;font-size:15px}
+  table.tools tr.grp{padding:8px 14px;background:var(--bg)}
+  .kpi .v{font-size:22px}
+}
 </style>
 </head>
 <body>
@@ -76,6 +104,8 @@ tr:last-child td{border-bottom:0}
 
 <div class="note" id="note"></div>
 
+<section class="hl" id="hl"><h2>👀 一眼看重點</h2><ul id="hlList"><li class="dim">讀取中…</li></ul></section>
+
 <div class="kpis">
   <div class="kpi"><div class="l">工具數</div><div class="v" id="kTools">–</div></div>
   <div class="kpi"><div class="l">全站瀏覽（區間）</div><div class="v" id="kTotal">–</div></div>
@@ -89,10 +119,12 @@ tr:last-child td{border-bottom:0}
   <div id="aiBody" class="dim">讀取中…</div>
 </section>
 
-<table>
+<div class="chips" id="cats"></div>
+
+<table class="tools">
   <thead><tr>
     <th data-s="name">工具</th>
-    <th data-s="views" class="num">瀏覽次數 ▾</th>
+    <th data-s="views" class="num" title="括號內是與前一期相比的變化">瀏覽次數 ▾</th>
     <th data-s="clicks" class="num hide-m" title="首頁「其他工具」區塊被點進來的次數">首頁導流</th>
     <th data-s="sponsor" class="num" title="點贊助按鈕（跳到 Portaly）的次數；實際有沒有付款請看 Portaly 後台">贊助點擊</th>
     <th data-s="updated" class="hide-m">最後更新</th>
@@ -128,29 +160,42 @@ const TOOLS = [
   {key:"env",       name:"空水廢毒陪考小家教",       cat:"小家教"},
   {key:"esb",       name:"就服乙級陪考小家教",       cat:"小家教"},
   {key:"netzero",   name:"淨零碳規劃管理師小家教",    cat:"小家教"},
+  {key:"ja",        name:"甲安／甲衛術科小家教",      cat:"小家教"},
+  {key:"size",      name:"營造職安尺寸圖解",         cat:"圖解"},
   {key:"wordunlock",name:"WordUnlock 每日英文",      cat:"學習"}
 ];
 const GC = "https://pingan.goatcounter.com";
 const BASE = "https://o4444.github.io/pingan/";
 const REPO = "o4444/pingan";
 
-let days = 30, sortKey = "views", sortDir = -1, rows = [], counterOff = false;
+let days = 30, sortKey = "views", sortDir = -1, rows = [], counterOff = false, totalNow = null, totalPrev = null;
+let catSel = "", grouped = false, AIJ = null;
+try { catSel = localStorage.getItem("dash-cat") || ""; grouped = localStorage.getItem("dash-group") === "1"; } catch (e) {}
 
 const $ = s => document.querySelector(s);
 const fmt = n => n == null ? "–" : n.toLocaleString("zh-TW");
 const toNum = v => { if (v == null) return null; const n = parseInt(String(v).replace(/[^\d]/g, ""), 10); return isNaN(n) ? null : n; };
 const ymd = d => d.toISOString().slice(0, 10);
 
-function rangeQS() {
+function rangeQS(prev) {
   if (!days) return "";
   const end = new Date(), start = new Date();
-  start.setDate(start.getDate() - (days - 1));
+  if (prev) end.setDate(end.getDate() - days);           // 前一期：緊接在本期之前、同樣天數
+  start.setTime(end.getTime()); start.setDate(start.getDate() - (days - 1));
   return "?start=" + ymd(start) + "&end=" + ymd(end);
 }
+const prevName = () => days === 1 ? "昨天" : "前 " + days + " 天";
+function delta(now, prev) {
+  if (!days || now == null || prev == null) return "";
+  const d = now - prev;
+  if (!d) return '<span class="delta dim">持平</span>';
+  const pc = prev ? Math.round(d / prev * 100) : null;
+  return `<span class="delta ${d > 0 ? "up" : "down"}" title="${prevName()}：${fmt(prev)}">${d > 0 ? "↑ +" : "↓ −"}${fmt(Math.abs(d))}${pc != null ? `（${d > 0 ? "+" : ""}${pc}%）` : "（新）"}</span>`;
+}
 
-async function count(path) {
+async function count(path, prev) {
   try {
-    const url = GC + "/counter/" + encodeURIComponent(path) + ".json" + rangeQS();
+    const url = GC + "/counter/" + encodeURIComponent(path) + ".json" + rangeQS(prev);
     let r;
     try { r = await fetch(url, {cache: "no-store"}); }
     catch (e) { r = await fetch(url, {cache: "reload"}); }  // 網路或快取問題時重試一次
@@ -189,9 +234,33 @@ function ago(iso) {
   return new Date(iso).toLocaleDateString("zh-TW");
 }
 
+function rowHtml(r, max) {
+  const url = BASE + (r.key ? r.key + "/" : "");
+  const w = r.views ? Math.max(3, r.views / max * 100) : 0;
+  const fresh = r.commit && (Date.now() - new Date(r.commit.date)) < 7 * 864e5;
+  return `<tr>
+    <td class="name"><a href="${url}" target="_blank" rel="noopener">${r.name}</a><span class="tag">${r.cat}</span>
+      <div class="url">${url}</div></td>
+    <td class="num viz" data-l="瀏覽"><div class="b" style="width:${w}%"></div><span>${r.loading ? "…" : fmt(r.views)}</span>${r.loading ? "" : delta(r.views, r.prev)}</td>
+    <td class="num hide-m">${r.loading ? "…" : (r.key ? fmt(r.clicks) : '<span class="dim">—</span>')}</td>
+    <td class="num" data-l="贊助點擊">${r.loading ? "…" : (r.sponsor ? `<b style="color:var(--ok)">${fmt(r.sponsor)}</b>` : '<span class="dim">0</span>')}</td>
+    <td class="hide-m">${r.commit ? `<a class="${fresh ? "fresh" : "dim"}" href="${r.commit.url}" target="_blank" rel="noopener" title="${r.commit.msg.replace(/"/g, "&quot;")}">${ago(r.commit.date)}</a>` : '<span class="dim">–</span>'}</td>
+    <td class="acts"><a class="btn" href="${url}" target="_blank" rel="noopener">開啟</a>
+      <button class="btn" data-copy="${url}">複製</button></td>
+  </tr>`;
+}
+
+function renderCats() {
+  const cats = [...new Set(TOOLS.map(t => t.cat))];
+  const n = c => TOOLS.filter(t => t.cat === c).length;
+  $("#cats").innerHTML = `<button class="chip ${catSel ? "" : "on"}" data-c="">全部（${TOOLS.length}）</button>`
+    + cats.map(c => `<button class="chip ${catSel === c ? "on" : ""}" data-c="${c}">${c}（${n(c)}）</button>`).join("")
+    + `<label><input type="checkbox" id="grp" ${grouped ? "checked" : ""}> 依分類分組</label>`;
+}
+
 function render() {
   const q = $("#q").value.trim().toLowerCase();
-  const list = rows.filter(r => !q || (r.name + r.cat + r.key).toLowerCase().includes(q));
+  const list = rows.filter(r => (!catSel || r.cat === catSel) && (!q || (r.name + r.cat + r.key).toLowerCase().includes(q)));
   list.sort((a, b) => {
     let x = a[sortKey], y = b[sortKey];
     if (sortKey === "updated") { x = a.commit ? +new Date(a.commit.date) : 0; y = b.commit ? +new Date(b.commit.date) : 0; }
@@ -199,21 +268,17 @@ function render() {
     return sortDir * ((x ?? -1) - (y ?? -1));
   });
   const max = Math.max(1, ...rows.map(r => r.views || 0));
-  $("#rows").innerHTML = list.map(r => {
-    const url = BASE + (r.key ? r.key + "/" : "");
-    const w = r.views ? Math.max(3, r.views / max * 100) : 0;
-    const fresh = r.commit && (Date.now() - new Date(r.commit.date)) < 7 * 864e5;
-    return `<tr>
-      <td class="name"><a href="${url}" target="_blank" rel="noopener">${r.name}</a><span class="tag">${r.cat}</span>
-        <div class="url">${url}</div></td>
-      <td class="num viz"><div class="b" style="width:${w}%"></div><span>${r.loading ? "…" : fmt(r.views)}</span></td>
-      <td class="num hide-m">${r.loading ? "…" : (r.key ? fmt(r.clicks) : '<span class="dim">—</span>')}</td>
-      <td class="num">${r.loading ? "…" : (r.sponsor ? `<b style="color:var(--ok)">${fmt(r.sponsor)}</b>` : '<span class="dim">0</span>')}</td>
-      <td class="hide-m">${r.commit ? `<a class="${fresh ? "fresh" : "dim"}" href="${r.commit.url}" target="_blank" rel="noopener" title="${r.commit.msg.replace(/"/g, "&quot;")}">${ago(r.commit.date)}</a>` : '<span class="dim">–</span>'}</td>
-      <td class="acts"><a class="btn" href="${url}" target="_blank" rel="noopener">開啟</a>
-        <button class="btn" data-copy="${url}">複製</button></td>
-    </tr>`;
-  }).join("");
+  if (grouped) {
+    const sumOf = (arr, k) => arr.reduce((s, r) => s + (r[k] || 0), 0);
+    const cats = [...new Set(list.map(r => r.cat))]
+      .sort((a, b) => sumOf(list.filter(r => r.cat === b), "views") - sumOf(list.filter(r => r.cat === a), "views"));
+    $("#rows").innerHTML = cats.map(c => {
+      const g = list.filter(r => r.cat === c), v = sumOf(g, "views"), pv = sumOf(g, "prev");
+      return `<tr class="grp"><td colspan="6">${c}・${g.length} 個・瀏覽 ${fmt(v)} ${g.some(r => r.loading) ? "" : delta(v, pv).replace("delta", "delta-i")}</td></tr>` + g.map(r => rowHtml(r, max)).join("");
+    }).join("");
+  } else {
+    $("#rows").innerHTML = list.map(r => rowHtml(r, max)).join("");
+  }
   const done = rows.filter(r => !r.loading);
   $("#kTools").textContent = rows.length;
   const sum = done.reduce((s, r) => s + (r.views || 0), 0);
@@ -224,19 +289,51 @@ function render() {
   document.querySelectorAll("th[data-s]").forEach(th => {
     th.textContent = th.textContent.replace(/ [▾▴]$/, "") + (th.dataset.s === sortKey ? (sortDir < 0 ? " ▾" : " ▴") : "");
   });
+  renderHL();
+}
+
+// ====== 一眼看重點 ======
+function renderHL() {
+  const ul = $("#hlList"); if (!ul) return;
+  if (rows.some(r => r.loading)) { ul.innerHTML = '<li class="dim">讀取中…</li>'; return; }
+  const per = days === 1 ? "今天" : days ? "近 " + days + " 天" : "全部期間";
+  const items = [];
+  const pct = (a, b) => b ? Math.round((a - b) / b * 100) : null;
+  if (totalNow != null) {
+    if (days && totalPrev != null) {
+      const d = totalNow - totalPrev, pc = pct(totalNow, totalPrev);
+      items.push(`📊 ${per}全站瀏覽 <b>${fmt(totalNow)}</b> 次，比${prevName()}${d === 0 ? "持平" : `<span class="${d > 0 ? "up" : "down"}">${d > 0 ? "多" : "少"} ${fmt(Math.abs(d))} 次${pc != null ? `（${d > 0 ? "+" : ""}${pc}%）` : ""}</span>`}`);
+    } else items.push(`📊 ${per}全站瀏覽 <b>${fmt(totalNow)}</b> 次`);
+  }
+  if (days) {
+    const ch = rows.filter(r => r.views != null && r.prev != null).map(r => ({r, d: r.views - r.prev})).sort((a, b) => b.d - a.d);
+    if (ch[0] && ch[0].d > 0) items.push(`🚀 成長最多：<b>${ch[0].r.name}</b> <span class="up">+${fmt(ch[0].d)} 次</span>`);
+    const dn = ch[ch.length - 1];
+    if (dn && dn.d < 0) items.push(`📉 減少最多：<b>${dn.r.name}</b> <span class="down">−${fmt(-dn.d)} 次</span>`);
+  }
+  const zero = rows.filter(r => r.views === 0);
+  items.push(zero.length ? `😴 ${per}沒人開過：${zero.map(r => r.name).join("、")}` : `✅ 每個工具${per}都有人用`);
+  const sp = rows.filter(r => r.sponsor > 0);
+  items.push(sp.length ? `💰 贊助按鈕被點 <b>${fmt(sp.reduce((s, r) => s + r.sponsor, 0))}</b> 次：${sp.map(r => r.name + " " + r.sponsor).join("、")}（實際贊助請看 Portaly）` : `💰 ${per}沒有人點贊助按鈕`);
+  if (AIJ) items.push(`🤖 技師 AI 今天已用 <b>${fmt(AIJ.used)}</b> 次${AIJ.stop ? `，免費學員還能用約 <b class="${AIJ.left ? "up" : "down"}">${fmt(AIJ.left)}</b> 題` : ""}`);
+  const upd = rows.filter(r => r.commit && Date.now() - new Date(r.commit.date) < 7 * 864e5);
+  if (upd.length) items.push(`🛠 最近 7 天有更新：${upd.map(r => r.name).join("、")}`);
+  ul.innerHTML = items.map(x => `<li>${x}</li>`).join("");
 }
 
 async function load() {
   counterOff = false;
   $("#note").classList.remove("show");
-  rows = TOOLS.map(t => ({...t, views: null, clicks: null, sponsor: null, commit: rows.find(r => r.key === t.key)?.commit || null, loading: true}));
+  totalNow = totalPrev = null;
+  rows = TOOLS.map(t => ({...t, views: null, prev: null, clicks: null, sponsor: null, commit: rows.find(r => r.key === t.key)?.commit || null, loading: true}));
   $("#kTotal").textContent = "…";
   render();
-  count("TOTAL").then(n => { $("#kTotal").textContent = fmt(n); });
+  count("TOTAL").then(n => { totalNow = n; $("#kTotal").textContent = fmt(n); renderHL(); });
+  if (days) count("TOTAL", true).then(n => { totalPrev = n; renderHL(); });
   await Promise.all(rows.map(async r => {
     const path = "/pingan/" + (r.key ? r.key + "/" : "");
-    const [v, c, sp] = await Promise.all([count(path), r.key ? count("tool-" + r.key + "/pingan/") : Promise.resolve(null), count("sponsor" + path)]);
-    r.views = v; r.clicks = c; r.sponsor = sp; r.loading = false;
+    const [v, pv, c, sp] = await Promise.all([count(path), days ? count(path, true) : Promise.resolve(null), r.key ? count("tool-" + r.key + "/pingan/") : Promise.resolve(null), count("sponsor" + path)]);
+    r.views = v; r.prev = pv; r.clicks = c; r.sponsor = sp; r.loading = false;
     render();
   }));
   if (counterOff) {
@@ -255,6 +352,17 @@ $("#range").addEventListener("click", e => {
   days = +b.dataset.d; load();
 });
 $("#reload").addEventListener("click", load);
+renderCats();
+$("#cats").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  catSel = b.dataset.c; try { localStorage.setItem("dash-cat", catSel); } catch (x) {}
+  renderCats(); render();
+});
+$("#cats").addEventListener("change", e => {
+  if (e.target.id !== "grp") return;
+  grouped = e.target.checked; try { localStorage.setItem("dash-group", grouped ? "1" : ""); } catch (x) {}
+  render();
+});
 $("#q").addEventListener("input", render);
 document.querySelector("thead").addEventListener("click", e => {
   const th = e.target.closest("th[data-s]"); if (!th) return;
@@ -271,7 +379,7 @@ load().then(loadCommits);
 // ====== 技師小家教 AI 用量（Cloudflare Worker /usage?format=json）======
 const AI_API = "https://pingan.mrchenshenhao.workers.dev/usage?format=json&days=60";
 const aiKey = () => { try { return localStorage.getItem("dash-usage-key") || ""; } catch (e) { return ""; } };
-let AIJ = null, aiSpan = 7;
+let aiSpan = 7;
 async function loadAI() {
   const box = $("#aiBody");
   try {
@@ -284,7 +392,7 @@ async function loadAI() {
     }
     if (!r.ok) throw new Error(r.status);
     AIJ = await r.json();
-    renderAI();
+    renderAI(); renderHL();
   } catch (e) {
     box.className = "dim";
     box.textContent = "讀不到 AI 用量（" + (e.message || e) + "），等 Worker 部署完成後再按重新整理。";
