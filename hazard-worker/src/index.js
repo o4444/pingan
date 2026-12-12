@@ -21,6 +21,7 @@
  *   GEMINI_MODEL        預設 gemini-3.8-flash
  *   GEMINI_LITE_MODEL   預設 gemini-3.5-flash-lite；填 off 可停用這一層
  *   CF_MODEL            預設 @cf/google/gemma-4-26b-a4b-it
+ *   GEMMA_MODELS        預設 gemma-4-31b-it,gemma-4-26b-a4b-it（用同一把 GEMINI_API_KEY，免費額度較大；off 停用）
  *   MISTRAL_API_KEY     選填：免費方案，接在 Gemini 之後（只處理文字，不讀照片）
  *   MISTRAL_MODELS      預設 mistral-medium-latest,mistral-small-latest（額度每個模型分開算，逗號分隔；off 停用）
  *   GROQ_API_KEY        選填：免費方案，接在 Mistral 之後（只處理文字）
@@ -80,6 +81,7 @@ const DEFAULT_MODEL = {
   groq: "qwen/qwen3.8-27b",
   openrouter: "openrouter/free",
   cf: "@cf/google/gemma-4-26b-a4b-it",
+  gemmas: "gemma-4-31b-it,gemma-4-26b-a4b-it",
   mistrals: "mistral-medium-latest,mistral-small-latest",
   groqs: "qwen/qwen3.8-27b,openai/gpt-oss-120b,openai/gpt-oss-20b",
 };
@@ -434,8 +436,11 @@ function autoChain(env, stage) {
     if (lite !== "off" && lite !== main) c.push({ name: lite, run: (p) => callGemini(env, lite, p) });
     if (stage === "zoom" && lite === "off") c.push({ name: main, run: (p) => callGemini(env, main, p) });
   }
-  // 免費備援（只處理文字；讀照片、危害辨識看圖時會跳過）
   const list = (v, d) => (v === "off" ? [] : String(v || d).split(",").map((x) => x.trim()).filter(Boolean));
+  // Gemma 4：同一把 Gemini 金鑰，免費額度大（Gemma 不支援 JSON 模式，靠提示詞要求 JSON）
+  if (env.GEMINI_API_KEY && stage !== "zoom") for (const m of list(env.GEMMA_MODELS, DEFAULT_MODEL.gemmas))
+    c.push({ name: m, run: (p) => callGemini(env, m, p, false) });
+  // 免費備援（只處理文字；讀照片、危害辨識看圖時會跳過）
   if (env.MISTRAL_API_KEY && stage !== "zoom") for (const m of list(env.MISTRAL_MODELS, DEFAULT_MODEL.mistrals))
     c.push({ name: m, textOnly: true, run: (p) => callOAI("https://api.mistral.ai/v1/chat/completions", env.MISTRAL_API_KEY, m, p) });
   if (env.GROQ_API_KEY && stage !== "zoom") for (const m of list(env.GROQ_MODELS, DEFAULT_MODEL.groqs))
@@ -483,19 +488,20 @@ async function runAuto(env, stage, p, valid) {
   throw e;
 }
 
-async function callGemini(env, model, p) {
+async function callGemini(env, model, p, json = true) {
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
     method: "POST",
     signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     headers: { "x-goog-api-key": env.GEMINI_API_KEY, "Content-Type": "application/json" },
     body: JSON.stringify({
       contents: [{ role: "user", parts: p.b64 ? [{ text: p.prompt }, { inline_data: { mime_type: p.mime, data: p.b64 } }] : [{ text: p.prompt }] }],
-      generationConfig: { temperature: p.temp ?? 0.2, responseMimeType: "application/json" },
+      generationConfig: { temperature: p.temp ?? 0.2, ...(json ? { responseMimeType: "application/json" } : {}) },
     }),
   });
   await ensureOK(r);
   const j = await r.json();
   return ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [])
+    .filter((x) => !x.thought) // Gemma 可能附思考過程
     .map((x) => x.text || "")
     .join("");
 }
