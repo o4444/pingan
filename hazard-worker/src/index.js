@@ -603,13 +603,21 @@ async function ensureOK(r) {
   throw e;
 }
 
-/* ===== 跨裝置解鎖碼：PE-XXXX-XXXX-XXXX（前 6 碼亂數 + 後 6 碼簽章），不需資料庫 ===== */
+/* ===== 跨裝置解鎖碼：PE-XXXX-XXXX-XXXX（前 6 碼亂數 + 後 6 碼簽章） =====
+ * 新發的碼：用 Durable Object 自己保存的密鑰簽（不受後台變數增減影響，也不在公開程式碼裡）。
+ * 舊碼：以前用 PRO_SECRET → GEMINI_API_KEY → 預設字串簽，三種都繼續接受，日後新增或更換 Gemini 金鑰也不會讓舊碼失效。
+ *   PRO_SECRET_OLD      選填：以前用過的金鑰（逗號分隔），讓當時發的碼繼續有效
+ *   ACCEPT_DEFAULT_CODES 預設 on；確認沒有贊助者用預設字串的舊碼後可設 off（預設字串在公開程式碼裡，可被偽造） */
 const CODE_ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-async function codeSig(env, nonce) {
-  const secret = env.PRO_SECRET || env.GEMINI_API_KEY || "pingan-pe-code";
+async function legacySig(secret, nonce) {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode("pe-code:" + secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(nonce)));
   return [...sig.slice(0, 6)].map((b) => CODE_ABC[b % 32]).join("");
+}
+async function codeSig(env, nonce) {
+  const q = peStub(env);
+  if (q) { try { return await q.codeSig(nonce); } catch { /* 綁定故障時退回舊做法 */ } }
+  return legacySig(env.PRO_SECRET || env.GEMINI_API_KEY || "pingan-pe-code", nonce);
 }
 async function makeCode(env) {
   const r = crypto.getRandomValues(new Uint8Array(6));
@@ -620,7 +628,12 @@ async function makeCode(env) {
 async function checkCode(env, code) {
   const c = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/^PE/, "");
   if (c.length !== 12) return false;
-  return (await codeSig(env, c.slice(0, 6))) === c.slice(6);
+  const nonce = c.slice(0, 6), sig = c.slice(6);
+  if ((await codeSig(env, nonce)) === sig) return true;
+  const olds = [env.PRO_SECRET, env.GEMINI_API_KEY, ...String(env.PRO_SECRET_OLD || "").split(",").map((x) => x.trim())];
+  if (env.ACCEPT_DEFAULT_CODES !== "off") olds.push("pingan-pe-code");
+  for (const k of new Set(olds.filter(Boolean))) if ((await legacySig(k, nonce)) === sig) return true;
+  return false;
 }
 
 /* ===== 技師申論題 AI 批改 ===== */
