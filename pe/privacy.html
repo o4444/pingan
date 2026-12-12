@@ -26,7 +26,7 @@ a{color:#0b6e4f}
 <h2>一、我們處理哪些資料</h2>
 <table>
 <tr><th>資料</th><th>什麼時候傳送</th><th>送到哪裡</th><th>是否保存</th></tr>
-<tr><td>申論作答文字、題目與評分要點</td><td>按下交卷／AI 批改時</td><td>本站 Cloudflare Worker，再轉給 AI 服務（Google Gemini API；未設定時使用 Cloudflare Workers AI）</td><td>本站不保存</td></tr>
+<tr><td>申論作答文字、題目與評分要點</td><td>按下交卷／AI 批改時</td><td>本站 Cloudflare Worker，再轉給 AI 服務（Google Gemini API；額度用完或失敗時依序改用 Mistral AI、Groq、Cloudflare Workers AI）</td><td>本站不保存</td></tr>
 <tr><td>手寫答案照片</td><td>使用「📷 拍照作答」時，以及交卷時附給 AI 對照</td><td>同上</td><td>本站不保存；照片只暫存在你目前開著的網頁記憶體，關掉頁面就消失</td></tr>
 <tr><td>語音</td><td>使用「🎤 語音作答」時</td><td>由你的瀏覽器或手機系統內建的語音辨識處理（例如 Chrome 會送到 Google、Safari 會送到 Apple），本站收不到聲音，只收到轉好的文字</td><td>本站不保存；請參考各瀏覽器或手機系統的隱私權政策</td></tr>
 <tr><td>贊助成功截圖</td><td>使用截圖解鎖時</td><td>本站 Cloudflare Worker，再轉給 AI 讀取平台、金額、日期、贊助編號</td><td>不保存截圖；為防止重複使用，只保存截圖與贊助編號的「雜湊值」（無法還原成原圖或編號）</td></tr>
@@ -38,7 +38,7 @@ a{color:#0b6e4f}
 </table>
 
 <h2>二、AI 服務會不會拿我的資料去訓練</h2>
-<p>本站使用 Google Gemini API 的免費方案。依 Google 對免費方案的條款，送出的內容<b>可能會被 Google 用於改善其產品</b>，並可能由人工審查。因此請不要在答案或照片中寫入姓名、身分證字號、准考證號、公司機密等個人或敏感資料。若改用 Cloudflare Workers AI，依 Cloudflare 說明不會以客戶資料訓練模型。</p>
+<p>本站使用 Google Gemini API、Mistral AI、Groq 的免費方案。依這些服務對免費方案的條款，送出的內容<b>可能會被用於改善其產品或訓練模型</b>，並可能由人工審查（照片只送 Google Gemini 或 Cloudflare）。因此請不要在答案或照片中寫入姓名、身分證字號、准考證號、公司機密等個人或敏感資料。若改用 Cloudflare Workers AI，依 Cloudflare 說明不會以客戶資料訓練模型。</p>
 
 <h2>三、我們不會做的事</h2>
 <ul>

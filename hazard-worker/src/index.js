@@ -21,6 +21,10 @@
  *   GEMINI_MODEL        預設 gemini-3.8-flash
  *   GEMINI_LITE_MODEL   預設 gemini-3.5-flash-lite；填 off 可停用這一層
  *   CF_MODEL            預設 @cf/google/gemma-4-26b-a4b-it
+ *   MISTRAL_API_KEY     選填：免費方案，接在 Gemini 之後（只處理文字，不讀照片）
+ *   MISTRAL_MODELS      預設 mistral-medium-latest,mistral-small-latest（額度每個模型分開算，逗號分隔；off 停用）
+ *   GROQ_API_KEY        選填：免費方案，接在 Mistral 之後（只處理文字）
+ *   GROQ_MODELS         預設 qwen/qwen3.8-27b,openai/gpt-oss-120b,openai/gpt-oss-20b（off 停用）
  *   PRO_MIN_AMOUNT      技師小家教贊助截圖解鎖的最低金額（預設 100）
  *   PRO_MAX_DAYS        贊助日期需在幾天內（預設 14）
  *   PRO_RECIPIENT       截圖上需出現的平台／收款者關鍵字，逗號分隔（預設 portaly,o4444,ai宅運用）
@@ -76,6 +80,8 @@ const DEFAULT_MODEL = {
   groq: "qwen/qwen3.8-27b",
   openrouter: "openrouter/free",
   cf: "@cf/google/gemma-4-26b-a4b-it",
+  mistrals: "mistral-medium-latest,mistral-small-latest",
+  groqs: "qwen/qwen3.8-27b,openai/gpt-oss-120b,openai/gpt-oss-20b",
 };
 
 // OpenAI 相容介面的服務：[網址, 金鑰變數, 模型變數, 是否要求 JSON 模式]
@@ -241,7 +247,7 @@ async function handle(req, env) {
       // 拍照作答時附上原始照片（多頁已在前端合併成一張），讓 AI 對照照片避免辨識錯字被扣分
       const im = typeof body.image === "string" && body.image.length <= MAX_IMAGE_CHARS
         ? body.image.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/) : null;
-      p = im ? { prompt: gradePrompt(grade, true), mime: im[1], b64: im[2], dataUrl: body.image, temp: 0 } : { prompt: gradePrompt(grade), temp: 0 };
+      p = im ? { prompt: gradePrompt(grade, true), mime: im[1], b64: im[2], dataUrl: body.image, temp: 0, textAlt: { prompt: gradePrompt(grade), temp: 0 } } : { prompt: gradePrompt(grade), temp: 0 };
     } else {
       const { prompt, image } = body || {};
       provider = body && body.provider;
@@ -428,16 +434,38 @@ function autoChain(env, stage) {
     if (lite !== "off" && lite !== main) c.push({ name: lite, run: (p) => callGemini(env, lite, p) });
     if (stage === "zoom" && lite === "off") c.push({ name: main, run: (p) => callGemini(env, main, p) });
   }
+  // 免費備援（只處理文字；讀照片、危害辨識看圖時會跳過）
+  const list = (v, d) => (v === "off" ? [] : String(v || d).split(",").map((x) => x.trim()).filter(Boolean));
+  if (env.MISTRAL_API_KEY && stage !== "zoom") for (const m of list(env.MISTRAL_MODELS, DEFAULT_MODEL.mistrals))
+    c.push({ name: m, textOnly: true, run: (p) => callOAI("https://api.mistral.ai/v1/chat/completions", env.MISTRAL_API_KEY, m, p) });
+  if (env.GROQ_API_KEY && stage !== "zoom") for (const m of list(env.GROQ_MODELS, DEFAULT_MODEL.groqs))
+    c.push({ name: m, textOnly: true, run: (p) => callOAI("https://api.groq.com/openai/v1/chat/completions", env.GROQ_API_KEY, m, p, { max_completion_tokens: 4000, ...(/gpt-oss/.test(m) ? { reasoning_effort: "low" } : { reasoning_format: "hidden" }) }) });
   if (env.AI) c.push({ name: "workers-ai", run: (p) => callCF(env, p) });
   return c;
+}
+
+/** OpenAI 相容介面（Mistral、Groq），只送文字，要求回 JSON */
+async function callOAI(endpoint, key, model, p, extra = {}) {
+  const r = await fetch(endpoint, {
+    method: "POST",
+    signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+    headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
+    body: JSON.stringify({ model, temperature: p.temp ?? 0.2, response_format: { type: "json_object" }, messages: [{ role: "user", content: p.prompt }], ...extra }),
+  });
+  await ensureOK(r);
+  const j = await r.json();
+  const t = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "";
+  return String(t).replace(/<think>[\s\S]*?<\/think>/g, "").trim();
 }
 
 async function runAuto(env, stage, p, valid) {
   valid = valid || ((t) => /"hazards"/.test(t));
   const errs = [];
   for (const step of autoChain(env, stage)) {
+    const q = step.textOnly && (p.b64 || p.dataUrl) ? p.textAlt : p; // 只處理文字的服務：有文字版就改送文字版（附原圖的批改），沒有就跳過（讀照片）
+    if (!q) continue;
     try {
-      const text = await step.run(p);
+      const text = await step.run(q);
       if (!valid(text)) {
         const e = new Error("no json");
         e.status = 502;
