@@ -86,6 +86,17 @@ const DEFAULT_MODEL = {
   groqs: "qwen/qwen3.8-27b,openai/gpt-oss-120b,openai/gpt-oss-20b",
 };
 
+/** 每個 AI 一天的免費次數（估計值，給儀表板算剩餘容量；後台變數 AI_DAILY_LIMITS 可用 JSON 覆蓋，例如 {"gemini-3.8-flash":20}）。
+ *  null＝上限不明或很大。真正有沒有用完，以「撞到上限（429）」的次數為準。 */
+const DEFAULT_LIMITS = { "gemini-3.8-flash": 20, "gemini-3.5-flash-lite": 500, "workers-ai": 150 };
+function engineLimits(env) {
+  let o = {};
+  try { o = JSON.parse(env.AI_DAILY_LIMITS || "{}") || {}; } catch { o = {}; }
+  return { ...DEFAULT_LIMITS, ...o };
+}
+/** 某個 AI 失敗時記一筆：429＝撞到免費上限（q:），其他錯誤（x:） */
+const errKeys = (errs) => (Array.isArray(errs) ? errs : []).map((x) => (x.status === 429 ? "q:" : "x:") + x.name);
+
 // OpenAI 相容介面的服務：[網址, 金鑰變數, 模型變數, 是否要求 JSON 模式]
 const OPENAI_LIKE = {
   gpt: ["https://api.openai.com/v1/chat/completions", "OPENAI_API_KEY", "OPENAI_MODEL", true],
@@ -148,7 +159,7 @@ async function handle(req, env) {
         const q = peStub(env);
         if (!q) return new Response(JSON.stringify({ error: "unavailable" }), { status: 503, headers: h });
         const st = await q.stats(parseInt(url.searchParams.get("days") || "60", 10) || 60), stop = freeStop(env), d = st.days[st.today] || {};
-        return new Response(JSON.stringify({ today: st.today, used: d.all || 0, stop, left: stop ? Math.max(0, stop - (d.all || 0)) : null, day: d, days: st.days, freeDevices: st.freeDevices, freePerDevice: FREE_USES }), { headers: h });
+        return new Response(JSON.stringify({ today: st.today, used: d.all || 0, stop, left: stop ? Math.max(0, stop - (d.all || 0)) : null, day: d, days: st.days, freeDevices: st.freeDevices, freePerDevice: FREE_USES, engines: autoChain(env, "main").map((x) => x.name), limits: engineLimits(env) }), { headers: h });
       }
       if (env.USAGE_KEY && url.searchParams.get("key") !== env.USAGE_KEY) return new Response("需要正確的 key", { status: 403, headers: text });
       const q = peStub(env);
@@ -320,9 +331,9 @@ async function handle(req, env) {
     const run = async (...a) => {
       try {
         const r = await runAuto(...a);
-        await note(["all", pro ? "pro" : "free", "r:" + route, "e:" + r.engine]);
+        await note(["all", pro ? "pro" : "free", "r:" + route, "e:" + r.engine, ...errKeys(r.errs)]);
         return r;
-      } catch (e) { await note(["fail"]); throw e; }
+      } catch (e) { await note(["fail", ...errKeys(e && e.errs)]); throw e; }
     };
     const refund = async () => { if (spent) try { await quota.refund(spent); } catch { /* 忽略 */ } };
 
@@ -477,7 +488,7 @@ async function runAuto(env, stage, p, valid) {
         e.detail = "reply is not the expected JSON";
         throw e;
       }
-      return { text, engine: step.name };
+      return { text, engine: step.name, errs };
     } catch (e) {
       errs.push({ name: step.name, status: (e && e.status) || 0, detail: String((e && (e.detail || e.message)) || "").replace(/\s+/g, " ").slice(0, 90) });
     }
@@ -485,6 +496,7 @@ async function runAuto(env, stage, p, valid) {
   const e = new Error("all engines failed");
   e.status = errs.length && errs.every((x) => x.status === 429) ? 429 : 502;
   e.detail = errs.length ? errs.map((x) => x.name + " " + x.status + " " + x.detail).join(" | ") : "no engine configured";
+  e.errs = errs;
   throw e;
 }
 
