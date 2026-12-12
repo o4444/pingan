@@ -46,9 +46,10 @@ export class PeQuota extends DurableObject {
     for (const k of keys) this.sql.exec("INSERT INTO usage VALUES (?,?,1) ON CONFLICT DO UPDATE SET n=n+1", day, k);
   }
   used() { return (this.one("SELECT n FROM usage WHERE day=? AND k='all'", aiDay()) || {}).n || 0; }
-  stats() {
+  stats(span = 14) {
     const days = {};
-    for (const r of this.sql.exec("SELECT day, k, n FROM usage WHERE day>=? ORDER BY day DESC", aiDay(Date.now() - 13 * DAY))) (days[r.day] = days[r.day] || {})[r.k] = r.n;
+    span = Math.min(60, Math.max(1, span | 0));
+    for (const r of this.sql.exec("SELECT day, k, n FROM usage WHERE day>=? ORDER BY day DESC", aiDay(Date.now() - (span - 1) * DAY))) (days[r.day] = days[r.day] || {})[r.k] = r.n;
     return { today: aiDay(), days, freeDevices: this.one("SELECT COUNT(DISTINCT dev) AS c FROM batch WHERE day=?", today()).c };
   }
 
