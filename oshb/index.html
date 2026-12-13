@@ -106,6 +106,10 @@ table.ut td{border-bottom:1px solid #f0d980;padding:4px 6px}
 .tbub .act{margin-top:7px;display:flex;gap:6px;flex-wrap:wrap}
 .tbub .act button{font:inherit;font-size:13px;font-weight:700;border:2px solid var(--ink);background:var(--hi);border-radius:8px;padding:3px 9px;cursor:pointer}
 .tutor.min .tbub{display:none}
+/* v4 安安老師：預設只顯示小頭像，新訊息亮紅點；贊助頁與計算工具頁隱藏 */
+.tutor.min img,.tutor.min img[data-p]{height:56px!important;width:56px;object-fit:cover;object-position:50% 6%;border-radius:50%;background:#fff;border:2px solid var(--ink);margin:0 4px 10px 0;box-shadow:0 4px 12px #14213d33}
+.tutor.min.new::after{content:'';position:absolute;right:6px;bottom:54px;width:13px;height:13px;border-radius:50%;background:#e03131;border:2px solid #fff;pointer-events:none}
+.tutor.hide,.tutor.hidec{display:none}
 @keyframes pop{from{transform:translateY(8px) scale(.96);opacity:0}to{transform:none;opacity:1}}
 main{padding-bottom:250px}
 @media(max-width:700px){.tutor{right:4px}.tutor img{height:140px}.tutor img[data-p=think],.tutor img[data-p=pointup],.tutor img[data-p=face]{height:125px}.tbub{max-width:min(230px,60vw);margin-bottom:84px;font-size:13.5px;padding:8px 10px 6px}main{padding-bottom:170px}}
@@ -139,6 +143,7 @@ main{padding-bottom:250px}
 .figover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px;background:rgba(255,255,255,.55)}
 .figover p{margin:6px 0 10px;font-size:14px;max-width:420px}
 .enote{background:var(--hi2);border-radius:10px;padding:8px 12px;font-size:14px}
+.uprice{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#fff8e1;border:2px solid #f0c040;border-radius:12px;padding:10px 14px;margin:4px 0 0}.uprice .up1 b{font-size:30px;line-height:1;color:var(--ink)}.uprice .up1 span{font-size:14px;margin-left:4px;font-weight:700}.uprice .up2{font-size:13px;color:var(--mute);line-height:1.4}.ulist{margin:4px 0 6px;padding-left:20px}.ulist li{margin:2px 0}.ugohint{color:var(--ng);font-size:13px;font-weight:700}
 .uagree{margin-top:12px;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;font-size:14px;background:#fffbea}.uagree label{display:block;margin:6px 0}.uagmsg{color:var(--ng);font-size:13px;min-height:1em}
 .dim{opacity:.55}.uconf{margin-top:10px;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;font-size:14px;background:#fff}.uconf ul{margin:6px 0;padding-left:20px}
 .udisc{margin-top:14px;font-size:13px;color:var(--ink2);background:#fafbfd;border:1px solid var(--line);border-radius:10px;padding:8px 12px}.udisc summary{cursor:pointer;font-weight:700;color:var(--ink)}.udisc ol{padding-left:20px;margin:8px 0}.udisc li{margin:4px 0}.udisc p{margin:6px 0 0;color:var(--mute)}
@@ -1733,20 +1738,21 @@ const ALLGENS = Object.values(UNITS).flatMap(u => u.gens);
 const genTitle = g => (S.gens[g] && S.gens[g].t) || G[g]().title;
 
 // ---------- 安安老師 ----------
-let tutorMin = false;
+let tutorMin = true; // v4：預設收合，只在使用者點頭像時展開
 // v3.1：每次進站都顯示安安老師與對話框（不沿用上次收合狀態）
 function say(pose, html, acts) {
   const t = $('#tutor'), img = $('#timg'); t.classList.remove('cxon');
   if (IMG[pose] && img.dataset.p !== pose) { img.src = IMG[pose]; img.dataset.p = pose; }
   $('#tbub').innerHTML = `<button class="x" onclick="tutorToggle()" aria-label="收合">×</button><b class="nm">安安老師</b>${html}${acts && acts.length ? `<div class="act">${acts.map(a => `<button onclick="${a[1]}">${a[0]}</button>`).join('')}</div>` : ''}`;
   $('#tbub').style.animation = 'none'; void $('#tbub').offsetWidth; $('#tbub').style.animation = '';
-  t.classList.toggle('min', tutorMin);
+  tutorMin = true; t.classList.add('min'); t.classList.add('new');
   clearTimeout(say._t);
   if (!tutorMin && window.innerWidth < 700) say._t = setTimeout(() => t.classList.add('min'), 12000);
 }
-function tutorToggle() { clearTimeout(say._t); tutorMin = !$('#tutor').classList.contains('min'); $('#tutor').classList.toggle('min', tutorMin); }
+function tutorToggle() { clearTimeout(say._t); $('#tutor').classList.remove('new'); tutorMin = !$('#tutor').classList.contains('min'); $('#tutor').classList.toggle('min', tutorMin); }
 document.addEventListener('DOMContentLoaded', () => { }); // placeholder
 setTimeout(() => { const im = $('#timg'); if (im) im.onclick = tutorToggle; }, 0);
+setTimeout(() => { const a = $('#app'), t = $('#tutor'); if (!a || !t) return; const io = window.IntersectionObserver ? new IntersectionObserver(es => t.classList.toggle('hidec', es.some(e => e.isIntersecting))) : null; const f = () => { t.classList.toggle('hide', !!a.querySelector('.unlock')); t.classList.remove('hidec'); if (!io) return; io.disconnect(); const c = a.querySelector('#calcOut'); if (c) io.observe(c.parentElement || c); }; new MutationObserver(f).observe(a, { childList: true }); f(); }, 0);
 
 function setNav(v) { document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
 function go(v) { mock = null; drill = null; if (v === 'home') home(); else if (v === 'rec') records(); else if (v === 'tools') { toolsView(); return; } window.scrollTo(0, 0); }
@@ -2104,7 +2110,7 @@ const UAGREE = `<div class="uagree" id="uagree"><b>✅ 贊助或解鎖前請確�
 <label><input type="checkbox" id="uag2" onchange="uagChk()"> 我了解解鎖內容屬數位內容，<b>於我付款並通過驗證後立即提供</b>；開始提供後，<b>不適用</b>消費者保護法第 19 條的 7 日內解除契約（無條件退款）。</label>
 <div id="uagmsg" class="uagmsg" aria-live="polite"></div></div>`;
 function uagOk() { return !!($('#uag1') && $('#uag1').checked && $('#uag2') && $('#uag2').checked); }
-function uagChk() { const ok = uagOk(); $('#uagmsg').textContent = ''; $('#ushot').disabled = !ok; $('#ugo').classList.toggle('dim', !ok); }
+function uagChk() { const ok = uagOk(); $('#uagmsg').textContent = ''; $('#ushot').disabled = !ok; $('#ugo').classList.toggle('dim', !ok); const h = $('#ugohint'); if (h) h.style.display = ok ? 'none' : ''; }
 function uagNeed() { const m = $('#uagmsg'); m.textContent = '請先勾選上面兩個確認項目。'; $('#uagree').scrollIntoView({ behavior: 'smooth', block: 'center' }); return false; }
 function uagSave(how) { try { localStorage.setItem('oshb_consent', JSON.stringify({ v: DISC_V, how, at: new Date().toISOString() })); } catch (e) { } }
 function sponsorGo() {
@@ -2114,12 +2120,14 @@ function sponsorGo() {
 }
 function unlockView(why) {
   gcEv('unlock-view', '開啟贊助解鎖頁'); mock = null; drill = null; setNav('');
-  $('#app').innerHTML = `<div class="panel unlock"><h1 style="margin:0 0 6px">🔓 贊助解鎖</h1>${why ? `<p class="enote">${why}</p>` : ''}
+  const nFig = new Set(MEMO.map(m => m.fig)).size;
+  $('#app').innerHTML = `<div class="panel unlock"><h1 style="margin:0 0 6px">🔓 解鎖圖解解析・不限次數</h1>${why ? `<p class="enote" style="margin-top:0">${why}</p>` : ''}
   ${isPro() ? '<p class="enote" style="background:var(--okbg);color:var(--ok)">✅ 這台裝置已經解鎖，圖解解析不限次數。感謝支持！</p>' : ''}
-  <p style="margin:0">贊助作者後即可解鎖：</p><ul style="margin:6px 0;padding-left:20px"><li>📐 背誦題<b>圖解解析不限次數</b>（護欄、施工架、梯子、屋頂、漏電斷路器、噪音等尺寸與數值圖解）</li><li>同一組解鎖也適用<b>工安／職衛技師小家教</b>的贊助功能</li></ul>
-  <p style="font-size:14px;margin:6px 0">免費版可使用：所有練習題、模擬考、錯題特訓、計算工具，以及圖解解析 ${FIG_FREE} 次（已使用 ${Math.min(FIG_FREE, figUsed())} 次）。</p>
+  <div class="uprice"><div class="up1"><b>100 元</b><span>起・一次贊助</span></div><div class="up2">沒有使用期限<br>不是月費、不會自動扣款</div></div>
+  <p style="margin:8px 0 0"><b>解鎖後可以：</b></p><ul class="ulist"><li>📐 <b>${MEMO.length} 題法規數據背誦</b>的 ${nFig} 套圖解，<b>不限次數</b>看</li><li>💡 觀念題附的圖解也<b>不限次數</b></li><li>🎁 加碼：同一組解鎖也適用<b>工安／職衛技師小家教</b>（歷屆考卷、AI 批改不限次等）</li><li>之後新增的圖解與題目也包含</li></ul>
+  <p style="font-size:14px;margin:6px 0;color:var(--mute)">免費版照樣可用：所有練習題、模擬考、錯題特訓、計算工具與 26 種計算示意圖；法規圖解免費 ${FIG_FREE} 次（已用 ${Math.min(FIG_FREE, figUsed())} 次）。</p>
   ${UAGREE}
-  <div class="row"><button class="btn pri dim" id="ugo" onclick="sponsorGo()">☕ 前往贊助</button></div><div id="ugo2"></div>
+  <div class="row" style="align-items:center"><button class="btn pri dim" id="ugo" onclick="sponsorGo()">🔓 贊助 100 元解鎖</button><small id="ugohint" class="ugohint">↑ 請先勾選上方兩項確認</small></div><div id="ugo2"></div>
   <div class="panel" style="margin:12px 0 0;background:#f4fbf7;border:2px solid var(--ok)"><b>📸 已贊助？上傳贊助成功截圖，立即解鎖</b>
   <p style="font-size:13px;margin:4px 0">在 Portaly 贊助 <b>100 元以上</b>後，截下「贊助成功」畫面上傳，AI 會檢查平台、金額與日期（14 天內），通過就馬上解鎖。截圖只用來判斷，<b>不會儲存</b>；可以是付款完成畫面或 Portaly 寄來的贊助成功通知信；姓名可先塗掉，但請保留<b>金額</b>與<b>贊助編號</b>。同一張截圖或同一筆贊助只能解鎖一次。</p>
   <input type="file" id="ushot" accept="image/*" disabled onchange="unlockShot(this)" style="font-size:14px;max-width:100%"><div id="ushotmsg" style="font-size:14px;margin-top:6px"></div></div>

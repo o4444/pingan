@@ -155,6 +155,10 @@ table.ut td{border-bottom:1px solid #9fe0cf;padding:4px 6px}
 .tbub .act{margin-top:7px;display:flex;gap:6px;flex-wrap:wrap}
 .tbub .act button{font:inherit;font-size:13px;font-weight:700;border:2px solid var(--ink);background:var(--hi);border-radius:8px;padding:3px 9px;cursor:pointer}
 .tutor.min .tbub{display:none}
+/* v4 安安老師：預設只顯示小頭像，新訊息亮紅點；贊助頁與計算工具頁隱藏 */
+.tutor.min img,.tutor.min img[data-p]{height:56px!important;width:56px;object-fit:cover;object-position:50% 6%;border-radius:50%;background:#fff;border:2px solid var(--ink);margin:0 4px 10px 0;box-shadow:0 4px 12px #14213d33}
+.tutor.min.new::after{content:'';position:absolute;right:6px;bottom:54px;width:13px;height:13px;border-radius:50%;background:#e03131;border:2px solid #fff;pointer-events:none}
+.tutor.hide,.tutor.hidec{display:none}
 @keyframes pop{from{transform:translateY(8px) scale(.96);opacity:0}to{transform:none;opacity:1}}
 main{padding-bottom:250px}
 @media(max-width:700px){.tutor{right:4px}.tutor img{height:140px}.tbub{max-width:min(230px,60vw);margin-bottom:84px;font-size:13.5px;padding:8px 10px 6px}main{padding-bottom:170px}.tutor.min img{height:76px;opacity:.9}.tutor.min .tsw{display:none}.tutor.typing{opacity:0;visibility:hidden;transition:opacity .15s}}
@@ -4068,13 +4072,13 @@ const genUnit = g => Object.keys(UNITS).find(k => UNITS[k].gens.includes(g));
 const genTitle = g => (S.gens[g] && S.gens[g].t) || (/^con/.test(g) ? UNITS[genUnit(g)].name : G[g]({}).title);
 
 // ---------- 安安老師 ----------
-let tutorMin = false;
+let tutorMin = true; // v4：預設收合，只在使用者點頭像時展開
 function say(pose, html, acts) {
   const t = $('#tutor'), img = $('#timg'); t.classList.remove('cxon');
   if (IMG[pose] && img.dataset.p !== pose) { img.src = IMG[pose]; img.dataset.p = pose; }
   $('#tbub').innerHTML = `<button class="x" onclick="tutorToggle()" aria-label="收合安安老師">×</button><b class="nm">安安老師・${tGender === 'm' ? '男老師' : '女老師'}</b>${html}${acts && acts.length ? `<div class="act">${acts.map(a => `<button onclick="${a[1]}">${a[0]}</button>`).join('')}</div>` : ''}`;
   $('#tbub').style.animation = 'none'; void $('#tbub').offsetWidth; $('#tbub').style.animation = '';
-  t.classList.toggle('min', tutorMin);
+  tutorMin = true; t.classList.add('min'); t.classList.add('new');
   clearTimeout(say._t);
   if (cxNarrow() && document.querySelector('.cxbox')) { t.classList.add('min'); return; } // 手機做計算題時老師自動收小，點人像可展開
   if (!tutorMin && window.innerWidth < 700) say._t = setTimeout(() => t.classList.add('min'), 12000);
@@ -4090,8 +4094,9 @@ function setTeacher(g) {
   tutorMin = false; say('wave', `嗨！接下來換<b>${tGender === 'm' ? '男老師' : '女老師'}</b>陪你練習，一起加油！`); gcEv('teacher-' + tGender, '切換老師');
 }
 setTimeout(() => document.querySelectorAll('.tsw button').forEach(b => b.classList.toggle('on', b.dataset.g === tGender)), 0);
-function tutorToggle() { clearTimeout(say._t); tutorMin = !$('#tutor').classList.contains('min'); $('#tutor').classList.toggle('min', tutorMin); const im = $('#timg'); if (im) im.title = tutorMin ? '點我展開安安老師' : '點我收合'; toast(tutorMin ? '已收合安安老師，點人像可再展開' : `${tGender === 'm' ? '男' : '女'}老師回來了`); }
+function tutorToggle() { clearTimeout(say._t); $('#tutor').classList.remove('new'); tutorMin = !$('#tutor').classList.contains('min'); $('#tutor').classList.toggle('min', tutorMin); const im = $('#timg'); if (im) im.title = tutorMin ? '點我展開安安老師' : '點我收合'; toast(tutorMin ? '已收合安安老師，點人像可再展開' : `${tGender === 'm' ? '男' : '女'}老師回來了`); }
 setTimeout(() => { const im = $('#timg'); if (im) im.onclick = tutorToggle; }, 0);
+setTimeout(() => { const a = $('#app'), t = $('#tutor'); if (!a || !t) return; const io = window.IntersectionObserver ? new IntersectionObserver(es => t.classList.toggle('hidec', es.some(e => e.isIntersecting))) : null; const f = () => { t.classList.toggle('hide', !!a.querySelector('.unlock')); t.classList.remove('hidec'); if (!io) return; io.disconnect(); const c = a.querySelector('#calcOut'); if (c) io.observe(c.parentElement || c); }; new MutationObserver(f).observe(a, { childList: true }); f(); }, 0);
 // 手機窄螢幕：打字時先把安安老師藏起來（不遮輸入框與鍵盤上方按鈕）；往下捲動閱讀時自動收合對話框（不遮參考答案）
 const isNarrow = () => window.innerWidth < 700;
 document.addEventListener('focusin', e => { if (isNarrow() && e.target.closest && e.target.closest('textarea,input:not([type=checkbox]):not([type=radio]):not([type=button]),select')) $('#tutor').classList.add('typing'); });
