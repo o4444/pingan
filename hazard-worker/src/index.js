@@ -88,7 +88,12 @@ const DEFAULT_MODEL = {
 
 /** 每個 AI 一天的免費次數（估計值，給儀表板算剩餘容量；後台變數 AI_DAILY_LIMITS 可用 JSON 覆蓋，例如 {"gemini-3.8-flash":20}）。
  *  null＝上限不明或很大。真正有沒有用完，以「撞到上限（429）」的次數為準。 */
-const DEFAULT_LIMITS = { "gemini-3.8-flash": 20, "gemini-3.5-flash-lite": 500, "workers-ai": 150 };
+const DEFAULT_LIMITS = {
+  "gemini-3.8-flash": 20, "gemini-3.5-flash-lite": 500,
+  "gemma-4-31b-it": 1500, "gemma-4-26b-a4b-it": 1500, // 另有每天 14,400 的說法，保守取 1,500
+  "qwen/qwen3.8-27b": 80, "openai/gpt-oss-120b": 80, "openai/gpt-oss-20b": 80, // Groq：每天 20 萬 tokens，一題約 2,500 tokens
+  "workers-ai": 150, // 每天 10,000 Neurons，約 100～200 題
+};
 function engineLimits(env) {
   let o = {};
   try { o = JSON.parse(env.AI_DAILY_LIMITS || "{}") || {}; } catch { o = {}; }
