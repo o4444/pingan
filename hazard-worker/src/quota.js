@@ -23,7 +23,8 @@ export class PeQuota extends DurableObject {
       CREATE TABLE IF NOT EXISTS used (k TEXT PRIMARY KEY) WITHOUT ROWID;
       CREATE TABLE IF NOT EXISTS usage (day TEXT, k TEXT, n INTEGER, PRIMARY KEY (day, k)) WITHOUT ROWID;
       CREATE TABLE IF NOT EXISTS report (at INTEGER, ip TEXT, site TEXT, exam TEXT, round TEXT, result TEXT, months TEXT, feats TEXT, text TEXT, nick TEXT, ok INTEGER);
-      CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT) WITHOUT ROWID;`);
+      CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT) WITHOUT ROWID;
+      CREATE TABLE IF NOT EXISTS bug (id TEXT PRIMARY KEY, at INTEGER, ip TEXT, site TEXT, kind TEXT, text TEXT, contact TEXT, page TEXT, ctx TEXT, url TEXT, vw TEXT, ua TEXT, err TEXT, st INTEGER DEFAULT 0) WITHOUT ROWID;`);
   }
   one(q, ...a) { return this.sql.exec(q, ...a).toArray()[0]; }
 
@@ -38,6 +39,16 @@ export class PeQuota extends DurableObject {
     const c = {}; for (const x of this.sql.exec("SELECT result, COUNT(*) AS n FROM report GROUP BY result")) c[x.result] = x.n;
     return { by: c, ok: this.one("SELECT COUNT(*) AS n FROM report WHERE ok=1").n };
   }
+  /** 錯誤回報：同一個 IP（雜湊）每天最多 10 筆；保留最近 2,000 筆 */
+  addBug(r) {
+    if (this.one("SELECT COUNT(*) AS c FROM bug WHERE ip=? AND at>?", r.ip, Date.now() - DAY).c >= 10) return false;
+    const at = Date.now(), id = at.toString(36) + Math.random().toString(36).slice(2, 6);
+    this.sql.exec("INSERT INTO bug (id, at, ip, site, kind, text, contact, page, ctx, url, vw, ua, err, st) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,0)", id, at, r.ip, r.site, r.kind, r.text, r.contact, r.page, r.ctx, r.url, r.vw, r.ua, r.err);
+    this.sql.exec("DELETE FROM bug WHERE id IN (SELECT id FROM bug ORDER BY at DESC LIMIT -1 OFFSET 2000)");
+    return true;
+  }
+  bugs(limit = 300) { return this.sql.exec("SELECT id, at, site, kind, text, contact, page, ctx, url, vw, ua, err, st FROM bug ORDER BY at DESC LIMIT ?", limit).toArray(); }
+  bugSet(id, st) { this.sql.exec("UPDATE bug SET st=? WHERE id=?", st, id); return true; }
   reports() { return this.sql.exec("SELECT at, site, exam, round, result, months, feats, text, nick, ok FROM report ORDER BY at DESC LIMIT 500").toArray(); }
 
   /** 全站用量統計：只有次數，沒有個人資料 */

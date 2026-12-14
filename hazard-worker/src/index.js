@@ -55,6 +55,8 @@
  *                   每 IP 每天 IP_DAILY_LIMIT 次（預設 100，可在後台變數調整），超過回 429 { quota }（見 quota.js）
  *   POST /report    { exam, round, result, months, feats, text, nick, ok } → 上榜回報（不用 AI）
  *   GET  /reports   → 回報與心得列表（需設 USAGE_KEY，?key=）
+ *   POST /bug       { site, kind, text, contact, page, ctx, url, vw, ua, err } → 小家教頁面最下方的錯誤回報
+ *   GET  /bugs?key=  → 錯誤回報 JSON（儀表板用）；&id=…&st=1 標記已處理、st=0 改回未處理
  *   GET  /usage     → 每天 AI 用量頁（手機可看）；全站用到 AI_FREE_STOP 次（預設 500）就暫停免費使用者，留給贊助者
  *   POST /model     { q } → { text, engine }：技師申論題「高分示範答案」（依評分要點與參考答案改寫成考場答題格式）
  *   POST /ocr       { image(dataURL) } → { text, engine }
@@ -149,6 +151,17 @@ async function handle(req, env) {
       if (!q) return new Response("尚未啟用", { status: 503, headers: text });
       return new Response(reportsHtml(await q.reports()), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
     }
+    // 錯誤回報列表（儀表板讀）：一定要 USAGE_KEY；可帶 &id=…&st=0/1 改處理狀態
+    if (req.method === "GET" && url.pathname === "/bugs") {
+      const o = req.headers.get("Origin") || "";
+      const h = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": DEFAULT_ORIGINS.split(",").includes(o) ? o : DEFAULT_ORIGINS.split(",")[0], Vary: "Origin", "X-Robots-Tag": "noindex" };
+      if (!env.USAGE_KEY || url.searchParams.get("key") !== env.USAGE_KEY) return new Response(JSON.stringify({ error: "key" }), { status: 403, headers: h });
+      const q = peStub(env);
+      if (!q) return new Response(JSON.stringify({ error: "unavailable" }), { status: 503, headers: h });
+      const id = url.searchParams.get("id"), st = url.searchParams.get("st");
+      if (id && (st === "0" || st === "1")) await q.bugSet(id.slice(0, 20), +st);
+      return new Response(JSON.stringify({ bugs: await q.bugs() }), { headers: h });
+    }
     if (req.method === "GET" && url.pathname === "/usage") {
       const text = { "Content-Type": "text/plain; charset=utf-8" };
       // ?format=json：給儀表板（o4444.github.io/pingan/dash/）讀，只有次數，沒有個人資料
@@ -202,7 +215,7 @@ async function handle(req, env) {
       return json({ providers: available });
     }
 
-    const route = url.pathname === "/grade" ? "grade" : url.pathname === "/analyze" ? "analyze" : url.pathname === "/unlock" ? "unlock" : url.pathname === "/ocr" ? "ocr" : url.pathname === "/redeem" ? "redeem" : url.pathname === "/model" ? "model" : url.pathname === "/report" ? "report" : "";
+    const route = url.pathname === "/grade" ? "grade" : url.pathname === "/analyze" ? "analyze" : url.pathname === "/unlock" ? "unlock" : url.pathname === "/ocr" ? "ocr" : url.pathname === "/redeem" ? "redeem" : url.pathname === "/model" ? "model" : url.pathname === "/report" ? "report" : url.pathname === "/bug" ? "bug" : "";
     if (req.method !== "POST" || !route) {
       return json({ error: "not found" }, 404);
     }
@@ -235,6 +248,20 @@ async function handle(req, env) {
         text: str(body.text, 200), nick: str(body.nick, 12), ok: body.ok === true,
       });
       return ok ? json({ ok: true }) : json({ error: "too many", detail: "今天已經回報過了，謝謝！" }, 429);
+    }
+    // 錯誤回報：不用 AI，存進 Durable Object；聯絡方式選填，只有帶 USAGE_KEY 的儀表板看得到
+    if (route === "bug") {
+      const q = peStub(env);
+      if (!q) return json({ error: "unavailable", detail: "回報功能暫時無法使用" }, 503);
+      const str = (v, n) => (typeof v === "string" ? v.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, " ").trim().slice(0, n) : "");
+      const text = str(body.text, 1000);
+      if (text.length < 2) return json({ error: "bad bug", detail: "請描述問題" }, 400);
+      const kind = ["q", "ui", "fn", "ai", "pay", "etc"].includes(body.kind) ? body.kind : "etc";
+      const ok = await q.addBug({
+        ip: await sha(ipKey(req.headers.get("CF-Connecting-IP") || "unknown")), site: str(body.site, 12), kind, text,
+        contact: str(body.contact, 80), page: str(body.page, 80), ctx: str(body.ctx, 400), url: str(body.url, 200), vw: str(body.vw, 20), ua: str(body.ua, 160), err: str(body.err, 800),
+      });
+      return ok ? json({ ok: true }) : json({ error: "too many", detail: "今天回報次數已達上限，謝謝你的幫忙！" }, 429);
     }
     let p, provider, stage = "main", grade = null, unlock = false, ocr = false, model = false;
     if (route === "redeem") {

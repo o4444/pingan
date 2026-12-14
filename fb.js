@@ -1,0 +1,70 @@
+/* 小家教共用：頁面最下方「回報錯誤」→ Worker /bug → 儀表板（dash/）查看。
+   自動附上：哪個小家教、目前畫面標題與前 400 字（方便找到哪一題）、網址、螢幕寬度、瀏覽器、最近的程式錯誤。 */
+(() => {
+  const API = 'https://pingan.mrchenshenhao.workers.dev/bug';
+  const site = (location.pathname.split('/').filter(Boolean).slice(-1)[0] || '').replace(/\.html?$/, '') === 'index'
+    ? location.pathname.split('/').filter(Boolean).slice(-2)[0] : (location.pathname.split('/').filter(Boolean).slice(-1)[0] || 'home');
+  const errs = [];
+  addEventListener('error', e => { if (errs.length < 5) errs.push(String(e.message || e.error || '').slice(0, 160) + (e.lineno ? ' @' + e.lineno : '')); });
+  addEventListener('unhandledrejection', e => { if (errs.length < 5) errs.push('promise: ' + String(e.reason && e.reason.message || e.reason || '').slice(0, 160)); });
+  const gc = (p, t) => { try { window.goatcounter && goatcounter.count({ path: site + '-' + p, title: t, event: true }); } catch (e) { } };
+  const css = `#fbk{max-width:860px;margin:28px auto 0;padding:0 14px;font-size:14px}
+#fbk>button{width:100%;font:inherit;font-weight:700;padding:11px 12px;border:2px dashed #9aa3b5;border-radius:12px;background:transparent;color:#5a6378;cursor:pointer}
+#fbk form{border:2px solid #14213d;border-radius:12px;padding:12px 14px;background:#fff;color:#14213d}
+#fbk h3{margin:0 0 6px;font-size:16px}#fbk p{margin:4px 0 8px;color:#5a6378;font-size:13px}
+#fbk .k{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}#fbk .k label{border:2px solid #d5dae3;border-radius:999px;padding:4px 10px;cursor:pointer}
+#fbk .k input{margin-right:4px}#fbk .k label:has(input:checked){border-color:#14213d;background:#fff4c2}
+#fbk textarea,#fbk input[type=text]{width:100%;box-sizing:border-box;font:inherit;font-size:16px;border:2px solid #d5dae3;border-radius:10px;padding:8px 10px;margin:4px 0}
+#fbk textarea{min-height:96px}#fbk .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+#fbk .r button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;background:#14213d;color:#fff}
+#fbk .r button.g{background:transparent;color:#5a6378;border:2px solid #d5dae3}#fbk .m{font-weight:700}`;
+  const KINDS = [['q', '題目或答案有誤'], ['ui', '畫面顯示異常'], ['fn', '功能壞掉'], ['ai', 'AI 批改不合理'], ['pay', '贊助或解鎖問題'], ['etc', '其他建議']];
+  function mount() {
+    if (document.getElementById('fbk')) return;
+    const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+    const box = document.createElement('section'); box.id = 'fbk';
+    const app = document.getElementById('app');
+    (app && app.parentNode ? app.parentNode : document.body).appendChild(box);
+    closed(box);
+  }
+  function closed(box) {
+    box.innerHTML = '<button type="button">🐞 發現錯誤或題目怪怪的？回報給作者</button>';
+    box.firstChild.onclick = () => { open(box); gc('fb-open', '開啟錯誤回報'); };
+  }
+  function ctx() {
+    const app = document.getElementById('app');
+    const h = app && app.querySelector('h1,h2,h3');
+    return { title: (h ? h.textContent : document.title).trim().slice(0, 80), text: (app ? app.innerText : '').replace(/\s+/g, ' ').trim().slice(0, 400) };
+  }
+  function open(box) {
+    const c = ctx();
+    box.innerHTML = `<form><h3>🐞 回報錯誤</h3><p>會一併送出你現在看到的畫面標題與部分文字（「${c.title.replace(/[<&]/g, '')}」），方便作者找到是哪一題。不會送出姓名或作答紀錄。</p>
+<div class="k">${KINDS.map((k, i) => `<label><input type="radio" name="fbk" value="${k[0]}"${i ? '' : ' checked'}>${k[1]}</label>`).join('')}</div>
+<textarea maxlength="1000" placeholder="哪裡有問題？例如：第 3 題題目只顯示一半、答案應該是 B、按了沒反應……" required></textarea>
+<input type="text" maxlength="80" placeholder="聯絡方式（選填，Email 或 LINE；作者需要追問時才會聯絡）">
+<div class="r"><button type="submit">送出回報</button><button type="button" class="g">取消</button><span class="m" aria-live="polite"></span></div></form>`;
+    const f = box.querySelector('form'), m = box.querySelector('.m');
+    box.querySelector('.g').onclick = () => closed(box);
+    box.querySelector('textarea').focus();
+    f.onsubmit = async e => {
+      e.preventDefault();
+      const text = f.querySelector('textarea').value.trim();
+      if (text.length < 4) { m.textContent = '請多寫幾個字說明問題。'; return; }
+      const btn = f.querySelector('button[type=submit]'); btn.disabled = true; m.style.color = ''; m.textContent = '送出中…';
+      const now = ctx();
+      try {
+        const r = await fetch(API, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ site, kind: (f.querySelector('input[name=fbk]:checked') || {}).value || 'etc', text, contact: f.querySelector('input[type=text]').value.trim(),
+            page: now.title, ctx: now.text, url: location.href.slice(0, 200), vw: innerWidth + '×' + innerHeight, ua: navigator.userAgent.slice(0, 160), err: errs.join(' | ') })
+        });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.detail || '伺服器忙碌，請稍後再試');
+        gc('fb-send', '送出錯誤回報');
+        box.innerHTML = '<form><h3>✅ 已收到，謝謝你！</h3><p>作者會盡快確認並修正。</p></form>';
+        setTimeout(() => closed(box), 6000);
+      } catch (err) { btn.disabled = false; m.style.color = '#c0392b'; m.textContent = '送出失敗：' + (err.message || err); }
+    };
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
+})();
