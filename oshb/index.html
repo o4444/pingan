@@ -159,6 +159,11 @@ details.more>summary{cursor:pointer;font-weight:700;padding:8px 0;color:var(--in
 details.more[open]>summary{border-bottom:1px solid var(--line);margin-bottom:6px}
 .bd.pg{background:#ede4fb;color:#7a3cd6}.bd.pg.ok{background:var(--okbg);color:var(--ok)}
 .spon a.spu{background:#f5b700;color:#14213d}
+.bkrow{display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:10px 0}.bkrow small{display:block;color:var(--mute);font-size:13px}.bkbtns{display:flex;gap:6px;flex:none}.bkbtns .btn{padding:8px 10px;font-size:14px}
+.bkbar{height:6px;background:#eef0f5;border-radius:4px;margin-top:4px;overflow:hidden}.bkbar i{display:block;height:100%;background:var(--ok)}
+.bkres{border-radius:10px;padding:10px 12px;margin:10px 0;font-weight:700}.bkres.ok{background:var(--okbg)}.bkres.ng{background:var(--ngbg)}
+.bkgrid div{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:8px}.bkgrid button{padding:6px 0;border:1px solid var(--line);border-radius:6px;background:#f2f3f6;font:inherit;font-size:12px}.bkgrid button.on{background:#dbe8ff}.bkgrid button.cur{outline:2px solid var(--ink)}
+.bkhero{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--ink);color:#fff;border:0;border-radius:14px;padding:14px 16px;margin:0 0 16px;font:inherit;cursor:pointer}.bkhero>span:first-child{font-size:32px}.bkhero b{display:block;font-size:18px}.bkhero small{display:block;opacity:.85;font-size:13px;margin-top:2px}.bkhero>span:last-child{margin-left:auto;font-size:28px}
 </style>
 </head>
 <body>
@@ -1760,7 +1765,7 @@ setTimeout(() => { const im = $('#timg'); if (im) im.onclick = tutorToggle; }, 0
 setTimeout(() => { const a = $('#app'), t = $('#tutor'); if (!a || !t) return; const io = window.IntersectionObserver ? new IntersectionObserver(es => t.classList.toggle('hidec', es.some(e => e.isIntersecting))) : null; const f = () => { t.classList.toggle('hide', !!a.querySelector('.unlock')); t.classList.remove('hidec'); if (!io) return; io.disconnect(); const c = a.querySelector('#calcOut'); if (c) io.observe(c.parentElement || c); }; new MutationObserver(f).observe(a, { childList: true }); f(); }, 0);
 
 function setNav(v) { document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
-function go(v) { if (typeof dvStop === 'function') { dvStop(); DV = null; } mock = null; drill = null; if (v === 'home') home(); else if (v === 'rec') records(); else if (v === 'tools') { toolsView(); return; } window.scrollTo(0, 0); }
+function go(v) { if (typeof dvStop === 'function') { dvStop(); DV = null; } if (typeof bkTick !== 'undefined') { clearInterval(bkTick); BKS = null; } mock = null; drill = null; if (v === 'home') home(); else if (v === 'rec') records(); else if (v === 'tools') { toolsView(); return; } window.scrollTo(0, 0); }
 function pct(o) { return o && o.n ? Math.round(o.c / o.n * 100) : null; }
 
 function weakGens() {
@@ -1773,7 +1778,7 @@ function sponsor() { const pro = (() => { try { return localStorage.getItem('pe_
 function home() {
   setNav('home');
   const wk = weakGens(), nGen = ALLGENS.length, nCon = CONCEPTS.length;
-  let h = `<h1>今天想練哪一單元？</h1><p class="sub">${nGen} 種題型（計算題數據每次隨機、觀念題 ${nCon} 題）。答錯會找出錯在哪，再出一題同考點的變形題給你驗證。</p><div class="grid">`;
+  let h = `<h1>今天想練哪一單元？</h1><p class="sub">${nGen} 種題型（計算題數據每次隨機、觀念題 ${nCon} 題）。答錯會找出錯在哪，再出一題同考點的變形題給你驗證。</p><button class="bkhero" onclick="bankHome()"><span>📚</span><span><b>學科官方題庫・116 年版 1,350 題</b><small>技能檢定中心公告原題・官方格式模擬考（單選 60＋複選 20）・錯題本・116 年新增題</small></span><span aria-hidden="true">›</span></button><div class="grid">`;
   if (wk.length) h += `<button class="ucard" style="border:2px solid #7a3cd6" onclick="startDrill()"><span class="ic">🎯</span><b>錯題特訓</b><small>${wk.length} 個考點待加強 · 連續答對 2 次才算精熟</small></button>`;
   for (const [k, u] of Object.entries(UNITS)) {
     const p = pct(S.units[k]);
@@ -2303,6 +2308,7 @@ function dvItems(set) {
     else { const o = shuffle([m.a].concat(m.d.map(dt))); out.push({ kind: 'mc', q: m.q, opts: o, c: o.indexOf(m.a), a: m.a, ex: m.ex, src: m.src }); }
   });
   if (set === 'concept' || set === 'mix') CONCEPTS.forEach(c => { const o = shuffle([c.a].concat(c.d.map(dt))); out.push({ kind: 'mc', q: c.q, opts: o, c: o.indexOf(c.a), a: c.a, ex: c.ex }); });
+  if (set === 'bank' && window.BANK116) window.BANK116.q.forEach(r => { if (r[1].length > 1) return; const o = r.slice(3, 7), c = +r[1] - 1; out.push({ kind: 'mc', q: r[2], opts: o, c, a: o[c], ex: '官方題庫第 ' + r[0] + ' 題。' }); });
   if (set === 'calc') ALLGENS.filter(g => !['concept', 'memo'].includes(g)).forEach(g => { try { const q = makeQuestion(g); if (q.formula && q.formula.mnemonic) out.push({ kind: 'calc', q: q.title, expr: dvStrip(q.formula.expr), a: q.formula.mnemonic }); } catch (e) { } });
   return shuffle(out);
 }
@@ -2311,7 +2317,7 @@ function driveHome() {
   setNav(''); dvStop(); mock = null; drill = null; const p = dvPrefs(), left = dvLeft();
   const opt = (n, v, cur, t) => `<label class="dvopt"><input type="radio" name="${n}" value="${v}" ${cur === v ? 'checked' : ''}> ${t}</label>`;
   $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">🚗 行車模式</h1><p class="sub">題目念給你聽，聽到「嗶」直接說答案，手機自動判對錯、念解析。<b>開車時請把手機固定好，不要看或操作螢幕。</b></p>
-  <h3>練哪些題目</h3><div class="dvopts">${opt('set', 'mix', p.set, `🔀 背誦＋觀念混合（${MEMO.length + CONCEPTS.length} 題）`)}${opt('set', 'memo', p.set, `📏 法規數據背誦（${MEMO.length} 題）`)}${opt('set', 'concept', p.set, `📘 觀念題（${CONCEPTS.length} 題）`)}${opt('set', 'calc', p.set, '🧮 計算題口訣（只念不考）')}</div>
+  <h3>練哪些題目</h3><div class="dvopts">${opt('set', 'mix', p.set, `🔀 背誦＋觀念混合（${MEMO.length + CONCEPTS.length} 題）`)}${opt('set', 'memo', p.set, `📏 法規數據背誦（${MEMO.length} 題）`)}${opt('set', 'concept', p.set, `📘 觀念題（${CONCEPTS.length} 題）`)}${opt('set', 'bank', p.set, '📚 學科官方題庫單選題（約 1,180 題）')}${opt('set', 'calc', p.set, '🧮 計算題口訣（只念不考）')}</div>
   <h3>作答方式</h3><div class="dvopts">${opt('how', 'ans', p.how, '🎙 開口作答：數字題說數字，選擇題說「一、二、三、四」')}${opt('how', 'listen', p.how, '👂 只聽不答：念題目、停 3 秒、念答案（搭車、不方便說話時）')}</div>
   <h3>語速</h3><input type="range" id="dvR" min="0.8" max="1.5" step="0.05" value="${p.r}" style="width:100%">
   <p style="font-size:14px;color:var(--mute)">每題約 20～35 秒。${isPro() ? '已解鎖：不限次數。' : `免費版每天 ${DV_FREE} 題（約 20 分鐘），今天還剩 <b>${left}</b> 題；贊助後不限次數。`}${VSR ? '' : '<br>⚠️ 這個瀏覽器不支援語音辨識，會自動用「只聽不答」。建議用 Chrome（Android）或 Safari（iPhone）。'}</p>
@@ -2325,6 +2331,7 @@ async function driveStart() {
   const set = (document.querySelector('input[name=set]:checked') || {}).value || 'mix', how = (document.querySelector('input[name=how]:checked') || {}).value || 'ans', r = +$('#dvR').value;
   try { localStorage.setItem('oshb_dvp', JSON.stringify({ set, how, r })); } catch (e) { }
   dvUnlockTts();
+  if (set === 'bank') { try { await bkLoad(); } catch (e) { alert('題庫載入失敗，請確認網路'); return; } }
   DV = { id: Date.now(), set, how: VSR && set !== 'calc' ? how : 'listen', rate: r, list: dvItems(set), i: 0, ok: 0, n: 0, wrong: [], stop: false };
   try { const D0 = DV; navigator.wakeLock.request('screen').then(l => { if (DV === D0) D0.lock = l; else l.release(); }).catch(() => { }); } catch (e) { }
   const tu = $('#tutor'); if (tu) tu.style.display = 'none';
@@ -2397,10 +2404,132 @@ function driveEnd(early, quota) {
 
 // 解鎖頁最上方加「已有解鎖碼」捷徑，直接捲到輸入框
 (function () { const f = unlockView; unlockView = function () { const r = f.apply(this, arguments); try { const h = document.querySelector('.unlock h1'), c = document.getElementById('ucode'); if (h && c && !document.getElementById('ujump')) h.insertAdjacentHTML('afterend', '<p id="ujump" style="margin:4px 0 10px"><a href="javascript:void 0" onclick="const c=document.getElementById(\'ucode\');c.scrollIntoView({block:\'center\'});c.focus()" style="font-weight:700">🔑 已有解鎖碼？直接輸入 ›</a></p>'); } catch (e) { } return r; }; })();
+// ---------- 📚 學科官方題庫（116 年版，bank116.js 延遲載入） ----------
+let BK = null, BKS = null;
+const BK_SEC_ORDER = ['s1', 's2', 's3', 'c1', 'c2', 'c3', 'c4'];
+const bkStat = () => { try { return JSON.parse(localStorage.getItem('oshb_bk') || '{}'); } catch (e) { return {}; } };
+const bkSave = s => { try { localStorage.setItem('oshb_bk', JSON.stringify(s)); } catch (e) { } };
+function bkLoad() {
+  if (window.BANK116) return Promise.resolve(window.BANK116);
+  return new Promise((ok, ng) => { const s = document.createElement('script'); s.src = 'bank116.js?v=1'; s.onload = () => ok(window.BANK116); s.onerror = () => ng(new Error('load')); document.head.appendChild(s); });
+}
+const bkQ = r => ({ id: r[0], sec: r[0].split('-')[0], ans: r[1], multi: r[1].length > 1, q: r[2], o: r.slice(3, 7), isNew: !!r[7] });
+const bkAll = () => window.BANK116.q.map(bkQ);
+const bkEsc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+function bkRec(q, ok) { const s = bkStat(), e = s[q.id] || [0, 0, 0]; e[0]++; if (ok) e[1]++; e[2] = ok ? 0 : 1; s[q.id] = e; bkSave(s); }
+async function bankHome() {
+  setNav(''); mock = null; drill = null; if (typeof DV !== 'undefined' && DV) { dvStop(); DV = null; }
+  $('#app').innerHTML = '<div class="panel"><p>📚 題庫載入中…</p></div>';
+  try { await bkLoad(); } catch (e) { $('#app').innerHTML = '<div class="panel"><p>題庫載入失敗，請確認網路後重新整理。</p><button class="btn" onclick="bankHome()">再試一次</button></div>'; return; }
+  const all = bkAll(), st = bkStat(), M = window.BANK116.meta;
+  const by = {}; all.forEach(q => { (by[q.sec] = by[q.sec] || []).push(q); });
+  const done = q => st[q.id], right = q => st[q.id] && st[q.id][2] === 0;
+  const wrong = all.filter(q => st[q.id] && st[q.id][2] === 1), nNew = all.filter(q => q.isNew).length;
+  const row = k => { const L = by[k] || [], d = L.filter(done).length, r = L.filter(right).length, m = L.filter(q => q.multi).length;
+    return `<div class="bkrow"><div><b>${M.sec[k]}</b><small>${L.length} 題${m ? `（複選 ${m}）` : ''}・做過 ${d}・答對 ${r}</small><div class="bkbar"><i style="width:${L.length ? Math.round(r / L.length * 100) : 0}%"></i></div></div><div class="bkbtns"><button class="btn" onclick="bkStart('${k}','seq')">依序</button><button class="btn" onclick="bkStart('${k}','rand')">隨機 20</button></div></div>`; };
+  $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">📚 學科官方題庫</h1>
+  <p class="sub">技能檢定中心公告的職安乙級學科測試參考資料，共 <b>${all.length}</b> 題（${M.apply}）。答案以官方公告為準；官方未附解析。</p>
+  <div class="row"><button class="btn pri" onclick="bkMock()">📝 官方格式模擬考<br><small>單選 60＋複選 20・100 分鐘</small></button><button class="btn" onclick="bkStart('wrong','seq')" ${wrong.length ? '' : 'disabled'}>❌ 錯題本（${wrong.length}）</button></div>
+  <div class="row"><button class="btn" onclick="bkStart('new','seq')">🆕 116 年新增題（${nNew}）</button><button class="btn" onclick="bkStart('all','rand')">🎲 全部隨機 20</button></div>
+  <div class="row"><input id="bkkw" placeholder="🔍 關鍵字找題，例如：護欄、缺氧" style="flex:1;min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit" onkeydown="if(event.key==='Enter')bkSearch()"><button class="btn" onclick="bkSearch()">搜尋</button></div>
+  <h2>依工作項目練習</h2>${BK_SEC_ORDER.map(row).join('')}
+  <p style="font-size:13px;color:var(--mute)">版本：${M.ver}。共同科目 4 項各占學科 5%。🚗 行車模式也可以選「官方題庫單選題」用聽的練。</p></div>` + sponsor() + foot();
+  window.scrollTo(0, 0); gcEv('bank-open', '學科官方題庫首頁');
+}
+function bkSearch() {
+  const kw = ($('#bkkw').value || '').trim(); if (!kw) return;
+  const L = bkAll().filter(q => q.q.includes(kw) || q.o.some(o => o.includes(kw)));
+  gcEv('bank-search', '題庫搜尋');
+  if (!L.length) { alert('找不到含「' + kw + '」的題目'); return; }
+  BKS = { list: L.slice(0, 200), i: 0, mode: 'prac', title: `「${kw}」相關 ${L.length} 題`, ok: 0, n: 0 }; bkShow();
+}
+function bkStart(k, how) {
+  const st = bkStat(); let L = bkAll(), title;
+  if (k === 'wrong') { L = L.filter(q => st[q.id] && st[q.id][2] === 1); title = '❌ 錯題本（答對就移出）'; }
+  else if (k === 'new') { L = L.filter(q => q.isNew); title = '🆕 116 年新增題'; }
+  else if (k === 'all') title = '🎲 全部隨機';
+  else { L = L.filter(q => q.sec === k); title = window.BANK116.meta.sec[k]; }
+  if (how === 'rand') L = shuffle(L.slice()).slice(0, 20);
+  else if (k !== 'wrong' && k !== 'new') { const first = L.findIndex(q => !st[q.id]); if (first > 0 && confirm(`從第 ${first + 1} 題（還沒做過的第一題）繼續？\n按「取消」從第 1 題開始。`)) L = L.slice(first).concat(L.slice(0, first)); }
+  BKS = { list: L, i: 0, mode: 'prac', title, ok: 0, n: 0, wrongBook: k === 'wrong' };
+  gcEv('bank-start-' + k, '題庫練習 ' + k); bkShow();
+}
+function bkOptHtml(q, picked, reveal) {
+  return `<div class="opts">${q.o.map((o, j) => { const n = String(j + 1), isA = q.ans.includes(n), isP = picked.includes(n);
+    const cls = reveal ? (isA ? ' ok' : isP ? ' ng' : '') : (isP ? ' sel' : '');
+    return `<button class="opt${cls}" onclick="bkPick(${j + 1})" aria-pressed="${isP}" ${reveal ? 'disabled' : ''}><span class="k">${'①②③④'[j]}</span><span>${bkEsc(o)}</span></button>`; }).join('')}</div>`;
+}
+function bkShow() {
+  const S = BKS, q = S.list[S.i]; if (!q) return bkEnd();
+  S.pick = S.pick || ''; const rev = S.rev;
+  const st = bkStat()[q.id];
+  $('#app').innerHTML = `<div class="prog"><i style="width:${Math.round(S.i / S.list.length * 100)}%"></i></div><div class="panel"><div class="badges"><span class="bd lv">${S.title}</span><span class="bd">${S.i + 1} / ${S.list.length}</span>${q.multi ? '<span class="bd" style="background:#fff3c4">複選題・全對才給分</span>' : '<span class="bd">單選</span>'}${q.isNew ? '<span class="bd">🆕 116 新增</span>' : ''}${st ? `<span class="bd">做過 ${st[0]} 次</span>` : ''}</div>
+  <div class="stem">${bkEsc(q.q)}</div>${bkOptHtml(q, S.pick, rev)}
+  ${rev ? `<div class="bkres ${S.lastOk ? 'ok' : 'ng'}">${S.lastOk ? '✅ 答對了' : '❌ 答錯了'}，答案是 <b>${q.ans.split('').map(n => '①②③④'[n - 1]).join('')}</b>${q.multi && !S.lastOk ? '（複選題要全部選對才給分）' : ''}</div><p style="font-size:13px;color:var(--mute)">題號 ${q.id}｜官方題庫未附解析，答案以技能檢定中心公告為準。</p>` : ''}
+  <div class="row">${S.i ? '<button class="btn" onclick="bkGo(-1)">◀ 上一題</button>' : ''}${rev ? `<button class="btn pri" onclick="bkGo(1)">${S.i + 1 < S.list.length ? '下一題 ▶' : '看結果'}</button>` : `<button class="btn pri" onclick="bkCheck()" ${S.pick ? '' : 'disabled'}>${q.multi ? '確定答案' : '確定'}</button>`}</div>
+  <div class="row"><button class="btn ghost" onclick="bankHome()">回題庫</button></div></div>` + sponsor();
+  window.scrollTo(0, 0);
+}
+function bkPick(n) {
+  const S = BKS, q = S.list[S.i]; if (S.rev) return; n = String(n);
+  if (q.multi) S.pick = S.pick.includes(n) ? S.pick.replace(n, '') : (S.pick + n).split('').sort().join('');
+  else S.pick = n;
+  if (!q.multi && S.mode === 'prac') return bkCheck();
+  bkShow();
+}
+function bkCheck() {
+  const S = BKS, q = S.list[S.i]; if (!S.pick) return;
+  S.lastOk = S.pick === q.ans; S.rev = true; S.n++; if (S.lastOk) S.ok++; bkRec(q, S.lastOk); bkShow();
+}
+function bkGo(d) { const S = BKS; S.i += d; S.pick = ''; S.rev = false; if (S.i < 0) S.i = 0; if (S.i >= S.list.length) return bkEnd(); bkShow(); }
+function bkEnd() {
+  const S = BKS; gcEv('bank-end', '題庫練習結束');
+  $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">練習結束</h1><div class="stat"><div><b>${S.ok}/${S.n}</b><small>答對題數</small></div><div><b>${S.n ? Math.round(S.ok / S.n * 100) : 0}%</b><small>答對率</small></div></div>
+  <div class="row"><button class="btn pri" onclick="bankHome()">回題庫</button><button class="btn" onclick="bkStart('wrong','seq')">練錯題本</button></div></div>` + sponsor() + foot();
+  window.scrollTo(0, 0);
+}
+// 官方格式模擬考：單選 60（職安乙級 44＋共同科目各 4）＋複選 20，100 分鐘
+let bkTick = null;
+function bkMock() {
+  const all = bkAll(), pick = (L, n) => shuffle(L.slice()).slice(0, n);
+  const sOwn = all.filter(q => q.sec[0] === 's' && !q.multi), mOwn = all.filter(q => q.multi);
+  const single = pick(sOwn, 44).concat(...['c1', 'c2', 'c3', 'c4'].map(c => pick(all.filter(q => q.sec === c), 4)));
+  BKS = { list: shuffle(single).concat(pick(mOwn, 20)), i: 0, mode: 'mock', title: '📝 模擬考', ans: {}, t0: Date.now(), lim: 100 * 60 * 1000 };
+  clearInterval(bkTick); bkTick = setInterval(() => { if (!BKS || BKS.mode !== 'mock') { clearInterval(bkTick); return; } const left = BKS.lim - (Date.now() - BKS.t0), e = document.getElementById('bkT'); if (e) e.textContent = '⏱ 剩 ' + mmss(Math.max(0, left)); if (left <= 0) { clearInterval(bkTick); bkMockEnd(true); } }, 1000);
+  gcEv('bank-mock-start', '官方格式模擬考開始'); bkMockShow();
+}
+function bkMockShow() {
+  const S = BKS, q = S.list[S.i], picked = S.ans[S.i] || '', nDone = Object.values(S.ans).filter(Boolean).length;
+  $('#app').innerHTML = `<div class="prog"><i style="width:${Math.round(nDone / 80 * 100)}%"></i></div><div class="panel"><div class="badges"><span class="bd lv">第 ${S.i + 1} / 80 題</span><span class="bd" id="bkT">⏱ 剩 ${mmss(Math.max(0, S.lim - (Date.now() - S.t0)))}</span><span class="bd">${q.multi ? '複選（2 分，全對才給分）' : '單選（1 分）'}</span><span class="bd">已答 ${nDone}/80</span></div>
+  <div class="stem">${bkEsc(q.q)}</div>${bkOptHtml(q, picked, false)}
+  <div class="row"><button class="btn" onclick="bkMockGo(-1)" ${S.i ? '' : 'disabled'}>◀ 上一題</button><button class="btn pri" onclick="bkMockGo(1)">${S.i === 79 ? '檢查後交卷' : '下一題 ▶'}</button></div>
+  <details class="bkgrid"><summary>題號總覽（灰色＝未答）</summary><div>${S.list.map((x, j) => `<button class="${S.ans[j] ? 'on' : ''}${j === S.i ? ' cur' : ''}" onclick="BKS.i=${j};bkMockShow()">${j + 1}</button>`).join('')}</div></details>
+  <div class="row"><button class="btn yel" onclick="bkMockEnd()">交卷</button><button class="btn ghost" onclick="if(confirm('放棄這次模擬考？'))bankHome()">放棄</button></div></div>`;
+  window.scrollTo(0, 0);
+}
+// 模擬考作答：沿用 bkPick 的單／複選邏輯
+const _bkPick = bkPick;
+bkPick = function (n) { if (BKS && BKS.mode === 'mock') { const q = BKS.list[BKS.i], cur = BKS.ans[BKS.i] || ''; n = String(n); BKS.ans[BKS.i] = q.multi ? (cur.includes(n) ? cur.replace(n, '') : (cur + n).split('').sort().join('')) : n; return bkMockShow(); } return _bkPick(n); };
+function bkMockGo(d) { const S = BKS; if (d > 0 && S.i === 79) { const un = 80 - Object.values(S.ans).filter(Boolean).length; if (un && !confirm(`還有 ${un} 題沒作答，確定交卷？`)) return; return bkMockEnd(); } S.i = Math.max(0, Math.min(79, S.i + d)); bkMockShow(); }
+function bkMockEnd(timeout) {
+  const S = BKS; if (!S || S.mode !== 'mock') return; clearInterval(bkTick);
+  if (!timeout) { const un = 80 - Object.values(S.ans).filter(Boolean).length; if (un && S.i !== 79 && !confirm(`還有 ${un} 題沒作答，確定交卷？`)) return; }
+  let sc = 0, okS = 0, okM = 0; const wrong = [];
+  S.list.forEach((q, j) => { const a = S.ans[j] || '', ok = a === q.ans; if (ok) { sc += q.multi ? 2 : 1; q.multi ? okM++ : okS++; } else wrong.push([q, a]); if (a) bkRec(q, ok); });
+  const used = mmss(Date.now() - S.t0); S.mode = 'done';
+  gcEv('bank-mock-end', '官方格式模擬考交卷');
+  $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">${timeout ? '⏰ 時間到，自動交卷' : '模擬考成績'}</h1>
+  <div class="stat"><div><b style="color:${sc >= 60 ? 'var(--ok)' : 'var(--ng)'}">${sc}</b><small>分（60 分及格）</small></div><div><b>${okS}/60</b><small>單選</small></div><div><b>${okM}/20</b><small>複選</small></div><div><b>${used}</b><small>作答時間</small></div></div>
+  <p>${sc >= 60 ? '🎉 達到及格分數！繼續練錯題，把分數拉高到穩定 70 分以上。' : '還差一點，先把下面答錯的題目看一遍，再練錯題本。'}</p>
+  <h2>答錯或未答（${wrong.length} 題）</h2>${wrong.map(([q, a]) => `<details class="rv"><summary>${q.multi ? '【複選】' : ''}${bkEsc(q.q)}</summary><p>你的答案：${a ? a.split('').map(n => '①②③④'[n - 1]).join('') : '未答'}｜正確答案：<b>${q.ans.split('').map(n => '①②③④'[n - 1]).join('')}</b></p><ol style="padding-left:20px">${q.o.map((o, j) => `<li>${bkEsc(o)}</li>`).join('')}</ol></details>`).join('')}
+  <div class="row"><button class="btn pri" onclick="bkStart('wrong','seq')">練錯題本</button><button class="btn" onclick="bkMock()">再考一次</button><button class="btn ghost" onclick="bankHome()">回題庫</button></div></div>` + sponsor() + foot();
+  window.scrollTo(0, 0);
+}
+
 document.addEventListener('keydown', e => {
   if (e.target && e.target.closest && e.target.closest('input,select,textarea')) return;
   const m = { '1': 0, '2': 1, '3': 2, '4': 3, a: 0, b: 1, c: 2, d: 3 }[e.key.toLowerCase()]; if (m === undefined || !cur) return;
-  if (DV) return; if (mock) mockAns(m); else if (!mock && document.querySelector('.opt:not(:disabled)')) answer(m);
+  if (DV || document.querySelector('.bkres,#bkT,.bkgrid,.bkrow')) return; if (mock) mockAns(m); else if (!mock && document.querySelector('.opt:not(:disabled)')) answer(m);
 });
 if (/^#unlock/.test(location.hash)) { gcEv('unlock-from-' + (location.hash.split('-')[1] || 'other'), '從其他小家教前往贊助'); unlockView('今天的行車模式免費題數用完了。贊助解鎖後，全系列小家教的行車模式都不限題數。'); } else home();
 
