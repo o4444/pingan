@@ -201,6 +201,7 @@ main{padding-bottom:250px}
 .cert button:hover:not(.on){border-color:var(--ink)}
 @media(max-width:560px){.cert{gap:4px}.cert button{padding:5px 9px;font-size:14px}}
 @media (max-width:640px){.btn,.eq,.vtab button,.tsw button{min-height:44px}.panel table{display:block;overflow-x:auto;max-width:100%}.dvbox textarea,.panel textarea,input,select{font-size:16px}}
+.spon a.spu{background:#f5b700;color:#14213d}
 </style>
 </head>
 <body>
@@ -7390,7 +7391,7 @@ function weakGens() {
     .sort((a, b) => (b[1].w - (b[1].st || 0)) - (a[1].w - (a[1].st || 0)) || a[1].c / a[1].n - b[1].c / b[1].n).map(x => x[0]);
 }
 function topErr() { const es = Object.entries(S.errs).sort((a, b) => b[1] - a[1]); return es.length ? es[0] : null; }
-function sponsor() { return `<div class="spon"><p>☕ <b>覺得好用？請作者喝杯咖啡</b><br><small style="color:var(--mute)">這個陪考網頁免費使用，贊助能支持持續新增題目與功能。</small></p><a href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored">贊助支持</a></div>`; }
+function sponsor() { const pro = (() => { try { return localStorage.getItem('pe_pro') === '1'; } catch (e) { return false; } })(); return `<div class="spon"><p>☕ <b>${pro ? '已贊助解鎖，感謝支持！' : '贊助解鎖・請作者喝杯咖啡'}</b><br><small style="color:var(--mute)">${pro ? '這台裝置已解鎖；換手機或清除資料後，再輸入一次解鎖碼即可。' : '100 元起一次贊助，沒有使用期限；已贊助請按「輸入解鎖碼」。'}</small></p><a class="spu" href="javascript:void 0" onclick="unlockView()">🔓 ${pro ? '解鎖碼' : '輸入解鎖碼'}</a><a href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored">贊助支持</a></div>`; }
 // 四個考試共用一個選單：技師在 pe/，甲級術科在 ja/（由 tools/ja/build.py 產生）；記住上次選的考試
 const SITE = 'pe';
 const EXAMS4 = [['pe', 'ise', '🦺', '工安技師', '工業安全技師'], ['pe', 'ohe', '🧪', '職衛技師', '職業衛生技師'], ['ja', 'ise', '🏅', '甲安', '職業安全管理甲級（術科）'], ['ja', 'ohe', '🏅', '甲衛', '職業衛生管理甲級（術科）']];
@@ -10171,6 +10172,9 @@ document.addEventListener('keydown', e => {
 });
 if (!xqBoot()) essayHome();
 window.addEventListener('hashchange', xqBoot);
+
+// 解鎖頁最上方加「已有解鎖碼」捷徑，直接捲到輸入框
+(function () { const f = unlockView; unlockView = function () { const r = f.apply(this, arguments); try { const h = document.querySelector('.unlock h1'), c = document.getElementById('ucode'); if (h && c && !document.getElementById('ujump')) h.insertAdjacentHTML('afterend', '<p id="ujump" style="margin:4px 0 10px"><a href="javascript:void 0" onclick="const c=document.getElementById(\'ucode\');c.scrollIntoView({block:\'center\'});c.focus()" style="font-weight:700">🔑 已有解鎖碼？直接輸入 ›</a></p>'); } catch (e) { } return r; }; })();
 
 </script>
 <!-- pingan-fb-card start -->
