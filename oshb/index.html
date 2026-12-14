@@ -2328,6 +2328,7 @@ async function driveStart() {
   const tu = $('#tutor'); if (tu) tu.style.display = 'none';
   $('#app').innerHTML = `<div class="panel dvbox"><div class="badges"><span class="bd lv" id="dvno">準備中</span><span class="bd" id="dvsc"></span></div><div class="dvst" id="dvst">準備中…</div><div class="stem" id="dvq"></div><div id="dvopt"></div><div class="dvans" id="dvans"></div><div id="dvex"></div>
   <div class="row"><button class="btn" onclick="dvSkip()">⏭ 下一題</button><button class="btn" onclick="dvPause()" id="dvpz">⏸ 暫停</button><button class="btn ghost" onclick="driveEnd(true)">⏹ 結束</button></div></div>`;
+  window.scrollTo(0, 0);
   gcEv('drive-start', '乙級行車模式開始 ' + set + '-' + DV.how);
   await dvSay(set === 'calc' ? '計算題口訣，開始。' : DV.how === 'ans' ? '行車模式開始。聽到嗶聲後說答案，選擇題說一、二、三、四。' : '只聽不答模式開始。');
   dvLoop(DV.id);
