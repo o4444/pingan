@@ -482,10 +482,12 @@ const bEsc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&
 let BUGS = [], bugF = "0";
 async function loadBugs(id, st) {
   const box = $("#bugBody"), k = aiKey();
-  if (!k) { box.textContent = "請先在上方 AI 用量卡輸入 USAGE_KEY（同一組密碼），錯誤回報才看得到。"; return; }
+  const ask = msg => { box.className = ""; box.innerHTML = msg + '<br><input id="bugK" class="search" style="max-width:220px" placeholder="USAGE_KEY" autocomplete="off"> <button class="btn" id="bugKs">儲存並讀取</button><br><small class="dim">就是 Cloudflare 後台設的 USAGE_KEY（用量頁書籤網址 ?key= 後面那串），只存在這台裝置。</small>';
+    $("#bugKs").onclick = () => { try { localStorage.setItem("dash-usage-key", $("#bugK").value.trim()); } catch (e) {} loadBugs(); loadAI(); }; };
+  if (!k) { ask("請輸入用量密碼（USAGE_KEY），才看得到錯誤回報："); return; }
   try {
     const r = await fetch(BUG_API + "?key=" + encodeURIComponent(k) + (id ? "&id=" + encodeURIComponent(id) + "&st=" + st : ""), { cache: "no-store" });
-    if (r.status === 403) { box.textContent = "USAGE_KEY 不正確，請在上方 AI 用量卡重新輸入。"; return; }
+    if (r.status === 403) { ask("密碼不正確，請重新輸入 USAGE_KEY："); return; }
     if (!r.ok) throw new Error(r.status);
     BUGS = (await r.json()).bugs || []; renderBugs();
   } catch (e) { box.className = "dim"; box.textContent = "讀不到錯誤回報（" + (e.message || e) + "），等 Worker 部署完成後再按重新整理。"; }
