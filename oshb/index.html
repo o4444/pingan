@@ -2136,7 +2136,7 @@ function unlockView(why) {
   $('#app').innerHTML = `<div class="panel unlock"><h1 style="margin:0 0 6px">🔓 解鎖圖解解析與行車模式・不限次數</h1>${why ? `<p class="enote" style="margin-top:0">${why}</p>` : ''}
   ${isPro() ? '<p class="enote" style="background:var(--okbg);color:var(--ok)">✅ 這台裝置已經解鎖，圖解解析不限次數。感謝支持！</p>' : ''}
   <div class="uprice"><div class="up1"><b>100 元</b><span>起・一次贊助</span></div><div class="up2">沒有使用期限<br>不是月費、不會自動扣款</div></div>
-  <p style="margin:8px 0 0"><b>解鎖後可以：</b></p><ul class="ulist"><li>📐 <b>${MEMO.length} 題法規數據背誦</b>的 ${nFig} 套圖解，<b>不限次數</b>看</li><li>💡 觀念題附的圖解也<b>不限次數</b></li><li>🚗 <b>行車模式不限題數</b>（免費版每天 ${DV_FREE} 題）</li><li>🎁 加碼：同一組解鎖也適用<b>工安／職衛技師小家教</b>（歷屆考卷、AI 批改不限次等）</li><li>之後新增的圖解與題目也包含</li></ul>
+  <p style="margin:8px 0 0"><b>解鎖後可以：</b></p><ul class="ulist"><li>📐 <b>${MEMO.length} 題法規數據背誦</b>的 ${nFig} 套圖解，<b>不限次數</b>看</li><li>💡 觀念題附的圖解也<b>不限次數</b></li><li>🚗 <b>行車模式不限題數</b>（免費版每天 ${DV_FREE} 題）：職安乙級、作業環境監測、就服、淨零碳、空水廢毒全系列共用</li><li>🎁 加碼：同一組解鎖也適用<b>工安／職衛技師小家教</b>（歷屆考卷、AI 批改不限次等）</li><li>之後新增的圖解與題目也包含</li></ul>
   <p style="font-size:14px;margin:6px 0;color:var(--mute)">免費版照樣可用：所有練習題、模擬考、錯題特訓、計算工具與 26 種計算示意圖、行車模式每天 ${DV_FREE} 題；法規圖解免費 ${FIG_FREE} 次（已用 ${Math.min(FIG_FREE, figUsed())} 次）。</p>
   ${UAGREE}
   <div class="row" style="align-items:center"><button class="btn pri dim" id="ugo" onclick="sponsorGo()">🔓 贊助 100 元解鎖</button><small id="ugohint" class="ugohint">↑ 請先勾選上方兩項確認</small></div><div id="ugo2"></div>
@@ -2398,7 +2398,7 @@ document.addEventListener('keydown', e => {
   const m = { '1': 0, '2': 1, '3': 2, '4': 3, a: 0, b: 1, c: 2, d: 3 }[e.key.toLowerCase()]; if (m === undefined || !cur) return;
   if (DV) return; if (mock) mockAns(m); else if (!mock && document.querySelector('.opt:not(:disabled)')) answer(m);
 });
-home();
+if (/^#unlock/.test(location.hash)) { gcEv('unlock-from-' + (location.hash.split('-')[1] || 'other'), '從其他小家教前往贊助'); unlockView('今天的行車模式免費題數用完了。贊助解鎖後，全系列小家教的行車模式都不限題數。'); } else home();
 
 </script>
 <!-- pingan-tools start -->
