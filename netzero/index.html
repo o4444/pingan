@@ -138,6 +138,7 @@ main{padding-bottom:250px}
 .tsw{display:flex;gap:2px;margin:2px 0 6px;background:#fff;border:1px solid #cfd8cf;border-radius:999px;padding:2px;box-shadow:0 2px 6px #0002}
 .tsw button{border:0;background:transparent;font:inherit;font-size:12px;padding:3px 9px;border-radius:999px;cursor:pointer;color:#456}
 .tsw button.on{background:var(--ink);color:#fff;font-weight:700}
+.dvopts{display:grid;gap:8px}.dvopt{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;cursor:pointer}.dvst{font-size:18px;font-weight:900;margin:8px 0}.dvans{min-height:24px;color:var(--mute);margin:8px 0}.dvbox .opt{cursor:default}
 </style>
 </head>
 <body>
@@ -678,7 +679,7 @@ setTimeout(() => { const im = $('#timg'); if (im) im.onclick = tutorToggle; }, 0
 setTimeout(() => { const a = $('#app'), t = $('#tutor'); if (!a || !t) return; const io = window.IntersectionObserver ? new IntersectionObserver(es => t.classList.toggle('hidec', es.some(e => e.isIntersecting))) : null; const f = () => { t.classList.toggle('hide', !!a.querySelector('.unlock')); t.classList.remove('hidec'); if (!io) return; io.disconnect(); const c = a.querySelector('#calcOut'); if (c) io.observe(c.parentElement || c); }; new MutationObserver(f).observe(a, { childList: true }); f(); }, 0);
 
 function setNav(v) { document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
-function go(v) { mock = null; drill = null; if (v === 'home') home(); else if (v === 'rec') records(); else if (v === 'tools') { toolsView(); return; } window.scrollTo(0, 0); }
+function go(v) { if (typeof dvStop === 'function' && DV) { dvStop(); DV = null; } mock = null; drill = null; if (v === 'home') home(); else if (v === 'rec') records(); else if (v === 'tools') { toolsView(); return; } window.scrollTo(0, 0); }
 function pct(o) { return o && o.n ? Math.round(o.c / o.n * 100) : null; }
 
 function weakGens() {
@@ -698,7 +699,8 @@ function home() {
     h += `<button class="ucard" onclick="startUnit('${k}')"><span class="ic">${u.icon}</span><b>${u.name}</b><small>${u.con ? u.con + ' 題' : u.gens.length + ' 種題型'}${p !== null ? ` · 正確率 ${p}%（${S.units[k].n} 題）` : ' · 尚未練習'}</small><div class="bar"><i style="width:${p || 0}%"></i></div></button>`;
   }
   h += `<button class="ucard yel" onclick="startUnit('all')"><span class="ic">🎲</span><b>綜合隨機</b><small>所有考點混著出</small></button>
-  <button class="ucard dark" onclick="startMock()"><span class="ic">📝</span><b>模擬考 10 題</b><small>作答完才公布答案與解析</small></button></div>`;
+  <button class="ucard dark" onclick="startMock()"><span class="ic">📝</span><b>模擬考 10 題</b><small>作答完才公布答案與解析</small></button>
+  <button class="ucard" onclick="driveHome()" style="border:2px solid #f5b700"><span class="ic">🚗</span><b>行車模式</b><small>用聽的練觀念題，開口作答・每天免費 40 題</small></button></div>`;
   const w = weakHtml(); if (w) h += `<div class="panel" style="margin-top:16px"><h2>📌 下次建議複習</h2>${w}</div>`;
   h += toolsHtml() + sponsor() + foot(); $('#app').innerHTML = h; calcRun();
   if (wk.length) { const te = topErr(); say('wave', `歡迎回來！你有 <b>${wk.length}</b> 個考點還沒練熟${te ? `，最常犯的是「${te[0]}」` : ''}。先來錯題特訓吧！`, [['🎯 開始錯題特訓', 'startDrill()']]); }
@@ -974,7 +976,197 @@ function records() {
 }
 function foot() { return `<div class="foot">題目由程式依公式隨機產生，作為練習用途，並非 iPAS 官方題庫；碳費費率、電力係數等制度數值請以<a href="https://www.cca.gov.tw/" target="_blank" rel="noopener">環境部氣候變遷署</a>、<a href="https://www.moeaea.gov.tw/" target="_blank" rel="noopener">經濟部能源署</a>最新公告為準。考試資訊：<a href="https://ipd.nat.gov.tw/ipas/certification/NZ/exam-info" target="_blank" rel="noopener">iPAS 淨零碳規劃管理師</a>。快捷鍵：作答時可按 1–4 或 A–D。　<a href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored">☕ 贊助作者</a></div>`; }
 
+// ---------- 🚗 行車模式（共用版）：手機比對答案，不連 AI，免費不限 ----------
+const DV_P = 'netzero';
+function dvGc(k, t) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: DV_P + '-' + k, title: t, event: true }); } catch (e) { } }
+const DV_FREE = 40, VSR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let DV = null;
+const dvStrip = t => String(t || '').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/[≤≦]/g, '小於等於').replace(/[≥≧]/g, '大於等於').replace(/m³/g, '立方公尺').replace(/℃/g, '度C').replace(/%/g, '%').replace(/\s+/g, ' ').trim();
+function dvCnNum(t) {
+  const D = { 零: 0, 〇: 0, 一: 1, 二: 2, 兩: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 }, U = { 十: 10, 百: 100, 千: 1000, 萬: 10000 };
+  return String(t).replace(/[零〇一二兩三四五六七八九十百千萬]+(點[零〇一二三四五六七八九]+)?/g, m => {
+    const [ip, fp] = m.split('點'); let tot = 0, sec = 0, n = 0;
+    for (const ch of ip) { if (ch in D) n = D[ch]; else { const u = U[ch]; if (u === 10000) { tot += (sec + n) * u; sec = 0; } else sec += (n || 1) * u; n = 0; } }
+    return String(tot + sec + n) + (fp ? '.' + [...fp].map(c => D[c]).join('') : '');
+  });
+}
+const dvNums = t => (dvCnNum(String(t).replace(/,/g, '')).match(/\d+(?:\.\d+)?/g) || []).map(Number);
+function dvPrefs() { try { return Object.assign({ set: 'mix', how: 'ans', r: 1.05 }, JSON.parse(localStorage.getItem(DV_P + '_dvp') || '{}')); } catch (e) { return { set: 'mix', how: 'ans', r: 1.05 }; } }
+function dvVoice() { const vs = speechSynthesis.getVoices(); return vs.find(v => /zh[-_]TW/i.test(v.lang)) || vs.find(v => /zh[-_](Hant|HK)/i.test(v.lang)) || vs.find(v => /^zh/i.test(v.lang)) || null; }
+function dvUnlockTts() { try { if (speechSynthesis.speaking) speechSynthesis.cancel(); speechSynthesis.resume(); const u = new SpeechSynthesisUtterance('。'); u.lang = 'zh-TW'; u.volume = 0.01; speechSynthesis.speak(u); speechSynthesis.getVoices(); } catch (e) { } }
+function dvBeep(f = 880) { try { const a = DV.ac || (DV.ac = new (window.AudioContext || window.webkitAudioContext)()); const o = a.createOscillator(), g = a.createGain(); o.frequency.value = f; g.gain.value = 0.15; o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + 0.18); } catch (e) { } }
+const dvPro = () => { try { return localStorage.getItem('pe_pro') === '1'; } catch (e) { return false; } };
+const dvToday = () => new Date().toLocaleDateString('sv');
+function dvUsed() { try { const o = JSON.parse(localStorage.getItem(DV_P + '_dv') || '{}'); return o.d === dvToday() ? o.n || 0 : 0; } catch (e) { return 0; } }
+function dvAddUse() { try { localStorage.setItem(DV_P + '_dv', JSON.stringify({ d: dvToday(), n: dvUsed() + 1 })); } catch (e) { } }
+const dvLeft = () => dvPro() ? Infinity : Math.max(0, DV_FREE - dvUsed());
+function dvUnlock() { dvGc('drive-unlock', '行車模式點贊助'); location.href = '../oshb/#unlock-' + DV_P; }
+const dvSleep = ms => new Promise(r => setTimeout(r, ms));
+const dvOff = id => !DV || DV.stop || DV.id !== id;
+function dvSay(text) {
+  return new Promise(ok => {
+    if (!DV || DV.stop) return ok();
+    const busy = speechSynthesis.speaking || speechSynthesis.pending; if (busy) speechSynthesis.cancel();
+    const parts = dvStrip(text).split(/(?<=[。！？；\n])/).reduce((a, x) => { const l = a[a.length - 1]; if (l && (l + x).length < 90) a[a.length - 1] = l + x; else if (x.trim()) a.push(x); return a; }, []);
+    let i = 0; const v = dvVoice(), id = DV.id; DV.sayOk = ok;
+    const next = () => {
+      clearTimeout(DV && DV.dog);
+      if (dvOff(id) || i >= parts.length) return ok();
+      const t = parts[i++], u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; if (v) u.voice = v; u.rate = DV.rate;
+      let done = false; const fin = () => { if (done) return; done = true; next(); };
+      u.onend = fin; u.onerror = fin; DV.dog = setTimeout(fin, Math.max(4000, t.length * 380 / DV.rate + 1500));
+      speechSynthesis.resume(); speechSynthesis.speak(u);
+    };
+    setTimeout(next, busy ? 200 : 30);
+  });
+}
+// 收音一次：回傳辨識文字（沒聽到回傳 ''）
+function dvHear(ms) {
+  return new Promise(ok => {
+    if (!DV || DV.stop || !VSR) return ok('');
+    const id = DV.id, r = new VSR(); let txt = '', done = false, to;
+    const end = () => { if (done) return; done = true; clearTimeout(to); r.onresult = r.onend = r.onerror = null; try { r.abort(); } catch (e) { } if (DV) DV.rec = null; ok(txt.trim()); };
+    DV.rec = { end }; r.lang = 'zh-TW'; r.continuous = false; r.interimResults = true;
+    r.onresult = e => { txt = [...e.results].map(x => x[0].transcript).join(''); const a = $('#dvans'); if (a) a.textContent = '🎙 ' + txt; if ([...e.results].some(x => x.isFinal)) setTimeout(end, 150); else { clearTimeout(to); to = setTimeout(end, 2500); } };
+    r.onend = end; r.onerror = ev => { if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') { DV.noMic = 1; } end(); };
+    dvBeep(); dvUi('🎙 請說答案…');
+    try { r.start(); } catch (e) { return end(); }
+    to = setTimeout(end, ms);
+  });
+}
+function dvCmd(t) {
+  if (/結束練習|停止練習/.test(t)) return 'end';
+  if (/再[唸念]一次|重[唸念]|再說一次/.test(t)) return 'repeat';
+  if (/不知道|跳過|不會|忘了/.test(t)) return 'skip';
+  return '';
+}
+function dvChoice(t) {
+  const s = String(t).replace(/\s/g, '').replace(/^(我選|選|答案是|答案|是|第)/, '');
+  const m = s.match(/^[一二三四1234１２３４ABCDabcd壹貳參肆伊衣依兒爾山杉寺]|[一二三四1234]/); if (!m) return -1;
+  const c = m[0]; return '一1１Aa壹伊衣依'.includes(c) ? 0 : '二2２Bb貳兒爾'.includes(c) ? 1 : '三3３Cc參山杉'.includes(c) ? 2 : 3;
+}
+const DV_N = ['一', '二', '三', '四', '五', '六'];
+function dvUnits() { const c = typeof curCert !== 'undefined' ? curCert : null; return Object.entries(UNITS).filter(([k, u]) => !c || c === 'all' || !u.cert || u.cert === c || u.cert === 'com'); }
+const dvConGen = g => /^(c_|con)/.test(g);
+const dvIsCon = u => !!u.con || u.gens.some(dvConGen);
+function dvMk(q, seen, out) {
+  const s = dvStrip(q.stem); if (!q.opts || q.multi || seen.has(s)) return false; seen.add(s);
+  const o = q.opts.map(x => x.text), c = q.opts.findIndex(x => x.correct); if (c < 0 || o.length > 6) return true;
+  const a = o[c], ex = dvStrip((q.formula && q.formula.plain && q.formula.plain !== '—') ? q.formula.plain : (q.answer || ''));
+  const allNum = o.every(t => /^\s*\d/.test(dvStrip(t)));
+  if (allNum && dvNums(a).length) out.push({ kind: 'num', q: q.stem, a, nums: dvNums(String(a).replace(/（[^）]*）|\([^)]*\)/g, '')), or: /或/.test(a), ex });
+  else out.push({ kind: 'mc', q: q.stem, opts: o, c, a, ex });
+  return true;
+}
+function dvConItems(keys) {
+  const out = [], seen = new Set();
+  dvUnits().filter(([k, u]) => dvIsCon(u) && (!keys || keys.includes(k))).forEach(([k, u]) => u.gens.filter(g => u.con || dvConGen(g)).forEach(g => {
+    const ck = g.replace(/^c_/, '');
+    if (typeof CB === 'object' && CB && CB[ck] && typeof conceptQ === 'function') { CB[ck].forEach((x, i) => { try { dvMk(conceptQ(ck, i), seen, out); } catch (e) { } }); return; }
+    const target = u.con || 400; let got = 0, miss = 0;
+    while (got < target && miss < 60) { let q; try { q = makeQuestion(g); } catch (e) { break; } if (dvMk(q, seen, out)) { got++; miss = 0; } else miss++; }
+  }));
+  return out;
+}
+function dvCalcItems() {
+  const out = [], seen = new Set();
+  dvUnits().filter(([k, u]) => !u.con).forEach(([k, u]) => u.gens.forEach(g => { if (dvConGen(g) || seen.has(g)) return; seen.add(g); try { const q = makeQuestion(g); if (q.formula && q.formula.mnemonic && q.formula.expr && q.formula.expr !== '—') out.push({ kind: 'calc', q: dvStrip(q.title), expr: dvStrip(q.formula.expr), a: dvStrip(q.formula.mnemonic) }); } catch (e) { } }));
+  return out;
+}
+function dvItems(set) { return shuffle(set === 'calc' ? dvCalcItems() : dvConItems(set === 'con' ? null : [set])); }
+function dvUi(st) { const e = $('#dvst'); if (e) e.textContent = st; }
+function driveHome() {
+  setNav(''); dvStop(); DV = null; mock = null; if (typeof drill !== 'undefined') drill = null; const p = dvPrefs(), left = dvLeft();
+  const us = dvUnits(), cons = us.filter(([k, u]) => dvIsCon(u)), hasCalc = us.some(([k, u]) => !u.con && u.gens.some(g => !dvConGen(g)));
+  if (p.set !== 'con' && p.set !== 'calc' && !cons.some(([k]) => k === p.set)) p.set = 'con';
+  const opt = (n, v, cur, t) => `<label class="dvopt"><input type="radio" name="${n}" value="${v}" ${cur === v ? 'checked' : ''}> ${t}</label>`;
+  const tot = cons.reduce((s, [k, u]) => s + (u.con || 0), 0);
+  $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">🚗 行車模式</h1><p class="sub">題目念給你聽，聽到「嗶」直接說答案，手機自動判對錯、念解析。<b>開車時請把手機固定好，不要看或操作螢幕。</b></p>
+  <h3>練哪些題目</h3><div class="dvopts">${opt('set', 'con', p.set, `🔀 全部觀念題${tot ? `（${tot} 題）` : ''}`)}${cons.length > 1 ? cons.map(([k, u]) => opt('set', k, p.set, `${u.icon || ''} ${u.name}${u.con ? `（${u.con} 題）` : ''}`)).join('') : ''}${hasCalc ? opt('set', 'calc', p.set, '🧮 計算題口訣（只念不考）') : ''}</div>
+  <h3>作答方式</h3><div class="dvopts">${opt('how', 'ans', p.how, '🎙 開口作答：數字題說數字，選擇題說「一、二、三、四」')}${opt('how', 'listen', p.how, '👂 只聽不答：念題目、停 3 秒、念答案（搭車、不方便說話時）')}</div>
+  <h3>語速</h3><input type="range" id="dvR" min="0.8" max="1.5" step="0.05" value="${p.r}" style="width:100%">
+  <p style="font-size:14px;color:var(--mute)">每題約 20～35 秒。${dvPro() ? '已解鎖：不限題數。' : `免費版每天 ${DV_FREE} 題（約 20 分鐘），今天還剩 <b>${left}</b> 題；贊助 100 元起解鎖後不限，全系列小家教共用。`}${VSR ? '' : '<br>⚠️ 這個瀏覽器不支援語音辨識，會自動用「只聽不答」。建議用 Chrome（Android）或 Safari（iPhone）。'}</p>
+  <div class="row"><button class="btn pri" onclick="driveStart()" ${left ? '' : 'disabled'}>▶ 開始</button><button class="btn" onclick="dvTest()">🔊 測試聲音</button>${left ? '' : '<button class="btn yel" onclick="dvUnlock()">今天額度用完：贊助解鎖</button>'}</div>
+  <p id="dvtest" style="font-size:14px"></p>
+  <p style="font-size:13px;color:var(--mute)">語音指令：「再念一次」「不知道」「結束練習」。車用藍牙建議設為媒體音訊；第一次使用請允許麥克風。</p></div>` + foot();
+  window.scrollTo(0, 0); dvGc('drive-open', '行車模式頁');
+}
+function dvTest() { dvUnlockTts(); const u = new SpeechSynthesisUtterance('聲音測試，聽得到就可以開始練習。'); u.lang = 'zh-TW'; const v = dvVoice(); if (v) u.voice = v; u.rate = +$('#dvR').value; setTimeout(() => speechSynthesis.speak(u), 150); $('#dvtest').textContent = v ? '🔊 播放中…聽不到請調高媒體音量。' : '⚠️ 找不到中文語音：請到手機設定的「文字轉語音」下載中文（台灣）。'; dvGc('drive-tts-test', '行車模式測試聲音'); }
+async function driveStart() {
+  const set = (document.querySelector('input[name=set]:checked') || {}).value || 'con', how = (document.querySelector('input[name=how]:checked') || {}).value || 'ans', r = +$('#dvR').value;
+  try { localStorage.setItem(DV_P + '_dvp', JSON.stringify({ set, how, r })); } catch (e) { }
+  dvUnlockTts();
+  DV = { id: Date.now(), set, how: VSR && set !== 'calc' ? how : 'listen', rate: r, list: dvItems(set), i: 0, ok: 0, n: 0, wrong: [], stop: false };
+  try { const D0 = DV; navigator.wakeLock.request('screen').then(l => { if (DV === D0) D0.lock = l; else l.release(); }).catch(() => { }); } catch (e) { }
+  const tu = $('#tutor'); if (tu) tu.style.display = 'none';
+  $('#app').innerHTML = `<div class="panel dvbox"><div class="badges"><span class="bd lv" id="dvno">準備中</span><span class="bd" id="dvsc"></span></div><div class="dvst" id="dvst">準備中…</div><div class="stem" id="dvq"></div><div id="dvopt"></div><div class="dvans" id="dvans"></div><div id="dvex"></div>
+  <div class="row"><button class="btn" onclick="dvSkip()">⏭ 下一題</button><button class="btn" onclick="dvPause()" id="dvpz">⏸ 暫停</button><button class="btn ghost" onclick="driveEnd(true)">⏹ 結束</button></div></div>`;
+  window.scrollTo(0, 0);
+  dvGc('drive-start', '行車模式開始 ' + set + '-' + DV.how);
+  await dvSay(set === 'calc' ? '計算題口訣，開始。' : DV.how === 'ans' ? '行車模式開始。聽到嗶聲後說答案，選擇題說一、二、三、四。' : '只聽不答模式開始。');
+  dvLoop(DV.id);
+}
+async function dvLoop(id) {
+  while (!dvOff(id)) {
+    while (DV.pause && !dvOff(id)) await dvSleep(300);
+    if (dvOff(id)) return;
+    if (DV.i >= DV.list.length) return driveEnd();
+    if (!dvLeft()) { dvGc('drive-quota', '行車模式免費額度用完'); await dvSay(`今天的免費額度 ${DV_FREE} 題用完了，明天可以再聽。贊助後不限次數。`); return driveEnd(false, true); }
+    const it = DV.list[DV.i]; DV.skip = false; it.pick = null; await dvAsk(it, id);
+    if (dvOff(id)) return;
+    if (DV.pause) continue;
+    DV.i++; dvAddUse(); await dvSleep(500);
+  }
+}
+async function dvAsk(it, id) {
+  const opts = it.kind === 'mc' ? it.opts.map((o, j) => `${DV_N[j]}、${dvStrip(o)}。`).join('') : '';
+  $('#dvno').textContent = `第 ${DV.i + 1} 題`; $('#dvsc').textContent = DV.n ? `答對 ${DV.ok} / ${DV.n}` : (dvPro() ? '' : `今天剩 ${dvLeft()} 題`);
+  $('#dvq').textContent = dvStrip(it.q); $('#dvans').textContent = ''; $('#dvex').innerHTML = '';
+  $('#dvopt').innerHTML = it.kind === 'mc' ? `<div class="opts">${it.opts.map((o, j) => `<div class="opt" data-i="${j}"><span class="k">${DV_N[j]}</span><span>${o}</span></div>`).join('')}</div>` : '';
+  if (it.kind === 'calc') { dvUi('🔊 念口訣'); $('#dvex').innerHTML = `<div class="formula">${esc0(it.expr)}</div><p><b>口訣：</b>${it.a}</p>`; await dvSay(`${it.q}。口訣：${it.a}`); return; }
+  let tries = 0;
+  for (; ;) {
+    dvUi('🔊 念題目'); await dvSay(dvStrip(it.q) + (opts ? '。' + opts : ''));
+    if (dvOff(id) || DV.skip) return;
+    if (DV.how === 'listen') { dvUi('🤔 想一想…'); await dvSleep(3000); if (dvOff(id) || DV.skip) return; return dvReveal(it, null, id); }
+    const t = await dvHear(9000); if (dvOff(id) || DV.skip) return;
+    if (DV.noMic) { DV.how = 'listen'; await dvSay('沒有麥克風權限，改成只聽不答。'); return dvReveal(it, null, id); }
+    const c = dvCmd(t);
+    if (c === 'end') return driveEnd(true);
+    if (c === 'repeat') continue;
+    if (c === 'skip' || (!t && tries)) return dvReveal(it, false, id);
+    let ok = null;
+    if (it.kind === 'num') { const h = dvNums(t); if (h.length) ok = it.nums.every(n => h.some(x => Math.abs(x - n) < 1e-9)); }
+    else { const j = dvChoice(t); if (j >= 0) { ok = j === it.c; it.pick = j; } }
+    if (ok === null) { if (tries++) return dvReveal(it, false, id); await dvSay(t ? '沒聽清楚，請再說一次。' : '沒有聽到，請再說一次。'); if (dvOff(id)) return; continue; }
+    return dvReveal(it, ok, id);
+  }
+}
+async function dvReveal(it, ok, id) {
+  if (ok !== null) { DV.n++; if (ok) DV.ok++; else DV.wrong.push(it); }
+  if (it.kind === 'mc') document.querySelectorAll('#dvopt .opt').forEach((b, j) => { if (j === it.c) b.classList.add('ok'); else if (j === it.pick) b.classList.add('ng'); });
+  $('#dvex').innerHTML = `<p><b>答案：${it.a}</b></p><p>${it.ex || ''}</p>${it.src ? `<p style="font-size:13px;color:var(--mute)">${it.src}</p>` : ''}`;
+  $('#dvsc').textContent = DV.n ? `答對 ${DV.ok} / ${DV.n}` : '';
+  dvBeep(ok ? 1200 : ok === false ? 440 : 880); dvUi('🔊 念答案與解析');
+  const ans = it.kind === 'mc' ? `${DV_N[it.c]}，${dvStrip(it.a)}` : dvStrip(it.a);
+  await dvSay((ok ? '答對了。' : ok === false ? '答錯了，答案是' + ans + '。' : '答案是' + ans + '。') + (it.ex ? dvStrip(it.ex) : ''));
+}
+function esc0(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+function dvSkip() { if (!DV) return; DV.skip = true; try { speechSynthesis.cancel(); } catch (e) { } if (DV.rec) DV.rec.end(); if (DV.sayOk) DV.sayOk(); }
+function dvPause() { if (!DV) return; DV.pause = !DV.pause; $('#dvpz').textContent = DV.pause ? '▶ 繼續' : '⏸ 暫停'; if (DV.pause) { dvSkip(); DV.i--; dvUi('⏸ 已暫停'); } }
+function dvStop() { if (!DV) return; DV.stop = true; try { speechSynthesis.cancel(); } catch (e) { } if (DV.rec) DV.rec.end(); try { DV.lock && DV.lock.release(); } catch (e) { } const tu = $('#tutor'); if (tu) tu.style.display = ''; }
+function driveEnd(early, quota) {
+  if (!DV) return; const D = DV; dvStop(); DV = null;
+  dvGc('drive-end', '行車模式結束');
+  let h = `<div class="panel"><h1 style="margin-top:0">🚗 行車模式${quota ? '：今天的免費額度用完了' : '結束'}</h1>${D.n ? `<div class="stat"><div><b>${D.ok}/${D.n}</b><small>答對題數</small></div><div><b>${D.i}</b><small>聽完題數</small></div></div>` : `<p>這次聽了 ${D.i} 題。</p>`}`;
+  if (D.wrong.length) h += `<h2>答錯的題目</h2>` + D.wrong.map(w => `<details class="rv"><summary>✘ ${dvStrip(w.q)}</summary><p><b>答案：${w.a}</b></p><p>${w.ex || ''}</p></details>`).join('');
+  if (quota) h += `<p>免費版每天 ${DV_FREE} 題（約 20 分鐘），明天會重新計算。贊助 100 元起解鎖後不限次數，全系列小家教共用同一組解鎖。</p><div class="row"><button class="btn yel" onclick="dvUnlock()">💛 贊助解鎖</button></div>`;
+  h += `<div class="row"><button class="btn pri" onclick="driveHome()">再練一回</button><button class="btn ghost" onclick="go('home')">回首頁</button></div></div>` + sponsor() + foot();
+  $('#app').innerHTML = h; window.scrollTo(0, 0);
+}
+
 document.addEventListener('keydown', e => {
+  if (DV) return;
   if (e.target && e.target.closest && e.target.closest('input,select,textarea')) return;
   const m = { '1': 0, '2': 1, '3': 2, '4': 3, a: 0, b: 1, c: 2, d: 3 }[e.key.toLowerCase()]; if (m === undefined || !cur) return;
   if (mock && cur.chosen == null) mockAns(m); else if (!mock && document.querySelector('.opt:not(:disabled)')) answer(m);
