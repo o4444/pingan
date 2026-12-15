@@ -164,12 +164,82 @@ details.more[open]>summary{border-bottom:1px solid var(--line);margin-bottom:6px
 .bkres{border-radius:10px;padding:10px 12px;margin:10px 0;font-weight:700}.bkres.ok{background:var(--okbg)}.bkres.ng{background:var(--ngbg)}
 .bkgrid div{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:8px}.bkgrid button{padding:6px 0;border:1px solid var(--line);border-radius:6px;background:#f2f3f6;font:inherit;font-size:12px}.bkgrid button.on{background:#dbe8ff}.bkgrid button.cur{outline:2px solid var(--ink)}
 .bkhero{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--ink);color:#fff;border:0;border-radius:14px;padding:14px 16px;margin:0 0 16px;font:inherit;cursor:pointer}.bkhero>span:first-child{font-size:32px}.bkhero b{display:block;font-size:18px}.bkhero small{display:block;opacity:.85;font-size:13px;margin-top:2px}.bkhero>span:last-child{margin-left:auto;font-size:28px}
-@media(max-width:430px){nav{gap:0}nav button{padding:6px 7px}}
+@media(max-width:430px){nav{gap:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}nav::-webkit-scrollbar{display:none}nav button{padding:6px 3px;font-size:14px;white-space:nowrap;flex:none}}
+html.wkon,html.wkon body{overflow:hidden}
+#wk{position:fixed;inset:0;z-index:2147483000;overflow:auto;background:#fff;color:#222;font:13px/1.55 "Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;-webkit-text-size-adjust:100%}
+#wk *{box-sizing:border-box}
+#wk table{border-collapse:collapse;width:100%}
+#wk .wkg{color:#777}
+#wk .wkb{font:inherit;font-size:12px;background:#f4f4f4;border:1px solid #bbb;border-radius:2px;padding:3px 10px;cursor:pointer;color:#222}
+#wk .wkb:disabled{opacity:.5}
+#wk .wkb{white-space:nowrap}
+#wk .wktabs{white-space:nowrap;overflow:hidden}
+#wk .wkgrid td:last-child{min-width:84px}
+#wk .wkbox{display:inline-block;width:14px;height:14px;border:1px solid #888;margin-right:6px;vertical-align:-2px;font-size:11px;line-height:12px;text-align:center;background:#fff}
+#wk .wkopt{cursor:pointer;padding:2px 0}
+#wk .wkopt.ok{color:#1e7b34}
+#wk .wkopt.ng{color:#b42318;text-decoration:line-through}
+#wk .wkok{color:#1e7b34}
+#wk .wkng{color:#b42318}
+#wk .wkans{margin-top:4px;padding:4px 6px;background:#f7f7f7;border-left:3px solid #bbb}
+#wk .wkex{margin-top:4px;font-size:12px;color:#666}
+#wk .wkendm{margin:10px 0;padding:8px;border:1px dashed #aaa;background:#fafafa}
+#wk .wkbar{display:flex;gap:14px;align-items:center;padding:6px 12px;background:#f3f3f3;border-bottom:1px solid #d6d6d6;font-size:13px;user-select:none;position:relative;flex-wrap:wrap}
+#wk .wkmn{cursor:pointer;padding:0 4px}
+#wk .wkdrop{position:absolute;top:30px;left:8px;background:#fff;border:1px solid #bbb;box-shadow:0 2px 6px #0002;z-index:2;min-width:120px}
+#wk .wkdrop div{padding:6px 14px;cursor:pointer}
+#wk .wkdrop div:hover{background:#eee}
+#wk .wktoast{position:fixed;right:14px;bottom:34px;background:#333;color:#fff;padding:4px 10px;font-size:12px;opacity:0;transition:opacity .3s}
+#wk.wk-insp{background:#e9ecef}
+#wk.wk-insp .wkbar{background:#3d4752;color:#e8e8e8;border:0}
+#wk.wk-insp .wkbar .wkg{color:#b8c0c8}
+#wk .wkpaper{max-width:980px;margin:14px auto;background:#fff;border:1px solid #d0d4d8;padding:16px}
+#wk .wkpaper h2{font-size:17px;text-align:center;margin:0 0 10px}
+#wk .wkmeta td{border:1px solid #c8c8c8;padding:4px 6px}
+#wk .wkmeta td:nth-child(odd){background:#f3f5f7;width:80px}
+#wk .wkt{margin-top:10px}
+#wk .wkt th{background:#e9edf1;border:1px solid #c8c8c8;padding:4px;font-weight:normal}
+#wk .wkt td{border:1px solid #c8c8c8;padding:6px;vertical-align:top}
+#wk .wkfoot{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:12px;color:#555}
+#wk tr.wkcur td{background:#fffef5}
+#wk .wkrib{padding:6px 12px;border-bottom:1px solid #ddd;color:#555;font-size:12px;white-space:nowrap;overflow:hidden}
+#wk .wkfx{display:flex;align-items:center;border-bottom:1px solid #ccc;font-size:12px}
+#wk .wkfx span{width:60px;padding:3px 6px;border-right:1px solid #ccc}
+#wk .wkfx i{padding:0 8px;color:#888;border-right:1px solid #ccc}
+#wk .wkfx div{padding:3px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+#wk .wkgrid{padding-bottom:40px}
+#wk .wkgrid th{background:#f0f0f0;border:1px solid #d4d4d4;font-weight:normal;color:#555;padding:2px 4px;font-size:12px}
+#wk .wkgrid tbody th{width:32px;text-align:center}
+#wk .wkgrid td{border:1px solid #e1e1e1;padding:3px 6px;vertical-align:top;min-width:40px;height:22px}
+#wk .wkgrid td:nth-child(3){min-width:180px}
+#wk .wkgrid tr.wkhrow td{background:#f7f7f7}
+#wk .wktabs{position:sticky;bottom:0;display:flex;gap:2px;align-items:center;background:#f3f3f3;border-top:1px solid #ccc;padding:3px 8px;font-size:12px}
+#wk .wktabs span{padding:2px 10px}
+#wk .wktabs span.on{background:#fff;border:1px solid #ccc;border-top:0;font-weight:bold}
+#wk .wkruler{height:14px;background:repeating-linear-gradient(90deg,#ddd 0 1px,transparent 1px 10px) #f8f8f8;border-bottom:1px solid #ddd}
+#wk .wkdesk{background:#e6e6e6;padding:18px 8px 50px;min-height:calc(100vh - 120px)}
+#wk .wkpage{max-width:760px;margin:0 auto;background:#fff;box-shadow:0 1px 4px #0003;padding:48px 56px;font-family:"PMingLiU","新細明體","Noto Serif TC",serif;font-size:14px}
+#wk .wkpage h2{text-align:center;font-size:18px;margin:0 0 14px}
+#wk .wkpage p{margin:4px 0}
+#wk .wkpage .wkind{padding-left:2em}
+#wk .wkpage .wkcur{background:#fffef0}
+@media(max-width:600px){#wk .wkpage{padding:22px 16px}#wk .wkpaper{margin:6px;padding:10px}#wk .wkt th:last-child,#wk .wkt td:last-child{width:52px}}
+.wkpicks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.wkpick{display:flex;flex-direction:column;gap:4px;border:2px solid #d8dde6;border-radius:12px;padding:10px;cursor:pointer;background:#fff}
+.wkpick:has(input:checked){border-color:#14213d;background:#fffbea}
+.wkpick input{position:absolute;opacity:0}
+.wkpick small{color:#555;font-size:13px}
+.wkmini{display:block;height:64px;border:1px solid #ccc;border-radius:4px;background:#fff;position:relative;overflow:hidden}
+.wkmini i{display:block;height:8px;margin:6px 8px 0;background:#e3e3e3}
+.wkm-insp{background:#e9ecef}.wkm-insp i:first-child{margin:0;height:12px;background:#3d4752}
+.wkm-sheet{background:repeating-linear-gradient(90deg,#fff 0 30px,#ddd 30px 31px),#fff}.wkm-sheet i{background:#cfcfcf;height:1px;margin:10px 0 0}
+.wkm-doc{background:#e6e6e6}.wkm-doc i{background:#fff;margin:0 18px;height:16px}.wkm-doc i:first-child{margin-top:6px}
+.wktip{margin-top:14px;font-size:14px;background:#f5f7fa;border-radius:10px;padding:10px 12px;line-height:1.7}
 </style>
 </head>
 <body>
 <header><div class="hwrap"><div class="logo" onclick="go('home')">⛑️ 職安乙級陪考小家教 <span class="tag">BETA</span></div>
-<nav><button data-v="home" onclick="go('home')">練習</button><button data-v="mock" onclick="startMock()">模擬考</button><button data-v="drive" onclick="driveHome();gcEv('nav-drive','導覽列行車模式')">🚗 行車</button><button data-v="tools" onclick="go('tools')">計算工具</button><button data-v="rec" onclick="go('rec')">學習紀錄</button></nav></div><div class="stripe"></div></header>
+<nav><button data-v="home" onclick="go('home')">練習</button><button data-v="mock" onclick="startMock()">模擬考</button><button data-v="drive" onclick="driveHome();gcEv('nav-drive','導覽列行車模式')">🚗 行車</button><button data-v="work" onclick="wkHome();gcEv('nav-work','導覽列認真工作')">💼 認真工作</button><button data-v="tools" onclick="go('tools')">計算工具</button><button data-v="rec" onclick="go('rec')">學習紀錄</button></nav></div><div class="stripe"></div></header>
 <main id="app"></main>
 <!--SERIES-START-->
 <style>
@@ -2552,6 +2622,162 @@ function bkMockEnd(timeout) {
   <div class="row"><button class="btn pri" onclick="bkStart('wrong','seq')">練錯題本</button><button class="btn" onclick="bkMock()">再考一次</button><button class="btn ghost" onclick="bankHome()">回題庫</button></div></div>` + sponsor() + foot();
   window.scrollTo(0, 0);
 }
+
+// ===== 💼 認真工作模式：偽裝成工作畫面練題（巡檢表／試算表／會議紀錄）＋老闆鍵 =====
+const wkE = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const wkShuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const wkMD = () => { const d = new Date(); return String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0'); };
+const wkDate = () => { const d = new Date(); return (d.getFullYear() - 1911) + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0'); };
+const WK_STY = {
+  insp: { n: '每日巡檢紀錄表', d: '像公司內部系統的自動檢查表單，題目是檢查項目、選項是勾選欄', t: () => '每日自動檢查紀錄表｜內部作業系統' },
+  sheet: { n: '試算表', d: '欄號 A、B、C、列號 1、2、3，題目在儲存格裡，下方有工作表分頁', t: () => '巡檢統計_' + wkMD() + '.xlsx' },
+  doc: { n: '會議紀錄文件', d: '白色 A4 文件頁，題目寫成「案由」，選項是「說明」，答案是「決議」', t: () => '職安衛委員會會議紀錄_' + wkMD() + '.docx' }
+};
+const WK_ICO = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect x="1" y="1" width="14" height="14" rx="2" fill="#fff" stroke="#888"/><path d="M1 5.5h14M1 10h14M5.5 1v14M10.5 1v14" stroke="#aaa"/></svg>');
+let WK = null;
+const wkPrefs = () => { try { return JSON.parse(localStorage.getItem('wk_pref') || '{}'); } catch (e) { return {}; } };
+function wkHome() {
+  if (WK) wkExit(true);
+  if (typeof setNav === 'function') setNav('work');
+  const p = wkPrefs(), sty = WK_STY[p.sty] ? p.sty : 'insp', src = WK_SRC.some(s => s[0] === p.src) ? p.src : WK_SRC[0][0], n = p.n || 20;
+  const card = k => `<label class="wkpick"><input type="radio" name="wksty" value="${k}" ${k === sty ? 'checked' : ''}><span class="wkmini wkm-${k}"><i></i><i></i><i></i><i></i></span><b>${WK_STY[k].n}</b><small>${WK_STY[k].d}</small></label>`;
+  $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">💼 認真工作模式</h1>
+  <p class="sub">畫面會變成像在處理公事的樣子，其實是在練題。作答紀錄照常保存。</p>
+  <h3 style="margin:14px 0 8px">選一種認真樣式</h3><div class="wkpicks">${Object.keys(WK_STY).map(card).join('')}</div>
+  <div class="row" style="margin-top:14px;gap:10px;flex-wrap:wrap"><label style="font-size:14px">題目來源<br><select id="wksrc" class="nsel">${WK_SRC.map(s => `<option value="${s[0]}" ${s[0] === src ? 'selected' : ''}>${s[1]}</option>`).join('')}</select></label>
+  <label style="font-size:14px">題數<br><select id="wkn" class="nsel">${[10, 20, 50].map(x => `<option ${x === n ? 'selected' : ''}>${x}</option>`).join('')}</select></label></div>
+  <div class="row" style="margin-top:14px"><button class="btn primary" onclick="wkStart()">開始認真工作 ▶</button></div>
+  <div class="wktip"><b>🙈 老闆鍵</b>：點最上面那條的「<b>⟳</b>」（看起來像重新整理）、按 <b>Esc</b>，或<b>連點兩下最上面那一條</b>，馬上變成填好的正常表單，題目全部藏起來；<b>再點一次 ⟳ 就切回題目</b>。<br><b>離開</b>：點偽裝畫面裡的「檔案 → 關閉」或頁尾「關閉」。<br>電腦可用數字鍵 1～4 作答、Enter 下一題。</div></div>`;
+  gcEv('work-open', '認真工作模式');
+  window.scrollTo(0, 0);
+}
+async function wkStart() {
+  const sty = (document.querySelector('input[name=wksty]:checked') || {}).value || 'insp', src = $('#wksrc').value, n = +$('#wkn').value || 20;
+  try { localStorage.setItem('wk_pref', JSON.stringify({ sty, src, n })); } catch (e) { }
+  let items; try { items = await wkItems(src); } catch (e) { alert('題目載入失敗，請檢查網路後再試一次。'); return; }
+  items = wkShuf(items).slice(0, n); if (!items.length) { alert('這個範圍目前沒有題目。'); return; }
+  const ico = document.querySelector('link[rel~=icon]');
+  WK = { sty, list: items, i: 0, pick: [], rev: false, n: 0, ok: 0, blank: false, done: [], title: document.title, ico: ico ? ico.getAttribute('href') : null, menu: false };
+  let ov = document.getElementById('wk'); if (!ov) { ov = document.createElement('div'); ov.id = 'wk'; document.body.appendChild(ov); }
+  document.title = WK_STY[sty].t();
+  let l = document.querySelector('link[rel~=icon]'); if (!l) { l = document.createElement('link'); l.rel = 'icon'; document.head.appendChild(l); } l.setAttribute('href', WK_ICO);
+  document.documentElement.classList.add('wkon');
+  document.addEventListener('keydown', wkKey, true);
+  gcEv('work-start-' + sty, '認真工作開始：' + WK_STY[sty].n);
+  wkDraw();
+}
+function wkExit(silent) {
+  document.removeEventListener('keydown', wkKey, true);
+  const ov = document.getElementById('wk'); if (ov) ov.remove();
+  document.documentElement.classList.remove('wkon');
+  if (WK) { document.title = WK.title; const l = document.querySelector('link[rel~=icon]'); if (l) { if (WK.ico) l.setAttribute('href', WK.ico); else l.remove(); } }
+  WK = null; if (!silent) { gcEv('work-exit', '認真工作離開'); wkBack(); }
+}
+function wkBoss() { if (!WK) return; WK.blank = !WK.blank; WK.menu = false; if (WK.blank) gcEv('work-boss', '老闆鍵'); wkDraw(); }
+function wkKey(e) {
+  if (!WK) return;
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); return wkBoss(); }
+  if (WK.blank) return;
+  const it = WK.list[WK.i]; if (!it) return;
+  if (/^[1-4]$/.test(e.key) && it.o && !WK.rev) { e.preventDefault(); e.stopPropagation(); return wkPick(+e.key - 1); }
+  if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); if (WK.rev) wkNext(); else if (it.o && it.multi && WK.pick.length) wkOk(); else if (!it.o) wkShow(); }
+}
+function wkPick(k) {
+  const it = WK.list[WK.i]; if (WK.rev || !it.o) return;
+  if (it.multi) { WK.pick = WK.pick.includes(k) ? WK.pick.filter(x => x !== k) : WK.pick.concat(k); return wkDraw(); }
+  WK.pick = [k]; wkOk();
+}
+function wkOk() {
+  const it = WK.list[WK.i]; if (!WK.pick.length) return;
+  const a = it.a.slice().sort().join(), p = WK.pick.slice().sort().join(), ok = a === p;
+  WK.rev = true; WK.n++; if (ok) WK.ok++; it.res = ok; if (it.rec) it.rec(ok); wkDraw();
+}
+function wkShow() { WK.rev = true; wkDraw(); }
+function wkSelf(ok) { const it = WK.list[WK.i]; if (it.res != null) return; WK.n++; if (ok) WK.ok++; it.res = ok; if (it.rec) it.rec(ok); wkNext(); }
+function wkNext() {
+  const it = WK.list[WK.i]; if (!it.o && it.res == null) { it.res = null; }
+  it.pickDone = WK.pick.slice(); WK.done.push(it); WK.i++; WK.pick = []; WK.rev = false;
+  if (WK.i >= WK.list.length) { WK.end = true; gcEv('work-end', '認真工作完成'); }
+  wkDraw();
+  const c = document.querySelector('#wk .wkcur'); if (c) c.scrollIntoView({ block: 'center' });
+}
+function wkMenu() { WK.menu = !WK.menu; wkDraw(); }
+function wkSaveFake() { const t = document.getElementById('wktoast'); if (t) { t.textContent = '已暫存 ' + new Date().toTimeString().slice(0, 5); t.style.opacity = 1; setTimeout(() => { t.style.opacity = 0; }, 1500); } }
+const WK_FAKE = [['消防栓箱外觀及水帶', '外觀正常、水帶無破損'], ['緊急照明燈', '測試按鈕作動正常'], ['安全門及逃生通道', '無堆放雜物、門可順暢開啟'], ['滅火器壓力表', '指針在綠色範圍'], ['堆高機煞車及喇叭', '作動正常'], ['局部排氣裝置', '氣罩吸氣正常、風管無破損'], ['電氣箱門及接地', '箱門關閉、接地線完整'], ['防護具櫃', '安全帽、護目鏡數量足夠'], ['化學品標示', 'GHS 標示完整、SDS 在現場'], ['施工架護欄', '上欄杆、中欄杆、腳趾板完整']];
+// 每種樣式的一列：題目（或偽裝資料）
+function wkOpts(it, idx, mk) {
+  return it.o.map((t, k) => {
+    const on = (idx === WK.i ? WK.pick : it.pickDone || []).includes(k), rev = idx < WK.i || WK.rev;
+    let st = ''; if (rev) { if (it.a.includes(k)) st = 'ok'; else if (on) st = 'ng'; }
+    return mk(t, k, on, st, rev);
+  }).join('');
+}
+function wkRes(it, idx) {
+  const rev = idx < WK.i || WK.rev; if (!rev) return '';
+  if (it.o) return (it.res ? '<span class="wkok">合格</span>' : '<span class="wkng">待改善</span>') + (it.multi ? ' <small>（複選）</small>' : '');
+  return it.res === true ? '<span class="wkok">已確認</span>' : it.res === false ? '<span class="wkng">再議</span>' : '';
+}
+function wkAct(it, idx) {
+  if (idx !== WK.i) return '';
+  if (it.o) { if (!WK.rev) return it.multi ? `<button class="wkb" onclick="wkOk()" ${WK.pick.length ? '' : 'disabled'}>確認</button> <small class="wkg">複選：勾完按確認</small>` : ''; return `<button class="wkb" onclick="wkNext()">下一項 ›</button>`; }
+  if (!WK.rev) return `<button class="wkb" onclick="wkShow()">填寫</button>`;
+  return `<button class="wkb" onclick="wkSelf(true)">✔ 符合</button> <button class="wkb" onclick="wkSelf(false)">✘ 待改善</button>`;
+}
+function wkAns(it, idx) {
+  const rev = idx < WK.i || WK.rev; if (!rev) return '';
+  const a = it.o ? '' : `<div class="wkans">${wkE(it.ans).replace(/\n/g, '<br>')}</div>`;
+  return a + (it.ex ? `<div class="wkex">${wkE(it.ex)}</div>` : '');
+}
+function wkRows() { const s = Math.max(0, WK.i - 4); return WK.list.slice(s, Math.min(WK.list.length, WK.i + 1)).map((it, j) => [it, s + j]); }
+function wkDraw() {
+  const ov = document.getElementById('wk'); if (!ov || !WK) return;
+  ov.className = 'wk-' + WK.sty;
+  ov.innerHTML = WK.sty === 'insp' ? wkInsp() : WK.sty === 'sheet' ? wkSheet() : wkDoc();
+  const hd = document.getElementById('wkhd'); if (hd) hd.ondblclick = e => { if (!e.target.closest('.wkre')) wkBoss(); };
+}
+function wkEndMsg() { return WK.end ? `<div class="wkendm">本批 ${WK.list.length} 項已完成：合格 ${WK.ok}／${WK.n}　<button class="wkb" onclick="wkStart()">再開一批</button> <button class="wkb" onclick="wkExit()">關閉</button></div>` : ''; }
+function wkInsp() {
+  const rows = WK.blank ? WK_FAKE.map((f, i) => `<tr><td>${i + 1}</td><td>${f[0]}</td><td><span class="wkbox on">✔</span> 合格</td><td>${f[1]}</td></tr>`).join('') :
+    wkRows().map(([it, idx]) => `<tr class="${idx === WK.i ? 'wkcur' : ''}"><td>${idx + 1}</td><td>${wkE(it.q)}</td><td>${it.o ? wkOpts(it, idx, (t, k, on, st, rev) => `<div class="wkopt ${st}" ${rev ? '' : `onclick="wkPick(${k})"`}><span class="wkbox ${on ? 'on' : ''}">${on ? '✔' : ''}</span>${wkE(t)}</div>`) : ''}${wkAns(it, idx)}<div style="margin-top:6px">${wkAct(it, idx)}</div></td><td>${wkRes(it, idx)}</td></tr>`).join('');
+  return `<div class="wkbar" id="wkhd"><span>☰ 內部作業系統</span><span class="wkg">職安衛管理 › 自動檢查 › 每日巡檢</span><span style="margin-left:auto"><span class="wkmn wkre" onclick="wkBoss()" title="重新整理">⟳ 重新整理</span>　王○○ ｜ 登出</span></div>
+  <div class="wkpaper"><h2>每日自動檢查紀錄表</h2><table class="wkmeta"><tr><td>檢查日期</td><td>${wkDate()}</td><td>表單編號</td><td>OSH-F-012</td></tr><tr><td>檢查區域</td><td>A 棟 3F 生產區</td><td>檢查人</td><td>王○○</td></tr></table>
+  <table class="wkt"><thead><tr><th style="width:40px">項次</th><th>檢查項目</th><th>檢查結果</th><th style="width:70px">判定</th></tr></thead><tbody>${rows}</tbody></table>${WK.blank ? '' : wkEndMsg()}
+  <div class="wkfoot"><span>已檢查 ${WK.blank ? 10 : WK.n} 項・合格 ${WK.blank ? 10 : WK.ok} 項</span><span style="margin-left:auto"><button class="wkb" onclick="wkSaveFake()">暫存</button> <button class="wkb" onclick="wkExit()">關閉</button></span></div><div id="wktoast" class="wktoast"></div></div>`;
+}
+function wkSheet() {
+  let r = 1; const cell = (a, b, c, d, cls = '') => `<tr class="${cls}"><th>${r++}</th><td>${a}</td><td>${b}</td><td>${c}</td><td>${d}</td></tr>`;
+  let body = cell('<b>項次</b>', '<b>項目</b>', '<b>判定</b>', '<b>備註</b>', 'wkhrow');
+  if (WK.blank) WK_FAKE.forEach((f, i) => { body += cell(i + 1, f[0], '合格', f[1]); });
+  else wkRows().forEach(([it, idx]) => {
+    const cur = idx === WK.i ? 'wkcur' : '';
+    body += cell(idx + 1, wkE(it.q), wkRes(it, idx), wkAct(it, idx), cur);
+    if (it.o) wkOpts(it, idx, (t, k, on, st, rev) => { body += `<tr class="${cur}"><th>${r++}</th><td class="wkg">${'①②③④'[k]}</td><td class="wkopt ${st}" ${rev ? '' : `onclick="wkPick(${k})"`}><span class="wkbox ${on ? 'on' : ''}">${on ? '✔' : ''}</span>${wkE(t)}</td><td>${st === 'ok' ? '✔' : st === 'ng' ? '✘' : ''}</td><td></td></tr>`; return ''; });
+    const ans = wkAns(it, idx); if (ans) body += `<tr class="${cur}"><th>${r++}</th><td></td><td colspan="3">${ans}</td></tr>`;
+  });
+  for (let k = 0; k < 6; k++) body += cell('', '', '', '');
+  const it = WK.list[WK.i], fx = WK.blank || !it ? '=COUNTIF(C2:C11,"合格")' : wkE(it.q).slice(0, 60);
+  return `<div class="wkbar wkmenu" id="wkhd"><span onclick="event.stopPropagation();wkMenu()" class="wkmn">檔案</span><span>常用</span><span>插入</span><span>版面配置</span><span>公式</span><span>資料</span><span>檢視</span><span class="wkmn wkre" style="margin-left:auto" onclick="event.stopPropagation();wkBoss()" title="重新整理">⟳</span>${WK.menu ? '<div class="wkdrop"><div onclick="wkSaveFake();wkMenu()">儲存</div><div onclick="wkExit()">關閉</div></div>' : ''}</div>
+  <div class="wkrib"><b>B</b> <i>I</i> <u>U</u>　｜　Σ 自動加總　％　,　.00　｜　條件式格式設定　格式化為表格</div>
+  <div class="wkfx"><span>${WK.blank || !it ? 'C12' : 'B' + 2}</span><i>fx</i><div>${fx}</div></div>
+  <div class="wkgrid"><table><thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr></thead><tbody>${body}</tbody></table>${WK.blank ? '' : wkEndMsg()}</div>
+  <div class="wktabs"><span class="on">工作表1</span><span>Q4統計</span><span>年度目標</span><span>＋</span><span class="wkg" style="margin-left:auto">就緒　平均值：${WK.n ? Math.round(WK.ok / WK.n * 100) : 0}%　計數：${WK.n}</span></div><div id="wktoast" class="wktoast"></div>`;
+}
+function wkDoc() {
+  let h = '';
+  if (WK.blank) h = WK_FAKE.slice(0, 5).map((f, i) => `<p><b>案由${'一二三四五'[i]}：</b>${f[0]}定期檢查執行情形，提請討論。</p><p class="wkind">說明：本月檢查結果${f[1]}。</p><p class="wkind"><b>決議：</b>照案通過，持續追蹤。</p>`).join('');
+  else h = wkRows().map(([it, idx]) => `<div class="${idx === WK.i ? 'wkcur' : ''}"><p><b>案由 ${idx + 1}：</b>${wkE(it.q)}</p>${it.o ? `<p class="wkind">說明：</p>` + wkOpts(it, idx, (t, k, on, st, rev) => `<p class="wkind wkopt ${st}" ${rev ? '' : `onclick="wkPick(${k})"`}>(${k + 1}) ${wkE(t)}${on ? ' ◀' : ''}</p>`) : ''}${(idx < WK.i || WK.rev) ? `<p class="wkind"><b>決議：</b>${it.o ? '採第 ' + it.a.map(x => '(' + (x + 1) + ')').join('、') + ' 案。' : ''} ${wkRes(it, idx)}</p>` : ''}<div class="wkind">${wkAns(it, idx)}</div><p class="wkind">${wkAct(it, idx)}</p></div>`).join('');
+  return `<div class="wkbar wkmenu" id="wkhd"><span onclick="event.stopPropagation();wkMenu()" class="wkmn">檔案</span><span>常用</span><span>插入</span><span>版面配置</span><span>參考資料</span><span>校閱</span><span>檢視</span><span class="wkmn wkre" style="margin-left:auto" onclick="event.stopPropagation();wkBoss()" title="重新整理">⟳</span>${WK.menu ? '<div class="wkdrop"><div onclick="wkSaveFake();wkMenu()">儲存</div><div onclick="wkExit()">關閉</div></div>' : ''}</div>
+  <div class="wkrib">新細明體 ▾　12 ▾　｜　<b>B</b> <i>I</i> <u>U</u>　｜　≡ ≡ ≡　｜　標題 1　標題 2　內文</div><div class="wkruler"></div>
+  <div class="wkdesk"><div class="wkpage"><h2>○○股份有限公司<br>職業安全衛生委員會會議紀錄</h2><p class="wkg">時間：${wkDate()}（二）14:00　地點：三樓會議室　主席：廠長　紀錄：王○○</p><p><b>壹、主席致詞：</b>略。</p><p><b>貳、討論事項</b></p>${h}${WK.blank ? '' : wkEndMsg()}</div></div>
+  <div class="wktabs"><span class="wkg">第 1 頁，共 ${Math.max(2, Math.ceil(WK.list.length / 4))} 頁　${(1200 + WK.i * 87).toLocaleString()} 個字　中文 (台灣)</span><span style="margin-left:auto"><button class="wkb" onclick="wkExit()">關閉</button></span></div><div id="wktoast" class="wktoast"></div>`;
+}
+const WK_SRC = [['bank', '學科官方題庫（單選＋複選）'], ['con', '觀念題'], ['memo', '法規數據背誦']];
+async function wkItems(src) {
+  if (src === 'bank') { await bkLoad(); return bkAll().map(b => ({ q: b.q, o: b.o, a: b.ans.split('').map(x => +x - 1), multi: b.multi, rec: ok => bkRec(b, ok) })); }
+  const L = (src === 'con' ? CONCEPTS : MEMO).filter(c => c.d && c.d.length);
+  return L.map(c => { const o = wkShuf([c.a].concat(c.d.slice(0, 3).map(d => Array.isArray(d) ? d[0] : d))); return { q: c.q, o, a: [o.indexOf(c.a)], ex: (c.src ? c.src + '：' : '') + (c.ex || '') }; });
+}
+function wkBack() { go('home'); }
 
 document.addEventListener('keydown', e => {
   if (e.target && e.target.closest && e.target.closest('input,select,textarea')) return;
