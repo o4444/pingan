@@ -26,7 +26,7 @@
  *   MISTRAL_MODELS      預設 mistral-medium-latest,mistral-small-latest（額度每個模型分開算，逗號分隔；off 停用）
  *   GROQ_API_KEY        選填：免費方案，接在 Mistral 之後（只處理文字）
  *   GROQ_MODELS         預設 qwen/qwen3.8-27b,openai/gpt-oss-120b,openai/gpt-oss-20b（off 停用）
- *   PRO_MIN_AMOUNT      技師小家教贊助截圖解鎖的最低金額（預設 100）
+ *   PRO_MIN_AMOUNT      技師小家教贊助截圖解鎖的最低金額（預設 200）
  *   PRO_MAX_DAYS        贊助日期需在幾天內（預設 14）
  *   PRO_RECIPIENT       截圖上需出現的平台／收款者關鍵字，逗號分隔（預設 portaly,o4444,ai宅運用）
  *   KV 綁定「PRO」       選填：記錄已用過的截圖與訂單編號雜湊，防止同一筆贊助重複解鎖
@@ -429,7 +429,7 @@ function parseJSON(t) {
   try { const o = JSON.parse(m[0]); return o && typeof o === "object" ? o : null; } catch { return null; }
 }
 async function judgeUnlock(env, o, b64) {
-  const min = parseInt(env.PRO_MIN_AMOUNT || "100", 10) || 100;
+  const min = parseInt(env.PRO_MIN_AMOUNT || "200", 10) || 200;
   const days = parseInt(env.PRO_MAX_DAYS || "14", 10) || 14;
   const keys = String(env.PRO_RECIPIENT || "portaly,o4444,ai宅運用").toLowerCase().split(",").map((s) => s.trim()).filter(Boolean);
   const why = [];
