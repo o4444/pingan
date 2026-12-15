@@ -817,7 +817,7 @@ G.liftSling = () => {
   const T = W / (n * Math.cos(th / 2 * Math.PI / 180));
   return {
     unit: 'mech', level: 3, title: '吊掛｜吊角與吊索張力',
-    stem: `以 ${n} 條吊索等長對稱吊掛重 ${W} 公噸之物件，吊索夾角（吊角）為 ${th}°，每條吊索承受之張力約為多少公噸？`,
+    stem: `以 ${n} 條吊索等長對稱吊掛重 ${W} 公噸之物件，吊索夾角（吊角）為 ${th}°，每條吊索承受之張力約為多少公噸？（cos ${th / 2}° = ${f(Math.cos(th / 2 * Math.PI / 180), 4)}）`,
     known: [`W = ${W} t`, `n = ${n} 條`, `吊角 θ = ${th}°（兩吊索間的夾角）`, '求：每條吊索張力 T'],
     formula: { expr: 'T = W ÷ (n × cos(θ/2))', vars: 'θ：吊索間夾角（吊角）；若題目給吊索與水平面夾角 α，則 T = W ÷ (n × sin α)', cond: '對稱吊掛、各吊索平均受力；4 條吊索實務上常只以 2 條受力估算（依題目）。', plain: '吊索張得越開，斜拉的力越大，每條要出的力就越多。', mnemonic: '「重量除條數，再除 cos 半吊角」' },
     steps: [`θ/2 = ${th / 2}°，cos ${th / 2}° = ${f(Math.cos(th / 2 * Math.PI / 180), 4)}`, `T = ${W} ÷ (${n} × ${f(Math.cos(th / 2 * Math.PI / 180), 4)}) = <b>${f(T, 2)} t</b>`],
@@ -842,7 +842,7 @@ G.craneBoom = () => {
   const ct = `吊桿頂端高約 ${f(H, 1)} m，距電線 ${f(clr, 1)} m，${ok ? '符合' : '不足'}安全距離`;
   return {
     unit: 'mech', level: 4, title: '起重機｜吊桿仰角與高壓線距離',
-    stem: `移動式起重機吊桿長 ${L} m，吊桿底部支點離地 ${h0} m，以仰角 ${th}° 作業（全伸吊桿）。吊桿頂端正上方有 ${kv} kV 架空高壓線，離地 ${f(line, 1)} m，題目給定應保持安全距離 ${safe} m。下列判斷何者正確？`,
+    stem: `移動式起重機吊桿長 ${L} m，吊桿底部支點離地 ${h0} m，以仰角 ${th}° 作業（全伸吊桿）。吊桿頂端正上方有 ${kv} kV 架空高壓線，離地 ${f(line, 1)} m，題目給定應保持安全距離 ${safe} m。下列判斷何者正確？（sin ${th}° = ${f(Math.sin(rad), 4)}，cos ${th}° = ${f(Math.cos(rad), 4)}）`,
     known: [`L = ${L} m，仰角 θ = ${th}°`, `支點高 h₀ = ${h0} m`, `電線高 ${f(line, 1)} m`, `應保持 ${safe} m（題目給定）`, '求：吊桿頂端高度、與電線距離、是否足夠'],
     formula: { expr: '頂端高度 H = h₀ + L × sin θ；作業半徑 R = L × cos θ；淨距 = 電線高度 − H', vars: 'θ：吊桿與水平面夾角（仰角）', cond: '未計鋼索、吊鉤與吊物擺動，實際淨距更小；安全距離依台電與法規要求。', plain: '仰角越大，吊桿越直、頂端越高，越靠近上方電線；仰角小則伸得遠但半徑大、容量下降。', mnemonic: '「高看 sin、遠看 cos」' },
     steps: [`sin ${th}° = ${f(Math.sin(rad), 4)} → L × sin θ = ${f(L * Math.sin(rad), 2)} m`, `H = ${h0} + ${f(L * Math.sin(rad), 2)} = ${f(H, 2)} m`, `淨距 = ${f(line, 1)} − ${f(H, 2)} = ${f(clr, 2)} m ${ok ? '≥' : '<'} ${safe} m → <b>${ok ? '符合' : '不足'}</b>`, `（作業半徑 R = ${L} × cos ${th}° = ${f(Rr, 1)} m）`],
@@ -1552,7 +1552,6 @@ Object.assign(CGRP, { fire: '火災與爆炸', aid: '急救', risk: '風險評�
   C('ppe', '使用手持式研磨機時，最優先應佩戴下列何種防護具？', '護目鏡或防護面罩', [['棉紗手套', c, '手套可能被捲入。'], ['耳塞即可', c, '飛屑傷眼是主要危害。'], ['不需防護具', c, '研磨飛屑易造成眼睛傷害。']], '研磨作業主要危害為飛屑、火花，應配戴防護眼鏡或面罩。');
   // ---- 噪音 ----
   C('noise', '兩部音壓級相同的機器同時運轉，總音壓級約增加多少？', '3 dB', [['6 dB', m, '6 dB 是距離減半或音壓加倍。'], ['10 dB', m, '10 dB 是能量 10 倍。'], ['兩者相加（如 90＋90＝180 dB）', m, '分貝是對數，不能直接相加。']], '相同音源 n 部：增加 10 log n；2 部增加約 3 dB。');
-  C('noise', '點音源在自由音場中，距離加倍時音壓級約減少多少？', '6 dB', [['3 dB', m, '3 dB 是線音源距離加倍的衰減。'], ['10 dB', m, '數值錯誤。'], ['不變', c, '音壓會隨距離衰減。']], '點音源：每倍距離衰減 6 dB（20 log 2）。');
   C('noise', '噪音計的 A 權衡電網主要模擬什麼？', '人耳對不同頻率的感受（對低頻較不敏感）', [['機械的振動頻率', c, '與機械振動無關。'], ['衝擊性噪音峰值', c, '峰值測定用 C 或 Z（線性）。'], ['建築物隔音效果', c, '與隔音無關。']], 'dBA 用於評估勞工聽力危害；衝擊性噪音峰值另以 dB 測定。');
   C('noise', '噪音引起的聽力損失，通常最早出現在哪個頻率附近？', '4,000 Hz', [['250 Hz', c, '低頻較晚受影響。'], ['1,000 Hz', c, '不是最早受損頻率。'], ['20 Hz', c, '已接近聽閾下限。']], '噪音性聽力損失典型為 4 kHz 凹陷（4K dip）。');
   C('noise', '噪音控制對策中，下列何者屬於「音源對策」？', '更換低噪音設備或加裝消音器', [['勞工配戴耳罩', c, '屬接受者對策。'], ['設置隔音牆', c, '屬傳播途徑對策。'], ['縮短暴露時間', c, '屬接受者（管理）對策。']], '噪音控制優先順序：音源 → 傳播途徑 → 接受者。');
@@ -1709,7 +1708,7 @@ const REV = {
     const Ta = pick([1, 1.5, 2, 2.5, 3]), n = 2, th = pick([30, 60, 90, 120]), c = Math.cos(th / 2 * Math.PI / 180), Wm = n * Ta * c;
     return {
       unit: 'mech', level: 3, title: '吊掛｜吊角限制下的最大吊掛重量（反向題）',
-      stem: `以 2 條吊索等長對稱吊掛，每條吊索之容許荷重（已含安全係數）為 ${Ta} 公噸，吊角（兩吊索夾角）為 ${th}°，最多可吊掛多少公噸？`,
+      stem: `以 2 條吊索等長對稱吊掛，每條吊索之容許荷重（已含安全係數）為 ${Ta} 公噸，吊角（兩吊索夾角）為 ${th}°，最多可吊掛多少公噸？（cos ${th / 2}° = ${f(c, 4)}）`,
       known: [`每條容許張力 T = ${Ta} t`, 'n = 2 條', `吊角 θ = ${th}°`, '求：最大重量 W'],
       formula: { expr: 'W = n × T × cos(θ/2)', vars: 'θ：兩吊索夾角', cond: 'T = W ÷ (n cos(θ/2)) 的反向運用。', plain: '吊角越大，每條吊索被斜拉得越多，能吊的重量就越少。', mnemonic: '「容許乘條數，再乘 cos 半吊角」' },
       steps: [`cos(${th / 2}°) = ${f(c, 4)}`, `W = 2 × ${Ta} × ${f(c, 4)} = <b>${f(Wm, 2)} t</b>`],
@@ -1727,7 +1726,7 @@ Object.keys(REV).forEach(k => { const base = G[k], rv = REV[k]; G[k] = (o = {}) 
 
 const UNITS = {
   vent: { name: '通風與換氣', icon: '🌀', gens: ['ventQ', 'ventACH', 'ventDuct', 'ventHood', 'ventFresh', 'solvent', 'dilution'] },
-  noise: { name: '噪音危害', icon: '🔊', gens: ['noiseT', 'noiseDose', 'noiseTWA', 'noiseAdd', 'noiseDist'] },
+  noise: { name: '噪音危害', icon: '🔊', gens: ['noiseT', 'noiseDose', 'noiseTWA', 'noiseAdd'] },
   chem: { name: '化學品與粉塵', icon: '🧪', gens: ['chemPPM', 'chemMix', 'chemDust', 'chemTWA', 'solventAllow'] },
   heat: { name: '溫熱環境', icon: '🌡️', gens: ['heat', 'heatTWA'] },
   stat: { name: '職災統計', icon: '📊', gens: ['statFR', 'statSR', 'statFSI', 'statKR'] },
@@ -1831,7 +1830,7 @@ function weakHtml() {
 function genProg(g) { const s = S.gens[g]; if (!s) return ''; if ((s.st || 0) >= 2) return '<span class="bd pg ok">✔ 已掌握</span>'; if (s.w) return `<span class="bd pg">答對 ${Math.min(2, s.st || 0)}/2</span>`; return ''; }
 function startUnit(k) { curUnit = k; isVariant = false; drill = null; next(); }
 function startGen(g) { curUnit = Object.keys(UNITS).find(k => UNITS[k].gens.includes(g)); isVariant = false; drill = null; mock = null; ask(makeQuestion(g)); }
-function next() { const pool = curUnit === 'all' ? ALLGENS : UNITS[curUnit].gens; ask(makeQuestion(pick(pool))); }
+function next() { const pool = curUnit === 'all' ? ALLGENS : UNITS[curUnit].gens; const last = cur && cur.gen; const cand = pool.length > 1 && last ? pool.filter(g => g !== last) : pool; ask(makeQuestion(pick(cand))); }
 function variant() { isVariant = true; ask(makeQuestion(cur.gen, cur.keep)); }
 function revQ() { isVariant = true; ask(makeQuestion(cur.gen, { rev: !(cur.keep && cur.keep.rev) })); gcEv('rev-q', '反向題'); }
 
@@ -1987,44 +1986,46 @@ function mockEnd() {
 
 // ---------- 考試用計算機（v6，計算題下方） ----------
 function cxAway() { const t = document.getElementById('tutor'); if (t) { t.classList.add('min', 'cxon'); clearTimeout(say._t); } }
-let CX = { ans: 0, deg: true, hist: '' };
+let CX = { ans: 0, hist: '' };
 const CX_TOUCH = (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches) || ('ontouchstart' in window);
 function cxEval(src) {
-  const s = src.replace(/÷/g, '/').replace(/×/g, '*').replace(/−/g, '-').replace(/√/g, 'sqrt').replace(/π/g, 'pi').replace(/\s+/g, '');
+  const s = src.replace(/÷/g, '/').replace(/×/g, '*').replace(/−/g, '-').replace(/√/g, 'sqrt').replace(/π/g, 'pi').replace(/x²|²/g, '^2').replace(/\s+/g, '');
   const toks = []; let i = 0;
   while (i < s.length) {
     const c = s[i];
     const m = /^(\d+\.?\d*|\.\d+)(E[+-]?\d+)?/.exec(s.slice(i));
     if (m) { toks.push({ t: 'n', v: parseFloat(m[0].replace('E', 'e')) }); i += m[0].length; continue; }
-    const w = /^(sqrt|sin|cos|tan|log|ln|pi|Ans)/.exec(s.slice(i));
-    if (w) { const n = w[0]; if (n === 'pi') toks.push({ t: 'n', v: Math.PI }); else if (n === 'Ans') toks.push({ t: 'n', v: CX.ans }); else toks.push({ t: 'f', v: n }); i += n.length; continue; }
-    if ('+-*/^()'.includes(c)) { toks.push({ t: c }); i++; continue; }
+    const w = /^(sqrt|exp|log|ln|pi|Ans|e)/.exec(s.slice(i));
+    if (w) { const n = w[0]; if (n === 'pi') toks.push({ t: 'n', v: Math.PI }); else if (n === 'e') toks.push({ t: 'n', v: Math.E }); else if (n === 'Ans') toks.push({ t: 'n', v: CX.ans }); else toks.push({ t: 'f', v: n }); i += n.length; continue; }
+    if ('+-*/^()!%'.includes(c)) { toks.push({ t: c }); i++; continue; }
     throw new Error('bad');
   }
   // 隱含乘法：2π、2(3)、)(、3sin(
   const T = [];
-  toks.forEach((k, j) => { const p = T[T.length - 1]; if (p && (p.t === 'n' || p.t === ')') && (k.t === 'n' || k.t === '(' || k.t === 'f')) T.push({ t: '*' }); T.push(k); });
+  toks.forEach((k, j) => { const p = T[T.length - 1]; if (p && (p.t === 'n' || p.t === ')' || p.t === '!' || p.t === '%') && (k.t === 'n' || k.t === '(' || k.t === 'f')) T.push({ t: '*' }); T.push(k); });
   let depth = 0; T.forEach(k => { if (k.t === '(') depth++; if (k.t === ')') depth--; }); while (depth-- > 0) T.push({ t: ')' });
   let p = 0; const peek = () => T[p], eat = t => { if (!T[p] || T[p].t !== t) throw new Error('bad'); p++; };
-  const rad = x => CX.deg ? x * Math.PI / 180 : x;
-  const F = { sqrt: Math.sqrt, sin: x => Math.sin(rad(x)), cos: x => Math.cos(rad(x)), tan: x => Math.tan(rad(x)), log: Math.log10, ln: Math.log };
+  const fact = x => { if (x < 0 || x > 170 || x !== Math.floor(x)) return NaN; let r = 1; for (let k = 2; k <= x; k++) r *= k; return r; };
+  const F = { sqrt: Math.sqrt, exp: Math.exp, log: Math.log10, ln: Math.log };
   function expr() { let v = term(); while (peek() && (peek().t === '+' || peek().t === '-')) { const o = T[p++].t; const r = term(); v = o === '+' ? v + r : v - r; } return v; }
   function term() { let v = unary(); while (peek() && (peek().t === '*' || peek().t === '/')) { const o = T[p++].t; const r = unary(); v = o === '*' ? v * r : v / r; } return v; }
   function unary() { if (peek() && peek().t === '-') { p++; return -unary(); } if (peek() && peek().t === '+') { p++; return unary(); } return power(); }
-  function power() { const b = primary(); if (peek() && peek().t === '^') { p++; return Math.pow(b, unary()); } return b; }
+  function post() { let v = primary(); while (peek() && (peek().t === '!' || peek().t === '%')) { v = T[p++].t === '!' ? fact(v) : v / 100; } return v; }
+  function power() { const b = post(); if (peek() && peek().t === '^') { p++; return Math.pow(b, unary()); } return b; }
   function primary() { const k = peek(); if (!k) throw new Error('bad'); if (k.t === 'n') { p++; return k.v; } if (k.t === 'f') { p++; eat('('); const v = expr(); eat(')'); return F[k.v](v); } if (k.t === '(') { p++; const v = expr(); eat(')'); return v; } throw new Error('bad'); }
   const v = expr(); if (p !== T.length) throw new Error('bad'); return v;
 }
 function cxFmt(v) { if (!isFinite(v)) return '錯誤'; if (v === 0) return '0'; const a = Math.abs(v); if (a >= 1e10 || a < 1e-6) return v.toExponential(6).replace('e', ' × 10^'); return String(parseFloat(v.toPrecision(10))); }
 function calcBox() {
-  const K = [['sin(', 'cos(', 'tan(', 'log(', 'ln('], ['√(', '^', '(', ')', 'π'], ['7', '8', '9', '÷', '⌫'], ['4', '5', '6', '×', 'AC'], ['1', '2', '3', '−', 'Ans'], ['0', '.', 'E', '+', '=']];
-  const lab = { 'sin(': 'sin', 'cos(': 'cos', 'tan(': 'tan', 'log(': 'log', 'ln(': 'ln', '√(': '√', '^': 'xʸ', 'E': '×10ⁿ' };
-  return `<details class="cxbox" open><summary>🧮 考試用計算機 <small>（${CX.deg ? 'DEG 度' : 'RAD 弧度'}）</small></summary>
+  const K = [['√(', 'x²', '^', 'x!', '%'], ['log(', 'ln(', 'exp(', 'e', 'π'], ['(', ')', 'Ans', '⌫', 'AC'], ['7', '8', '9', '÷', '×'], ['4', '5', '6', '−', '+'], ['1', '2', '3', '0', '.'], ['=']];
+  const lab = { 'log(': 'log', 'ln(': 'ln', 'exp(': 'exp', '√(': '√', '^': 'xʸ', 'x!': 'x!' };
+  const ins = { 'x²': '^2', 'x!': '!' };
+  return `<details class="cxbox" open><summary>🧮 考試用計算機 <small>（比照電腦測試畫面，無三角函數）</small></summary>
   <div class="cxwrap"><div class="cxhist" id="cxh">${CX.hist || '&nbsp;'}</div>
   <input id="cx" class="cxin" type="text" autocomplete="off" spellcheck="false" ${CX_TOUCH ? 'inputmode="none" readonly' : ''} placeholder="例：16.61*log(112.5/100)+90" onfocus="cxAway()" onkeydown="if(event.key==='Enter'){event.preventDefault();cxKey('=')}">
   <div class="cxout" id="cxo">= 0</div>
-  <div class="cxkeys">${K.flat().map(k => `<button type="button" class="cxk${'=AC⌫'.includes(k) ? ' cxs' : /[\d.]/.test(k) ? ' cxn' : ''}" onclick="cxKey('${k}')">${lab[k] || k}</button>`).join('')}</div>
-  <div class="cxfoot"><button type="button" class="cxk" style="width:auto;padding:4px 10px" onclick="CX.deg=!CX.deg;this.closest('details').querySelector('summary small').textContent='（'+(CX.deg?'DEG 度':'RAD 弧度')+'）';this.textContent=CX.deg?'切換成 RAD':'切換成 DEG'">${CX.deg ? '切換成 RAD' : '切換成 DEG'}</button><small>${CX_TOUCH ? '用上方按鍵輸入（不會跳出手機鍵盤）' : '可直接用鍵盤輸入，Enter 計算'}；log＝常用對數、ln＝自然對數</small></div></div></details>`;
+  <div class="cxkeys">${K.flat().map(k => `<button type="button" class="cxk${'=AC⌫'.includes(k) ? ' cxs' : /[\d.]/.test(k) ? ' cxn' : ''}" onclick="cxKey('${ins[k] || k}')"${k === '=' ? ' style="grid-column:1/-1"' : ''}>${lab[k] || k}</button>`).join('')}</div>
+  <div class="cxfoot"><small>${CX_TOUCH ? '用上方按鍵輸入（不會跳出手機鍵盤）' : '可直接用鍵盤輸入，Enter 計算'}；log＝常用對數、ln＝自然對數、exp(x)＝eˣ；考場計算機沒有 sin／cos／tan，題目會給三角函數值</small></div></div></details>`;
 }
 function cxKey(k) {
   const el = document.getElementById('cx'); if (!el) return;
