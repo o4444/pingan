@@ -4116,7 +4116,7 @@ function weakGens() {
     .sort((a, b) => (b[1].w - (b[1].st || 0)) - (a[1].w - (a[1].st || 0)) || a[1].c / a[1].n - b[1].c / b[1].n).map(x => x[0]);
 }
 function topErr() { const es = Object.entries(S.errs).sort((a, b) => b[1] - a[1]); return es.length ? es[0] : null; }
-function sponsor() { const pro = (() => { try { return localStorage.getItem('pe_pro') === '1'; } catch (e) { return false; } })(); return `<div class="spon"><p>☕ <b>${pro ? '已贊助解鎖，感謝支持！' : '贊助解鎖・請作者喝杯咖啡'}</b><br><small style="color:var(--mute)">${pro ? '這台裝置已解鎖；換手機或清除資料後，再輸入一次解鎖碼即可。' : '100 元起一次贊助，沒有使用期限；已贊助請按「輸入解鎖碼」。'}</small></p><a class="spu" href="javascript:void 0" onclick="unlockView()">🔓 ${pro ? '解鎖碼' : '輸入解鎖碼'}</a><a href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored">贊助支持</a></div>`; }
+function sponsor() { const pro = (() => { try { return localStorage.getItem('pe_pro') === '1'; } catch (e) { return false; } })(); return `<div class="spon"><p>☕ <b>${pro ? '已贊助解鎖，感謝支持！' : '贊助解鎖・支持新增功能與考題'}</b><br><small style="color:var(--mute)">${pro ? '這台裝置已解鎖；換手機或清除資料後，再輸入一次解鎖碼即可。' : '200 元起一次贊助，用來新增功能與考題；沒有使用期限，已贊助請按「輸入解鎖碼」。'}</small></p><a class="spu" href="javascript:void 0" onclick="unlockView()">🔓 ${pro ? '解鎖碼' : '輸入解鎖碼'}</a><a href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored">贊助支持</a></div>`; }
 // 四個考試共用一個選單：技師在 pe/，甲級術科在 ja/（由 tools/ja/build.py 產生）；記住上次選的考試
 const SITE = 'ja';
 const EXAMS4 = [['pe', 'ise', '🦺', '工安技師', '工業安全技師'], ['pe', 'ohe', '🧪', '職衛技師', '職業衛生技師'], ['ja', 'ise', '🏅', '甲安', '職業安全管理甲級（術科）'], ['ja', 'ohe', '🏅', '甲衛', '職業衛生管理甲級（術科）']];
@@ -6121,7 +6121,7 @@ function proBar() {
 // 贊助解鎖頁的法律免責聲明（改版時更新 DISC_V，同意紀錄會跟著版本）
 const DISC_V = 'v3（2026-12-02）';
 const UNLOCK_DISC = `<details id="udisc" class="udisc"><summary>⚖️ 贊助與使用免責聲明（${DISC_V}，請於贊助前閱讀）</summary><ol>
-<li><b>提供者與贊助性質</b>：本網頁由 Portaly 創作者「AI宅運用」個人製作維護，聯絡、申訴與退款請求請透過<a href="${SPONSOR}" target="_blank" rel="noopener noreferrer">Portaly 創作者頁面</a>聯繫作者。贊助為自願支持，<b>贊助 100 元以上</b>可解鎖本頁所列內容；款項由 Portaly 平台代收，付款與收據另依 Portaly 平台條款辦理。</li>
+<li><b>提供者與贊助性質</b>：本網頁由 Portaly 創作者「AI宅運用」個人製作維護，聯絡、申訴與退款請求請透過<a href="${SPONSOR}" target="_blank" rel="noopener noreferrer">Portaly 創作者頁面</a>聯繫作者。贊助為自願支持，用於作者持續新增功能與考題；<b>贊助 200 元以上</b>可解鎖本頁所列內容；款項由 Portaly 平台代收，付款與收據另依 Portaly 平台條款辦理。</li>
 <li><b>數位內容與 7 日解除權</b>：解鎖功能屬「非以有形媒介提供之數位內容」，會在你<b>付款並通過截圖或解鎖碼驗證後立即提供</b>。如本交易適用消費者保護法，依《通訊交易解除權合理例外情事適用準則》第 2 條第 5 款，經你事先同意並開始提供後，不適用同法第 19 條第 1 項之 7 日解除權。若因本網頁問題而無法解鎖、重複付款或付款未完成，請聯繫作者，作者會協助處理退款或補發解鎖碼。</li>
 <li><b>非官方網站</b>：本網頁為個人製作的學習工具，與技能檢定中心、勞動部及其他政府機關無任何關聯。題目依技能檢定中心公開之試題整理改寫，依著作權法第 9 條第 1 項第 5 款，依法令舉行之考試試題不得為著作權之標的；本站的整理、改寫、解析與參考答案為作者創作，請勿未經同意轉載或販售。</li>
 <li><b>不保證考試結果</b>：題目、參考答案、AI 批改分數、術科程度與 AI 學習準備度估算僅供練習參考，不代表閱卷委員實際評分，亦不保證及格或錄取。法規條文與數值請以全國法規資料庫現行條文及主管機關公告為準。</li>
@@ -6144,7 +6144,7 @@ function uagSave(how) { try { localStorage.setItem('pe_consent', JSON.stringify(
 // 第二次確認：列出重點，按「確認，前往贊助」才開啟 Portaly
 function sponsorGo() {
   if (!uagOk()) return uagNeed();
-  $('#ugo2').innerHTML = `<div class="uconf"><b>再確認一次</b><ul><li>贊助為自願支持，款項由 Portaly 代收，<b>100 元以上</b>可解鎖不限次 AI 批改、快速與行車模式，113 年以前的年度考卷也包含在內；甲級術科小家教同步解鎖。</li><li><b>一次贊助，沒有使用期限</b>，不是月費、不會自動扣款。</li><li>AI 服務額度滿載時可能需稍後再試。</li><li>付款並通過驗證後立即解鎖，之後不適用 7 日內無條件退款；<b>重複付款或無法解鎖</b>仍可透過 Portaly 創作者頁面聯繫作者退款。</li><li>題目與 AI 分數僅供練習，不保證考試結果；本網頁與技能檢定中心無關。</li></ul><div class="row" style="margin-top:6px"><a class="btn pri" href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored" onclick="uagSave('sponsor');gcEv('sponsor-go','確認前往贊助');$('#ugo2').innerHTML='<p class=uagmsg>已開啟贊助頁。贊助完成後，回到這裡上傳截圖解鎖。</p>'">確認，前往贊助</a><button class="btn ghost" onclick="$('#ugo2').innerHTML=''">取消</button></div></div>`;
+  $('#ugo2').innerHTML = `<div class="uconf"><b>再確認一次</b><ul><li>贊助為自願支持，用於作者持續新增功能與考題，款項由 Portaly 代收，<b>200 元以上</b>可解鎖不限次 AI 批改、快速與行車模式，113 年以前的年度考卷也包含在內；甲級術科小家教同步解鎖。</li><li><b>一次贊助，沒有使用期限</b>，不是月費、不會自動扣款。</li><li>AI 服務額度滿載時可能需稍後再試。</li><li>付款並通過驗證後立即解鎖，之後不適用 7 日內無條件退款；<b>重複付款或無法解鎖</b>仍可透過 Portaly 創作者頁面聯繫作者退款。</li><li>題目與 AI 分數僅供練習，不保證考試結果；本網頁與技能檢定中心無關。</li></ul><div class="row" style="margin-top:6px"><a class="btn pri" href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored" onclick="uagSave('sponsor');gcEv('sponsor-go','確認前往贊助');$('#ugo2').innerHTML='<p class=uagmsg>已開啟贊助頁。贊助完成後，回到這裡上傳截圖解鎖。</p>'">確認，前往贊助</a><button class="btn ghost" onclick="$('#ugo2').innerHTML=''">取消</button></div></div>`;
   return false;
 }
 function unlockView(why) {
@@ -6156,7 +6156,7 @@ function unlockView(why) {
   ${UAGREE}
   <div class="row"><button class="btn pri dim" id="ugo" onclick="sponsorGo()">☕ 前往贊助</button></div><div id="ugo2"></div>
   <div class="panel" style="margin:12px 0 0;background:#f4fbf7;border:2px solid var(--ok)"><b>📸 已贊助？上傳贊助成功截圖，立即解鎖</b>
-  <p style="font-size:13px;margin:4px 0">在 Portaly 贊助 <b>100 元以上</b>後，截下「贊助成功」畫面上傳，AI 會檢查平台、金額與日期（14 天內），通過就馬上解鎖。截圖只用來判斷，<b>不會儲存</b>；可以是付款完成畫面或 Portaly 寄來的贊助成功通知信；姓名可先塗掉，但請保留<b>金額</b>與<b>贊助編號</b>。同一張截圖或同一筆贊助只能解鎖一次。</p>
+  <p style="font-size:13px;margin:4px 0">在 Portaly 贊助 <b>200 元以上</b>後，截下「贊助成功」畫面上傳，AI 會檢查平台、金額與日期（14 天內），通過就馬上解鎖。截圖只用來判斷，<b>不會儲存</b>；可以是付款完成畫面或 Portaly 寄來的贊助成功通知信；姓名可先塗掉，但請保留<b>金額</b>與<b>贊助編號</b>。同一張截圖或同一筆贊助只能解鎖一次。</p>
   <input type="file" id="ushot" accept="image/*" disabled onchange="unlockShot(this)" style="font-size:14px;max-width:100%"><div id="ushotmsg" style="font-size:14px;margin-top:6px"></div></div>
   <p style="font-size:14px;margin:12px 0 4px">或輸入作者給你的<b>解鎖碼</b>（格式 PE-XXXX-XXXX）：</p>
   <div class="row" style="margin-top:0"><input id="ucode" class="ucode" placeholder="PE-XXXX-XXXX 或 PE-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" onkeydown="if(event.key==='Enter')unlockTry()"><button class="btn pri" onclick="unlockTry()">解鎖</button></div><div id="umsg" style="font-size:14px;margin-top:6px"></div>
