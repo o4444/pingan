@@ -7477,7 +7477,7 @@ function wkHome() {
   <div class="row" style="margin-top:14px;gap:10px;flex-wrap:wrap"><label style="font-size:14px">題目來源<br><select id="wksrc" class="nsel">${WK_SRC.map(s => `<option value="${s[0]}" ${s[0] === src ? 'selected' : ''}>${s[1]}</option>`).join('')}</select></label>
   <label style="font-size:14px">題數<br><select id="wkn" class="nsel">${[10, 20, 50].map(x => `<option ${x === n ? 'selected' : ''}>${x}</option>`).join('')}</select></label></div>
   <div class="row" style="margin-top:14px"><button class="btn primary" onclick="wkStart()">開始認真工作 ▶</button></div>
-  <div class="wktip"><b>🙈 老闆鍵</b>：按 <b>Esc</b>，或<b>連點兩下最上面那一條</b>，馬上變成填好的正常表單，題目全部藏起來；再按一次回來。<br><b>離開</b>：點偽裝畫面裡的「檔案 → 關閉」或頁尾「關閉」。<br>電腦可用數字鍵 1～4 作答、Enter 下一題。</div></div>`;
+  <div class="wktip"><b>🙈 老闆鍵</b>：點最上面那條的「<b>⟳</b>」（看起來像重新整理）、按 <b>Esc</b>，或<b>連點兩下最上面那一條</b>，馬上變成填好的正常表單，題目全部藏起來；<b>再點一次 ⟳ 就切回題目</b>。<br><b>離開</b>：點偽裝畫面裡的「檔案 → 關閉」或頁尾「關閉」。<br>電腦可用數字鍵 1～4 作答、Enter 下一題。</div></div>`;
   gcEv('work-open', '認真工作模式');
   window.scrollTo(0, 0);
 }
@@ -7563,13 +7563,13 @@ function wkDraw() {
   const ov = document.getElementById('wk'); if (!ov || !WK) return;
   ov.className = 'wk-' + WK.sty;
   ov.innerHTML = WK.sty === 'insp' ? wkInsp() : WK.sty === 'sheet' ? wkSheet() : wkDoc();
-  const hd = document.getElementById('wkhd'); if (hd) hd.ondblclick = wkBoss;
+  const hd = document.getElementById('wkhd'); if (hd) hd.ondblclick = e => { if (!e.target.closest('.wkre')) wkBoss(); };
 }
 function wkEndMsg() { return WK.end ? `<div class="wkendm">本批 ${WK.list.length} 項已完成：合格 ${WK.ok}／${WK.n}　<button class="wkb" onclick="wkStart()">再開一批</button> <button class="wkb" onclick="wkExit()">關閉</button></div>` : ''; }
 function wkInsp() {
   const rows = WK.blank ? WK_FAKE.map((f, i) => `<tr><td>${i + 1}</td><td>${f[0]}</td><td><span class="wkbox on">✔</span> 合格</td><td>${f[1]}</td></tr>`).join('') :
     wkRows().map(([it, idx]) => `<tr class="${idx === WK.i ? 'wkcur' : ''}"><td>${idx + 1}</td><td>${wkE(it.q)}</td><td>${it.o ? wkOpts(it, idx, (t, k, on, st, rev) => `<div class="wkopt ${st}" ${rev ? '' : `onclick="wkPick(${k})"`}><span class="wkbox ${on ? 'on' : ''}">${on ? '✔' : ''}</span>${wkE(t)}</div>`) : ''}${wkAns(it, idx)}<div style="margin-top:6px">${wkAct(it, idx)}</div></td><td>${wkRes(it, idx)}</td></tr>`).join('');
-  return `<div class="wkbar" id="wkhd"><span>☰ 內部作業系統</span><span class="wkg">職安衛管理 › 自動檢查 › 每日巡檢</span><span style="margin-left:auto">王○○ ｜ 登出</span></div>
+  return `<div class="wkbar" id="wkhd"><span>☰ 內部作業系統</span><span class="wkg">職安衛管理 › 自動檢查 › 每日巡檢</span><span style="margin-left:auto"><span class="wkmn wkre" onclick="wkBoss()" title="重新整理">⟳ 重新整理</span>　王○○ ｜ 登出</span></div>
   <div class="wkpaper"><h2>每日自動檢查紀錄表</h2><table class="wkmeta"><tr><td>檢查日期</td><td>${wkDate()}</td><td>表單編號</td><td>OSH-F-012</td></tr><tr><td>檢查區域</td><td>A 棟 3F 生產區</td><td>檢查人</td><td>王○○</td></tr></table>
   <table class="wkt"><thead><tr><th style="width:40px">項次</th><th>檢查項目</th><th>檢查結果</th><th style="width:70px">判定</th></tr></thead><tbody>${rows}</tbody></table>${WK.blank ? '' : wkEndMsg()}
   <div class="wkfoot"><span>已檢查 ${WK.blank ? 10 : WK.n} 項・合格 ${WK.blank ? 10 : WK.ok} 項</span><span style="margin-left:auto"><button class="wkb" onclick="wkSaveFake()">暫存</button> <button class="wkb" onclick="wkExit()">關閉</button></span></div><div id="wktoast" class="wktoast"></div></div>`;
@@ -7586,7 +7586,7 @@ function wkSheet() {
   });
   for (let k = 0; k < 6; k++) body += cell('', '', '', '');
   const it = WK.list[WK.i], fx = WK.blank || !it ? '=COUNTIF(C2:C11,"合格")' : wkE(it.q).slice(0, 60);
-  return `<div class="wkbar wkmenu" id="wkhd"><span onclick="event.stopPropagation();wkMenu()" class="wkmn">檔案</span><span>常用</span><span>插入</span><span>版面配置</span><span>公式</span><span>資料</span><span>檢視</span>${WK.menu ? '<div class="wkdrop"><div onclick="wkSaveFake();wkMenu()">儲存</div><div onclick="wkExit()">關閉</div></div>' : ''}</div>
+  return `<div class="wkbar wkmenu" id="wkhd"><span onclick="event.stopPropagation();wkMenu()" class="wkmn">檔案</span><span>常用</span><span>插入</span><span>版面配置</span><span>公式</span><span>資料</span><span>檢視</span><span class="wkmn wkre" style="margin-left:auto" onclick="event.stopPropagation();wkBoss()" title="重新整理">⟳</span>${WK.menu ? '<div class="wkdrop"><div onclick="wkSaveFake();wkMenu()">儲存</div><div onclick="wkExit()">關閉</div></div>' : ''}</div>
   <div class="wkrib"><b>B</b> <i>I</i> <u>U</u>　｜　Σ 自動加總　％　,　.00　｜　條件式格式設定　格式化為表格</div>
   <div class="wkfx"><span>${WK.blank || !it ? 'C12' : 'B' + 2}</span><i>fx</i><div>${fx}</div></div>
   <div class="wkgrid"><table><thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr></thead><tbody>${body}</tbody></table>${WK.blank ? '' : wkEndMsg()}</div>
@@ -7596,7 +7596,7 @@ function wkDoc() {
   let h = '';
   if (WK.blank) h = WK_FAKE.slice(0, 5).map((f, i) => `<p><b>案由${'一二三四五'[i]}：</b>${f[0]}定期檢查執行情形，提請討論。</p><p class="wkind">說明：本月檢查結果${f[1]}。</p><p class="wkind"><b>決議：</b>照案通過，持續追蹤。</p>`).join('');
   else h = wkRows().map(([it, idx]) => `<div class="${idx === WK.i ? 'wkcur' : ''}"><p><b>案由 ${idx + 1}：</b>${wkE(it.q)}</p>${it.o ? `<p class="wkind">說明：</p>` + wkOpts(it, idx, (t, k, on, st, rev) => `<p class="wkind wkopt ${st}" ${rev ? '' : `onclick="wkPick(${k})"`}>(${k + 1}) ${wkE(t)}${on ? ' ◀' : ''}</p>`) : ''}${(idx < WK.i || WK.rev) ? `<p class="wkind"><b>決議：</b>${it.o ? '採第 ' + it.a.map(x => '(' + (x + 1) + ')').join('、') + ' 案。' : ''} ${wkRes(it, idx)}</p>` : ''}<div class="wkind">${wkAns(it, idx)}</div><p class="wkind">${wkAct(it, idx)}</p></div>`).join('');
-  return `<div class="wkbar wkmenu" id="wkhd"><span onclick="event.stopPropagation();wkMenu()" class="wkmn">檔案</span><span>常用</span><span>插入</span><span>版面配置</span><span>參考資料</span><span>校閱</span><span>檢視</span>${WK.menu ? '<div class="wkdrop"><div onclick="wkSaveFake();wkMenu()">儲存</div><div onclick="wkExit()">關閉</div></div>' : ''}</div>
+  return `<div class="wkbar wkmenu" id="wkhd"><span onclick="event.stopPropagation();wkMenu()" class="wkmn">檔案</span><span>常用</span><span>插入</span><span>版面配置</span><span>參考資料</span><span>校閱</span><span>檢視</span><span class="wkmn wkre" style="margin-left:auto" onclick="event.stopPropagation();wkBoss()" title="重新整理">⟳</span>${WK.menu ? '<div class="wkdrop"><div onclick="wkSaveFake();wkMenu()">儲存</div><div onclick="wkExit()">關閉</div></div>' : ''}</div>
   <div class="wkrib">新細明體 ▾　12 ▾　｜　<b>B</b> <i>I</i> <u>U</u>　｜　≡ ≡ ≡　｜　標題 1　標題 2　內文</div><div class="wkruler"></div>
   <div class="wkdesk"><div class="wkpage"><h2>○○股份有限公司<br>職業安全衛生委員會會議紀錄</h2><p class="wkg">時間：${wkDate()}（二）14:00　地點：三樓會議室　主席：廠長　紀錄：王○○</p><p><b>壹、主席致詞：</b>略。</p><p><b>貳、討論事項</b></p>${h}${WK.blank ? '' : wkEndMsg()}</div></div>
   <div class="wktabs"><span class="wkg">第 1 頁，共 ${Math.max(2, Math.ceil(WK.list.length / 4))} 頁　${(1200 + WK.i * 87).toLocaleString()} 個字　中文 (台灣)</span><span style="margin-left:auto"><button class="wkb" onclick="wkExit()">關閉</button></span></div><div id="wktoast" class="wktoast"></div>`;
