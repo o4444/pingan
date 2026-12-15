@@ -2657,7 +2657,7 @@ async function wkStart() {
   let items; try { items = await wkItems(src); } catch (e) { alert('題目載入失敗，請檢查網路後再試一次。'); return; }
   items = wkShuf(items).slice(0, n); if (!items.length) { alert('這個範圍目前沒有題目。'); return; }
   const ico = document.querySelector('link[rel~=icon]');
-  WK = { sty, list: items, i: 0, pick: [], rev: false, n: 0, ok: 0, blank: false, done: [], title: document.title, ico: ico ? ico.getAttribute('href') : null, menu: false };
+  WK = { sty, list: items, i: 0, pick: [], rev: false, n: 0, ok: 0, blank: false, who: WK_WHO[Math.floor(Math.random() * WK_WHO.length)] + '○○', fake: wkFakeGen(), done: [], title: document.title, ico: ico ? ico.getAttribute('href') : null, menu: false };
   let ov = document.getElementById('wk'); if (!ov) { ov = document.createElement('div'); ov.id = 'wk'; document.body.appendChild(ov); }
   document.title = WK_STY[sty].t();
   let l = document.querySelector('link[rel~=icon]'); if (!l) { l = document.createElement('link'); l.rel = 'icon'; document.head.appendChild(l); } l.setAttribute('href', WK_ICO);
@@ -2673,7 +2673,7 @@ function wkExit(silent) {
   if (WK) { document.title = WK.title; const l = document.querySelector('link[rel~=icon]'); if (l) { if (WK.ico) l.setAttribute('href', WK.ico); else l.remove(); } }
   WK = null; if (!silent) { gcEv('work-exit', '認真工作離開'); wkBack(); }
 }
-function wkBoss() { if (!WK) return; WK.blank = !WK.blank; WK.menu = false; if (WK.blank) gcEv('work-boss', '老闆鍵'); wkDraw(); }
+function wkBoss() { if (!WK) return; WK.blank = !WK.blank; WK.menu = false; if (WK.blank) WK.fake = wkFakeGen(); if (WK.blank) gcEv('work-boss', '老闆鍵'); wkDraw(); }
 function wkKey(e) {
   if (!WK) return;
   if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); return wkBoss(); }
@@ -2703,7 +2703,16 @@ function wkNext() {
 }
 function wkMenu() { WK.menu = !WK.menu; wkDraw(); }
 function wkSaveFake() { const t = document.getElementById('wktoast'); if (t) { t.textContent = '已暫存 ' + new Date().toTimeString().slice(0, 5); t.style.opacity = 1; setTimeout(() => { t.style.opacity = 0; }, 1500); } }
-const WK_FAKE = [['消防栓箱外觀及水帶', '外觀正常、水帶無破損'], ['緊急照明燈', '測試按鈕作動正常'], ['安全門及逃生通道', '無堆放雜物、門可順暢開啟'], ['滅火器壓力表', '指針在綠色範圍'], ['堆高機煞車及喇叭', '作動正常'], ['局部排氣裝置', '氣罩吸氣正常、風管無破損'], ['電氣箱門及接地', '箱門關閉、接地線完整'], ['防護具櫃', '安全帽、護目鏡數量足夠'], ['化學品標示', 'GHS 標示完整、SDS 在現場'], ['施工架護欄', '上欄杆、中欄杆、腳趾板完整']];
+const WK_POOL = [['消防栓箱外觀及水帶', '外觀正常、水帶無破損', '水帶接頭漏水，已報修'], ['緊急照明燈', '測試按鈕作動正常', '一盞不亮，已更換電池'], ['安全門及逃生通道', '無堆放雜物、門可順暢開啟', '通道堆放紙箱，已請單位移除'], ['滅火器壓力表', '指針在綠色範圍', '一具壓力不足，已送換'], ['堆高機煞車及喇叭', '作動正常', '倒車警報器聲音偏小'], ['局部排氣裝置', '氣罩吸氣正常、風管無破損', '風管接縫有縫隙，已貼補'], ['電氣箱門及接地', '箱門關閉、接地線完整', '箱門未上鎖，已改善'], ['防護具櫃', '安全帽、護目鏡數量足夠', '耳塞庫存不足，已請購'], ['化學品標示', 'GHS 標示完整、SDS 在現場', '一桶分裝容器缺標示，已補貼'], ['施工架護欄', '上欄杆、中欄杆、腳趾板完整', '腳趾板一處鬆脫，已固定'], ['移動梯', '梯腳防滑墊完整', '一支梯腳磨損，已停用'], ['研磨機護罩', '護罩安裝牢固', '砂輪有缺角，已更換'], ['手提電動工具', '電線無破皮、插頭完整', '一支延長線破皮，已汰換'], ['漏電斷路器', '測試鈕跳脫正常', '一迴路未跳脫，已通知電工'], ['氣體鋼瓶固定', '鏈條固定、護蓋完整', '一支鋼瓶未固定，已改善'], ['急救箱', '藥品在有效期限內', '優碘過期，已補充'], ['洗眼器及沖淋設備', '出水正常', '水量偏小，已清理濾網'], ['吊鉤防脫裝置', '舌片作動正常', '舌片彈簧鬆弛，已更換'], ['吊掛用鋼索', '無斷股、扭結', '一條有斷股，已報廢'], ['機械護欄及連鎖', '開門即停機', '連鎖開關偶發失效，已叫修'], ['地面及通道標線', '標線清楚', '轉角標線磨損，排定重劃'], ['開口護欄及蓋板', '蓋板固定、有標示', '一處蓋板未固定，已釘固'], ['照明設備', '照度足夠', '倉庫一盞燈閃爍'], ['廢液暫存區', '盛液盤完整、有標示', '盛液盤有積水，已清除'], ['空壓機安全閥', '外觀正常、無洩漏', '壓力表玻璃破裂，已更換'], ['堆積物料', '堆放穩固、高度適當', '一處堆疊過高，已降低'], ['危險物品儲存', '分類存放、通風良好', '酸鹼未分開，已調整'], ['作業主管在場', '作業主管在場指揮', '午休時段未在場，已提醒'], ['承攬商入廠告知', '已完成危害告知', '一名新進人員未簽名，已補簽'], ['監視器及門禁', '畫面正常', '一支鏡頭角度偏移']];
+const WK_AREA = ['A 棟 3F 生產區', 'B 棟 1F 倉儲區', '包裝線', '機械加工區', '化學品倉庫', '廠區外圍', 'C 棟 2F 組裝線', '鍋爐房', '品管實驗室', '員工餐廳及廚房'];
+const WK_WHO = ['王', '陳', '林', '黃', '張', '李', '吳', '劉', '蔡', '楊'];
+const wkPickN = (a, n) => wkShuf(a).slice(0, n);
+function wkFakeGen() {
+  const n = 8 + Math.floor(Math.random() * 4), bad = Math.random() < 0.7 ? 1 + Math.floor(Math.random() * 2) : 0;
+  const rows = wkPickN(WK_POOL, n).map((r, i) => ({ k: r[0], ok: i >= bad, note: i >= bad ? r[1] : r[2] }));
+  return { area: WK_AREA[Math.floor(Math.random() * WK_AREA.length)], no: 'OSH-F-0' + (10 + Math.floor(Math.random() * 40)), rows: wkShuf(rows), room: ['三樓會議室', '一樓會議室', '廠長室', '視訊會議'][Math.floor(Math.random() * 4)], hr: ['09:30', '10:00', '13:30', '14:00', '15:00'][Math.floor(Math.random() * 5)] };
+}
+const wkWD = () => '日一二三四五六'[new Date().getDay()];
 // 每種樣式的一列：題目（或偽裝資料）
 function wkOpts(it, idx, mk) {
   return it.o.map((t, k) => {
@@ -2737,17 +2746,17 @@ function wkDraw() {
 }
 function wkEndMsg() { return WK.end ? `<div class="wkendm">本批 ${WK.list.length} 項已完成：合格 ${WK.ok}／${WK.n}　<button class="wkb" onclick="wkStart()">再開一批</button> <button class="wkb" onclick="wkExit()">關閉</button></div>` : ''; }
 function wkInsp() {
-  const rows = WK.blank ? WK_FAKE.map((f, i) => `<tr><td>${i + 1}</td><td>${f[0]}</td><td><span class="wkbox on">✔</span> 合格</td><td>${f[1]}</td></tr>`).join('') :
+  const F = WK.fake, rows = WK.blank ? F.rows.map((f, i) => `<tr><td>${i + 1}</td><td>${f.k}</td><td><span class="wkbox on">✔</span> ${f.ok ? '合格' : '<span class="wkng">待改善</span>'}</td><td>${f.note}</td></tr>`).join('') :
     wkRows().map(([it, idx]) => `<tr class="${idx === WK.i ? 'wkcur' : ''}"><td>${idx + 1}</td><td>${wkE(it.q)}</td><td>${it.o ? wkOpts(it, idx, (t, k, on, st, rev) => `<div class="wkopt ${st}" ${rev ? '' : `onclick="wkPick(${k})"`}><span class="wkbox ${on ? 'on' : ''}">${on ? '✔' : ''}</span>${wkE(t)}</div>`) : ''}${wkAns(it, idx)}<div style="margin-top:6px">${wkAct(it, idx)}</div></td><td>${wkRes(it, idx)}</td></tr>`).join('');
-  return `<div class="wkbar" id="wkhd"><span>☰ 內部作業系統</span><span class="wkg">職安衛管理 › 自動檢查 › 每日巡檢</span><span style="margin-left:auto"><span class="wkmn wkre" onclick="wkBoss()" title="重新整理">⟳ 重新整理</span>　王○○ ｜ 登出</span></div>
-  <div class="wkpaper"><h2>每日自動檢查紀錄表</h2><table class="wkmeta"><tr><td>檢查日期</td><td>${wkDate()}</td><td>表單編號</td><td>OSH-F-012</td></tr><tr><td>檢查區域</td><td>A 棟 3F 生產區</td><td>檢查人</td><td>王○○</td></tr></table>
+  return `<div class="wkbar" id="wkhd"><span>☰ 內部作業系統</span><span class="wkg">職安衛管理 › 自動檢查 › 每日巡檢</span><span style="margin-left:auto"><span class="wkmn wkre" onclick="wkBoss()" title="重新整理">⟳ 重新整理</span>　${WK.who} ｜ 登出</span></div>
+  <div class="wkpaper"><h2>每日自動檢查紀錄表</h2><table class="wkmeta"><tr><td>檢查日期</td><td>${wkDate()}</td><td>表單編號</td><td>${F.no}</td></tr><tr><td>檢查區域</td><td>${F.area}</td><td>檢查人</td><td>${WK.who}</td></tr></table>
   <table class="wkt"><thead><tr><th style="width:40px">項次</th><th>檢查項目</th><th>檢查結果</th><th style="width:70px">判定</th></tr></thead><tbody>${rows}</tbody></table>${WK.blank ? '' : wkEndMsg()}
-  <div class="wkfoot"><span>已檢查 ${WK.blank ? 10 : WK.n} 項・合格 ${WK.blank ? 10 : WK.ok} 項</span><span style="margin-left:auto"><button class="wkb" onclick="wkSaveFake()">暫存</button> <button class="wkb" onclick="wkExit()">關閉</button></span></div><div id="wktoast" class="wktoast"></div></div>`;
+  <div class="wkfoot"><span>已檢查 ${WK.blank ? F.rows.length : WK.n} 項・合格 ${WK.blank ? F.rows.filter(r => r.ok).length : WK.ok} 項</span><span style="margin-left:auto"><button class="wkb" onclick="wkSaveFake()">暫存</button> <button class="wkb" onclick="wkExit()">關閉</button></span></div><div id="wktoast" class="wktoast"></div></div>`;
 }
 function wkSheet() {
   let r = 1; const cell = (a, b, c, d, cls = '') => `<tr class="${cls}"><th>${r++}</th><td>${a}</td><td>${b}</td><td>${c}</td><td>${d}</td></tr>`;
   let body = cell('<b>項次</b>', '<b>項目</b>', '<b>判定</b>', '<b>備註</b>', 'wkhrow');
-  if (WK.blank) WK_FAKE.forEach((f, i) => { body += cell(i + 1, f[0], '合格', f[1]); });
+  if (WK.blank) WK.fake.rows.forEach((f, i) => { body += cell(i + 1, f.k, f.ok ? '合格' : '<span class="wkng">待改善</span>', f.note); });
   else wkRows().forEach(([it, idx]) => {
     const cur = idx === WK.i ? 'wkcur' : '';
     body += cell(idx + 1, wkE(it.q), wkRes(it, idx), wkAct(it, idx), cur);
@@ -2755,7 +2764,7 @@ function wkSheet() {
     const ans = wkAns(it, idx); if (ans) body += `<tr class="${cur}"><th>${r++}</th><td></td><td colspan="3">${ans}</td></tr>`;
   });
   for (let k = 0; k < 6; k++) body += cell('', '', '', '');
-  const it = WK.list[WK.i], fx = WK.blank || !it ? '=COUNTIF(C2:C11,"合格")' : wkE(it.q).slice(0, 60);
+  const it = WK.list[WK.i], fx = WK.blank || !it ? `=COUNTIF(C2:C${(WK.fake.rows.length + 1)},"合格")` : wkE(it.q).slice(0, 60);
   return `<div class="wkbar wkmenu" id="wkhd"><span onclick="event.stopPropagation();wkMenu()" class="wkmn">檔案</span><span>常用</span><span>插入</span><span>版面配置</span><span>公式</span><span>資料</span><span>檢視</span><span class="wkmn wkre" style="margin-left:auto" onclick="event.stopPropagation();wkBoss()" title="重新整理">⟳</span>${WK.menu ? '<div class="wkdrop"><div onclick="wkSaveFake();wkMenu()">儲存</div><div onclick="wkExit()">關閉</div></div>' : ''}</div>
   <div class="wkrib"><b>B</b> <i>I</i> <u>U</u>　｜　Σ 自動加總　％　,　.00　｜　條件式格式設定　格式化為表格</div>
   <div class="wkfx"><span>${WK.blank || !it ? 'C12' : 'B' + 2}</span><i>fx</i><div>${fx}</div></div>
@@ -2764,11 +2773,11 @@ function wkSheet() {
 }
 function wkDoc() {
   let h = '';
-  if (WK.blank) h = WK_FAKE.slice(0, 5).map((f, i) => `<p><b>案由${'一二三四五'[i]}：</b>${f[0]}定期檢查執行情形，提請討論。</p><p class="wkind">說明：本月檢查結果${f[1]}。</p><p class="wkind"><b>決議：</b>照案通過，持續追蹤。</p>`).join('');
+  if (WK.blank) h = WK.fake.rows.slice(0, 4 + Math.floor(WK.fake.rows.length % 3)).map((f, i) => `<p><b>案由${'一二三四五六'[i]}：</b>${WK.fake.area}「${f.k}」定期檢查執行情形，提請討論。</p><p class="wkind">說明：本月檢查結果${f.note}。</p><p class="wkind"><b>決議：</b>${f.ok ? '照案通過，持續落實。' : '請權責單位於下次會議前完成改善並回報。'}</p>`).join('');
   else h = wkRows().map(([it, idx]) => `<div class="${idx === WK.i ? 'wkcur' : ''}"><p><b>案由 ${idx + 1}：</b>${wkE(it.q)}</p>${it.o ? `<p class="wkind">說明：</p>` + wkOpts(it, idx, (t, k, on, st, rev) => `<p class="wkind wkopt ${st}" ${rev ? '' : `onclick="wkPick(${k})"`}>(${k + 1}) ${wkE(t)}${on ? ' ◀' : ''}</p>`) : ''}${(idx < WK.i || WK.rev) ? `<p class="wkind"><b>決議：</b>${it.o ? '採第 ' + it.a.map(x => '(' + (x + 1) + ')').join('、') + ' 案。' : ''} ${wkRes(it, idx)}</p>` : ''}<div class="wkind">${wkAns(it, idx)}</div><p class="wkind">${wkAct(it, idx)}</p></div>`).join('');
   return `<div class="wkbar wkmenu" id="wkhd"><span onclick="event.stopPropagation();wkMenu()" class="wkmn">檔案</span><span>常用</span><span>插入</span><span>版面配置</span><span>參考資料</span><span>校閱</span><span>檢視</span><span class="wkmn wkre" style="margin-left:auto" onclick="event.stopPropagation();wkBoss()" title="重新整理">⟳</span>${WK.menu ? '<div class="wkdrop"><div onclick="wkSaveFake();wkMenu()">儲存</div><div onclick="wkExit()">關閉</div></div>' : ''}</div>
   <div class="wkrib">新細明體 ▾　12 ▾　｜　<b>B</b> <i>I</i> <u>U</u>　｜　≡ ≡ ≡　｜　標題 1　標題 2　內文</div><div class="wkruler"></div>
-  <div class="wkdesk"><div class="wkpage"><h2>○○股份有限公司<br>職業安全衛生委員會會議紀錄</h2><p class="wkg">時間：${wkDate()}（二）14:00　地點：三樓會議室　主席：廠長　紀錄：王○○</p><p><b>壹、主席致詞：</b>略。</p><p><b>貳、討論事項</b></p>${h}${WK.blank ? '' : wkEndMsg()}</div></div>
+  <div class="wkdesk"><div class="wkpage"><h2>○○股份有限公司<br>職業安全衛生委員會會議紀錄</h2><p class="wkg">時間：${wkDate()}（${wkWD()}）${WK.fake.hr}　地點：${WK.fake.room}　主席：廠長　紀錄：${WK.who}</p><p><b>壹、主席致詞：</b>略。</p><p><b>貳、討論事項</b></p>${h}${WK.blank ? '' : wkEndMsg()}</div></div>
   <div class="wktabs"><span class="wkg">第 1 頁，共 ${Math.max(2, Math.ceil(WK.list.length / 4))} 頁　${(1200 + WK.i * 87).toLocaleString()} 個字　中文 (台灣)</span><span style="margin-left:auto"><button class="wkb" onclick="wkExit()">關閉</button></span></div><div id="wktoast" class="wktoast"></div>`;
 }
 const WK_SRC = [['bank', '學科官方題庫（單選＋複選）'], ['con', '觀念題'], ['memo', '法規數據背誦']];
