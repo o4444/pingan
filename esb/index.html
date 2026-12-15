@@ -144,11 +144,12 @@ main{padding-bottom:250px}
 .cxfoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;color:var(--mute)}
 .dvopts{display:grid;gap:8px}.dvopt{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;cursor:pointer}.dvst{font-size:18px;font-weight:900;margin:8px 0}.dvans{min-height:24px;color:var(--mute);margin:8px 0}.dvbox .opt{cursor:default}
 .spon a.spu{background:#f5b700;color:#14213d}
+@media(max-width:430px){nav{gap:0}nav button{padding:6px 7px}}
 </style>
 </head>
 <body>
 <header><div class="hwrap"><div class="logo" onclick="go('home')">🤝 <span id="logoT">就服乙級陪考小家教</span> <span class="tag">BETA</span></div>
-<nav><button data-v="home" onclick="go('home')">練習</button><button data-v="mock" onclick="startMock()">模擬考</button><button data-v="tools" onclick="go('tools')">計算工具</button><button data-v="rec" onclick="go('rec')">學習紀錄</button></nav><div id="lsw"></div></div><div class="stripe"></div></header>
+<nav><button data-v="home" onclick="go('home')">練習</button><button data-v="mock" onclick="startMock()">模擬考</button><button data-v="drive" onclick="driveHome();dvGc('nav-drive','導覽列行車模式')">🚗 行車</button><button data-v="tools" onclick="go('tools')">計算工具</button><button data-v="rec" onclick="go('rec')">學習紀錄</button></nav><div id="lsw"></div></div><div class="stripe"></div></header>
 <main id="app"></main>
 <!--SERIES-START-->
 <style>
@@ -2241,7 +2242,7 @@ function dvCalcItems() {
 function dvItems(set) { return shuffle(set === 'calc' ? dvCalcItems() : dvConItems(set === 'con' ? null : [set])); }
 function dvUi(st) { const e = $('#dvst'); if (e) e.textContent = st; }
 function driveHome() {
-  setNav(''); dvStop(); DV = null; mock = null; if (typeof drill !== 'undefined') drill = null; const p = dvPrefs(), left = dvLeft();
+  setNav('drive'); dvStop(); DV = null; mock = null; if (typeof drill !== 'undefined') drill = null; const p = dvPrefs(), left = dvLeft();
   const us = dvUnits(), cons = us.filter(([k, u]) => dvIsCon(u)), hasCalc = us.some(([k, u]) => !u.con && u.gens.some(g => !dvConGen(g)));
   if (p.set !== 'con' && p.set !== 'calc' && !cons.some(([k]) => k === p.set)) p.set = 'con';
   const opt = (n, v, cur, t) => `<label class="dvopt"><input type="radio" name="${n}" value="${v}" ${cur === v ? 'checked' : ''}> ${t}</label>`;

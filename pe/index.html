@@ -202,11 +202,12 @@ main{padding-bottom:250px}
 @media(max-width:560px){.cert{gap:4px}.cert button{padding:5px 9px;font-size:14px}}
 @media (max-width:640px){.btn,.eq,.vtab button,.tsw button{min-height:44px}.panel table{display:block;overflow-x:auto;max-width:100%}.dvbox textarea,.panel textarea,input,select{font-size:16px}}
 .spon a.spu{background:#f5b700;color:#14213d}
+@media(max-width:430px){nav{gap:0}nav button{padding:6px 7px}}
 </style>
 </head>
 <body>
 <header><div class="hwrap"><button type="button" class="logo" onclick="essayHome()" aria-label="技師／甲級陪考小家教，回首頁">🎓 技師／甲級陪考小家教 <span class="tag">工安・職衛</span></button>
-<nav><button data-v="essay" onclick="essayHome()">📝 申論考試</button><button data-v="rec" onclick="go('rec')">📊 學習紀錄</button><button id="aaBtn" style="padding:6px 8px" onclick="zoomCycle()" aria-label="調整字體大小" title="字體大小">Aa</button></nav></div><div class="stripe"></div></header>
+<nav><button data-v="essay" onclick="essayHome()">📝 申論考試</button><button data-v="drive" onclick="essaySetView('drive');setNav('drive');gcEv('nav-drive','導覽列行車模式');setTimeout(function(){var e=[].slice.call(document.querySelectorAll('#app h1,#app h2,#app h3')).find(function(x){return x.textContent.indexOf('行車模式')>=0});if(e){var h=document.querySelector('header');window.scrollTo(0,e.getBoundingClientRect().top+scrollY-(h?h.offsetHeight:0)-10)}},80)">🚗 行車</button><button data-v="rec" onclick="go('rec')">📊 學習紀錄</button><button id="aaBtn" style="padding:6px 8px" onclick="zoomCycle()" aria-label="調整字體大小" title="字體大小">Aa</button></nav></div><div class="stripe"></div></header>
 <main id="app"></main>
 <!--SERIES-START-->
 <style>

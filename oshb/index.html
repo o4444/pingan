@@ -164,11 +164,12 @@ details.more[open]>summary{border-bottom:1px solid var(--line);margin-bottom:6px
 .bkres{border-radius:10px;padding:10px 12px;margin:10px 0;font-weight:700}.bkres.ok{background:var(--okbg)}.bkres.ng{background:var(--ngbg)}
 .bkgrid div{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:8px}.bkgrid button{padding:6px 0;border:1px solid var(--line);border-radius:6px;background:#f2f3f6;font:inherit;font-size:12px}.bkgrid button.on{background:#dbe8ff}.bkgrid button.cur{outline:2px solid var(--ink)}
 .bkhero{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--ink);color:#fff;border:0;border-radius:14px;padding:14px 16px;margin:0 0 16px;font:inherit;cursor:pointer}.bkhero>span:first-child{font-size:32px}.bkhero b{display:block;font-size:18px}.bkhero small{display:block;opacity:.85;font-size:13px;margin-top:2px}.bkhero>span:last-child{margin-left:auto;font-size:28px}
+@media(max-width:430px){nav{gap:0}nav button{padding:6px 7px}}
 </style>
 </head>
 <body>
 <header><div class="hwrap"><div class="logo" onclick="go('home')">⛑️ 職安乙級陪考小家教 <span class="tag">BETA</span></div>
-<nav><button data-v="home" onclick="go('home')">練習</button><button data-v="mock" onclick="startMock()">模擬考</button><button data-v="tools" onclick="go('tools')">計算工具</button><button data-v="rec" onclick="go('rec')">學習紀錄</button></nav></div><div class="stripe"></div></header>
+<nav><button data-v="home" onclick="go('home')">練習</button><button data-v="mock" onclick="startMock()">模擬考</button><button data-v="drive" onclick="driveHome();gcEv('nav-drive','導覽列行車模式')">🚗 行車</button><button data-v="tools" onclick="go('tools')">計算工具</button><button data-v="rec" onclick="go('rec')">學習紀錄</button></nav></div><div class="stripe"></div></header>
 <main id="app"></main>
 <!--SERIES-START-->
 <style>
@@ -2340,7 +2341,7 @@ function dvItems(set) {
 }
 function dvUi(st) { const e = $('#dvst'); if (e) e.textContent = st; }
 function driveHome() {
-  setNav(''); dvStop(); mock = null; drill = null; const p = dvPrefs(), left = dvLeft();
+  setNav('drive'); dvStop(); mock = null; drill = null; const p = dvPrefs(), left = dvLeft();
   const opt = (n, v, cur, t) => `<label class="dvopt"><input type="radio" name="${n}" value="${v}" ${cur === v ? 'checked' : ''}> ${t}</label>`;
   $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">🚗 行車模式</h1><p class="sub">題目念給你聽，聽到「嗶」直接說答案，手機自動判對錯、念解析。<b>開車時請把手機固定好，不要看或操作螢幕。</b></p>
   <h3>練哪些題目</h3><div class="dvopts">${opt('set', 'mix', p.set, `🔀 背誦＋觀念混合（${MEMO.length + CONCEPTS.length} 題）`)}${opt('set', 'memo', p.set, `📏 法規數據背誦（${MEMO.length} 題）`)}${opt('set', 'concept', p.set, `📘 觀念題（${CONCEPTS.length} 題）`)}${opt('set', 'bank', p.set, '📚 學科官方題庫單選題（約 1,180 題）')}${opt('set', 'calc', p.set, '🧮 計算題口訣（只念不考）')}</div>
