@@ -2012,17 +2012,26 @@ function dvCmd(t) {
   if (/不知道|跳過|不會|忘了/.test(t)) return 'skip';
   return '';
 }
-const DV_HOMO = [['一1１Aa壹伊衣依醫揖', 0], ['二2２Bb貳兒爾而耳餌', 1], ['三3３Cc參叁山杉衫傘散', 2], ['四4４Dd肆是事試市世式室勢逝寺似思絲斯死私司', 3]];
-function dvChoice(t) {
-  // 語音辨識常把「四」聽成「是／事／試…」、「一」聽成「衣」：先去掉「答案是／我選／第」等前綴，剩一個字時再用同音字判斷
-  let s = String(t).replace(/[\s，。、！？,.!?]/g, '').replace(/^(我選|我覺得是|我覺得|答案是|答案|選|應該是)/, '').replace(/^第/, '').replace(/(個|項|號|吧|啦|喔|囉)+$/, '');
-  const d = s.match(/[一二三四1234１２３４壹貳參肆]/); if (d) return DV_HOMO.findIndex(h => h[0].includes(d[0]));
+const DV_HOMO = [['Aa欸誒ㄟ唉哎愛', 0], ['Bb逼比必畢筆碧鼻', 1], ['Cc西希吸溪夕喜息', 2], ['Dd低滴弟迪帝地底', 3], ['Ee', 4], ['Ff', 5]];
+const DV_NUMH = [['一1１壹', 0], ['二2２貳兩兒爾而耳', 1], ['三3３參叁山杉衫傘散', 2], ['四4４肆是事試市世式室勢逝寺似思絲斯死私司', 3], ['五5５伍', 4], ['六6６陸', 5]];
+function dvChoice(t, n) {
+  // 選擇題說 A、B、C、D（語音較不會聽錯）；也接受一二三四。語音常把 D 聽成「低／弟」、B 聽成「逼」、「四」聽成「是」
+  n = n || 4;
+  let s = String(t).replace(/[\s，。、！？,.!?]/g, '').replace(/^(我選|我覺得是|我覺得|答案是|答案|選|應該是)/, '').replace(/(個|項|號|吧|啦|喔|囉|選項)+$/, '');
+  if (/^(第|弟|帝|地)$/.test(s)) return n > 3 ? 3 : -1;
+  s = s.replace(/^第/, '');
+  const ok = k => k >= 0 && k < n ? k : -1;
+  const L = s.match(/[A-Fa-fＡ-Ｄａ-ｄ]/); if (L) return ok('AaＡａ'.includes(L[0]) ? 0 : 'BbＢｂ'.includes(L[0]) ? 1 : 'CcＣｃ'.includes(L[0]) ? 2 : 'DdＤｄ'.includes(L[0]) ? 3 : 'Ee'.includes(L[0]) ? 4 : 5);
+  const d = s.match(/[一二三四五六1-6１-６壹貳參肆伍陸]/); if (d) return ok(DV_NUMH.findIndex(h => h[0].includes(d[0])));
   if (s.length > 2) s = s.replace(/^是/, '');
   if (!s || s.length > 2) return -1;
-  const c = s[0], k = DV_HOMO.findIndex(h => h[0].includes(c)); return k;
+  const c = s[0];
+  if ('依伊衣醫揖'.includes(c)) return n > 4 ? 4 : 0;
+  let k = DV_HOMO.findIndex(h => h[0].includes(c)); if (k < 0) k = DV_NUMH.findIndex(h => h[0].includes(c));
+  return ok(k);
 }
 const dvHearNum = t => String(t).replace(/([零〇一二兩三四五六七八九十百千萬點\d])[是事試市世]/g, (m, a) => a + '四').replace(/^[是事試市世]([十百千萬點])/, '四$1');
-const DV_N = ['一', '二', '三', '四', '五', '六'];
+const DV_N = ['A', 'B', 'C', 'D', 'E', 'F'];
 function dvUnits() { const c = typeof curCert !== 'undefined' ? curCert : null; return Object.entries(UNITS).filter(([k, u]) => !c || c === 'all' || !u.cert || u.cert === c || u.cert === 'com'); }
 const dvConGen = g => /^(c_|con)/.test(g);
 const dvIsCon = u => !!u.con || u.gens.some(dvConGen);
@@ -2060,7 +2069,7 @@ function driveHome() {
   const tot = cons.reduce((s, [k, u]) => s + (u.con || 0), 0);
   $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">🚗 行車模式</h1><p class="sub">題目念給你聽，聽到「嗶」直接說答案，手機自動判對錯、念解析。<b>開車時請把手機固定好，不要看或操作螢幕。</b></p>
   <h3>練哪些題目</h3><div class="dvopts">${opt('set', 'con', p.set, `🔀 全部觀念題${tot ? `（${tot} 題）` : ''}`)}${cons.length > 1 ? cons.map(([k, u]) => opt('set', k, p.set, `${u.icon || ''} ${u.name}${u.con ? `（${u.con} 題）` : ''}`)).join('') : ''}${hasCalc ? opt('set', 'calc', p.set, '🧮 計算題口訣（只念不考）') : ''}</div>
-  <h3>作答方式</h3><div class="dvopts">${opt('how', 'ans', p.how, '🎙 開口作答：數字題說數字，選擇題說「一、二、三、四」')}${opt('how', 'listen', p.how, '👂 只聽不答：念題目、停 3 秒、念答案（搭車、不方便說話時）')}</div>
+  <h3>作答方式</h3><div class="dvopts">${opt('how', 'ans', p.how, '🎙 開口作答：數字題說數字，選擇題說「A、B、C、D」（說一二三四也可以）')}${opt('how', 'listen', p.how, '👂 只聽不答：念題目、停 3 秒、念答案（搭車、不方便說話時）')}</div>
   <h3>語速</h3><input type="range" id="dvR" min="0.8" max="1.5" step="0.05" value="${p.r}" style="width:100%">
   <p style="font-size:14px;color:var(--mute)">每題約 20～35 秒。${dvPro() ? '已解鎖：不限題數。' : `免費版每天 ${DV_FREE} 題（約 20 分鐘），今天還剩 <b>${left}</b> 題；贊助 200 元起解鎖後不限，全系列小家教共用。<a href="../oshb/#unlock-${DV_P}">已贊助？輸入解鎖碼 ›</a>`}${VSR ? '' : '<br>⚠️ 這個瀏覽器不支援語音辨識，會自動用「只聽不答」。建議用 Chrome（Android）或 Safari（iPhone）。'}</p>
   <div class="row"><button class="btn pri" onclick="driveStart()" ${left ? '' : 'disabled'}>▶ 開始</button><button class="btn" onclick="dvTest()">🔊 測試聲音</button>${left ? '' : '<button class="btn yel" onclick="dvUnlock()">今天額度用完：贊助解鎖</button>'}</div>
@@ -2080,7 +2089,7 @@ async function driveStart() {
   <div class="row"><button class="btn" onclick="dvSkip()">⏭ 下一題</button><button class="btn" onclick="dvPause()" id="dvpz">⏸ 暫停</button><button class="btn ghost" onclick="driveEnd(true)">⏹ 結束</button></div></div>`;
   window.scrollTo(0, 0);
   dvGc('drive-start', '行車模式開始 ' + set + '-' + DV.how);
-  await dvSay(set === 'calc' ? '計算題口訣，開始。' : DV.how === 'ans' ? '行車模式開始。聽到嗶聲後說答案，選擇題說一、二、三、四。' : '只聽不答模式開始。');
+  await dvSay(set === 'calc' ? '計算題口訣，開始。' : DV.how === 'ans' ? '行車模式開始。聽到嗶聲後說答案，選擇題說 A、B、C、D。' : '只聽不答模式開始。');
   dvLoop(DV.id);
 }
 async function dvLoop(id) {
@@ -2114,7 +2123,7 @@ async function dvAsk(it, id) {
     if (c === 'skip' || (!t && tries)) return dvReveal(it, false, id);
     let ok = null;
     if (it.kind === 'num') { const h = dvNums(dvHearNum(t)); if (h.length) ok = it.nums.every(n => h.some(x => Math.abs(x - n) < 1e-9)); }
-    else { const j = dvChoice(t); if (j >= 0) { ok = j === it.c; it.pick = j; } }
+    else { const j = dvChoice(t, it.opts.length); if (j >= 0) { ok = j === it.c; it.pick = j; } }
     if (ok === null) { if (tries++) return dvReveal(it, false, id); await dvSay(t ? '沒聽清楚，請再說一次。' : '沒有聽到，請再說一次。'); if (dvOff(id)) return; continue; }
     return dvReveal(it, ok, id);
   }
