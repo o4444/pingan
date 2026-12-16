@@ -2439,7 +2439,7 @@ function driveHome() {
   setNav('drive'); dvStop(); mock = null; drill = null; const p = dvPrefs(), left = dvLeft();
   const opt = (n, v, cur, t) => `<label class="dvopt"><input type="radio" name="${n}" value="${v}" ${cur === v ? 'checked' : ''}> ${t}</label>`;
   $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">🚗 行車模式</h1><p class="sub">題目念給你聽，聽到「嗶」直接說答案，手機自動判對錯、念解析。<b>開車時請把手機固定好，不要看或操作螢幕。</b></p>
-  <h3>練哪些題目</h3><div class="dvopts">${opt('set', 'mix', p.set, `🔀 背誦＋觀念混合（${MEMO.length + CONCEPTS.length} 題）`)}${opt('set', 'memo', p.set, `📏 法規數據背誦（${MEMO.length} 題）`)}${opt('set', 'concept', p.set, `📘 觀念題（${CONCEPTS.length} 題）`)}${opt('set', 'bank', p.set, '📚 學科官方題庫單選題（約 1,180 題）')}${opt('set', 'calc', p.set, '🧮 計算題口訣（只念不考）')}</div>
+  <h3>練哪些題目</h3><div class="dvopts">${opt('set', 'mix', p.set, `🔀 背誦＋觀念混合（${MEMO.length + CONCEPTS.length} 題）`)}${opt('set', 'memo', p.set, `📏 法規數據背誦（${MEMO.length} 題）`)}${opt('set', 'concept', p.set, `📘 觀念題（${CONCEPTS.length} 題）`)}${opt('set', 'bank', p.set, '📚 學科官方題庫單選題（約 1,180 題）')}${opt('set', 'calc', p.set, '🧮 計算題口訣（只念不考）')}${dvWrongOpt(p)}</div>
   <h3>作答方式</h3><div class="dvopts">${opt('how', 'ans', p.how, '🎙 開口作答：數字題說數字，選擇題說「A、B、C、D」（說一二三四也可以）')}${opt('how', 'listen', p.how, '👂 只聽不答：念題目、停 3 秒、念答案（搭車、不方便說話時）')}</div>
   <h3>語速</h3><input type="range" id="dvR" min="0.8" max="1.5" step="0.05" value="${p.r}" style="width:100%">
   <h3>每題作答時間（聽到嗶聲後）</h3><select id="dvW" style="font-size:16px;padding:8px;border-radius:8px">${[8, 15, 25, 40].map(x => `<option value="${x}" ${+p.w === x ? 'selected' : ''}>${x} 秒${x === 15 ? '（建議）' : x === 40 ? '（慢慢想）' : ''}</option>`).join('')}</select>
@@ -2450,12 +2450,33 @@ function driveHome() {
   window.scrollTo(0, 0); gcEv('drive-open', '乙級行車模式頁');
 }
 function dvTest() { dvUnlockTts(); const u = new SpeechSynthesisUtterance('聲音測試，聽得到就可以開始練習。'); u.lang = 'zh-TW'; const v = dvVoice(); if (v) u.voice = v; u.rate = +$('#dvR').value; setTimeout(() => speechSynthesis.speak(u), 150); $('#dvtest').textContent = v ? '🔊 播放中…聽不到請調高媒體音量。' : '⚠️ 找不到中文語音：請到手機設定的「文字轉語音」下載中文（台灣）。'; gcEv('drive-tts-test', '乙級行車模式測試聲音'); }
+// —— 行車模式：我的錯題重聽（答錯自動記下，連續答對 2 次移除；重聽為贊助者專屬）——
+const dvIsPro = () => typeof dvPro === 'function' ? dvPro() : isPro();
+const dvWK = () => (typeof DV_P !== 'undefined' ? DV_P : 'oshb') + '_dvwrong';
+const dvH = s => { let h = 0; s = String(s); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+function dvWGet() { try { return JSON.parse(localStorage.getItem(dvWK()) || '{}'); } catch (e) { return {}; } }
+function dvWSave(o) { try { localStorage.setItem(dvWK(), JSON.stringify(o)); } catch (e) { } }
+function dvWRec(it, ok) { if (!it || it.kind === 'calc' || ok === null) return; const o = dvWGet(), k = dvH(it.q); if (!ok) o[k] = { s: 0, t: Date.now() }; else if (o[k]) { if (++o[k].s >= 2) delete o[k]; } dvWSave(o); }
+const dvWN = () => Object.keys(dvWGet()).length;
+function dvWrongItems() {
+  const W = dvWGet(), seen = new Set(); let pool = dvItems(typeof DV_P !== 'undefined' ? 'con' : 'mix');
+  if (typeof DV_P === 'undefined' && typeof BANK116 !== 'undefined') pool = pool.concat(dvItems('bank'));
+  return shuffle(pool.filter(it => { const k = dvH(it.q); if (!W[k] || seen.has(k)) return false; seen.add(k); return true; }));
+}
+function dvGoUnlock() { if (typeof dvUnlock === 'function') return dvUnlock(); gcEv('drive-unlock-wrong', '行車錯題重聽解鎖'); unlockView('贊助解鎖後，行車模式不限次數，還能用「我的錯題重聽」只練答錯過的題目。'); }
+function dvWrongOpt(p) {
+  const n = dvWN(), pro = dvIsPro();
+  return `<label class="dvopt" ${pro ? '' : 'style="opacity:.75"'}><input type="radio" name="set" value="wrong" ${pro && p.set === 'wrong' ? 'checked' : ''} ${pro ? '' : 'disabled'}> ❌ 我的錯題重聽（${n} 題）${pro ? '：只練答錯過的，連續答對 2 次自動移出' : '・<b>贊助者專屬</b>'}</label>${pro ? '' : `<p style="font-size:13px;margin:2px 0 6px">答錯的題目會自動記下${n ? `，你目前有 <b>${n}</b> 題` : ''}。<a href="javascript:void 0" onclick="dvGoUnlock()">🔓 贊助解鎖</a>後就能只重聽錯題。</p>`}`;
+}
 async function driveStart() {
   const set = (document.querySelector('input[name=set]:checked') || {}).value || 'mix', how = (document.querySelector('input[name=how]:checked') || {}).value || 'ans', r = +$('#dvR').value, w = +($('#dvW') || {}).value || 15;
+  if (set === 'wrong' && !dvIsPro()) return dvGoUnlock();
+  if (set === 'wrong' && !dvWN()) { alert('目前沒有錯題。先用其他題目練習，答錯的題目會自動記下。'); return; }
   try { localStorage.setItem('oshb_dvp', JSON.stringify({ set, how, r, w })); } catch (e) { }
   dvUnlockTts();
   if (set === 'bank') { try { await bkLoad(); } catch (e) { alert('題庫載入失敗，請確認網路'); return; } }
-  DV = { id: Date.now(), set, how: VSR && set !== 'calc' ? how : 'listen', rate: r, wait: w, list: dvItems(set), i: 0, ok: 0, n: 0, wrong: [], stop: false };
+  if (set === 'wrong') { try { await bkLoad(); } catch (e) { } }
+  DV = { id: Date.now(), set, how: VSR && set !== 'calc' ? how : 'listen', rate: r, wait: w, list: set === 'wrong' ? dvWrongItems() : dvItems(set), i: 0, ok: 0, n: 0, wrong: [], stop: false };
   try { const D0 = DV; navigator.wakeLock.request('screen').then(l => { if (DV === D0) D0.lock = l; else l.release(); }).catch(() => { }); } catch (e) { }
   const tu = $('#tutor'); if (tu) tu.style.display = 'none';
   $('#app').innerHTML = `<div class="panel dvbox"><div class="badges"><span class="bd lv" id="dvno">準備中</span><span class="bd" id="dvsc"></span></div><div class="dvst" id="dvst">準備中…</div><div class="stem" id="dvq"></div><div id="dvopt"></div><div class="dvans" id="dvans"></div><div id="dvex"></div>
@@ -2503,7 +2524,7 @@ async function dvAsk(it, id) {
   }
 }
 async function dvReveal(it, ok, id) {
-  if (ok !== null) { DV.n++; if (ok) DV.ok++; else DV.wrong.push(it); }
+  if (ok !== null) { DV.n++; if (ok) DV.ok++; else DV.wrong.push(it); } dvWRec(it, ok);
   if (it.kind === 'mc') document.querySelectorAll('#dvopt .opt').forEach((b, j) => { if (j === it.c) b.classList.add('ok'); else if (j === it.pick) b.classList.add('ng'); });
   $('#dvex').innerHTML = `<p><b>答案：${it.a}</b></p><p>${it.ex || ''}</p>${it.src ? `<p style="font-size:13px;color:var(--mute)">${it.src}</p>` : ''}`;
   $('#dvsc').textContent = DV.n ? `答對 ${DV.ok} / ${DV.n}` : '';
@@ -2519,7 +2540,7 @@ function driveEnd(early, quota) {
   if (!DV) return; const D = DV; dvStop(); DV = null;
   gcEv('drive-end', '乙級行車模式結束');
   let h = `<div class="panel"><h1 style="margin-top:0">🚗 行車模式${quota ? '：今天的免費額度用完了' : '結束'}</h1>${D.n ? `<div class="stat"><div><b>${D.ok}/${D.n}</b><small>答對題數</small></div><div><b>${D.i}</b><small>聽完題數</small></div></div>` : `<p>這次聽了 ${D.i} 題。</p>`}`;
-  if (D.wrong.length) h += `<h2>答錯的題目</h2>` + D.wrong.map(w => `<details class="rv"><summary>✘ ${dvStrip(w.q)}</summary><p><b>答案：${w.a}</b></p><p>${w.ex || ''}</p></details>`).join('');
+  if (D.wrong.length) h += `<h2>答錯的題目</h2>${dvIsPro() ? '<p style="font-size:14px">已記進「❌ 我的錯題重聽」，下次可以只練這些。</p>' : `<p style="font-size:14px">這些題目已自動記下（目前共 ${dvWN()} 題）。<a href="javascript:void 0" onclick="dvGoUnlock()">🔓 贊助解鎖</a>後可用「我的錯題重聽」只練錯題。</p>`}` + D.wrong.map(w => `<details class="rv"><summary>✘ ${dvStrip(w.q)}</summary><p><b>答案：${w.a}</b></p><p>${w.ex || ''}</p></details>`).join('');
   if (quota) h += `<p>免費版每天 ${DV_FREE} 題（約 20 分鐘），明天會重新計算。贊助 200 元起解鎖後不限次數，法規圖解也不限次。</p><div class="row"><button class="btn yel" onclick="gcEv('drive-unlock','乙級行車模式額度頁點贊助');unlockView('今天的行車模式免費題數用完了。贊助解鎖後行車模式與法規圖解都不限次數。')">💛 贊助解鎖</button></div>`;
   h += `<div class="row"><button class="btn pri" onclick="driveHome()">再練一回</button><button class="btn ghost" onclick="go('home')">回首頁</button></div></div>` + sponsor() + foot();
   $('#app').innerHTML = h; window.scrollTo(0, 0);
@@ -2672,23 +2693,29 @@ const wkH = s => { let h = 0; s = String(s); for (let i = 0; i < s.length; i++) 
 const wkSeenK = src => 'wk_seen_' + wkSite() + '_' + src;
 function wkSeenGet(src) { try { return Object.assign({ r: 1, ids: [] }, JSON.parse(localStorage.getItem(wkSeenK(src)) || '{}')); } catch (e) { return { r: 1, ids: [] }; } }
 function wkSeenPut(src, o) { try { localStorage.setItem(wkSeenK(src), JSON.stringify(o)); } catch (e) { } }
-function wkTake(items, src, n) {
+// —— 認真工作：錯題優先（贊助者）——
+const wkWK = src => 'wk_wrong_' + wkSite() + '_' + src;
+function wkWGet(src) { try { return JSON.parse(localStorage.getItem(wkWK(src)) || '{}'); } catch (e) { return {}; } }
+function wkWRec(src, it) { if (it.res == null) return; const o = wkWGet(src); if (!it.res) o[it.id] = { s: 0, t: Date.now() }; else if (o[it.id]) { if (++o[it.id].s >= 2) delete o[it.id]; } try { localStorage.setItem(wkWK(src), JSON.stringify(o)); } catch (e) { } }
+function wkTake(items, src, n, wf) {
   // 本輪還沒練過的題目優先；整個題庫都練完一次，才開始下一輪
   const o = wkSeenGet(src), all = new Set(items.map(x => x.id));
   o.ids = o.ids.filter(id => all.has(id)); o.tot = items.length;
   let fresh = items.filter(x => !o.ids.includes(x.id));
   if (!fresh.length) { o.r = (o.r || 1) + 1; o.ids = []; fresh = items; }
-  wkSeenPut(src, o); return wkShuf(fresh).slice(0, n);
+  wkSeenPut(src, o);
+  if (wf) { const W = wkWGet(src), wr = wkShuf(items.filter(x => W[x.id])), ids = new Set(wr.map(x => x.id)); return wr.concat(wkShuf(fresh.filter(x => !ids.has(x.id)))).slice(0, n); }
+  return wkShuf(fresh).slice(0, n);
 }
 function wkMark(it) {
-  if (!WK || it.marked) return; it.marked = 1; wkAddUse();
+  if (!WK || it.marked) return; it.marked = 1; wkAddUse(); wkWRec(WK.src, it);
   const o = wkSeenGet(WK.src); if (!o.ids.includes(it.id)) o.ids.push(it.id); o.tot = WK.tot; wkSeenPut(WK.src, o);
 }
 function wkProg(src) { const o = wkSeenGet(src); return o.tot ? `第 ${o.r} 輪：已練 ${o.ids.length}／${o.tot} 題${o.ids.length >= o.tot ? '（下一批開始新的一輪）' : ''}` : '還沒開始練，隨機出題、這一輪練完才會重複'; }
-function wkProgShow() { const e = document.getElementById('wkprog'), s = document.getElementById('wksrc'); if (e && s) e.textContent = '🔁 ' + wkProg(s.value); }
+function wkProgShow() { const e = document.getElementById('wkprog'), s = document.getElementById('wksrc'); if (e && s) e.textContent = '🔁 ' + wkProg(s.value); const w = document.getElementById('wkwn'); if (w && s) w.textContent = Object.keys(wkWGet(s.value)).length; }
 function wkCust() { try { return JSON.parse(localStorage.getItem('wk_custom') || '{}'); } catch (e) { return {}; } }
 function wkFake() { const f = wkFakeGen(), c = isPro() ? wkCust() : {}; if (c.area) f.area = wkE(c.area); return f; }
-function wkUnlock() { wkExit(true); gcEv('work-unlock', '認真工作贊助解鎖'); unlockView('認真工作模式今天的免費題數用完了。贊助解鎖後認真工作模式不限題數，還能自訂公司名稱、檢查人、檢查區域。'); }
+function wkUnlock() { wkExit(true); gcEv('work-unlock', '認真工作贊助解鎖'); unlockView('認真工作模式今天的免費題數用完了。贊助解鎖後認真工作模式不限題數，可開「錯題優先」，還能自訂公司名稱、檢查人、檢查區域。'); }
 const wkPrefs = () => { try { return JSON.parse(localStorage.getItem('wk_pref') || '{}'); } catch (e) { return {}; } };
 function wkHome() {
   if (WK) wkExit(true);
@@ -2701,6 +2728,7 @@ function wkHome() {
   <div class="row" style="margin-top:14px;gap:10px;flex-wrap:wrap"><label style="font-size:14px">題目來源<br><select id="wksrc" class="nsel" onchange="wkProgShow()">${WK_SRC.map(s => `<option value="${s[0]}" ${s[0] === src ? 'selected' : ''}>${s[1]}</option>`).join('')}</select></label>
   <label style="font-size:14px">題數<br><select id="wkn" class="nsel">${[10, 20, 50].map(x => `<option ${x === n ? 'selected' : ''}>${x}</option>`).join('')}</select></label></div>
   <p id="wkprog" style="font-size:14px;margin:8px 0 0;color:#3d4752"></p>
+  <label style="display:block;font-size:14px;margin-top:8px;${pro ? '' : 'opacity:.75'}"><input type="checkbox" id="wkwf" ${pro && p.wf ? 'checked' : ''} ${pro ? '' : 'disabled'}> ❌ 錯題優先：先出答錯過的題目（目前 <b id="wkwn">0</b> 題，連續答對 2 次自動移出）${pro ? '' : `・<b>贊助者專屬</b> <a href="javascript:void 0" onclick="gcEv('work-unlock-wrong','認真工作錯題優先解鎖');unlockView('贊助解鎖後，認真工作模式不限題數，可開「錯題優先」，還能自訂公司名稱、檢查人、檢查區域。')">🔓 贊助解鎖</a>`}</label>
   <details class="wkcus" ${pro ? 'open' : ''}><summary>🎨 自訂偽裝內容${pro ? '' : '（贊助者專屬）'}</summary>
   <p style="font-size:13px;color:#666;margin:6px 0">表單上的公司名稱、檢查人、檢查區域改成你自己公司的樣子，被看到更像真的。</p>
   <div class="wkcf"><label>公司名稱<input id="wkco" maxlength="20" placeholder="例：平安營造股份有限公司" value="${wkE(cu.co || '')}" ${pro ? '' : 'disabled'}></label><label>檢查人<input id="wkwho" maxlength="10" placeholder="例：陳○○" value="${wkE(cu.who || '')}" ${pro ? '' : 'disabled'}></label><label>檢查區域<input id="wkarea" maxlength="16" placeholder="例：二期工區 3F" value="${wkE(cu.area || '')}" ${pro ? '' : 'disabled'}></label></div>
@@ -2712,13 +2740,13 @@ function wkHome() {
   window.scrollTo(0, 0);
 }
 async function wkStart() {
-  const sty = (document.querySelector('input[name=wksty]:checked') || {}).value || 'insp', src = $('#wksrc').value, n = +$('#wkn').value || 20;
-  try { localStorage.setItem('wk_pref', JSON.stringify({ sty, src, n })); } catch (e) { }
+  const sty = (document.querySelector('input[name=wksty]:checked') || {}).value || 'insp', src = $('#wksrc').value, n = +$('#wkn').value || 20, wf = isPro() && !!(document.getElementById('wkwf') || {}).checked;
+  try { localStorage.setItem('wk_pref', JSON.stringify({ sty, src, n, wf })); } catch (e) { }
   const left = wkLeft(); if (!left) return wkUnlock();
   if (isPro() && document.getElementById('wkco')) { const c = { co: $('#wkco').value.trim(), who: $('#wkwho').value.trim(), area: $('#wkarea').value.trim() }; try { localStorage.setItem('wk_custom', JSON.stringify(c)); } catch (e) { } if (c.co || c.who || c.area) gcEv('work-custom', '認真工作自訂偽裝'); }
   let items; try { items = await wkItems(src); } catch (e) { alert('題目載入失敗，請檢查網路後再試一次。'); return; }
   if (!items.length) { alert('這個範圍目前沒有題目。'); return; }
-  const tot = items.length; items = wkTake(items, src, Math.min(n, left));
+  const tot = items.length; items = wkTake(items, src, Math.min(n, left), wf); if (wf) gcEv('work-wrong-first', '認真工作錯題優先');
   const ico = document.querySelector('link[rel~=icon]');
   const cu = isPro() ? wkCust() : {};
   WK = { sty, src, tot, co: wkE(cu.co || ''), list: items, i: 0, pick: [], rev: false, n: 0, ok: 0, blank: false, who: cu.who ? wkE(cu.who) : WK_WHO[Math.floor(Math.random() * WK_WHO.length)] + '○○', fake: wkFake(), done: [], title: document.title, ico: ico ? ico.getAttribute('href') : null, menu: false };

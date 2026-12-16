@@ -2074,7 +2074,7 @@ function driveHome() {
   const opt = (n, v, cur, t) => `<label class="dvopt"><input type="radio" name="${n}" value="${v}" ${cur === v ? 'checked' : ''}> ${t}</label>`;
   const tot = cons.reduce((s, [k, u]) => s + (u.con || 0), 0);
   $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">🚗 行車模式</h1><p class="sub">題目念給你聽，聽到「嗶」直接說答案，手機自動判對錯、念解析。<b>開車時請把手機固定好，不要看或操作螢幕。</b></p>
-  <h3>練哪些題目</h3><div class="dvopts">${opt('set', 'con', p.set, `🔀 全部觀念題${tot ? `（${tot} 題）` : ''}`)}${cons.length > 1 ? cons.map(([k, u]) => opt('set', k, p.set, `${u.icon || ''} ${u.name}${u.con ? `（${u.con} 題）` : ''}`)).join('') : ''}${hasCalc ? opt('set', 'calc', p.set, '🧮 計算題口訣（只念不考）') : ''}</div>
+  <h3>練哪些題目</h3><div class="dvopts">${opt('set', 'con', p.set, `🔀 全部觀念題${tot ? `（${tot} 題）` : ''}`)}${cons.length > 1 ? cons.map(([k, u]) => opt('set', k, p.set, `${u.icon || ''} ${u.name}${u.con ? `（${u.con} 題）` : ''}`)).join('') : ''}${hasCalc ? opt('set', 'calc', p.set, '🧮 計算題口訣（只念不考）') : ''}${dvWrongOpt(p)}</div>
   <h3>作答方式</h3><div class="dvopts">${opt('how', 'ans', p.how, '🎙 開口作答：數字題說數字，選擇題說「A、B、C、D」（說一二三四也可以）')}${opt('how', 'listen', p.how, '👂 只聽不答：念題目、停 3 秒、念答案（搭車、不方便說話時）')}</div>
   <h3>語速</h3><input type="range" id="dvR" min="0.8" max="1.5" step="0.05" value="${p.r}" style="width:100%">
   <h3>每題作答時間（聽到嗶聲後）</h3><select id="dvW" style="font-size:16px;padding:8px;border-radius:8px">${[8, 15, 25, 40].map(x => `<option value="${x}" ${+p.w === x ? 'selected' : ''}>${x} 秒${x === 15 ? '（建議）' : x === 40 ? '（慢慢想）' : ''}</option>`).join('')}</select>
@@ -2085,11 +2085,31 @@ function driveHome() {
   window.scrollTo(0, 0); dvGc('drive-open', '行車模式頁');
 }
 function dvTest() { dvUnlockTts(); const u = new SpeechSynthesisUtterance('聲音測試，聽得到就可以開始練習。'); u.lang = 'zh-TW'; const v = dvVoice(); if (v) u.voice = v; u.rate = +$('#dvR').value; setTimeout(() => speechSynthesis.speak(u), 150); $('#dvtest').textContent = v ? '🔊 播放中…聽不到請調高媒體音量。' : '⚠️ 找不到中文語音：請到手機設定的「文字轉語音」下載中文（台灣）。'; dvGc('drive-tts-test', '行車模式測試聲音'); }
+// —— 行車模式：我的錯題重聽（答錯自動記下，連續答對 2 次移除；重聽為贊助者專屬）——
+const dvIsPro = () => typeof dvPro === 'function' ? dvPro() : isPro();
+const dvWK = () => (typeof DV_P !== 'undefined' ? DV_P : 'oshb') + '_dvwrong';
+const dvH = s => { let h = 0; s = String(s); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+function dvWGet() { try { return JSON.parse(localStorage.getItem(dvWK()) || '{}'); } catch (e) { return {}; } }
+function dvWSave(o) { try { localStorage.setItem(dvWK(), JSON.stringify(o)); } catch (e) { } }
+function dvWRec(it, ok) { if (!it || it.kind === 'calc' || ok === null) return; const o = dvWGet(), k = dvH(it.q); if (!ok) o[k] = { s: 0, t: Date.now() }; else if (o[k]) { if (++o[k].s >= 2) delete o[k]; } dvWSave(o); }
+const dvWN = () => Object.keys(dvWGet()).length;
+function dvWrongItems() {
+  const W = dvWGet(), seen = new Set(); let pool = dvItems(typeof DV_P !== 'undefined' ? 'con' : 'mix');
+  if (typeof DV_P === 'undefined' && typeof BANK116 !== 'undefined') pool = pool.concat(dvItems('bank'));
+  return shuffle(pool.filter(it => { const k = dvH(it.q); if (!W[k] || seen.has(k)) return false; seen.add(k); return true; }));
+}
+function dvGoUnlock() { if (typeof dvUnlock === 'function') return dvUnlock(); gcEv('drive-unlock-wrong', '行車錯題重聽解鎖'); unlockView('贊助解鎖後，行車模式不限次數，還能用「我的錯題重聽」只練答錯過的題目。'); }
+function dvWrongOpt(p) {
+  const n = dvWN(), pro = dvIsPro();
+  return `<label class="dvopt" ${pro ? '' : 'style="opacity:.75"'}><input type="radio" name="set" value="wrong" ${pro && p.set === 'wrong' ? 'checked' : ''} ${pro ? '' : 'disabled'}> ❌ 我的錯題重聽（${n} 題）${pro ? '：只練答錯過的，連續答對 2 次自動移出' : '・<b>贊助者專屬</b>'}</label>${pro ? '' : `<p style="font-size:13px;margin:2px 0 6px">答錯的題目會自動記下${n ? `，你目前有 <b>${n}</b> 題` : ''}。<a href="javascript:void 0" onclick="dvGoUnlock()">🔓 贊助解鎖</a>後就能只重聽錯題。</p>`}`;
+}
 async function driveStart() {
   const set = (document.querySelector('input[name=set]:checked') || {}).value || 'con', how = (document.querySelector('input[name=how]:checked') || {}).value || 'ans', r = +$('#dvR').value, w = +($('#dvW') || {}).value || 15;
+  if (set === 'wrong' && !dvIsPro()) return dvGoUnlock();
+  if (set === 'wrong' && !dvWN()) { alert('目前沒有錯題。先用其他題目練習，答錯的題目會自動記下。'); return; }
   try { localStorage.setItem(DV_P + '_dvp', JSON.stringify({ set, how, r, w })); } catch (e) { }
   dvUnlockTts();
-  DV = { id: Date.now(), set, how: VSR && set !== 'calc' ? how : 'listen', rate: r, wait: w, list: dvItems(set), i: 0, ok: 0, n: 0, wrong: [], stop: false };
+  DV = { id: Date.now(), set, how: VSR && set !== 'calc' ? how : 'listen', rate: r, wait: w, list: set === 'wrong' ? dvWrongItems() : dvItems(set), i: 0, ok: 0, n: 0, wrong: [], stop: false };
   try { const D0 = DV; navigator.wakeLock.request('screen').then(l => { if (DV === D0) D0.lock = l; else l.release(); }).catch(() => { }); } catch (e) { }
   const tu = $('#tutor'); if (tu) tu.style.display = 'none';
   $('#app').innerHTML = `<div class="panel dvbox"><div class="badges"><span class="bd lv" id="dvno">準備中</span><span class="bd" id="dvsc"></span></div><div class="dvst" id="dvst">準備中…</div><div class="stem" id="dvq"></div><div id="dvopt"></div><div class="dvans" id="dvans"></div><div id="dvex"></div>
@@ -2137,7 +2157,7 @@ async function dvAsk(it, id) {
   }
 }
 async function dvReveal(it, ok, id) {
-  if (ok !== null) { DV.n++; if (ok) DV.ok++; else DV.wrong.push(it); }
+  if (ok !== null) { DV.n++; if (ok) DV.ok++; else DV.wrong.push(it); } dvWRec(it, ok);
   if (it.kind === 'mc') document.querySelectorAll('#dvopt .opt').forEach((b, j) => { if (j === it.c) b.classList.add('ok'); else if (j === it.pick) b.classList.add('ng'); });
   $('#dvex').innerHTML = `<p><b>答案：${it.a}</b></p><p>${it.ex || ''}</p>${it.src ? `<p style="font-size:13px;color:var(--mute)">${it.src}</p>` : ''}`;
   $('#dvsc').textContent = DV.n ? `答對 ${DV.ok} / ${DV.n}` : '';
@@ -2153,7 +2173,7 @@ function driveEnd(early, quota) {
   if (!DV) return; const D = DV; dvStop(); DV = null;
   dvGc('drive-end', '行車模式結束');
   let h = `<div class="panel"><h1 style="margin-top:0">🚗 行車模式${quota ? '：今天的免費額度用完了' : '結束'}</h1>${D.n ? `<div class="stat"><div><b>${D.ok}/${D.n}</b><small>答對題數</small></div><div><b>${D.i}</b><small>聽完題數</small></div></div>` : `<p>這次聽了 ${D.i} 題。</p>`}`;
-  if (D.wrong.length) h += `<h2>答錯的題目</h2>` + D.wrong.map(w => `<details class="rv"><summary>✘ ${dvStrip(w.q)}</summary><p><b>答案：${w.a}</b></p><p>${w.ex || ''}</p></details>`).join('');
+  if (D.wrong.length) h += `<h2>答錯的題目</h2>${dvIsPro() ? '<p style="font-size:14px">已記進「❌ 我的錯題重聽」，下次可以只練這些。</p>' : `<p style="font-size:14px">這些題目已自動記下（目前共 ${dvWN()} 題）。<a href="javascript:void 0" onclick="dvGoUnlock()">🔓 贊助解鎖</a>後可用「我的錯題重聽」只練錯題。</p>`}` + D.wrong.map(w => `<details class="rv"><summary>✘ ${dvStrip(w.q)}</summary><p><b>答案：${w.a}</b></p><p>${w.ex || ''}</p></details>`).join('');
   if (quota) h += `<p>免費版每天 ${DV_FREE} 題（約 20 分鐘），明天會重新計算。贊助 200 元起解鎖後不限次數，全系列小家教共用同一組解鎖。</p><div class="row"><button class="btn yel" onclick="dvUnlock()">💛 贊助解鎖</button></div>`;
   h += `<div class="row"><button class="btn pri" onclick="driveHome()">再練一回</button><button class="btn ghost" onclick="go('home')">回首頁</button></div></div>` + sponsor() + foot();
   $('#app').innerHTML = h; window.scrollTo(0, 0);

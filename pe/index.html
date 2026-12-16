@@ -7481,23 +7481,29 @@ const wkH = s => { let h = 0; s = String(s); for (let i = 0; i < s.length; i++) 
 const wkSeenK = src => 'wk_seen_' + wkSite() + '_' + src;
 function wkSeenGet(src) { try { return Object.assign({ r: 1, ids: [] }, JSON.parse(localStorage.getItem(wkSeenK(src)) || '{}')); } catch (e) { return { r: 1, ids: [] }; } }
 function wkSeenPut(src, o) { try { localStorage.setItem(wkSeenK(src), JSON.stringify(o)); } catch (e) { } }
-function wkTake(items, src, n) {
+// —— 認真工作：錯題優先（贊助者）——
+const wkWK = src => 'wk_wrong_' + wkSite() + '_' + src;
+function wkWGet(src) { try { return JSON.parse(localStorage.getItem(wkWK(src)) || '{}'); } catch (e) { return {}; } }
+function wkWRec(src, it) { if (it.res == null) return; const o = wkWGet(src); if (!it.res) o[it.id] = { s: 0, t: Date.now() }; else if (o[it.id]) { if (++o[it.id].s >= 2) delete o[it.id]; } try { localStorage.setItem(wkWK(src), JSON.stringify(o)); } catch (e) { } }
+function wkTake(items, src, n, wf) {
   // 本輪還沒練過的題目優先；整個題庫都練完一次，才開始下一輪
   const o = wkSeenGet(src), all = new Set(items.map(x => x.id));
   o.ids = o.ids.filter(id => all.has(id)); o.tot = items.length;
   let fresh = items.filter(x => !o.ids.includes(x.id));
   if (!fresh.length) { o.r = (o.r || 1) + 1; o.ids = []; fresh = items; }
-  wkSeenPut(src, o); return wkShuf(fresh).slice(0, n);
+  wkSeenPut(src, o);
+  if (wf) { const W = wkWGet(src), wr = wkShuf(items.filter(x => W[x.id])), ids = new Set(wr.map(x => x.id)); return wr.concat(wkShuf(fresh.filter(x => !ids.has(x.id)))).slice(0, n); }
+  return wkShuf(fresh).slice(0, n);
 }
 function wkMark(it) {
-  if (!WK || it.marked) return; it.marked = 1; wkAddUse();
+  if (!WK || it.marked) return; it.marked = 1; wkAddUse(); wkWRec(WK.src, it);
   const o = wkSeenGet(WK.src); if (!o.ids.includes(it.id)) o.ids.push(it.id); o.tot = WK.tot; wkSeenPut(WK.src, o);
 }
 function wkProg(src) { const o = wkSeenGet(src); return o.tot ? `第 ${o.r} 輪：已練 ${o.ids.length}／${o.tot} 題${o.ids.length >= o.tot ? '（下一批開始新的一輪）' : ''}` : '還沒開始練，隨機出題、這一輪練完才會重複'; }
-function wkProgShow() { const e = document.getElementById('wkprog'), s = document.getElementById('wksrc'); if (e && s) e.textContent = '🔁 ' + wkProg(s.value); }
+function wkProgShow() { const e = document.getElementById('wkprog'), s = document.getElementById('wksrc'); if (e && s) e.textContent = '🔁 ' + wkProg(s.value); const w = document.getElementById('wkwn'); if (w && s) w.textContent = Object.keys(wkWGet(s.value)).length; }
 function wkCust() { try { return JSON.parse(localStorage.getItem('wk_custom') || '{}'); } catch (e) { return {}; } }
 function wkFake() { const f = wkFakeGen(), c = isPro() ? wkCust() : {}; if (c.area) f.area = wkE(c.area); return f; }
-function wkUnlock() { wkExit(true); gcEv('work-unlock', '認真工作贊助解鎖'); unlockView('認真工作模式今天的免費題數用完了。贊助解鎖後認真工作模式不限題數，還能自訂公司名稱、檢查人、檢查區域。'); }
+function wkUnlock() { wkExit(true); gcEv('work-unlock', '認真工作贊助解鎖'); unlockView('認真工作模式今天的免費題數用完了。贊助解鎖後認真工作模式不限題數，可開「錯題優先」，還能自訂公司名稱、檢查人、檢查區域。'); }
 const wkPrefs = () => { try { return JSON.parse(localStorage.getItem('wk_pref') || '{}'); } catch (e) { return {}; } };
 function wkHome() {
   if (WK) wkExit(true);
@@ -7510,6 +7516,7 @@ function wkHome() {
   <div class="row" style="margin-top:14px;gap:10px;flex-wrap:wrap"><label style="font-size:14px">題目來源<br><select id="wksrc" class="nsel" onchange="wkProgShow()">${WK_SRC.map(s => `<option value="${s[0]}" ${s[0] === src ? 'selected' : ''}>${s[1]}</option>`).join('')}</select></label>
   <label style="font-size:14px">題數<br><select id="wkn" class="nsel">${[10, 20, 50].map(x => `<option ${x === n ? 'selected' : ''}>${x}</option>`).join('')}</select></label></div>
   <p id="wkprog" style="font-size:14px;margin:8px 0 0;color:#3d4752"></p>
+  <label style="display:block;font-size:14px;margin-top:8px;${pro ? '' : 'opacity:.75'}"><input type="checkbox" id="wkwf" ${pro && p.wf ? 'checked' : ''} ${pro ? '' : 'disabled'}> ❌ 錯題優先：先出答錯過的題目（目前 <b id="wkwn">0</b> 題，連續答對 2 次自動移出）${pro ? '' : `・<b>贊助者專屬</b> <a href="javascript:void 0" onclick="gcEv('work-unlock-wrong','認真工作錯題優先解鎖');unlockView('贊助解鎖後，認真工作模式不限題數，可開「錯題優先」，還能自訂公司名稱、檢查人、檢查區域。')">🔓 贊助解鎖</a>`}</label>
   <details class="wkcus" ${pro ? 'open' : ''}><summary>🎨 自訂偽裝內容${pro ? '' : '（贊助者專屬）'}</summary>
   <p style="font-size:13px;color:#666;margin:6px 0">表單上的公司名稱、檢查人、檢查區域改成你自己公司的樣子，被看到更像真的。</p>
   <div class="wkcf"><label>公司名稱<input id="wkco" maxlength="20" placeholder="例：平安營造股份有限公司" value="${wkE(cu.co || '')}" ${pro ? '' : 'disabled'}></label><label>檢查人<input id="wkwho" maxlength="10" placeholder="例：陳○○" value="${wkE(cu.who || '')}" ${pro ? '' : 'disabled'}></label><label>檢查區域<input id="wkarea" maxlength="16" placeholder="例：二期工區 3F" value="${wkE(cu.area || '')}" ${pro ? '' : 'disabled'}></label></div>
@@ -7521,13 +7528,13 @@ function wkHome() {
   window.scrollTo(0, 0);
 }
 async function wkStart() {
-  const sty = (document.querySelector('input[name=wksty]:checked') || {}).value || 'insp', src = $('#wksrc').value, n = +$('#wkn').value || 20;
-  try { localStorage.setItem('wk_pref', JSON.stringify({ sty, src, n })); } catch (e) { }
+  const sty = (document.querySelector('input[name=wksty]:checked') || {}).value || 'insp', src = $('#wksrc').value, n = +$('#wkn').value || 20, wf = isPro() && !!(document.getElementById('wkwf') || {}).checked;
+  try { localStorage.setItem('wk_pref', JSON.stringify({ sty, src, n, wf })); } catch (e) { }
   const left = wkLeft(); if (!left) return wkUnlock();
   if (isPro() && document.getElementById('wkco')) { const c = { co: $('#wkco').value.trim(), who: $('#wkwho').value.trim(), area: $('#wkarea').value.trim() }; try { localStorage.setItem('wk_custom', JSON.stringify(c)); } catch (e) { } if (c.co || c.who || c.area) gcEv('work-custom', '認真工作自訂偽裝'); }
   let items; try { items = await wkItems(src); } catch (e) { alert('題目載入失敗，請檢查網路後再試一次。'); return; }
   if (!items.length) { alert('這個範圍目前沒有題目。'); return; }
-  const tot = items.length; items = wkTake(items, src, Math.min(n, left));
+  const tot = items.length; items = wkTake(items, src, Math.min(n, left), wf); if (wf) gcEv('work-wrong-first', '認真工作錯題優先');
   const ico = document.querySelector('link[rel~=icon]');
   const cu = isPro() ? wkCust() : {};
   WK = { sty, src, tot, co: wkE(cu.co || ''), list: items, i: 0, pick: [], rev: false, n: 0, ok: 0, blank: false, who: cu.who ? wkE(cu.who) : WK_WHO[Math.floor(Math.random() * WK_WHO.length)] + '○○', fake: wkFake(), done: [], title: document.title, ico: ico ? ico.getAttribute('href') : null, menu: false };
