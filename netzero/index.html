@@ -739,7 +739,7 @@ function weakGens() {
     .sort((a, b) => (b[1].w - (b[1].st || 0)) - (a[1].w - (a[1].st || 0)) || a[1].c / a[1].n - b[1].c / b[1].n).map(x => x[0]);
 }
 function topErr() { const es = Object.entries(S.errs).sort((a, b) => b[1] - a[1]); return es.length ? es[0] : null; }
-function sponsor() { const pro = (() => { try { return localStorage.getItem('pe_pro') === '1'; } catch (e) { return false; } })(); return `<div class="spon"><p>☕ <b>${pro ? '已贊助解鎖，感謝支持！' : '贊助解鎖・支持新增功能與考題'}</b><br><small style="color:var(--mute)">${pro ? '這台裝置已解鎖；換手機或清除資料後，再輸入一次解鎖碼即可。' : '200 元起一次贊助，用來新增功能與考題；沒有使用期限，已贊助請按「輸入解鎖碼」。'}</small></p><a class="spu" href="../oshb/#unlock-netzero">🔓 ${pro ? '解鎖碼' : '輸入解鎖碼'}</a><a href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored">贊助支持</a></div>`; }
+function sponsor() { const pro = (() => { try { return localStorage.getItem('pe_pro') === '1'; } catch (e) { return false; } })(); return `<div class="spon"><p>☕ <b>${pro ? '已贊助解鎖，感謝支持！' : '贊助解鎖・支持新增功能與考題'}</b><br><small style="color:var(--mute)">${pro ? '這台裝置已解鎖；換手機或清除資料後，再輸入一次解鎖碼即可。' : '200 元起一次贊助，用來新增功能與考題；沒有使用期限，已贊助請按「輸入解鎖碼」。'}</small></p><a class="spu" href="../oshb/#unlock-netzero">🔓 ${pro ? '解鎖碼' : '上傳截圖・輸入解鎖碼'}</a><a href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored">贊助支持</a></div>`; }
 
 function home() {
   setNav('home');
@@ -1158,7 +1158,7 @@ function driveHome() {
   <h3>作答方式</h3><div class="dvopts">${opt('how', 'ans', p.how, '🎙 開口作答：數字題說數字，選擇題說「A、B、C、D」（說一二三四也可以）')}${opt('how', 'listen', p.how, '👂 只聽不答：念題目、停 3 秒、念答案（搭車、不方便說話時）')}</div>
   <h3>語速</h3><input type="range" id="dvR" min="0.8" max="1.5" step="0.05" value="${p.r}" style="width:100%">
   <h3>每題作答時間（聽到嗶聲後）</h3><select id="dvW" style="font-size:16px;padding:8px;border-radius:8px">${[8, 15, 25, 40].map(x => `<option value="${x}" ${+p.w === x ? 'selected' : ''}>${x} 秒${x === 15 ? '（建議）' : x === 40 ? '（慢慢想）' : ''}</option>`).join('')}</select>
-  <p style="font-size:14px;color:var(--mute)">每題約 20～35 秒。${dvPro() ? '已解鎖：不限題數。' : `免費版每天 ${DV_FREE} 題（約 20 分鐘），今天還剩 <b>${left}</b> 題；贊助 200 元起解鎖後不限，全系列小家教共用。<a href="../oshb/#unlock-${DV_P}">已贊助？輸入解鎖碼 ›</a>`}${VSR ? '' : '<br>⚠️ 這個瀏覽器不支援語音辨識，會自動用「只聽不答」。建議用 Chrome（Android）或 Safari（iPhone）。'}</p>
+  <p style="font-size:14px;color:var(--mute)">每題約 20～35 秒。${dvPro() ? '已解鎖：不限題數。' : `免費版每天 ${DV_FREE} 題（約 20 分鐘），今天還剩 <b>${left}</b> 題；贊助 200 元起解鎖後不限，全系列小家教共用。<a href="../oshb/#unlock-${DV_P}">已贊助？上傳截圖或輸入解鎖碼 ›</a>`}${VSR ? '' : '<br>⚠️ 這個瀏覽器不支援語音辨識，會自動用「只聽不答」。建議用 Chrome（Android）或 Safari（iPhone）。'}</p>
   <div class="row"><button class="btn pri" onclick="driveStart()" ${left ? '' : 'disabled'}>▶ 開始</button><button class="btn" onclick="dvTest()">🔊 測試聲音</button>${left ? '' : '<button class="btn yel" onclick="dvUnlock()">今天額度用完：贊助解鎖</button>'}</div>
   <p id="dvtest" style="font-size:14px"></p><div class="row"><button class="btn" onclick="stuReport('drive')">📊 本週學習報告</button></div>
   <p style="font-size:13px;color:var(--mute)">語音指令：「再念一次」（重聽題目）「等一下」（多給時間想）「不知道」「結束練習」。車用藍牙建議設為媒體音訊；第一次使用請允許麥克風。</p></div>` + foot();
