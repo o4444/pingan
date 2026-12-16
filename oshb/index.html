@@ -240,6 +240,56 @@ html.wkon,html.wkon body{overflow:hidden}
 .wkm-sheet{background:repeating-linear-gradient(90deg,#fff 0 30px,#ddd 30px 31px),#fff}.wkm-sheet i{background:#cfcfcf;height:1px;margin:10px 0 0}
 .wkm-doc{background:#e6e6e6}.wkm-doc i{background:#fff;margin:0 18px;height:16px}.wkm-doc i:first-child{margin-top:6px}
 .wktip{margin-top:14px;font-size:14px;background:#f5f7fa;border-radius:10px;padding:10px 12px;line-height:1.7}
+#wk .wkmtool{display:flex;gap:12px;align-items:center;padding:8px 12px;border-bottom:1px solid #ddd;font-size:13px;flex-wrap:wrap}
+#wk .wkms{margin-left:auto;border:1px solid #ccc;border-radius:14px;padding:2px 12px;color:#888}
+#wk .wkml{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 12px;border-bottom:1px solid #eee;color:#555}#wk .wkml b{grid-column:1;grid-row:1}#wk .wkml em{grid-column:2;grid-row:1}#wk .wkml span{grid-column:1/-1}
+#wk .wkml span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wk .wkml small{grid-column:1/-1;color:#888;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wk .wkml em{font-style:normal;font-size:12px;color:#888;grid-row:1}
+#wk .wkml.un b,#wk .wkml.un span{color:#111;font-weight:700}
+#wk .wkmopen{border-bottom:1px solid #ddd;background:#fff}
+#wk .wkmh{padding:10px 14px;border-bottom:1px solid #eee}
+#wk .wkmb{padding:10px 14px;line-height:1.7}
+#wk .wkmb p{margin:4px 0}
+#wk .wkq{color:#555;border-left:3px solid #ccc;padding-left:8px}
+#wk .wktdh{display:flex;gap:10px;align-items:baseline;padding:14px 16px 6px;font-size:18px}
+#wk .wktdh span{font-size:13px}
+#wk .wktdl{padding:0 10px 40px}
+#wk .wktd{display:flex;gap:10px;align-items:flex-start;padding:10px 6px;border-bottom:1px solid #eee}
+#wk .wktd>div{flex:1}
+#wk .wktd small{display:block;color:#777;margin-top:2px}
+#wk .wktd em{font-style:normal;font-size:12px;color:#c0392b}
+#wk .wktd.done b{color:#999;text-decoration:line-through}
+#wk .wktd.done em{color:#999}
+#wk .wkck{flex:none;width:20px;height:20px;border:2px solid #888;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:#fff;margin-right:6px;vertical-align:-4px}
+#wk .wktd.done>.wkck{background:#2b7de9;border-color:#2b7de9}
+#wk .wkck.sm{width:16px;height:16px;border-width:1px;color:#2b7de9}
+#wk .wksub{margin-top:4px}
+#wk .wksub .wkopt{padding:3px 0}
+#wk .wkgan td:nth-child(3){min-width:0}#wk .wkgan th:last-child{font-size:11px;letter-spacing:-.5px}@media(max-width:600px){#wk .wkgan th:nth-child(3),#wk .wkgan td:nth-child(3){display:none}#wk .wkgan th:last-child{width:38%!important}#wk .wkgt{min-width:110px}}
+#wk .wkgt{display:grid;grid-template-columns:repeat(8,1fr);gap:1px;min-width:150px}
+#wk .wkgt i{height:14px;background:#f1f1f1;font-size:9px;font-style:normal;color:#fff;line-height:14px;overflow:hidden;white-space:nowrap}
+#wk .wkgt i.on{background:#5b8def}
+#wk .wkgt i.on.late{background:#e8a33d}
+#wk .wkgt i.on.ok{background:#4caf50}
+.stucards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:10px 0}
+.stucards div{background:#f5f7fa;border-radius:12px;padding:12px;text-align:center}
+.stucards b{display:block;font-size:28px}
+.stucards small{color:#666}
+.stubars{display:flex;gap:8px;align-items:flex-end;height:170px;padding:6px 0}
+.stub{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px}
+.stubb{width:100%;max-width:40px;background:#cfd8e6;border-radius:6px 6px 0 0;position:relative;overflow:hidden;min-height:2px}
+.stubb i{position:absolute;left:0;right:0;bottom:0;background:#14213d}
+.stub b{font-size:13px}.stub small{color:#666;font-size:12px}
+.stuli{line-height:1.9;padding-left:20px}
+.stulock{position:relative}
+.stublur{filter:blur(5px);pointer-events:none;user-select:none}
+.stulockm{position:absolute;inset:30px 10px auto;background:#fff;border:2px solid #14213d;border-radius:14px;padding:16px;text-align:center;box-shadow:0 8px 30px #0003}
+.wkpick.lock{opacity:.8}
+.wkpick .wklk{font-size:12px;color:#b45309;font-weight:700}
+.wkm-mail{background:#fff}.wkm-mail i{height:10px;margin:5px 8px 0;background:#e9e9e9}.wkm-mail i:first-child{background:#2b5797;height:12px;margin:0}
+.wkm-todo{background:#fff}.wkm-todo i{height:8px;margin:7px 8px 0 26px;background:#e3e3e3;position:relative}.wkm-todo i::before{content:'';position:absolute;left:-18px;top:-2px;width:10px;height:10px;border:1px solid #999;border-radius:50%}
+.wkm-gantt{background:#fff}.wkm-gantt i{height:8px;margin:8px 0 0;background:#5b8def}.wkm-gantt i:nth-child(1){margin-left:10%;width:40%}.wkm-gantt i:nth-child(2){margin-left:30%;width:35%}.wkm-gantt i:nth-child(3){margin-left:50%;width:30%;background:#e8a33d}.wkm-gantt i:nth-child(4){margin-left:20%;width:60%}
 </style>
 </head>
 <body>
@@ -2445,7 +2495,7 @@ function driveHome() {
   <h3>每題作答時間（聽到嗶聲後）</h3><select id="dvW" style="font-size:16px;padding:8px;border-radius:8px">${[8, 15, 25, 40].map(x => `<option value="${x}" ${+p.w === x ? 'selected' : ''}>${x} 秒${x === 15 ? '（建議）' : x === 40 ? '（慢慢想）' : ''}</option>`).join('')}</select>
   <p style="font-size:14px;color:var(--mute)">每題約 20～35 秒。${isPro() ? '已解鎖：不限次數。' : `免費版每天 ${DV_FREE} 題（約 20 分鐘），今天還剩 <b>${left}</b> 題；贊助後不限次數。`}${VSR ? '' : '<br>⚠️ 這個瀏覽器不支援語音辨識，會自動用「只聽不答」。建議用 Chrome（Android）或 Safari（iPhone）。'}</p>
   <div class="row"><button class="btn pri" onclick="driveStart()" ${left ? '' : 'disabled'}>▶ 開始</button><button class="btn" onclick="dvTest()">🔊 測試聲音</button>${left ? '' : '<button class="btn yel" onclick="unlockView(\'今天的行車模式免費題數用完了。贊助解鎖後行車模式與法規圖解都不限次數。\')">今天額度用完：贊助解鎖</button>'}</div>
-  <p id="dvtest" style="font-size:14px"></p>
+  <p id="dvtest" style="font-size:14px"></p><div class="row"><button class="btn" onclick="stuReport('drive')">📊 本週學習報告</button></div>
   <p style="font-size:13px;color:var(--mute)">語音指令：「再念一次」（重聽題目）「等一下」（多給時間想）「不知道」「結束練習」。車用藍牙建議設為媒體音訊；第一次使用請允許麥克風。</p></div>` + foot();
   window.scrollTo(0, 0); gcEv('drive-open', '乙級行車模式頁');
 }
@@ -2524,7 +2574,7 @@ async function dvAsk(it, id) {
   }
 }
 async function dvReveal(it, ok, id) {
-  if (ok !== null) { DV.n++; if (ok) DV.ok++; else DV.wrong.push(it); } dvWRec(it, ok);
+  if (ok !== null) { DV.n++; if (ok) DV.ok++; else DV.wrong.push(it); } dvWRec(it, ok); stuLog('d', ok);
   if (it.kind === 'mc') document.querySelectorAll('#dvopt .opt').forEach((b, j) => { if (j === it.c) b.classList.add('ok'); else if (j === it.pick) b.classList.add('ng'); });
   $('#dvex').innerHTML = `<p><b>答案：${it.a}</b></p><p>${it.ex || ''}</p>${it.src ? `<p style="font-size:13px;color:var(--mute)">${it.src}</p>` : ''}`;
   $('#dvsc').textContent = DV.n ? `答對 ${DV.ok} / ${DV.n}` : '';
@@ -2678,7 +2728,10 @@ const wkDate = () => { const d = new Date(); return (d.getFullYear() - 1911) + '
 const WK_STY = {
   insp: { n: '每日巡檢紀錄表', d: '像公司內部系統的自動檢查表單，題目是檢查項目、選項是勾選欄', t: () => '每日自動檢查紀錄表｜內部作業系統' },
   sheet: { n: '試算表', d: '欄號 A、B、C、列號 1、2、3，題目在儲存格裡，下方有工作表分頁', t: () => '巡檢統計_' + wkMD() + '.xlsx' },
-  doc: { n: '會議紀錄文件', d: '白色 A4 文件頁，題目寫成「案由」，選項是「說明」，答案是「決議」', t: () => '職安衛委員會會議紀錄_' + wkMD() + '.docx' }
+  doc: { n: '會議紀錄文件', d: '白色 A4 文件頁，題目寫成「案由」，選項是「說明」，答案是「決議」', t: () => '職安衛委員會會議紀錄_' + wkMD() + '.docx' },
+  mail: { n: '信件收件匣', d: '像公司信箱，題目是信件主旨與內文，選項是要回覆的內容', t: () => '收件匣 - 公司信箱', pro: 1 },
+  todo: { n: '待辦清單', d: '今天的待辦事項，題目是工作項目，選項是子項目', t: () => '待辦事項', pro: 1 },
+  gantt: { n: '工程進度表', d: '工項、負責人與週進度條，題目是工作項目', t: () => '工程進度表_' + wkMD() + '.xlsx', pro: 1 }
 };
 const WK_ICO = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect x="1" y="1" width="14" height="14" rx="2" fill="#fff" stroke="#888"/><path d="M1 5.5h14M1 10h14M5.5 1v14M10.5 1v14" stroke="#aaa"/></svg>');
 let WK = null;
@@ -2708,20 +2761,57 @@ function wkTake(items, src, n, wf) {
   return wkShuf(fresh).slice(0, n);
 }
 function wkMark(it) {
-  if (!WK || it.marked) return; it.marked = 1; wkAddUse(); wkWRec(WK.src, it);
+  if (!WK || it.marked) return; it.marked = 1; wkAddUse(); wkWRec(WK.src, it); stuLog('w', it.res);
   const o = wkSeenGet(WK.src); if (!o.ids.includes(it.id)) o.ids.push(it.id); o.tot = WK.tot; wkSeenPut(WK.src, o);
 }
 function wkProg(src) { const o = wkSeenGet(src); return o.tot ? `第 ${o.r} 輪：已練 ${o.ids.length}／${o.tot} 題${o.ids.length >= o.tot ? '（下一批開始新的一輪）' : ''}` : '還沒開始練，隨機出題、這一輪練完才會重複'; }
 function wkProgShow() { const e = document.getElementById('wkprog'), s = document.getElementById('wksrc'); if (e && s) e.textContent = '🔁 ' + wkProg(s.value); const w = document.getElementById('wkwn'); if (w && s) w.textContent = Object.keys(wkWGet(s.value)).length; }
 function wkCust() { try { return JSON.parse(localStorage.getItem('wk_custom') || '{}'); } catch (e) { return {}; } }
 function wkFake() { const f = wkFakeGen(), c = isPro() ? wkCust() : {}; if (c.area) f.area = wkE(c.area); return f; }
-function wkUnlock() { wkExit(true); gcEv('work-unlock', '認真工作贊助解鎖'); unlockView('認真工作模式今天的免費題數用完了。贊助解鎖後認真工作模式不限題數，可開「錯題優先」，還能自訂公司名稱、檢查人、檢查區域。'); }
+function wkUnlock() { wkExit(true); gcEv('work-unlock', '認真工作贊助解鎖'); unlockView('認真工作模式今天的免費題數用完了。贊助解鎖後認真工作模式不限題數，可開「錯題優先」、用更多偽裝樣式（信件、待辦清單、工程進度表），還能自訂公司名稱、檢查人、檢查區域，並看完整每週學習報告。'); }
 const wkPrefs = () => { try { return JSON.parse(localStorage.getItem('wk_pref') || '{}'); } catch (e) { return {}; } };
+// —— 📊 每週學習報告（記錄行車模式與認真工作模式的作答；完整報告為贊助者專屬）——
+const stuSite = () => (location.pathname.match(/\/([a-z]+)\/?(index\.html)?$/) || [, 'x'])[1];
+const stuDay = (d = new Date()) => d.toLocaleDateString('sv');
+function stuGet() { try { return JSON.parse(localStorage.getItem('stu_log_' + stuSite()) || '{}'); } catch (e) { return {}; } }
+function stuLog(kind, ok) {
+  if (ok == null) return; const L = stuGet(), d = stuDay(), r = L[d] || (L[d] = { w: 0, wo: 0, d: 0, do: 0 });
+  r[kind]++; if (ok) r[kind + 'o']++;
+  const keys = Object.keys(L).sort(); while (keys.length > 60) delete L[keys.shift()];
+  try { localStorage.setItem('stu_log_' + stuSite(), JSON.stringify(L)); } catch (e) { }
+}
+const stuPro = () => typeof dvIsPro === 'function' ? dvIsPro() : isPro();
+function stuWeek(off) { const L = stuGet(), out = []; for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i - off * 7); const k = stuDay(d), r = L[k] || { w: 0, wo: 0, d: 0, do: 0 }; out.push({ k, wd: '日一二三四五六'[d.getDay()], n: r.w + r.d, o: r.wo + r.do, w: r.w, d: r.d }); } return out; }
+function stuWrongN() {
+  let n = 0;
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('wk_wrong_' + stuSite() + '_') || k === stuSite() + '_dvwrong') n += Object.keys(JSON.parse(localStorage.getItem(k) || '{}')).length; } } catch (e) { }
+  return n;
+}
+function stuStreak() { const L = stuGet(); let s = 0; for (let i = 0; i < 60; i++) { const d = new Date(); d.setDate(d.getDate() - i); const r = L[stuDay(d)]; if (r && r.w + r.d > 0) s++; else if (i > 0) break; } return s; }
+function stuReport(back) {
+  if (typeof setNav === 'function') setNav(back === 'drive' ? 'drive' : 'work');
+  const W = stuWeek(0), P = stuWeek(1), n = W.reduce((a, x) => a + x.n, 0), o = W.reduce((a, x) => a + x.o, 0), pn = P.reduce((a, x) => a + x.n, 0);
+  const mx = Math.max(1, ...W.map(x => x.n)), pro = stuPro(), wn = stuWrongN(), st = stuStreak();
+  const bars = W.map(x => `<div class="stub"><div class="stubb" style="height:${Math.round(x.n / mx * 120)}px" title="${x.k}"><i style="height:${x.n ? Math.round(x.o / x.n * 100) : 0}%"></i></div><b>${x.n}</b><small>${x.wd}</small></div>`).join('');
+  const diff = n - pn, best = W.reduce((a, x) => x.n > a.n ? x : a, W[0]);
+  const full = `<div class="stucards"><div><b>${n}</b><small>本週練習題數</small></div><div><b>${n ? Math.round(o / n * 100) : 0}%</b><small>答對率</small></div><div><b>${st}</b><small>連續學習天數</small></div><div><b>${wn}</b><small>目前錯題</small></div></div>
+  <h3>每天練習量</h3><div class="stubars">${bars}</div><p style="font-size:13px;color:#666">深色部分是答對的比例。</p>
+  <ul class="stuli"><li>和上週比：${pn ? (diff >= 0 ? `多練了 <b>${diff}</b> 題 👍` : `少了 <b>${-diff}</b> 題，這週加把勁`) : '上週沒有紀錄，這週是新的開始'}</li>
+  <li>練最多的一天：${best.n ? `星期${best.wd}（${best.n} 題）` : '還沒有'}</li>
+  <li>行車模式 ${W.reduce((a, x) => a + x.d, 0)} 題、認真工作模式 ${W.reduce((a, x) => a + x.w, 0)} 題</li>
+  <li>${wn ? `還有 <b>${wn}</b> 題錯題，建議用「錯題優先」或「我的錯題重聽」清掉` : '目前沒有錯題，繼續保持'}</li></ul>`;
+  $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">📊 本週學習報告</h1><p class="sub">統計最近 7 天在行車模式、認真工作模式的作答（只存在這支手機的瀏覽器）。</p>
+  ${pro ? full : `<div class="stucards"><div><b>${n}</b><small>本週練習題數</small></div></div><div class="stulock"><div class="stublur">${full}</div><div class="stulockm"><b>🔒 完整報告是贊助者專屬</b><p>每天練習量、答對率、連續學習天數、和上週比較、錯題數。</p><button class="btn primary" onclick="stuUnlock()">🔓 贊助解鎖</button></div></div>`}
+  <div class="row" style="margin-top:14px"><button class="btn" onclick="${back === 'drive' ? 'driveHome()' : 'wkHome()'}">‹ 返回</button></div></div>`;
+  try { (typeof dvGc === 'function' ? dvGc : gcEv)('report-open', '每週學習報告'); } catch (e) { }
+  window.scrollTo(0, 0);
+}
+function stuUnlock() { if (typeof dvGoUnlock === 'function') return dvGoUnlock(); unlockView('贊助解鎖後可看完整每週學習報告，認真工作模式不限題數、錯題優先、更多偽裝樣式。'); }
 function wkHome() {
   if (WK) wkExit(true);
   if (typeof setNav === 'function') setNav('work');
-  const pro = isPro(), cu = wkCust(), left = wkLeft(), p = wkPrefs(), sty = WK_STY[p.sty] ? p.sty : 'insp', src = WK_SRC.some(s => s[0] === p.src) ? p.src : WK_SRC[0][0], n = p.n || 20;
-  const card = k => `<label class="wkpick"><input type="radio" name="wksty" value="${k}" ${k === sty ? 'checked' : ''}><span class="wkmini wkm-${k}"><i></i><i></i><i></i><i></i></span><b>${WK_STY[k].n}</b><small>${WK_STY[k].d}</small></label>`;
+  const pro = isPro(), cu = wkCust(), left = wkLeft(), p = wkPrefs(), sty = WK_STY[p.sty] && (pro || !WK_STY[p.sty].pro) ? p.sty : 'insp', src = WK_SRC.some(s => s[0] === p.src) ? p.src : WK_SRC[0][0], n = p.n || 20;
+  const card = k => { const lk = WK_STY[k].pro && !pro; return `<label class="wkpick ${lk ? 'lock' : ''}" ${lk ? `onclick="event.preventDefault();gcEv('work-unlock-style','認真工作樣式解鎖');unlockView('贊助解鎖後可用「信件收件匣、待辦清單、工程進度表」偽裝樣式，認真工作模式不限題數、錯題優先，還能看完整每週學習報告。')"` : ''}><input type="radio" name="wksty" value="${k}" ${k === sty ? 'checked' : ''} ${lk ? 'disabled' : ''}><span class="wkmini wkm-${k}"><i></i><i></i><i></i><i></i></span><b>${WK_STY[k].n}</b>${WK_STY[k].pro ? `<span class="wklk">${lk ? '🔒 贊助者專屬' : '⭐ 贊助者樣式'}</span>` : ''}<small>${WK_STY[k].d}</small></label>`; };
   $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">💼 認真工作模式</h1>
   <p class="sub">畫面會變成像在處理公事的樣子，其實是在練題。<b>隨機出題、不重複</b>：同一題源整輪練完才會再出現，作答紀錄照常保存。</p>
   <h3 style="margin:14px 0 8px">選一種認真樣式</h3><div class="wkpicks">${Object.keys(WK_STY).map(card).join('')}</div>
@@ -2734,7 +2824,7 @@ function wkHome() {
   <div class="wkcf"><label>公司名稱<input id="wkco" maxlength="20" placeholder="例：平安營造股份有限公司" value="${wkE(cu.co || '')}" ${pro ? '' : 'disabled'}></label><label>檢查人<input id="wkwho" maxlength="10" placeholder="例：陳○○" value="${wkE(cu.who || '')}" ${pro ? '' : 'disabled'}></label><label>檢查區域<input id="wkarea" maxlength="16" placeholder="例：二期工區 3F" value="${wkE(cu.area || '')}" ${pro ? '' : 'disabled'}></label></div>
   ${pro ? '' : `<button class="btn" style="margin-top:8px" onclick="gcEv('work-unlock-custom','認真工作自訂偽裝解鎖');unlockView('贊助解鎖後，認真工作模式不限題數，還能自訂公司名稱、檢查人、檢查區域。')">🔓 贊助解鎖</button>`}</details>
   <p style="font-size:14px;margin:10px 0 0">${pro ? '✅ 已贊助：不限題數。' : `免費版每天 ${WK_FREE} 題，今天還剩 <b>${left}</b> 題；贊助後不限題數。`}</p>
-  <div class="row" style="margin-top:10px"><button class="btn primary" onclick="wkStart()" ${left ? '' : 'disabled'}>開始認真工作 ▶</button>${left ? '' : `<button class="btn" onclick="wkUnlock()">今天額度用完：贊助解鎖</button>`}</div>
+  <div class="row" style="margin-top:10px"><button class="btn primary" onclick="wkStart()" ${left ? '' : 'disabled'}>開始認真工作 ▶</button><button class="btn" onclick="stuReport('work')">📊 本週學習報告</button>${left ? '' : `<button class="btn" onclick="wkUnlock()">今天額度用完：贊助解鎖</button>`}</div>
   <div class="wktip"><b>🙈 老闆鍵</b>：點最上面那條的「<b>⟳</b>」（看起來像重新整理）、按 <b>Esc</b>，或<b>連點兩下最上面那一條</b>，馬上變成填好的正常表單，題目全部藏起來；<b>再點一次 ⟳ 就切回題目</b>。<br><b>結束認真模式</b>：點最上面那條右邊的「<b>✕</b>」（巡檢表是「登出 ✕」），或「檔案 → 關閉」、頁尾「關閉」，就回到原本的小家教。<br>電腦可用數字鍵 1～4 作答、Enter 下一題。</div></div>`;
   wkProgShow(); gcEv('work-open', '認真工作模式');
   window.scrollTo(0, 0);
@@ -2743,6 +2833,7 @@ async function wkStart() {
   const sty = (document.querySelector('input[name=wksty]:checked') || {}).value || 'insp', src = $('#wksrc').value, n = +$('#wkn').value || 20, wf = isPro() && !!(document.getElementById('wkwf') || {}).checked;
   try { localStorage.setItem('wk_pref', JSON.stringify({ sty, src, n, wf })); } catch (e) { }
   const left = wkLeft(); if (!left) return wkUnlock();
+  if (WK_STY[sty] && WK_STY[sty].pro && !isPro()) return unlockView('贊助解鎖後可用更多偽裝樣式。');
   if (isPro() && document.getElementById('wkco')) { const c = { co: $('#wkco').value.trim(), who: $('#wkwho').value.trim(), area: $('#wkarea').value.trim() }; try { localStorage.setItem('wk_custom', JSON.stringify(c)); } catch (e) { } if (c.co || c.who || c.area) gcEv('work-custom', '認真工作自訂偽裝'); }
   let items; try { items = await wkItems(src); } catch (e) { alert('題目載入失敗，請檢查網路後再試一次。'); return; }
   if (!items.length) { alert('這個範圍目前沒有題目。'); return; }
@@ -2830,11 +2921,50 @@ function wkAns(it, idx) {
   const a = it.o ? '' : `<div class="wkans">${wkE(it.ans).replace(/\n/g, '<br>')}</div>`;
   return a + (it.ex ? `<div class="wkex">${wkE(it.ex)}</div>` : '');
 }
+// —— 第三波：贊助者專屬偽裝樣式（信件收件匣、待辦清單、工程進度表）——
+const WK_MAILF = ['環安衛室', '總務課', '採購課', '工務所', '人資課', '品保課', '廠長室', '資訊課'];
+const WK_GANTT = ['假設工程及圍籬', '鋼筋綁紮', '模板組立', '混凝土澆置', '鋼構吊裝', '施工架搭設', '機電配管', '外牆防水', '消防設備安裝', '電梯安裝', '室內裝修', '景觀工程', '竣工清潔', '自動檢查改善追蹤'];
+function wkBar2(title) {
+  return `<div class="wkbar wkmenu" id="wkhd"><span>${title}</span><span class="wkmn wkre" onclick="event.stopPropagation();wkBoss()" title="重新整理">⟳</span><span class="wkmn wkx" onclick="event.stopPropagation();wkExit()" title="結束認真工作模式">✕</span></div>`;
+}
+function wkMail() {
+  const F = WK.fake, co = WK.co || '公司';
+  let list = '';
+  if (WK.blank) list = F.rows.map((r, i) => `<div class="wkml ${i < 2 ? 'un' : ''}"><b>${WK_MAILF[i % WK_MAILF.length]}</b><span>${r.ok ? '' : '【請改善】'}${r.k} 檢查結果回報</span><small>${r.note}</small><em>${String(8 + i).padStart(2, '0')}:${String((i * 7) % 60).padStart(2, '0')}</em></div>`).join('');
+  else list = wkRows().map(([it, idx]) => {
+    const cur = idx === WK.i, from = WK_MAILF[idx % WK_MAILF.length];
+    if (!cur) return `<div class="wkml"><b>${from}</b><span>RE: ${wkE(it.q).slice(0, 40)}</span><small>${wkRes(it, idx).replace(/<[^>]+>/g, '')}</small><em>已回覆</em></div>`;
+    return `<div class="wkmopen wkcur"><div class="wkmh"><b>${wkE(it.q).slice(0, 60)}</b><div class="wkg">寄件者：${from}　收件者：${WK.who}　${wkDate()}</div></div><div class="wkmb"><p>${WK.who} 您好：</p><p>${wkE(it.q)}</p>${it.o ? '<p>請回覆下列哪一項：</p>' + wkOpts(it, idx, (t, k, on, st, rev) => `<p class="wkopt ${st}" ${rev ? '' : `onclick="wkPick(${k})"`}><span class="wkbox ${on ? 'on' : ''}">${on ? '✔' : ''}</span>(${k + 1}) ${wkE(t)}</p>`) : ''}${(idx < WK.i || WK.rev) && it.o ? `<p class="wkq">已回覆：採 ${it.a.map(x => '(' + (x + 1) + ')').join('、')}　${wkRes(it, idx)}</p>` : ''}${wkAns(it, idx)}<p style="margin-top:8px">${wkAct(it, idx).replace('下一項 ›', '下一封 ›')}</p><p class="wkg">${from} 敬上</p></div></div>`;
+  }).join('');
+  return wkBar2(`✉ ${co} 信箱`) + `<div class="wkmtool"><span>收件匣（${WK.blank ? F.rows.length : WK.list.length - WK.i}）</span><span class="wkg">寄件備份　草稿　封存</span><span class="wkms">🔍 搜尋郵件</span></div><div class="wkmlist">${list}${WK.blank ? '' : wkEndMsg()}</div><div id="wktoast" class="wktoast"></div>`;
+}
+function wkTodo() {
+  const F = WK.fake;
+  let h = '';
+  if (WK.blank) h = F.rows.map((r, i) => `<div class="wktd ${i % 3 === 0 ? 'done' : ''}"><span class="wkck">${i % 3 === 0 ? '✓' : ''}</span><div><b>${r.ok ? '確認' : '追蹤改善'}：${F.area} ${r.k}</b><small>${r.note}</small></div><em>${i % 3 === 0 ? '完成' : '今天'}</em></div>`).join('');
+  else h = wkRows().map(([it, idx]) => {
+    const cur = idx === WK.i, rev = idx < WK.i || WK.rev;
+    return `<div class="wktd ${cur ? 'wkcur' : ''} ${idx < WK.i ? 'done' : ''}"><span class="wkck">${idx < WK.i ? '✓' : ''}</span><div><b>${wkE(it.q)}</b>${it.o ? '<div class="wksub">' + wkOpts(it, idx, (t, k, on, st, r) => `<div class="wkopt ${st}" ${r ? '' : `onclick="wkPick(${k})"`}><span class="wkck sm">${on ? '✓' : ''}</span>${wkE(t)}</div>`) + '</div>' : ''}${rev ? '<small>' + wkRes(it, idx) + '</small>' : ''}${wkAns(it, idx)}${cur ? '<div style="margin-top:6px">' + wkAct(it, idx).replace('下一項 ›', '下一件 ›') + '</div>' : ''}</div><em>${cur ? '今天' : '完成'}</em></div>`;
+  }).join('');
+  return wkBar2('☑ 待辦事項') + `<div class="wktdh"><b>今天</b><span class="wkg">${wkDate()}（${wkWD()}）・${WK.who}</span></div><div class="wktdl">${h}${WK.blank ? '' : wkEndMsg()}<div class="wktd add"><span class="wkck"></span><div class="wkg">＋ 新增工作</div></div></div><div id="wktoast" class="wktoast"></div>`;
+}
+function wkGantt() {
+  const F = WK.fake, W = ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8'];
+  const bar = (s, e, p, cls = '') => `<div class="wkgt">${W.map((_, i) => `<i class="${i >= s && i <= e ? 'on ' + cls : ''}">${i === s && p != null ? p + '%' : ''}</i>`).join('')}</div>`;
+  let rows = '';
+  if (WK.blank) rows = F.rows.map((r, i) => { const s = (i * 2) % 6, e = Math.min(7, s + 1 + (i % 3)); return `<tr><td>${i + 1}</td><td>${WK_GANTT[(i + F.rows.length) % WK_GANTT.length]}</td><td>${WK_WHO[i % WK_WHO.length]}○○</td><td>${bar(s, e, r.ok ? 100 : 60 + (i * 7) % 35, r.ok ? '' : 'late')}</td></tr>`; }).join('');
+  else wkRows().forEach(([it, idx]) => {
+    const cur = idx === WK.i, s = idx % 6;
+    rows += `<tr class="${cur ? 'wkcur' : ''}"><td>${idx + 1}</td><td><b>${wkE(it.q)}</b>${wkAns(it, idx)}${cur ? '<div style="margin-top:6px">' + wkAct(it, idx) + '</div>' : ''}</td><td>${WK.who}</td><td>${bar(s, Math.min(7, s + 2), idx < WK.i ? 100 : WK.rev ? 80 : 30, idx < WK.i && it.res === false ? 'late' : '')}<div>${wkRes(it, idx)}</div></td></tr>`;
+    if (it.o) wkOpts(it, idx, (t, k, on, st, rev) => { rows += `<tr class="${cur ? 'wkcur' : ''}"><td class="wkg">${idx + 1}.${k + 1}</td><td class="wkopt ${st}" ${rev ? '' : `onclick="wkPick(${k})"`}><span class="wkbox ${on ? 'on' : ''}">${on ? '✔' : ''}</span>${wkE(t)}</td><td></td><td>${bar(s + (k % 2), Math.min(7, s + 1 + (k % 2)), null, st === 'ok' ? 'ok' : '')}</td></tr>`; return ''; });
+  });
+  return wkBar2(`📊 ${WK.co ? WK.co + '・' : ''}工程進度表`) + `<div class="wkrib">${F.area}　預定進度 ${62 + (WK.i * 3) % 30}%　實際進度 ${58 + (WK.i * 3) % 30}%　｜　更新：${wkDate()}</div><div class="wkgrid wkgan"><table><thead><tr><th style="width:44px">項次</th><th>工作項目</th><th style="width:64px">負責人</th><th style="width:44%">${W.join(' ')}</th></tr></thead><tbody>${rows}</tbody></table>${WK.blank ? '' : wkEndMsg()}</div><div class="wktabs"><span class="on">進度表</span><span>人力</span><span>機具</span><span class="wkg" style="margin-left:auto">就緒</span><button class="wkb" style="margin-left:8px" onclick="wkExit()">關閉</button></div><div id="wktoast" class="wktoast"></div>`;
+}
 function wkRows() { const s = Math.max(0, WK.i - 4); return WK.list.slice(s, Math.min(WK.list.length, WK.i + 1)).map((it, j) => [it, s + j]); }
 function wkDraw() {
   const ov = document.getElementById('wk'); if (!ov || !WK) return;
   ov.className = 'wk-' + WK.sty;
-  ov.innerHTML = WK.sty === 'insp' ? wkInsp() : WK.sty === 'sheet' ? wkSheet() : wkDoc();
+  ov.innerHTML = ({ insp: wkInsp, sheet: wkSheet, doc: wkDoc, mail: wkMail, todo: wkTodo, gantt: wkGantt }[WK.sty] || wkInsp)();
   const hd = document.getElementById('wkhd'); if (hd) hd.ondblclick = e => { if (!e.target.closest('.wkre,.wkx')) wkBoss(); };
 }
 function wkEndMsg() { return WK.end ? `<div class="wkendm">本批 ${WK.list.length} 項已完成：合格 ${WK.ok}／${WK.n}　<span class="wkg">${wkProg(WK.src)}</span><br>${WK.quota || !wkLeft() ? `今日免費額度已用完（明天自動恢復）　<button class="wkb" onclick="wkUnlock()">贊助解鎖</button>` : `<button class="wkb" onclick="wkStart()">再開一批</button>`} <button class="wkb" onclick="wkExit()">關閉</button></div>` : ''; }

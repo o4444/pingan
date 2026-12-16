@@ -146,6 +146,56 @@ main{padding-bottom:250px}
 .dvopts{display:grid;gap:8px}.dvopt{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;cursor:pointer}.dvst{font-size:18px;font-weight:900;margin:8px 0}.dvans{min-height:24px;color:var(--mute);margin:8px 0}.dvbox .opt{cursor:default}
 .spon a.spu{background:#f5b700;color:#14213d}
 @media(max-width:430px){nav{gap:0}nav button{padding:6px 7px}}
+#wk .wkmtool{display:flex;gap:12px;align-items:center;padding:8px 12px;border-bottom:1px solid #ddd;font-size:13px;flex-wrap:wrap}
+#wk .wkms{margin-left:auto;border:1px solid #ccc;border-radius:14px;padding:2px 12px;color:#888}
+#wk .wkml{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 12px;border-bottom:1px solid #eee;color:#555}#wk .wkml b{grid-column:1;grid-row:1}#wk .wkml em{grid-column:2;grid-row:1}#wk .wkml span{grid-column:1/-1}
+#wk .wkml span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wk .wkml small{grid-column:1/-1;color:#888;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wk .wkml em{font-style:normal;font-size:12px;color:#888;grid-row:1}
+#wk .wkml.un b,#wk .wkml.un span{color:#111;font-weight:700}
+#wk .wkmopen{border-bottom:1px solid #ddd;background:#fff}
+#wk .wkmh{padding:10px 14px;border-bottom:1px solid #eee}
+#wk .wkmb{padding:10px 14px;line-height:1.7}
+#wk .wkmb p{margin:4px 0}
+#wk .wkq{color:#555;border-left:3px solid #ccc;padding-left:8px}
+#wk .wktdh{display:flex;gap:10px;align-items:baseline;padding:14px 16px 6px;font-size:18px}
+#wk .wktdh span{font-size:13px}
+#wk .wktdl{padding:0 10px 40px}
+#wk .wktd{display:flex;gap:10px;align-items:flex-start;padding:10px 6px;border-bottom:1px solid #eee}
+#wk .wktd>div{flex:1}
+#wk .wktd small{display:block;color:#777;margin-top:2px}
+#wk .wktd em{font-style:normal;font-size:12px;color:#c0392b}
+#wk .wktd.done b{color:#999;text-decoration:line-through}
+#wk .wktd.done em{color:#999}
+#wk .wkck{flex:none;width:20px;height:20px;border:2px solid #888;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:#fff;margin-right:6px;vertical-align:-4px}
+#wk .wktd.done>.wkck{background:#2b7de9;border-color:#2b7de9}
+#wk .wkck.sm{width:16px;height:16px;border-width:1px;color:#2b7de9}
+#wk .wksub{margin-top:4px}
+#wk .wksub .wkopt{padding:3px 0}
+#wk .wkgan td:nth-child(3){min-width:0}#wk .wkgan th:last-child{font-size:11px;letter-spacing:-.5px}@media(max-width:600px){#wk .wkgan th:nth-child(3),#wk .wkgan td:nth-child(3){display:none}#wk .wkgan th:last-child{width:38%!important}#wk .wkgt{min-width:110px}}
+#wk .wkgt{display:grid;grid-template-columns:repeat(8,1fr);gap:1px;min-width:150px}
+#wk .wkgt i{height:14px;background:#f1f1f1;font-size:9px;font-style:normal;color:#fff;line-height:14px;overflow:hidden;white-space:nowrap}
+#wk .wkgt i.on{background:#5b8def}
+#wk .wkgt i.on.late{background:#e8a33d}
+#wk .wkgt i.on.ok{background:#4caf50}
+.stucards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:10px 0}
+.stucards div{background:#f5f7fa;border-radius:12px;padding:12px;text-align:center}
+.stucards b{display:block;font-size:28px}
+.stucards small{color:#666}
+.stubars{display:flex;gap:8px;align-items:flex-end;height:170px;padding:6px 0}
+.stub{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px}
+.stubb{width:100%;max-width:40px;background:#cfd8e6;border-radius:6px 6px 0 0;position:relative;overflow:hidden;min-height:2px}
+.stubb i{position:absolute;left:0;right:0;bottom:0;background:#14213d}
+.stub b{font-size:13px}.stub small{color:#666;font-size:12px}
+.stuli{line-height:1.9;padding-left:20px}
+.stulock{position:relative}
+.stublur{filter:blur(5px);pointer-events:none;user-select:none}
+.stulockm{position:absolute;inset:30px 10px auto;background:#fff;border:2px solid #14213d;border-radius:14px;padding:16px;text-align:center;box-shadow:0 8px 30px #0003}
+.wkpick.lock{opacity:.8}
+.wkpick .wklk{font-size:12px;color:#b45309;font-weight:700}
+.wkm-mail{background:#fff}.wkm-mail i{height:10px;margin:5px 8px 0;background:#e9e9e9}.wkm-mail i:first-child{background:#2b5797;height:12px;margin:0}
+.wkm-todo{background:#fff}.wkm-todo i{height:8px;margin:7px 8px 0 26px;background:#e3e3e3;position:relative}.wkm-todo i::before{content:'';position:absolute;left:-18px;top:-2px;width:10px;height:10px;border:1px solid #999;border-radius:50%}
+.wkm-gantt{background:#fff}.wkm-gantt i{height:8px;margin:8px 0 0;background:#5b8def}.wkm-gantt i:nth-child(1){margin-left:10%;width:40%}.wkm-gantt i:nth-child(2){margin-left:30%;width:35%}.wkm-gantt i:nth-child(3){margin-left:50%;width:30%;background:#e8a33d}.wkm-gantt i:nth-child(4){margin-left:20%;width:60%}
 </style>
 </head>
 <body>
@@ -2080,7 +2130,7 @@ function driveHome() {
   <h3>每題作答時間（聽到嗶聲後）</h3><select id="dvW" style="font-size:16px;padding:8px;border-radius:8px">${[8, 15, 25, 40].map(x => `<option value="${x}" ${+p.w === x ? 'selected' : ''}>${x} 秒${x === 15 ? '（建議）' : x === 40 ? '（慢慢想）' : ''}</option>`).join('')}</select>
   <p style="font-size:14px;color:var(--mute)">每題約 20～35 秒。${dvPro() ? '已解鎖：不限題數。' : `免費版每天 ${DV_FREE} 題（約 20 分鐘），今天還剩 <b>${left}</b> 題；贊助 200 元起解鎖後不限，全系列小家教共用。<a href="../oshb/#unlock-${DV_P}">已贊助？輸入解鎖碼 ›</a>`}${VSR ? '' : '<br>⚠️ 這個瀏覽器不支援語音辨識，會自動用「只聽不答」。建議用 Chrome（Android）或 Safari（iPhone）。'}</p>
   <div class="row"><button class="btn pri" onclick="driveStart()" ${left ? '' : 'disabled'}>▶ 開始</button><button class="btn" onclick="dvTest()">🔊 測試聲音</button>${left ? '' : '<button class="btn yel" onclick="dvUnlock()">今天額度用完：贊助解鎖</button>'}</div>
-  <p id="dvtest" style="font-size:14px"></p>
+  <p id="dvtest" style="font-size:14px"></p><div class="row"><button class="btn" onclick="stuReport('drive')">📊 本週學習報告</button></div>
   <p style="font-size:13px;color:var(--mute)">語音指令：「再念一次」（重聽題目）「等一下」（多給時間想）「不知道」「結束練習」。車用藍牙建議設為媒體音訊；第一次使用請允許麥克風。</p></div>` + foot();
   window.scrollTo(0, 0); dvGc('drive-open', '行車模式頁');
 }
@@ -2103,6 +2153,43 @@ function dvWrongOpt(p) {
   const n = dvWN(), pro = dvIsPro();
   return `<label class="dvopt" ${pro ? '' : 'style="opacity:.75"'}><input type="radio" name="set" value="wrong" ${pro && p.set === 'wrong' ? 'checked' : ''} ${pro ? '' : 'disabled'}> ❌ 我的錯題重聽（${n} 題）${pro ? '：只練答錯過的，連續答對 2 次自動移出' : '・<b>贊助者專屬</b>'}</label>${pro ? '' : `<p style="font-size:13px;margin:2px 0 6px">答錯的題目會自動記下${n ? `，你目前有 <b>${n}</b> 題` : ''}。<a href="javascript:void 0" onclick="dvGoUnlock()">🔓 贊助解鎖</a>後就能只重聽錯題。</p>`}`;
 }
+// —— 📊 每週學習報告（記錄行車模式與認真工作模式的作答；完整報告為贊助者專屬）——
+const stuSite = () => (location.pathname.match(/\/([a-z]+)\/?(index\.html)?$/) || [, 'x'])[1];
+const stuDay = (d = new Date()) => d.toLocaleDateString('sv');
+function stuGet() { try { return JSON.parse(localStorage.getItem('stu_log_' + stuSite()) || '{}'); } catch (e) { return {}; } }
+function stuLog(kind, ok) {
+  if (ok == null) return; const L = stuGet(), d = stuDay(), r = L[d] || (L[d] = { w: 0, wo: 0, d: 0, do: 0 });
+  r[kind]++; if (ok) r[kind + 'o']++;
+  const keys = Object.keys(L).sort(); while (keys.length > 60) delete L[keys.shift()];
+  try { localStorage.setItem('stu_log_' + stuSite(), JSON.stringify(L)); } catch (e) { }
+}
+const stuPro = () => typeof dvIsPro === 'function' ? dvIsPro() : isPro();
+function stuWeek(off) { const L = stuGet(), out = []; for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i - off * 7); const k = stuDay(d), r = L[k] || { w: 0, wo: 0, d: 0, do: 0 }; out.push({ k, wd: '日一二三四五六'[d.getDay()], n: r.w + r.d, o: r.wo + r.do, w: r.w, d: r.d }); } return out; }
+function stuWrongN() {
+  let n = 0;
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('wk_wrong_' + stuSite() + '_') || k === stuSite() + '_dvwrong') n += Object.keys(JSON.parse(localStorage.getItem(k) || '{}')).length; } } catch (e) { }
+  return n;
+}
+function stuStreak() { const L = stuGet(); let s = 0; for (let i = 0; i < 60; i++) { const d = new Date(); d.setDate(d.getDate() - i); const r = L[stuDay(d)]; if (r && r.w + r.d > 0) s++; else if (i > 0) break; } return s; }
+function stuReport(back) {
+  if (typeof setNav === 'function') setNav(back === 'drive' ? 'drive' : 'work');
+  const W = stuWeek(0), P = stuWeek(1), n = W.reduce((a, x) => a + x.n, 0), o = W.reduce((a, x) => a + x.o, 0), pn = P.reduce((a, x) => a + x.n, 0);
+  const mx = Math.max(1, ...W.map(x => x.n)), pro = stuPro(), wn = stuWrongN(), st = stuStreak();
+  const bars = W.map(x => `<div class="stub"><div class="stubb" style="height:${Math.round(x.n / mx * 120)}px" title="${x.k}"><i style="height:${x.n ? Math.round(x.o / x.n * 100) : 0}%"></i></div><b>${x.n}</b><small>${x.wd}</small></div>`).join('');
+  const diff = n - pn, best = W.reduce((a, x) => x.n > a.n ? x : a, W[0]);
+  const full = `<div class="stucards"><div><b>${n}</b><small>本週練習題數</small></div><div><b>${n ? Math.round(o / n * 100) : 0}%</b><small>答對率</small></div><div><b>${st}</b><small>連續學習天數</small></div><div><b>${wn}</b><small>目前錯題</small></div></div>
+  <h3>每天練習量</h3><div class="stubars">${bars}</div><p style="font-size:13px;color:#666">深色部分是答對的比例。</p>
+  <ul class="stuli"><li>和上週比：${pn ? (diff >= 0 ? `多練了 <b>${diff}</b> 題 👍` : `少了 <b>${-diff}</b> 題，這週加把勁`) : '上週沒有紀錄，這週是新的開始'}</li>
+  <li>練最多的一天：${best.n ? `星期${best.wd}（${best.n} 題）` : '還沒有'}</li>
+  <li>行車模式 ${W.reduce((a, x) => a + x.d, 0)} 題、認真工作模式 ${W.reduce((a, x) => a + x.w, 0)} 題</li>
+  <li>${wn ? `還有 <b>${wn}</b> 題錯題，建議用「錯題優先」或「我的錯題重聽」清掉` : '目前沒有錯題，繼續保持'}</li></ul>`;
+  $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">📊 本週學習報告</h1><p class="sub">統計最近 7 天在行車模式、認真工作模式的作答（只存在這支手機的瀏覽器）。</p>
+  ${pro ? full : `<div class="stucards"><div><b>${n}</b><small>本週練習題數</small></div></div><div class="stulock"><div class="stublur">${full}</div><div class="stulockm"><b>🔒 完整報告是贊助者專屬</b><p>每天練習量、答對率、連續學習天數、和上週比較、錯題數。</p><button class="btn primary" onclick="stuUnlock()">🔓 贊助解鎖</button></div></div>`}
+  <div class="row" style="margin-top:14px"><button class="btn" onclick="${back === 'drive' ? 'driveHome()' : 'wkHome()'}">‹ 返回</button></div></div>`;
+  try { (typeof dvGc === 'function' ? dvGc : gcEv)('report-open', '每週學習報告'); } catch (e) { }
+  window.scrollTo(0, 0);
+}
+function stuUnlock() { if (typeof dvGoUnlock === 'function') return dvGoUnlock(); unlockView('贊助解鎖後可看完整每週學習報告，認真工作模式不限題數、錯題優先、更多偽裝樣式。'); }
 async function driveStart() {
   const set = (document.querySelector('input[name=set]:checked') || {}).value || 'con', how = (document.querySelector('input[name=how]:checked') || {}).value || 'ans', r = +$('#dvR').value, w = +($('#dvW') || {}).value || 15;
   if (set === 'wrong' && !dvIsPro()) return dvGoUnlock();
@@ -2157,7 +2244,7 @@ async function dvAsk(it, id) {
   }
 }
 async function dvReveal(it, ok, id) {
-  if (ok !== null) { DV.n++; if (ok) DV.ok++; else DV.wrong.push(it); } dvWRec(it, ok);
+  if (ok !== null) { DV.n++; if (ok) DV.ok++; else DV.wrong.push(it); } dvWRec(it, ok); stuLog('d', ok);
   if (it.kind === 'mc') document.querySelectorAll('#dvopt .opt').forEach((b, j) => { if (j === it.c) b.classList.add('ok'); else if (j === it.pick) b.classList.add('ng'); });
   $('#dvex').innerHTML = `<p><b>答案：${it.a}</b></p><p>${it.ex || ''}</p>${it.src ? `<p style="font-size:13px;color:var(--mute)">${it.src}</p>` : ''}`;
   $('#dvsc').textContent = DV.n ? `答對 ${DV.ok} / ${DV.n}` : '';
