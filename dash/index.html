@@ -111,8 +111,28 @@ tr.grp td{background:var(--bg);font-weight:700;font-size:14px}
   <div class="kpi"><div class="l">全站瀏覽（區間）</div><div class="v" id="kTotal">–</div></div>
   <div class="kpi"><div class="l">工具頁瀏覽合計</div><div class="v" id="kSum">–</div></div>
   <div class="kpi"><div class="l">贊助點擊（區間）</div><div class="v" id="kSp">–</div></div>
+  <div class="kpi"><div class="l">新使用者（區間）</div><div class="v" id="kNew">–</div></div>
+  <div class="kpi"><div class="l">完成題數（區間）</div><div class="v" id="kDone">–</div></div>
+  <div class="kpi"><div class="l">完成贊助（截圖驗證）</div><div class="v" id="kPay">–</div></div>
   <div class="kpi"><div class="l">最熱門</div><div class="v" id="kTop" style="font-size:18px">–</div></div>
 </div>
+
+<section class="ai" id="funnel">
+  <h2><span>🧭 使用漏斗與流量來源</span><span class="dim" style="font-size:12px;font-weight:400">埋點 12/13 上線，之後才開始累積</span></h2>
+  <div id="srcBox" class="dim">讀取中…</div>
+  <div style="overflow-x:auto;margin-top:10px"><table class="tools" id="fnTable"><thead><tr>
+    <th>工具</th><th class="num" title="這台裝置第一次開這個工具">新使用者</th><th class="num" title="每台裝置每天算 1 次">每日使用者</th>
+    <th class="num" title="每台裝置每天第一次開始練習">開始練習</th><th class="num" title="選擇題作答一次、AI 批改成功一次各算 1 題">完成題數</th>
+    <th class="num" title="每台裝置每天第一次遇到免費 AI 額度用完">額度用完</th><th class="num">贊助點擊</th>
+  </tr></thead><tbody id="fnRows"></tbody></table></div>
+  <p class="dim" style="font-size:12px;margin:8px 0 0">「完成贊助」＝贊助截圖經 AI 驗證成功的次數（Portaly 沒有提供即時通知，實際入帳請看 Portaly 後台）。流量來源只算每次進站的第一頁，站內互相點進去不算；從平安收工首頁點進各工具的次數看上方表格的「首頁導流」。</p>
+</section>
+
+<section class="ai" id="stay">
+  <h2><span>⏱ 使用時間與離開點</span><select id="stayTool" class="search" style="max-width:260px;flex:0 1 auto;padding:4px 8px"></select></h2>
+  <div id="stayBody" class="dim">讀取中…</div>
+  <p class="dim" style="font-size:12px;margin:8px 0 0">只算畫面開著、有在操作的時間（切到別的 App、閒置超過 5 分鐘不計）。手機切到背景就算離開，之後回來繼續用不會再算一次。點了贊助連結會跳去 Portaly，所以「點了贊助連結」是好的離開。各工具「離開前最後點的按鈕」細節請到 GoatCounter 後台搜尋 t-exitd。</p>
+</section>
 
 <section class="ai" id="ai">
   <h2><span>🤖 技師小家教 AI 用量（今天）</span><a class="btn" style="padding:2px 10px;font-size:13px" href="https://pingan.mrchenshenhao.workers.dev/usage" target="_blank" rel="noopener">完整用量頁 ↗</a></h2>
@@ -181,7 +201,7 @@ const BASE = "https://o4444.github.io/pingan/";
 const REPO = "o4444/pingan";
 
 let days = 30, sortKey = "views", sortDir = -1, rows = [], counterOff = false, totalNow = null, totalPrev = null;
-let catSel = "", grouped = false, AIJ = null;
+let catSel = "", grouped = false, AIJ = null, SRC = {};
 try { catSel = localStorage.getItem("dash-cat") || ""; grouped = localStorage.getItem("dash-group") === "1"; } catch (e) {}
 
 const $ = s => document.querySelector(s);
@@ -205,7 +225,14 @@ function delta(now, prev) {
   return `<span class="delta ${d > 0 ? "up" : "down"}" title="${prevName()}：${fmt(prev)}">${d > 0 ? "↑ +" : "↓ −"}${fmt(Math.abs(d))}${pc != null ? `（${d > 0 ? "+" : ""}${pc}%）` : "（新）"}</span>`;
 }
 
+let gcActive = 0; const gcWait = [];
+const gcSlot = () => gcActive < 8 ? (gcActive++, Promise.resolve()) : new Promise(r => gcWait.push(r));
+const gcFree = () => { const n = gcWait.shift(); if (n) n(); else gcActive--; };
 async function count(path, prev) {
+  await gcSlot();
+  try { return await count0(path, prev); } finally { gcFree(); }
+}
+async function count0(path, prev) {
   try {
     const url = GC + "/counter/" + encodeURIComponent(path) + ".json" + rangeQS(prev);
     let r;
@@ -304,6 +331,90 @@ function render() {
   renderHL();
 }
 
+// ====== 使用漏斗與流量來源 ======
+function paySum() {
+  if (!AIJ || !AIJ.days) return null;
+  const n = days || 60, out = {pay: 0, payx: 0};
+  for (let i = 0; i < n; i++) {
+    const t = new Date(AIJ.today + "T12:00:00Z"); t.setUTCDate(t.getUTCDate() - i);
+    const o = AIJ.days[t.toISOString().slice(0, 10)] || {};
+    out.pay += o.pay || 0; out.payx += o.payx || 0;
+  }
+  return out;
+}
+const msum = k => rows.reduce((s, r) => s + ((r.m && r.m[k]) || 0), 0);
+function renderFunnel() {
+  const names = {fb: "Facebook／IG／Threads", search: "搜尋引擎", line: "LINE", share: "其他分享（Dcard、PTT、X 等）", direct: "直接開啟（書籤、輸入網址、QR）", other: "其他網站"};
+  const tot = Object.values(SRC).reduce((s, n) => s + (n || 0), 0);
+  const box = $("#srcBox");
+  if (box) {
+    box.className = "";
+    box.innerHTML = `<b>流量來源</b>（${days === 1 ? "今天" : days ? "近 " + days + " 天" : "全部"}，共 ${fmt(tot)} 次進站）`
+      + Object.keys(names).map(k => { const n = SRC[k] || 0, pc = tot ? Math.round(n / tot * 100) : 0;
+        return `<div style="display:flex;align-items:center;gap:8px;margin-top:4px;font-size:14px"><span style="width:15em">${names[k]}</span><div class="meter" style="flex:1;margin:0"><i style="width:${pc}%"></i></div><b style="width:6em;text-align:right">${fmt(n)}（${pc}%）</b></div>`; }).join("");
+  }
+  const tb = $("#fnRows"); if (!tb) return;
+  const list = rows.filter(r => (!catSel || r.cat === catSel)).slice()
+    .sort((a, b) => ((b.m && b.m.u) || 0) - ((a.m && a.m.u) || 0));
+  const cell = (r, k, lab) => `<td class="num" data-l="${lab}">${r.m && r.m[k] != null ? (r.m[k] ? fmt(r.m[k]) : '<span class="dim">0</span>') : "…"}</td>`;
+  tb.innerHTML = list.map(r => `<tr><td class="name">${r.name}<span class="tag">${r.cat}</span></td>
+    ${cell(r, "new", "新使用者")}${cell(r, "u", "每日使用者")}${cell(r, "start", "開始練習")}${cell(r, "done", "完成題數")}${cell(r, "quota", "額度用完")}
+    <td class="num" data-l="贊助點擊">${r.sponsor ? `<b class="up">${fmt(r.sponsor)}</b>` : '<span class="dim">0</span>'}</td></tr>`).join("");
+  const ps = paySum();
+  $("#kNew").textContent = fmt(msum("new"));
+  $("#kDone").textContent = fmt(msum("done"));
+  $("#kPay").textContent = ps ? fmt(ps.pay) : "–";
+}
+
+// ====== 使用時間與離開點 ======
+const EXITS = [
+  ["bounce", "沒有任何操作就離開", "第一屏看不懂或沒吸引力：標題、開始按鈕要放第一屏"],
+  ["browse", "只有瀏覽、沒開始練習", "找不到從哪裡開始，或開始前步驟太多"],
+  ["start", "開始了但一題都沒做完", "題目太長、太難，或操作卡住"],
+  ["answer", "作答中離開", "正常結束，也可能是題目太多、沒有階段成就感"],
+  ["grade", "看完 AI 批改後離開", "批改結果後要給下一步（下一題、錯題本）"],
+  ["quota", "免費額度用完後離開", "額度用完的說明與贊助引導"],
+  ["unlock", "在贊助／解鎖頁離開", "價格、權益是否一眼看懂，步驟是否太多"],
+  ["sponsor", "點了贊助連結（去 Portaly）", "好的離開，之後看有沒有完成贊助"],
+];
+const STAY_T = [["10s", "10 秒"], ["1m", "1 分鐘"], ["3m", "3 分鐘"], ["10m", "10 分鐘"], ["30m", "30 分鐘"]];
+let stayKey = "";
+try { stayKey = localStorage.getItem("dash-stay") || ""; } catch (e) {}
+async function loadStay() {
+  const sel = $("#stayTool");
+  if (sel && !sel.options.length) {
+    sel.innerHTML = '<option value="">全站</option>' + TOOLS.map(t => `<option value="${t.key || "home"}">${t.name}</option>`).join("");
+    sel.value = stayKey;
+    sel.onchange = () => { stayKey = sel.value; try { localStorage.setItem("dash-stay", stayKey); } catch (e) {} loadStay(); };
+  }
+  const box = $("#stayBody"); box.className = "dim"; box.textContent = "讀取中…";
+  const sfx = stayKey ? "/" + stayKey : "";
+  const [sess, ...rest] = await Promise.all([count("t-sess" + sfx), ...STAY_T.map(([k]) => count("t-time-" + k + sfx)), ...EXITS.map(([k]) => count("t-exit-" + k + sfx))]);
+  const tm = rest.slice(0, STAY_T.length), ex = rest.slice(STAY_T.length);
+  if (!sess) { box.textContent = "還沒有資料（埋點上線後才開始累積）。"; return; }
+  const pc = n => Math.round((n || 0) / sess * 100);
+  // 估計平均使用時間：各區間取中間值（30 分鐘以上以 40 分鐘計）
+  const edges = [0, 10, 60, 180, 600, 1800], mids = [5, 35, 120, 390, 1200, 2400];
+  const reach = [sess, ...tm.map(n => n || 0)];
+  let tot = 0;
+  for (let i = 0; i < mids.length; i++) tot += Math.max(0, reach[i] - (reach[i + 1] || 0)) * mids[i];
+  const avg = tot / sess, avgTxt = avg < 60 ? Math.round(avg) + " 秒" : (avg / 60).toFixed(1) + " 分鐘";
+  const exTot = ex.reduce((a, b) => a + (b || 0), 0) || 1;
+  const worst = EXITS.map((e, i) => [e, ex[i] || 0]).filter(([e]) => e[0] !== "sponsor").sort((a, b) => b[1] - a[1])[0];
+  box.className = "";
+  box.innerHTML = `
+    <div class="row"><span>進站 <b>${fmt(sess)}</b> 次</span><span>估計平均使用 <b>${avgTxt}</b></span><span>停不到 10 秒 <b class="${pc(sess - (tm[0] || 0)) > 50 ? "down" : ""}">${pc(sess - (tm[0] || 0))}%</b></span></div>
+    <div style="margin-top:8px"><b>停留時間</b>（至少看了多久）</div>
+    ${STAY_T.map(([k, t], i) => `<div style="display:flex;align-items:center;gap:8px;margin-top:4px;font-size:14px"><span style="width:6em">≥ ${t}</span><div class="meter" style="flex:1;margin:0"><i style="width:${pc(tm[i])}%"></i></div><b style="width:7em;text-align:right">${fmt(tm[i] || 0)}（${pc(tm[i])}%）</b></div>`).join("")}
+    <div style="margin-top:12px"><b>離開點</b>（離開時停在哪裡）</div>
+    ${EXITS.map(([k, t, tip], i) => { const n = ex[i] || 0, p = Math.round(n / exTot * 100);
+      return `<div style="display:flex;align-items:center;gap:8px;margin-top:4px;font-size:14px" title="${tip}"><span style="width:13em">${t}</span><div class="meter" style="flex:1;margin:0"><i class="${k !== "sponsor" && p >= 30 ? "hot" : ""}" style="width:${p}%"></i></div><b style="width:7em;text-align:right">${fmt(n)}（${p}%）</b></div>`; }).join("")}
+    ${worst && worst[1] ? `<p style="margin:10px 0 0;font-size:14px">🔧 最多人在「<b>${worst[0][1]}</b>」離開。建議檢查：${worst[0][2]}。</p>` : ""}`;
+  stayHL = {name: stayKey ? (TOOLS.find(t => (t.key || "home") === stayKey) || {}).name : "全站", avg: avgTxt, worst: worst && worst[1] ? worst[0][1] : ""};
+  renderHL();
+}
+let stayHL = null;
+
 // ====== 一眼看重點 ======
 function renderHL() {
   const ul = $("#hlList"); if (!ul) return;
@@ -327,6 +438,14 @@ function renderHL() {
   items.push(zero.length ? `😴 ${per}沒人開過：${zero.map(r => r.name).join("、")}` : `✅ 每個工具${per}都有人用`);
   const sp = rows.filter(r => r.sponsor > 0);
   items.push(sp.length ? `💰 贊助按鈕被點 <b>${fmt(sp.reduce((s, r) => s + r.sponsor, 0))}</b> 次：${sp.map(r => r.name + " " + r.sponsor).join("、")}（實際贊助請看 Portaly）` : `💰 ${per}沒有人點贊助按鈕`);
+  {
+    const ps = paySum();
+    items.push(`🧭 漏斗：新使用者 <b>${fmt(msum("new"))}</b> → 開始練習 <b>${fmt(msum("start"))}</b> 人次 → 完成 <b>${fmt(msum("done"))}</b> 題 → 額度用完 <b>${fmt(msum("quota"))}</b> 人次 → 贊助點擊 <b>${fmt(rows.reduce((s, r) => s + (r.sponsor || 0), 0))}</b> → 完成贊助 <b>${ps ? fmt(ps.pay) : "–"}</b>`);
+    const st = Object.entries(SRC).filter(([, n]) => n).sort((a, b) => b[1] - a[1])[0];
+    const nm = {fb: "Facebook", line: "LINE", search: "搜尋", share: "其他分享", direct: "直接開啟", other: "其他網站"};
+    if (st) items.push(`🔗 最大流量來源：<b>${nm[st[0]]}</b>（${fmt(st[1])} 次）`);
+  }
+  if (stayHL) items.push(`⏱ ${stayHL.name}估計平均使用 <b>${stayHL.avg}</b>${stayHL.worst ? `，最多人在「<b>${stayHL.worst}</b>」離開` : ""}`);
   if (AIJ) items.push(`🤖 技師 AI 今天已用 <b>${fmt(AIJ.used)}</b> 次${AIJ.stop ? `，免費學員還能用約 <b class="${AIJ.left ? "up" : "down"}">${fmt(AIJ.left)}</b> 題` : ""}${AIJ.engines ? (c => `；免費 AI 容量估計還剩 <b>${fmt(c.known)}</b> 次${c.open ? `（另有 ${c.open} 個備援）` : ""}${c.list.some(x => x.hit) ? `，<span class="down">${c.list.filter(x => x.hit).map(x => engLabel(x.n)).join("、")} 今天撞到上限</span>` : ""}`)(capInfo(AIJ)) : ""}`);
   const upd = rows.filter(r => r.commit && Date.now() - new Date(r.commit.date) < 7 * 864e5);
   if (upd.length) items.push(`🛠 最近 7 天有更新：${upd.map(r => r.name).join("、")}`);
@@ -337,7 +456,9 @@ async function load() {
   counterOff = false;
   $("#note").classList.remove("show");
   totalNow = totalPrev = null;
-  rows = TOOLS.map(t => ({...t, views: null, prev: null, clicks: null, sponsor: null, commit: rows.find(r => r.key === t.key)?.commit || null, loading: true}));
+  SRC = {};
+  ["fb", "line", "search", "share", "direct", "other"].forEach(k => count("t-src-" + k).then(n => { SRC[k] = n; renderFunnel(); }));
+  rows = TOOLS.map(t => ({...t, views: null, prev: null, clicks: null, sponsor: null, m: {}, commit: rows.find(r => r.key === t.key)?.commit || null, loading: true}));
   $("#kTotal").textContent = "…";
   render();
   count("TOTAL").then(n => { totalNow = n; $("#kTotal").textContent = fmt(n); renderHL(); });
@@ -347,6 +468,10 @@ async function load() {
     const [v, pv, c, sp] = await Promise.all([count(path), days ? count(path, true) : Promise.resolve(null), r.key ? count("tool-" + r.key + "/pingan/") : Promise.resolve(null), count("sponsor" + path)]);
     r.views = v; r.prev = pv; r.clicks = c; r.sponsor = sp; r.loading = false;
     render();
+    const tk = r.key || "home";
+    const ms = await Promise.all(["new", "u", "start", "done", "quota"].map(k => count("t-" + k + "/" + tk)));
+    r.m = {new: ms[0], u: ms[1], start: ms[2], done: ms[3], quota: ms[4]};
+    renderFunnel(); renderHL();
   }));
   if (counterOff) {
     $("#note").innerHTML = "⚠️ 讀不到流量數字。請到 <a href='" + GC + "/settings/main' target='_blank' rel='noopener'>GoatCounter 設定</a> 勾選 <b>Allow adding visitor counts on your website</b> 並儲存，再按「重新整理」。";
@@ -361,14 +486,14 @@ async function loadCommits() {
 $("#range").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   document.querySelectorAll("#range button").forEach(x => x.classList.toggle("on", x === b));
-  days = +b.dataset.d; load();
+  days = +b.dataset.d; load(); loadStay();
 });
-$("#reload").addEventListener("click", load);
+$("#reload").addEventListener("click", () => { load(); loadStay(); });
 renderCats();
 $("#cats").addEventListener("click", e => {
   const b = e.target.closest(".chip"); if (!b) return;
   catSel = b.dataset.c; try { localStorage.setItem("dash-cat", catSel); } catch (x) {}
-  renderCats(); render();
+  renderCats(); render(); renderFunnel();
 });
 $("#cats").addEventListener("change", e => {
   if (e.target.id !== "grp") return;
@@ -387,6 +512,7 @@ document.addEventListener("click", e => {
 });
 
 load().then(loadCommits);
+loadStay();
 
 // ====== 技師小家教 AI 用量（Cloudflare Worker /usage?format=json）======
 const AI_API = "https://pingan.mrchenshenhao.workers.dev/usage?format=json&days=60";
@@ -404,7 +530,7 @@ async function loadAI() {
     }
     if (!r.ok) throw new Error(r.status);
     AIJ = await r.json();
-    renderAI(); renderHL();
+    renderAI(); renderHL(); renderFunnel();
   } catch (e) {
     box.className = "dim";
     box.textContent = "讀不到 AI 用量（" + (e.message || e) + "），等 Worker 部署完成後再按重新整理。";

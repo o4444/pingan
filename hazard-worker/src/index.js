@@ -369,6 +369,7 @@ async function handle(req, env) {
         const r = await run(env, stage, p, (t) => !!parseJSON(t));
         const u = await judgeUnlock(env, parseJSON(r.text), p.b64);
         if (u.ok) { u.code = await makeCode(env); u.token = await issueToken(env); }
+        await note([u.ok ? "pay" : "payx"]); // 贊助截圖驗證成功／失敗次數（儀表板「完成贊助」）
         return json(u);
       }
       if (ocr) {
