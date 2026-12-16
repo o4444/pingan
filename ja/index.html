@@ -4604,9 +4604,10 @@ async function numAsk() {
   try { r.start(); } catch (e) {}
   clearTimeout(DV.to); DV.to = setTimeout(() => { if (DV && DV.id === id && !DV.got) numHeard(heard); }, 12000);
 }
+const dvHearNum = t => String(t).replace(/([零〇一二兩三四五六七八九十百千萬點\d])[是事試市世]/g, (m, a) => a + '四').replace(/^[是事試市世]([十百千萬點])/, '四$1'); // 語音常把「四」聽成「是」
 async function numHeard(t) {
   if (!DV || DV.mode !== 'num' || DV.got) return; DV.got = true; clearTimeout(DV.to); dvStopRec(); DV.id = Date.now();
-  const c = DV.list[DV.i], need = numsOf(c.a), got = numsOf(t);
+  const c = DV.list[DV.i], need = numsOf(c.a), got = numsOf(dvHearNum(t));
   const FQ = { 每年: /每年|每一年|[一1] ?年/, 每月: /每月|每個月|每一個月|[一1] ?個月/, 每週: /每[週周]|每一?個?(星期|禮拜)|[一1] ?([週周]|個?星期|個?禮拜)/ };
   const ok = !/不知道/.test(t) && (need.length > 0 ? need.every(n => got.includes(n)) : !!(FQ[c.a] && FQ[c.a].test(t)));
   numRec(c, ok); if (ok) DV.ok++;
