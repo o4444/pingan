@@ -278,6 +278,8 @@ html.wkon,html.wkon body{overflow:hidden}
 .wkm-sheet{background:repeating-linear-gradient(90deg,#fff 0 30px,#ddd 30px 31px),#fff}.wkm-sheet i{background:#cfcfcf;height:1px;margin:10px 0 0}
 .wkm-doc{background:#e6e6e6}.wkm-doc i{background:#fff;margin:0 18px;height:16px}.wkm-doc i:first-child{margin-top:6px}
 .wktip{margin-top:14px;font-size:14px;background:#f5f7fa;border-radius:10px;padding:10px 12px;line-height:1.7}
+.uflash{outline:3px solid #e11d48;outline-offset:4px;border-radius:10px;animation:uflash .6s 3}@keyframes uflash{50%{outline-color:transparent}}
+.ugohint{color:#c0392b;font-size:13px;font-weight:700}
 </style>
 </head>
 <body>
@@ -7670,7 +7672,7 @@ function weakGens() {
     .sort((a, b) => (b[1].w - (b[1].st || 0)) - (a[1].w - (a[1].st || 0)) || a[1].c / a[1].n - b[1].c / b[1].n).map(x => x[0]);
 }
 function topErr() { const es = Object.entries(S.errs).sort((a, b) => b[1] - a[1]); return es.length ? es[0] : null; }
-function sponsor() { const pro = (() => { try { return localStorage.getItem('pe_pro') === '1'; } catch (e) { return false; } })(); return `<div class="spon"><p>☕ <b>${pro ? '已贊助解鎖，感謝支持！' : '贊助解鎖・支持新增功能與考題'}</b><br><small style="color:var(--mute)">${pro ? '這台裝置已解鎖；換手機或清除資料後，再輸入一次解鎖碼即可。' : '200 元起一次贊助，用來新增功能與考題；沒有使用期限，已贊助請按「輸入解鎖碼」。'}</small></p><a class="spu" href="javascript:void 0" onclick="unlockView()">🔓 ${pro ? '解鎖碼' : '輸入解鎖碼'}</a><a href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored">贊助支持</a></div>`; }
+function sponsor() { const pro = (() => { try { return localStorage.getItem('pe_pro') === '1'; } catch (e) { return false; } })(); return `<div class="spon"><p>☕ <b>${pro ? '已贊助解鎖，感謝支持！' : '贊助解鎖・支持新增功能與考題'}</b><br><small style="color:var(--mute)">${pro ? '這台裝置已解鎖；換手機或清除資料後，再輸入一次解鎖碼即可。' : '200 元起一次贊助，用來新增功能與考題；沒有使用期限，已贊助請按「輸入解鎖碼」。'}</small></p><a class="spu" href="javascript:void 0" onclick="unlockView()">🔓 ${pro ? '解鎖碼' : '上傳截圖・輸入解鎖碼'}</a><a href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored">贊助支持</a></div>`; }
 // 四個考試共用一個選單：技師在 pe/，甲級術科在 ja/（由 tools/ja/build.py 產生）；記住上次選的考試
 const SITE = 'pe';
 const EXAMS4 = [['pe', 'ise', '🦺', '工安技師', '工業安全技師'], ['pe', 'ohe', '🧪', '職衛技師', '職業衛生技師'], ['ja', 'ise', '🏅', '甲安', '職業安全管理甲級（術科）'], ['ja', 'ohe', '🏅', '甲衛', '職業衛生管理甲級（術科）']];
@@ -9695,7 +9697,11 @@ const UAGREE = `<div class="uagree" id="uagree"><b>✅ 贊助或解鎖前請確�
 <label><input type="checkbox" id="uag2" onchange="uagChk()"> 我了解解鎖內容屬數位內容，<b>於我付款並通過驗證後立即提供</b>；開始提供後，<b>不適用</b>消費者保護法第 19 條的 7 日內解除契約（無條件退款）。</label>
 <div id="uagmsg" class="uagmsg" aria-live="polite"></div></div>`;
 function uagOk() { return !!($('#uag1') && $('#uag1').checked && $('#uag2') && $('#uag2').checked); }
-function uagChk() { const ok = uagOk(); $('#uagmsg').textContent = ''; $('#ushot').disabled = !ok; $('#ugo').classList.toggle('dim', !ok); }
+function ushotPick() {
+  if (!uagOk()) { const a = $('#uagree'); if (a) { a.scrollIntoView({ block: 'center', behavior: 'smooth' }); a.classList.add('uflash'); setTimeout(() => a.classList.remove('uflash'), 1800); } const m = $('#uagmsg'); if (m) m.textContent = '請先勾選這兩項確認，才能上傳截圖。'; return; }
+  const i = $('#ushot'); i.disabled = false; i.value = ''; i.click(); gcEv('unlock-shot-pick', '選擇贊助截圖');
+}
+function uagChk() { const ok = uagOk(); $('#uagmsg').textContent = ''; $('#ushot').disabled = !ok; $('#ugo').classList.toggle('dim', !ok); const h2 = $('#ushothint'); if (h2) h2.style.display = ok ? 'none' : ''; }
 function uagNeed() { const m = $('#uagmsg'); m.textContent = '請先勾選上面兩個確認項目。'; $('#uagree').scrollIntoView({ behavior: 'smooth', block: 'center' }); return false; }
 function uagSave(how) { try { localStorage.setItem('pe_consent', JSON.stringify({ v: DISC_V, how, at: new Date().toISOString() })); } catch (e) {} }
 // 第二次確認：列出重點，按「確認，前往贊助」才開啟 Portaly
@@ -9714,7 +9720,7 @@ function unlockView(why) {
   <div class="row"><button class="btn pri dim" id="ugo" onclick="sponsorGo()">☕ 前往贊助</button></div><div id="ugo2"></div>
   <div class="panel" style="margin:12px 0 0;background:#f4fbf7;border:2px solid var(--ok)"><b>📸 已贊助？上傳贊助成功截圖，立即解鎖</b>
   <p style="font-size:13px;margin:4px 0">在 Portaly 贊助 <b>200 元以上</b>後，截下「贊助成功」畫面上傳，AI 會檢查平台、金額與日期（14 天內），通過就馬上解鎖。截圖只用來判斷，<b>不會儲存</b>；可以是付款完成畫面或 Portaly 寄來的贊助成功通知信；姓名可先塗掉，但請保留<b>金額</b>與<b>贊助編號</b>。同一張截圖或同一筆贊助只能解鎖一次。</p>
-  <input type="file" id="ushot" accept="image/*" disabled onchange="unlockShot(this)" style="font-size:14px;max-width:100%"><div id="ushotmsg" style="font-size:14px;margin-top:6px"></div></div>
+  <div class="row" style="margin-top:6px;align-items:center"><button class="btn pri" type="button" onclick="ushotPick()">📷 選擇贊助成功截圖</button><small id="ushothint" class="ugohint">↑ 請先勾選上方兩項確認</small></div><input type="file" id="ushot" accept="image/*" disabled onchange="unlockShot(this)" style="display:none"><div id="ushotmsg" style="font-size:14px;margin-top:6px"></div></div>
   <p style="font-size:14px;margin:12px 0 4px">或輸入作者給你的<b>解鎖碼</b>（格式 PE-XXXX-XXXX）：</p>
   <div class="row" style="margin-top:0"><input id="ucode" class="ucode" placeholder="PE-XXXX-XXXX 或 PE-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" onkeydown="if(event.key==='Enter')unlockTry()"><button class="btn pri" onclick="unlockTry()">解鎖</button></div><div id="umsg" style="font-size:14px;margin-top:6px"></div>
   <p style="font-size:12px;color:var(--mute)">解鎖狀態存在這台裝置的瀏覽器；換手機或清除瀏覽資料後，再輸入一次同一組解鎖碼即可。</p>
@@ -10454,7 +10460,7 @@ if (!xqBoot()) essayHome();
 window.addEventListener('hashchange', xqBoot);
 
 // 解鎖頁最上方加「已有解鎖碼」捷徑，直接捲到輸入框
-(function () { const f = unlockView; unlockView = function () { const r = f.apply(this, arguments); try { const h = document.querySelector('.unlock h1'), c = document.getElementById('ucode'); if (h && c && !document.getElementById('ujump')) h.insertAdjacentHTML('afterend', '<p id="ujump" style="margin:4px 0 10px"><a href="javascript:void 0" onclick="const c=document.getElementById(\'ucode\');c.scrollIntoView({block:\'center\'});c.focus()" style="font-weight:700">🔑 已有解鎖碼？直接輸入 ›</a></p>'); } catch (e) { } return r; }; })();
+(function () { const f = unlockView; unlockView = function () { const r = f.apply(this, arguments); try { const h = document.querySelector('.unlock h1'), c = document.getElementById('ucode'); if (h && c && !document.getElementById('ujump')) h.insertAdjacentHTML('afterend', '<p id="ujump" style="margin:4px 0 10px"><a href="javascript:void 0" onclick="const c=document.getElementById(\'ucode\');c.scrollIntoView({block:\'center\'});c.focus()" style="font-weight:700">🔑 已贊助？上傳截圖或輸入解鎖碼 ›</a></p>'); } catch (e) { } return r; }; })();
 
 </script>
 <!-- pingan-fb-card start -->
