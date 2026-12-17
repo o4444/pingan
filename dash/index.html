@@ -606,6 +606,46 @@ const BUG_SITE = { oshb: "職安乙級", ja: "甲安甲衛", pe: "技師", netze
 const BUG_KIND = { q: "題目或答案有誤", ui: "畫面顯示異常", fn: "功能壞掉", ai: "AI 批改不合理", pay: "贊助或解鎖", etc: "其他建議" };
 const bEsc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 let BUGS = [], bugF = "0";
+// 交給 Claude 修：每站對應的檔案與專案文件
+const BUG_FIX = {
+  oshb: ["oshb/index.html", "職安乙級背誦圖解功能"],
+  ja: ["tools/ja/build.py 從 pe 產生 ja/index.html（題目資料在 tools/ja/，共用程式改 pe/index.html 後重跑 build.py、tools/series.py）", "甲安甲衛術科小家教"],
+  pe: ["pe/index.html", "技師小家教v2改善交接"],
+  netzero: ["netzero/index.html", ""], wem: ["wem/index.html", ""], env: ["env/index.html", ""], esb: ["esb/index.html", ""],
+};
+const BUG_KIND_FIX = {
+  q: "先找到這一題，對照現行法規（以全國法規資料庫為準）確認題目、選項、答案、解析是否有誤",
+  ui: "用手機寬度重現畫面問題",
+  fn: "依步驟重現功能問題，看程式錯誤訊息",
+  ai: "AI 批改在 hazard-worker/src/index.js（提示詞與評分規則），題目的評分要點在站別檔案裡",
+  pay: "贊助與解鎖流程，參考專案文件〈技師小家教贊助功能計畫〉〈P0浮窗與贊助頁〉",
+  etc: "評估建議是否值得做，先跟我討論再動手",
+};
+function bugPrompt(list) {
+  const one = b => {
+    const f = BUG_FIX[b.site] || [b.site + "/index.html", ""];
+    return [
+      `■ 回報 ${b.id}（${new Date(b.at).toLocaleString("zh-TW", { hour12: false })}）`,
+      `- 站別：${BUG_SITE[b.site] || b.site}｜要改：${f[0]}${f[1] ? `｜參考專案文件〈${f[1]}〉` : ""}`,
+      `- 類型：${BUG_KIND[b.kind] || b.kind}（${BUG_KIND_FIX[b.kind] || ""}）`,
+      `- 學員說明：${b.text}`,
+      `- 當時畫面：${b.page || "—"}`,
+      `- 畫面文字（用來找題目）：${(b.ctx || "").replace(/\s+/g, " ").slice(0, 400)}`,
+      `- 網址：${b.url || "—"}｜螢幕：${b.vw || "—"}${b.err ? `｜程式錯誤：${b.err}` : ""}`,
+    ].join("\n");
+  };
+  return `請修 pingan（o4444/pingan）的小家教錯誤回報，共 ${list.length} 筆：\n\n${list.map(one).join("\n\n")}\n\n`
+    + "做法：每筆先確認問題是否成立；成立就修正（同一站的一起改），開一個 PR 給我合併；不成立的說明原因。最後列出每筆的處理結果，我再到儀表板按「標記已處理」。";
+}
+async function bugCopy(btn, list) {
+  const t = bugPrompt(list);
+  let ok = false;
+  try { await navigator.clipboard.writeText(t); ok = true; } catch (e) {
+    const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand("copy"); } catch (x) {} ta.remove();
+  }
+  const old = btn.textContent; btn.textContent = ok ? "已複製，貼到新對話" : "複製失敗"; setTimeout(() => btn.textContent = old, 2000);
+}
 async function loadBugs(id, st) {
   const box = $("#bugBody"), k = aiKey();
   const ask = msg => { box.className = ""; box.innerHTML = msg + '<br><input id="bugK" class="search" style="max-width:220px" placeholder="USAGE_KEY" autocomplete="off"> <button class="btn" id="bugKs">儲存並讀取</button><br><small class="dim">就是 Cloudflare 後台設的 USAGE_KEY（用量頁書籤網址 ?key= 後面那串），只存在這台裝置。</small>';
@@ -624,12 +664,20 @@ function renderBugs() {
   $("#bugN").textContent = open.length ? `未處理 ${open.length} 筆（今天新增 ${BUGS.filter(b => b.at >= today.getTime()).length}）` : "全部處理完了 👍";
   document.querySelectorAll("#bugF button").forEach(b => b.style.fontWeight = b.dataset.f === bugF ? "900" : "400");
   box.className = "";
-  box.innerHTML = list.length ? list.map(b => `<div class="bug${b.st ? " done" : ""}"><div class="h"><span class="tag">${bEsc(BUG_SITE[b.site] || b.site)}</span><span>${bEsc(BUG_KIND[b.kind] || b.kind)}</span><span class="dim">${new Date(b.at).toLocaleString("zh-TW", { hour12: false })}</span><button class="btn" data-id="${bEsc(b.id)}" data-st="${b.st ? 0 : 1}">${b.st ? "改回未處理" : "✔ 標記已處理"}</button></div>
+  const sites = [...new Set(open.map(b => b.site))];
+  const batch = open.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px"><button class="btn" data-fixall="">🤖 全部未處理交給 Claude 修（${open.length}）</button>${sites.length > 1 ? sites.map(x => `<button class="btn" data-fixall="${bEsc(x)}">${bEsc(BUG_SITE[x] || x)}（${open.filter(b => b.site === x).length}）</button>`).join("") : ""}</div>` : "";
+  box.innerHTML = batch + (list.length ? list.map(b => `<div class="bug${b.st ? " done" : ""}"><div class="h"><span class="tag">${bEsc(BUG_SITE[b.site] || b.site)}</span><span>${bEsc(BUG_KIND[b.kind] || b.kind)}</span><span class="dim">${new Date(b.at).toLocaleString("zh-TW", { hour12: false })}</span><button class="btn" data-fix="${bEsc(b.id)}" title="複製一段修正指令，貼到新的 Claude 對話">🤖 交給 Claude 修</button><button class="btn" data-id="${bEsc(b.id)}" data-st="${b.st ? 0 : 1}">${b.st ? "改回未處理" : "✔ 標記已處理"}</button></div>
 <div class="t">${bEsc(b.text)}</div><div class="dim" style="font-size:13px">畫面：${bEsc(b.page)}${b.contact ? "　聯絡：" + bEsc(b.contact) : ""}</div>
 <details><summary>當時畫面文字與裝置資訊</summary><p>${bEsc(b.ctx)}</p><p>網址：${bEsc(b.url)}</p><p>螢幕：${bEsc(b.vw)}　${bEsc(b.ua)}</p>${b.err ? `<p style="color:#c0392b">程式錯誤：${bEsc(b.err)}</p>` : ""}</details></div>`).join("")
-    : '<p class="dim">目前沒有' + (bugF === "all" ? "" : "未處理的") + '回報。</p>';
+    : '<p class="dim">目前沒有' + (bugF === "all" ? "" : "未處理的") + '回報。</p>');
 }
-$("#bugBody").addEventListener("click", e => { const b = e.target.closest("button[data-id]"); if (b) { b.disabled = true; loadBugs(b.dataset.id, b.dataset.st); } });
+$("#bugBody").addEventListener("click", e => {
+  const f = e.target.closest("button[data-fix]");
+  if (f) { const b = BUGS.find(x => x.id === f.dataset.fix); if (b) bugCopy(f, [b]); return; }
+  const a = e.target.closest("button[data-fixall]");
+  if (a) { const s = a.dataset.fixall; bugCopy(a, BUGS.filter(b => !b.st && (!s || b.site === s))); return; }
+  const b = e.target.closest("button[data-id]"); if (b) { b.disabled = true; loadBugs(b.dataset.id, b.dataset.st); }
+});
 $("#bugF").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { bugF = b.dataset.f; renderBugs(); } });
 loadBugs(); setInterval(() => loadBugs(), 120000);
 loadAI(); setInterval(loadAI, 60000);
