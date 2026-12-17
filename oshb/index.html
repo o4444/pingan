@@ -2517,9 +2517,18 @@ function dvUi(st) { const e = $('#dvst'); if (e) e.textContent = st; }
 
 /* ===== 🌙 睡前法規小故事（oshb/stories.js 延遲載入；前 SL_FREE 篇免費） ===== */
 const SL_FREE = 3; let SL = null;
-function slPrefs() { try { return Object.assign({ tm: '30', r: 0.9 }, JSON.parse(localStorage.getItem('oshb_slp') || '{}')); } catch (e) { return { tm: '30', r: 0.9 }; } }
+function slPrefs() { try { return Object.assign({ tm: '30', r: 0.95 }, JSON.parse(localStorage.getItem('oshb_slp') || '{}')); } catch (e) { return { tm: '30', r: 0.95 }; } }
 function slDone() { try { return JSON.parse(localStorage.getItem('oshb_sl_done') || '{}'); } catch (e) { return {}; } }
 function slLoad(cb) { if (window.SL_STORIES) return cb(); const sc = document.createElement('script'); sc.src = 'stories.js?v=1'; sc.onload = cb; sc.onerror = () => { $('#app').innerHTML = '<div class="panel">故事載入失敗，請檢查網路後再試一次。</div>'; }; document.head.appendChild(sc); }
+
+function slVoices() {
+  const vs = (speechSynthesis.getVoices() || []).filter(v => /^(zh|cmn)/i.test(v.lang));
+  const sc = v => (/(TW|Hant)/i.test(v.lang) ? 10 : /HK/i.test(v.lang) ? 2 : 0) + (/Natural|Neural|Online|Premium|Enhanced|增強|高品質|Siri/i.test(v.name) ? 6 : 0) + (/Google/i.test(v.name) ? 3 : 0) + (/HsiaoChen|曉臻|HsiaoYu|曉雨|YunJhe|雲哲|Mei-?Jia|美佳/i.test(v.name) ? 2 : 0) - (/Hanhan|Yating|Zhiwei/i.test(v.name) ? 3 : 0);
+  return vs.map(v => [sc(v), v]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
+}
+function slVoice() { const vs = slVoices(), want = slPrefs().v; return (want && vs.find(v => v.name === want)) || vs[0] || dvVoice(); }
+function slVoiceOpts() { const vs = slVoices(), cur = (slVoice() || {}).name; return vs.length ? vs.map(v => `<option value="${v.name.replace(/"/g, '&quot;')}" ${v.name === cur ? 'selected' : ''}>${v.name.replace(/^Microsoft /, '').slice(0, 40)}${/(TW|Hant)/i.test(v.lang) ? '（台灣）' : /HK/i.test(v.lang) ? '（香港）' : '（中國）'}</option>`).join('') : '<option value="">（手機預設中文語音）</option>'; }
+function slTest() { dvUnlockTts(); const sel = $('#slV'), r = +(($('#slR') || {}).value || 0.95); try { const p = slPrefs(); p.v = sel ? sel.value : p.v; p.r = r; localStorage.setItem('oshb_slp', JSON.stringify(p)); } catch (e) { } const u = new SpeechSynthesisUtterance('晚安，今天也辛苦了。我們來聽一個小故事，聽著聽著，就把法規記起來了。'); u.lang = 'zh-TW'; const v = slVoice(); if (v) u.voice = v; u.rate = r; setTimeout(() => { speechSynthesis.cancel(); speechSynthesis.speak(u); }, 150); gcEv('sleep-voice-test', '睡前故事試聽語音'); }
 function sleepHome() {
   setNav('sleep'); if (typeof dvStop === 'function') { dvStop(); DV = null; } mock = null; drill = null;
   $('#app').innerHTML = '<div class="panel">載入中…</div>';
@@ -2528,11 +2537,14 @@ function sleepHome() {
     const cards = SL_STORIES.map((x, i) => `<button class="slcard" onclick="slOpen(${i})"><span class="ic">${x.ic}</span><span><b>${i + 1}. ${x.t}</b><small>${x.sub}・${x.law}・約 ${x.min} 分鐘${done[x.id] ? '・✓ 聽過' : ''}</small></span>${i >= SL_FREE && !pro ? '<span class="lk">🔒 贊助</span>' : ''}</button>`).join('');
     $('#app').innerHTML = `<div class="slwrap"><h1>🌙 睡前法規小故事</h1><p class="sub">每篇都是真實發生過的事故：先聽故事，再聽「為什麼會出事」的原理，最後是對應的法規和一句口訣。關燈、躺好，聽著聽著就記住了。</p>
     <div class="slset"><label>⏱ 定時關閉 <select id="slTm">${[['15', '15 分鐘'], ['30', '30 分鐘'], ['45', '45 分鐘'], ['one', '聽完這篇就停'], ['all', '全部播完']].map(([v, t]) => `<option value="${v}" ${p.tm === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
-    <label>語速 <select id="slR">${[[0.8, '慢'], [0.9, '睡前（建議）'], [1, '正常']].map(([v, t]) => `<option value="${v}" ${+p.r === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>
+    <label>語速 <select id="slR">${[[0.85, '慢'], [0.95, '睡前（建議）'], [1.05, '正常']].map(([v, t]) => `<option value="${v}" ${Math.abs(+p.r - v) < 0.03 ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>
+    <div class="slset"><label>🗣 聲音 <select id="slV" style="max-width:230px">${slVoiceOpts()}</select></label><button class="btn" onclick="slTest()" style="padding:6px 12px">▶ 試聽</button></div>
+    <details style="font-size:13px;color:#aab4cf;margin:4px 0 10px"><summary>聲音聽起來怪怪的？換成更自然的台灣口音</summary>聲音是用你手機／電腦內建的語音念的，不同裝置差很多。選單裡標「台灣」、名稱有 Natural／Online／增強／高品質 的最自然。<br>・<b>iPhone／iPad</b>：設定 → 輔助使用 → 朗讀內容 → 聲音 → 中文（台灣）→ 下載「美佳（增強版）」或高品質版本，回來重新整理。<br>・<b>Android</b>：設定 → 搜尋「文字轉語音」→ Google 語音服務 → 安裝語音資料 → 中文（台灣），可選不同聲音。<br>・<b>電腦</b>：用 Microsoft Edge 開，會有「曉臻／曉雨 Online (Natural)」台灣自然語音。</details>
     <button class="btn yel" onclick="slOpen(0, true)" style="width:100%">▶ 從第 1 篇開始連播</button>
     ${cards}
     <p class="sub" style="font-size:13px">${pro ? '已解鎖：全部故事都能聽。' : `前 ${SL_FREE} 篇免費；贊助解鎖後全部 ${SL_STORIES.length} 篇都能聽，之後新增的故事也包含在內。`}播放時螢幕會保持全黑、不自動鎖定（避免手機鎖屏中斷朗讀），定時到了會慢慢變小聲再停止。</p></div>` + foot();
     window.scrollTo(0, 0);
+    if (!slVoices().length) speechSynthesis.onvoiceschanged = () => { const el = $('#slV'); if (el) el.innerHTML = slVoiceOpts(); };
   });
   gcEv('sleep-open', '乙級睡前故事頁');
 }
@@ -2540,7 +2552,7 @@ function slOpen(i, chain) {
   const x = SL_STORIES[i]; if (!x) return;
   if (i >= SL_FREE && !isPro()) { gcEv('sleep-locked', '睡前故事點到贊助篇'); return unlockView(`睡前法規小故事前 ${SL_FREE} 篇免費；贊助解鎖後全部故事都能聽，行車模式與法規圖解也不限次數。`); }
   const p = slPrefs(), tm = ($('#slTm') || {}).value || p.tm, r = +(($('#slR') || {}).value || p.r);
-  try { localStorage.setItem('oshb_slp', JSON.stringify({ tm, r })); } catch (e) { }
+  try { localStorage.setItem('oshb_slp', JSON.stringify({ tm, r, v: ($('#slV') || {}).value || p.v || '' })); } catch (e) { }
   slStop(); dvUnlockTts();
   const mins = { '15': 15, '30': 30, '45': 45 }[tm];
   SL = { id: Date.now(), i, chain: !!chain || tm === 'all' || !!mins, one: tm === 'one', end: mins ? Date.now() + mins * 60000 : 0, r, k: 0, paused: false };
@@ -2554,7 +2566,7 @@ function slTimeUp() { return SL && SL.end && Date.now() > SL.end; }
 function slSay(text) {
   return new Promise(ok => {
     const id = SL && SL.id; if (!id) return ok();
-    const parts = text.split(/(?<=[。！？；])/).filter(t => t.trim()); let i = 0; const v = dvVoice();
+    const parts = text.split(/(?<=[。！？；])/).reduce((a, x) => { const l = a[a.length - 1]; if (l && (l + x).length < 80) a[a.length - 1] = l + x; else if (x.trim()) a.push(x); return a; }, []); let i = 0; const v = slVoice();
     const next = () => { clearTimeout(SL && SL.dog); if (!SL || SL.id !== id || SL.paused || i >= parts.length) return ok(); const t = parts[i++], u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; if (v) u.voice = v; u.rate = SL.r; u.volume = slVol(); let done = false; const fin = () => { if (done) return; done = true; next(); }; u.onend = fin; u.onerror = fin; SL.dog = setTimeout(fin, Math.max(5000, t.length * 400 / SL.r + 2000)); speechSynthesis.resume(); speechSynthesis.speak(u); };
     next();
   });
