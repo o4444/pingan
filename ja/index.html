@@ -7307,7 +7307,7 @@ if (!xqBoot()) essayHome();
 window.addEventListener('hashchange', xqBoot);
 
 // 解鎖頁最上方加「已有解鎖碼」捷徑，直接捲到輸入框
-(function () { const f = unlockView; unlockView = function () { const r = f.apply(this, arguments); try { const h = document.querySelector('.unlock h1'), c = document.getElementById('ucode'); if (h && c && !document.getElementById('ujump')) h.insertAdjacentHTML('afterend', '<div id="ujump" class="ujump2"><button class="ujb ujshot" onclick="ujumpTo(\'ushotbox\')">📸 已經贊助了<br><b>上傳截圖・立即解鎖</b></button><button class="ujb" onclick="ujumpTo(\'ucode\')">🔑 有解鎖碼<br><b>輸入解鎖碼</b></button><button class="ujb ujsync" onclick="ujumpTo(\'synccard\')">☁️ 換手機、平板、電腦？<b>輸入贊助編號同步</b></button></div>'); } catch (e) { } return r; }; })();
+(function () { const f = unlockView; unlockView = function () { const r = f.apply(this, arguments); try { const h = document.querySelector('.unlock h1'), c = document.getElementById('ucode'); if (h && c && !document.getElementById('ujump')) h.insertAdjacentHTML('afterend', '<div id="ujump" class="ujump2"><button class="ujb ujshot" onclick="ujumpTo(\'ushotbox\')">📸 已經贊助了<br><b>上傳截圖・立即解鎖</b></button><button class="ujb" onclick="ujumpTo(\'ucode\')">🔑 有解鎖碼<br><b>輸入解鎖碼</b></button><button class="ujb ujsync" onclick="ujumpTo(\'synccard\')">☁️ 換手機、平板、電腦？<b>Google 登入／贊助編號同步</b></button></div>'); } catch (e) { } return r; }; })();
 
 </script>
 <!-- pingan-fb-card start -->

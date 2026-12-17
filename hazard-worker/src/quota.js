@@ -25,6 +25,7 @@ export class PeQuota extends DurableObject {
       CREATE TABLE IF NOT EXISTS report (at INTEGER, ip TEXT, site TEXT, exam TEXT, round TEXT, result TEXT, months TEXT, feats TEXT, text TEXT, nick TEXT, ok INTEGER);
       CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT) WITHOUT ROWID;
       CREATE TABLE IF NOT EXISTS member (h TEXT PRIMARY KEY, devs TEXT, data TEXT, t INTEGER, src TEXT) WITHOUT ROWID;
+      CREATE TABLE IF NOT EXISTS gmap (g TEXT PRIMARY KEY, h TEXT) WITHOUT ROWID;
       CREATE TABLE IF NOT EXISTS bug (id TEXT PRIMARY KEY, at INTEGER, ip TEXT, site TEXT, kind TEXT, text TEXT, contact TEXT, page TEXT, ctx TEXT, url TEXT, vw TEXT, ua TEXT, err TEXT, st INTEGER DEFAULT 0) WITHOUT ROWID;`);
   }
   one(q, ...a) { return this.sql.exec(q, ...a).toArray()[0]; }
@@ -114,7 +115,11 @@ export class PeQuota extends DurableObject {
   memberGet(h) { const r = this.one("SELECT data, t FROM member WHERE h=?", h); return r ? { ok: true, data: r.data, t: r.t } : { ok: false }; }
   memberPut(h, data) { if (!this.memberHas(h)) return false; const t = Date.now(); this.sql.exec("UPDATE member SET data=?, t=? WHERE h=?", data, t, h); return t; }
   memberDevReset(h) { this.sql.exec("UPDATE member SET devs='[]' WHERE h=?", h); return true; }
-  memberDel(h) { this.sql.exec("DELETE FROM member WHERE h=?", h); return true; }
+  memberDel(h) { this.sql.exec("DELETE FROM member WHERE h=?", h); this.sql.exec("DELETE FROM gmap WHERE h=?", h); return true; }
+  /** Google 帳號（sub 的雜湊）綁定到會員 */
+  gGet(g) { return (this.one("SELECT h FROM gmap WHERE g=?", g) || {}).h || null; }
+  gSet(g, h) { this.sql.exec("INSERT INTO gmap VALUES (?, ?) ON CONFLICT(g) DO UPDATE SET h=excluded.h", g, h); return true; }
+  gHas(h) { return !!this.one("SELECT 1 AS x FROM gmap WHERE h=?", h); }
   async memberSig(h) { return hex(new Uint8Array(await crypto.subtle.sign("HMAC", await this.key(), new TextEncoder().encode("mem." + h)))).slice(0, 32); }
 
   /** 贊助截圖／贊助編號（雜湊）只能用一次 */

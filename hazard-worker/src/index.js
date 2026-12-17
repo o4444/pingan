@@ -215,7 +215,7 @@ async function handle(req, env) {
       return json({ providers: available });
     }
 
-    const route = url.pathname === "/grade" ? "grade" : url.pathname === "/analyze" ? "analyze" : url.pathname === "/unlock" ? "unlock" : url.pathname === "/ocr" ? "ocr" : url.pathname === "/redeem" ? "redeem" : url.pathname === "/member" ? "member" : url.pathname === "/sync" ? "sync" : url.pathname === "/model" ? "model" : url.pathname === "/report" ? "report" : url.pathname === "/bug" ? "bug" : "";
+    const route = url.pathname === "/grade" ? "grade" : url.pathname === "/analyze" ? "analyze" : url.pathname === "/unlock" ? "unlock" : url.pathname === "/ocr" ? "ocr" : url.pathname === "/redeem" ? "redeem" : url.pathname === "/member" ? "member" : url.pathname === "/sync" ? "sync" : url.pathname === "/gauth" ? "gauth" : url.pathname === "/model" ? "model" : url.pathname === "/report" ? "report" : url.pathname === "/bug" ? "bug" : "";
     if (req.method !== "POST" || !route) {
       return json({ error: "not found" }, 404);
     }
@@ -264,7 +264,7 @@ async function handle(req, env) {
       return ok ? json({ ok: true }) : json({ error: "too many", detail: "今天回報次數已達上限，謝謝你的幫忙！" }, 429);
     }
     let p, provider, stage = "main", grade = null, unlock = false, ocr = false, model = false;
-    if (route === "redeem" || route === "member" || route === "sync") {
+    if (route === "redeem" || route === "member" || route === "sync" || route === "gauth") {
       /* 下面限速後處理，避免被暴力猜碼 */
     } else if (route === "unlock" || route === "ocr") {
       const m = typeof body.image === "string" && body.image.length <= MAX_IMAGE_CHARS
@@ -312,7 +312,7 @@ async function handle(req, env) {
       } catch { /* 綁定故障時不阻擋服務 */ }
     }
 
-    if (route === "member" || route === "sync") return json(await memberRoute(env, route, body || {}));
+    if (route === "member" || route === "sync" || route === "gauth") return json(await memberRoute(env, route, body || {}));
     if (route === "redeem") {
       const ok = (await isAuthorCode(body.code)) || (await checkCode(env, body.code));
       return json(ok ? { ok, token: await issueToken(env) } : { ok });
@@ -689,6 +689,23 @@ async function checkCode(env, code) {
 const MEMBER_DEVS = 5, MEMBER_MAX = 300000;
 const memNorm = (id) => String(id || "").toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1");
 const memHash = async (id) => sha("mem:" + memNorm(id));
+async function memberIn(env, q, h, dev) {
+  const r = await q.memberLogin(h, dev, MEMBER_DEVS);
+  if (!r.ok) return { ok: false, why: r.full ? `這個帳號已在 ${MEMBER_DEVS} 台裝置登入，請私訊作者重設裝置` : "登入失敗" };
+  return { ok: true, tok: h + "." + (await q.memberSig(h)), data: r.data || null, t: r.t || 0, n: r.n, g: await q.gHas(h), token: await issueToken(env) };
+}
+/* Google ID token 驗證（Google 官方 tokeninfo 端點會檢查簽章與期限；這裡再核對 aud／iss） */
+const GOOGLE_CLIENT_ID = "1087015336343-662d4os0icf5tag8pn9pv432vl5sppnr.apps.googleusercontent.com";
+async function googleSub(env, cred) {
+  if (typeof cred !== "string" || cred.length > 4096 || !/^[\w-]+\.[\w-]+\.[\w-]+$/.test(cred)) return null;
+  try {
+    const r = await fetch("https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(cred));
+    if (!r.ok) return null;
+    const j = await r.json(), aud = String(env.GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID).split(",").map((x) => x.trim());
+    if (!aud.includes(j.aud) || !["accounts.google.com", "https://accounts.google.com"].includes(j.iss) || !(+j.exp * 1000 > Date.now()) || !j.sub) return null;
+    return String(j.sub);
+  } catch { return null; }
+}
 async function memberRoute(env, route, b) {
   const q = peStub(env); if (!q) return { ok: false, why: "同步服務尚未啟用" };
   if (route === "member") {
@@ -702,9 +719,21 @@ async function memberRoute(env, route, b) {
       if (!known) return { ok: false, why: "查不到這個贊助編號。請先在解鎖頁上傳贊助成功截圖，或輸入作者給的解鎖碼" };
       await q.memberAdd(h, "bind");
     }
-    const r = await q.memberLogin(h, dev, MEMBER_DEVS);
-    if (!r.ok) return { ok: false, why: r.full ? `這個編號已在 ${MEMBER_DEVS} 台裝置登入，請私訊作者重設裝置` : "登入失敗" };
-    return { ok: true, tok: h + "." + (await q.memberSig(h)), data: r.data || null, t: r.t || 0, n: r.n, token: await issueToken(env) };
+    return await memberIn(env, q, h, dev);
+  }
+  if (route === "gauth") {
+    // Google 登入：用 Google 的 ID token 換 sub；sub 只存雜湊，不存 Email／姓名
+    const sub = await googleSub(env, b.cred);
+    if (!sub) return { ok: false, why: "Google 登入驗證失敗，請再試一次" };
+    const g = await sha("g:" + sub), dev = String(b.dev || "").slice(0, 40);
+    if (b.tok) { // 已用贊助編號登入的裝置：把這個 Google 帳號綁到同一個會員
+      const [h, sig] = String(b.tok).split(".");
+      if (!h || !sig || sig !== (await q.memberSig(h)) || !(await q.memberHas(h))) return { ok: false, why: "請先重新輸入贊助編號登入，再綁定 Google" };
+      await q.gSet(g, h); return { ok: true, linked: true };
+    }
+    const h = await q.gGet(g);
+    if (!h || !(await q.memberHas(h))) return { ok: false, unlinked: true, why: "這個 Google 帳號還沒綁定贊助。請先用贊助編號或解鎖碼登入一次，再按「綁定 Google 帳號」，之後其他裝置就能直接用 Google 登入" };
+    return await memberIn(env, q, h, dev);
   }
   const [h, sig] = String(b.tok || "").split(".");
   if (!h || !sig || sig !== (await q.memberSig(h))) return { ok: false, why: "請重新輸入贊助編號登入" };
