@@ -57,6 +57,7 @@
  *   GET  /reports   → 回報與心得列表（需設 USAGE_KEY，?key=）
  *   POST /bug       { site, kind, text, contact, page, ctx, url, vw, ua, err } → 小家教頁面最下方的錯誤回報
  *   GET  /bugs?key=  → 錯誤回報 JSON（儀表板用）；&id=…&st=1 標記已處理、st=0 改回未處理
+ *   GET  /bug-status?ids=a,b → 學員查自己回報的處理狀態（只有狀態，不含內容；小家教頁 fb.js 用來顯示「已修正」通知）
  *   GET  /usage     → 每天 AI 用量頁（手機可看）；全站用到 AI_FREE_STOP 次（預設 500）就暫停免費使用者，留給贊助者
  *   POST /model     { q } → { text, engine }：技師申論題「高分示範答案」（依評分要點與參考答案改寫成考場答題格式）
  *   POST /ocr       { image(dataURL) } → { text, engine }
@@ -162,6 +163,14 @@ async function handle(req, env) {
       if (id && (st === "0" || st === "1")) await q.bugSet(id.slice(0, 20), +st);
       return new Response(JSON.stringify({ bugs: await q.bugs() }), { headers: h });
     }
+    if (req.method === "GET" && url.pathname === "/bug-status") {
+      const o = req.headers.get("Origin") || "";
+      const h = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": DEFAULT_ORIGINS.split(",").includes(o) ? o : DEFAULT_ORIGINS.split(",")[0], Vary: "Origin" };
+      const q = peStub(env);
+      if (!q) return new Response(JSON.stringify({ list: [] }), { headers: h });
+      const ids = (url.searchParams.get("ids") || "").split(",").map((x) => x.trim()).filter((x) => /^[a-z0-9]{8,20}$/.test(x)).slice(0, 20);
+      return new Response(JSON.stringify({ list: ids.length ? await q.bugStatus(ids) : [] }), { headers: h });
+    }
     if (req.method === "GET" && url.pathname === "/usage") {
       const text = { "Content-Type": "text/plain; charset=utf-8" };
       // ?format=json：給儀表板（o4444.github.io/pingan/dash/）讀，只有次數，沒有個人資料
@@ -261,7 +270,7 @@ async function handle(req, env) {
         ip: await sha(ipKey(req.headers.get("CF-Connecting-IP") || "unknown")), site: str(body.site, 12), kind, text,
         contact: str(body.contact, 80), page: str(body.page, 80), ctx: str(body.ctx, 400), url: str(body.url, 200), vw: str(body.vw, 20), ua: str(body.ua, 160), err: str(body.err, 800),
       });
-      return ok ? json({ ok: true }) : json({ error: "too many", detail: "今天回報次數已達上限，謝謝你的幫忙！" }, 429);
+      return ok ? json({ ok: true, id: ok }) : json({ error: "too many", detail: "今天回報次數已達上限，謝謝你的幫忙！" }, 429);
     }
     let p, provider, stage = "main", grade = null, unlock = false, ocr = false, model = false;
     if (route === "redeem" || route === "member" || route === "sync" || route === "gauth") {

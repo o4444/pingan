@@ -44,10 +44,16 @@ export class PeQuota extends DurableObject {
   /** 錯誤回報：同一個 IP（雜湊）每天最多 10 筆；保留最近 2,000 筆 */
   addBug(r) {
     if (this.one("SELECT COUNT(*) AS c FROM bug WHERE ip=? AND at>?", r.ip, Date.now() - DAY).c >= 10) return false;
-    const at = Date.now(), id = at.toString(36) + Math.random().toString(36).slice(2, 6);
+    const at = Date.now(), id = at.toString(36) + crypto.randomUUID().replace(/-/g, "").slice(0, 8); // 亂數 8 碼：學員用來查處理狀態，別人猜不到
     this.sql.exec("INSERT INTO bug (id, at, ip, site, kind, text, contact, page, ctx, url, vw, ua, err, st) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,0)", id, at, r.ip, r.site, r.kind, r.text, r.contact, r.page, r.ctx, r.url, r.vw, r.ua, r.err);
     this.sql.exec("DELETE FROM bug WHERE id IN (SELECT id FROM bug ORDER BY at DESC LIMIT -1 OFFSET 2000)");
-    return true;
+    return id;
+  }
+  /** 學員查自己回報的處理狀態：只回 id、狀態、類型、時間（不含內容） */
+  bugStatus(ids) {
+    const out = [];
+    for (const id of ids) { const r = this.one("SELECT id, st, kind, at FROM bug WHERE id=?", id); if (r) out.push(r); }
+    return out;
   }
   bugs(limit = 300) { return this.sql.exec("SELECT id, at, site, kind, text, contact, page, ctx, url, vw, ua, err, st FROM bug ORDER BY at DESC LIMIT ?", limit).toArray(); }
   bugSet(id, st) { this.sql.exec("UPDATE bug SET st=? WHERE id=?", st, id); return true; }

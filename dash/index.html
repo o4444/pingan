@@ -637,6 +637,15 @@ function bugPrompt(list) {
   return `請修 pingan（o4444/pingan）的小家教錯誤回報，共 ${list.length} 筆：\n\n${list.map(one).join("\n\n")}\n\n`
     + "做法：每筆先確認問題是否成立；成立就修正（同一站的一起改），開一個 PR 給我合併；不成立的說明原因。最後列出每筆的處理結果，我再到儀表板按「標記已處理」。";
 }
+// 回覆學員：聯絡方式是 Email 就開好一封信（用你自己的信箱寄出），其他（LINE、電話）就複製回覆文字
+const BUG_MAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
+function bugReply(b) {
+  const site = BUG_SITE[b.site] || b.site, t = String(b.text || "").replace(/\s+/g, " ");
+  return {
+    subject: "【平安收工小家教】你回報的問題已處理",
+    body: `你好：\n\n謝謝你在「${site}小家教」回報的問題：\n「${t.slice(0, 120)}${t.length > 120 ? "…" : ""}」\n\n這個問題已經處理了，重新整理網頁就能看到更新。\n之後如果還有發現怪怪的地方，歡迎直接在頁面最下方回報。\n\n祝 考試順利！\n平安收工 小家教`,
+  };
+}
 async function bugCopy(btn, list) {
   const t = bugPrompt(list);
   let ok = false;
@@ -666,12 +675,16 @@ function renderBugs() {
   box.className = "";
   const sites = [...new Set(open.map(b => b.site))];
   const batch = open.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px"><button class="btn" data-fixall="">🤖 全部未處理交給 Claude 修（${open.length}）</button>${sites.length > 1 ? sites.map(x => `<button class="btn" data-fixall="${bEsc(x)}">${bEsc(BUG_SITE[x] || x)}（${open.filter(b => b.site === x).length}）</button>`).join("") : ""}</div>` : "";
-  box.innerHTML = batch + (list.length ? list.map(b => `<div class="bug${b.st ? " done" : ""}"><div class="h"><span class="tag">${bEsc(BUG_SITE[b.site] || b.site)}</span><span>${bEsc(BUG_KIND[b.kind] || b.kind)}</span><span class="dim">${new Date(b.at).toLocaleString("zh-TW", { hour12: false })}</span><button class="btn" data-fix="${bEsc(b.id)}" title="複製一段修正指令，貼到新的 Claude 對話">🤖 交給 Claude 修</button><button class="btn" data-id="${bEsc(b.id)}" data-st="${b.st ? 0 : 1}">${b.st ? "改回未處理" : "✔ 標記已處理"}</button></div>
+  box.innerHTML = batch + (list.length ? list.map(b => `<div class="bug${b.st ? " done" : ""}"><div class="h"><span class="tag">${bEsc(BUG_SITE[b.site] || b.site)}</span><span>${bEsc(BUG_KIND[b.kind] || b.kind)}</span><span class="dim">${new Date(b.at).toLocaleString("zh-TW", { hour12: false })}</span>${(() => { const m = String(b.contact || "").match(BUG_MAIL_RE); const r = bugReply(b);
+  return m ? `<a class="btn" href="mailto:${encodeURIComponent(m[0])}?subject=${encodeURIComponent(r.subject)}&body=${encodeURIComponent(r.body)}" title="用你的信箱開一封寫好的回信">✉️ 回覆</a>`
+    : b.contact ? `<button class="btn" data-reply="${bEsc(b.id)}" title="聯絡方式不是 Email，複製回覆文字自己傳">📋 複製回覆</button>` : ""; })()}<button class="btn" data-fix="${bEsc(b.id)}" title="複製一段修正指令，貼到新的 Claude 對話">🤖 交給 Claude 修</button><button class="btn" data-id="${bEsc(b.id)}" data-st="${b.st ? 0 : 1}">${b.st ? "改回未處理" : "✔ 標記已處理"}</button></div>
 <div class="t">${bEsc(b.text)}</div><div class="dim" style="font-size:13px">畫面：${bEsc(b.page)}${b.contact ? "　聯絡：" + bEsc(b.contact) : ""}</div>
 <details><summary>當時畫面文字與裝置資訊</summary><p>${bEsc(b.ctx)}</p><p>網址：${bEsc(b.url)}</p><p>螢幕：${bEsc(b.vw)}　${bEsc(b.ua)}</p>${b.err ? `<p style="color:#c0392b">程式錯誤：${bEsc(b.err)}</p>` : ""}</details></div>`).join("")
     : '<p class="dim">目前沒有' + (bugF === "all" ? "" : "未處理的") + '回報。</p>');
 }
 $("#bugBody").addEventListener("click", e => {
+  const rp = e.target.closest("button[data-reply]");
+  if (rp) { const b = BUGS.find(x => x.id === rp.dataset.reply); if (b) { const t = bugReply(b).body; navigator.clipboard?.writeText(t).then(() => { rp.textContent = "已複製"; setTimeout(() => rp.textContent = "📋 複製回覆", 1500); }); } return; }
   const f = e.target.closest("button[data-fix]");
   if (f) { const b = BUGS.find(x => x.id === f.dataset.fix); if (b) bugCopy(f, [b]); return; }
   const a = e.target.closest("button[data-fixall]");
