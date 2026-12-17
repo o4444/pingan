@@ -61,10 +61,44 @@
         const j = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(j.detail || '伺服器忙碌，請稍後再試');
         gc('fb-send', '送出錯誤回報');
-        box.innerHTML = '<form><h3>✅ 已收到，謝謝你！</h3><p>作者會盡快確認並修正。</p></form>';
+        if (j.id) saveMine({ id: j.id, at: Date.now(), site, t: text.slice(0, 24) });
+        box.innerHTML = '<form><h3>✅ 已收到，謝謝你！</h3><p>作者會盡快確認並修正；處理好之後，你下次打開小家教時畫面上方會通知你。</p></form>';
         setTimeout(() => closed(box), 6000);
       } catch (err) { btn.disabled = false; m.style.color = '#c0392b'; m.textContent = '送出失敗：' + (err.message || err); }
     };
   }
+  // ====== 回報處理後通知：記住自己送出的回報，下次打開任何小家教時查狀態，已處理就在畫面上方告訴他 ======
+  const NAMES = { oshb: '職安乙級', ja: '甲安甲衛', pe: '技師', netzero: '淨零碳', wem: '作業環境監測', env: '空水廢毒', esb: '就服乙級' };
+  const MINE = 'pingan-fb-mine';
+  function loadMine() { try { return JSON.parse(localStorage.getItem(MINE)) || []; } catch (e) { return []; } }
+  function saveMine(x) {
+    const a = loadMine().filter(o => Date.now() - o.at < 90 * 864e5); // 保留 90 天
+    if (x) a.push(x);
+    try { localStorage.setItem(MINE, JSON.stringify(a.slice(-20))); } catch (e) { }
+  }
+  async function checkFixed() {
+    const mine = loadMine().filter(o => !o.seen && Date.now() - o.at < 90 * 864e5);
+    if (!mine.length) return;
+    try {
+      const r = await fetch(API + '-status?ids=' + mine.map(o => o.id).join(','), { cache: 'no-store' });
+      if (!r.ok) return;
+      const done = ((await r.json()).list || []).filter(x => x.st === 1).map(x => x.id);
+      const fixed = mine.filter(o => done.includes(o.id));
+      if (!fixed.length) return;
+      const all = loadMine(); fixed.forEach(f => { const o = all.find(x => x.id === f.id); if (o) o.seen = 1; });
+      try { localStorage.setItem(MINE, JSON.stringify(all)); } catch (e) { }
+      const bar = document.createElement('div');
+      bar.setAttribute('role', 'status');
+      bar.style.cssText = 'position:sticky;top:0;z-index:9999;background:#e8f7ee;color:#14532d;border-bottom:2px solid #16a34a;padding:10px 40px 10px 14px;font-size:15px;line-height:1.5';
+      const md = d => { const x = new Date(d); return (x.getMonth() + 1) + '/' + x.getDate(); };
+      bar.innerHTML = '✅ <b>你回報的問題已經處理了，謝謝你幫忙改善！</b><br>' + fixed.map(o => {
+        const t = document.createElement('span'); t.textContent = o.t; return `${md(o.at)} ${NAMES[o.site] || ''}：「${t.innerHTML}${o.t.length >= 24 ? '…' : ''}」`;
+      }).join('<br>') + '<button aria-label="關閉" style="position:absolute;right:8px;top:6px;border:0;background:none;font-size:22px;cursor:pointer;color:#14532d">×</button>';
+      bar.querySelector('button').onclick = () => bar.remove();
+      document.body.prepend(bar);
+      gc('fb-fixed-seen', '看到回報已處理通知');
+    } catch (e) { }
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
+  setTimeout(checkFixed, 1500);
 })();
