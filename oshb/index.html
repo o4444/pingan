@@ -516,8 +516,8 @@ G.chemPPM = (o = {}) => {
       unit: 'chem', level: 1, title: '化學｜ppm 換算 mg/m³', keep,
       stem: `${s.n}（分子量 ${s.mw}）蒸氣濃度 ${ppm} ppm，在 ${tc} 下相當於多少 mg/m³？`,
       known: [`C = ${ppm} ppm`, `M = ${s.mw} g/mol`, `條件 ${tc} → 莫耳體積 ${Vm} L`, '求：mg/m³'],
-      formula: { expr: `mg/m³ = ppm × M ÷ ${Vm}`, vars: 'M：分子量；莫耳體積（L/mol）：25°C → 24.45、20°C → 24.04、0°C → 22.4', cond: '僅適用氣體、蒸氣；必須先確認溫度壓力。', plain: '1 莫耳氣體佔 24.45 L（25°C），用分子量把「體積比」換成「重量」。', mnemonic: '「ppm 乘分子量，除以二四點四五」' },
-      steps: [`<span class="warn">⚠ ${tc} → 用 ${Vm}</span>`, `mg/m³ = ${ppm} × ${s.mw} ÷ ${Vm} = <b>${f(mg, 1)} mg/m³</b>`],
+      formula: { expr: `mg/m³ = ppm × M ÷ ${Vm}`, vars: 'M：分子量；莫耳體積（L/mol）：25°C → 24.45、20°C → 24.04、0°C → 22.4', cond: '僅適用氣體、蒸氣；必須先確認溫度壓力。', plain: '1 莫耳氣體重＝分子量（克），在 25°C 佔 24.45 L、20°C 佔 24.04 L、0°C 佔 22.4 L；溫度越高氣體越膨脹，體積＝22.4 ×（273＋溫度）÷ 273。用這個關係把體積比（ppm）和重量濃度（mg/m³）互換。', mnemonic: '「ppm 乘分子量，除以二四點四五」' },
+      steps: [`<span class="warn">⚠ 先圈溫度：${tc} → 用 ${Vm}</span>`, `方向：ppm → mg/m³，乘分子量、除莫耳體積`, `mg/m³ = ${ppm} × ${s.mw} ÷ ${Vm} = <b>${f(mg, 1)} mg/m³</b>`, `對照（溫度看錯就會選到）：` + [[25, 24.45], [20, 24.04], [0, 22.4]].filter(t => t[0] !== T).map(t => `${t[0]}°C → ${f(ppm * s.mw / t[1], 1)}`).join('、')],
       check: `分子量 ${s.mw} ${s.mw > Vm ? '>' : '<'} ${Vm}，所以 mg/m³ 應${s.mw > Vm ? '大於' : '小於'} ppm 數值 ✔`,
       answer: mg, opts: numOptions(mg, [
         { v: ppm * s.mw / Vw, type: ERR.read, why: `題目是 ${tc}，莫耳體積應用 ${Vm}，不是 ${Vw}。` },
@@ -532,9 +532,9 @@ G.chemPPM = (o = {}) => {
       unit: 'chem', level: 1, title: '化學｜mg/m³ 換算 ppm', keep,
       stem: `${s.n}（分子量 ${s.mw}）濃度 ${mg} mg/m³，在 ${tc} 下相當於多少 ppm？`,
       known: [`C = ${mg} mg/m³`, `M = ${s.mw}`, `條件 ${tc} → ${Vm} L/mol`, '求：ppm'],
-      formula: { expr: `ppm = mg/m³ × ${Vm} ÷ M`, vars: 'M：分子量；莫耳體積（L/mol）：25°C → 24.45、20°C → 24.04、0°C → 22.4', cond: '氣體、蒸氣；確認溫度壓力。', plain: '把重量濃度換回體積比。', mnemonic: '「mg 回 ppm，乘莫耳體積除分子量」；先圈溫度再選 24.45／24.04／22.4' },
-      steps: [`<span class="warn">⚠ ${tc} → 用 ${Vm}</span>`, `ppm = ${mg} × ${Vm} ÷ ${s.mw} = <b>${f(ppm, 1)} ppm</b>`],
-      check: '換算回去：ppm × M ÷ Vm 應等於原 mg/m³ ✔',
+      formula: { expr: `ppm = mg/m³ × ${Vm} ÷ M`, vars: 'M：分子量；莫耳體積（L/mol）：25°C → 24.45、20°C → 24.04、0°C → 22.4', cond: '氣體、蒸氣；確認溫度壓力。', plain: '1 莫耳氣體重＝分子量（克），在 25°C 佔 24.45 L、20°C 佔 24.04 L、0°C 佔 22.4 L；溫度越高氣體越膨脹，體積＝22.4 ×（273＋溫度）÷ 273。用這個關係把體積比（ppm）和重量濃度（mg/m³）互換。', mnemonic: '「mg 回 ppm，乘莫耳體積除分子量」；先圈溫度再選 24.45／24.04／22.4' },
+      steps: [`<span class="warn">⚠ 先圈溫度：${tc} → 用 ${Vm}</span>`, `方向：mg/m³ → ppm，乘莫耳體積、除分子量`, `ppm = ${mg} × ${Vm} ÷ ${s.mw} = <b>${f(ppm, 1)} ppm</b>`, `對照（溫度看錯就會選到）：` + [[25, 24.45], [20, 24.04], [0, 22.4]].filter(t => t[0] !== T).map(t => `${t[0]}°C → ${f(mg * t[1] / s.mw, 1)}`).join('、')],
+      check: `分子量 ${s.mw} ${s.mw > Vm ? '>' : '<'} ${Vm}，所以 ppm 數字應${s.mw > Vm ? '小於' : '大於'} mg/m³ 數字 ✔；倒回去：${f(ppm, 1)} × ${s.mw} ÷ ${Vm} ≈ ${mg} ✔`,
       answer: ppm, opts: numOptions(ppm, [
         { v: mg * Vw / s.mw, type: ERR.read, why: `${tc} 應使用 ${Vm}。` },
         { v: mg * s.mw / Vm, type: ERR.concept, why: '方向做反了，這是 ppm → mg/m³ 的公式。' },
@@ -1420,7 +1420,7 @@ const FIG = (() => {
       <path d="M220 135 L420 135" stroke="${RD}" stroke-width="4" marker-end="url(#ar)"/><path d="M420 180 L220 180" stroke="${I}" stroke-width="4" marker-end="url(#ar2)"/>
       <defs><marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="${RD}"/></marker><marker id="ar2" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="${I}"/></marker></defs>
       ${tag(320, 112, '× M ÷ 24.45', true)}${tag(320, 214, '× 24.45 ÷ M', false)}
-      ${lab(320, 50, 'M = 分子量（g/mol）', false, 'middle', 15)}${lab(320, 272, '24.45 L = 25°C、1 atm 的莫耳體積（0°C 用 22.4）', false, 'middle', 14)}`),
+      ${lab(320, 50, 'M = 分子量（g/mol）', false, 'middle', 15)}${lab(320, 272, '24.45 L = 25°C、1 atm 的莫耳體積（20°C 用 24.04、0°C 用 22.4）', false, 'middle', 14)}`),
     c_chemMix: () => { const v = [0.66, 0.34, 0.48];
       return svg(`<rect x="0" y="0" width="640" height="320" fill="#fff"/>${lab(14, 26, '相加效應：把每一種的 C ÷ PEL 疊起來', false, 'start', 14)}
       <line x1="60" y1="270" x2="400" y2="270" stroke="${I}" stroke-width="3"/><line x1="60" y1="${270 - 160}" x2="400" y2="${270 - 160}" stroke="${RD}" stroke-width="3" stroke-dasharray="8 5"/>${lab(410, 115, '= 1', true, 'start', 16)}
