@@ -5296,7 +5296,21 @@ function lawBox(q) {
 }
 const refHTML = q => `${String(q.ref || '').trim() ? `<div class="eref">${lawTag(q.ref)}</div>` : ''}${lawBox(q)}`;
 // 交卷後的解析（評分要點＋參考答案）：不依賴 AI，批改中、批改失敗、次數用完都直接展開
-const explainBody = q => `<b>評分要點</b><ol style="font-size:15px;margin:6px 0 10px;padding-left:24px">${q.pts.map(p => `<li>${esc(p[0])}（${p[1]} 分）</li>`).join('')}</ol>${String(q.ref || '').trim() ? '<b>參考答案</b>' : ''}${refHTML(q)}`;
+// 評分要點對應子題：依題目各子題配分，把要點依序分組，標上 ⑴⑵⑶（例如 ⑶ 8 分拆成兩個 4 分要點，兩點都標 ⑶）
+function ptLab(q) {
+  if (q._lab !== undefined) return q._lab;
+  let lab = null; const parts = String(q.title || '').split(/(?=[⑴⑵⑶⑷⑸⑹⑺⑻⑼⑽])/).filter(x => /^[⑴-⑽]/.test(x));
+  if (parts.length >= 2 && (q.pts || []).length >= parts.length) {
+    const sc = parts.map(x => { const m = x.match(/(\d+(?:\.\d+)?)\s*分\s*[）)]/g); return m ? m.reduce((a, y) => a + parseFloat(y), 0) : NaN; });
+    if (!sc.some(isNaN)) { const l = []; let k = 0, acc = 0, bad = false;
+      for (const p of q.pts) { if (k >= parts.length) { bad = true; break; } l.push(parts[k][0]); acc += p[1]; if (Math.abs(acc - sc[k]) < 1e-6) { k++; acc = 0; } else if (acc > sc[k]) { bad = true; break; } }
+      if (!bad && k === parts.length) lab = l; }
+  }
+  try { q._lab = lab; } catch (e) {} return lab;
+}
+const ptT = (q, i) => { const l = ptLab(q); return (l && l[i] ? l[i] + ' ' : '') + q.pts[i][0]; };
+const ptPts = q => q.pts.map((p, i) => ({ t: ptT(q, i), s: p[1] }));
+const explainBody = q => `<b>評分要點</b><ol style="font-size:15px;margin:6px 0 10px;padding-left:24px">${q.pts.map((p, i) => `<li>${esc(ptT(q, i))}（${p[1]} 分）</li>`).join('')}</ol>${String(q.ref || '').trim() ? '<b>參考答案</b>' : ''}${refHTML(q)}`;
 const explainOne = (q, note) => `<div class="panel explain"><h2>📖 參考答案與解析</h2>${note ? `<p class="enote" style="margin-top:0">${note}</p>` : ''}${REF_NOTE}${explainBody(q)}</div>`;
 const explainAll = (qs, res) => `<div class="panel explain"><h2>📖 各題解析與參考答案</h2>${REF_NOTE}${qs.map((q, n) => { const r = res && res[n], g = r && r.pts ? Math.round(r.pts.reduce((a, x) => a + x.got, 0) * 2) / 2 : null; return `<details class="rv" open><summary><b>第 ${n + 1} 題解析</b>${g === null ? (res ? '（尚未批改）' : '') : `・${g}／${q.score} 分`}</summary><p style="font-size:14px;color:var(--mute);margin:6px 0">${esc(q.title)}</p>${r && r.comment ? `<p style="font-size:14px"><b>閱卷評語：</b>${esc(r.comment)}</p>` : ''}${explainBody(q)}</details>`; }).join('')}</div>`;
 const explainWait = '<div class="panel"><p style="margin:0"><b>⏳ AI 批改中，可以先看下方解析</b>，批改好會自動顯示分數。</p></div>';
@@ -5387,7 +5401,7 @@ async function modelShow(id) {
     if (!aiTake('高分示範答案')) return;
     b.disabled = true; out.textContent = '⏳ AI 撰寫示範答案中，約 20～40 秒…';
     try {
-      const r = await fetch(api + '/model', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: aiBody({ q: { title: q.title, score: q.score, points: q.pts.map(p => ({ t: p[0], s: p[1] })), ref: q.ref.replace(/<br>/g, '\n').replace(/<[^>]+>/g, ''), ...lawForAI(q) } }) });
+      const r = await fetch(api + '/model', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: aiBody({ q: { title: q.title, score: q.score, points: ptPts(q), ref: q.ref.replace(/<br>/g, '\n').replace(/<[^>]+>/g, ''), ...lawForAI(q) } }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.text) throw aiErr(r, j, '示範答案產生失敗');
       aiUse(); t = j.text; try { localStorage.setItem(k, t); } catch (e) {}
@@ -5745,7 +5759,7 @@ async function essayGrade() {
   try {
     const r = await fetch(api + '/grade', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout ? AbortSignal.timeout(75000) : undefined,
-      body: aiBody({ q: { title: q.title, score: q.score, points: q.pts.map(p => ({ t: p[0], s: p[1] })), exam: 'skillA', ref: q.ref.replace(/<br>/g, '\n'), type: qTypeForGrade(q), ...lawForAI(q) }, answer: ans, image: (await photoMerged('eans', ans, 'E_' + q.id)) || undefined })
+      body: aiBody({ q: { title: q.title, score: q.score, points: ptPts(q), exam: 'skillA', ref: q.ref.replace(/<br>/g, '\n'), type: qTypeForGrade(q), ...lawForAI(q) }, answer: ans, image: (await photoMerged('eans', ans, 'E_' + q.id)) || undefined })
     });
     essayLast = { q, ans };
     const j = await r.json().catch(() => ({}));
@@ -5920,12 +5934,12 @@ function essayResult(q, pts, o) {
   essayRec(q, total, pts, o.arch);
   const miss = pts.map((p, i) => [p, i]).filter(([p]) => p.got < p.max);
   let h = `<div class="panel"><div class="verdict ${pc >= 60 ? 'ok' : 'ng'}">${o.ai ? '🤖 AI 批改' : '✅ 自我評分'}：<b>${total}</b> ／ ${q.score} 分（${pc}%）</div>
-  <table class="etab"><tr><th>評分要點</th><th>得分</th></tr>${pts.map((p, i) => `<tr><td><b>${i + 1}.</b> ${esc(q.pts[i][0])}${p.note ? `<br><small>${p.got >= p.max ? '✔' : p.got > 0 ? '△' : '✘'} ${esc(p.note)}</small>` : ''}${p.fix && p.got < p.max ? `<br><small class="efix">➕ 怎麼補：${esc(p.fix)}</small>` : ''}${p.got < p.max ? (k => `<br><small class="etag">${ERR_T[k][0]} ${ERR_T[k][1]}</small>`)(errOfPt(q, i, p)) : ''}</td><td class="${p.got >= p.max ? 'eok' : p.got > 0 ? 'ehalf' : 'eng'}">${p.got}／${p.max}</td></tr>`).join('')}</table>`;
+  <table class="etab"><tr><th>評分要點</th><th>得分</th></tr>${pts.map((p, i) => `<tr><td><b>${i + 1}.</b> ${esc(ptT(q, i))}${p.note ? `<br><small>${p.got >= p.max ? '✔' : p.got > 0 ? '△' : '✘'} ${esc(p.note)}</small>` : ''}${p.fix && p.got < p.max ? `<br><small class="efix">➕ 怎麼補：${esc(p.fix)}</small>` : ''}${p.got < p.max ? (k => `<br><small class="etag">${ERR_T[k][0]} ${ERR_T[k][1]}</small>`)(errOfPt(q, i, p)) : ''}</td><td class="${p.got >= p.max ? 'eok' : p.got > 0 ? 'ehalf' : 'eng'}">${p.got}／${p.max}</td></tr>`).join('')}</table>`;
   if (o.ai && o.comment) h += `<p><b>閱卷評語：</b>${esc(o.comment)}</p>`;
   h += archCheckHtml(o.arch, o.ai && o.arch && o.arch.ai);
   const tips = (o.tips || []).filter(Boolean);
   if (tips.length) h += `<div class="card30"><h4>📈 怎麼寫能多拿分</h4><ul style="margin:0;padding-left:20px">${tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`;
-  else if (miss.length) h += `<div class="card30"><h4>📈 下次補上這些要點</h4><ul style="margin:0;padding-left:20px">${miss.map(([p, i]) => `<li>${esc(q.pts[i][0])}（${p.max - p.got} 分）</li>`).join('')}</ul></div>`;
+  else if (miss.length) h += `<div class="card30"><h4>📈 下次補上這些要點</h4><ul style="margin:0;padding-left:20px">${miss.map(([p, i]) => `<li>${esc(ptT(q, i))}（${p.max - p.got} 分）</li>`).join('')}</ul></div>`;
   if (miss.length) { const more = essayPicks(q.subj, 3).filter(x => x.id !== q.id).slice(0, 2); h += `<div class="panel weak" style="margin-top:12px"><h2>📌 需要加強的地方</h2><p style="margin-top:0">這次缺了 <b>${miss.length}</b> 個要點，共少拿 ${Math.round(miss.reduce((s, [p]) => s + p.max - p.got, 0) * 2) / 2} 分。先看下方參考答案，把缺的要點用自己的話補進答案再交一次。</p>${more.map(x => `<button class="btn ghost" onclick="essayAsk('${x.id}')">✍️ 同科再寫：${esc(x.title.slice(0, 16))}…</button>`).join('')}</div>`; }
   h += fixAfterHtml(q, pc) + coachNoteHtml();
   if (pc < 60 && isPro()) { const sc2 = sameConcept(q)[0]; if (sc2) h += `<div class="row"><button class="btn" onclick="essayAsk('${sc2.id}')">🔁 同觀念再出一題：${esc(sc2.title.slice(0, 18))}…</button></div>`; }
@@ -6174,7 +6188,7 @@ async function gradeOne(q, ans, image) {
   for (let tries = 0; ; tries++) {
     const r = await fetch(api + '/grade', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout ? AbortSignal.timeout(75000) : undefined,
-      body: aiBody({ q: { title: q.title, score: q.score, points: q.pts.map(p => ({ t: p[0], s: p[1] })), exam: 'skillA', ref: q.ref.replace(/<br>/g, '\n'), type: qTypeForGrade(q), ...lawForAI(q) }, answer: ans, image: image || undefined })
+      body: aiBody({ q: { title: q.title, score: q.score, points: ptPts(q), exam: 'skillA', ref: q.ref.replace(/<br>/g, '\n'), type: qTypeForGrade(q), ...lawForAI(q) }, answer: ans, image: image || undefined })
     });
     const j = await r.json().catch(() => ({}));
     if (r.status === 429 && tries < 2 && !/今天|每日|daily/i.test(j.detail || '')) { await new Promise(res => setTimeout(res, 20000)); continue; }
@@ -6770,8 +6784,10 @@ function ttsTest() {
   ttsUnlock(); const u = new SpeechSynthesisUtterance('聲音測試，聽得到就可以開始練習。'); u.lang = 'zh-TW'; const v = dvVoice(); if (v) u.voice = v;
   u.rate = +(($('#dvR') || {}).value || 1.05); const m = $('#dvtest'); let ok = false;
   const ask = () => { if (m) m.innerHTML = '有聽到「聲音測試」嗎？　<button class="btn" onclick="$(\'#dvtest\').textContent=\'✅ 太好了，可以開始練習。\'">👍 有聽到</button> <button class="btn" onclick="ttsHelp()">🔇 沒聽到</button>'; };
-  u.onstart = () => { ok = true; if (m) m.textContent = '🔊 播放中…'; }; u.onend = ask; u.onerror = ask;
-  setTimeout(() => speechSynthesis.speak(u), 150);
+  u.onstart = () => { ok = true; if (m) m.textContent = '🔊 播放中…'; }; u.onend = ask;
+  // 選的語音失敗（常見：語音資料未下載）→ 改用系統預設中文語音再試一次
+  u.onerror = e => { if (v && !ttsTest.re) { ttsTest.re = true; const u2 = new SpeechSynthesisUtterance(u.text); u2.lang = 'zh-TW'; u2.rate = u.rate; u2.onstart = u.onstart; u2.onend = () => { ask(); if (m) m.insertAdjacentHTML('beforeend', '<br><small>（你選的語音無法播放，已改用系統預設中文語音）</small>'); try { localStorage.removeItem('pe_tts_voice'); } catch (x) {} }; u2.onerror = x => { ask(); if (m) m.insertAdjacentHTML('beforeend', `<br><small>錯誤代碼：${esc(String(x && x.error || ''))}</small>`); }; speechSynthesis.speak(u2); return; } ask(); if (m) m.insertAdjacentHTML('beforeend', `<br><small>錯誤代碼：${esc(String(e && e.error || ''))}</small>`); };
+  ttsTest.re = false; setTimeout(() => speechSynthesis.speak(u), 150);
   setTimeout(() => { if (!ok) ttsHelp(); }, 3500);
   gcEv('drive-tts-test', '行車模式測試聲音');
 }
@@ -6781,19 +6797,42 @@ function dvSay(text) {
     // Chrome：cancel 後立刻 speak 會被吞掉，所以只在正在念時才 cancel，並稍等再念
     const busy = speechSynthesis.speaking || speechSynthesis.pending; if (busy) speechSynthesis.cancel();
     const parts = String(text).replace(/<[^>]+>/g, '').replace(/[\u2474-\u2487]/g, c => '第' + (c.charCodeAt(0) - 0x2473) + '小題，').replace(/[≤≦]/g, '小於等於').replace(/[≥≧]/g, '大於等於').replace(/\s+/g, ' ').split(/(?<=[。！？；：\n])/).reduce((a, x) => { const l = a[a.length - 1]; if (l && (l + x).length < 90) a[a.length - 1] = l + x; else if (x.trim()) a.push(x); return a; }, []);
-    let i = 0; const v = dvVoice(), id = DV.id;
+    let i = 0, seq = 0; const id = DV.id;
+    // 一句話念一次；選的語音失敗（未下載、引擎不支援）就改用系統預設中文語音重念；都沒出聲就顯示「點我出聲」按鈕（手機要在按下的當下才准出聲）
+    const say = (t, plain) => {
+      const my = ++seq, u = new SpeechSynthesisUtterance(t), v = plain || DV.ttsPlain ? null : dvVoice(); u.lang = 'zh-TW'; if (v) u.voice = v; u.rate = DV.rate;
+      let done = false; const fin = () => { if (done || my !== seq) return; done = true; next(); };
+      u.onstart = () => { DV && (DV.ttsOk = true); dvTtsFix(false); };
+      u.onend = fin;
+      u.onerror = e => { if (done || my !== seq) return; const er = e && e.error; if (er === 'interrupted' || er === 'canceled') return fin();
+        if (v && !plain) { DV.ttsPlain = true; done = true; return say(t, true); } dvTtsFix(true, t, er); fin(); };
+      clearTimeout(DV.ttsDog); clearTimeout(DV.ttsChk);
+      // 有些 Android 不會觸發 onend：依字數估時間，逾時就接下一句，流程不會卡住
+      DV.ttsDog = setTimeout(fin, Math.max(4000, t.length * 380 / DV.rate + 1500));
+      if (!DV.ttsOk) DV.ttsChk = setTimeout(() => { if (DV && !DV.ttsOk && my === seq) dvTtsFix(true, t, 'nostart'); }, 3000);
+      DV.ttsRe = () => { DV.ttsPlain = true; done = true; say(t, true); };
+      speechSynthesis.resume(); speechSynthesis.speak(u);
+    };
     const next = () => {
       clearTimeout(DV && DV.ttsDog);
       if (!DV || DV.stop || DV.id !== id || i >= parts.length) return ok();
-      const t = parts[i++], u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; if (v) u.voice = v; u.rate = DV.rate;
-      let done = false; const fin = () => { if (done) return; done = true; next(); };
-      u.onend = fin; u.onerror = fin;
-      // 有些 Android 不會觸發 onend：依字數估時間，逾時就接下一句，流程不會卡住
-      DV.ttsDog = setTimeout(fin, Math.max(4000, t.length * 380 / DV.rate + 1500));
-      speechSynthesis.resume(); speechSynthesis.speak(u);
+      say(parts[i++]);
     };
     setTimeout(next, busy ? 200 : 30);
   });
+}
+// 行車模式沒出聲：顯示大按鈕，按下時在使用者手勢內重念（iPhone／部分 Android 必須這樣才會出聲），並附檢查步驟
+function dvTtsFix(show, t, er) {
+  let b = $('#dvttsfix'); const st = $('#dvst');
+  if (!show) { if (b) b.remove(); return; }
+  if (!st || b) return;
+  st.insertAdjacentHTML('afterend', `<div id="dvttsfix" style="margin:8px 0;padding:10px;border-radius:10px;background:#5a1d1d;font-size:15px"><b>🔇 手機沒有念出聲音？</b><br><button class="btn yel" style="font-size:18px;margin:6px 0" onclick="dvTtsTap()">🔊 點這裡重新念</button><div id="dvttsmsg" style="font-size:13px">畫面上的題目與解析文字照常顯示，也可以看著作答。${er && er !== 'nostart' ? `（錯誤代碼：${esc(String(er))}）` : ''}</div></div>`);
+  if (!DV.ttsLog) { DV.ttsLog = true; gcEv('drive-tts-fail', '行車模式朗讀沒出聲 ' + (er || '')); }
+}
+function dvTtsTap() {
+  if (!DV) return; try { speechSynthesis.cancel(); } catch (e) {}
+  const m = $('#dvttsmsg'); if (m) { m.innerHTML = '重新念中…還是沒聲音請檢查：<div id="dvtest"></div>'; ttsHelp(); }
+  if (DV.ttsRe) { DV.ttsOk = false; DV.ttsRe(); setTimeout(() => { if (DV && !DV.ttsOk && DV.ttsRe) DV.ttsRe(); }, 700); }
 }
 function dvBeep(f = 880) { try { const a = DV.ac || (DV.ac = new (window.AudioContext || window.webkitAudioContext)()); const o = a.createOscillator(), g = a.createGain(); o.frequency.value = f; g.gain.value = 0.15; o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + 0.18); } catch (e) {} }
 function dvUi(st) {
@@ -6915,7 +6954,7 @@ async function driveCmd(c) {
   const gp = gradeOne(q, ans).then(g => {
     const total = Math.round(g.pts.reduce((a, p) => a + p.got, 0) * 2) / 2; essayRec(q, total, g.pts, g.arch); D.res[no] = { total, max: q.score };
     const miss = g.pts.map((p, k) => [p, k]).filter(([p]) => p.got < p.max).sort((a, b) => (b[0].max - b[0].got) - (a[0].max - a[0].got)).slice(0, 3);
-    card.innerHTML = `<b>第 ${no + 1} 題 ${total}／${q.score} 分</b><br><small>${miss.map(([p, k]) => '缺：' + esc(q.pts[k][0])).join('；') || '要點都有講到'}</small>${g.comment ? `<p style="font-size:14px;margin:6px 0"><b>🤖 AI 講評：</b>${esc(g.comment)}</p>` : ''}`;
+    card.innerHTML = `<b>第 ${no + 1} 題 ${total}／${q.score} 分</b><br><small>${miss.map(([p, k]) => '缺：' + esc(ptT(q, k))).join('；') || '要點都有講到'}</small>${g.comment ? `<p style="font-size:14px;margin:6px 0"><b>🤖 AI 講評：</b>${esc(g.comment)}</p>` : ''}`;
     out = { g, total, miss };
   }).catch(e => { gErr = e; D.res[no] = null; card.innerHTML = `<b>第 ${no + 1} 題（沒有批改到）</b>`; }).then(() => { fin = true; }); D.pend = (D.pend || []).concat(gp);
   await dvExplain(q, true); if (dvOff()) return;
@@ -6974,8 +7013,8 @@ async function dvExplain(q, scored) {
   if (dvOff()) return;
   DV.ex = true; DV.cut = ''; const ex = $('#dvex'), bs = document.querySelector('.dvbtns'); if (ex) { ex.hidden = false; $('#dvexs').hidden = !scored; $('#dvexp').hidden = false; $('#dvexp').textContent = '⏸ 暫停'; } DV.hold = null; if (bs) bs.style.display = 'none';
   const log = $('#dvlog .panel');
-  if (log) log.insertAdjacentHTML('beforeend', `<details open><summary>📖 解析與評分要點（非官方參考答案）</summary><ol style="font-size:14px;margin:6px 0">${q.pts.map(p => `<li>${esc(p[0])}（${p[1]} 分）</li>`).join('')}</ol>${q.ref ? `<div style="font-size:14px">${q.ref}</div>` : ''}</details>`);
-  const keys = q.pts.map((p, k) => `第${k + 1}點，${p[0].replace(/[（(][^）)]*[）)]/g, '').slice(0, 60)}。`), h = Math.ceil(keys.length / 2);
+  if (log) log.insertAdjacentHTML('beforeend', `<details open><summary>📖 解析與評分要點（非官方參考答案）</summary><ol style="font-size:14px;margin:6px 0">${q.pts.map((p, i) => `<li>${esc(ptT(q, i))}（${p[1]} 分）</li>`).join('')}</ol>${q.ref ? `<div style="font-size:14px">${q.ref}</div>` : ''}</details>`);
+  const keys = q.pts.map((p, k) => `第${k + 1}點，${(ptLab(q) ? ptLab(q)[k] : '') + p[0].replace(/[（(][^）)]*[）)]/g, '').slice(0, 60)}。`), h = Math.ceil(keys.length / 2);
   const ref = String(q.ref || '').replace(/<br\s*\/?>/g, '。').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').slice(0, 260);
   let cut = ref.length; if (ref.length > 150) { const m = ref.slice(0, 160).search(/[。；][^。；]*$/); cut = m > 60 ? m + 1 : 130; }
   const segs = [keys.slice(0, h).join(''), keys.slice(h).join(''), ref ? '補充說明：' + ref.slice(0, cut) : '', ref.slice(cut)].filter(x => x.trim());
