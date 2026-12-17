@@ -24,6 +24,7 @@ export class PeQuota extends DurableObject {
       CREATE TABLE IF NOT EXISTS usage (day TEXT, k TEXT, n INTEGER, PRIMARY KEY (day, k)) WITHOUT ROWID;
       CREATE TABLE IF NOT EXISTS report (at INTEGER, ip TEXT, site TEXT, exam TEXT, round TEXT, result TEXT, months TEXT, feats TEXT, text TEXT, nick TEXT, ok INTEGER);
       CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT) WITHOUT ROWID;
+      CREATE TABLE IF NOT EXISTS member (h TEXT PRIMARY KEY, devs TEXT, data TEXT, t INTEGER, src TEXT) WITHOUT ROWID;
       CREATE TABLE IF NOT EXISTS bug (id TEXT PRIMARY KEY, at INTEGER, ip TEXT, site TEXT, kind TEXT, text TEXT, contact TEXT, page TEXT, ctx TEXT, url TEXT, vw TEXT, ua TEXT, err TEXT, st INTEGER DEFAULT 0) WITHOUT ROWID;`);
   }
   one(q, ...a) { return this.sql.exec(q, ...a).toArray()[0]; }
@@ -99,6 +100,22 @@ export class PeQuota extends DurableObject {
     this.sql.exec("DELETE FROM ip WHERE day<?", today());
     this.sql.exec("DELETE FROM usage WHERE day<?", aiDay(Date.now() - 60 * DAY));
   }
+
+  /** 會員（贊助編號／解鎖碼的雜湊）：跨裝置同步解鎖與學習資料；最多 MEMBER_DEVS 台裝置 */
+  memberAdd(h, src) { this.sql.exec("INSERT INTO member VALUES (?, '[]', NULL, 0, ?) ON CONFLICT DO NOTHING", h, src || ""); return true; }
+  memberHas(h) { return !!this.one("SELECT 1 AS x FROM member WHERE h=?", h); }
+  usedHas(k) { return !!this.one("SELECT 1 AS x FROM used WHERE k=?", k); }
+  memberLogin(h, dev, max) {
+    const r = this.one("SELECT devs, data, t FROM member WHERE h=?", h); if (!r) return { ok: false };
+    let devs = []; try { devs = JSON.parse(r.devs || "[]"); } catch { }
+    if (dev && !devs.includes(dev)) { if (devs.length >= max) return { ok: false, full: true, n: devs.length }; devs.push(dev); this.sql.exec("UPDATE member SET devs=? WHERE h=?", JSON.stringify(devs), h); }
+    return { ok: true, data: r.data, t: r.t, n: devs.length };
+  }
+  memberGet(h) { const r = this.one("SELECT data, t FROM member WHERE h=?", h); return r ? { ok: true, data: r.data, t: r.t } : { ok: false }; }
+  memberPut(h, data) { if (!this.memberHas(h)) return false; const t = Date.now(); this.sql.exec("UPDATE member SET data=?, t=? WHERE h=?", data, t, h); return t; }
+  memberDevReset(h) { this.sql.exec("UPDATE member SET devs='[]' WHERE h=?", h); return true; }
+  memberDel(h) { this.sql.exec("DELETE FROM member WHERE h=?", h); return true; }
+  async memberSig(h) { return hex(new Uint8Array(await crypto.subtle.sign("HMAC", await this.key(), new TextEncoder().encode("mem." + h)))).slice(0, 32); }
 
   /** 贊助截圖／贊助編號（雜湊）只能用一次 */
   claim(keys) {
