@@ -1,0 +1,124 @@
+/* ☁️ 小家教跨裝置同步（贊助者）：用贊助編號或解鎖碼登入，同步解鎖狀態與學習資料
+ * - 同一網域（o4444.github.io）的小家教共用 localStorage，所以任一站同步就涵蓋全部
+ * - 伺服器只存編號的雜湊、裝置代碼與學習資料；不收集 Email、姓名
+ * - 不同步：解鎖權杖、每日免費額度、手寫圖、API 金鑰、統計用代碼
+ */
+(function () {
+  const API = 'https://pingan.mrchenshenhao.workers.dev';
+  const SKIP = /^(pe_pro|pe_tok|pe_code|pe_grade_api|sync_|pgt-|gc_|_|wk_day_)|_draw:|_dv$|_ai_day$|_figv$|_dev$|_device$/;
+  const MAXV = 120000, MAXALL = 290000;
+  const ls = {
+    get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } },
+    del: (k) => { try { localStorage.removeItem(k); } catch (e) { } },
+  };
+  const dev = () => { let d = ls.get('sync_dev'); if (!d) { d = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); ls.set('sync_dev', d); } return d; };
+  function snapshot() {
+    const o = {}; let n = 0;
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i); if (!k || SKIP.test(k)) continue;
+        const v = localStorage.getItem(k); if (v == null || v.length > MAXV) continue;
+        if (n + v.length > MAXALL) continue; o[k] = v; n += v.length + k.length;
+      }
+    } catch (e) { }
+    return o;
+  }
+  const parse = (v) => { try { return JSON.parse(v); } catch (e) { return undefined; } };
+  // 合併規則：物件取聯集、數字取大、同長度數字陣列逐格取大、文字陣列取聯集、其他陣列取較長的；文字以這台為主
+  function merge(a, b) {
+    if (a === undefined || a === null) return b;
+    if (b === undefined || b === null) return a;
+    if (typeof a === 'number' && typeof b === 'number') return Math.max(a, b);
+    if (Array.isArray(a) && Array.isArray(b)) {
+      // 數字陣列（例如 [作答次數, 答對次數, 最近答錯]）：逐格取大；文字陣列（例如已練過的題號）：取聯集
+      if (a.length === b.length && a.every((x) => typeof x === 'number') && b.every((x) => typeof x === 'number')) return a.map((x, i) => Math.max(x, b[i]));
+      if (a.every((x) => typeof x === 'string') && b.every((x) => typeof x === 'string')) return Array.from(new Set(a.concat(b)));
+      return b.length > a.length ? b : a;
+    }
+    if (typeof a === 'object' && typeof b === 'object' && !Array.isArray(a) && !Array.isArray(b)) {
+      const o = Object.assign({}, b); for (const k of Object.keys(a)) o[k] = merge(a[k], b[k]); return o;
+    }
+    return a;
+  }
+  function applyRemote(remote) {
+    let changed = 0;
+    for (const k of Object.keys(remote || {})) {
+      if (SKIP.test(k)) continue;
+      const lv = ls.get(k), rv = remote[k];
+      if (lv == null) { ls.set(k, rv); changed++; continue; }
+      if (lv === rv) continue;
+      const la = parse(lv), ra = parse(rv);
+      if (la !== undefined && ra !== undefined && typeof la === 'object' && typeof ra === 'object') {
+        const m = JSON.stringify(merge(la, ra)); if (m !== lv) { ls.set(k, m); changed++; }
+      }
+    }
+    return changed;
+  }
+  async function call(path, body) {
+    const r = await fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined });
+    return r.json().catch(() => ({ ok: false, why: '伺服器回應有誤（' + r.status + '）' }));
+  }
+  const hashOf = (s) => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h; };
+  let lastPush = 0;
+  async function push(force) {
+    const tok = ls.get('sync_tok'); if (!tok) return;
+    const data = JSON.stringify(snapshot()), h = String(hashOf(data));
+    if (!force && h === ls.get('sync_h')) return;
+    const j = await call('/sync', { tok, op: 'push', data }).catch(() => null);
+    if (j && j.ok) { ls.set('sync_h', h); ls.set('sync_t', String(j.t || Date.now())); lastPush = Date.now(); }
+    else if (j && j.why && /重新輸入/.test(j.why)) ls.del('sync_tok');
+  }
+  async function pull() {
+    const tok = ls.get('sync_tok'); if (!tok) return 0;
+    const j = await call('/sync', { tok, op: 'pull' }).catch(() => null);
+    if (!j || !j.ok || !j.data) return 0;
+    if (String(j.t) === ls.get('sync_t')) return 0;
+    const n = applyRemote(parse(j.data) || {}); ls.set('sync_t', String(j.t)); return n;
+  }
+  function gc(path, title) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: 'sync-' + path, title, event: true }); } catch (e) { } }
+  const PS = window.PinganSync = {
+    on: () => !!ls.get('sync_tok'),
+    label: () => ls.get('sync_id') || '',
+    /** 用贊助編號或解鎖碼登入：成功後解鎖、合併雲端資料、上傳這台的資料 */
+    async login(id) {
+      id = String(id || '').trim(); if (!id) return { ok: false, why: '請輸入贊助編號或解鎖碼' };
+      const j = await call('/member', { id, dev: dev() }).catch((e) => ({ ok: false, why: '連不上同步伺服器（' + (e.message || e) + '）。公司網路可能會擋，請改用手機網路再試' }));
+      if (!j.ok) return j;
+      ls.set('sync_tok', j.tok); ls.set('pe_pro', '1'); if (j.token) ls.set('pe_tok', j.token);
+      ls.set('sync_id', '…' + id.replace(/\s/g, '').slice(-4));
+      const n = j.data ? applyRemote(parse(j.data) || {}) : 0; ls.set('sync_t', String(j.t || 0)); ls.del('sync_h');
+      await push(true); gc('login', '跨裝置同步登入');
+      return { ok: true, merged: n, devices: j.n };
+    },
+    logout() { ['sync_tok', 'sync_id', 'sync_t', 'sync_h'].forEach(ls.del); gc('logout', '跨裝置同步登出'); },
+    async del() { const tok = ls.get('sync_tok'); if (tok) await call('/sync', { tok, op: 'delete' }).catch(() => null); PS.logout(); gc('delete', '刪除雲端資料'); },
+    push: () => push(true), pull,
+    /** 解鎖頁用的小卡片 */
+    card() {
+      const on = PS.on();
+      return `<div class="panel" id="synccard" style="margin:12px 0 0;background:#eef4ff;border:2px solid #2459c7"><b style="font-size:18px">☁️ 跨裝置同步（贊助者）</b>
+      <p style="font-size:13px;margin:4px 0">手機、平板、電腦輸入同一組<b>贊助編號</b>（Portaly 贊助成功畫面或通知信上的編號）或作者給的<b>解鎖碼</b>，就會自動解鎖，學習紀錄、錯題、進度也會跟著同步。最多 5 台裝置；不需要 Email，伺服器只存編號的雜湊和學習資料。</p>
+      ${on ? `<p style="font-size:14px;margin:6px 0">✅ 已登入（編號 ${PS.label()}），練習紀錄會自動同步。</p><div class="row"><button class="btn" type="button" onclick="PinganSync.ui('sync')">立即同步</button><button class="btn ghost" type="button" onclick="PinganSync.ui('logout')">登出這台</button><button class="btn ghost" type="button" onclick="PinganSync.ui('del')">刪除雲端資料</button></div>`
+        : `<div class="row" style="margin-top:6px"><input id="syncid" class="ucode" placeholder="贊助編號或解鎖碼" autocomplete="off" style="flex:1;min-width:0"><button class="btn pri" type="button" onclick="PinganSync.ui('login')">登入同步</button></div>`}
+      <div id="syncmsg" style="font-size:14px;margin-top:6px"></div></div>`;
+    },
+    async ui(act) {
+      const m = document.getElementById('syncmsg'), say = (h) => { if (m) m.innerHTML = h; };
+      if (act === 'login') {
+        say('連線中…'); const r = await PS.login((document.getElementById('syncid') || {}).value);
+        if (!r.ok) return say(`<span style="color:#c0392b">${String(r.why || '登入失敗').replace(/[<>&]/g, '')}</span>`);
+        say('<span style="color:#1e7b34">✅ 登入成功，已解鎖並同步學習資料。頁面即將重新整理…</span>'); setTimeout(() => location.reload(), 1200);
+      } else if (act === 'sync') { say('同步中…'); const n = await pull(); await push(true); say(n ? '✅ 已同步，重新整理後顯示其他裝置的紀錄。' : '✅ 已同步。'); if (n) setTimeout(() => location.reload(), 1200); }
+      else if (act === 'logout') { if (!confirm('登出這台裝置？這台的解鎖狀態會保留，只是不再同步。')) return; PS.logout(); const c = document.getElementById('synccard'); if (c) c.outerHTML = PS.card(); }
+      else if (act === 'del') { if (!confirm('確定刪除雲端上的學習資料與會員紀錄？這個動作無法復原；這台裝置上的資料不受影響。')) return; await PS.del(); const c = document.getElementById('synccard'); if (c) c.outerHTML = PS.card(); }
+    },
+  };
+  // 已登入：開頁時拉一次雲端資料（每 10 分鐘最多一次），之後每 5 分鐘、離開頁面時上傳
+  if (PS.on()) {
+    const last = +ls.get('sync_pull') || 0;
+    if (Date.now() - last > 6e5) { ls.set('sync_pull', String(Date.now())); pull().then((n) => { if (n) { const b = document.createElement('div'); b.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#14213d;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:99999;box-shadow:0 6px 20px #0004'; b.innerHTML = '☁️ 已同步其他裝置的學習紀錄　<a href="javascript:location.reload()" style="color:#f2b705">重新整理</a>'; document.body.appendChild(b); setTimeout(() => b.remove(), 8000); } }).catch(() => { }); }
+    setInterval(() => { if (Date.now() - lastPush > 3e5) push(false).catch(() => { }); }, 6e4);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') push(false).catch(() => { }); });
+  }
+})();

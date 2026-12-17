@@ -215,7 +215,7 @@ async function handle(req, env) {
       return json({ providers: available });
     }
 
-    const route = url.pathname === "/grade" ? "grade" : url.pathname === "/analyze" ? "analyze" : url.pathname === "/unlock" ? "unlock" : url.pathname === "/ocr" ? "ocr" : url.pathname === "/redeem" ? "redeem" : url.pathname === "/model" ? "model" : url.pathname === "/report" ? "report" : url.pathname === "/bug" ? "bug" : "";
+    const route = url.pathname === "/grade" ? "grade" : url.pathname === "/analyze" ? "analyze" : url.pathname === "/unlock" ? "unlock" : url.pathname === "/ocr" ? "ocr" : url.pathname === "/redeem" ? "redeem" : url.pathname === "/member" ? "member" : url.pathname === "/sync" ? "sync" : url.pathname === "/model" ? "model" : url.pathname === "/report" ? "report" : url.pathname === "/bug" ? "bug" : "";
     if (req.method !== "POST" || !route) {
       return json({ error: "not found" }, 404);
     }
@@ -264,7 +264,7 @@ async function handle(req, env) {
       return ok ? json({ ok: true }) : json({ error: "too many", detail: "今天回報次數已達上限，謝謝你的幫忙！" }, 429);
     }
     let p, provider, stage = "main", grade = null, unlock = false, ocr = false, model = false;
-    if (route === "redeem") {
+    if (route === "redeem" || route === "member" || route === "sync") {
       /* 下面限速後處理，避免被暴力猜碼 */
     } else if (route === "unlock" || route === "ocr") {
       const m = typeof body.image === "string" && body.image.length <= MAX_IMAGE_CHARS
@@ -312,6 +312,7 @@ async function handle(req, env) {
       } catch { /* 綁定故障時不阻擋服務 */ }
     }
 
+    if (route === "member" || route === "sync") return json(await memberRoute(env, route, body || {}));
     if (route === "redeem") {
       const ok = (await isAuthorCode(body.code)) || (await checkCode(env, body.code));
       return json(ok ? { ok, token: await issueToken(env) } : { ok });
@@ -368,7 +369,9 @@ async function handle(req, env) {
       if (unlock) {
         const r = await run(env, stage, p, (t) => !!parseJSON(t));
         const u = await judgeUnlock(env, parseJSON(r.text), p.b64);
-        if (u.ok) { u.code = await makeCode(env); u.token = await issueToken(env); }
+        if (!u.ok && u.again && u.oid) u.member = u.oid;
+        if (u.ok) { u.code = await makeCode(env); u.token = await issueToken(env); if (u.oid) { try { const q = peStub(env); if (q) { await q.memberAdd(await memHash(u.oid), "shot"); u.member = u.oid; } } catch { } } }
+        delete u.oid;
         await note([u.ok ? "pay" : "payx"]); // 贊助截圖驗證成功／失敗次數（儀表板「完成贊助」）
         return json(u);
       }
@@ -455,9 +458,14 @@ async function judgeUnlock(env, o, b64) {
       if (oid.length >= 4) ks.push("ord:" + (await sha(oid)));
       fresh = await store.claim(ks);
     } catch { /* 故障時不阻擋 */ }
-    if (!fresh) return { ok: false, why: ["這張截圖／這筆贊助已經用來解鎖過了，請改輸入當時拿到的解鎖碼"] };
+    if (!fresh) {
+      // 同一筆贊助換裝置再傳一次：看得到贊助編號就改用會員同步（最多 5 台裝置），不再發新的解鎖碼
+      const oid = String(o.order_id || "").replace(/\s/g, "");
+      if (oid.length >= 4) return { ok: false, again: true, oid, why: ["這筆贊助已經解鎖過了；已幫你填好贊助編號，請按下方「跨裝置同步」的「登入同步」（最多 5 台裝置）"] };
+      return { ok: false, why: ["這張截圖／這筆贊助已經用來解鎖過了，請改輸入當時拿到的解鎖碼或贊助編號"] };
+    }
   }
-  return { ok: true, amount: amt };
+  return { ok: true, amount: amt, oid: String(o.order_id || "").replace(/\s/g, "").length >= 4 ? String(o.order_id).replace(/\s/g, "") : "" };
 }
 
 async function sha(s) {
@@ -674,6 +682,38 @@ async function checkCode(env, code) {
   if (env.ACCEPT_DEFAULT_CODES !== "off") olds.push("pingan-pe-code");
   for (const k of new Set(olds.filter(Boolean))) if ((await legacySig(k, nonce)) === sig) return true;
   return false;
+}
+
+/* ===== 會員：用贊助編號（或解鎖碼）跨裝置同步解鎖與學習資料 =====
+ * 不收集 Email／姓名；伺服器只存編號的雜湊、裝置代碼（最多 MEMBER_DEVS 台）與學習資料 JSON（上限 300 KB） */
+const MEMBER_DEVS = 5, MEMBER_MAX = 300000;
+const memNorm = (id) => String(id || "").toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1");
+const memHash = async (id) => sha("mem:" + memNorm(id));
+async function memberRoute(env, route, b) {
+  const q = peStub(env); if (!q) return { ok: false, why: "同步服務尚未啟用" };
+  if (route === "member") {
+    const id = String(b.id || "").trim(), dev = String(b.dev || "").slice(0, 40);
+    if (memNorm(id).length < 6) return { ok: false, why: "請輸入完整的贊助編號或解鎖碼" };
+    const h = await memHash(id);
+    if (!(await q.memberHas(h))) {
+      // 以前用截圖解鎖過（伺服器有這筆贊助編號的紀錄），或是作者發的解鎖碼／截圖解鎖後拿到的 PE 碼
+      const raw = id.replace(/\s/g, "");
+      const known = (await q.usedHas("ord:" + (await sha(raw)))) || (await isAuthorCode(id)) || (await checkCode(env, id));
+      if (!known) return { ok: false, why: "查不到這個贊助編號。請先在解鎖頁上傳贊助成功截圖，或輸入作者給的解鎖碼" };
+      await q.memberAdd(h, "bind");
+    }
+    const r = await q.memberLogin(h, dev, MEMBER_DEVS);
+    if (!r.ok) return { ok: false, why: r.full ? `這個編號已在 ${MEMBER_DEVS} 台裝置登入，請私訊作者重設裝置` : "登入失敗" };
+    return { ok: true, tok: h + "." + (await q.memberSig(h)), data: r.data || null, t: r.t || 0, n: r.n, token: await issueToken(env) };
+  }
+  const [h, sig] = String(b.tok || "").split(".");
+  if (!h || !sig || sig !== (await q.memberSig(h))) return { ok: false, why: "請重新輸入贊助編號登入" };
+  if (b.op === "pull") return await q.memberGet(h);
+  if (b.op === "delete") { await q.memberDel(h); return { ok: true }; }
+  const data = typeof b.data === "string" ? b.data : "";
+  if (!data || data.length > MEMBER_MAX) return { ok: false, why: "學習資料太大" };
+  const t = await q.memberPut(h, data);
+  return t ? { ok: true, t } : { ok: false, why: "請重新輸入贊助編號登入" };
 }
 
 /* ===== 技師申論題 AI 批改 ===== */
