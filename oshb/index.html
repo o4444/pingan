@@ -292,11 +292,21 @@ html.wkon,html.wkon body{overflow:hidden}
 .wkm-mail{background:#fff}.wkm-mail i{height:10px;margin:5px 8px 0;background:#e9e9e9}.wkm-mail i:first-child{background:#2b5797;height:12px;margin:0}
 .wkm-todo{background:#fff}.wkm-todo i{height:8px;margin:7px 8px 0 26px;background:#e3e3e3;position:relative}.wkm-todo i::before{content:'';position:absolute;left:-18px;top:-2px;width:10px;height:10px;border:1px solid #999;border-radius:50%}
 .wkm-gantt{background:#fff}.wkm-gantt i{height:8px;margin:8px 0 0;background:#5b8def}.wkm-gantt i:nth-child(1){margin-left:10%;width:40%}.wkm-gantt i:nth-child(2){margin-left:30%;width:35%}.wkm-gantt i:nth-child(3){margin-left:50%;width:30%;background:#e8a33d}.wkm-gantt i:nth-child(4){margin-left:20%;width:60%}
+
+.slwrap{background:#0f1730;color:#dfe5f5;border-radius:16px;padding:18px 16px;margin:12px 0}
+.slwrap h1{color:#fff;margin:0 0 4px}.slwrap .sub{color:#aab4cf}
+.slcard{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#18234a;border:1px solid #2a3a6e;color:#e8ecf8;border-radius:12px;padding:12px;margin:8px 0;font:inherit;cursor:pointer}
+.slcard .ic{font-size:28px}.slcard small{display:block;color:#9aa6c6;font-size:13px}.slcard .lk{margin-left:auto;font-size:13px;color:#f2b705;white-space:nowrap}
+.slset{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;margin:8px 0}.slset select{font-size:15px;padding:6px;border-radius:8px}
+#slp{position:fixed;inset:0;background:#05070f;color:#c9d2ea;z-index:9999;display:flex;flex-direction:column;padding:20px 18px env(safe-area-inset-bottom)}
+#slp .t{color:#8f9bc0;font-size:14px}#slp .txt{flex:1;overflow:auto;font-size:22px;line-height:1.9;margin:16px 0;color:#cfd7ee}
+#slp .ctl{display:flex;gap:10px;justify-content:center;padding-bottom:16px}#slp .ctl button{background:#151d38;color:#dfe5f5;border:1px solid #2a3a6e;border-radius:999px;font-size:18px;padding:12px 18px;font-family:inherit}
+#slp .src{font-size:12px;color:#5f6a8a}#slp .src a{color:#7f8db8}
 </style>
 </head>
 <body>
 <header><div class="hwrap"><div class="logo" onclick="go('home')">⛑️ 職安乙級陪考小家教 <span class="tag">BETA</span></div>
-<nav><button data-v="home" onclick="go('home')">練習</button><button data-v="mock" onclick="startMock()">模擬考</button><button data-v="drive" onclick="driveHome();gcEv('nav-drive','導覽列行車模式')">🚗 行車</button><button data-v="work" onclick="wkHome();gcEv('nav-work','導覽列認真工作')">💼 認真工作</button><button data-v="tools" onclick="go('tools')">計算工具</button><button data-v="rec" onclick="go('rec')">學習紀錄</button></nav></div><div class="stripe"></div></header>
+<nav><button data-v="home" onclick="go('home')">練習・模考</button><button data-v="drive" onclick="driveHome();gcEv('nav-drive','導覽列行車模式')">🚗 行車</button><button data-v="work" onclick="wkHome();gcEv('nav-work','導覽列認真工作')">💼 認真工作</button><button data-v="sleep" onclick="sleepHome();gcEv('nav-sleep','導覽列睡前故事')">🌙 睡前</button><button data-v="tools" onclick="go('tools')">計算工具</button><button data-v="rec" onclick="go('rec')">學習紀錄</button></nav></div><div class="stripe"></div></header>
 <main id="app"></main>
 <!--SERIES-START-->
 <style>
@@ -1919,7 +1929,7 @@ document.addEventListener('DOMContentLoaded', () => { }); // placeholder
 setTimeout(() => { const im = $('#timg'); if (im) im.onclick = tutorToggle; }, 0);
 setTimeout(() => { const a = $('#app'), t = $('#tutor'); if (!a || !t) return; const io = window.IntersectionObserver ? new IntersectionObserver(es => t.classList.toggle('hidec', es.some(e => e.isIntersecting))) : null; const f = () => { t.classList.toggle('hide', !!a.querySelector('.unlock')); t.classList.remove('hidec'); if (!io) return; io.disconnect(); const c = a.querySelector('#calcOut'); if (c) io.observe(c.parentElement || c); }; new MutationObserver(f).observe(a, { childList: true }); f(); }, 0);
 
-function setNav(v) { document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
+function setNav(v) { if (v !== 'sleep' && typeof slStop === 'function') slStop(); if (v === 'mock') v = 'home'; document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
 function go(v) { if (typeof dvStop === 'function') { dvStop(); DV = null; } if (typeof bkTick !== 'undefined') { clearInterval(bkTick); BKS = null; } mock = null; drill = null; if (v === 'home') home(); else if (v === 'rec') records(); else if (v === 'tools') { toolsView(); return; } window.scrollTo(0, 0); }
 function pct(o) { return o && o.n ? Math.round(o.c / o.n * 100) : null; }
 
@@ -2504,6 +2514,80 @@ function dvItems(set) {
   return shuffle(out);
 }
 function dvUi(st) { const e = $('#dvst'); if (e) e.textContent = st; }
+
+/* ===== 🌙 睡前法規小故事（oshb/stories.js 延遲載入；前 SL_FREE 篇免費） ===== */
+const SL_FREE = 3; let SL = null;
+function slPrefs() { try { return Object.assign({ tm: '30', r: 0.9 }, JSON.parse(localStorage.getItem('oshb_slp') || '{}')); } catch (e) { return { tm: '30', r: 0.9 }; } }
+function slDone() { try { return JSON.parse(localStorage.getItem('oshb_sl_done') || '{}'); } catch (e) { return {}; } }
+function slLoad(cb) { if (window.SL_STORIES) return cb(); const sc = document.createElement('script'); sc.src = 'stories.js?v=1'; sc.onload = cb; sc.onerror = () => { $('#app').innerHTML = '<div class="panel">故事載入失敗，請檢查網路後再試一次。</div>'; }; document.head.appendChild(sc); }
+function sleepHome() {
+  setNav('sleep'); if (typeof dvStop === 'function') { dvStop(); DV = null; } mock = null; drill = null;
+  $('#app').innerHTML = '<div class="panel">載入中…</div>';
+  slLoad(() => {
+    const p = slPrefs(), done = slDone(), pro = isPro();
+    const cards = SL_STORIES.map((x, i) => `<button class="slcard" onclick="slOpen(${i})"><span class="ic">${x.ic}</span><span><b>${i + 1}. ${x.t}</b><small>${x.sub}・${x.law}・約 ${x.min} 分鐘${done[x.id] ? '・✓ 聽過' : ''}</small></span>${i >= SL_FREE && !pro ? '<span class="lk">🔒 贊助</span>' : ''}</button>`).join('');
+    $('#app').innerHTML = `<div class="slwrap"><h1>🌙 睡前法規小故事</h1><p class="sub">每篇都是真實發生過的事故：先聽故事，再聽「為什麼會出事」的原理，最後是對應的法規和一句口訣。關燈、躺好，聽著聽著就記住了。</p>
+    <div class="slset"><label>⏱ 定時關閉 <select id="slTm">${[['15', '15 分鐘'], ['30', '30 分鐘'], ['45', '45 分鐘'], ['one', '聽完這篇就停'], ['all', '全部播完']].map(([v, t]) => `<option value="${v}" ${p.tm === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+    <label>語速 <select id="slR">${[[0.8, '慢'], [0.9, '睡前（建議）'], [1, '正常']].map(([v, t]) => `<option value="${v}" ${+p.r === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>
+    <button class="btn yel" onclick="slOpen(0, true)" style="width:100%">▶ 從第 1 篇開始連播</button>
+    ${cards}
+    <p class="sub" style="font-size:13px">${pro ? '已解鎖：全部故事都能聽。' : `前 ${SL_FREE} 篇免費；贊助解鎖後全部 ${SL_STORIES.length} 篇都能聽，之後新增的故事也包含在內。`}播放時螢幕會保持全黑、不自動鎖定（避免手機鎖屏中斷朗讀），定時到了會慢慢變小聲再停止。</p></div>` + foot();
+    window.scrollTo(0, 0);
+  });
+  gcEv('sleep-open', '乙級睡前故事頁');
+}
+function slOpen(i, chain) {
+  const x = SL_STORIES[i]; if (!x) return;
+  if (i >= SL_FREE && !isPro()) { gcEv('sleep-locked', '睡前故事點到贊助篇'); return unlockView(`睡前法規小故事前 ${SL_FREE} 篇免費；贊助解鎖後全部故事都能聽，行車模式與法規圖解也不限次數。`); }
+  const p = slPrefs(), tm = ($('#slTm') || {}).value || p.tm, r = +(($('#slR') || {}).value || p.r);
+  try { localStorage.setItem('oshb_slp', JSON.stringify({ tm, r })); } catch (e) { }
+  slStop(); dvUnlockTts();
+  const mins = { '15': 15, '30': 30, '45': 45 }[tm];
+  SL = { id: Date.now(), i, chain: !!chain || tm === 'all' || !!mins, one: tm === 'one', end: mins ? Date.now() + mins * 60000 : 0, r, k: 0, paused: false };
+  const d = document.createElement('div'); d.id = 'slp'; document.body.appendChild(d);
+  try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { if (SL) SL.wl = w; else w.release(); }).catch(() => { }); } catch (e) { }
+  slRun(SL.id);
+}
+function slStop() { if (!SL) return; const s = SL; SL = null; try { speechSynthesis.cancel(); } catch (e) { } try { s.wl && s.wl.release(); } catch (e) { } clearTimeout(s.dog); const d = document.getElementById('slp'); if (d) d.remove(); }
+function slVol() { if (!SL || !SL.end) return 1; const left = SL.end - Date.now(); return left > 120000 ? 1 : Math.max(0.2, left / 120000); }
+function slTimeUp() { return SL && SL.end && Date.now() > SL.end; }
+function slSay(text) {
+  return new Promise(ok => {
+    const id = SL && SL.id; if (!id) return ok();
+    const parts = text.split(/(?<=[。！？；])/).filter(t => t.trim()); let i = 0; const v = dvVoice();
+    const next = () => { clearTimeout(SL && SL.dog); if (!SL || SL.id !== id || SL.paused || i >= parts.length) return ok(); const t = parts[i++], u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; if (v) u.voice = v; u.rate = SL.r; u.volume = slVol(); let done = false; const fin = () => { if (done) return; done = true; next(); }; u.onend = fin; u.onerror = fin; SL.dog = setTimeout(fin, Math.max(5000, t.length * 400 / SL.r + 2000)); speechSynthesis.resume(); speechSynthesis.speak(u); };
+    next();
+  });
+}
+function slView(x, txt) {
+  const d = document.getElementById('slp'); if (!d) return;
+  const left = SL.end ? Math.max(0, Math.ceil((SL.end - Date.now()) / 60000)) : 0;
+  d.innerHTML = `<div class="t">${x.ic} 第 ${SL.i + 1} 篇・${x.t}　${SL.end ? `⏱ 約 ${left} 分鐘後關閉` : SL.one ? '⏱ 聽完這篇就停' : ''}</div><div class="txt">${txt}</div>
+  <div class="src">資料來源：${x.src.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join('、')}</div>
+  <div class="ctl"><button onclick="slPause()">${SL.paused ? '▶ 繼續' : '⏸ 暫停'}</button><button onclick="slNext()">⏭ 下一篇</button><button onclick="slStop();gcEv('sleep-close','睡前故事關閉')">✕ 關閉</button></div>`;
+}
+function slPause() { if (!SL) return; SL.paused = !SL.paused; if (SL.paused) { speechSynthesis.cancel(); slView(SL_STORIES[SL.i], '⏸ 已暫停。按「繼續」從這一段重新念。'); } else slRun(SL.id); }
+function slNext() { if (!SL) return; const n = SL.i + 1; if (n >= SL_STORIES.length) return slStop(); if (n >= SL_FREE && !isPro()) { slStop(); return slOpen(n); } speechSynthesis.cancel(); SL.id = Date.now(); SL.i = n; SL.k = 0; SL.paused = false; slRun(SL.id); }
+async function slRun(id) {
+  const x = SL_STORIES[SL.i]; gcEv('sleep-play-' + x.id, '睡前故事：' + x.t);
+  const sub = x.sub.replace(/(\d{4})\s*(年代)?/g, (m, y, g) => y.split('').map(d => '零一二三四五六七八九'[d]).join('') + (g ? '年代' : '年，')).replace(/→/g, '改成');
+  const segs = [`今晚的故事，${x.t}。${sub}。`, ...x.body, `最後，輕鬆回想一題。${x.q}`, '__wait', `答案是：${x.a}`, '今天的故事就到這裡。晚安。'];
+  while (SL && SL.id === id && !SL.paused && SL.k < segs.length) {
+    const t = segs[SL.k];
+    if (t === '__wait') { slView(x, `🤔 ${x.q}<br><br><span style="color:#6b7aa5">（想一想⋯⋯）</span>`); await dvSleep(7000); }
+    else { slView(x, t); await slSay(t); await dvSleep(900); }
+    if (!SL || SL.id !== id || SL.paused) return;
+    SL.k++;
+    if (slTimeUp()) { gcEv('sleep-timer', '睡前故事定時關閉'); return slStop(); }
+  }
+  if (!SL || SL.id !== id || SL.paused) return;
+  try { const d = slDone(); d[x.id] = Date.now(); localStorage.setItem('oshb_sl_done', JSON.stringify(d)); } catch (e) { }
+  gcEv('sleep-done', '睡前故事聽完一篇');
+  const n = SL.i + 1;
+  if (SL.one || !SL.chain || n >= SL_STORIES.length || (n >= SL_FREE && !isPro())) { slView(x, '🌙 晚安。'); await dvSleep(2500); return slStop(); }
+  await dvSleep(3000); if (!SL || SL.id !== id) return;
+  SL.id = Date.now(); SL.i = n; SL.k = 0; slRun(SL.id);
+}
 function driveHome() {
   setNav('drive'); dvStop(); mock = null; drill = null; const p = dvPrefs(), left = dvLeft();
   const opt = (n, v, cur, t) => `<label class="dvopt"><input type="radio" name="${n}" value="${v}" ${cur === v ? 'checked' : ''}> ${t}</label>`;
