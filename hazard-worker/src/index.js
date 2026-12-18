@@ -224,7 +224,7 @@ async function handle(req, env) {
       return json({ providers: available });
     }
 
-    const route = url.pathname === "/grade" ? "grade" : url.pathname === "/analyze" ? "analyze" : url.pathname === "/unlock" ? "unlock" : url.pathname === "/ocr" ? "ocr" : url.pathname === "/redeem" ? "redeem" : url.pathname === "/member" ? "member" : url.pathname === "/sync" ? "sync" : url.pathname === "/gauth" ? "gauth" : url.pathname === "/model" ? "model" : url.pathname === "/report" ? "report" : url.pathname === "/bug" ? "bug" : "";
+    const route = url.pathname === "/grade" ? "grade" : url.pathname === "/analyze" ? "analyze" : url.pathname === "/unlock" ? "unlock" : url.pathname === "/ocr" ? "ocr" : url.pathname === "/redeem" ? "redeem" : url.pathname === "/member" ? "member" : url.pathname === "/sync" ? "sync" : url.pathname === "/gauth" ? "gauth" : url.pathname === "/explain" ? "explain" : url.pathname === "/model" ? "model" : url.pathname === "/report" ? "report" : url.pathname === "/bug" ? "bug" : "";
     if (req.method !== "POST" || !route) {
       return json({ error: "not found" }, 404);
     }
@@ -273,7 +273,7 @@ async function handle(req, env) {
       return ok ? json({ ok: true, id: ok }) : json({ error: "too many", detail: "今天回報次數已達上限，謝謝你的幫忙！" }, 429);
     }
     let p, provider, stage = "main", grade = null, unlock = false, ocr = false, model = false;
-    if (route === "redeem" || route === "member" || route === "sync" || route === "gauth") {
+    if (route === "redeem" || route === "member" || route === "sync" || route === "gauth" || route === "explain") {
       /* 下面限速後處理，避免被暴力猜碼 */
     } else if (route === "unlock" || route === "ocr") {
       const m = typeof body.image === "string" && body.image.length <= MAX_IMAGE_CHARS
@@ -322,6 +322,7 @@ async function handle(req, env) {
     }
 
     if (route === "member" || route === "sync" || route === "gauth") return json(await memberRoute(env, route, body || {}));
+    if (route === "explain") return json(await explainRoute(env, req, body || {}, available));
     if (route === "redeem") {
       const ok = (await isAuthorCode(body.code)) || (await checkCode(env, body.code));
       if (ok && body.tok) { try { const q = peStub(env); const [th, sg] = String(body.tok).split("."); if (q && th && sg && sg === (await q.memberSig(th)) && (await q.memberHas(th))) await q.memberSetPro(th); } catch { } }
@@ -719,6 +720,57 @@ async function googleSub(env, cred) {
     if (!aud.includes(j.aud) || !["accounts.google.com", "https://accounts.google.com"].includes(j.iss) || !(+j.exp * 1000 > Date.now()) || !j.sub) return null;
     return String(j.sub);
   } catch { return null; }
+}
+
+/* ===== 乙級官方題庫 AI 解析（/explain）=====
+ * 題目由伺服器自己從網站讀（不吃前端傳來的題目，避免被拿去問別的）；同一題的解析存起來全站共用
+ * 免費每台裝置每天 EXPL_FREE 題（同一網路 EXPL_IP 題），贊助者（有效 AI 權杖）不限 */
+const EXPL_FREE = 3, EXPL_IP = 40, BANK_URL = "https://o4444.github.io/pingan/oshb/bank116.js";
+let BANK_CACHE = null, BANK_AT = 0;
+async function bankQ(qid) {
+  if (!BANK_CACHE || Date.now() - BANK_AT > 6 * 36e5) {
+    const t = await (await fetch(BANK_URL, { cf: { cacheTtl: 3600 } })).text();
+    const m = t.match(/window\.BANK116\s*=\s*(\{[\s\S]*\})\s*;?\s*$/); if (!m) throw new Error("bank parse");
+    const B = JSON.parse(m[1]); BANK_CACHE = { meta: B.meta, map: new Map(B.q.map((r) => [r[0], r])) }; BANK_AT = Date.now();
+  }
+  const r = BANK_CACHE.map.get(qid); return r ? { r, sec: BANK_CACHE.meta.sec[qid.split("-")[0]] || "" } : null;
+}
+function explPrompt(x) {
+  const [id, ans, q, ...o] = x.r;
+  return `你是「職業安全衛生管理乙級」學科講師。以下是技能檢定中心公告的學科測試參考題目與官方答案（工作項目：${x.sec}，題號 ${id}）。
+題目：${q}
+選項：${o.slice(0, 4).map((t, i) => `(${i + 1}) ${t}`).join(" ")}
+官方答案：${ans.split("").map((n) => "(" + n + ")").join("")}
+請用繁體中文寫給考生看的解析，只輸出 JSON：{"exp":"解析文字"}。解析格式（共 250 字以內、不要用 Markdown 標題）：
+【為什麼】一到兩句說明官方答案為什麼對，講原理。
+【其他選項】每個錯誤選項一句說明錯在哪。
+【法規依據】只寫你有把握的法規名稱與條號；沒把握的只寫法規名稱，絕對不要編造條號。
+【記憶口訣】一句好記的口訣。
+如果你認為現行法規可能已修正、與官方答案不一致，最後加一句「⚠️ 法規可能已修正，作答仍以官方答案為準」。`;
+}
+async function explainRoute(env, req, b, available) {
+  const qid = String(b.qid || ""); if (!/^[sc]\d-\d{1,4}$/.test(qid)) return { ok: false, why: "題號不正確" };
+  const q = peStub(env); if (!q) return { ok: false, why: "解析服務尚未啟用" };
+  let pro = false; try { pro = !!(b.tok && (await q.verify(b.tok))); } catch { }
+  let left = null, spent = null;
+  if (!pro) {
+    const dev = typeof b.dev === "string" && /^[A-Za-z0-9-]{8,64}$/.test(b.dev) ? await sha("dev:" + b.dev) : null;
+    if (!dev) return { ok: false, why: "裝置代碼不正確，請重新整理頁面" };
+    const iph = await sha(ipKey(req.headers.get("CF-Connecting-IP") || "unknown"));
+    const t = await q.explTake(dev, iph, EXPL_FREE, EXPL_IP); spent = [dev, iph];
+    if (!t.ok) return { ok: false, quota: true, why: t.ip ? "這個網路今天的免費 AI 解析已用完" : `今天的免費 AI 解析（${EXPL_FREE} 題）已用完，贊助解鎖後不限題數` };
+    left = t.left;
+  }
+  const cached = await q.explGet(qid); if (cached) return { ok: true, exp: cached, cached: true, left };
+  const back = async () => { if (spent) try { await q.explBack(...spent); } catch { } };
+  const x = await bankQ(qid).catch(() => null); if (!x) { await back(); return { ok: false, why: "找不到這一題" }; }
+  if (!available.includes("auto")) { await back(); return { ok: false, why: "AI 服務暫時無法使用" }; }
+  try {
+    const r = await runAuto(env, "main", { prompt: explPrompt(x), temp: 0.2 }, (t) => { const j = parseJSON(t); return !!j && typeof j.exp === "string" && j.exp.length > 40; });
+    const exp = String(parseJSON(r.text).exp).replace(/\r/g, "").slice(0, 1200);
+    await q.explPut(qid, exp); try { await q.note(["all", pro ? "pro" : "free", "r:explain", "e:" + r.engine]); } catch { }
+    return { ok: true, exp, left };
+  } catch (e) { await back(); return { ok: false, why: "AI 解析暫時失敗，請稍後再試" }; }
 }
 async function memberRoute(env, route, b) {
   const q = peStub(env); if (!q) return { ok: false, why: "同步服務尚未啟用" };

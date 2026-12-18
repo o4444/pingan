@@ -26,6 +26,7 @@ export class PeQuota extends DurableObject {
       CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT) WITHOUT ROWID;
       CREATE TABLE IF NOT EXISTS member (h TEXT PRIMARY KEY, devs TEXT, data TEXT, t INTEGER, src TEXT) WITHOUT ROWID;
       CREATE TABLE IF NOT EXISTS gmap (g TEXT PRIMARY KEY, h TEXT) WITHOUT ROWID;
+      CREATE TABLE IF NOT EXISTS expl (qid TEXT PRIMARY KEY, text TEXT, t INTEGER) WITHOUT ROWID;
       CREATE TABLE IF NOT EXISTS bug (id TEXT PRIMARY KEY, at INTEGER, ip TEXT, site TEXT, kind TEXT, text TEXT, contact TEXT, page TEXT, ctx TEXT, url TEXT, vw TEXT, ua TEXT, err TEXT, st INTEGER DEFAULT 0) WITHOUT ROWID;`);
     // 免費 Google 會員：pro=0（只同步學習紀錄、不解鎖）；既有會員都是贊助者 pro=1
     try { this.sql.exec("ALTER TABLE member ADD COLUMN pro INTEGER DEFAULT 1"); } catch { }
@@ -111,6 +112,17 @@ export class PeQuota extends DurableObject {
   }
 
   /** 會員（贊助編號／解鎖碼的雜湊）：跨裝置同步解鎖與學習資料；最多 MEMBER_DEVS 台裝置 */
+  /** 官方題庫 AI 解析：快取（同一題全站共用）＋免費每台裝置每天 n 題 */
+  explGet(qid) { return (this.one("SELECT text FROM expl WHERE qid=?", qid) || {}).text || null; }
+  explPut(qid, text) { this.sql.exec("INSERT INTO expl VALUES (?, ?, ?) ON CONFLICT(qid) DO UPDATE SET text=excluded.text, t=excluded.t", qid, text, Date.now()); return true; }
+  explTake(dev, ip, n, ipN) {
+    const day = today(), c = (d, id) => (this.one("SELECT n FROM batch WHERE day=? AND dev=? AND id=?", day, d, id) || {}).n || 0;
+    if (c(dev, "#expl") >= n) return { ok: false, left: 0 };
+    if (c("ip:" + ip, "#expl") >= ipN) return { ok: false, left: 0, ip: true };
+    for (const d of [dev, "ip:" + ip]) this.sql.exec("INSERT INTO batch VALUES (?,?,?,1) ON CONFLICT DO UPDATE SET n=n+1", day, d, "#expl");
+    return { ok: true, left: n - c(dev, "#expl") };
+  }
+  explBack(dev, ip) { const day = today(); for (const d of [dev, "ip:" + ip]) this.sql.exec("UPDATE batch SET n=MAX(0,n-1) WHERE day=? AND dev=? AND id='#expl'", day, d); return true; }
   memberAdd(h, src) { this.sql.exec("INSERT INTO member (h, devs, data, t, src) VALUES (?, '[]', NULL, 0, ?) ON CONFLICT DO NOTHING", h, src || ""); return true; }
   memberAddFree(h) { this.sql.exec("INSERT INTO member (h, devs, data, t, src, pro) VALUES (?, '[]', NULL, 0, 'gfree', 0) ON CONFLICT DO NOTHING", h); return true; }
   memberPro(h) { const r = this.one("SELECT pro FROM member WHERE h=?", h); return r ? r.pro !== 0 : null; }

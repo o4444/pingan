@@ -1,0 +1,15 @@
+{
+  "name": "陪考小家教｜職安乙級",
+  "short_name": "陪考小家教",
+  "description": "職安乙級學科＋術科陪考：官方題庫、計算題、模擬考、行車模式、睡前法規故事",
+  "start_url": "./?src=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f4ee",
+  "theme_color": "#14213d",
+  "lang": "zh-Hant-TW",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
