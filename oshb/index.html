@@ -31,6 +31,8 @@ main{max-width:880px;margin:0 auto;padding:22px 18px 60px}
 h1{font-size:26px;margin:4px 0 6px;font-weight:900}
 h2{font-size:19px;margin:0 0 10px}
 .sub{color:var(--mute);margin:0 0 20px}
+.grid.comp{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.comp .ucard{padding:12px;display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center}.comp .ucard .ic{font-size:22px;grid-row:span 2}.comp .ucard b{font-size:15px;margin:0}.comp .ucard small{font-size:12px;grid-column:2}.comp .ucard .bar{grid-column:1/3;margin-top:6px}.grid.list1{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.hsec{font-size:17px;margin:22px 0 8px;padding-left:10px;border-left:5px solid #f2b705}.todo{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-bottom:6px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .ucard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;cursor:pointer;transition:.15s;text-align:left;font:inherit;color:inherit}
 .ucard:hover{border-color:var(--ink);transform:translateY(-2px);box-shadow:0 6px 18px #14213d14}
@@ -1999,24 +2001,25 @@ function sponsor() { const pro = (() => { try { return localStorage.getItem('pe_
 
 function home() {
   setNav('home');
-  const wk = weakGens(), nGen = ALLGENS.length, nCon = CONCEPTS.length;
-  let h = `<h1>今天想練哪一單元？</h1><p class="sub">${nGen} 種題型（計算題數據每次隨機、觀念題 ${nCon} 題）。答錯會找出錯在哪，再出一題同考點的變形題給你驗證。</p><button class="bkhero" onclick="bankHome()"><span>📚</span><span><b>學科官方題庫・116 年版 1,350 題</b><small>${srsDue().length ? `<b style="color:#f2b705">📌 今日該複習 ${srsDue().length} 題</b>・` : ''}技能檢定中心公告原題・官方格式模擬考（單選 60＋複選 20）・錯題本・116 年新增題</small></span><span aria-hidden="true">›</span></button><div class="grid">`;
-  if (wk.length) h += `<button class="ucard" style="border:2px solid #7a3cd6" onclick="startDrill()"><span class="ic">🎯</span><b>錯題特訓</b><small>${wk.length} 個考點待加強 · 連續答對 2 次才算精熟</small></button>`;
+  const wk = weakGens(), nGen = ALLGENS.length, nCon = CONCEPTS.length, due = srsDue().length;
+  // 版面：今天待辦 → ① 學科 → ② 術科 → ③ 模擬考 → 贊助（全頁只出現一次）
+  let h = `<h1>今天想練什麼？</h1>`;
+  if (due || wk.length) h += `<div class="grid comp list1" style="margin-bottom:6px">${due ? `<button class="ucard" style="border:2px solid #7a3cd6" onclick="srsStart()"><span class="ic">📌</span><b>今日該複習 ${due} 題</b><small>官方題庫答錯的題目，照遺忘曲線排好${isPro() ? '' : '・免費每天 ' + SRS_FREE + ' 題'}</small></button>` : ''}${wk.length ? `<button class="ucard" style="border:2px solid #7a3cd6" onclick="startDrill()"><span class="ic">🎯</span><b>錯題特訓</b><small>${wk.length} 個計算考點待加強・連續答對 2 次才算精熟</small></button>` : ''}</div>`;
+  h += `<h2 class="hsec">① 學科・選擇題</h2><button class="bkhero" onclick="bankHome()"><span>📚</span><span><b>官方題庫・116 年版 1,350 題</b><small>技能檢定中心公告原題・依工作項目練習・錯題本・116 年新增題・關鍵字找題</small></span><span aria-hidden="true">›</span></button>`;
+  h += `<h2 class="hsec">② 術科・計算與法規</h2><p class="sub" style="margin-top:0">${nGen} 種計算題型（數據每次隨機）、法規數據 ${MEMO.length} 題、觀念題 ${nCon} 題。答錯會指出錯在哪，再出一題變形題驗證。</p><div class="grid comp">`;
   for (const [k, u] of Object.entries(UNITS)) {
     const p = pct(S.units[k]);
-    h += `<button class="ucard" onclick="startUnit('${k}')"><span class="ic">${u.icon}</span><b>${u.name}</b><small>${k === 'concept' ? nCon + ' 題' : k === 'memo' ? MEMO.length + ' 題・附圖解' + (isPro() ? '（已解鎖）' : '') : u.gens.length + ' 種題型'}${p !== null ? ` · 正確率 ${p}%（${S.units[k].n} 題）` : ' · 尚未練習'}</small><div class="bar"><i style="width:${p || 0}%"></i></div></button>`;
+    h += `<button class="ucard" onclick="startUnit('${k}')"><span class="ic">${u.icon}</span><b>${u.name}</b><small>${k === 'concept' ? nCon + ' 題' : k === 'memo' ? MEMO.length + ' 題・附圖解' : u.gens.length + ' 種題型'}${p !== null ? ` · 正確率 ${p}%（${S.units[k].n} 題）` : ' · 尚未練習'}</small><div class="bar"><i style="width:${p || 0}%"></i></div></button>`;
   }
-  h += `<button class="ucard yel" onclick="startUnit('all')"><span class="ic">🎲</span><b>綜合隨機</b><small>所有考點混著出</small></button>
-  <button class="ucard dark" onclick="bkLoad().then(bkMock).catch(()=>alert('題庫載入失敗，請檢查網路'))"><span class="ic">📝</span><b>學科模擬考（比照正式考試）</b><small>80 題：單選 60＋複選 20・100 分鐘・60 分及格</small></button>
-  <button class="ucard dark" onclick="sMock()"><span class="ic">✍️</span><b>術科模擬考（比照正式考試）</b><small>10 題組・每題組 10 分・100 分鐘・附考場計算機</small></button>
-  <button class="ucard" onclick="startMock()"><span class="ic">⚡</span><b>隨堂小考 10 題</b><small>計算＋觀念・選擇題・不限時，快速驗收</small></button>
-  <button class="ucard" onclick="driveHome()" style="border:2px solid #f5b700"><span class="ic">🚗</span><b>行車模式</b><small>用聽的練背誦與觀念題，開口作答${isPro() ? '' : '・每天免費 ' + DV_FREE + ' 題'}</small></button>
-  <button class="ucard" onclick="gcEv('unlock-home','首頁贊助解鎖卡');unlockView()" style="border:2px solid #1a8f4c"><span class="ic">🔓</span><b>${isPro() ? '已解鎖・感謝贊助' : '贊助解鎖・上傳截圖或輸入解鎖碼'}</b><small>${isPro() ? '換手機時在這裡重新輸入解鎖碼' : '200 元起一次贊助，沒有使用期限；圖解與行車模式不限次'}</small></button></div>`;
-  const w = weakHtml(); if (w) h += `<div class="panel" style="margin-top:16px"><h2>📌 下次建議複習</h2>${w}</div>`;
-  h += toolsHtml() + sponsor() + foot(); $('#app').innerHTML = h; calcRun();
+  h += `<button class="ucard yel" onclick="startUnit('all')"><span class="ic">🎲</span><b>綜合隨機</b><small>所有考點混著出</small></button></div>`;
+  h += `<h2 class="hsec">③ 模擬考・比照正式考試</h2><div class="grid comp list1">
+  <button class="ucard dark" onclick="bkLoad().then(bkMock).catch(()=>alert('題庫載入失敗，請檢查網路'))"><span class="ic">📝</span><b>學科模擬考</b><small>80 題（單選 60＋複選 20）・100 分鐘・60 分及格</small></button>
+  <button class="ucard dark" onclick="sMock()"><span class="ic">✍️</span><b>術科模擬考</b><small>10 題組・每題組 10 分・100 分鐘・附考場計算機</small></button>
+  <button class="ucard" onclick="startMock()"><span class="ic">⚡</span><b>隨堂小考 10 題</b><small>計算＋觀念選擇題・不限時，快速驗收</small></button></div>`;
+  h += sponsor() + foot(); $('#app').innerHTML = h;
   if (wk.length) { const te = topErr(); say('wave', `歡迎回來！你有 <b>${wk.length}</b> 個考點還沒練熟${te ? `，最常犯的是「${te[0]}」` : ''}。先來錯題特訓吧！`, [['🎯 開始錯題特訓', 'startDrill()']]); }
-  else if (S.total.n) say('face', `目前沒有待加強的考點，表現不錯！來一回模擬考檢驗看看？`, [['📝 模擬考', 'startMock()']]);
-  else say('wave', `嗨！我是<b>安安老師</b>，陪你準備職安乙級。<br>先挑一個單元開始；答錯時我會告訴你錯在哪，再出變形題讓你練。`);
+  else if (S.total.n) say('face', `目前沒有待加強的考點，表現不錯！來一回模擬考檢驗看看？`, [['✍️ 術科模擬考', 'sMock()']]);
+  else say('wave', `嗨！我是<b>安安老師</b>，陪你準備職安乙級。<br>學科練官方題庫，術科練計算與法規；考前用模擬考計時驗收。`);
 }
 function weakHtml() {
   const gs = Object.entries(S.gens).filter(([k, g]) => G[k] && g.n >= 1).sort((a, b) => a[1].c / a[1].n - b[1].c / b[1].n);
@@ -2531,7 +2534,7 @@ function records() {
   const te = topErr();
   say('present', t.n ? `你已經練了 <b>${t.n}</b> 題，正確率 ${pct(t)}%。${te ? `最該加強的是「<b>${te[0]}</b>」。` : ''}` : '還沒有紀錄喔，先去練幾題吧！', te ? [['🎯 針對特訓', `startDrillType('${te[0]}')`]] : []);
 }
-function foot() { return `<div class="foot">題目由程式依公式隨機產生，作為練習用途；法規條文請以<a href="https://law.moj.gov.tw/" target="_blank" rel="noopener">全國法規資料庫</a>現行版本為準。參考：<a href="https://www.osha.gov.tw/" target="_blank" rel="noopener">勞動部職業安全衛生署</a>、<a href="https://www.wdasec.gov.tw/" target="_blank" rel="noopener">技能檢定中心</a>。快捷鍵：作答時可按 1–4 或 A–D。　<a href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored">☕ 贊助作者</a></div>`; }
+function foot() { return `<div class="foot">題目由程式依公式隨機產生，作為練習用途；法規條文請以<a href="https://law.moj.gov.tw/" target="_blank" rel="noopener">全國法規資料庫</a>現行版本為準。參考：<a href="https://www.osha.gov.tw/" target="_blank" rel="noopener">勞動部職業安全衛生署</a>、<a href="https://www.wdasec.gov.tw/" target="_blank" rel="noopener">技能檢定中心</a>。快捷鍵：作答時可按 1–4 或 A–D。　</div>`; }
 
 // ---------- 🚗 行車模式（v12）：手機比對答案，不連 AI；免費每天 DV_FREE 題（約 20 分鐘） ----------
 const DV_FREE = 40, VSR = window.SpeechRecognition || window.webkitSpeechRecognition;
