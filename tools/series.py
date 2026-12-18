@@ -1,7 +1,7 @@
-"""小家教系列互連區塊：在每個家教頁底部插入「其他小家教」連結與 QR code。
+"""陪考小家教全系列互連區塊：在每個家教頁底部插入「其他陪考小家教」小按鈕（並列、不放 QR code）。
 新增家教時，在 TUTORS 加一行，再執行：python3 tools/series.py
 重複執行會更新區塊，不會重複插入。"""
-import os, re, qrcode
+import os, re
 
 BASE = 'https://o4444.github.io/pingan/'
 TUTORS = [
@@ -16,35 +16,24 @@ TUTORS = [
 START, END = '<!--SERIES-START-->', '<!--SERIES-END-->'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-def qr_svg(url):
-    q = qrcode.QRCode(border=2, error_correction=qrcode.constants.ERROR_CORRECT_M)
-    q.add_data(url); q.make(fit=True)
-    m = q.get_matrix(); n = len(m)
-    d = ''.join(f'M{x} {y}h1v1h-1z' for y, row in enumerate(m) for x, v in enumerate(row) if v)
-    return f'<svg viewBox="0 0 {n} {n}" shape-rendering="crispEdges" aria-hidden="true"><rect width="{n}" height="{n}" fill="#fff"/><path d="{d}" fill="#14202b"/></svg>'
-
 CSS = """<style>
 .series{max-width:960px;margin:8px auto 120px;padding:0 16px;font-family:inherit}
-.series h2{font-size:18px;margin:0 0 4px}
-.series p{margin:0 0 12px;font-size:14px;color:#5b6675}
-.series .sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
-.series a.sc2{display:flex;gap:10px;align-items:center;text-decoration:none;color:#14202b;background:#fff;border:2px solid #d9dee6;border-radius:12px;padding:10px}
+.series h2{font-size:16px;margin:0 0 8px}
+.series .sg{display:flex;flex-wrap:wrap;gap:8px}
+.series a.sc2{display:inline-flex;gap:6px;align-items:center;text-decoration:none;color:#14202b;background:#fff;border:2px solid #d9dee6;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700;white-space:nowrap}
 .series a.sc2:hover{border-color:#14202b}
-.series .sq{flex:0 0 76px;width:76px;height:76px}
-.series .sq svg{width:100%;height:100%;display:block}
-.series b{display:block;font-size:15px}
-.series small{display:block;color:#5b6675;font-size:12px;margin-top:2px}
-.series .go{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:#0b6e4f}
 </style>"""
 
 def block(cur):
-    cards = ''.join(
-        f'<a class="sc2" href="../{k}/"><span class="sq">{qr_svg(BASE + k + "/")}</span><span><b>{ic} {name}</b><small>{sub}</small><span class="go">前往陪考 →</span></span></a>'
-        for k, ic, name, sub in TUTORS if k != cur)
-    return f'{START}\n{CSS}\n<section class="series" aria-label="陪考小家教全系列"><h2>📚 陪考小家教・全系列</h2><p>陪你一路考到證照。點卡片直接前往，或用手機掃 QR code 分享給一起準備考試的朋友。</p><div class="sg">{cards}</div></section>\n{END}'
+    chips = ''.join(f'<a class="sc2" href="../{k}/" title="{sub}">{ic} {name}</a>' for k, ic, name, sub in TUTORS if k != cur)
+    extra = ''
+    if cur == 'pe':
+        extra = '<h2 style="margin-top:14px">🧰 技師實務工具・延伸學習</h2><div class="sg">' + ''.join(f'<a class="sc2" href="../{k}/" title="{sub}">{name}</a>' for k, name, sub in PE_TOOLS) + '</div>'
+    return f'{START}\n{CSS}\n<section class="series" aria-label="陪考小家教全系列"><h2>📚 陪考小家教・全系列　<small style="font-weight:400;color:#5b6675;font-size:13px">陪你一路考到證照</small></h2><div class="sg">{chips}</div>{extra}</section>\n{END}'
 
-# pe（技師）底部改放技師實務工具連結（PR #18），不覆寫；但其他家教仍會連到 pe
-SKIP = {'pe'}
+# pe（技師）另外加「技師實務工具」一列
+PE_TOOLS = [('sbia', '💬 工地溝通對戰', '現場溝通對話遊戲（SBIA）'), ('method', '🏗️ 營造施工工法圖解', '工法流程與危害重點'), ('psm', '⚗️ 化工製程安全圖解', '製程危害與 PSM 管理'), ('cases', '🎬 職災案例影片庫', '依災害類型、作業、法條查案例'), ('hazard', '🔍 全員找找看', '拍照 AI 危害辨識')]
+SKIP = set()
 for k, *_ in TUTORS:
     if k in SKIP: continue
     p = os.path.join(ROOT, k, 'index.html')
