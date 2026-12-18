@@ -41,7 +41,7 @@ def block(cur):
     cards = ''.join(
         f'<a class="sc2" href="../{k}/"><span class="sq">{qr_svg(BASE + k + "/")}</span><span><b>{ic} {name}</b><small>{sub}</small><span class="go">前往陪考 →</span></span></a>'
         for k, ic, name, sub in TUTORS if k != cur)
-    return f'{START}\n{CSS}\n<section class="series" aria-label="小家教系列"><h2>📚 小家教系列・其他陪考</h2><p>點卡片直接前往，或用手機掃 QR code 分享給一起準備考試的朋友。</p><div class="sg">{cards}</div></section>\n{END}'
+    return f'{START}\n{CSS}\n<section class="series" aria-label="陪考小家教全系列"><h2>📚 陪考小家教・全系列</h2><p>陪你一路考到證照。點卡片直接前往，或用手機掃 QR code 分享給一起準備考試的朋友。</p><div class="sg">{cards}</div></section>\n{END}'
 
 # pe（技師）底部改放技師實務工具連結（PR #18），不覆寫；但其他家教仍會連到 pe
 SKIP = {'pe'}
