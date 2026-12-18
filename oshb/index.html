@@ -1933,6 +1933,63 @@ function setNav(v) { if (v !== 'sleep' && typeof slStop === 'function') slStop()
 function go(v) { if (typeof dvStop === 'function') { dvStop(); DV = null; } if (typeof bkTick !== 'undefined') { clearInterval(bkTick); BKS = null; } mock = null; drill = null; if (v === 'home') home(); else if (v === 'rec') records(); else if (v === 'tools') { toolsView(); return; } window.scrollTo(0, 0); }
 function pct(o) { return o && o.n ? Math.round(o.c / o.n * 100) : null; }
 
+
+/* 🖨 錯題本 PDF（贊助專屬）：開列印頁，瀏覽器「另存為 PDF」 */
+function bkPdf() {
+  if (!isPro()) { gcEv('pdf-locked', '錯題PDF點到贊助'); return unlockView('錯題本匯出 PDF 是贊助會員功能：可以印出來通勤、午休時看。'); }
+  bkLoad().then(() => {
+    const st = bkStat(), L = bkAll().filter(q => st[q.id] && st[q.id][2] === 1), M = window.BANK116.meta;
+    const html = `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>職安乙級錯題本</title><style>body{font-family:'Noto Sans TC',sans-serif;margin:18mm;font-size:12pt;color:#111}h1{font-size:18pt;margin:0 0 4px}p.m{color:#555;margin:0 0 12px}.q{break-inside:avoid;border-bottom:1px solid #ccc;padding:8px 0}.q b{color:#14213d}.a{color:#1e7b34;font-weight:700}@media print{.np{display:none}}</style></head><body><h1>職安乙級學科・我的錯題本（${L.length} 題）</h1><p class="m">${new Date().toLocaleDateString('zh-TW')}・職安小家教・答案以技能檢定中心公告為準</p><button class="np" onclick="print()">🖨 列印／另存 PDF</button>${L.map((q, i) => `<div class="q"><b>${i + 1}. [${M.sec[q.sec] || q.sec}] ${q.id}</b><br>${bkEsc(q.q)}<br>${q.o.map((o, j) => `(${j + 1}) ${bkEsc(o)}`).join('　')}<br><span class="a">答案：${q.ans.split('').map(x => '(' + x + ')').join('')}</span></div>`).join('')}</body></html>`;
+    const w = window.open('', '_blank'); if (!w) { alert('瀏覽器擋住了新視窗，請允許彈出視窗後再試'); return; }
+    w.document.write(html); w.document.close(); setTimeout(() => { try { w.print(); } catch (e) { } }, 600);
+    gcEv('pdf-export', '錯題本匯出PDF');
+  });
+}
+/* 🎯 及格預測＋🧠 弱點心智圖（學習紀錄頁） */
+const SEC_W = { s1: 0.8 / 3, s2: 0.8 / 3, s3: 0.8 / 3, c1: 0.05, c2: 0.05, c3: 0.05, c4: 0.05 };
+function passStats() {
+  const B = window.BANK116; if (!B) return null;
+  const st = bkStat(), by = {}; bkAll().forEach(q => { const e = st[q.id]; const o = (by[q.sec] = by[q.sec] || { n: 0, d: 0, r: 0 }); o.n++; if (e) { o.d++; if (e[2] === 0) o.r++; } });
+  let score = 0, done = 0; const secs = BK_SEC_ORDER.map(k => { const o = by[k] || { n: 0, d: 0, r: 0 }; const acc = (o.r + 1) / (o.d + 2); score += SEC_W[k] * acc * 100; done += o.d; return { k, name: B.meta.sec[k], ...o, acc: o.d ? o.r / o.d : null }; });
+  return { score: Math.round(score), done, secs };
+}
+const lvColor = a => a === null ? '#c4c9d4' : a >= 0.8 ? '#1e9e54' : a >= 0.6 ? '#f2b705' : '#d64545';
+function mindMap(ps) {
+  // 左半：學科（官方題庫各工作項目）；右半：術科計算各單元＋考點
+  const W = 400, H = 380, cx = 200, cy = 190, nodes = [];
+  const SN = { s1: '相關法規', s2: '計畫及管理', s3: '專業課程', c1: '共同・職安', c2: '工作倫理', c3: '環境保護', c4: '節能減碳' };
+  const left = ps.secs.map(s => ({ t: SN[s.k] || s.name, a: s.acc, go: `bkStart('${s.k}','rand')`, kids: [] }));
+  const right = Object.entries(UNITS).filter(([k]) => k !== 'concept').map(([k, u]) => {
+    const kids = u.gens.filter(g => S.gens[g] && S.gens[g].n).map(g => ({ t: (S.gens[g].t || g).slice(0, 6), a: S.gens[g].c / S.gens[g].n }));
+    const p = S.units[k] && S.units[k].n ? S.units[k].c / S.units[k].n : null; return { t: u.name, a: p, go: `startUnit('${k}')`, kids };
+  });
+  const place = (arr, a0, a1) => arr.forEach((n, i) => { const a = a0 + (a1 - a0) * (i + 0.5) / arr.length; n.x = cx + 105 * Math.cos(a); n.y = cy + 105 * Math.sin(a); n.kids.forEach((k, j) => { const b = a + ((j + 0.5) / n.kids.length - 0.5) * ((a1 - a0) / arr.length) * 0.9; k.x = cx + 160 * Math.cos(b); k.y = cy + 160 * Math.sin(b); }); nodes.push(n); });
+  place(left, Math.PI * 0.58, Math.PI * 1.42); place(right, -Math.PI * 0.42, Math.PI * 0.42);
+  const esc = t => String(t).replace(/[<>&"]/g, '');
+  let g = '';
+  nodes.forEach(n => { g += `<line x1="${cx}" y1="${cy}" x2="${n.x}" y2="${n.y}" stroke="#c9d1e3" stroke-width="2"/>`; n.kids.forEach(k => { g += `<line x1="${n.x}" y1="${n.y}" x2="${k.x}" y2="${k.y}" stroke="#e3e6ee"/>`; }); });
+  nodes.forEach(n => { n.kids.forEach(k => { g += `<circle cx="${k.x}" cy="${k.y}" r="5" fill="${lvColor(k.a)}"><title>${esc(k.t)} ${Math.round(k.a * 100)}%</title></circle>`; });
+    g += `<g style="cursor:pointer" onclick="${n.go}"><circle cx="${n.x}" cy="${n.y}" r="13" fill="${lvColor(n.a)}" stroke="#fff" stroke-width="2"/><text x="${n.x}" y="${n.y + 25}" font-size="10" text-anchor="middle" fill="#14213d" font-weight="700">${esc(n.t.slice(0, 6))}</text></g>`; });
+  g += `<circle cx="${cx}" cy="${cy}" r="30" fill="#14213d"/><text x="${cx}" y="${cy - 2}" font-size="11" fill="#fff" text-anchor="middle">職安乙級</text><text x="${cx}" y="${cy + 13}" font-size="10" fill="#f2b705" text-anchor="middle">${ps.score} 分</text>`;
+  g += `<text x="8" y="16" font-size="10" fill="#3d4a66">學科（官方題庫）</text><text x="${W - 8}" y="16" font-size="10" fill="#3d4a66" text-anchor="end">術科計算</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:460px;display:block;margin:0 auto" role="img" aria-label="弱點心智圖">${g}</svg>`;
+}
+function passPanel() {
+  const ps = passStats(); if (!ps) return `<div class="panel" id="passpanel"><h2>🎯 及格預測</h2><p>載入題庫中…</p></div>`;
+  const weak = ps.secs.filter(s => s.d).sort((a, b) => a.acc - b.acc).slice(0, 2), pro = isPro();
+  const units = Object.entries(UNITS).filter(([k]) => S.units[k] && S.units[k].n >= 3).map(([k, u]) => [k, u, S.units[k].c / S.units[k].n]).sort((a, b) => a[2] - b[2]);
+  if (!ps.done) return `<div class="panel" id="passpanel"><h2>🎯 及格預測（學科）</h2><p>先到「📚 學科官方題庫」練幾題，這裡就會估算你目前大約幾分、哪裡最該補${isPro() ? '，並畫出你的弱點心智圖' : ''}。</p><button class="btn pri" onclick="bankHome()">去練官方題庫</button></div>`;
+  let h = `<div class="panel" id="passpanel"><h2>🎯 及格預測（學科）</h2><div style="display:flex;align-items:baseline;gap:10px"><b style="font-size:40px;color:${ps.score >= 60 ? '#1e9e54' : '#d64545'}">${ps.score}</b><span>分／及格 60</span></div>
+  <p style="font-size:13px;color:var(--mute);margin:4px 0">依官方題庫各工作項目的答對率與配分估算（共同科目各 5%）。已做 ${ps.done} 題，${ps.done < 200 ? '做越多越準。' : '參考價值已不錯。'}</p>
+  ${weak.length ? `<p style="margin:6px 0">最該補：${weak.map(s => `<b>${s.name}</b>（${Math.round(s.acc * 100)}%）`).join('、')}</p>` : ''}`;
+  if (pro) {
+    h += `<h2 style="margin-top:14px">🧠 我的弱點心智圖</h2><p style="font-size:13px;color:var(--mute);margin:0 0 6px">🔴 未滿 60%　🟡 60–79%　🟢 80% 以上　⚪ 還沒練。點大圓直接練那一塊。</p>${mindMap(ps)}
+    <h3 style="margin:12px 0 4px">📋 加強處方</h3><ol style="margin:0;padding-left:20px;font-size:14px">${[...ps.secs.filter(s => s.d && s.acc < 0.8).sort((a, b) => a.acc - b.acc).map(s => `<li>學科「${s.name}」答對 ${Math.round(s.acc * 100)}% → <a href="javascript:bkStart('${s.k}','rand')">隨機 20 題</a></li>`), ...units.filter(x => x[2] < 0.8).map(([k, u, a]) => `<li>術科「${u.name}」答對 ${Math.round(a * 100)}% → <a href="javascript:startUnit('${k}')">練這單元</a></li>`), ...(ps.secs.some(s => !s.d) ? [`<li>還沒練過：${ps.secs.filter(s => !s.d).map(s => s.name).join('、')}</li>`] : [])].join('') || '<li>全部 80% 以上，保持手感就好 👍</li>'}</ol>`;
+  } else {
+    h += `<div style="position:relative;margin-top:10px"><div style="filter:blur(5px);pointer-events:none;opacity:.7">${mindMap(ps)}</div><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><button class="btn pri" onclick="gcEv('mindmap-locked','心智圖點到贊助');unlockView('弱點心智圖與加強處方是贊助會員功能：一張圖看出學科、術科哪裡不足，點一下就練。')">🔒 贊助解鎖「弱點心智圖＋加強處方」</button></div></div>`;
+  }
+  return h + `</div>`;
+}
 function weakGens() {
   return Object.entries(S.gens).filter(([k, g]) => G[k] && g.w > 0 && (g.st || 0) < 2)
     .sort((a, b) => (b[1].w - (b[1].st || 0)) - (a[1].w - (a[1].st || 0)) || a[1].c / a[1].n - b[1].c / b[1].n).map(x => x[0]);
@@ -1943,7 +2000,7 @@ function sponsor() { const pro = (() => { try { return localStorage.getItem('pe_
 function home() {
   setNav('home');
   const wk = weakGens(), nGen = ALLGENS.length, nCon = CONCEPTS.length;
-  let h = `<h1>今天想練哪一單元？</h1><p class="sub">${nGen} 種題型（計算題數據每次隨機、觀念題 ${nCon} 題）。答錯會找出錯在哪，再出一題同考點的變形題給你驗證。</p><button class="bkhero" onclick="bankHome()"><span>📚</span><span><b>學科官方題庫・116 年版 1,350 題</b><small>技能檢定中心公告原題・官方格式模擬考（單選 60＋複選 20）・錯題本・116 年新增題</small></span><span aria-hidden="true">›</span></button><div class="grid">`;
+  let h = `<h1>今天想練哪一單元？</h1><p class="sub">${nGen} 種題型（計算題數據每次隨機、觀念題 ${nCon} 題）。答錯會找出錯在哪，再出一題同考點的變形題給你驗證。</p><button class="bkhero" onclick="bankHome()"><span>📚</span><span><b>學科官方題庫・116 年版 1,350 題</b><small>${srsDue().length ? `<b style="color:#f2b705">📌 今日該複習 ${srsDue().length} 題</b>・` : ''}技能檢定中心公告原題・官方格式模擬考（單選 60＋複選 20）・錯題本・116 年新增題</small></span><span aria-hidden="true">›</span></button><div class="grid">`;
   if (wk.length) h += `<button class="ucard" style="border:2px solid #7a3cd6" onclick="startDrill()"><span class="ic">🎯</span><b>錯題特訓</b><small>${wk.length} 個考點待加強 · 連續答對 2 次才算精熟</small></button>`;
   for (const [k, u] of Object.entries(UNITS)) {
     const p = pct(S.units[k]);
@@ -2399,6 +2456,7 @@ function records() {
   setNav('rec'); const t = S.total, v = S.variant, d = S.drill;
   let h = `<h1>學習紀錄</h1><p class="sub">紀錄只存在這台裝置的瀏覽器裡，換手機或清除瀏覽資料就會歸零。</p>
   <div class="stat"><div><b>${t.n}</b><small>總作答題數</small></div><div><b>${pct(t) ?? '—'}${t.n ? '%' : ''}</b><small>整體正確率</small></div><div><b>${pct(v) ?? '—'}${v.n ? '%' : ''}</b><small>變形題正確率（${v.n} 題）</small></div><div><b>${pct(d) ?? '—'}${d.n ? '%' : ''}</b><small>特訓正確率（${d.n} 題）</small></div></div>`;
+  h += passPanel();
   h += `<div class="panel"><h2>各單元掌握度</h2>${Object.entries(UNITS).map(([k, u]) => { const p = pct(S.units[k]); return `<div class="lrow"><span>${u.icon} ${u.name}</span><div class="bar"><i style="width:${p || 0}%;background:${p === null ? '#ccc' : p >= 80 ? 'var(--ok)' : p >= 60 ? 'var(--hi)' : 'var(--ng)'}"></i></div><span>${p === null ? '未練習' : p + '%'}</span></div>`; }).join('')}</div>`;
   const es = Object.entries(S.errs).sort((a, b) => b[1] - a[1]);
   h += `<div class="panel"><h2>常犯錯誤類型</h2>${es.length ? es.map(([k, n]) => `<div class="lrow" style="grid-template-columns:130px 1fr 56px 74px"><span>${k}</span><div class="bar"><i style="width:${n / es[0][1] * 100}%;background:var(--ng)"></i></div><span>${n} 次</span><button class="btn ghost" style="padding:3px 8px;font-size:13px" onclick="startDrillType('${k}')">特訓</button></div>`).join('') : '<p>還沒有錯誤紀錄。</p>'}</div>`;
@@ -2410,6 +2468,8 @@ function records() {
   <div class="row" style="margin-top:6px"><button class="btn ghost" onclick="recRestore($('#recpaste').value)">還原貼上的文字</button></div><div id="recmsg" style="font-size:14px;margin-top:6px"></div></div>`;
   h += `<div class="panel"><button class="btn ghost" onclick="confirmReset=true;records()">清除所有紀錄</button>${confirmReset ? `<div class="confirm">確定要清除嗎？清除後無法復原。<div class="row"><button class="btn" style="border-color:var(--ng);color:var(--ng)" onclick="S=blank();save();confirmReset=false;records()">確定清除</button><button class="btn ghost" onclick="confirmReset=false;records()">取消</button></div></div>` : ''}</div>` + sponsor() + foot();
   $('#app').innerHTML = h;
+  if (!window.BANK116) bkLoad().then(() => { const el = document.getElementById('passpanel'); if (el) el.outerHTML = passPanel(); }).catch(() => { });
+  gcEv('rec-open', '學習紀錄（及格預測）');
   const te = topErr();
   say('present', t.n ? `你已經練了 <b>${t.n}</b> 題，正確率 ${pct(t)}%。${te ? `最該加強的是「<b>${te[0]}</b>」。` : ''}` : '還沒有紀錄喔，先去練幾題吧！', te ? [['🎯 針對特訓', `startDrillType('${te[0]}')`]] : []);
 }
@@ -2725,7 +2785,27 @@ function bkLoad() {
 const bkQ = r => ({ id: r[0], sec: r[0].split('-')[0], ans: r[1], multi: r[1].length > 1, q: r[2], o: r.slice(3, 7), isNew: !!r[7] });
 const bkAll = () => window.BANK116.q.map(bkQ);
 const bkEsc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-function bkRec(q, ok) { const s = bkStat(), e = s[q.id] || [0, 0, 0]; e[0]++; if (ok) e[1]++; e[2] = ok ? 0 : 1; s[q.id] = e; bkSave(s); }
+function bkRec(q, ok) { const s = bkStat(), e = s[q.id] || [0, 0, 0]; e[0]++; if (ok) e[1]++; e[2] = ok ? 0 : 1; s[q.id] = e; bkSave(s); if (typeof srsRec === 'function') srsRec(q.id, ok); }
+/* 📌 今日該複習（間隔重複）：答錯 → 明天再考；之後答對依 1→3→7→14→30 天拉長，30 天後答對就畢業 */
+const SRS_GAP = [1, 3, 7, 14, 30], SRS_FREE = 3;
+const srsDay = (o) => { const d = new Date(Date.now() + 8 * 36e5 + (o || 0) * 864e5); return d.toISOString().slice(0, 10); };
+const srsGet = () => { try { return JSON.parse(localStorage.getItem('oshb_srs') || '{}'); } catch (e) { return {}; } };
+function srsRec(id, ok) {
+  const m = srsGet(), e = m[id];
+  if (!ok) m[id] = [0, srsDay(1)];
+  else if (e) { const b = e[0] + 1; if (b >= SRS_GAP.length) delete m[id]; else m[id] = [b, srsDay(SRS_GAP[b])]; }
+  try { localStorage.setItem('oshb_srs', JSON.stringify(m)); } catch (x) { }
+}
+function srsDue() { const t = srsDay(0), m = srsGet(); return Object.keys(m).filter(k => m[k][1] <= t); }
+function srsStart() {
+  bkLoad().then(() => {
+    const due = new Set(srsDue()); let L = bkAll().filter(q => due.has(q.id));
+    if (!L.length) { alert('今天沒有要複習的題目 👍'); return; }
+    const all = L.length; if (!isPro() && L.length > SRS_FREE) L = L.slice(0, SRS_FREE);
+    BKS = { list: shuffle(L.slice()), i: 0, mode: 'prac', title: `📌 今日該複習（${L.length}${L.length < all ? ' / ' + all + '・贊助解鎖全部' : ''}）`, ok: 0, n: 0 };
+    gcEv('srs-start', '今日該複習'); bkShow();
+  });
+}
 async function bankHome() {
   setNav(''); mock = null; drill = null; if (typeof DV !== 'undefined' && DV) { dvStop(); DV = null; }
   $('#app').innerHTML = '<div class="panel"><p>📚 題庫載入中…</p></div>';
@@ -2739,6 +2819,7 @@ async function bankHome() {
   $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">📚 學科官方題庫</h1>
   <p class="sub">技能檢定中心公告的職安乙級學科測試參考資料，共 <b>${all.length}</b> 題（${M.apply}）。答案以官方公告為準；官方未附解析。</p>
   <div class="row"><button class="btn pri" onclick="bkMock()">📝 官方格式模擬考<br><small>單選 60＋複選 20・100 分鐘</small></button><button class="btn" onclick="bkStart('wrong','seq')" ${wrong.length ? '' : 'disabled'}>❌ 錯題本（${wrong.length}）</button></div>
+  <div class="row"><button class="btn" style="border-color:#7a3cd6" onclick="srsStart()" ${srsDue().length ? '' : 'disabled'}>📌 今日該複習（${srsDue().length}）${isPro() ? '' : '<br><small>免費每天 ' + SRS_FREE + ' 題</small>'}</button><button class="btn ghost" onclick="bkPdf()" ${wrong.length ? '' : 'disabled'}>🖨 錯題本 PDF${isPro() ? '' : ' 🔒'}</button></div>
   <div class="row"><button class="btn" onclick="bkStart('new','seq')">🆕 116 年新增題（${nNew}）</button><button class="btn" onclick="bkStart('all','rand')">🎲 全部隨機 20</button></div>
   <div class="row"><input id="bkkw" placeholder="🔍 關鍵字找題，例如：護欄、缺氧" style="flex:1;min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit" onkeydown="if(event.key==='Enter')bkSearch()"><button class="btn" onclick="bkSearch()">搜尋</button></div>
   <h2>依工作項目練習</h2>${BK_SEC_ORDER.map(row).join('')}
