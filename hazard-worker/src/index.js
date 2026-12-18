@@ -277,9 +277,6 @@ async function handle(req, env) {
     let p, provider, stage = "main", grade = null, unlock = false, ocr = false, model = false;
     if (route === "redeem" || route === "member" || route === "sync" || route === "gauth" || route === "paycheckout" || route === "payportal") {
       /* 下面限速後處理，避免被暴力猜碼 */
-    } else if (route === "unlock" && subCutoff(env)) {
-      // 改訂閱制之後：截圖解鎖（一次性贊助＝永久）停止受理
-      return json({ ok: false, why: "職安小家教已改為每月訂閱制，截圖解鎖已停止受理。請在解鎖頁按「每月訂閱」；改制前已贊助的朋友，請用贊助編號登入同步即可。" });
     } else if (route === "unlock" || route === "ocr") {
       const m = typeof body.image === "string" && body.image.length <= MAX_IMAGE_CHARS
         ? body.image.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/) : null;
@@ -383,9 +380,22 @@ async function handle(req, env) {
     try {
       if (unlock) {
         const r = await run(env, stage, p, (t) => !!parseJSON(t));
-        const u = await judgeUnlock(env, parseJSON(r.text), p.b64);
+        let u = await judgeUnlock(env, parseJSON(r.text), p.b64);
         if (!u.ok && u.again && u.oid) u.member = u.oid;
-        if (u.ok) { u.code = await makeCode(env); u.token = await issueToken(env); if (u.oid) { try { const q = peStub(env); if (q) { await q.memberAdd(await memHash(u.oid), "shot"); u.member = u.oid; } } catch { } } }
+        if (u.ok && subCutoff(env)) {
+          // 改月訂閱之後：每張「每月定額贊助」扣款截圖延長 35 天（不再發永久解鎖碼）
+          const min = parseInt(env.SUB_MIN_AMOUNT || "200", 10) || 200;
+          if (u.amount < min) u = { ok: false, why: [`改為月訂閱後，每月贊助需 ${min} 元以上（請上傳 Portaly 每月定額贊助的扣款成功通知）`] };
+          else {
+            const q = peStub(env); const [th, sg] = String(body.tok || "").split(".");
+            let h = q && th && sg && sg === (await q.memberSig(th)) ? th : null, member = null;
+            if (q && h && (await q.memberExp(h)) === 0) { u.token = await issueToken(env); u.lifetime = true; }
+            else if (q) {
+              if (!h) { const id = u.oid || subCode(); h = await memHash(id); await q.subPending(h); member = id; }
+              u.exp = await q.subAdd(h, SUB_SHOT_DAYS); u.token = await issueToken(env); if (member) u.member = member;
+            }
+          }
+        } else if (u.ok) { u.code = await makeCode(env); u.token = await issueToken(env); if (u.oid) { try { const q = peStub(env); if (q) { await q.memberAdd(await memHash(u.oid), "shot"); u.member = u.oid; } } catch { } } }
         delete u.oid;
         await note([u.ok ? "pay" : "payx"]); // 贊助截圖驗證成功／失敗次數（儀表板「完成贊助」）
         return json(u);
@@ -729,7 +739,7 @@ async function googleSub(env, cred) {
  *   PORTALY_API_KEY（Secret，pcs_test_… 或 pcs_live_…）、PORTALY_CALLBACK_SECRET（Secret）、PORTALY_PLAN_ID（月費方案）
  *   SUB_CUTOFF（選填，毫秒時間戳或 ISO 日期；過了之後截圖解鎖停止受理）、PORTALY_ALLOW_TEST=1（選填，接受測試模式回呼）
  */
-const PORTALY_API = "https://portaly.ai/api/creator-subscription", SUB_GRACE = 3 * 864e5, SUB_MONTH = 31 * 864e5;
+const SUB_SHOT_DAYS = 35, PORTALY_API = "https://portaly.ai/api/creator-subscription", SUB_GRACE = 3 * 864e5, SUB_MONTH = 31 * 864e5;
 const SITE_BASE = "https://o4444.github.io/pingan/";
 function subCutoff(env) { const c = env.SUB_CUTOFF; if (!c) return false; const t = /^\d+$/.test(String(c)) ? +c : Date.parse(c); return !!t && Date.now() > t; }
 function subCode() { const A = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", b = crypto.getRandomValues(new Uint8Array(12)); let s = ""; for (let i = 0; i < 12; i++) s += A[b[i] % A.length] + (i % 4 === 3 && i < 11 ? "-" : ""); return "SUB-" + s; }

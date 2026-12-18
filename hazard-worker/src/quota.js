@@ -130,6 +130,8 @@ export class PeQuota extends DurableObject {
   subExtend(h, until) { this.sql.exec("UPDATE member SET exp=? WHERE h=? AND exp<>0 AND exp<?", until, h, until); return this.memberExp(h); }
   /** 結束訂閱：到期日改成 until（只會提早；永久會員不動） */
   subEnd(h, until) { this.sql.exec("UPDATE member SET exp=? WHERE h=? AND exp<>0 AND exp>?", Math.max(1, until), h, until); return this.memberExp(h); }
+  /** 截圖續期：從「現在或目前到期日（較晚者）」往後加 days 天；永久會員不動 */
+  subAdd(h, days) { const e = this.memberExp(h); if (e === null || e === 0) return e; const until = Math.max(Date.now(), e) + days * 864e5; this.sql.exec("UPDATE member SET exp=? WHERE h=?", until, h); return until; }
   subLink(sid, h) { this.sql.exec("INSERT INTO subs VALUES (?, ?, 'active', ?) ON CONFLICT(sid) DO UPDATE SET h=excluded.h", sid, h, Date.now()); return true; }
   subH(sid) { return (this.one("SELECT h FROM subs WHERE sid=?", sid) || {}).h || null; }
   subSet(sid, st) { this.sql.exec("UPDATE subs SET st=?, t=? WHERE sid=?", st, Date.now(), sid); return true; }

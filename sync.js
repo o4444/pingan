@@ -6,6 +6,8 @@
 (function () {
   const API = 'https://pingan.mrchenshenhao.workers.dev';
   /* 月訂閱：作者下令上線前保持 false（測試時在主控台 localStorage.setItem('pg_sub_test','1')） */
+  /* 月訂閱方式：'shot'＝Portaly 每月定額贊助＋每月上傳扣款截圖續期（免費方案）；'api'＝Portaly Payment 自動扣款（需頂級方案） */
+  const SUB_MODE = 'shot', SPONSOR_URL = 'https://portaly.cc/o4444/support';
   const SUB_ON = false || (() => { try { return localStorage.getItem('pg_sub_test') === '1'; } catch (e) { return false; } })();
   const GID = '1087015336343-662d4os0icf5tag8pn9pv432vl5sppnr.apps.googleusercontent.com', INAPP = /\bLine\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(navigator.userAgent || '');
   const SKIP = /^(pe_pro|pe_tok|pe_code|pe_grade_api|sync_|pgt-|gc_|_|wk_day_)|_draw:|_dv$|_ai_day$|_figv$|_dev$|_device$/;
@@ -145,8 +147,9 @@
     },
     subCard() {
       const exp = PS.exp(), code = PS.subCode(), d = (t) => new Date(t).toLocaleDateString('zh-TW');
-      if (PS.on() && exp > 1) return `<div style="margin-top:10px;padding:10px;border-radius:10px;background:#fff;border:1px solid #c9d6f2;font-size:14px">💳 <b>月訂閱</b>：${exp > Date.now() ? '有效至 ' + d(exp) + '（每月自動續扣，取消後用到這期結束）' : '已到期'}${code ? `<br>你的訂閱編號：<b style="user-select:all">${code}</b>（換裝置用它登入）` : ''}<div class="row" style="margin-top:6px">${exp > Date.now() ? '' : '<button class="btn pri" type="button" onclick="PinganSync.ui(\'sub\')">重新訂閱</button>'}<button class="btn ghost" type="button" onclick="PinganSync.ui('portal')">管理／取消訂閱</button></div></div>`;
+      if (PS.on() && exp > 1 && SUB_MODE === 'api') return `<div style="margin-top:10px;padding:10px;border-radius:10px;background:#fff;border:1px solid #c9d6f2;font-size:14px">💳 <b>月訂閱</b>：${exp > Date.now() ? '有效至 ' + d(exp) + '（每月自動續扣，取消後用到這期結束）' : '已到期'}${code ? `<br>你的訂閱編號：<b style="user-select:all">${code}</b>（換裝置用它登入）` : ''}<div class="row" style="margin-top:6px">${exp > Date.now() ? '' : '<button class="btn pri" type="button" onclick="PinganSync.ui(\'sub\')">重新訂閱</button>'}<button class="btn ghost" type="button" onclick="PinganSync.ui('portal')">管理／取消訂閱</button></div></div>`;
       if (PS.on() && exp === 0) return '';
+      if (SUB_MODE === 'shot') return `<div style="margin-top:10px;padding:10px;border-radius:10px;background:#fff7d6;border:1px solid #f2b705;font-size:14px">💳 <b>每月訂閱 NT$200</b>：到 Portaly 選「每月定額」200 元，扣款成功後在上方「上傳贊助截圖」，就解鎖 35 天；之後每月扣款通知再上傳一次就自動延長。不想續訂，到 Portaly 通知信按取消即可，到期自動恢復免費版。${exp > 1 ? `<br>📅 目前有效至 <b>${d(exp)}</b>` : ''}<div class="row" style="margin-top:6px"><a class="btn pri" href="${SPONSOR_URL}" target="_blank" rel="noopener" onclick="try{goatcounter.count({path:'sponsor'+location.pathname,title:'月訂閱贊助連結',event:true})}catch(e){}">前往每月定額贊助</a></div></div>`;
       return `<div style="margin-top:10px;padding:10px;border-radius:10px;background:#fff7d6;border:1px solid #f2b705;font-size:14px">💳 <b>每月訂閱 NT$200</b>：全系列小家教全部功能解鎖，可隨時取消（用到這期結束）。<div class="row" style="margin-top:6px"><button class="btn pri" type="button" onclick="PinganSync.ui('sub')">每月訂閱</button></div>${code && !PS.on() ? `<div style="margin-top:6px">已付款？用訂閱編號 <b style="user-select:all">${code}</b> 登入同步</div>` : ''}</div>`;
     },
     /** 解鎖頁用的小卡片 */

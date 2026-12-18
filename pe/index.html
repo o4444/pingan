@@ -9924,14 +9924,15 @@ async function unlockShot(inp) {
   inp.disabled = true; m.textContent = '⏳ AI 檢查截圖中，約 10～30 秒…';
   try {
     const image = await shrinkImage(f);
-    const r = await fetch(api + '/unlock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image }), signal: AbortSignal.timeout ? AbortSignal.timeout(90000) : undefined });
+    const r = await fetch(api + '/unlock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image, tok: localStorage.getItem('sync_tok') || '' }), signal: AbortSignal.timeout ? AbortSignal.timeout(90000) : undefined });
     const j = await r.json().catch(() => ({}));
     if (j.ok) {
-      localStorage.setItem('pe_pro', '1'); if (j.token) lsSet('pe_tok', j.token); uagSave('screenshot'); gcEv('unlock-shot', '截圖解鎖成功');
+      localStorage.setItem('pe_pro', '1'); if (j.token) lsSet('pe_tok', j.token); if (j.exp) localStorage.setItem('sync_exp', String(j.exp)); uagSave('screenshot'); gcEv('unlock-shot', '截圖解鎖成功');
       const sx = syncAfterShot(j);
+      const xn = j.exp ? `<br>📅 本月訂閱有效至 <b>${new Date(j.exp).toLocaleDateString('zh-TW')}</b>；下個月扣款後，再上傳一次扣款通知截圖就會延長 35 天。` : '';
       if (j.code) { try { localStorage.setItem('pe_code', j.code); } catch (e) {} m.innerHTML = `<span style="color:var(--ok)">✅ 確認贊助，解鎖成功！感謝支持。</span><br>你的<b>跨裝置解鎖碼</b>：<b style="font-family:monospace;font-size:18px">${esc(j.code)}</b><br><small>請截圖或抄下來；換手機或清除瀏覽資料後，在本頁輸入這組碼即可再次解鎖（也可在「學習紀錄 → 備份與換手機」查看）。</small>${sx}<div class="row"><button class="btn pri" onclick="essayHome()">開始寫考卷</button></div>`; return; }
-      if (sx) { m.innerHTML = '<span style="color:var(--ok)">✅ 確認贊助，解鎖成功！感謝支持。</span>' + sx + '<div class="row"><button class="btn pri" onclick="essayHome()">開始</button></div>'; return; }
-      m.innerHTML = '<span style="color:var(--ok)">✅ 確認贊助，解鎖成功！感謝支持。</span>'; setTimeout(() => essayHome(), 1200); return;
+      if (sx) { m.innerHTML = '<span style="color:var(--ok)">✅ 確認贊助，解鎖成功！感謝支持。</span>' + xn + sx + '<div class="row"><button class="btn pri" onclick="essayHome()">開始</button></div>'; return; }
+      m.innerHTML = '<span style="color:var(--ok)">✅ 確認贊助，解鎖成功！感謝支持。</span>' + xn; setTimeout(() => essayHome(), 1200); return;
     }
     if (j.member) { const si = document.getElementById('syncid'); if (si) { si.value = j.member; ujumpTo('synccard'); } }
     if (j.why) m.innerHTML = `<span style="color:var(--ng)">沒有通過：${j.why.map(esc).join('；')}。</span><br>請換一張清楚的「贊助成功」截圖再試；若確定已贊助，請私訊作者附上截圖，作者會給你解鎖碼。`;
