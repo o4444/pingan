@@ -144,6 +144,25 @@
       else if (act === 'del') { if (!confirm('確定刪除雲端上的學習資料與會員紀錄？這個動作無法復原；這台裝置上的資料不受影響。')) return; await PS.del(); const c = document.getElementById('synccard'); if (c) c.outerHTML = PS.card(); }
     },
   };
+  // 📢 改制預告：12/25 起改每月訂閱制（12/25 結束後自動消失；每天可關閉一次）
+  (function subNotice() {
+    const END = new Date('2026-12-26T00:00:00+08:00').getTime();
+    if (Date.now() >= END || !document.body) return;
+    const day = new Date().toISOString().slice(0, 10); if (ls.get('sync_ntc') === day) return;
+    const pro = !!ls.get('pe_pro'), left = Math.max(0, Math.ceil((END - Date.now()) / 864e5));
+    const b = document.createElement('div'); b.id = 'subnotice';
+    b.style.cssText = 'position:sticky;top:0;z-index:9990;background:#14213d;color:#fff;font-size:14px;line-height:1.5;padding:8px 36px 8px 12px;border-bottom:3px solid #f2b705';
+    const go = typeof window.unlockView === 'function' ? "unlockView();" : "location.href='https://portaly.cc/o4444/support';";
+    b.innerHTML = pro
+      ? `🏅 <b>你是創始會員！</b>12/25 起小家教改為每月訂閱制，<b style="color:#f2b705">已贊助的創始會員不受影響、永久不用月費</b>。謝謝你的支持 🙏`
+      : `📢 <b>12/25 起改為每月訂閱制（NT$200／月）</b>。12/25 前贊助解鎖＝<b style="color:#f2b705">創始會員，永久不用月費</b>；已贊助的創始會員不受影響。${left ? `（剩 ${left} 天）` : ''} <a href="javascript:void 0" id="subntcgo" style="color:#f2b705;font-weight:700;white-space:nowrap">現在解鎖 →</a>`;
+    const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', '關閉公告');
+    x.style.cssText = 'position:absolute;right:6px;top:6px;background:none;border:0;color:#fff;font-size:18px;cursor:pointer';
+    x.onclick = () => { ls.set('sync_ntc', day); b.remove(); gc('notice-close', '改制預告關閉'); };
+    b.appendChild(x); document.body.insertBefore(b, document.body.firstChild);
+    const a = document.getElementById('subntcgo'); if (a) a.onclick = () => { gc('notice-go', '改制預告點擊解鎖'); try { if (window.goatcounter) goatcounter.count({ path: 'sponsor' + location.pathname, title: '改制預告→贊助', event: true }); } catch (e) { } new Function(go)(); };
+    gc(pro ? 'notice-pro' : 'notice-show', pro ? '改制預告（創始會員）' : '改制預告顯示');
+  })();
   // 已登入：開頁時拉一次雲端資料（每 10 分鐘最多一次），之後每 5 分鐘、離開頁面時上傳
   if (PS.on()) {
     const last = +ls.get('sync_pull') || 0;
