@@ -2409,7 +2409,7 @@ async function unlockShot(inp) {
   inp.disabled = true; m.textContent = '⏳ AI 檢查截圖中，約 10～30 秒…';
   try {
     const image = await shrinkImage(f);
-    const r = await fetch(api + '/unlock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image }), signal: AbortSignal.timeout ? AbortSignal.timeout(90000) : undefined });
+    const r = await fetch(api + '/unlock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image, tok: localStorage.getItem('sync_tok') || '' }), signal: AbortSignal.timeout ? AbortSignal.timeout(90000) : undefined });
     const j = await r.json().catch(() => ({}));
     if (j.ok) { localStorage.setItem('pe_pro', '1'); if (j.token) localStorage.setItem('pe_tok', j.token); if (j.code) localStorage.setItem('pe_code', j.code); uagSave('screenshot'); gcEv('unlock-shot', '截圖解鎖成功');
       m.innerHTML = '<span style="color:var(--ok)">✅ 確認贊助，解鎖成功！感謝支持。</span>' + (j.code ? `<br>你的<b>跨裝置解鎖碼</b>：<b style="font-family:monospace;font-size:18px">${String(j.code).replace(/[<>&]/g, '')}</b><br><small>請截圖或抄下來；換手機後在解鎖頁輸入即可再次解鎖。</small>` : '') + syncAfterShot(j) + '<div class="row"><button class="btn pri" onclick="go(\'home\')">回首頁開始練習</button></div>'; return; }
@@ -2454,7 +2454,7 @@ function recApply() { const n = window._recPending; if (!n) return; S = Object.a
 let confirmReset = false;
 function records() {
   setNav('rec'); const t = S.total, v = S.variant, d = S.drill;
-  let h = `<h1>學習紀錄</h1><p class="sub">紀錄只存在這台裝置的瀏覽器裡，換手機或清除瀏覽資料就會歸零。</p>
+  let h = `<h1>學習紀錄</h1>${window.PinganSync ? PinganSync.recCard() : ''}
   <div class="stat"><div><b>${t.n}</b><small>總作答題數</small></div><div><b>${pct(t) ?? '—'}${t.n ? '%' : ''}</b><small>整體正確率</small></div><div><b>${pct(v) ?? '—'}${v.n ? '%' : ''}</b><small>變形題正確率（${v.n} 題）</small></div><div><b>${pct(d) ?? '—'}${d.n ? '%' : ''}</b><small>特訓正確率（${d.n} 題）</small></div></div>`;
   h += passPanel();
   h += `<div class="panel"><h2>各單元掌握度</h2>${Object.entries(UNITS).map(([k, u]) => { const p = pct(S.units[k]); return `<div class="lrow"><span>${u.icon} ${u.name}</span><div class="bar"><i style="width:${p || 0}%;background:${p === null ? '#ccc' : p >= 80 ? 'var(--ok)' : p >= 60 ? 'var(--hi)' : 'var(--ng)'}"></i></div><span>${p === null ? '未練習' : p + '%'}</span></div>`; }).join('')}</div>`;

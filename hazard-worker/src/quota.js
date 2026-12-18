@@ -27,6 +27,8 @@ export class PeQuota extends DurableObject {
       CREATE TABLE IF NOT EXISTS member (h TEXT PRIMARY KEY, devs TEXT, data TEXT, t INTEGER, src TEXT) WITHOUT ROWID;
       CREATE TABLE IF NOT EXISTS gmap (g TEXT PRIMARY KEY, h TEXT) WITHOUT ROWID;
       CREATE TABLE IF NOT EXISTS bug (id TEXT PRIMARY KEY, at INTEGER, ip TEXT, site TEXT, kind TEXT, text TEXT, contact TEXT, page TEXT, ctx TEXT, url TEXT, vw TEXT, ua TEXT, err TEXT, st INTEGER DEFAULT 0) WITHOUT ROWID;`);
+    // 免費 Google 會員：pro=0（只同步學習紀錄、不解鎖）；既有會員都是贊助者 pro=1
+    try { this.sql.exec("ALTER TABLE member ADD COLUMN pro INTEGER DEFAULT 1"); } catch { }
   }
   one(q, ...a) { return this.sql.exec(q, ...a).toArray()[0]; }
 
@@ -109,14 +111,17 @@ export class PeQuota extends DurableObject {
   }
 
   /** 會員（贊助編號／解鎖碼的雜湊）：跨裝置同步解鎖與學習資料；最多 MEMBER_DEVS 台裝置 */
-  memberAdd(h, src) { this.sql.exec("INSERT INTO member VALUES (?, '[]', NULL, 0, ?) ON CONFLICT DO NOTHING", h, src || ""); return true; }
+  memberAdd(h, src) { this.sql.exec("INSERT INTO member (h, devs, data, t, src) VALUES (?, '[]', NULL, 0, ?) ON CONFLICT DO NOTHING", h, src || ""); return true; }
+  memberAddFree(h) { this.sql.exec("INSERT INTO member (h, devs, data, t, src, pro) VALUES (?, '[]', NULL, 0, 'gfree', 0) ON CONFLICT DO NOTHING", h); return true; }
+  memberPro(h) { const r = this.one("SELECT pro FROM member WHERE h=?", h); return r ? r.pro !== 0 : null; }
+  memberSetPro(h) { this.sql.exec("UPDATE member SET pro=1, src=CASE WHEN src='gfree' THEN 'gfree+shot' ELSE src END WHERE h=?", h); return true; }
   memberHas(h) { return !!this.one("SELECT 1 AS x FROM member WHERE h=?", h); }
   usedHas(k) { return !!this.one("SELECT 1 AS x FROM used WHERE k=?", k); }
   memberLogin(h, dev, max) {
-    const r = this.one("SELECT devs, data, t FROM member WHERE h=?", h); if (!r) return { ok: false };
+    const r = this.one("SELECT devs, data, t, pro FROM member WHERE h=?", h); if (!r) return { ok: false };
     let devs = []; try { devs = JSON.parse(r.devs || "[]"); } catch { }
     if (dev && !devs.includes(dev)) { if (devs.length >= max) return { ok: false, full: true, n: devs.length }; devs.push(dev); this.sql.exec("UPDATE member SET devs=? WHERE h=?", JSON.stringify(devs), h); }
-    return { ok: true, data: r.data, t: r.t, n: devs.length };
+    return { ok: true, data: r.data, t: r.t, n: devs.length, pro: r.pro !== 0 };
   }
   memberGet(h) { const r = this.one("SELECT data, t FROM member WHERE h=?", h); return r ? { ok: true, data: r.data, t: r.t } : { ok: false }; }
   memberPut(h, data) { if (!this.memberHas(h)) return false; const t = Date.now(); this.sql.exec("UPDATE member SET data=?, t=? WHERE h=?", data, t, h); return t; }

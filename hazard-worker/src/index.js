@@ -324,6 +324,7 @@ async function handle(req, env) {
     if (route === "member" || route === "sync" || route === "gauth") return json(await memberRoute(env, route, body || {}));
     if (route === "redeem") {
       const ok = (await isAuthorCode(body.code)) || (await checkCode(env, body.code));
+      if (ok && body.tok) { try { const q = peStub(env); const [th, sg] = String(body.tok).split("."); if (q && th && sg && sg === (await q.memberSig(th)) && (await q.memberHas(th))) await q.memberSetPro(th); } catch { } }
       return json(ok ? { ok, token: await issueToken(env) } : { ok });
     }
 
@@ -379,7 +380,11 @@ async function handle(req, env) {
         const r = await run(env, stage, p, (t) => !!parseJSON(t));
         const u = await judgeUnlock(env, parseJSON(r.text), p.b64);
         if (!u.ok && u.again && u.oid) u.member = u.oid;
-        if (u.ok) { u.code = await makeCode(env); u.token = await issueToken(env); if (u.oid) { try { const q = peStub(env); if (q) { await q.memberAdd(await memHash(u.oid), "shot"); u.member = u.oid; } } catch { } } }
+        if (u.ok) { u.code = await makeCode(env); u.token = await issueToken(env); try { const q = peStub(env); if (q) {
+          const [th, sg] = String(body.tok || "").split("."); const h0 = th && sg && sg === (await q.memberSig(th)) && (await q.memberHas(th)) ? th : null;
+          if (h0) { await q.memberSetPro(h0); if (u.oid) await q.gSet("id:" + (await memHash(u.oid)), h0); u.upgraded = true; } // 已登入（例如免費 Google 帳號）：直接升級同一個帳號
+          else if (u.oid) { await q.memberAdd(await memHash(u.oid), "shot"); u.member = u.oid; }
+        } } catch { } }
         delete u.oid;
         await note([u.ok ? "pay" : "payx"]); // 贊助截圖驗證成功／失敗次數（儀表板「完成贊助」）
         return json(u);
@@ -701,7 +706,7 @@ const memHash = async (id) => sha("mem:" + memNorm(id));
 async function memberIn(env, q, h, dev) {
   const r = await q.memberLogin(h, dev, MEMBER_DEVS);
   if (!r.ok) return { ok: false, why: r.full ? `這個帳號已在 ${MEMBER_DEVS} 台裝置登入，請私訊作者重設裝置` : "登入失敗" };
-  return { ok: true, tok: h + "." + (await q.memberSig(h)), data: r.data || null, t: r.t || 0, n: r.n, g: await q.gHas(h), token: await issueToken(env) };
+  return { ok: true, tok: h + "." + (await q.memberSig(h)), data: r.data || null, t: r.t || 0, n: r.n, pro: r.pro, g: await q.gHas(h), token: r.pro ? await issueToken(env) : undefined };
 }
 /* Google ID token 驗證（Google 官方 tokeninfo 端點會檢查簽章與期限；這裡再核對 aud／iss） */
 const GOOGLE_CLIENT_ID = "1087015336343-662d4os0icf5tag8pn9pv432vl5sppnr.apps.googleusercontent.com";
@@ -720,7 +725,8 @@ async function memberRoute(env, route, b) {
   if (route === "member") {
     const id = String(b.id || "").trim(), dev = String(b.dev || "").slice(0, 40);
     if (memNorm(id).length < 6) return { ok: false, why: "請輸入完整的贊助編號或解鎖碼" };
-    const h = await memHash(id);
+    let h = await memHash(id);
+    const ah = await q.gGet("id:" + h); if (ah && (await q.memberHas(ah))) h = ah; // 已併入 Google 帳號的贊助編號
     if (!(await q.memberHas(h))) {
       // 以前用截圖解鎖過（伺服器有這筆贊助編號的紀錄），或是作者發的解鎖碼／截圖解鎖後拿到的 PE 碼
       const raw = id.replace(/\s/g, "");
@@ -740,8 +746,10 @@ async function memberRoute(env, route, b) {
       if (!h || !sig || sig !== (await q.memberSig(h)) || !(await q.memberHas(h))) return { ok: false, why: "請先重新輸入贊助編號登入，再綁定 Google" };
       await q.gSet(g, h); return { ok: true, linked: true };
     }
-    const h = await q.gGet(g);
-    if (!h || !(await q.memberHas(h))) return { ok: false, unlinked: true, why: "這個 Google 帳號還沒綁定贊助。請先用贊助編號或解鎖碼登入一次，再按「綁定 Google 帳號」，之後其他裝置就能直接用 Google 登入" };
+    let h = await q.gGet(g);
+    if (!h || !(await q.memberHas(h))) { // 沒綁贊助的 Google 帳號：開一個免費會員，只同步學習紀錄
+      h = await sha("gm:" + g); await q.memberAddFree(h); await q.gSet(g, h);
+    }
     return await memberIn(env, q, h, dev);
   }
   const [h, sig] = String(b.tok || "").split(".");
