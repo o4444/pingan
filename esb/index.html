@@ -2176,7 +2176,7 @@ function toolsView() { view = 'tools'; mock = null; drill = null; setNav('tools'
 let confirmReset = false;
 function records() {
   view = 'rec'; setNav('rec'); const t = S.total, v = S.variant, d = S.drill;
-  let h = `<h1>${L('r.h1')}</h1><p class="sub">${L('r.sub')}</p>
+  let h = `<h1>${L('r.h1')}</h1>${window.PinganSync ? PinganSync.recCard() : `<p class="sub">${L('r.sub')}</p>`}
   <div class="stat"><div><b>${t.n}</b><small>${L('r.total')}</small></div><div><b>${pct(t) ?? '—'}${t.n ? '%' : ''}</b><small>${L('r.acc')}</small></div><div><b>${pct(v) ?? '—'}${v.n ? '%' : ''}</b><small>${L('r.varAcc', { n: v.n })}</small></div><div><b>${pct(d) ?? '—'}${d.n ? '%' : ''}</b><small>${L('r.drillAcc', { n: d.n })}</small></div></div>`;
   h += `<div class="panel"><h2>${L('r.units')}</h2>${Object.entries(UNITS).map(([k, u]) => { const p = pct(S.units[k]); return `<div class="lrow"><span>${u.icon} ${u.name}</span><div class="bar"><i style="width:${p || 0}%;background:${p === null ? '#ccc' : p >= 80 ? 'var(--ok)' : p >= 60 ? 'var(--hi)' : 'var(--ng)'}"></i></div><span>${p === null ? L('r.untried') : p + '%'}</span></div>`; }).join('')}</div>`;
   const es = Object.entries(S.errs).filter(([k]) => ERR[k]).sort((a, b) => b[1] - a[1]);

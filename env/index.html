@@ -1985,7 +1985,7 @@ function toolsView() { mock = null; drill = null; setNav('tools'); $('#app').inn
 let confirmReset = false;
 function records() {
   setNav('rec'); const t = S.total, v = S.variant, d = S.drill;
-  let h = `<h1>學習紀錄</h1><p class="sub">紀錄只存在這台裝置的瀏覽器裡，換手機或清除瀏覽資料就會歸零。</p>
+  let h = `<h1>學習紀錄</h1>${window.PinganSync ? PinganSync.recCard() : ''}
   <div class="stat"><div><b>${t.n}</b><small>總作答題數</small></div><div><b>${pct(t) ?? '—'}${t.n ? '%' : ''}</b><small>整體正確率</small></div><div><b>${pct(v) ?? '—'}${v.n ? '%' : ''}</b><small>變形題正確率（${v.n} 題）</small></div><div><b>${pct(d) ?? '—'}${d.n ? '%' : ''}</b><small>特訓正確率（${d.n} 題）</small></div></div>`;
   h += `<div class="panel"><h2>各單元掌握度</h2>${Object.entries(UNITS).map(([k, u]) => { const p = pct(S.units[k]); return `<div class="lrow"><span>${u.icon} ${u.name}</span><div class="bar"><i style="width:${p || 0}%;background:${p === null ? '#ccc' : p >= 80 ? 'var(--ok)' : p >= 60 ? 'var(--hi)' : 'var(--ng)'}"></i></div><span>${p === null ? '未練習' : p + '%'}</span></div>`; }).join('')}</div>`;
   const es = Object.entries(S.errs).sort((a, b) => b[1] - a[1]);
