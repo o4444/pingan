@@ -220,11 +220,13 @@ async function handle(req, env) {
     if (env.OPENROUTER_API_KEY) available.push("openrouter");
     if (env.AI) available.push("cf");
 
+    // Portaly Payment 訂閱回呼（伺服器對伺服器；用 callbackSecret 驗簽，不走 CORS／App Token）
+    if (req.method === "POST" && url.pathname === "/pay/callback") return await payCallback(req, env);
     if (req.method === "GET" && url.pathname === "/providers") {
       return json({ providers: available });
     }
 
-    const route = url.pathname === "/grade" ? "grade" : url.pathname === "/analyze" ? "analyze" : url.pathname === "/unlock" ? "unlock" : url.pathname === "/ocr" ? "ocr" : url.pathname === "/redeem" ? "redeem" : url.pathname === "/member" ? "member" : url.pathname === "/sync" ? "sync" : url.pathname === "/gauth" ? "gauth" : url.pathname === "/model" ? "model" : url.pathname === "/report" ? "report" : url.pathname === "/bug" ? "bug" : "";
+    const route = url.pathname === "/grade" ? "grade" : url.pathname === "/analyze" ? "analyze" : url.pathname === "/unlock" ? "unlock" : url.pathname === "/ocr" ? "ocr" : url.pathname === "/redeem" ? "redeem" : url.pathname === "/member" ? "member" : url.pathname === "/sync" ? "sync" : url.pathname === "/gauth" ? "gauth" : url.pathname === "/pay/checkout" ? "paycheckout" : url.pathname === "/pay/portal" ? "payportal" : url.pathname === "/model" ? "model" : url.pathname === "/report" ? "report" : url.pathname === "/bug" ? "bug" : "";
     if (req.method !== "POST" || !route) {
       return json({ error: "not found" }, 404);
     }
@@ -273,8 +275,11 @@ async function handle(req, env) {
       return ok ? json({ ok: true, id: ok }) : json({ error: "too many", detail: "今天回報次數已達上限，謝謝你的幫忙！" }, 429);
     }
     let p, provider, stage = "main", grade = null, unlock = false, ocr = false, model = false;
-    if (route === "redeem" || route === "member" || route === "sync" || route === "gauth") {
+    if (route === "redeem" || route === "member" || route === "sync" || route === "gauth" || route === "paycheckout" || route === "payportal") {
       /* 下面限速後處理，避免被暴力猜碼 */
+    } else if (route === "unlock" && subCutoff(env)) {
+      // 改訂閱制之後：截圖解鎖（一次性贊助＝永久）停止受理
+      return json({ ok: false, why: "職安小家教已改為每月訂閱制，截圖解鎖已停止受理。請在解鎖頁按「每月訂閱」；改制前已贊助的朋友，請用贊助編號登入同步即可。" });
     } else if (route === "unlock" || route === "ocr") {
       const m = typeof body.image === "string" && body.image.length <= MAX_IMAGE_CHARS
         ? body.image.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/) : null;
@@ -322,6 +327,7 @@ async function handle(req, env) {
     }
 
     if (route === "member" || route === "sync" || route === "gauth") return json(await memberRoute(env, route, body || {}));
+    if (route === "paycheckout" || route === "payportal") return json(await payRoute(env, route, body || {}));
     if (route === "redeem") {
       const ok = (await isAuthorCode(body.code)) || (await checkCode(env, body.code));
       return json(ok ? { ok, token: await issueToken(env) } : { ok });
@@ -700,8 +706,9 @@ const memNorm = (id) => String(id || "").toUpperCase().replace(/[^A-Z0-9]/g, "")
 const memHash = async (id) => sha("mem:" + memNorm(id));
 async function memberIn(env, q, h, dev) {
   const r = await q.memberLogin(h, dev, MEMBER_DEVS);
+  if (!r.ok && r.expired) return { ok: false, expired: true, why: r.exp === 1 ? "還沒收到這筆訂閱的付款，付款完成後約 1 分鐘再試一次" : "訂閱已到期，續訂後就能繼續使用" };
   if (!r.ok) return { ok: false, why: r.full ? `這個帳號已在 ${MEMBER_DEVS} 台裝置登入，請私訊作者重設裝置` : "登入失敗" };
-  return { ok: true, tok: h + "." + (await q.memberSig(h)), data: r.data || null, t: r.t || 0, n: r.n, g: await q.gHas(h), token: await issueToken(env) };
+  return { ok: true, tok: h + "." + (await q.memberSig(h)), data: r.data || null, t: r.t || 0, n: r.n, exp: r.exp || 0, g: await q.gHas(h), token: await issueToken(env) };
 }
 /* Google ID token 驗證（Google 官方 tokeninfo 端點會檢查簽章與期限；這裡再核對 aud／iss） */
 const GOOGLE_CLIENT_ID = "1087015336343-662d4os0icf5tag8pn9pv432vl5sppnr.apps.googleusercontent.com";
@@ -714,6 +721,93 @@ async function googleSub(env, cred) {
     if (!aud.includes(j.aud) || !["accounts.google.com", "https://accounts.google.com"].includes(j.iss) || !(+j.exp * 1000 > Date.now()) || !j.sub) return null;
     return String(j.sub);
   } catch { return null; }
+}
+
+/* ===== 月訂閱（Portaly Payment）=====
+ * 原則：不偵測「退出」，而是每次扣款成功就把到期日往後延；沒扣款就自動到期。
+ * 需要的環境變數（Cloudflare 後台設定，金鑰只放 Secret）：
+ *   PORTALY_API_KEY（Secret，pcs_test_… 或 pcs_live_…）、PORTALY_CALLBACK_SECRET（Secret）、PORTALY_PLAN_ID（月費方案）
+ *   SUB_CUTOFF（選填，毫秒時間戳或 ISO 日期；過了之後截圖解鎖停止受理）、PORTALY_ALLOW_TEST=1（選填，接受測試模式回呼）
+ */
+const PORTALY_API = "https://portaly.ai/api/creator-subscription", SUB_GRACE = 3 * 864e5, SUB_MONTH = 31 * 864e5;
+const SITE_BASE = "https://o4444.github.io/pingan/";
+function subCutoff(env) { const c = env.SUB_CUTOFF; if (!c) return false; const t = /^\d+$/.test(String(c)) ? +c : Date.parse(c); return !!t && Date.now() > t; }
+function subCode() { const A = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", b = crypto.getRandomValues(new Uint8Array(12)); let s = ""; for (let i = 0; i < 12; i++) s += A[b[i] % A.length] + (i % 4 === 3 && i < 11 ? "-" : ""); return "SUB-" + s; }
+async function portaly(env, path, body) {
+  const r = await fetch(PORTALY_API + path, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + env.PORTALY_API_KEY }, body: JSON.stringify(body) });
+  let j = null; try { j = await r.json(); } catch { }
+  return { ok: r.ok, status: r.status, data: j && j.data, err: j && (j.error || j.message || j.code) };
+}
+async function payRoute(env, route, b) {
+  const q = peStub(env); if (!q) return { ok: false, why: "同步服務尚未啟用" };
+  if (!env.PORTALY_API_KEY || !env.PORTALY_PLAN_ID) return { ok: false, why: "月訂閱還沒開放，請稍後再試" };
+  const back = typeof b.back === "string" && b.back.startsWith(SITE_BASE) && b.back.length < 200 ? b.back.split(/[?#]/)[0] : SITE_BASE + "oshb/";
+  const [th, sig] = String(b.tok || "").split(".");
+  const h0 = th && sig && sig === (await q.memberSig(th)) ? th : null;
+  if (route === "payportal") {
+    if (!h0) return { ok: false, why: "請先登入同步" };
+    const sub = await q.subOf(h0); if (!sub) return { ok: false, why: "這個帳號沒有月訂閱紀錄（改制前的贊助者是永久解鎖，不用管理訂閱）" };
+    const r = await portaly(env, "/portal-sessions", { subscriptionId: sub.sid, returnUrl: back });
+    return r.ok && r.data && r.data.portalUrl ? { ok: true, url: r.data.portalUrl } : { ok: false, why: "暫時打不開訂閱管理頁，請稍後再試" };
+  }
+  // 建立結帳：已登入就續用同一個會員；沒登入就發一組新的訂閱編號（只存雜湊）
+  let h = h0, code = null;
+  if (h) { const e = await q.memberExp(h); if (e === 0) return { ok: false, why: "你是永久解鎖的贊助者，不需要訂閱 🙏" }; }
+  else { code = subCode(); h = await memHash(code); await q.subPending(h); }
+  const r = await portaly(env, "/checkout-sessions", {
+    planId: env.PORTALY_PLAN_ID,
+    successRedirectUrl: back + "?paid=1", cancelRedirectUrl: back + "#unlock",
+    callbackUrl: "https://" + (env.WORKER_HOST || "pingan.mrchenshenhao.workers.dev") + "/pay/callback",
+    metadata: { tracking: JSON.stringify({ h }) },
+  });
+  if (!r.ok || !r.data || !r.data.checkoutUrl) return { ok: false, why: r.status === 422 ? "這個訂閱方案目前沒有開放" : "暫時無法建立付款頁，請稍後再試" };
+  return { ok: true, url: r.data.checkoutUrl, code };
+}
+/* Portaly 回呼簽章 v1：HMAC-SHA256(secret, timestamp + "." + stableJson(body))，鍵用 localeCompare 排序 */
+function stableJson(v) {
+  if (Array.isArray(v)) return "[" + v.map((x) => (typeof x === "undefined" ? "null" : stableJson(x))).join(",") + "]";
+  if (v && typeof v === "object") return "{" + Object.entries(v).filter(([, x]) => typeof x !== "undefined").sort(([a], [b]) => a.localeCompare(b)).map(([k, x]) => JSON.stringify(k) + ":" + stableJson(x)).join(",") + "}";
+  return JSON.stringify(v);
+}
+async function portalySig(secret, ts, payload) {
+  const enc = new TextEncoder(), key = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return [...new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(ts + "." + stableJson(payload))))].map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+async function payCallback(req, env) {
+  const J = (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: { "Content-Type": "application/json" } });
+  if (!env.PORTALY_CALLBACK_SECRET) return J({ error: "not configured" }, 503);
+  const ev = req.headers.get("x-portaly-event"), ts = req.headers.get("x-portaly-timestamp"), sg = req.headers.get("x-portaly-signature");
+  if (!ev || !ts || !sg) return J({ error: "missing headers" }, 401);
+  const tt = Date.parse(ts); if (!tt || Math.abs(Date.now() - tt) > 5 * 60000) return J({ error: "stale" }, 401);
+  let b; try { b = JSON.parse(await req.text()); } catch { return J({ error: "bad json" }, 400); }
+  const want = await portalySig(env.PORTALY_CALLBACK_SECRET, ts, b);
+  let diff = want.length ^ sg.length; for (let i = 0; i < Math.min(want.length, sg.length); i++) diff |= want.charCodeAt(i) ^ sg.charCodeAt(i);
+  if (diff) return J({ error: "bad signature" }, 401);
+  if (b.event !== ev) return J({ error: "event mismatch" }, 401);
+  if (b.mode === "test" && env.PORTALY_ALLOW_TEST !== "1") return J({ ok: true, ignored: "test" });
+  const q = peStub(env); if (!q) return J({ error: "no store" }, 503);
+  const sid = b.subscriptionId || b.sessionId, at = (x) => Date.parse(x) || Date.now();
+  let h = sid ? await q.subH(sid) : null;
+  if (ev === "creator_subscription.checkout.completed") {
+    try { h = JSON.parse((b.metadata || {}).tracking || "{}").h || h; } catch { }
+    if (!h || !sid) return J({ ok: true, ignored: "no member" });
+    await q.subLink(sid, h); await q.subExtend(h, at(b.completedAt) + SUB_MONTH + SUB_GRACE);
+  } else if (!h) {
+    return J({ ok: true, ignored: "unknown subscription" });
+  } else if (ev === "creator_subscription.payment.succeeded") {
+    await q.subExtend(h, (b.nextBillingAt ? at(b.nextBillingAt) : at(b.chargedAt) + SUB_MONTH) + SUB_GRACE); await q.subSet(sid, "active");
+  } else if (ev === "creator_subscription.payment.failed") {
+    await q.subSet(sid, "past_due"); // 不動到期日：寬限期內還能用，三次失敗 Portaly 會送 canceled
+  } else if (ev === "creator_subscription.cancel_requested") {
+    await q.subSet(sid, "cancel_requested"); // 用到這期結束
+  } else if (ev === "creator_subscription.active") {
+    await q.subSet(sid, "active");
+  } else if (ev === "creator_subscription.canceled") {
+    await q.subSet(sid, "canceled"); await q.subEnd(h, b.cancelEffectiveAt ? at(b.cancelEffectiveAt) : Date.now());
+  } else if (ev === "creator_subscription.payment.refunded") {
+    await q.subEnd(h, Date.now());
+  }
+  return J({ ok: true });
 }
 async function memberRoute(env, route, b) {
   const q = peStub(env); if (!q) return { ok: false, why: "同步服務尚未啟用" };

@@ -26,7 +26,10 @@ export class PeQuota extends DurableObject {
       CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT) WITHOUT ROWID;
       CREATE TABLE IF NOT EXISTS member (h TEXT PRIMARY KEY, devs TEXT, data TEXT, t INTEGER, src TEXT) WITHOUT ROWID;
       CREATE TABLE IF NOT EXISTS gmap (g TEXT PRIMARY KEY, h TEXT) WITHOUT ROWID;
+      CREATE TABLE IF NOT EXISTS subs (sid TEXT PRIMARY KEY, h TEXT, st TEXT, t INTEGER) WITHOUT ROWID;
       CREATE TABLE IF NOT EXISTS bug (id TEXT PRIMARY KEY, at INTEGER, ip TEXT, site TEXT, kind TEXT, text TEXT, contact TEXT, page TEXT, ctx TEXT, url TEXT, vw TEXT, ua TEXT, err TEXT, st INTEGER DEFAULT 0) WITHOUT ROWID;`);
+    // 訂閱制：exp＝到期時間（毫秒）；0＝永久（改制前的贊助者、作者解鎖碼）
+    try { this.sql.exec("ALTER TABLE member ADD COLUMN exp INTEGER DEFAULT 0"); } catch { }
   }
   one(q, ...a) { return this.sql.exec(q, ...a).toArray()[0]; }
 
@@ -109,16 +112,28 @@ export class PeQuota extends DurableObject {
   }
 
   /** 會員（贊助編號／解鎖碼的雜湊）：跨裝置同步解鎖與學習資料；最多 MEMBER_DEVS 台裝置 */
-  memberAdd(h, src) { this.sql.exec("INSERT INTO member VALUES (?, '[]', NULL, 0, ?) ON CONFLICT DO NOTHING", h, src || ""); return true; }
+  memberAdd(h, src) { this.sql.exec("INSERT INTO member (h, devs, data, t, src) VALUES (?, '[]', NULL, 0, ?) ON CONFLICT DO NOTHING", h, src || ""); return true; }
   memberHas(h) { return !!this.one("SELECT 1 AS x FROM member WHERE h=?", h); }
   usedHas(k) { return !!this.one("SELECT 1 AS x FROM used WHERE k=?", k); }
   memberLogin(h, dev, max) {
-    const r = this.one("SELECT devs, data, t FROM member WHERE h=?", h); if (!r) return { ok: false };
+    const r = this.one("SELECT devs, data, t, exp FROM member WHERE h=?", h); if (!r) return { ok: false };
+    if (r.exp && r.exp < Date.now()) return { ok: false, expired: true, exp: r.exp };
     let devs = []; try { devs = JSON.parse(r.devs || "[]"); } catch { }
     if (dev && !devs.includes(dev)) { if (devs.length >= max) return { ok: false, full: true, n: devs.length }; devs.push(dev); this.sql.exec("UPDATE member SET devs=? WHERE h=?", JSON.stringify(devs), h); }
-    return { ok: true, data: r.data, t: r.t, n: devs.length };
+    return { ok: true, data: r.data, t: r.t, n: devs.length, exp: r.exp || 0 };
   }
-  memberGet(h) { const r = this.one("SELECT data, t FROM member WHERE h=?", h); return r ? { ok: true, data: r.data, t: r.t } : { ok: false }; }
+  memberGet(h) { const r = this.one("SELECT data, t, exp FROM member WHERE h=?", h); return r ? { ok: true, data: r.data, t: r.t, exp: r.exp || 0 } : { ok: false }; }
+  /** 訂閱：新開待付款會員（exp=1 代表尚未付款，登入會被擋） */
+  subPending(h) { this.sql.exec("INSERT INTO member (h, devs, data, t, src, exp) VALUES (?, '[]', NULL, 0, 'sub', 1) ON CONFLICT DO NOTHING", h); return true; }
+  memberExp(h) { const r = this.one("SELECT exp FROM member WHERE h=?", h); return r ? (r.exp || 0) : null; }
+  /** 延長到 until（只會往後延，不會縮短；永久會員不動） */
+  subExtend(h, until) { this.sql.exec("UPDATE member SET exp=? WHERE h=? AND exp<>0 AND exp<?", until, h, until); return this.memberExp(h); }
+  /** 結束訂閱：到期日改成 until（只會提早；永久會員不動） */
+  subEnd(h, until) { this.sql.exec("UPDATE member SET exp=? WHERE h=? AND exp<>0 AND exp>?", Math.max(1, until), h, until); return this.memberExp(h); }
+  subLink(sid, h) { this.sql.exec("INSERT INTO subs VALUES (?, ?, 'active', ?) ON CONFLICT(sid) DO UPDATE SET h=excluded.h", sid, h, Date.now()); return true; }
+  subH(sid) { return (this.one("SELECT h FROM subs WHERE sid=?", sid) || {}).h || null; }
+  subSet(sid, st) { this.sql.exec("UPDATE subs SET st=?, t=? WHERE sid=?", st, Date.now(), sid); return true; }
+  subOf(h) { return this.one("SELECT sid, st FROM subs WHERE h=? ORDER BY t DESC", h) || null; }
   memberPut(h, data) { if (!this.memberHas(h)) return false; const t = Date.now(); this.sql.exec("UPDATE member SET data=?, t=? WHERE h=?", data, t, h); return t; }
   memberDevReset(h) { this.sql.exec("UPDATE member SET devs='[]' WHERE h=?", h); return true; }
   memberDel(h) { this.sql.exec("DELETE FROM member WHERE h=?", h); this.sql.exec("DELETE FROM gmap WHERE h=?", h); return true; }
