@@ -1956,21 +1956,21 @@ function passStats() {
 const lvColor = a => a === null ? '#c4c9d4' : a >= 0.8 ? '#1e9e54' : a >= 0.6 ? '#f2b705' : '#d64545';
 function mindMap(ps) {
   // 左半：學科（官方題庫各工作項目）；右半：術科計算各單元＋考點
-  const W = 400, H = 380, cx = 200, cy = 190, nodes = [];
+  const W = 400, H = 400, cx = 200, cy = 200, nodes = [];
   const SN = { s1: '相關法規', s2: '計畫及管理', s3: '專業課程', c1: '共同・職安', c2: '工作倫理', c3: '環境保護', c4: '節能減碳' };
   const left = ps.secs.map(s => ({ t: SN[s.k] || s.name, a: s.acc, go: `bkStart('${s.k}','rand')`, kids: [] }));
   const right = Object.entries(UNITS).filter(([k]) => k !== 'concept').map(([k, u]) => {
     const kids = u.gens.filter(g => S.gens[g] && S.gens[g].n).map(g => ({ t: (S.gens[g].t || g).slice(0, 6), a: S.gens[g].c / S.gens[g].n }));
-    const p = S.units[k] && S.units[k].n ? S.units[k].c / S.units[k].n : null; return { t: u.name, a: p, go: `startUnit('${k}')`, kids };
+    const p = S.units[k] && S.units[k].n ? S.units[k].c / S.units[k].n : null; const UN = { vent: '通風換氣', noise: '噪音', chem: '化學品粉塵', heat: '溫熱環境', stat: '職災統計', mech: '機械電氣', memo: '數據背誦' }; return { t: UN[k] || u.name, a: p, go: `startUnit('${k}')`, kids };
   });
-  const place = (arr, a0, a1) => arr.forEach((n, i) => { const a = a0 + (a1 - a0) * (i + 0.5) / arr.length; n.x = cx + 105 * Math.cos(a); n.y = cy + 105 * Math.sin(a); n.kids.forEach((k, j) => { const b = a + ((j + 0.5) / n.kids.length - 0.5) * ((a1 - a0) / arr.length) * 0.9; k.x = cx + 160 * Math.cos(b); k.y = cy + 160 * Math.sin(b); }); nodes.push(n); });
-  place(left, Math.PI * 0.58, Math.PI * 1.42); place(right, -Math.PI * 0.42, Math.PI * 0.42);
+  const place = (arr, a0, a1) => arr.forEach((n, i) => { const a = a0 + (a1 - a0) * (i + 0.5) / arr.length; n.a0 = a; n.x = cx + 125 * Math.cos(a); n.y = cy + 125 * Math.sin(a); n.kids.forEach((k, j) => { const b = a + ((j + 0.5) / n.kids.length - 0.5) * ((a1 - a0) / arr.length) * 0.85; k.x = cx + 170 * Math.cos(b); k.y = cy + 170 * Math.sin(b); }); nodes.push(n); });
+  place(left, Math.PI * 0.64, Math.PI * 1.36); place(right, -Math.PI * 0.36, Math.PI * 0.36);
   const esc = t => String(t).replace(/[<>&"]/g, '');
   let g = '';
   nodes.forEach(n => { g += `<line x1="${cx}" y1="${cy}" x2="${n.x}" y2="${n.y}" stroke="#c9d1e3" stroke-width="2"/>`; n.kids.forEach(k => { g += `<line x1="${n.x}" y1="${n.y}" x2="${k.x}" y2="${k.y}" stroke="#e3e6ee"/>`; }); });
   nodes.forEach(n => { n.kids.forEach(k => { g += `<circle cx="${k.x}" cy="${k.y}" r="5" fill="${lvColor(k.a)}"><title>${esc(k.t)} ${Math.round(k.a * 100)}%</title></circle>`; });
-    g += `<g style="cursor:pointer" onclick="${n.go}"><circle cx="${n.x}" cy="${n.y}" r="13" fill="${lvColor(n.a)}" stroke="#fff" stroke-width="2"/><text x="${n.x}" y="${n.y + 25}" font-size="10" text-anchor="middle" fill="#14213d" font-weight="700">${esc(n.t.slice(0, 6))}</text></g>`; });
-  g += `<circle cx="${cx}" cy="${cy}" r="30" fill="#14213d"/><text x="${cx}" y="${cy - 2}" font-size="11" fill="#fff" text-anchor="middle">職安乙級</text><text x="${cx}" y="${cy + 13}" font-size="10" fill="#f2b705" text-anchor="middle">${ps.score} 分</text>`;
+    g += `<g style="cursor:pointer" onclick="${n.go}"><circle cx="${n.x}" cy="${n.y}" r="13" fill="${lvColor(n.a)}" stroke="#fff" stroke-width="2"/><text x="${n.x - 17 * Math.cos(n.a0)}" y="${n.y - 17 * Math.sin(n.a0) + 3.5}" font-size="10" text-anchor="${Math.cos(n.a0) < 0 ? 'start' : 'end'}" fill="#14213d" font-weight="700" stroke="#fff" stroke-width="3" paint-order="stroke">${esc(n.t.slice(0, 6))}</text></g>`; });
+  g += `<circle cx="${cx}" cy="${cy}" r="28" fill="#14213d"/><text x="${cx}" y="${cy - 2}" font-size="11" fill="#fff" text-anchor="middle">職安乙級</text><text x="${cx}" y="${cy + 13}" font-size="10" fill="#f2b705" text-anchor="middle">${ps.score} 分</text>`;
   g += `<text x="8" y="16" font-size="10" fill="#3d4a66">學科（官方題庫）</text><text x="${W - 8}" y="16" font-size="10" fill="#3d4a66" text-anchor="end">術科計算</text>`;
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:460px;display:block;margin:0 auto" role="img" aria-label="弱點心智圖">${g}</svg>`;
 }
