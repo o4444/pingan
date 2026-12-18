@@ -306,7 +306,7 @@ html.wkon,html.wkon body{overflow:hidden}
 </head>
 <body>
 <header><div class="hwrap"><div class="logo" onclick="go('home')">⛑️ 職安乙級陪考小家教 <span class="tag">BETA</span></div>
-<nav><button data-v="home" onclick="go('home')">練習・模考</button><button data-v="drive" onclick="driveHome();gcEv('nav-drive','導覽列行車模式')">🚗 行車</button><button data-v="work" onclick="wkHome();gcEv('nav-work','導覽列認真工作')">💼 認真工作</button><button data-v="sleep" onclick="sleepHome();gcEv('nav-sleep','導覽列睡前故事')">🌙 睡前</button><button data-v="tools" onclick="go('tools')">計算工具</button><button data-v="rec" onclick="go('rec')">學習紀錄</button></nav></div><div class="stripe"></div></header>
+<nav><button data-v="home" onclick="go('home')">練習・模考</button><button data-v="drive" onclick="driveHome();gcEv('nav-drive','導覽列行車模式')">🚗 行車</button><button data-v="work" onclick="wkHome();gcEv('nav-work','導覽列認真工作')">💼 認真工作</button><button data-v="sleep" onclick="sleepHome();gcEv('nav-sleep','導覽列睡前故事')">🌙 睡前</button><button data-v="rec" onclick="go('rec')">學習紀錄</button></nav></div><div class="stripe"></div></header>
 <main id="app"></main>
 <!--SERIES-START-->
 <style>
@@ -2007,7 +2007,9 @@ function home() {
     h += `<button class="ucard" onclick="startUnit('${k}')"><span class="ic">${u.icon}</span><b>${u.name}</b><small>${k === 'concept' ? nCon + ' 題' : k === 'memo' ? MEMO.length + ' 題・附圖解' + (isPro() ? '（已解鎖）' : '') : u.gens.length + ' 種題型'}${p !== null ? ` · 正確率 ${p}%（${S.units[k].n} 題）` : ' · 尚未練習'}</small><div class="bar"><i style="width:${p || 0}%"></i></div></button>`;
   }
   h += `<button class="ucard yel" onclick="startUnit('all')"><span class="ic">🎲</span><b>綜合隨機</b><small>所有考點混著出</small></button>
-  <button class="ucard dark" onclick="startMock()"><span class="ic">📝</span><b>模擬考 10 題</b><small>選好再按下一題・可回頭改・計時</small></button>
+  <button class="ucard dark" onclick="bkLoad().then(bkMock).catch(()=>alert('題庫載入失敗，請檢查網路'))"><span class="ic">📝</span><b>學科模擬考（比照正式考試）</b><small>80 題：單選 60＋複選 20・100 分鐘・60 分及格</small></button>
+  <button class="ucard dark" onclick="sMock()"><span class="ic">✍️</span><b>術科模擬考（比照正式考試）</b><small>10 題組・每題組 10 分・100 分鐘・附考場計算機</small></button>
+  <button class="ucard" onclick="startMock()"><span class="ic">⚡</span><b>隨堂小考 10 題</b><small>計算＋觀念・選擇題・不限時，快速驗收</small></button>
   <button class="ucard" onclick="driveHome()" style="border:2px solid #f5b700"><span class="ic">🚗</span><b>行車模式</b><small>用聽的練背誦與觀念題，開口作答${isPro() ? '' : '・每天免費 ' + DV_FREE + ' 題'}</small></button>
   <button class="ucard" onclick="gcEv('unlock-home','首頁贊助解鎖卡');unlockView()" style="border:2px solid #1a8f4c"><span class="ic">🔓</span><b>${isPro() ? '已解鎖・感謝贊助' : '贊助解鎖・上傳截圖或輸入解鎖碼'}</b><small>${isPro() ? '換手機時在這裡重新輸入解鎖碼' : '200 元起一次贊助，沒有使用期限；圖解與行車模式不限次'}</small></button></div>`;
   const w = weakHtml(); if (w) h += `<div class="panel" style="margin-top:16px"><h2>📌 下次建議複習</h2>${w}</div>`;
@@ -2098,10 +2100,17 @@ function answer(i) {
   const st4 = drill
     ? `<div class="panel"><div class="stage" style="margin:0"><h3><span>階段四</span>${o.correct ? '繼續特訓' : '馬上再練一次'}</h3><p style="margin:0 0 6px">${o.correct ? '答對了，下一題繼續。' : '下一題是同一個考點、同一種出法的變形題，只換數字。'}　這個考點目前：${genProg(cur.gen) || '—'}（連續答對 2 次＝已掌握）</p><div class="row"><button class="btn yel" onclick="drillNext()">▶ 下一題（${drill.i + 2 > drill.queue.length ? '看結果' : (drill.i + 2) + '/' + drill.queue.length}）</button><button class="btn ghost" onclick="go('home')">結束特訓</button></div></div></div>`
     : `<div class="panel"><div class="stage" style="margin:0"><h3><span>階段四</span>變形題刻意練習</h3><p style="margin:0 0 6px">同一個考點、換一組數據再做一次，確認是真的學會。</p><div class="row"><button class="btn yel" onclick="variant()">▶ 來一題變形題</button>${REV[cur.gen] ? `<button class="btn" onclick="revQ()">${cur.keep && cur.keep.rev ? '↩ 回到正向題' : '🔁 反向題（反求另一個量）'}</button>` : ''}<button class="btn" onclick="isVariant=false;next()">換一個考點</button>${!o.correct ? `<button class="btn" style="border-color:#7a3cd6;color:#7a3cd6" onclick="startDrillType('${o.type}')">🎯 針對「${o.type}」特訓</button>` : ''}<button class="btn ghost" onclick="go('home')">回首頁</button></div></div></div>`;
-  $('#fb').innerHTML = feedback(cur, i) + st4;
+  $('#fb').innerHTML = feedback(cur, i) + toolTie(cur) + st4;
   $('#fb').scrollIntoView({ behavior: 'smooth', block: 'start' });
   if (o.correct) say(isVariant ? 'clap' : 'thumb', isVariant ? '變形題也答對了，這個考點越來越穩！' : '答對了！先別急著認定學會，<b>變形題</b>也對才算數。', drill ? [['▶ 下一題', 'drillNext()']] : [['▶ 變形題', 'variant()']]);
   else say('pointup', `這題是「<b>${o.type}</b>」。${o.why}<br>往下看正確答案與關鍵公式，完整解析可以點開。`, drill ? [['▶ 下一題', 'drillNext()']] : [['▶ 變形題', 'variant()'], ['🎯 同類錯誤特訓', `startDrillType('${o.type}')`]]);
+}
+
+/* 🧰 計算工具拆進計算題：答完後可展開對應工具驗算、換數字試試（不再放導覽列） */
+const GEN_TOOL = { liftSling: 'sling', craneBoom: 'boom', shock: 'shock', noiseT: 'noise', noiseDose: 'noise', noiseTWA: 'noise', noiseAdd: 'noise', chemPPM: 'ppm', chemMix: 'mix', solventAllow: 'mix', heat: 'wbgt', heatTWA: 'wbgt', statFR: 'stat', statSR: 'stat', statFSI: 'stat', statKR: 'stat', ventHood: 'hood', ventQ: 'hood' };
+function toolTie(q) {
+  const k = GEN_TOOL[q && q.gen]; if (!k || !TOOLS[k]) return '';
+  return `<div class="panel"><details ontoggle="if(this.open&&!this.dataset.on){this.dataset.on=1;curTool='${k}';this.querySelector('.tt').innerHTML=toolsHtml();calcRun();gcEv('tool-tie-${k}','計算題內工具 ${TOOLS[k].name}')}"><summary style="cursor:pointer;font-weight:700">🧰 用「${TOOLS[k].name}」計算工具驗算、換數字試試</summary><div class="tt"></div></details></div>`;
 }
 function markOpts(q, i) { document.querySelectorAll('.opt').forEach((b, j) => { b.disabled = true; if (q.opts[j].correct) b.classList.add('ok'); else if (j === i) b.classList.add('ng'); }); }
 
@@ -2138,6 +2147,55 @@ function card(q, o) {
 }
 
 // ---------- 模擬考 ----------
+
+/* ✍️ 術科模擬考：比照技檢中心乙級術科電腦測試（10 題組、每題組 10 分、100 分鐘、60 分及格）
+ * 本站題組＝2 小題各 5 分：計算題（附考場計算機）與法規數據題，直接輸入數值作答，交卷才公布答案 */
+let TS = null, tsTick = null;
+const tsNum = t => { const m = String(t).replace(/<[^>]+>/g, '').replace(/,/g, '').match(/-?\d+(?:\.\d+)?/); return m ? +m[0] : null; };
+const tsUnit = t => String(t).replace(/<[^>]+>/g, '').replace(/,/g, '').replace(/^[^\d-]*-?\d+(?:\.\d+)?\s*/, '').trim().slice(0, 12);
+function tsItem(gen) {
+  for (let k = 0; k < 12; k++) {
+    const q = makeQuestion(gen), c = q.opts.find(o => o.correct); const v = c && tsNum(c.text);
+    if (v === null || q.opts.filter(o => tsNum(o.text) === v).length > 1) { if (gen === 'memo') continue; else return null; }
+    return { q, v, unit: tsUnit(c.text), ans: '' };
+  }
+  return null;
+}
+function sMock() {
+  setNav('mock'); drill = null; mock = null;
+  const calcUnits = Object.entries(UNITS).filter(([k]) => !['concept', 'memo'].includes(k)), groups = [];
+  const units = shuffle(calcUnits.slice()).slice(0, 5);
+  for (const [k, u] of units) { const gs = shuffle(u.gens.slice()); const it = []; for (const g of gs.concat(gs)) { const x = tsItem(g); if (x) it.push(x); if (it.length === 2) break; } if (it.length === 2) groups.push({ t: `${u.icon} ${u.name}（計算）`, calc: true, it }); }
+  while (groups.length < 10) { const it = []; while (it.length < 2) { const x = tsItem('memo'); if (x) it.push(x); } groups.push({ t: '📏 法規數據', calc: false, it }); }
+  TS = { g: shuffle(groups), i: 0, t0: Date.now(), end: Date.now() + 100 * 60000 };
+  clearInterval(tsTick); tsTick = setInterval(() => { if (!TS) return clearInterval(tsTick); const e = document.getElementById('tsT'); const left = TS.end - Date.now(); if (left <= 0) { tsEnd(true); return; } if (e) e.textContent = '⏱ 剩 ' + mmss(left); }, 1000);
+  tsShow(); gcEv('smock-start', '術科模擬考開始');
+  say('cross', '術科模擬考開始！比照正式考試：<b>10 題組、每題組 10 分、100 分鐘</b>。直接輸入數值，交卷後才公布答案。');
+}
+function tsSave() { if (!TS) return; document.querySelectorAll('.tsin').forEach(el => { const [a, b] = el.dataset.k.split('-').map(Number); TS.g[a].it[b].ans = el.value.trim(); }); }
+function tsShow() {
+  const G0 = TS.g[TS.i], done = TS.g.filter(g => g.it.every(x => x.ans !== '')).length;
+  $('#app').innerHTML = `<div class="prog"><i style="width:${done * 10}%"></i></div><div class="panel"><div class="badges"><span class="bd lv">第 ${TS.i + 1} / 10 題組（10 分）</span><span class="bd" id="tsT">⏱ 剩 ${mmss(TS.end - Date.now())}</span><span class="bd">已完成 ${done} / 10</span></div>
+  <h2 style="margin:6px 0">${G0.t}</h2>${G0.it.map((x, j) => `<div class="stage"><h3><span>(${j + 1})</span>5 分</h3><div class="stem">${x.q.stem}</div><label style="display:flex;gap:8px;align-items:center;margin-top:8px">答：<input class="tsin" data-k="${TS.i}-${j}" value="${String(x.ans).replace(/"/g, '')}" inputmode="decimal" placeholder="輸入數值" style="flex:1;min-width:0;font:inherit;font-size:18px;padding:10px;border:2px solid var(--line);border-radius:10px" oninput="tsSave()"><b>${x.unit}</b></label></div>`).join('')}
+  ${G0.calc ? calcBox() : ''}
+  <div class="row"><button class="btn" onclick="tsGo(-1)" ${TS.i ? '' : 'disabled'}>◀ 上一題組</button><button class="btn pri" onclick="tsGo(1)">${TS.i === 9 ? '交卷 ✔' : '下一題組 ▶'}</button></div>
+  <div class="row" style="flex-wrap:wrap;gap:6px">${TS.g.map((g, k) => `<button class="btn ${k === TS.i ? 'pri' : 'ghost'}" style="min-width:44px;padding:6px 10px" onclick="tsSave();TS.i=${k};tsShow()">${k + 1}${g.it.every(x => x.ans !== '') ? '✓' : ''}</button>`).join('')}</div>
+  <div class="row"><button class="btn ghost" onclick="tsEnd()">交卷</button><button class="btn ghost" onclick="if(confirm('放棄這次模擬考？')){TS=null;clearInterval(tsTick);go('home')}">放棄</button></div></div>`;
+  window.scrollTo(0, 0);
+}
+function tsGo(d) { tsSave(); if (d > 0 && TS.i === 9) return tsEnd(); TS.i = Math.max(0, Math.min(9, TS.i + d)); tsShow(); }
+function tsOk(x) { const a = tsNum(x.ans); if (a === null) return false; const v = x.v; return Math.abs(a - v) <= Math.max(Math.abs(v) * 0.02, 0.011); }
+function tsEnd(timeout) {
+  if (!TS) return; tsSave();
+  if (!timeout) { const un = TS.g.reduce((n, g) => n + g.it.filter(x => x.ans === '').length, 0); if (un && !confirm(`還有 ${un} 小題沒作答，確定交卷？`)) return; }
+  clearInterval(tsTick); const T = TS; TS = null;
+  let sc = 0; T.g.forEach(g => g.it.forEach(x => { x.ok = tsOk(x); if (x.ok) sc += 5; rec(x.q, x.ok, '', { variant: false, drill: false }); }));
+  const used = Math.min(Date.now() - T.t0, 100 * 60000);
+  $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">✍️ 術科模擬考成績</h1><div class="verdict ${sc >= 60 ? 'ok' : 'ng'}" style="font-size:22px">${sc} 分　${sc >= 60 ? '✔ 及格' : '✘ 未達 60 分'}</div><p class="sub">${timeout ? '時間到自動交卷。' : ''}作答時間 ${mmss(used)}／100 分鐘。正式考試題組還有問答、填充、列舉題，本模擬以計算與法規數據為主，記得搭配觀念題與官方題庫練習。</p>
+  ${T.g.map((g, k) => `<div class="stage"><h3><span>第 ${k + 1} 題組</span>${g.t}・${g.it.filter(x => x.ok).length * 5} / 10 分</h3>${g.it.map((x, j) => `<div style="margin:6px 0;padding:8px;border-radius:8px;background:${x.ok ? '#eafaf0' : '#fdecec'}"><div style="font-size:14px">${x.q.stem}</div><div>你的答案：<b>${x.ans || '（未作答）'}</b> ${x.unit}　正確：<b>${x.v}</b> ${x.unit} ${x.ok ? '✔' : '✘'}</div>${x.q.formula && x.q.formula.expr && x.q.formula.expr !== '—' ? `<div class="formula" style="font-size:13px">${x.q.formula.expr}</div>` : ''}</div>`).join('')}</div>`).join('')}
+  <div class="row"><button class="btn pri" onclick="sMock()">再考一次</button><button class="btn" onclick="go('home')">回首頁</button></div></div>` + sponsor();
+  window.scrollTo(0, 0); gcEv('smock-end', '術科模擬考交卷'); say(sc >= 60 ? 'clap' : 'pointup', sc >= 60 ? `術科模擬 ${sc} 分，及格！` : `術科模擬 ${sc} 分，看下面紅色的題目，回單元再練一下。`);
+}
 let mockTick = null;
 function startMock() {
   setNav('mock'); drill = null;
