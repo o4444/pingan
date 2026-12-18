@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#14213d"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="description" content="職安乙級（職業安全衛生管理乙級）免費陪考網頁：計算題隨機出題、錯誤診斷、三段式解析、變形題與錯題特訓。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="職安乙級 AI 陪考小家教">
@@ -306,6 +307,11 @@ html.wkon,html.wkon body{overflow:hidden}
 #slp .ctl{display:flex;gap:10px;justify-content:center;padding-bottom:16px}#slp .ctl button{background:#151d38;color:#dfe5f5;border:1px solid #2a3a6e;border-radius:999px;font-size:18px;padding:12px 18px;font-family:inherit}
 #slp .src{font-size:12px;color:#5f6a8a}#slp .src a{color:#7f8db8}
 .logo .brand{font-weight:900;letter-spacing:.5px}
+.expl{margin:10px 0;padding:12px;border-radius:12px;background:#f4efff;border:2px solid #c9b6f2;line-height:1.7;font-size:15px}.expl small{display:block;margin-top:6px;color:var(--mute);font-size:12px}
+body.exam header,body.exam #subnotice,body.exam .tutor,body.exam .series,body.exam .spon,body.exam .foot,body.exam #pinganTools,body.exam #pinganFbCard,body.exam #fbk,body.exam .prog{display:none!important}
+body.exam{background:#dfe4ea}body.exam #app{max-width:1000px;padding-top:78px}body.exam #app .panel{border-radius:4px;border:1px solid #9aa5b4;box-shadow:none}
+#exbar{position:fixed;top:0;left:0;right:0;z-index:99990;background:#1f3b63;color:#fff;font-size:14px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;padding:8px 14px;border-bottom:3px solid #0f2340}#exbar .t{color:#ffd24d;font-weight:700}
+body.exam .bkgrid[open] div{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
 </style>
 </head>
 <body>
@@ -1928,7 +1934,7 @@ setTimeout(() => { const im = $('#timg'); if (im) im.onclick = tutorToggle; }, 0
 setTimeout(() => { const a = $('#app'), t = $('#tutor'); if (!a || !t) return; const io = window.IntersectionObserver ? new IntersectionObserver(es => t.classList.toggle('hidec', es.some(e => e.isIntersecting))) : null; const f = () => { t.classList.toggle('hide', !!a.querySelector('.unlock')); t.classList.remove('hidec'); if (!io) return; io.disconnect(); const c = a.querySelector('#calcOut'); if (c) io.observe(c.parentElement || c); }; new MutationObserver(f).observe(a, { childList: true }); f(); }, 0);
 
 function setNav(v) { if (v !== 'sleep' && typeof slStop === 'function') slStop(); if (v === 'mock') v = 'home'; document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
-function go(v) { if (typeof dvStop === 'function') { dvStop(); DV = null; } if (typeof bkTick !== 'undefined') { clearInterval(bkTick); BKS = null; } mock = null; drill = null; if (v === 'home') home(); else if (v === 'rec') records(); else if (v === 'tools') { toolsView(); return; } window.scrollTo(0, 0); }
+function go(v) { if (typeof examEnd === 'function') examEnd(); if (typeof dvStop === 'function') { dvStop(); DV = null; } if (typeof bkTick !== 'undefined') { clearInterval(bkTick); BKS = null; } mock = null; drill = null; if (v === 'home') home(); else if (v === 'rec') records(); else if (v === 'tools') { toolsView(); return; } window.scrollTo(0, 0); }
 function pct(o) { return o && o.n ? Math.round(o.c / o.n * 100) : null; }
 
 
@@ -1997,13 +2003,60 @@ function sponsor() { const pro = (() => { try { return localStorage.getItem('pe_
 
 
 /* 🎯 首頁「我的備考狀態」：及格預測一行＋常用功能捷徑（心智圖、今日複習、錯題 PDF、行車、認真工作、睡前、Google 同步） */
+
+/* 💡 官方題庫 AI 解析：答完按鈕，Worker /explain（同一題全站共用快取）；免費每天 3 題、贊助不限；本機也存一份 */
+const explLS = () => { try { return JSON.parse(localStorage.getItem('oshb_expl') || '{}'); } catch (e) { return {}; } };
+const devId = () => { try { let d = localStorage.getItem('oshb_dev'); if (!d) { d = 'd' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem('oshb_dev', d); } return d; } catch (e) { return 'dnostorage00'; } };
+const explFmt = t => bkEsc(t).replace(/【([^】]+)】/g, '<br><b>【$1】</b>').replace(/^<br>/, '').replace(/\n/g, '<br>');
+function explBox(id) {
+  const c = explLS()[id];
+  if (c) return `<div class="expl" id="expl"><b>💡 AI 解析</b><div>${explFmt(c)}</div><small>AI 依現行法規整理，僅供學習參考；作答以官方答案為準。<a href="javascript:void 0" onclick="const b=document.querySelector('#fbk>button');if(b){b.click();b.scrollIntoView({behavior:'smooth'})}">發現錯誤請回報</a></small></div>`;
+  return `<div id="expl"><button class="btn" style="border-color:#7a3cd6" onclick="explGet('${id}')">💡 AI 解析：為什麼是這個答案？${isPro() ? '' : '<small style="font-weight:400">（免費每天 3 題）</small>'}</button></div>`;
+}
+async function explGet(id) {
+  const el = document.getElementById('expl'); if (el) el.innerHTML = '<p>💡 AI 解析產生中…（約 5～15 秒）</p>';
+  gcEv('expl-ask', '官方題庫AI解析');
+  try {
+    const r = await fetch(gradeApi() + '/explain', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ qid: id, dev: devId(), tok: localStorage.getItem('pe_tok') || '' }) });
+    const j = await r.json().catch(() => ({}));
+    if (!j.ok) { if (el) el.innerHTML = `<p style="color:var(--ng)">${bkEsc(j.why || ('暫時無法取得解析（' + r.status + '）'))}</p>${j.quota ? `<button class="btn pri" onclick="gcEv('expl-locked','AI解析額度用完');unlockView('AI 解析免費每天 3 題；贊助解鎖後官方題庫每一題都能看 AI 解析。')">🔓 贊助解鎖不限題數</button>` : ''}`; return; }
+    const m = explLS(); m[id] = j.exp; try { localStorage.setItem('oshb_expl', JSON.stringify(m)); } catch (e) { }
+    if (el) el.outerHTML = explBox(id) + (j.left != null ? `<p style="font-size:13px;color:var(--mute)">今天還可以免費看 ${j.left} 題 AI 解析。</p>` : '');
+  } catch (e) { if (el) el.innerHTML = '<p style="color:var(--ng)">連不上解析服務（公司網路可能會擋），請改用手機網路再試。</p>'; }
+}
+/* 🖥 考場畫面模式：模擬考時隱藏網站外框，改成仿電腦測試的作答畫面（頂端固定列＋題號總覽展開） */
+const examOn = () => { try { return localStorage.getItem('oshb_exam') === '1'; } catch (e) { return false; } };
+let EXT = null;
+function examStart(name, info) {
+  if (!examOn()) return; document.body.classList.add('exam');
+  let b = document.getElementById('exbar'); if (!b) { b = document.createElement('div'); b.id = 'exbar'; document.body.appendChild(b); }
+  const draw = () => { const x = info(); if (!x) return examEnd(); b.innerHTML = `<span>職業安全衛生管理 乙級　${name}測試（模擬）</span><span>應考人：練習者</span><span class="t">剩餘時間 ${mmss(Math.max(0, x.left))}</span><span>${x.pos}</span>`; };
+  clearInterval(EXT); draw(); EXT = setInterval(draw, 1000); gcEv('exam-mode-' + (name === '學科' ? 'bank' : 'skill'), '考場畫面模式');
+}
+function examEnd() { clearInterval(EXT); EXT = null; document.body.classList.remove('exam'); const b = document.getElementById('exbar'); if (b) b.remove(); }
+/* 📲 加到主畫面（PWA）＋ ⏰ 每天提醒（加到行事曆） */
+let PWA_EVT = null; window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); PWA_EVT = e; });
+function pwaInstall() {
+  gcEv('pwa-install', '加到主畫面');
+  if (PWA_EVT) { PWA_EVT.prompt(); PWA_EVT = null; return; }
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  alert(ios ? '用 Safari 開這一頁 → 按下方「分享」→「加入主畫面」，就會像 App 一樣出現在桌面。' : '按瀏覽器右上角「⋮」→「加到主畫面」或「安裝應用程式」，就會像 App 一樣出現在桌面。');
+}
+function remindIcs() {
+  const t = prompt('每天幾點提醒你練習？（24 小時制，例如 21:30）', '21:30'); if (!t) return;
+  const m = t.match(/^(\d{1,2})[:：](\d{2})$/); if (!m || +m[1] > 23 || +m[2] > 59) { alert('請用 21:30 這種格式'); return; }
+  const p = n => String(n).padStart(2, '0'), d = new Date(), ds = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`, url = location.origin + location.pathname;
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//peikao//oshb//ZH', 'BEGIN:VEVENT', 'UID:oshb-daily-' + Date.now() + '@o4444.github.io', `DTSTAMP:${ds}T000000Z`, `DTSTART;TZID=Asia/Taipei:${ds}T${p(m[1])}${p(m[2])}00`, 'DURATION:PT15M', 'RRULE:FREQ=DAILY', 'SUMMARY:📚 陪考小家教：今日該複習', 'DESCRIPTION:打開陪考小家教，練今日該複習的題目：' + url, 'URL:' + url, 'BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:陪考小家教：今日該複習', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = '陪考小家教每日提醒.ics'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  gcEv('remind-ics', '每日提醒加行事曆'); setTimeout(() => alert('已下載提醒檔，點開它就會加到手機行事曆，每天 ' + t + ' 提醒你。'), 300);
+}
 function statusCard() {
   const ps = window.BANK116 ? passStats() : null, pro = isPro();
   if (!window.BANK116 && !statusCard.ld) { statusCard.ld = 1; bkLoad().then(() => { const el = document.getElementById('mystat'); if (el) el.outerHTML = statusCard(); }).catch(() => { }); }
   const head = !ps ? '載入中…' : ps.done ? `🎯 預估學科 <b style="font-size:22px;color:${ps.score >= 60 ? '#1e9e54' : '#f2b705'}">${ps.score}</b> 分（及格 60）${(() => { const w = ps.secs.filter(x => x.d).sort((a, b) => a.acc - b.acc)[0]; return w ? `・最該補：<b>${w.name.replace('共同：', '')}</b>` : ''; })()}` : '🎯 先練 20 題官方題庫，就能看到<b>預估分數</b>與<b>弱點心智圖</b>';
   const chip = (ic, t, js, lock) => `<button class="chipb" onclick="${js}">${ic} ${t}${lock ? ' 🔒' : ''}</button>`;
   return `<div class="panel" id="mystat" style="margin:6px 0 4px;padding:12px 14px;background:#14213d;color:#fff;border-color:#14213d"><div style="font-size:15px;line-height:1.6">${head}</div>
-  <div class="chips">${chip('🧠', '弱點心智圖', "gcEv('home-mindmap','首頁心智圖');go('rec')", !pro)}${chip('📌', '今日該複習', 'srsStart()')}${chip('🖨', '錯題本 PDF', 'bkPdf()', !pro)}${chip('🚗', '行車用聽的', 'driveHome()')}${chip('💼', '認真工作', 'wkHome()')}${chip('🌙', '睡前故事', 'sleepHome()')}${chip('☁️', 'Google 同步', "go('rec')")}</div></div>`;
+  <div class="chips">${chip('🧠', '弱點心智圖', "gcEv('home-mindmap','首頁心智圖');go('rec')", !pro)}${chip('📌', '今日該複習', 'srsStart()')}${chip('🖨', '錯題本 PDF', 'bkPdf()', !pro)}${chip('🚗', '行車用聽的', 'driveHome()')}${chip('💼', '認真工作', 'wkHome()')}${chip('🌙', '睡前故事', 'sleepHome()')}${chip('☁️', 'Google 同步', "go('rec')")}${chip('📲', '加到主畫面', 'pwaInstall()')}${chip('⏰', '每天提醒我', 'remindIcs()')}</div></div>`;
 }
 function home() {
   setNav('home');
@@ -2018,7 +2071,7 @@ function home() {
     h += `<button class="ucard" onclick="startUnit('${k}')"><span class="ic">${u.icon}</span><b>${u.name}</b><small>${k === 'concept' ? nCon + ' 題' : k === 'memo' ? MEMO.length + ' 題・附圖解' : u.gens.length + ' 種題型'}${p !== null ? ` · 正確率 ${p}%（${S.units[k].n} 題）` : ' · 尚未練習'}</small><div class="bar"><i style="width:${p || 0}%"></i></div></button>`;
   }
   h += `<button class="ucard yel" onclick="startUnit('all')"><span class="ic">🎲</span><b>綜合隨機</b><small>所有考點混著出</small></button></div>`;
-  h += `<h2 class="hsec">③ 模擬考・比照正式考試</h2><div class="grid comp list1">
+  h += `<h2 class="hsec">③ 模擬考・比照正式考試</h2><label style="display:flex;gap:8px;align-items:center;font-size:14px;margin:0 0 8px"><input type="checkbox" ${examOn() ? 'checked' : ''} onchange="try{localStorage.setItem('oshb_exam',this.checked?'1':'0')}catch(e){};gcEv('exam-toggle','考場畫面切換')">🖥 考場畫面模式（仿電腦測試：隱藏網站外框、題號總覽常開）</label><div class="grid comp list1">
   <button class="ucard dark" onclick="bkLoad().then(bkMock).catch(()=>alert('題庫載入失敗，請檢查網路'))"><span class="ic">📝</span><b>學科模擬考</b><small>80 題（單選 60＋複選 20）・100 分鐘・60 分及格</small></button>
   <button class="ucard dark" onclick="sMock()"><span class="ic">✍️</span><b>術科模擬考</b><small>10 題組・每題組 10 分・100 分鐘・附考場計算機</small></button>
   <button class="ucard" onclick="startMock()"><span class="ic">⚡</span><b>隨堂小考 10 題</b><small>計算＋觀念選擇題・不限時，快速驗收</small></button></div>`;
@@ -2178,7 +2231,7 @@ function sMock() {
   while (groups.length < 10) { const it = []; while (it.length < 2) { const x = tsItem('memo'); if (x) it.push(x); } groups.push({ t: '📏 法規數據', calc: false, it }); }
   TS = { g: shuffle(groups), i: 0, t0: Date.now(), end: Date.now() + 100 * 60000 };
   clearInterval(tsTick); tsTick = setInterval(() => { if (!TS) return clearInterval(tsTick); const e = document.getElementById('tsT'); const left = TS.end - Date.now(); if (left <= 0) { tsEnd(true); return; } if (e) e.textContent = '⏱ 剩 ' + mmss(left); }, 1000);
-  tsShow(); gcEv('smock-start', '術科模擬考開始');
+  examStart('術科', () => TS ? { left: TS.end - Date.now(), pos: `第 ${TS.i + 1} / 10 題組` } : null); tsShow(); gcEv('smock-start', '術科模擬考開始');
   say('cross', '術科模擬考開始！比照正式考試：<b>10 題組、每題組 10 分、100 分鐘</b>。直接輸入數值，交卷後才公布答案。');
 }
 function tsSave() { if (!TS) return; document.querySelectorAll('.tsin').forEach(el => { const [a, b] = el.dataset.k.split('-').map(Number); TS.g[a].it[b].ans = el.value.trim(); }); }
@@ -2197,7 +2250,7 @@ function tsOk(x) { const a = tsNum(x.ans); if (a === null) return false; const v
 function tsEnd(timeout) {
   if (!TS) return; tsSave();
   if (!timeout) { const un = TS.g.reduce((n, g) => n + g.it.filter(x => x.ans === '').length, 0); if (un && !confirm(`還有 ${un} 小題沒作答，確定交卷？`)) return; }
-  clearInterval(tsTick); const T = TS; TS = null;
+  clearInterval(tsTick); examEnd(); const T = TS; TS = null;
   let sc = 0; T.g.forEach(g => g.it.forEach(x => { x.ok = tsOk(x); if (x.ok) sc += 5; rec(x.q, x.ok, '', { variant: false, drill: false }); }));
   const used = Math.min(Date.now() - T.t0, 100 * 60000);
   $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">✍️ 術科模擬考成績</h1><div class="verdict ${sc >= 60 ? 'ok' : 'ng'}" style="font-size:22px">${sc} 分　${sc >= 60 ? '✔ 及格' : '✘ 未達 60 分'}</div><p class="sub">${timeout ? '時間到自動交卷。' : ''}作答時間 ${mmss(used)}／100 分鐘。正式考試題組還有問答、填充、列舉題，本模擬以計算與法規數據為主，記得搭配觀念題與官方題庫練習。</p>
@@ -2874,7 +2927,7 @@ function srsStart() {
     gcEv('srs-start', '今日該複習'); bkShow();
   });
 }
-async function bankHome() {
+async function bankHome() { if (typeof examEnd === 'function') examEnd();
   setNav(''); mock = null; drill = null; if (typeof DV !== 'undefined' && DV) { dvStop(); DV = null; }
   $('#app').innerHTML = '<div class="panel"><p>📚 題庫載入中…</p></div>';
   try { await bkLoad(); } catch (e) { $('#app').innerHTML = '<div class="panel"><p>題庫載入失敗，請確認網路後重新整理。</p><button class="btn" onclick="bankHome()">再試一次</button></div>'; return; }
@@ -2923,7 +2976,7 @@ function bkShow() {
   const st = bkStat()[q.id];
   $('#app').innerHTML = `<div class="prog"><i style="width:${Math.round(S.i / S.list.length * 100)}%"></i></div><div class="panel"><div class="badges"><span class="bd lv">${S.title}</span><span class="bd">${S.i + 1} / ${S.list.length}</span>${q.multi ? '<span class="bd" style="background:#fff3c4">複選題・全對才給分</span>' : '<span class="bd">單選</span>'}${q.isNew ? '<span class="bd">🆕 116 新增</span>' : ''}${st ? `<span class="bd">做過 ${st[0]} 次</span>` : ''}</div>
   <div class="stem">${bkEsc(q.q)}</div>${bkOptHtml(q, S.pick, rev)}
-  ${rev ? `<div class="bkres ${S.lastOk ? 'ok' : 'ng'}">${S.lastOk ? '✅ 答對了' : '❌ 答錯了'}，答案是 <b>${q.ans.split('').map(n => '①②③④'[n - 1]).join('')}</b>${q.multi && !S.lastOk ? '（複選題要全部選對才給分）' : ''}</div><p style="font-size:13px;color:var(--mute)">題號 ${q.id}｜官方題庫未附解析，答案以技能檢定中心公告為準。</p>` : ''}
+  ${rev ? `<div class="bkres ${S.lastOk ? 'ok' : 'ng'}">${S.lastOk ? '✅ 答對了' : '❌ 答錯了'}，答案是 <b>${q.ans.split('').map(n => '①②③④'[n - 1]).join('')}</b>${q.multi && !S.lastOk ? '（複選題要全部選對才給分）' : ''}</div><p style="font-size:13px;color:var(--mute)">題號 ${q.id}｜答案以技能檢定中心公告為準。</p>${explBox(q.id)}` : ''}
   <div class="row">${S.i ? '<button class="btn" onclick="bkGo(-1)">◀ 上一題</button>' : ''}${rev ? `<button class="btn pri" onclick="bkGo(1)">${S.i + 1 < S.list.length ? '下一題 ▶' : '看結果'}</button>` : `<button class="btn pri" onclick="bkCheck()" ${S.pick ? '' : 'disabled'}>${q.multi ? '確定答案' : '確定'}</button>`}</div>
   <div class="row"><button class="btn ghost" onclick="bankHome()">回題庫</button></div></div>` + sponsor();
   window.scrollTo(0, 0);
@@ -2954,14 +3007,14 @@ function bkMock() {
   const single = pick(sOwn, 44).concat(...['c1', 'c2', 'c3', 'c4'].map(c => pick(all.filter(q => q.sec === c), 4)));
   BKS = { list: shuffle(single).concat(pick(mOwn, 20)), i: 0, mode: 'mock', title: '📝 模擬考', ans: {}, t0: Date.now(), lim: 100 * 60 * 1000 };
   clearInterval(bkTick); bkTick = setInterval(() => { if (!BKS || BKS.mode !== 'mock') { clearInterval(bkTick); return; } const left = BKS.lim - (Date.now() - BKS.t0), e = document.getElementById('bkT'); if (e) e.textContent = '⏱ 剩 ' + mmss(Math.max(0, left)); if (left <= 0) { clearInterval(bkTick); bkMockEnd(true); } }, 1000);
-  gcEv('bank-mock-start', '官方格式模擬考開始'); bkMockShow();
+  gcEv('bank-mock-start', '官方格式模擬考開始'); examStart('學科', () => BKS && BKS.mode === 'mock' ? { left: BKS.lim - (Date.now() - BKS.t0), pos: `第 ${BKS.i + 1} / 80 題` } : null); bkMockShow();
 }
 function bkMockShow() {
   const S = BKS, q = S.list[S.i], picked = S.ans[S.i] || '', nDone = Object.values(S.ans).filter(Boolean).length;
   $('#app').innerHTML = `<div class="prog"><i style="width:${Math.round(nDone / 80 * 100)}%"></i></div><div class="panel"><div class="badges"><span class="bd lv">第 ${S.i + 1} / 80 題</span><span class="bd" id="bkT">⏱ 剩 ${mmss(Math.max(0, S.lim - (Date.now() - S.t0)))}</span><span class="bd">${q.multi ? '複選（2 分，全對才給分）' : '單選（1 分）'}</span><span class="bd">已答 ${nDone}/80</span></div>
   <div class="stem">${bkEsc(q.q)}</div>${bkOptHtml(q, picked, false)}
   <div class="row"><button class="btn" onclick="bkMockGo(-1)" ${S.i ? '' : 'disabled'}>◀ 上一題</button><button class="btn pri" onclick="bkMockGo(1)">${S.i === 79 ? '檢查後交卷' : '下一題 ▶'}</button></div>
-  <details class="bkgrid"><summary>題號總覽（灰色＝未答）</summary><div>${S.list.map((x, j) => `<button class="${S.ans[j] ? 'on' : ''}${j === S.i ? ' cur' : ''}" onclick="BKS.i=${j};bkMockShow()">${j + 1}</button>`).join('')}</div></details>
+  <details class="bkgrid" ${examOn() ? 'open' : ''}><summary>題號總覽（灰色＝未答）</summary><div>${S.list.map((x, j) => `<button class="${S.ans[j] ? 'on' : ''}${j === S.i ? ' cur' : ''}" onclick="BKS.i=${j};bkMockShow()">${j + 1}</button>`).join('')}</div></details>
   <div class="row"><button class="btn yel" onclick="bkMockEnd()">交卷</button><button class="btn ghost" onclick="if(confirm('放棄這次模擬考？'))bankHome()">放棄</button></div></div>`;
   window.scrollTo(0, 0);
 }
@@ -2970,7 +3023,7 @@ const _bkPick = bkPick;
 bkPick = function (n) { if (BKS && BKS.mode === 'mock') { const q = BKS.list[BKS.i], cur = BKS.ans[BKS.i] || ''; n = String(n); BKS.ans[BKS.i] = q.multi ? (cur.includes(n) ? cur.replace(n, '') : (cur + n).split('').sort().join('')) : n; return bkMockShow(); } return _bkPick(n); };
 function bkMockGo(d) { const S = BKS; if (d > 0 && S.i === 79) { const un = 80 - Object.values(S.ans).filter(Boolean).length; if (un && !confirm(`還有 ${un} 題沒作答，確定交卷？`)) return; return bkMockEnd(); } S.i = Math.max(0, Math.min(79, S.i + d)); bkMockShow(); }
 function bkMockEnd(timeout) {
-  const S = BKS; if (!S || S.mode !== 'mock') return; clearInterval(bkTick);
+  const S = BKS; if (!S || S.mode !== 'mock') return; clearInterval(bkTick); examEnd();
   if (!timeout) { const un = 80 - Object.values(S.ans).filter(Boolean).length; if (un && S.i !== 79 && !confirm(`還有 ${un} 題沒作答，確定交卷？`)) return; }
   let sc = 0, okS = 0, okM = 0; const wrong = [];
   S.list.forEach((q, j) => { const a = S.ans[j] || '', ok = a === q.ans; if (ok) { sc += q.multi ? 2 : 1; q.multi ? okM++ : okS++; } else wrong.push([q, a]); if (a) bkRec(q, ok); });
@@ -3333,5 +3386,6 @@ if (/^#unlock/.test(location.hash)) { gcEv('unlock-from-' + (location.hash.split
 <script src="../fb.js" defer></script>
 <script src="../track.js" defer></script>
 <script src="../sync.js" defer></script>
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });</script>
 </body>
 </html>
