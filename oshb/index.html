@@ -2158,6 +2158,7 @@ function home() {
     h += `<button class="ucard" onclick="startUnit('${k}')"><span class="ic">${u.icon}</span><b>${u.name}</b><small>${k === 'concept' ? nCon + ' 題' : k === 'memo' ? MEMO.length + ' 題・附圖解' : u.gens.length + ' 種題型'}${p !== null ? ` · 正確率 ${p}%（${S.units[k].n} 題）` : ' · 尚未練習'}</small><div class="bar"><i style="width:${p || 0}%"></i></div></button>`;
   }
   h += `<button class="ucard yel" onclick="startUnit('all')"><span class="ic">🎲</span><b>綜合隨機</b><small>所有考點混著出</small></button></div>`;
+  h += `<div class="grid comp list1" style="margin-top:8px"><button class="ucard" style="border:2px solid #2f6fd6" onclick="qaHome()"><span class="ic">✍️</span><b>術科問答・AI 批改</b><small>依現行法規整理的問答練習題・寫完 AI 依評分要點逐點給分${isPro() ? '' : '・免費每天 5 題'}</small></button></div>`;
   h += `<h2 class="hsec">③ 模擬考・比照正式考試</h2><label style="display:flex;gap:8px;align-items:center;font-size:14px;margin:0 0 8px"><input type="checkbox" ${examOn() ? 'checked' : ''} onchange="try{localStorage.setItem('oshb_exam',this.checked?'1':'0')}catch(e){};gcEv('exam-toggle','考場畫面切換')">🖥 考場畫面模式（仿電腦測試：隱藏網站外框、題號總覽常開）</label><div class="grid comp list1">
   <button class="ucard dark" onclick="bkLoad().then(bkMock).catch(()=>alert('題庫載入失敗，請檢查網路'))"><span class="ic">📝</span><b>學科模擬考</b><small>80 題（單選 60＋複選 20）・100 分鐘・60 分及格</small></button>
   <button class="ucard dark" onclick="sMock()"><span class="ic">✍️</span><b>術科模擬考</b><small>10 題組・每題組 10 分・100 分鐘・附考場計算機</small></button>
@@ -2789,6 +2790,8 @@ function dvItems(set) {
 }
 function dvUi(st) { const e = $('#dvst'); if (e) e.textContent = st; }
 
+/* ===== ✍️ 術科問答 AI 批改（oshb/qa.js 延遲載入） ===== */
+function qaHome() { if (typeof dvStop === 'function') { dvStop(); DV = null; } mock = null; drill = null; if (typeof qaList === 'function') return qaList(); $('#app').innerHTML = '<div class="panel">載入中…</div>'; const sc = document.createElement('script'); sc.src = 'qa.js?v=1'; sc.onload = () => qaList(); sc.onerror = () => { $('#app').innerHTML = '<div class="panel">題目載入失敗，請檢查網路後再試一次。</div>'; }; document.head.appendChild(sc); }
 /* ===== 🌙 睡前法規小故事（oshb/stories.js 延遲載入；前 SL_FREE 篇免費） ===== */
 const SL_FREE = 3; let SL = null;
 function slPrefs() { try { return Object.assign({ tm: '30', r: 0.95 }, JSON.parse(localStorage.getItem('oshb_slp') || '{}')); } catch (e) { return { tm: '30', r: 0.95 }; } }
