@@ -121,7 +121,7 @@
     /** 解鎖狀態一行字（贊助會員／免費會員） */
     st() {
       return ls.get('pe_pro') ? '<p class="psst" style="font-size:15px;margin:6px 0;padding:6px 10px;background:#fff6d6;border:2px solid #e0b100;border-radius:8px">👑 <b>已解鎖（贊助會員）</b>：所有贊助功能都能用。</p>'
-        : '<p class="psst" style="font-size:15px;margin:6px 0;padding:6px 10px;background:#f3f4f7;border:2px solid #c9ced8;border-radius:8px">🙂 <b>目前是免費會員</b>（尚未解鎖）。已贊助的話，在下面輸入<b>贊助編號或解鎖碼</b>一次，就會升級並綁定這個帳號。</p>';
+        : '<p class="psst" style="font-size:15px;margin:6px 0;padding:6px 10px;background:#f3f4f7;border:2px solid #c9ced8;border-radius:8px">🙂 <b>目前是免費會員</b>（尚未解鎖）。已贊助的話，在下面 <b>② 上傳截圖</b> 或 <b>③ 輸入贊助碼／支持編號</b>，就會升級並綁定這個帳號。</p>';
     },
     /** 學習紀錄頁用：Google 登入（免費）讓紀錄跟著帳號走 */
     recCard() {
@@ -133,12 +133,12 @@
     /** 解鎖頁用的小卡片 */
     card() {
       const on = PS.on();
-      return `<div class="panel" id="synccard" style="margin:12px 0 0;background:#eef4ff;border:2px solid #2459c7"><b style="font-size:18px">☁️ 跨裝置同步（Google 登入免費）</b>
+      return `<div class="panel" id="synccard" style="margin:12px 0 0;background:#eef4ff;border:2px solid #2459c7"><b style="font-size:18px">① 建議先用 Google 登入（免費）</b>
       ${PS.st()}
-      <p style="font-size:13px;margin:4px 0">用 <b>Google 登入</b>，學習紀錄、錯題、進度就會在手機、平板、電腦間同步（免費）。已贊助的朋友輸入<b>贊助編號</b>（Portaly 感謝信上的「支持編號」）或作者給的<b>解鎖碼</b>，會同時解鎖。最多 5 台裝置；不需要 Email；用 Google 登入時伺服器也只存帳號代碼的雜湊，不存 Email 或姓名。<a href="../privacy.html" target="_blank" style="color:#2459c7">隱私權說明</a></p>
+      <p style="font-size:14px;margin:4px 0"><b>先登入、再上傳截圖或輸入贊助碼</b>：解鎖會綁在你的 Google 帳號，換手機、平板、電腦只要用 Google 登入就自動解鎖，學習紀錄、錯題、進度也一起同步，不用再找編號。最多 5 台裝置；伺服器只存帳號代碼的雜湊，不存 Email 或姓名。<a href="../privacy.html" target="_blank" style="color:#2459c7">隱私權說明</a></p>
       ${on ? `<p style="font-size:14px;margin:6px 0">✅ 已登入（${PS.label() === 'Google' ? 'Google 帳號' : '編號 ' + PS.label()}），練習紀錄會自動同步。</p>${ls.get('sync_g') ? '<p style="font-size:13px;margin:4px 0;color:#1e7b34">🔗 已綁定 Google 帳號：其他裝置直接按「使用 Google 帳戶登入」就好，不用再輸入編號。</p>' : '<p style="font-size:13px;margin:6px 0 4px">🔗 <b>綁定 Google 帳號</b>（選用）：綁定後，其他裝置按 Google 登入就能同步，不用再找贊助編號。</p><div id="gbtn" style="min-height:44px"></div>'}<div class="row"><button class="btn" type="button" onclick="PinganSync.ui('sync')">立即同步</button><button class="btn ghost" type="button" onclick="PinganSync.ui('logout')">登出這台</button><button class="btn ghost" type="button" onclick="PinganSync.ui('del')">刪除雲端資料</button></div>`
-        : `<div style="margin-top:6px"><div style="font-size:13px;margin-bottom:4px">用 Google 登入（免費同步；已綁定的贊助者會一起解鎖）：</div><div id="gbtn" style="min-height:44px"></div><div style="font-size:13px;margin:8px 0 2px">或輸入贊助編號／解鎖碼（贊助者第一次請用這個）：</div></div><div class="row" style="margin-top:6px"><input id="syncid" class="ucode" placeholder="贊助編號或解鎖碼" autocomplete="off" style="flex:1;min-width:0"><button class="btn pri" type="button" onclick="PinganSync.ui('login')">登入同步</button></div>`}
-      ${on && !ls.get('pe_pro') ? `<div style="margin-top:8px;padding:8px;border:2px dashed #e0b100;border-radius:8px;background:#fffdf3"><b>已贊助？升級這個帳號</b><div style="font-size:13px;margin:4px 0">兩種方法擇一：①在上面「📸 上傳贊助成功截圖」再傳一次<b>同一張截圖</b>（最簡單）；②輸入<b>贊助編號</b>：Portaly 寄的感謝信裡「支持編號」那一串英數字。</div><div class="row" style="margin-top:4px"><input id="syncid" placeholder="贊助編號" autocomplete="off" style="flex:1;min-width:0;font-size:16px;padding:8px;border:2px solid #c9ced8;border-radius:8px"><button class="btn pri" type="button" onclick="PinganSync.ui('login')">升級</button></div></div>` : ''}
+        : `<div style="margin-top:6px"><div id="gbtn" style="min-height:44px"></div><div style="font-size:12px;color:#666;margin-top:4px">LINE、FB 裡開的網頁不能用 Google 登入，請改用 Chrome 或 Safari 開啟。不想登入也可以，直接用下面的截圖或贊助碼解鎖這台裝置。</div></div>`}
+      ${on && !ls.get('pe_pro') ? `<p style="font-size:14px;margin:8px 0 0;padding:8px;border:2px dashed #e0b100;border-radius:8px;background:#fffdf3">已贊助？在下面 <b>② 上傳截圖</b> 或 <b>③ 輸入贊助碼／支持編號</b>，就會升級這個 Google 帳號。</p>` : ''}
       <div id="syncmsg" style="font-size:14px;margin-top:6px"></div></div>${(setTimeout(() => (on && ls.get('sync_g')) || PS.gmount(), 0), '')}`;
     },
     async ui(act, arg) {
@@ -150,7 +150,7 @@
         say(`<span style="color:#1e7b34">✅ 登入成功，${ls.get('sync_pro') === '0' ? '學習紀錄會跟著 Google 帳號走' : '已解鎖並同步學習資料'}。頁面即將重新整理…</span>`); setTimeout(() => location.reload(), 1200); return;
       }
       if (act === 'login') {
-        say('連線中…'); const r = await PS.login((document.getElementById('syncid') || {}).value);
+        say('連線中…'); const r = await PS.login(arg || (document.getElementById('syncid') || {}).value);
         if (!r.ok) return say(`<span style="color:#c0392b">${String(r.why || '登入失敗').replace(/[<>&]/g, '')}</span>`);
         say(`<span style="color:#1e7b34">✅ ${ls.get('pe_pro') ? '已解鎖並同步學習資料' : '登入成功'}。頁面即將重新整理…</span>`); setTimeout(() => location.reload(), 1200);
       } else if (act === 'sync') { say('同步中…'); const n = await pull(); await push(true); say(n ? '✅ 已同步，重新整理後顯示其他裝置的紀錄。' : '✅ 已同步。'); if (n) setTimeout(() => location.reload(), 1200); }
