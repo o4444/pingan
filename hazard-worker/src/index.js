@@ -442,7 +442,7 @@ const OCR_PROMPT2 = `請把這張照片中「所有」手寫與印刷的文字�
 
 /* ===== 贊助截圖解鎖（技師小家教）：AI 讀截圖 → 規則判斷；圖片不儲存 ===== */
 const UNLOCK_PROMPT = `你是付款截圖檢查員。請讀這張圖片，只輸出 JSON，不要其他文字：
-{"is_payment_success":true或false,"platform":"平台名稱（看不出來填空字串）","recipient":"收款／被贊助者名稱","amount":數字（新台幣金額，看不出來填0）,"currency":"TWD等","date":"YYYY-MM-DD（付款日期，看不出來填空字串）","order_id":"贊助編號／訂單編號／交易編號（沒有填空字串）","suspicious":true或false（畫面有明顯修改、拼貼、文字對不齊時填 true）}
+{"is_payment_success":true或false,"platform":"平台名稱（看不出來填空字串）","recipient":"收款／被贊助者名稱","amount":數字（新台幣金額，看不出來填0）,"currency":"TWD等","date":"YYYY-MM-DD（付款日期，看不出來填空字串）","order_id":"支持編號／贊助編號／訂單編號／交易編號（Portaly 感謝信寫「支持編號」，例 HFch7gqT…；沒有填空字串）","suspicious":true或false（畫面有明顯修改、拼貼、文字對不齊時填 true）}
 判斷 is_payment_success：畫面是付款或贊助「成功／完成」的結果頁、收據，或 Portaly 寄出的贊助成功／感謝贊助通知信才算 true；單純的商品頁、付款前頁面、聊天截圖都是 false。
 金額：「每月定額 NT$100」「NT$100」都填 100。recipient 填被贊助的創作者名稱（例如信中「贊助 AI宅運用」「親愛的 AI宅運用」）。
 日期：畫面只有時間（如「下午2:47」）或「今天」時，date 填空字串。`;
