@@ -1895,7 +1895,7 @@ function blank() { return { units: {}, gens: {}, errs: {}, variant: { n: 0, c: 0
 function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.units) { s.drill = s.drill || { n: 0, c: 0 }; return s; } } catch (e) { } return blank(); }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
 function rec(q, ok, type, flags) {
-  flags = flags || {};
+  flags = flags || {}; if (typeof dayAdd === 'function') dayAdd('c');
   const u = S.units[q.unit] = S.units[q.unit] || { n: 0, c: 0 }; u.n++; if (ok) u.c++;
   const g = S.gens[q.gen] = S.gens[q.gen] || { n: 0, c: 0, w: 0, st: 0, t: q.title, et: {} };
   g.n++; g.t = q.title; g.et = g.et || {};
@@ -2056,13 +2056,100 @@ function statusCard() {
   const head = !ps ? '載入中…' : ps.done ? `🎯 預估學科 <b style="font-size:22px;color:${ps.score >= 60 ? '#1e9e54' : '#f2b705'}">${ps.score}</b> 分（及格 60）${(() => { const w = ps.secs.filter(x => x.d).sort((a, b) => a.acc - b.acc)[0]; return w ? `・最該補：<b>${w.name.replace('共同：', '')}</b>` : ''; })()}` : '🎯 先練 20 題官方題庫，就能看到<b>預估分數</b>與<b>弱點心智圖</b>';
   const chip = (ic, t, js, lock) => `<button class="chipb" onclick="${js}">${ic} ${t}${lock ? ' 🔒' : ''}</button>`;
   return `<div class="panel" id="mystat" style="margin:6px 0 4px;padding:12px 14px;background:#14213d;color:#fff;border-color:#14213d"><div style="font-size:15px;line-height:1.6">${head}</div>
-  <div class="chips">${chip('🧠', '弱點心智圖', "gcEv('home-mindmap','首頁心智圖');go('rec')", !pro)}${chip('📌', '今日該複習', 'srsStart()')}${chip('🖨', '錯題本 PDF', 'bkPdf()', !pro)}${chip('🚗', '行車用聽的', 'driveHome()')}${chip('💼', '認真工作', 'wkHome()')}${chip('🌙', '睡前故事', 'sleepHome()')}${chip('☁️', 'Google 同步', "go('rec')")}${chip('📲', '加到主畫面', 'pwaInstall()')}${chip('⏰', '每天提醒我', 'remindIcs()')}</div></div>`;
+  <div class="chips">${chip('🧠', '弱點心智圖', "gcEv('home-mindmap','首頁心智圖');go('rec')", !pro)}${chip('📌', '今日該複習', 'srsStart()')}${chip('❌', '我的錯題', 'wrongHub()')}${chip('🃏', '口訣閃卡', 'fcHome()')}${chip('🖨', '錯題本 PDF', 'bkPdf()', !pro)}${chip('🚗', '行車用聽的', 'driveHome()')}${chip('💼', '認真工作', 'wkHome()')}${chip('🌙', '睡前故事', 'sleepHome()')}${chip('☁️', 'Google 同步', "go('rec')")}${chip('📲', '加到主畫面', 'pwaInstall()')}${chip('⏰', '每天提醒我', 'remindIcs()')}</div></div>`;
+}
+/* 🏁 考前衝刺計畫：設定考試日期，每天自動排好今日進度（自動打勾、連續天數） */
+function exDate() { try { return localStorage.getItem('oshb_exdate') || ''; } catch (e) { return ''; } }
+function exSet() {
+  const v = prompt('你的學科考試日期？（格式 2027-03-14，清空＝取消計畫）', exDate()); if (v === null) return;
+  if (v && !/^\d{4}-\d{2}-\d{2}$/.test(v.trim())) return alert('日期格式：2027-03-14');
+  try { v.trim() ? localStorage.setItem('oshb_exdate', v.trim()) : localStorage.removeItem('oshb_exdate'); } catch (e) { }
+  gcEv('sprint-set', '設定考試日期'); home();
+}
+function dayGet() { const d = srsDay(0); let o = {}; try { o = JSON.parse(localStorage.getItem('oshb_day') || '{}'); } catch (e) { } return o.d === d ? o : { d }; }
+function dayAdd(k) { const o = dayGet(); o[k] = (o[k] || 0) + 1; try { localStorage.setItem('oshb_day', JSON.stringify(o)); } catch (e) { } }
+function sprintTasks() {
+  const ed = exDate(); if (!ed) return null;
+  const left = Math.ceil((new Date(ed + 'T00:00:00+08:00') - Date.now()) / 864e5);
+  const st = window.BANK116 ? bkStat() : {}, total = window.BANK116 ? bkAll().length : 1350, seen = Object.keys(st).length, dg = dayGet();
+  const phase = left < 0 ? '考試已結束' : left === 0 ? '今天考試，加油！' : left === 1 ? '考前一天：輕鬆複習、早點睡' : left <= 7 ? '考前一週：模擬考＋錯題' : left <= 30 ? '衝刺期：補弱項' : '打底期：把題庫練過一輪';
+  const nb = left <= 1 ? 20 : left <= 7 ? 40 : Math.min(80, Math.max(20, Math.ceil((total - seen) / Math.max(1, left - 7))));
+  const T = [['b', `官方題庫 ${nb} 題（含今日該複習）`, nb, 'bankHome()'], ['c', '計算題 5 題', 5, "startUnit('all')"]];
+  if (left <= 7 && left > 1) T.push(['m', '學科模擬考 1 回', 1, "bkLoad().then(bkMock)"]); else T.push(['l', '睡前法規小故事 1 篇', 1, 'sleepHome()']);
+  return { left, phase, T: T.map(([k, t, n, js]) => ({ k, t, n, js, have: Math.min(n, dg[k] || 0) })) };
+}
+function sprintStreak() {
+  let L = []; try { L = JSON.parse(localStorage.getItem('oshb_sprint_ok') || '[]'); } catch (e) { }
+  const p = sprintTasks(); if (p && p.T.every(x => x.have >= x.n)) { const d = srsDay(0); if (!L.includes(d)) { L.push(d); L = L.slice(-60); try { localStorage.setItem('oshb_sprint_ok', JSON.stringify(L)); } catch (e) { } gcEv('sprint-done', '今日衝刺完成'); } }
+  let n = 0; for (let i = 0; i < 60; i++) { const d = srsDay(-i); if (L.includes(d)) n++; else if (i) break; } return n;
+}
+function sprintCard() {
+  const p = sprintTasks();
+  if (!p) return `<button class="ucard" style="border:2px dashed #e0b100;margin:0 0 6px;width:100%" onclick="exSet()"><span class="ic">🏁</span><b>設定考試日期，每天幫你排好進度</b><small>依剩下天數自動分配題庫、計算題、模擬考，做完自動打勾、累積連續天數</small></button>`;
+  const sk = sprintStreak();
+  return `<div class="panel" style="margin:0 0 6px;padding:10px 14px;border:2px solid #e0b100"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>🏁 ${p.left > 0 ? `距離考試 ${p.left} 天` : p.phase}</b><button class="btn" style="padding:4px 10px;font-size:13px" onclick="exSet()">改日期</button></div>
+  <div style="font-size:13px;color:var(--mut);margin:2px 0 6px">${p.left > 0 ? p.phase + '・' : ''}${sk ? `🔥 已連續完成 ${sk} 天` : '今天全部完成就開始累積連續天數'}</div>
+  ${p.T.map(x => `<button class="chipb" style="display:flex;width:100%;justify-content:space-between;margin:4px 0;color:inherit;background:${x.have >= x.n ? '#e8f7ee' : '#fff'};border:2px solid ${x.have >= x.n ? '#1e9e54' : '#d9dde6'}" onclick="${x.js}"><span>${x.have >= x.n ? '✅' : '⬜'} ${x.t}</span><span>${x.have}/${x.n}</span></button>`).join('')}</div>`;
+}
+/* ❌ 我的錯題：所有錯題集中一處，依錯的次數排序 */
+function wrongCounts() {
+  const st = window.BANK116 ? bkStat() : {}; let dv = 0, wk = 0;
+  try { dv = Object.keys(JSON.parse(localStorage.getItem('oshb_dvwrong') || '{}')).length; } catch (e) { }
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('wk_wrong_oshb_')) wk += Object.keys(JSON.parse(localStorage.getItem(k) || '{}')).length; } } catch (e) { }
+  return { bank: Object.values(st).filter(e => e[2] === 1).length, calc: weakGens().length, dv, wk };
+}
+function wrongHub() {
+  setNav('home'); gcEv('wrong-hub', '我的錯題總覽');
+  const go2 = () => { const c = wrongCounts(), tot = c.bank + c.calc;
+    const row = (ic, t, n, sub, js) => `<button class="ucard" onclick="${js}" ${n ? '' : 'disabled style="opacity:.55"'}><span class="ic">${ic}</span><b>${t}・${n} 題</b><small>${sub}</small></button>`;
+    $('#app').innerHTML = `<h1>❌ 我的錯題</h1><p class="sub">所有地方答錯的題目都集中在這裡。答對就會自動移出；最常錯的排最前面。</p>
+    ${tot ? `<button class="btn pri" style="width:100%;margin:6px 0 10px" onclick="${c.bank ? "bkStart('wrong','most')" : 'startDrill()'}">▶ 從最常錯的開始重練</button>` : '<div class="panel">目前沒有錯題，很棒！先去練題庫吧。</div>'}
+    <div class="grid comp list1">${row('📚', '學科官方題庫', c.bank, '依錯的次數排序・答對就移出', "bkStart('wrong','most')")}${row('🧮', '術科計算考點', c.calc, '錯題特訓：連續答對 2 次才算精熟', 'startDrill()')}${row('🚗', '行車模式錯題', c.dv, '到行車模式選「我的錯題重聽」', 'driveHome()')}${row('💼', '認真工作錯題', c.wk, '到認真工作勾「錯題優先」', 'wkHome()')}${row('🖨', '錯題本 PDF', c.bank, '印出來或存成 PDF' + (isPro() ? '' : '・贊助功能'), 'bkPdf()')}</div>
+    <div class="row"><button class="btn ghost" onclick="go('home')">回首頁</button></div>` + foot(); window.scrollTo(0, 0); };
+  if (window.BANK116) go2(); else { $('#app').innerHTML = '<div class="panel">載入中…</div>'; bkLoad().then(go2).catch(go2); }
+}
+/* 🃏 口訣閃卡：法規數據翻牌，熟的往後、不熟的往前 */
+let FC = null;
+function fcLv() { try { return JSON.parse(localStorage.getItem('oshb_fc') || '{}'); } catch (e) { return {}; } }
+function fcHome() {
+  setNav('home'); const lv = fcLv();
+  const L = MEMO.map((m, i) => ({ m, i, l: lv[m.k] || 0, r: Math.random() })).sort((a, b) => a.l - b.l || a.r - b.r).slice(0, 20);
+  FC = { L, i: 0, flip: false, ok: 0 }; gcEv('flash-open', '口訣閃卡'); fcShow();
+}
+function fcShow() {
+  const x = FC.L[FC.i]; if (!x) { $('#app').innerHTML = `<div class="panel" style="text-align:center"><h2>🃏 這一輪 ${FC.L.length} 張翻完了</h2><p>熟的 ${FC.ok} 張，其餘下一輪會優先出現。</p><div class="row"><button class="btn pri" onclick="fcHome()">再來一輪</button><button class="btn" onclick="go('home')">回首頁</button></div></div>`; return; }
+  const m = x.m, mast = Object.values(fcLv()).filter(v => v >= 3).length;
+  $('#app').innerHTML = `<div class="prog"><i style="width:${Math.round(FC.i / FC.L.length * 100)}%"></i></div><p class="sub" style="margin:6px 0">🃏 口訣閃卡 ${FC.i + 1}/${FC.L.length}・已熟記 ${mast}/${MEMO.length} 張・點卡片翻面</p>
+  <div id="fcc" class="panel" onclick="fcFlip()" style="min-height:260px;display:flex;flex-direction:column;justify-content:center;text-align:center;cursor:pointer;border:3px solid ${FC.flip ? '#1e9e54' : '#14213d'}">
+  ${FC.flip ? `<div style="font-size:30px;font-weight:900;color:#1e9e54">${m.a}</div><div style="font-size:14px;margin-top:10px">${m.ex}</div><div style="font-size:12px;color:var(--mut);margin-top:8px">${m.src}</div>` : `<div style="font-size:20px;font-weight:700;line-height:1.6">${m.q}</div><div style="font-size:13px;color:var(--mut);margin-top:12px">想一下答案，再點一下翻面</div>`}</div>
+  ${FC.flip ? `<div class="row"><button class="btn" style="flex:1;border-color:#c0392b" onclick="fcRate(0)">😵 還不熟</button><button class="btn pri" style="flex:1" onclick="fcRate(1)">😎 記住了</button></div>` : ''}
+  <div class="row"><button class="btn ghost" onclick="go('home')">結束</button></div>`;
+  const el = document.getElementById('fcc'); let sx = null;
+  el.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+  el.addEventListener('touchend', e => { if (sx == null || !FC.flip) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 60) fcRate(dx > 0 ? 1 : 0); sx = null; });
+}
+function fcFlip() { FC.flip = !FC.flip; fcShow(); }
+function fcRate(ok) { const x = FC.L[FC.i], lv = fcLv(); lv[x.m.k] = ok ? Math.min(5, (lv[x.m.k] || 0) + 1) : 0; if (ok) FC.ok++; try { localStorage.setItem('oshb_fc', JSON.stringify(lv)); } catch (e) { } dayAdd('f'); FC.i++; FC.flip = false; fcShow(); }
+/* 📤 單題分享卡：題目＋選項做成圖，答案留給朋友來網站看 */
+function bkShare() {
+  const q = BKS && BKS.list[BKS.i]; if (!q) return; gcEv('share-q', '分享官方題庫題目');
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const g = c.getContext('2d');
+  g.fillStyle = '#14213d'; g.fillRect(0, 0, 1080, 1350); g.fillStyle = '#f2b705'; g.fillRect(0, 0, 1080, 16);
+  g.fillStyle = '#fff'; g.font = 'bold 44px sans-serif'; g.fillText('📚 陪考小家教・職安乙級', 60, 110);
+  g.fillStyle = '#f2b705'; g.font = 'bold 40px sans-serif'; g.fillText('你會這題嗎？' + (q.multi ? '（複選）' : ''), 60, 190);
+  const wrap = (t, x, y, w, lh, f, col) => { g.font = f; g.fillStyle = col; let line = ''; for (const ch of t) { if (g.measureText(line + ch).width > w) { g.fillText(line, x, y); y += lh; line = ch; } else line += ch; } if (line) { g.fillText(line, x, y); y += lh; } return y; };
+  let y = wrap(q.q, 60, 280, 960, 62, 'bold 46px sans-serif', '#fff') + 30;
+  (q.o || []).forEach((o, i) => { y = wrap('①②③④'[i] + ' ' + o, 80, y, 920, 54, '40px sans-serif', '#dfe6f5') + 14; });
+  g.fillStyle = '#f2b705'; g.fillRect(0, 1150, 1080, 200); g.fillStyle = '#14213d'; g.font = 'bold 46px sans-serif'; g.fillText('答案與 AI 解析 👉 搜尋「陪考小家教」', 60, 1240); g.font = '36px sans-serif'; g.fillText('o4444.github.io/pingan/oshb', 60, 1300);
+  c.toBlob(async b => { const f = new File([b], '陪考小家教_考你一題.png', { type: 'image/png' });
+    try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: '你會這題嗎？職安乙級官方題庫 https://o4444.github.io/pingan/oshb/' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = f.name; a.click(); }, 'image/png');
 }
 function home() {
   setNav('home');
   const wk = weakGens(), nGen = ALLGENS.length, nCon = CONCEPTS.length, due = srsDue().length;
   // 版面：今天待辦 → ① 學科 → ② 術科 → ③ 模擬考 → 贊助（全頁只出現一次）
-  let h = `<h1>今天想練什麼？</h1>` + statusCard();
+  let h = `<h1>今天想練什麼？</h1>` + statusCard() + sprintCard();
   if (due || wk.length) h += `<div class="grid comp list1" style="margin-bottom:6px">${due ? `<button class="ucard" style="border:2px solid #7a3cd6" onclick="srsStart()"><span class="ic">📌</span><b>今日該複習 ${due} 題</b><small>官方題庫答錯的題目，照遺忘曲線排好${isPro() ? '' : '・免費每天 ' + SRS_FREE + ' 題'}</small></button>` : ''}${wk.length ? `<button class="ucard" style="border:2px solid #7a3cd6" onclick="startDrill()"><span class="ic">🎯</span><b>錯題特訓</b><small>${wk.length} 個計算考點待加強・連續答對 2 次才算精熟</small></button>` : ''}</div>`;
   h += `<h2 class="hsec">① 學科・選擇題</h2><button class="bkhero" onclick="bankHome()"><span>📚</span><span><b>官方題庫・116 年版 1,350 題</b><small>技能檢定中心公告原題・依工作項目練習・錯題本・116 年新增題・關鍵字找題</small></span><span aria-hidden="true">›</span></button>`;
   h += `<h2 class="hsec">② 術科・計算與法規</h2><p class="sub" style="margin-top:0">${nGen} 種計算題型（數據每次隨機）、法規數據 ${MEMO.length} 題、觀念題 ${nCon} 題。答錯會指出錯在哪，再出一題變形題驗證。</p><div class="grid comp">`;
@@ -2788,7 +2875,7 @@ async function slRun(id) {
   }
   if (!SL || SL.id !== id || SL.paused) return;
   try { const d = slDone(); d[x.id] = Date.now(); localStorage.setItem('oshb_sl_done', JSON.stringify(d)); } catch (e) { }
-  gcEv('sleep-done', '睡前故事聽完一篇');
+  gcEv('sleep-done', '睡前故事聽完一篇'); dayAdd('l');
   const n = SL.i + 1;
   if (SL.one || !SL.chain || n >= SL_STORIES.length || (n >= SL_FREE && !isPro())) { slView(x, '🌙 晚安。'); await dvSleep(2500); return slStop(); }
   await dvSleep(3000); if (!SL || SL.id !== id) return;
@@ -2919,7 +3006,7 @@ function bkLoad() {
 const bkQ = r => ({ id: r[0], sec: r[0].split('-')[0], ans: r[1], multi: r[1].length > 1, q: r[2], o: r.slice(3, 7), isNew: !!r[7] });
 const bkAll = () => window.BANK116.q.map(bkQ);
 const bkEsc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-function bkRec(q, ok) { const s = bkStat(), e = s[q.id] || [0, 0, 0]; e[0]++; if (ok) e[1]++; e[2] = ok ? 0 : 1; s[q.id] = e; bkSave(s); if (typeof srsRec === 'function') srsRec(q.id, ok); }
+function bkRec(q, ok) { if (typeof dayAdd === 'function') dayAdd('b'); const s = bkStat(), e = s[q.id] || [0, 0, 0]; e[0]++; if (ok) e[1]++; e[2] = ok ? 0 : 1; s[q.id] = e; bkSave(s); if (typeof srsRec === 'function') srsRec(q.id, ok); }
 /* 📌 今日該複習（間隔重複）：答錯 → 明天再考；之後答對依 1→3→7→14→30 天拉長，30 天後答對就畢業 */
 const SRS_GAP = [1, 3, 7, 14, 30], SRS_FREE = 3;
 const srsDay = (o) => { const d = new Date(Date.now() + 8 * 36e5 + (o || 0) * 864e5); return d.toISOString().slice(0, 10); };
@@ -2973,7 +3060,8 @@ function bkStart(k, how) {
   else if (k === 'new') { L = L.filter(q => q.isNew); title = '🆕 116 年新增題'; }
   else if (k === 'all') title = '🎲 全部隨機';
   else { L = L.filter(q => q.sec === k); title = window.BANK116.meta.sec[k]; }
-  if (how === 'rand') L = shuffle(L.slice()).slice(0, 20);
+  if (how === 'most') { L = L.slice().sort((a, b) => (st[b.id][0] - st[b.id][1]) - (st[a.id][0] - st[a.id][1])); title = '❌ 我的錯題（最常錯的優先）'; }
+  else if (how === 'rand') L = shuffle(L.slice()).slice(0, 20);
   else if (k !== 'wrong' && k !== 'new') { const first = L.findIndex(q => !st[q.id]); if (first > 0 && confirm(`從第 ${first + 1} 題（還沒做過的第一題）繼續？\n按「取消」從第 1 題開始。`)) L = L.slice(first).concat(L.slice(0, first)); }
   BKS = { list: L, i: 0, mode: 'prac', title, ok: 0, n: 0, wrongBook: k === 'wrong' };
   gcEv('bank-start-' + k, '題庫練習 ' + k); bkShow();
@@ -2991,7 +3079,7 @@ function bkShow() {
   <div class="stem">${bkEsc(q.q)}</div>${bkOptHtml(q, S.pick, rev)}
   ${rev ? `<div class="bkres ${S.lastOk ? 'ok' : 'ng'}">${S.lastOk ? '✅ 答對了' : '❌ 答錯了'}，答案是 <b>${q.ans.split('').map(n => '①②③④'[n - 1]).join('')}</b>${q.multi && !S.lastOk ? '（複選題要全部選對才給分）' : ''}</div><p style="font-size:13px;color:var(--mute)">題號 ${q.id}｜答案以技能檢定中心公告為準。</p>${explBox(q.id)}` : ''}
   <div class="row">${S.i ? '<button class="btn" onclick="bkGo(-1)">◀ 上一題</button>' : ''}${rev ? `<button class="btn pri" onclick="bkGo(1)">${S.i + 1 < S.list.length ? '下一題 ▶' : '看結果'}</button>` : `<button class="btn pri" onclick="bkCheck()" ${S.pick ? '' : 'disabled'}>${q.multi ? '確定答案' : '確定'}</button>`}</div>
-  <div class="row"><button class="btn ghost" onclick="bankHome()">回題庫</button></div></div>` + sponsor();
+  <div class="row"><button class="btn ghost" onclick="bankHome()">回題庫</button>${rev ? '<button class="btn ghost" onclick="bkShare()">📤 考考朋友</button>' : ''}</div></div>` + sponsor();
   window.scrollTo(0, 0);
 }
 function bkPick(n) {
@@ -3036,6 +3124,7 @@ const _bkPick = bkPick;
 bkPick = function (n) { if (BKS && BKS.mode === 'mock') { const q = BKS.list[BKS.i], cur = BKS.ans[BKS.i] || ''; n = String(n); BKS.ans[BKS.i] = q.multi ? (cur.includes(n) ? cur.replace(n, '') : (cur + n).split('').sort().join('')) : n; return bkMockShow(); } return _bkPick(n); };
 function bkMockGo(d) { const S = BKS; if (d > 0 && S.i === 79) { const un = 80 - Object.values(S.ans).filter(Boolean).length; if (un && !confirm(`還有 ${un} 題沒作答，確定交卷？`)) return; return bkMockEnd(); } S.i = Math.max(0, Math.min(79, S.i + d)); bkMockShow(); }
 function bkMockEnd(timeout) {
+  if (BKS && BKS.mode === 'mock' && !BKS.counted) { BKS.counted = 1; dayAdd('m'); }
   const S = BKS; if (!S || S.mode !== 'mock') return; clearInterval(bkTick); examEnd();
   if (!timeout) { const un = 80 - Object.values(S.ans).filter(Boolean).length; if (un && S.i !== 79 && !confirm(`還有 ${un} 題沒作答，確定交卷？`)) return; }
   let sc = 0, okS = 0, okM = 0; const wrong = [];
