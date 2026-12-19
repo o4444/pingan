@@ -84,7 +84,7 @@
     /** 用贊助編號或解鎖碼登入：成功後解鎖、合併雲端資料、上傳這台的資料 */
     async login(id) {
       id = String(id || '').trim(); if (!id) return { ok: false, why: '請輸入贊助編號或解鎖碼' };
-      const j = await call('/member', { id, dev: dev() }).catch((e) => ({ ok: false, why: '連不上同步伺服器（' + (e.message || e) + '）。公司網路可能會擋，請改用手機網路再試' }));
+      const j = await call('/member', { id, dev: dev(), tok: ls.get('sync_tok') || undefined }).catch((e) => ({ ok: false, why: '連不上同步伺服器（' + (e.message || e) + '）。公司網路可能會擋，請改用手機網路再試' }));
       if (!j.ok) return j;
       ls.set('sync_tok', j.tok); if (j.pro !== false) ls.set('pe_pro', '1'); if (j.token) ls.set('pe_tok', j.token); ls.set('sync_pro', j.pro === false ? '0' : '1');
       ls.set('sync_id', '…' + id.replace(/\s/g, '').slice(-4)); if (j.g) ls.set('sync_g', '1'); else ls.del('sync_g');
@@ -118,10 +118,15 @@
       if (!sc) { sc = document.createElement('script'); sc.id = 'gsi-js'; sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true; document.head.appendChild(sc); }
       sc.addEventListener('load', go); sc.addEventListener('error', () => { el.textContent = 'Google 登入載入失敗（網路可能擋住了），請改用贊助編號'; });
     },
+    /** 解鎖狀態一行字（贊助會員／免費會員） */
+    st() {
+      return ls.get('pe_pro') ? '<p class="psst" style="font-size:15px;margin:6px 0;padding:6px 10px;background:#fff6d6;border:2px solid #e0b100;border-radius:8px">👑 <b>已解鎖（贊助會員）</b>：所有贊助功能都能用。</p>'
+        : '<p class="psst" style="font-size:15px;margin:6px 0;padding:6px 10px;background:#f3f4f7;border:2px solid #c9ced8;border-radius:8px">🙂 <b>目前是免費會員</b>（尚未解鎖）。已贊助的話，在下面輸入<b>贊助編號或解鎖碼</b>一次，就會升級並綁定這個帳號。</p>';
+    },
     /** 學習紀錄頁用：Google 登入（免費）讓紀錄跟著帳號走 */
     recCard() {
       const on = PS.on();
-      if (on) return `<div class="panel" id="synccard" style="margin:0 0 12px;background:#eef4ff;border:2px solid #2459c7;padding:12px"><b>☁️ 學習紀錄跟著帳號走</b><p style="font-size:14px;margin:4px 0">✅ 已登入（${PS.label() === 'Google' ? 'Google 帳號' : '編號 ' + PS.label()}）：手機、平板、電腦登入同一個帳號，紀錄自動同步，所有陪考小家教共用。</p><div class="row" style="margin-top:4px"><button class="btn" type="button" onclick="PinganSync.ui('sync')">立即同步</button><button class="btn ghost" type="button" onclick="PinganSync.ui('logout')">登出這台</button></div><div id="syncmsg" style="font-size:14px;margin-top:6px"></div></div>`;
+      if (on) return `<div class="panel" id="synccard" style="margin:0 0 12px;background:#eef4ff;border:2px solid #2459c7;padding:12px"><b>☁️ 學習紀錄跟著帳號走</b>${PS.st()}<p style="font-size:14px;margin:4px 0">✅ 已登入（${PS.label() === 'Google' ? 'Google 帳號' : '編號 ' + PS.label()}）：手機、平板、電腦登入同一個帳號，紀錄自動同步，所有陪考小家教共用。</p><div class="row" style="margin-top:4px"><button class="btn" type="button" onclick="PinganSync.ui('sync')">立即同步</button><button class="btn ghost" type="button" onclick="PinganSync.ui('logout')">登出這台</button></div><div id="syncmsg" style="font-size:14px;margin-top:6px"></div></div>`;
       setTimeout(() => PS.gmount(), 0);
       return `<div class="panel" id="synccard" style="margin:0 0 12px;background:#eef4ff;border:2px solid #2459c7;padding:12px"><b>☁️ 用 Google 登入，學習紀錄跟著你走（免費）</b><p style="font-size:14px;margin:4px 0">不登入的話，紀錄只存在這台裝置，換手機或清除瀏覽資料就會歸零。登入後手機、平板、電腦都看得到，所有陪考小家教共用；伺服器只存帳號代碼的雜湊，不存 Email。</p><div id="gbtn" style="min-height:44px"></div><div style="font-size:13px;margin-top:6px">已贊助？<a href="javascript:void 0" onclick="typeof unlockView==='function'?unlockView():0">用贊助編號登入 →</a>（會一起解鎖）</div><div id="syncmsg" style="font-size:14px;margin-top:6px"></div></div>`;
     },
@@ -129,9 +134,11 @@
     card() {
       const on = PS.on();
       return `<div class="panel" id="synccard" style="margin:12px 0 0;background:#eef4ff;border:2px solid #2459c7"><b style="font-size:18px">☁️ 跨裝置同步（Google 登入免費）</b>
+      ${PS.st()}
       <p style="font-size:13px;margin:4px 0">用 <b>Google 登入</b>，學習紀錄、錯題、進度就會在手機、平板、電腦間同步（免費）。已贊助的朋友輸入<b>贊助編號</b>（Portaly 贊助成功畫面或通知信上的編號）或作者給的<b>解鎖碼</b>，會同時解鎖。最多 5 台裝置；不需要 Email；用 Google 登入時伺服器也只存帳號代碼的雜湊，不存 Email 或姓名。<a href="../privacy.html" target="_blank" style="color:#2459c7">隱私權說明</a></p>
       ${on ? `<p style="font-size:14px;margin:6px 0">✅ 已登入（${PS.label() === 'Google' ? 'Google 帳號' : '編號 ' + PS.label()}），練習紀錄會自動同步。</p>${ls.get('sync_g') ? '<p style="font-size:13px;margin:4px 0;color:#1e7b34">🔗 已綁定 Google 帳號：其他裝置直接按「使用 Google 帳戶登入」就好，不用再輸入編號。</p>' : '<p style="font-size:13px;margin:6px 0 4px">🔗 <b>綁定 Google 帳號</b>（選用）：綁定後，其他裝置按 Google 登入就能同步，不用再找贊助編號。</p><div id="gbtn" style="min-height:44px"></div>'}<div class="row"><button class="btn" type="button" onclick="PinganSync.ui('sync')">立即同步</button><button class="btn ghost" type="button" onclick="PinganSync.ui('logout')">登出這台</button><button class="btn ghost" type="button" onclick="PinganSync.ui('del')">刪除雲端資料</button></div>`
         : `<div style="margin-top:6px"><div style="font-size:13px;margin-bottom:4px">用 Google 登入（免費同步；已綁定的贊助者會一起解鎖）：</div><div id="gbtn" style="min-height:44px"></div><div style="font-size:13px;margin:8px 0 2px">或輸入贊助編號／解鎖碼（贊助者第一次請用這個）：</div></div><div class="row" style="margin-top:6px"><input id="syncid" class="ucode" placeholder="贊助編號或解鎖碼" autocomplete="off" style="flex:1;min-width:0"><button class="btn pri" type="button" onclick="PinganSync.ui('login')">登入同步</button></div>`}
+      ${on && !ls.get('pe_pro') ? `<div style="margin-top:8px;padding:8px;border:2px dashed #e0b100;border-radius:8px;background:#fffdf3"><b>已贊助？升級這個帳號</b><div style="font-size:13px;margin:4px 0">兩種方法擇一：①在上面「📸 上傳贊助成功截圖」再傳一次<b>同一張截圖</b>（最簡單）；②輸入<b>贊助編號</b>：Portaly 贊助成功畫面或 Portaly 寄的贊助通知信裡的「訂單／贊助編號」。</div><div class="row" style="margin-top:4px"><input id="syncid" placeholder="贊助編號" autocomplete="off" style="flex:1;min-width:0;font-size:16px;padding:8px;border:2px solid #c9ced8;border-radius:8px"><button class="btn pri" type="button" onclick="PinganSync.ui('login')">升級</button></div></div>` : ''}
       <div id="syncmsg" style="font-size:14px;margin-top:6px"></div></div>${(setTimeout(() => (on && ls.get('sync_g')) || PS.gmount(), 0), '')}`;
     },
     async ui(act, arg) {
@@ -145,7 +152,7 @@
       if (act === 'login') {
         say('連線中…'); const r = await PS.login((document.getElementById('syncid') || {}).value);
         if (!r.ok) return say(`<span style="color:#c0392b">${String(r.why || '登入失敗').replace(/[<>&]/g, '')}</span>`);
-        say('<span style="color:#1e7b34">✅ 登入成功，已解鎖並同步學習資料。頁面即將重新整理…</span>'); setTimeout(() => location.reload(), 1200);
+        say(`<span style="color:#1e7b34">✅ ${ls.get('pe_pro') ? '已解鎖並同步學習資料' : '登入成功'}。頁面即將重新整理…</span>`); setTimeout(() => location.reload(), 1200);
       } else if (act === 'sync') { say('同步中…'); const n = await pull(); await push(true); say(n ? '✅ 已同步，重新整理後顯示其他裝置的紀錄。' : '✅ 已同步。'); if (n) setTimeout(() => location.reload(), 1200); }
       else if (act === 'logout') { if (!confirm('登出這台裝置？這台的解鎖狀態會保留，只是不再同步。')) return; PS.logout(); const c = document.getElementById('synccard'); if (c) c.outerHTML = PS.card(); }
       else if (act === 'del') { if (!confirm('確定刪除雲端上的學習資料與會員紀錄？這個動作無法復原；這台裝置上的資料不受影響。')) return; await PS.del(); const c = document.getElementById('synccard'); if (c) c.outerHTML = PS.card(); }

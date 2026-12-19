@@ -380,7 +380,10 @@ async function handle(req, env) {
       if (unlock) {
         const r = await run(env, stage, p, (t) => !!parseJSON(t));
         const u = await judgeUnlock(env, parseJSON(r.text), p.b64);
-        if (!u.ok && u.again && u.oid) u.member = u.oid;
+        if (!u.ok && u.again && u.oid) { u.member = u.oid; try { const q = peStub(env); const [th, sg] = String(body.tok || "").split(".");
+          if (q && th && sg && sg === (await q.memberSig(th)) && (await q.memberHas(th))) { // 同一張截圖再傳一次＋已登入：把這筆贊助升級到目前帳號
+            await q.memberSetPro(th); await q.gSet("id:" + (await memHash(u.oid)), th); u.ok = true; u.again = false; u.upgraded = true; u.token = await issueToken(env); delete u.member; }
+        } catch { } }
         if (u.ok) { u.code = await makeCode(env); u.token = await issueToken(env); try { const q = peStub(env); if (q) {
           const [th, sg] = String(body.tok || "").split("."); const h0 = th && sg && sg === (await q.memberSig(th)) && (await q.memberHas(th)) ? th : null;
           if (h0) { await q.memberSetPro(h0); if (u.oid) await q.gSet("id:" + (await memHash(u.oid)), h0); u.upgraded = true; } // 已登入（例如免費 Google 帳號）：直接升級同一個帳號
@@ -471,13 +474,13 @@ async function judgeUnlock(env, o, b64) {
       const ks = ["img:" + (await sha(b64.slice(0, 200000)))];
       const oid = String(o.order_id || "").replace(/\s/g, "");
       if (oid.length >= 4) ks.push("ord:" + (await sha(oid)));
-      fresh = await store.claim(ks);
+      fresh = await store.claim(ks, Math.max(1, parseInt(env.CLAIM_MAX || "3", 10) || 3));
     } catch { /* 故障時不阻擋 */ }
     if (!fresh) {
       // 同一筆贊助換裝置再傳一次：看得到贊助編號就改用會員同步（最多 5 台裝置），不再發新的解鎖碼
       const oid = String(o.order_id || "").replace(/\s/g, "");
-      if (oid.length >= 4) return { ok: false, again: true, oid, why: ["這筆贊助已經解鎖過了；已幫你填好贊助編號，請按下方「跨裝置同步」的「登入同步」（最多 5 台裝置）"] };
-      return { ok: false, why: ["這張截圖／這筆贊助已經用來解鎖過了，請改輸入當時拿到的解鎖碼或贊助編號"] };
+      if (oid.length >= 4) return { ok: false, again: true, oid, why: ["這筆贊助已經解鎖過 3 次了；已幫你填好贊助編號，請按下方「跨裝置同步」的「登入同步」（最多 5 台裝置）"] };
+      return { ok: false, why: ["這張截圖／這筆贊助已經解鎖過 3 次了，請改輸入當時拿到的解鎖碼或贊助編號"] };
     }
   }
   return { ok: true, amount: amt, oid: String(o.order_id || "").replace(/\s/g, "").length >= 4 ? String(o.order_id).replace(/\s/g, "") : "" };
@@ -777,15 +780,18 @@ async function memberRoute(env, route, b) {
   if (route === "member") {
     const id = String(b.id || "").trim(), dev = String(b.dev || "").slice(0, 40);
     if (memNorm(id).length < 6) return { ok: false, why: "請輸入完整的贊助編號或解鎖碼" };
-    let h = await memHash(id);
+    const h1 = await memHash(id); let h = h1;
     const ah = await q.gGet("id:" + h); if (ah && (await q.memberHas(ah))) h = ah; // 已併入 Google 帳號的贊助編號
+    const [th, tsg] = String(b.tok || "").split("."); // 已登入（免費 Google 帳號）輸入贊助編號：升級同一個帳號
+    const t0 = th && tsg && tsg === (await q.memberSig(th)) && (await q.memberHas(th)) ? th : null;
     if (!(await q.memberHas(h))) {
       // 以前用截圖解鎖過（伺服器有這筆贊助編號的紀錄），或是作者發的解鎖碼／截圖解鎖後拿到的 PE 碼
       const raw = id.replace(/\s/g, "");
       const known = (await q.usedHas("ord:" + (await sha(raw)))) || (await isAuthorCode(id)) || (await checkCode(env, id));
       if (!known) return { ok: false, why: "查不到這個贊助編號。請先在解鎖頁上傳贊助成功截圖，或輸入作者給的解鎖碼" };
-      await q.memberAdd(h, "bind");
+      if (!t0) await q.memberAdd(h, "bind");
     }
+    if (t0 && t0 !== h) { await q.memberSetPro(t0); await q.gSet("id:" + h1, t0); h = t0; }
     return await memberIn(env, q, h, dev);
   }
   if (route === "gauth") {
