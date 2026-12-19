@@ -2713,9 +2713,11 @@ function slVoices() {
   const sc = v => (/(TW|Hant)/i.test(v.lang) ? 10 : /HK/i.test(v.lang) ? 2 : 0) + (/Natural|Neural|Online|Premium|Enhanced|增強|高品質|Siri/i.test(v.name) ? 6 : 0) + (/Google/i.test(v.name) ? 3 : 0) + (/HsiaoChen|曉臻|HsiaoYu|曉雨|YunJhe|雲哲|Mei-?Jia|美佳/i.test(v.name) ? 2 : 0) - (/Hanhan|Yating|Zhiwei/i.test(v.name) ? 3 : 0);
   return vs.map(v => [sc(v), v]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
 }
-function slVoice() { const vs = slVoices(), want = slPrefs().v; return (want && vs.find(v => v.name === want)) || vs[0] || dvVoice(); }
-function slVoiceOpts() { const vs = slVoices(), cur = (slVoice() || {}).name; return vs.length ? vs.map(v => `<option value="${v.name.replace(/"/g, '&quot;')}" ${v.name === cur ? 'selected' : ''}>${v.name.replace(/^Microsoft /, '').slice(0, 40)}${/(TW|Hant)/i.test(v.lang) ? '（台灣）' : /HK/i.test(v.lang) ? '（香港）' : '（中國）'}</option>`).join('') : '<option value="">（手機預設中文語音）</option>'; }
-function slTest() { dvUnlockTts(); const sel = $('#slV'), r = +(($('#slR') || {}).value || 0.95); try { const p = slPrefs(); p.v = sel ? sel.value : p.v; p.r = r; localStorage.setItem('oshb_slp', JSON.stringify(p)); } catch (e) { } const u = new SpeechSynthesisUtterance('晚安，今天也辛苦了。我們來聽一個小故事，聽著聽著，就把法規記起來了。'); u.lang = 'zh-TW'; const v = slVoice(); if (v) u.voice = v; u.rate = r; setTimeout(() => { speechSynthesis.cancel(); speechSynthesis.speak(u); }, 150); gcEv('sleep-voice-test', '睡前故事試聽語音'); }
+function slPk() { const v = slPrefs().v; return !v || v === '__pk'; } // 預設用陪考小家教預錄配音（sleep/<id>/<段>.mp3）
+function slVoice() { const vs = slVoices(), want = slPrefs().v; return (want && want !== '__pk' && vs.find(v => v.name === want)) || vs[0] || dvVoice(); }
+function slVoiceOpts() { const vs = slVoices(), pk = slPk(), cur = pk ? '' : (slVoice() || {}).name; return `<option value="__pk" ${pk ? 'selected' : ''}>🎙 陪考小家教配音（推薦）</option>` + (vs.length ? vs.map(v => `<option value="${v.name.replace(/"/g, '&quot;')}" ${v.name === cur ? 'selected' : ''}>${v.name.replace(/^Microsoft /, '').slice(0, 40)}${/(TW|Hant)/i.test(v.lang) ? '（台灣）' : /HK/i.test(v.lang) ? '（香港）' : '（中國）'}</option>`).join('') : '<option value="">（手機預設中文語音）</option>'); }
+function slTest() { dvUnlockTts(); const sel = $('#slV'), r = +(($('#slR') || {}).value || 0.95); try { const p = slPrefs(); p.v = sel ? sel.value : p.v; p.r = r; localStorage.setItem('oshb_slp', JSON.stringify(p)); } catch (e) { } if (slPk()) { try { speechSynthesis.cancel(); } catch (e) { } const a = window._slTa || (window._slTa = new Audio()); a.pause(); a.src = 'sleep/triangle/0.mp3'; a.playbackRate = r / 0.95; a.play().catch(() => { }); gcEv('sleep-voice-test', '睡前故事試聽語音'); return; } if (window._slTa) window._slTa.pause();
+  const u = new SpeechSynthesisUtterance('晚安，今天也辛苦了。我們來聽一個小故事，聽著聽著，就把法規記起來了。'); u.lang = 'zh-TW'; const v = slVoice(); if (v) u.voice = v; u.rate = r; setTimeout(() => { speechSynthesis.cancel(); speechSynthesis.speak(u); }, 150); gcEv('sleep-voice-test', '睡前故事試聽語音'); }
 function sleepHome() {
   setNav('sleep'); if (typeof dvStop === 'function') { dvStop(); DV = null; } mock = null; drill = null;
   $('#app').innerHTML = '<div class="panel">載入中…</div>';
@@ -2726,7 +2728,7 @@ function sleepHome() {
     <div class="slset"><label>⏱ 定時關閉 <select id="slTm">${[['15', '15 分鐘'], ['30', '30 分鐘'], ['45', '45 分鐘'], ['one', '聽完這篇就停'], ['all', '全部播完']].map(([v, t]) => `<option value="${v}" ${p.tm === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
     <label>語速 <select id="slR">${[[0.85, '慢'], [0.95, '睡前（建議）'], [1.05, '正常']].map(([v, t]) => `<option value="${v}" ${Math.abs(+p.r - v) < 0.03 ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>
     <div class="slset"><label>🗣 聲音 <select id="slV" style="max-width:230px">${slVoiceOpts()}</select></label><button class="btn" onclick="slTest()" style="padding:6px 12px">▶ 試聽</button></div>
-    <details style="font-size:13px;color:#aab4cf;margin:4px 0 10px"><summary>聲音聽起來怪怪的？換成更自然的台灣口音</summary>聲音是用你手機／電腦內建的語音念的，不同裝置差很多。選單裡標「台灣」、名稱有 Natural／Online／增強／高品質 的最自然。<br>・<b>iPhone／iPad</b>：設定 → 輔助使用 → 朗讀內容 → 聲音 → 中文（台灣）→ 下載「美佳（增強版）」或高品質版本，回來重新整理。<br>・<b>Android</b>：設定 → 搜尋「文字轉語音」→ Google 語音服務 → 安裝語音資料 → 中文（台灣），可選不同聲音。<br>・<b>電腦</b>：用 Microsoft Edge 開，會有「曉臻／曉雨 Online (Natural)」台灣自然語音。</details>
+    <details style="font-size:13px;color:#aab4cf;margin:4px 0 10px"><summary>想換成手機內建的聲音？</summary>預設是「🎙 陪考小家教配音」（預錄，需網路）。也可以在選單改用手機內建語音（離線也能聽）：聲音是用你手機／電腦內建的語音念的，不同裝置差很多。選單裡標「台灣」、名稱有 Natural／Online／增強／高品質 的最自然。<br>・<b>iPhone／iPad</b>：設定 → 輔助使用 → 朗讀內容 → 聲音 → 中文（台灣）→ 下載「美佳（增強版）」或高品質版本，回來重新整理。<br>・<b>Android</b>：設定 → 搜尋「文字轉語音」→ Google 語音服務 → 安裝語音資料 → 中文（台灣），可選不同聲音。<br>・<b>電腦</b>：用 Microsoft Edge 開，會有「曉臻／曉雨 Online (Natural)」台灣自然語音。</details>
     <button class="btn yel" onclick="slOpen(0, true)" style="width:100%">▶ 從第 1 篇開始連播</button>
     ${cards}
     <p class="sub" style="font-size:13px">${pro ? '已解鎖：全部故事都能聽。' : `前 ${SL_FREE} 篇免費；贊助解鎖後全部 ${SL_STORIES.length} 篇都能聽，之後新增的故事也包含在內。`}播放時螢幕會保持全黑、不自動鎖定（避免手機鎖屏中斷朗讀），定時到了會慢慢變小聲再停止。</p></div>` + foot();
@@ -2740,19 +2742,24 @@ function slOpen(i, chain) {
   if (i >= SL_FREE && !isPro()) { gcEv('sleep-locked', '睡前故事點到贊助篇'); return unlockView(`睡前法規小故事前 ${SL_FREE} 篇免費；贊助解鎖後全部故事都能聽，行車模式與法規圖解也不限次數。`); }
   const p = slPrefs(), tm = ($('#slTm') || {}).value || p.tm, r = +(($('#slR') || {}).value || p.r);
   try { localStorage.setItem('oshb_slp', JSON.stringify({ tm, r, v: ($('#slV') || {}).value || p.v || '' })); } catch (e) { }
-  slStop(); dvUnlockTts();
+  slStop(); dvUnlockTts(); if (window._slTa) window._slTa.pause();
   const mins = { '15': 15, '30': 30, '45': 45 }[tm];
-  SL = { id: Date.now(), i, chain: !!chain || tm === 'all' || !!mins, one: tm === 'one', end: mins ? Date.now() + mins * 60000 : 0, r, k: 0, paused: false };
+  SL = { id: Date.now(), i, chain: !!chain || tm === 'all' || !!mins, one: tm === 'one', end: mins ? Date.now() + mins * 60000 : 0, r, k: 0, paused: false, au: slPk() ? new Audio() : null };
   const d = document.createElement('div'); d.id = 'slp'; document.body.appendChild(d);
   try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { if (SL) SL.wl = w; else w.release(); }).catch(() => { }); } catch (e) { }
   slRun(SL.id);
 }
-function slStop() { if (!SL) return; const s = SL; SL = null; try { speechSynthesis.cancel(); } catch (e) { } try { s.wl && s.wl.release(); } catch (e) { } clearTimeout(s.dog); const d = document.getElementById('slp'); if (d) d.remove(); }
+function slStop() { if (!SL) return; const s = SL; SL = null; try { speechSynthesis.cancel(); } catch (e) { } try { s.au && s.au.pause(); } catch (e) { } try { s.wl && s.wl.release(); } catch (e) { } clearTimeout(s.dog); const d = document.getElementById('slp'); if (d) d.remove(); }
 function slVol() { if (!SL || !SL.end) return 1; const left = SL.end - Date.now(); return left > 120000 ? 1 : Math.max(0.2, left / 120000); }
 function slTimeUp() { return SL && SL.end && Date.now() > SL.end; }
-function slSay(text) {
+function slSay(text, src) {
   return new Promise(ok => {
     const id = SL && SL.id; if (!id) return ok();
+    if (src && SL.au) { // 預錄配音；載入失敗就改用裝置語音
+      const a = SL.au; let done = false; const fin = (bad) => { if (done) return; done = true; clearTimeout(SL && SL.dog); a.onended = a.onerror = null; if (bad && SL && SL.id === id && !SL.paused) slSay(text).then(ok); else ok(); };
+      a.onended = () => fin(false); a.onerror = () => fin(true); a.src = src; a.playbackRate = (SL.r || 0.95) / 0.95; a.volume = slVol();
+      const pr = a.play(); if (pr && pr.catch) pr.catch(() => fin(true)); SL.dog = setTimeout(() => fin(false), 90000); return;
+    }
     const parts = text.split(/(?<=[。！？；])/).reduce((a, x) => { const l = a[a.length - 1]; if (l && (l + x).length < 80) a[a.length - 1] = l + x; else if (x.trim()) a.push(x); return a; }, []); let i = 0; const v = slVoice();
     const next = () => { clearTimeout(SL && SL.dog); if (!SL || SL.id !== id || SL.paused || i >= parts.length) return ok(); const t = parts[i++], u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; if (v) u.voice = v; u.rate = SL.r; u.volume = slVol(); let done = false; const fin = () => { if (done) return; done = true; next(); }; u.onend = fin; u.onerror = fin; SL.dog = setTimeout(fin, Math.max(5000, t.length * 400 / SL.r + 2000)); speechSynthesis.resume(); speechSynthesis.speak(u); };
     next();
@@ -2765,8 +2772,8 @@ function slView(x, txt) {
   <div class="src">資料來源：${x.src.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join('、')}</div>
   <div class="ctl"><button onclick="slPause()">${SL.paused ? '▶ 繼續' : '⏸ 暫停'}</button><button onclick="slNext()">⏭ 下一篇</button><button onclick="slStop();gcEv('sleep-close','睡前故事關閉')">✕ 關閉</button></div>`;
 }
-function slPause() { if (!SL) return; SL.paused = !SL.paused; if (SL.paused) { speechSynthesis.cancel(); slView(SL_STORIES[SL.i], '⏸ 已暫停。按「繼續」從這一段重新念。'); } else slRun(SL.id); }
-function slNext() { if (!SL) return; const n = SL.i + 1; if (n >= SL_STORIES.length) return slStop(); if (n >= SL_FREE && !isPro()) { slStop(); return slOpen(n); } speechSynthesis.cancel(); SL.id = Date.now(); SL.i = n; SL.k = 0; SL.paused = false; slRun(SL.id); }
+function slPause() { if (!SL) return; SL.paused = !SL.paused; if (SL.paused) { speechSynthesis.cancel(); try { SL.au && SL.au.pause(); } catch (e) { } slView(SL_STORIES[SL.i], '⏸ 已暫停。按「繼續」從這一段重新念。'); } else slRun(SL.id); }
+function slNext() { if (!SL) return; const n = SL.i + 1; if (n >= SL_STORIES.length) return slStop(); if (n >= SL_FREE && !isPro()) { slStop(); return slOpen(n); } speechSynthesis.cancel(); try { SL.au && SL.au.pause(); } catch (e) { } SL.id = Date.now(); SL.i = n; SL.k = 0; SL.paused = false; slRun(SL.id); }
 async function slRun(id) {
   const x = SL_STORIES[SL.i]; gcEv('sleep-play-' + x.id, '睡前故事：' + x.t);
   const sub = x.sub.replace(/(\d{4})\s*(年代)?/g, (m, y, g) => y.split('').map(d => '零一二三四五六七八九'[d]).join('') + (g ? '年代' : '年，')).replace(/→/g, '改成');
@@ -2774,7 +2781,7 @@ async function slRun(id) {
   while (SL && SL.id === id && !SL.paused && SL.k < segs.length) {
     const t = segs[SL.k];
     if (t === '__wait') { slView(x, `🤔 ${x.q}<br><br><span style="color:#6b7aa5">（想一想⋯⋯）</span>`); await dvSleep(7000); }
-    else { slView(x, t); await slSay(t); await dvSleep(900); }
+    else { slView(x, t); await slSay(t, SL.au ? `sleep/${x.id}/${SL.k}.mp3` : ''); await dvSleep(900); }
     if (!SL || SL.id !== id || SL.paused) return;
     SL.k++;
     if (slTimeUp()) { gcEv('sleep-timer', '睡前故事定時關閉'); return slStop(); }
