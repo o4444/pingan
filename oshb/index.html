@@ -2496,13 +2496,13 @@ function unlockView(why) {
   <p style="font-size:14px;margin:6px 0;color:var(--mute)">免費版照樣可用：所有練習題、模擬考、錯題特訓、計算工具與 26 種計算示意圖、行車模式每天 ${DV_FREE} 題；法規圖解免費 ${FIG_FREE} 次（已用 ${Math.min(FIG_FREE, figUsed())} 次）。</p>
   ${UAGREE}
   <div class="row" style="align-items:center"><button class="btn pri dim" id="ugo" onclick="sponsorGo()">🔓 贊助 200 元解鎖</button><small id="ugohint" class="ugohint">↑ 請先勾選上方兩項確認</small></div><div id="ugo2"></div>
-  <div class="panel" id="ushotbox" style="margin:12px 0 0;background:#f4fbf7;border:2px solid var(--ok)"><b style="font-size:18px">📸 已贊助？上傳贊助成功截圖，立即解鎖</b>
-  <p style="font-size:13px;margin:4px 0">在 Portaly 贊助 <b>200 元以上</b>後，截下「贊助成功」畫面或 Portaly 寄的<b>感謝信</b>（要看得到金額和「支持編號」）、或<b>綠界電子發票</b>頁面上傳，AI 會檢查平台、金額與日期（14 天內），通過就馬上解鎖。截圖只用來判斷，<b>不會儲存</b>；可以是付款完成畫面或 Portaly 寄來的贊助成功通知信；姓名可先塗掉，但請保留<b>金額</b>與<b>贊助編號</b>。同一張截圖或同一筆贊助只能解鎖一次。</p>
-  <div class="row" style="margin-top:6px;align-items:center"><button class="btn pri ushotb" type="button" onclick="ushotPick()">📷 選擇贊助成功截圖上傳</button><small id="ushothint" class="ugohint">↑ 請先勾選上方兩項確認</small></div><input type="file" id="ushot" accept="image/*" disabled onchange="unlockShot(this)" style="display:none"><div id="ushotmsg" style="font-size:14px;margin-top:6px"></div></div>
   ${window.PinganSync ? PinganSync.card() : ''}
-  <p style="font-size:14px;margin:12px 0 4px">或輸入作者給你的<b>解鎖碼</b>（格式 PE-XXXX-XXXX）：</p>
-  <div class="row" style="margin-top:0"><input id="ucode" class="ucode" placeholder="PE-XXXX-XXXX" autocomplete="off" autocapitalize="characters" onkeydown="if(event.key==='Enter')unlockTry()"><button class="btn pri" onclick="unlockTry()">解鎖</button></div><div id="umsg" style="font-size:14px;margin-top:6px"></div>
-  <p style="font-size:12px;color:var(--mute)">解鎖狀態存在這台裝置的瀏覽器；換手機或清除瀏覽資料後，再輸入一次同一組解鎖碼即可。</p>
+  <div class="panel" id="ushotbox" style="margin:12px 0 0;background:#f4fbf7;border:2px solid var(--ok)"><b style="font-size:18px">② 已贊助？上傳贊助成功截圖，立即解鎖</b>
+  <p style="font-size:13px;margin:4px 0">在 Portaly 贊助 <b>200 元以上</b>後，截下「贊助成功」畫面或 Portaly 寄的<b>感謝信</b>（要看得到金額和「支持編號」）、或<b>綠界電子發票</b>頁面上傳，AI 會檢查平台、金額與日期（14 天內），通過就馬上解鎖。截圖只用來判斷，<b>不會儲存</b>；可以是付款完成畫面或 Portaly 寄來的贊助成功通知信；姓名可先塗掉，但請保留<b>金額</b>與<b>贊助編號</b>。同一張截圖或同一筆贊助最多可解鎖 3 次。</p>
+  <div class="row" style="margin-top:6px;align-items:center"><button class="btn pri ushotb" type="button" onclick="ushotPick()">📷 選擇贊助成功截圖上傳</button><small id="ushothint" class="ugohint">↑ 請先勾選上方兩項確認</small></div><input type="file" id="ushot" accept="image/*" disabled onchange="unlockShot(this)" style="display:none"><div id="ushotmsg" style="font-size:14px;margin-top:6px"></div></div>
+  <p style="font-size:16px;margin:14px 0 4px"><b>③ 或輸入贊助碼／支持編號（擇一即可）</b><br><small style="font-size:13px">贊助碼：作者給你的 PE-XXXX-XXXX；支持編號：Portaly 感謝信上的那串英數字。</small></p>
+  <div class="row" style="margin-top:0"><input id="ucode" class="ucode" placeholder="贊助碼 PE-XXXX-XXXX 或 支持編號" autocomplete="off" autocapitalize="characters" onkeydown="if(event.key==='Enter')unlockTry()"><button class="btn pri" onclick="unlockTry()">解鎖</button></div><div id="umsg" style="font-size:14px;margin-top:6px"></div>
+  <p style="font-size:12px;color:var(--mute)">有用 Google 登入的話，換裝置用 Google 登入就自動解鎖；沒登入時解鎖只存在這台裝置，換手機後再輸入一次即可。</p>
   ${UNLOCK_DISC}
   <div class="row"><button class="btn ghost" onclick="go('home')">← 回首頁</button></div></div>` + foot();
   window.scrollTo(0, 0);
@@ -2533,7 +2533,7 @@ async function unlockShot(inp) {
     const j = await r.json().catch(() => ({}));
     if (j.ok) { localStorage.setItem('pe_pro', '1'); if (j.token) localStorage.setItem('pe_tok', j.token); if (j.code) localStorage.setItem('pe_code', j.code); uagSave('screenshot'); gcEv('unlock-shot', '截圖解鎖成功');
       m.innerHTML = '<span style="color:var(--ok)">✅ 確認贊助，解鎖成功！感謝支持。</span>' + (j.code ? `<br>你的<b>跨裝置解鎖碼</b>：<b style="font-family:monospace;font-size:18px">${String(j.code).replace(/[<>&]/g, '')}</b><br><small>請截圖或抄下來；換手機後在解鎖頁輸入即可再次解鎖。</small>` : '') + syncAfterShot(j) + '<div class="row"><button class="btn pri" onclick="go(\'home\')">回首頁開始練習</button></div>'; return; }
-    if (j.member) { const si = document.getElementById('syncid'); if (si) { si.value = j.member; ujumpTo('synccard'); } }
+    if (j.member) { const si = document.getElementById('ucode'); if (si) { si.value = j.member; ujumpTo('ucode'); } }
     if (j.why) m.innerHTML = `<span style="color:var(--ng)">沒有通過：${j.why.map(x => String(x).replace(/[<>&]/g, '')).join('；')}。</span><br>請換一張清楚的「贊助成功」截圖再試；若確定已贊助，請私訊作者附上截圖，作者會給你解鎖碼。`;
     else m.textContent = r.status === 429 ? '太頻繁了，請稍等一分鐘再試。' : '解鎖服務暫時無法使用（' + (j.detail || j.error || r.status) + '），請稍後再試或私訊作者取得解鎖碼。';
   } catch (e) { m.textContent = '上傳失敗：' + (e.message || e) + '。請稍後再試或改用解鎖碼。'; }
@@ -2541,7 +2541,13 @@ async function unlockShot(inp) {
 }
 async function unlockTry() {
   const raw = ($('#ucode').value || '').toUpperCase().replace(/[^A-Z0-9]/g, ''), m = $('#umsg');
-  if (raw.length < 10) { m.textContent = '請輸入完整的解鎖碼。'; return; }
+  if (raw.length < 10) { m.textContent = '請輸入完整的贊助碼或支持編號。'; return; }
+  if (!/^PE[A-Z0-9]{8}([A-Z0-9]{4})?$/.test(raw) && window.PinganSync) { // 不是 PE 贊助碼 → 當成 Portaly 支持編號
+    gcEv('unlock-id', '輸入支持編號'); m.textContent = '查詢支持編號中…';
+    const r = await PinganSync.login(($('#ucode').value || '').trim());
+    if (!r.ok) { m.innerHTML = '<span style="color:#c0392b">' + String(r.why || '查不到這個支持編號').replace(/[<>&]/g, '') + '。請確認是 Portaly 感謝信上的「支持編號」，或改上傳贊助截圖。</span>'; return; }
+    m.innerHTML = '<span style="color:#1e7b34">✅ 已解鎖' + (localStorage.getItem('sync_g') ? '並綁定 Google 帳號' : '') + '，頁面即將重新整理…</span>'; setTimeout(() => location.reload(), 1200); return;
+  }
   if (!uagOk()) return uagNeed();
   try {
     const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('pe-unlock:' + raw));
@@ -2893,7 +2899,7 @@ function driveEnd(early, quota) {
 }
 
 // 解鎖頁最上方加「已有解鎖碼」捷徑，直接捲到輸入框
-(function () { const f = unlockView; unlockView = function () { const r = f.apply(this, arguments); try { const h = document.querySelector('.unlock h1'), c = document.getElementById('ucode'); if (h && c && !document.getElementById('ujump')) h.insertAdjacentHTML('afterend', '<div id="ujump" class="ujump2"><button class="ujb ujshot" onclick="ujumpTo(\'ushotbox\')">📸 已經贊助了<br><b>上傳截圖・立即解鎖</b></button><button class="ujb" onclick="ujumpTo(\'ucode\')">🔑 有解鎖碼<br><b>輸入解鎖碼</b></button><button class="ujb ujsync" onclick="ujumpTo(\'synccard\')">☁️ 換手機、平板、電腦？<b>Google 登入／贊助編號同步</b></button></div>'); } catch (e) { } return r; }; })();
+(function () { const f = unlockView; unlockView = function () { const r = f.apply(this, arguments); try { const h = document.querySelector('.unlock h1'), c = document.getElementById('ucode'); if (h && c && !document.getElementById('ujump')) h.insertAdjacentHTML('afterend', '<div id="ujump" class="ujump2"><button class="ujb ujsync" onclick="ujumpTo(\'synccard\')">① 建議先<br><b>Google 登入</b></button><button class="ujb ujshot" onclick="ujumpTo(\'ushotbox\')">② 已經贊助了<br><b>上傳截圖・立即解鎖</b></button><button class="ujb" onclick="ujumpTo(\'ucode\')">③ 有贊助碼／支持編號<br><b>輸入解鎖</b></button></div>'); } catch (e) { } return r; }; })();
 // ---------- 📚 學科官方題庫（116 年版，bank116.js 延遲載入） ----------
 let BK = null, BKS = null;
 const BK_SEC_ORDER = ['s1', 's2', 's3', 'c1', 'c2', 'c3', 'c4'];
