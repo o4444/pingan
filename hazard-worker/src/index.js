@@ -474,13 +474,13 @@ async function judgeUnlock(env, o, b64) {
       const ks = ["img:" + (await sha(b64.slice(0, 200000)))];
       const oid = String(o.order_id || "").replace(/\s/g, "");
       if (oid.length >= 4) ks.push("ord:" + (await sha(oid)));
-      fresh = await store.claim(ks);
+      fresh = await store.claim(ks, Math.max(1, parseInt(env.CLAIM_MAX || "3", 10) || 3));
     } catch { /* 故障時不阻擋 */ }
     if (!fresh) {
       // 同一筆贊助換裝置再傳一次：看得到贊助編號就改用會員同步（最多 5 台裝置），不再發新的解鎖碼
       const oid = String(o.order_id || "").replace(/\s/g, "");
-      if (oid.length >= 4) return { ok: false, again: true, oid, why: ["這筆贊助已經解鎖過了；已幫你填好贊助編號，請按下方「跨裝置同步」的「登入同步」（最多 5 台裝置）"] };
-      return { ok: false, why: ["這張截圖／這筆贊助已經用來解鎖過了，請改輸入當時拿到的解鎖碼或贊助編號"] };
+      if (oid.length >= 4) return { ok: false, again: true, oid, why: ["這筆贊助已經解鎖過 3 次了；已幫你填好贊助編號，請按下方「跨裝置同步」的「登入同步」（最多 5 台裝置）"] };
+      return { ok: false, why: ["這張截圖／這筆贊助已經解鎖過 3 次了，請改輸入當時拿到的解鎖碼或贊助編號"] };
     }
   }
   return { ok: true, amount: amt, oid: String(o.order_id || "").replace(/\s/g, "").length >= 4 ? String(o.order_id).replace(/\s/g, "") : "" };

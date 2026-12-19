@@ -145,10 +145,12 @@ export class PeQuota extends DurableObject {
   gHas(h) { return !!this.one("SELECT 1 AS x FROM gmap WHERE h=?", h); }
   async memberSig(h) { return hex(new Uint8Array(await crypto.subtle.sign("HMAC", await this.key(), new TextEncoder().encode("mem." + h)))).slice(0, 32); }
 
-  /** 贊助截圖／贊助編號（雜湊）只能用一次 */
-  claim(keys) {
-    if (keys.some((k) => this.one("SELECT 1 AS x FROM used WHERE k=?", k))) return false;
-    for (const k of keys) this.sql.exec("INSERT INTO used VALUES (?)", k);
+  /** 同一張贊助截圖／同一筆贊助編號（雜湊）最多可解鎖 max 次（第 1 次記 k，之後記 k#2、k#3…） */
+  claim(keys, max = 3) {
+    const uses = (k) => { let n = 0; while (n < 50 && this.one("SELECT 1 AS x FROM used WHERE k=?", n ? k + "#" + (n + 1) : k)) n++; return n; };
+    const n = Math.max(0, ...keys.map(uses));
+    if (n >= max) return false;
+    for (const k of keys) this.sql.exec("INSERT INTO used VALUES (?) ON CONFLICT DO NOTHING", n ? k + "#" + (n + 1) : k);
     return true;
   }
 
