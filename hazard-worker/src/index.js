@@ -445,7 +445,8 @@ const UNLOCK_PROMPT = `你是付款截圖檢查員。請讀這張圖片，只輸
 {"is_payment_success":true或false,"platform":"平台名稱（看不出來填空字串）","recipient":"收款／被贊助者名稱","amount":數字（新台幣金額，看不出來填0）,"currency":"TWD等","date":"YYYY-MM-DD（付款日期，看不出來填空字串）","order_id":"支持編號／贊助編號／訂單編號／交易編號（Portaly 感謝信寫「支持編號」，例 HFch7gqT…；沒有填空字串）","suspicious":true或false（畫面有明顯修改、拼貼、文字對不齊時填 true）}
 判斷 is_payment_success：畫面是付款或贊助「成功／完成」的結果頁、收據，或 Portaly 寄出的贊助成功／感謝贊助通知信才算 true；單純的商品頁、付款前頁面、聊天截圖都是 false。
 金額：「每月定額 NT$100」「NT$100」都填 100。recipient 填被贊助的創作者名稱（例如信中「贊助 AI宅運用」「親愛的 AI宅運用」）。
-日期：畫面只有時間（如「下午2:47」）或「今天」時，date 填空字串。`;
+日期：畫面只有時間（如「下午2:47」）或「今天」時，date 填空字串。
+電子發票（例如綠界 einvoice.ecpay.com.tw 的發票資訊頁）：發票狀態「已開立」算 true，platform 填「綠界電子發票」，order_id 填發票號碼，date 填發票日期，amount 填發票金額，recipient 填賣方或商品名稱（看不到填空字串），並多輸出 "is_invoice":true。`;
 function parseJSON(t) {
   const m = String(t || "").match(/\{[\s\S]*\}/); if (!m) return null;
   try { const o = JSON.parse(m[0]); return o && typeof o === "object" ? o : null; } catch { return null; }
@@ -453,11 +454,12 @@ function parseJSON(t) {
 async function judgeUnlock(env, o, b64) {
   const min = parseInt(env.PRO_MIN_AMOUNT || "100", 10) || 100;
   const days = parseInt(env.PRO_MAX_DAYS || "14", 10) || 14;
-  const keys = String(env.PRO_RECIPIENT || "portaly,o4444,ai宅運用").toLowerCase().split(",").map((s) => s.trim()).filter(Boolean);
+  const keys = String(env.PRO_RECIPIENT || "portaly,o4444,ai宅運用,ai宅").toLowerCase().split(",").map((s) => s.trim()).filter(Boolean);
   const why = [];
   if (!o.is_payment_success) why.push("看不出是付款／贊助成功的畫面");
   const who = (String(o.platform || "") + " " + String(o.recipient || "")).toLowerCase();
-  if (!keys.some((k) => who.includes(k))) why.push("看不出是在 Portaly 贊助本站作者");
+  const inv = o.is_invoice === true && /綠界|ecpay|電子發票/i.test(String(o.platform || "")); // 學員常傳的綠界電子發票頁（Portaly 開立）
+  if (!inv && !keys.some((k) => who.includes(k))) why.push("看不出是在 Portaly 贊助本站作者");
   const amt = Number(o.amount) || 0;
   if (amt < min) why.push(`金額需達 ${min} 元（讀到 ${amt || "無"}）`);
   // 看得到日期才檢查（通知信常只顯示時間）；看不到日期時改靠贊助編號防重複
