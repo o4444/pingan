@@ -9888,9 +9888,16 @@ function uagChk() { const ok = uagOk(); $('#uagmsg').textContent = ''; $('#ushot
 function uagNeed() { const m = $('#uagmsg'); m.textContent = '請先勾選上面兩個確認項目。'; $('#uagree').scrollIntoView({ behavior: 'smooth', block: 'center' }); return false; }
 function uagSave(how) { try { localStorage.setItem('pe_consent', JSON.stringify({ v: DISC_V, how, at: new Date().toISOString() })); } catch (e) {} }
 // 第二次確認：列出重點，按「確認，前往贊助」才開啟 Portaly
+function uWent(e) {
+  const c = $('#umemo');
+  if (c && !c.checked) { if (e) e.preventDefault(); $('#umemomsg').textContent = '↑ 請先勾選「我知道了」，再前往贊助。'; const b = c.closest('div'); b.scrollIntoView({ block: 'center', behavior: 'smooth' }); b.classList.add('uflash'); setTimeout(() => b.classList.remove('uflash'), 1800); gcEv('sponsor-memo-need', '前往贊助前未勾選截圖提醒'); return false; }
+  uagSave('sponsor'); gcEv('sponsor-go', '確認前往贊助');
+  setTimeout(() => { $('#ugo2').innerHTML = `<div style="margin-top:10px;background:#f4fbf7;border:2px solid var(--ok);border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.6">✅ 已開啟 Portaly 贊助頁。<br>付款完成後：<b>截圖「贊助成功」畫面</b>或<b>記下支持編號</b>，再回到這一頁開通。<div class="row" style="margin-top:8px"><button class="btn pri" onclick="ujumpTo('ushotbox')">📷 我付好了，上傳截圖</button><button class="btn ghost" onclick="ujumpTo('ucode')">🔢 輸入支持編號</button></div></div>`; }, 0);
+  return true;
+}
 function sponsorGo() {
   if (!uagOk()) return uagNeed();
-  $('#ugo2').innerHTML = `<div class="uconf"><b>再確認一次</b><ul><li>贊助為自願支持，用於作者持續新增功能與考題，款項由 Portaly 代收，<b>200 元以上</b>可解鎖所有年度整份考卷與不限次快速模式。</li><li><b>一次贊助，沒有使用期限</b>，不是月費、不會自動扣款。</li><li>AI 服務額度滿載時可能需稍後再試。</li><li>付款並通過驗證後立即解鎖，之後不適用 7 日內無條件退款；<b>重複付款或無法解鎖</b>仍可透過 Portaly 創作者頁面聯繫作者退款。</li><li>題目與 AI 分數僅供練習，不保證考試結果；本網頁與考選部無關。</li></ul><div class="row" style="margin-top:6px"><a class="btn pri" href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored" onclick="uagSave('sponsor');gcEv('sponsor-go','確認前往贊助');$('#ugo2').innerHTML='<p class=uagmsg>已開啟贊助頁。贊助完成後，回到這裡上傳截圖解鎖。</p>'">確認，前往贊助</a><button class="btn ghost" onclick="$('#ugo2').innerHTML=''">取消</button></div></div>`;
+  $('#ugo2').innerHTML = `<div class="uconf"><b>再確認一次</b><ul><li>贊助為自願支持，用於作者持續新增功能與考題，款項由 Portaly 代收，<b>200 元以上</b>可解鎖所有年度整份考卷與不限次快速模式。</li><li><b>一次贊助，沒有使用期限</b>，不是月費、不會自動扣款。</li><li>AI 服務額度滿載時可能需稍後再試。</li><li>付款並通過驗證後立即解鎖，之後不適用 7 日內無條件退款；<b>重複付款或無法解鎖</b>仍可透過 Portaly 創作者頁面聯繫作者退款。</li><li>題目與 AI 分數僅供練習，不保證考試結果；本網頁與考選部無關。</li></ul><div style="margin:8px 0;background:#fff3cd;border:2px solid #f2b705;border-radius:10px;padding:8px 12px;font-size:15px;line-height:1.6">📌 <b>付款完成後，一定要做這一步才會開通：</b><ol style="margin:4px 0;padding-left:22px"><li>在 Portaly「贊助成功」畫面<b>截圖</b>（要看得到<b>金額</b>和<b>支持編號</b>）</li><li>或<b>記下支持編號</b>（贊助編號；Portaly 寄的感謝信裡也有）</li><li>回到<b>這一頁</b>：② 上傳截圖，或 ③ 輸入支持編號</li></ol>只付款、沒回來這頁，<b>不會自動開通</b>。<label style="display:flex;gap:8px;align-items:flex-start;margin-top:8px;cursor:pointer;font-weight:700"><input type="checkbox" id="umemo" style="width:22px;height:22px;flex:none;margin-top:2px" onchange="$('#ugoGo').classList.toggle('dim',!this.checked);$('#umemomsg').textContent=''"> 我知道了：付款後要截圖或記下支持編號，再回到這一頁開通</label><div id="umemomsg" style="color:#b42318;font-size:14px;font-weight:700" aria-live="polite"></div></div><div class="row" style="margin-top:6px"><a class="btn pri dim" id="ugoGo" href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored" onclick="return uWent(event)">前往贊助</a><button class="btn ghost" onclick="$('#ugo2').innerHTML=''">取消</button></div></div>`;
   return false;
 }
 function unlockView(why) {

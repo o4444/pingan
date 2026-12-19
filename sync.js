@@ -183,15 +183,53 @@
     draw(); document.body.appendChild(d); gc('tour-open', '首次導覽開啟');
   };
   setTimeout(() => { try { if (document.body && !document.body.classList.contains('exam')) PS.tour(); } catch (e) { } }, 1500);
+  // 💳 贊助一定要走開通頁（2026-12-19）：有人點頁面最下面「☕ 贊助作者／贊助支持」直接去 Portaly，付完不知道要回來上傳截圖 → 沒開通。
+  //   開通頁裡「確認，前往贊助」（#ugo2／.uconf）與免責聲明的聯絡連結（.udisc）照常；已是贊助會員也照常（加碼贊助）；其餘 Portaly 連結一律先開開通頁。
+  const SEG = location.pathname.replace(/index\.html$/, '').split('/').filter(Boolean), SITE = SEG[SEG.length - 1] || 'other';
+  const gcp = (path, title) => { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: path + location.pathname, title, event: true }); } catch (e) { } };
+  const SPWHY = '💳 贊助後要<b>回到這一頁上傳「贊助成功」截圖</b>（或輸入支持編號），才會開通贊助會員。請先勾選下方兩項，再按「贊助 200 元解鎖」前往 Portaly。';
+  PS.unlockGo = function () {
+    if (typeof window.unlockView === 'function') { window.unlockView(SPWHY); return; }
+    location.href = '../oshb/#unlock-' + SITE + '-sp';
+  };
+  window.addEventListener('click', function (e) {
+    const a = e.target && e.target.closest && e.target.closest('a[href*="portaly.cc"]'); if (!a) return;
+    if (a.closest('#ugo2, .uconf')) { setTimeout(() => { if (!e.defaultPrevented) ls.set('sync_spgo', String(Date.now())); }, 0); return; }
+    if (a.closest('.udisc, [data-sp-ok]') || ls.get('pe_pro')) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    gcp('sponsor-redirect', '贊助連結改走開通頁'); PS.unlockGo();
+  }, true);
+  // 💳 去過 Portaly 但還沒開通：14 天內（截圖驗證期限）每天提醒一次上傳截圖；回到開通頁時直接帶到上傳區
+  function spRemind(force) {
+    const t = +ls.get('sync_spgo') || 0, day = new Date().toISOString().slice(0, 10);
+    if (!t || ls.get('pe_pro') || Date.now() - t > 14 * 864e5 || !document.body || document.getElementById('spremind')) return false;
+    if (!force && ls.get('sync_spr') === day) return false;
+    const b = document.createElement('div'); b.id = 'spremind';
+    b.style.cssText = 'position:sticky;top:0;z-index:9991;background:#7a2e00;color:#fff;font-size:15px;line-height:1.55;padding:9px 36px 9px 12px;border-bottom:3px solid #f2b705';
+    b.innerHTML = `💳 <b>已在 Portaly 贊助了嗎？</b>還要<b style="color:#ffd75e">上傳「贊助成功」截圖</b>（或輸入支持編號）才會開通贊助會員。<br><a href="javascript:void 0" id="spremgo" style="color:#ffd75e;font-weight:800;white-space:nowrap">📷 上傳截圖開通 →</a>　<a href="javascript:void 0" id="spremno" style="color:#ddd;font-size:13px;white-space:nowrap">我還沒贊助</a>`;
+    const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', '關閉提醒');
+    x.style.cssText = 'position:absolute;right:6px;top:6px;background:none;border:0;color:#fff;font-size:18px;cursor:pointer';
+    x.onclick = () => { ls.set('sync_spr', day); b.remove(); gc('spremind-close', '開通提醒關閉'); };
+    b.appendChild(x); document.body.insertBefore(b, document.body.firstChild);
+    document.getElementById('spremgo').onclick = () => { b.remove(); gc('spremind-go', '開通提醒→上傳截圖'); PS.unlockGo(); setTimeout(spShot, 300); };
+    document.getElementById('spremno').onclick = () => { ls.del('sync_spgo'); b.remove(); gc('spremind-no', '開通提醒：還沒贊助'); };
+    gc('spremind-show', '開通提醒顯示'); return true;
+  }
+  function spShot() { const u = document.getElementById('ushotbox'); if (!u) return false; u.scrollIntoView({ block: 'center', behavior: 'smooth' }); u.classList.add('uflash'); setTimeout(() => u.classList.remove('uflash'), 2500); return true; }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || ls.get('pe_pro') || Date.now() - (+ls.get('sync_spgo') || 0) > 3 * 36e5) return;
+    if (!spShot()) spRemind(true);
+  });
+  try { spRemind(false); } catch (e) { }
   // 📢 改制預告：12/25 起改每月訂閱制（12/25 結束後自動消失；每天可關閉一次）
   (function subNotice() {
     const END = new Date('2026-12-26T00:00:00+08:00').getTime();
-    if (Date.now() >= END || !document.body) return;
+    if (Date.now() >= END || !document.body || document.getElementById('spremind')) return;
     const day = new Date().toISOString().slice(0, 10); if (ls.get('sync_ntc') === day) return;
     const pro = !!ls.get('pe_pro'), left = Math.max(0, Math.ceil((END - Date.now()) / 864e5));
     const b = document.createElement('div'); b.id = 'subnotice';
     b.style.cssText = 'position:sticky;top:0;z-index:9990;background:#14213d;color:#fff;font-size:14px;line-height:1.5;padding:8px 36px 8px 12px;border-bottom:3px solid #f2b705';
-    const go = typeof window.unlockView === 'function' ? "unlockView();" : "location.href='https://portaly.cc/o4444/support';";
+
     b.innerHTML = pro
       ? `🏅 <b>你是陪考小家教創始會員！</b>12/25 起改為每月訂閱制，<b style="color:#f2b705">已贊助的創始會員不受影響、永久不用月費</b>。謝謝你的支持 🙏`
       : `📢 <b>陪考小家教 12/25 起改為每月訂閱制（NT$200／月）</b>。12/25 前贊助解鎖＝<b style="color:#f2b705">創始會員，永久不用月費</b>；已贊助的創始會員不受影響。${left ? `（剩 ${left} 天）` : ''} <a href="javascript:void 0" id="subntcgo" style="color:#f2b705;font-weight:700;white-space:nowrap">現在解鎖 →</a>`;
@@ -199,7 +237,7 @@
     x.style.cssText = 'position:absolute;right:6px;top:6px;background:none;border:0;color:#fff;font-size:18px;cursor:pointer';
     x.onclick = () => { ls.set('sync_ntc', day); b.remove(); gc('notice-close', '改制預告關閉'); };
     b.appendChild(x); document.body.insertBefore(b, document.body.firstChild);
-    const a = document.getElementById('subntcgo'); if (a) a.onclick = () => { gc('notice-go', '改制預告點擊解鎖'); try { if (window.goatcounter) goatcounter.count({ path: 'sponsor' + location.pathname, title: '改制預告→贊助', event: true }); } catch (e) { } new Function(go)(); };
+    const a = document.getElementById('subntcgo'); if (a) a.onclick = () => { gc('notice-go', '改制預告點擊解鎖'); try { if (window.goatcounter) goatcounter.count({ path: 'sponsor' + location.pathname, title: '改制預告→贊助', event: true }); } catch (e) { } PS.unlockGo(); };
     gc(pro ? 'notice-pro' : 'notice-show', pro ? '改制預告（創始會員）' : '改制預告顯示');
   })();
   // 已登入：開頁時拉一次雲端資料（每 10 分鐘最多一次），之後每 5 分鐘、離開頁面時上傳
