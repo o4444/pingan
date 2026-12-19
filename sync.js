@@ -194,7 +194,7 @@
   };
   window.addEventListener('click', function (e) {
     const a = e.target && e.target.closest && e.target.closest('a[href*="portaly.cc"]'); if (!a) return;
-    if (a.closest('#ugo2, .uconf')) { ls.set('sync_spgo', String(Date.now())); return; }
+    if (a.closest('#ugo2, .uconf')) { setTimeout(() => { if (!e.defaultPrevented) ls.set('sync_spgo', String(Date.now())); }, 0); return; }
     if (a.closest('.udisc, [data-sp-ok]') || ls.get('pe_pro')) return;
     e.preventDefault(); e.stopImmediatePropagation();
     gcp('sponsor-redirect', '贊助連結改走開通頁'); PS.unlockGo();
