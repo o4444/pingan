@@ -3,7 +3,7 @@
  * 技師主題：安全文化、組織失效、人因工程、變更管理、屏障管理、承攬與供應鏈。 */
 window.SL_STORIES = [
 {
-  id: 'chernobyl', ic: '☢️', t: '一場安全測試', sub: '1986 蘇聯車諾比核電廠事故', law: '安全文化', min: 3,
+  id: 'chernobyl', au: true, ic: '☢️', t: '一場安全測試', sub: '1986 蘇聯車諾比核電廠事故', law: '安全文化', min: 3,
   body: [
     '一九八六年四月二十六日的凌晨，蘇聯車諾比核電廠的四號機組，正在進行一項測試：如果外部停電，渦輪機慢慢停下來的這段時間，能不能繼續供電給冷卻水泵。',
     '這個測試原本白天就該做，但因為電網需要，一直延到深夜，交給了準備不足的夜班人員。為了讓測試能做下去，操作人員關掉了幾個安全系統，讓反應爐在很不穩定的低功率狀態下運轉。',
@@ -18,7 +18,7 @@ window.SL_STORIES = [
   src: [['Wikipedia：Chernobyl disaster', 'https://en.wikipedia.org/wiki/Chernobyl_disaster'], ['Wikipedia：Safety culture', 'https://en.wikipedia.org/wiki/Safety_culture']]
 },
 {
-  id: 'challenger', ic: '🚀', t: '太冷的早晨', sub: '1986 美國挑戰者號太空梭', law: '偏差常態化', min: 3,
+  id: 'challenger', au: true, ic: '🚀', t: '太冷的早晨', sub: '1986 美國挑戰者號太空梭', law: '偏差常態化', min: 3,
   body: [
     '一九八六年一月二十八日，美國佛羅里達州非常冷，發射台上甚至結了冰。挑戰者號太空梭準備升空，機上有七位太空人，其中一位是要在太空中替學生上課的老師。',
     '發射的前一天晚上，負責製造固態火箭助推器的工程師提出警告：助推器接縫的 O 型環在低溫下會變硬，可能密封不住。他們建議延後發射。',
@@ -33,7 +33,7 @@ window.SL_STORIES = [
   src: [['Wikipedia：Space Shuttle Challenger disaster', 'https://en.wikipedia.org/wiki/Space_Shuttle_Challenger_disaster'], ['Wikipedia：Normalization of deviance', 'https://en.wikipedia.org/wiki/Normalization_of_deviance']]
 },
 {
-  id: 'columbia', ic: '🛰️', t: '一塊泡棉', sub: '2003 美國哥倫比亞號太空梭', law: '組織因素', min: 3,
+  id: 'columbia', au: true, ic: '🛰️', t: '一塊泡棉', sub: '2003 美國哥倫比亞號太空梭', law: '組織因素', min: 3,
   body: [
     '二〇〇三年一月，哥倫比亞號太空梭發射升空。升空後大約八十秒，外部燃料箱上一塊隔熱泡棉剝落，打到了左邊機翼的前緣。',
     '地面的工程師從影片中看到了這一幕，有人擔心機翼可能受損，希望能取得更多影像來確認。但這個請求沒有被往上支持，大家的看法是：泡棉剝落以前也發生過，應該不會有大問題。',
@@ -48,7 +48,7 @@ window.SL_STORIES = [
   src: [['Wikipedia：Space Shuttle Columbia disaster', 'https://en.wikipedia.org/wiki/Space_Shuttle_Columbia_disaster']]
 },
 {
-  id: 'herald', ic: '⛴️', t: '沒關上的船艏門', sub: '1987 自由企業先驅號翻覆', law: '人為失誤與瑞士乳酪模型', min: 3,
+  id: 'herald', au: true, ic: '⛴️', t: '沒關上的船艏門', sub: '1987 自由企業先驅號翻覆', law: '人為失誤與瑞士乳酪模型', min: 3,
   body: [
     '一九八七年三月六日傍晚，一艘載著乘客和車輛的渡輪，從比利時的澤布呂赫港出發，準備開往英國。',
     '這種渡輪，車子是從船頭的大門開進船艙的。出港前，負責關船艏門的船員在休息時睡著了，門沒有關上。駕駛台上的船長，看不到船艏門，也沒有任何指示燈告訴他門是開著的。',
@@ -63,7 +63,7 @@ window.SL_STORIES = [
   src: [['Wikipedia：MS Herald of Free Enterprise', 'https://en.wikipedia.org/wiki/MS_Herald_of_Free_Enterprise'], ['Wikipedia：Swiss cheese model', 'https://en.wikipedia.org/wiki/Swiss_cheese_model']]
 },
 {
-  id: 'deepwater', ic: '🛢️', t: '看錯的壓力測試', sub: '2010 深水地平線鑽油平台爆炸', law: '屏障管理與領結圖', min: 3,
+  id: 'deepwater', au: true, ic: '🛢️', t: '看錯的壓力測試', sub: '2010 深水地平線鑽油平台爆炸', law: '屏障管理與領結圖', min: 3,
   body: [
     '二〇一〇年四月二十日，墨西哥灣的深水地平線鑽油平台，剛完成一口深海油井的鑽探，正準備把井暫時封起來。',
     '封井前要做一個「負壓測試」，確認井底的水泥有沒有封好。測試的結果其實不正常，但現場人員討論後，用一個不太合理的解釋說服了自己，判定測試通過。',
@@ -78,7 +78,7 @@ window.SL_STORIES = [
   src: [['Wikipedia：Deepwater Horizon explosion', 'https://en.wikipedia.org/wiki/Deepwater_Horizon_explosion'], ['Wikipedia：Bow-tie diagram', 'https://en.wikipedia.org/wiki/Bow-tie_diagram']]
 },
 {
-  id: 'tmi', ic: '💡', t: '亮著的燈', sub: '1979 美國三哩島核電廠事故', law: '人因工程與人機介面', min: 3,
+  id: 'tmi', au: true, ic: '💡', t: '亮著的燈', sub: '1979 美國三哩島核電廠事故', law: '人因工程與人機介面', min: 3,
   body: [
     '一九七九年三月二十八日的凌晨，美國賓州三哩島核電廠的二號機組，冷卻系統出了一個小問題，反應爐自動停機，壓力上升，一個洩壓閥打開了。',
     '問題在於，壓力降下來之後，這個洩壓閥卡住，沒有關回去，冷卻水一直從這裡流失。',
@@ -93,7 +93,7 @@ window.SL_STORIES = [
   src: [['Wikipedia：Three Mile Island accident', 'https://en.wikipedia.org/wiki/Three_Mile_Island_accident']]
 },
 {
-  id: 'hyatt', ic: '🏨', t: '改了一根吊桿', sub: '1981 美國凱悅酒店空橋倒塌', law: '變更管理（MOC）', min: 3,
+  id: 'hyatt', au: true, ic: '🏨', t: '改了一根吊桿', sub: '1981 美國凱悅酒店空橋倒塌', law: '變更管理（MOC）', min: 3,
   body: [
     '一九八一年七月十七日的晚上，美國堪薩斯市一家凱悅酒店的大廳正在舉辦舞會。大廳上方，有兩層懸吊的空中走廊，上面站滿了看熱鬧的人。',
     '突然之間，上層和下層的空中走廊一起掉了下來，砸在跳舞的人群上。',
@@ -108,7 +108,7 @@ window.SL_STORIES = [
   src: [['Wikipedia：Hyatt Regency walkway collapse', 'https://en.wikipedia.org/wiki/Hyatt_Regency_walkway_collapse']]
 },
 {
-  id: 'tenerife', ic: '✈️', t: '一句沒聽清楚的話', sub: '1977 特內里費機場空難', law: '溝通與團隊資源管理', min: 3,
+  id: 'tenerife', au: true, ic: '✈️', t: '一句沒聽清楚的話', sub: '1977 特內里費機場空難', law: '溝通與團隊資源管理', min: 3,
   body: [
     '一九七七年三月二十七日，西班牙加那利群島的特內里費島機場，因為另一座機場發生事件，很多班機臨時轉降到這裡，跑道和停機坪擠滿了飛機。',
     '那天下午，機場起了大霧，能見度很差。兩架大型客機在同一條跑道上，一架準備起飛，另一架還在跑道上滑行。',
@@ -123,7 +123,7 @@ window.SL_STORIES = [
   src: [['Wikipedia：Tenerife airport disaster', 'https://en.wikipedia.org/wiki/Tenerife_airport_disaster'], ['Wikipedia：Crew resource management', 'https://en.wikipedia.org/wiki/Crew_resource_management']]
 },
 {
-  id: 'ranaplaza', ic: '🧵', t: '牆上的裂縫', sub: '2013 孟加拉熱那大樓倒塌', law: '承攬與供應鏈安全', min: 3,
+  id: 'ranaplaza', au: true, ic: '🧵', t: '牆上的裂縫', sub: '2013 孟加拉熱那大樓倒塌', law: '承攬與供應鏈安全', min: 3,
   body: [
     '二〇一三年四月，孟加拉首都達卡附近，有一棟八層樓的商業大樓，裡面有好幾家成衣工廠，替國外品牌做衣服，有幾千名工人在裡面工作。',
     '四月二十三日，大樓的牆壁和柱子出現了明顯的裂縫。樓下的商店和銀行讓員工停止上班，可是成衣工廠的工人，隔天還是被要求回來工作。',
@@ -138,7 +138,7 @@ window.SL_STORIES = [
   src: [['Wikipedia：2013 Savar building collapse', 'https://en.wikipedia.org/wiki/2013_Savar_building_collapse']]
 },
 {
-  id: 'longford', ic: '❄️', t: '結霜的熱交換器', sub: '1998 澳洲朗福德天然氣廠爆炸', law: '製程知識與訓練', min: 3,
+  id: 'longford', au: true, ic: '❄️', t: '結霜的熱交換器', sub: '1998 澳洲朗福德天然氣廠爆炸', law: '製程知識與訓練', min: 3,
   body: [
     '一九九八年九月二十五日，澳洲維多利亞州的朗福德天然氣處理廠，一個製程因為故障停了下來，一部分設備的溫度降得非常低，金屬表面甚至結了霜。',
     '操作人員想要讓製程恢復，於是把溫熱的油重新送進這台冰冷的熱交換器。',

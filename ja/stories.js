@@ -3,7 +3,7 @@
  * 甲級主題：風險評估、製程安全、化學品管理、粉塵爆炸、職業病預防。 */
 window.SL_STORIES = [
 {
-  id: 'texascity', ic: '🏭', t: '拖車離塔太近了', sub: '2005 美國德州市煉油廠爆炸', law: '風險評估與設施配置', min: 3,
+  id: 'texascity', au: true, ic: '🏭', t: '拖車離塔太近了', sub: '2005 美國德州市煉油廠爆炸', law: '風險評估與設施配置', min: 3,
   body: [
     '二〇〇五年三月二十三日，美國德州市一座大型煉油廠，正在重新啟動一座分離塔。這座塔前一陣子停機保養，現在要把它開回來。',
     '啟動的過程中，液位計顯示的高度並不正確，塔裡的液體一直被打進去，卻沒有人發現已經滿出了正常範圍。液體從塔頂的管線衝進一個排放桶，那個排放桶直接通到大氣，沒有火炬可以燒掉多出來的油氣。',
@@ -18,7 +18,7 @@ window.SL_STORIES = [
   src: [['Wikipedia：Texas City Refinery explosion', 'https://en.wikipedia.org/wiki/Texas_City_Refinery_explosion'], ['U.S. CSB 調查報告', 'https://www.csb.gov/bp-america-refinery-explosion/']]
 },
 {
-  id: 'buncefield', ic: '⛽', t: '卡住的液位計', sub: '2005 英國邦斯菲爾德油庫爆炸', law: '安全儀錶與防溢流', min: 3,
+  id: 'buncefield', au: true, ic: '⛽', t: '卡住的液位計', sub: '2005 英國邦斯菲爾德油庫爆炸', law: '安全儀錶與防溢流', min: 3,
   body: [
     '二〇〇五年十二月十一日，星期天的清晨，英國倫敦北邊的邦斯菲爾德油庫，正在用管線把汽油灌進一座大儲槽。',
     '那座儲槽的液位計卡住了，數字停在同一個地方不動。控制室看不出儲槽已經快滿。儲槽頂端還有一個獨立的高液位開關，本來應該在液位太高時自動切斷進料，但這個開關也沒有正常動作。',
@@ -33,7 +33,7 @@ window.SL_STORIES = [
   src: [['Wikipedia：2005 Hertfordshire Oil Storage Terminal fire', 'https://en.wikipedia.org/wiki/2005_Hertfordshire_Oil_Storage_Terminal_fire'], ['英國 HSE Buncefield 調查', 'https://www.hse.gov.uk/comah/buncefield/']]
 },
 {
-  id: 'kaohsiung', ic: '🔥', t: '水溝裡的管線', sub: '2014 高雄氣爆', law: '管線管理與緊急應變', min: 3,
+  id: 'kaohsiung', au: true, ic: '🔥', t: '水溝裡的管線', sub: '2014 高雄氣爆', law: '管線管理與緊急應變', min: 3,
   body: [
     '二〇一四年七月三十一日的晚上，高雄市前鎮區的路上，有民眾聞到一股奇怪的氣味，像瓦斯一樣，還看到路面的排水孔冒出白煙。',
     '消防人員趕到現場，一邊找漏氣的來源，一邊疏散民眾。但那時候，大家還不知道，地下排水箱涵裡有一條輸送丙烯的管線，已經破了一個洞，丙烯不斷漏進箱涵裡。',
@@ -48,7 +48,7 @@ window.SL_STORIES = [
   src: [['Wikipedia：2014 Kaohsiung gas explosions', 'https://en.wikipedia.org/wiki/2014_Kaohsiung_gas_explosions']]
 },
 {
-  id: 'baxian', ic: '🎨', t: '彩色的粉', sub: '2015 新北八仙樂園粉塵爆燃', law: '粉塵爆炸', min: 3,
+  id: 'baxian', au: true, ic: '🎨', t: '彩色的粉', sub: '2015 新北八仙樂園粉塵爆燃', law: '粉塵爆炸', min: 3,
   body: [
     '二〇一五年六月二十七日晚上，新北市八仙樂園舉辦一場彩色派對。舞台前擠滿了年輕人，工作人員用機器把彩色的粉噴向人群，大家玩得很開心。',
     '這些粉，主要是玉米澱粉加上色素，平常拿在手上並不危險。可是當它被大量噴到空中，在舞台前形成一大團粉塵雲，又碰到舞台燈具的高溫，火一下子就在粉塵雲中蔓延開來。',
@@ -63,7 +63,7 @@ window.SL_STORIES = [
   src: [['Wikipedia：Formosa Fun Coast explosion', 'https://en.wikipedia.org/wiki/Formosa_Fun_Coast_explosion']]
 },
 {
-  id: 'imperialsugar', ic: '🍬', t: '糖做的炸藥', sub: '2008 美國帝國糖廠粉塵爆炸', law: '粉塵清掃與二次爆炸', min: 3,
+  id: 'imperialsugar', au: true, ic: '🍬', t: '糖做的炸藥', sub: '2008 美國帝國糖廠粉塵爆炸', law: '粉塵清掃與二次爆炸', min: 3,
   body: [
     '二〇〇八年二月七日傍晚，美國喬治亞州一座做砂糖的工廠，輸送帶正在把精製糖運往包裝區。',
     '輸送帶的下方是封閉的，裡面累積了很多糖粉。那天傍晚，糖粉在這個封閉空間裡被點燃，發生了第一次小爆炸。',
@@ -78,7 +78,7 @@ window.SL_STORIES = [
   src: [['Wikipedia：2008 Georgia sugar refinery explosion', 'https://en.wikipedia.org/wiki/2008_Georgia_sugar_refinery_explosion'], ['U.S. CSB 調查報告', 'https://www.csb.gov/imperial-sugar-company-dust-explosion-and-fire/']]
 },
 {
-  id: 'tianjin', ic: '📦', t: '倉庫裡放了什麼', sub: '2015 中國天津港倉庫爆炸', law: '危害性化學品儲存', min: 3,
+  id: 'tianjin', au: true, ic: '📦', t: '倉庫裡放了什麼', sub: '2015 中國天津港倉庫爆炸', law: '危害性化學品儲存', min: 3,
   body: [
     '二〇一五年八月十二日深夜，中國天津港的一座危險品倉庫，貨櫃堆場起火了。',
     '消防隊趕到時，並不完全清楚倉庫裡堆了哪些化學品、有多少。他們開始灑水滅火。但這個倉庫裡，存放了大量的硝酸銨等危險物品，而且許多貨櫃的存放方式並不符合規定，危險物品之間也沒有保持足夠的距離。',
@@ -93,7 +93,7 @@ window.SL_STORIES = [
   src: [['Wikipedia：2015 Tianjin explosions', 'https://en.wikipedia.org/wiki/2015_Tianjin_explosions']]
 },
 {
-  id: 'westfert', ic: '🚒', t: '肥料行的火', sub: '2013 美國韋斯特肥料廠爆炸', law: '危害辨識與緊急應變', min: 3,
+  id: 'westfert', au: true, ic: '🚒', t: '肥料行的火', sub: '2013 美國韋斯特肥料廠爆炸', law: '危害辨識與緊急應變', min: 3,
   body: [
     '二〇一三年四月十七日傍晚，美國德州一個叫韋斯特的小鎮，鎮上的肥料公司倉庫起火了。',
     '鎮上的義勇消防隊員很快就趕到，準備滅火。他們很勇敢，可是倉庫裡存放的硝酸銨肥料，在火災中可能爆炸，這件事並沒有被清楚地告訴他們。',
@@ -108,7 +108,7 @@ window.SL_STORIES = [
   src: [['Wikipedia：West Fertilizer Company explosion', 'https://en.wikipedia.org/wiki/West_Fertilizer_Company_explosion'], ['U.S. CSB 調查報告', 'https://www.csb.gov/west-fertilizer-explosion-and-fire-/']]
 },
 {
-  id: 'seveso', ic: '☁️', t: '飄出來的白雲', sub: '1976 義大利塞維索化學外洩', law: '重大危害與緊急應變', min: 3,
+  id: 'seveso', au: true, ic: '☁️', t: '飄出來的白雲', sub: '1976 義大利塞維索化學外洩', law: '重大危害與緊急應變', min: 3,
   body: [
     '一九七六年七月十日，星期六的中午，義大利北部一個叫塞維索的小鎮附近，有一座化學工廠。',
     '那天工廠停工了，但一個反應器裡的化學反應還在繼續，溫度慢慢升高。最後，反應器上的安全裝置打開，一團白色的霧被排放到空中，隨風飄向附近的村莊。',
@@ -123,7 +123,7 @@ window.SL_STORIES = [
   src: [['Wikipedia：Seveso disaster', 'https://en.wikipedia.org/wiki/Seveso_disaster']]
 },
 {
-  id: 'matchgirls', ic: '🔥', t: '火柴女工的下巴', sub: '1888 倫敦火柴女工罷工', law: '職業病與替代原則', min: 3,
+  id: 'matchgirls', au: true, ic: '🔥', t: '火柴女工的下巴', sub: '1888 倫敦火柴女工罷工', law: '職業病與替代原則', min: 3,
   body: [
     '十九世紀的倫敦，有一家大型火柴工廠，裡面工作的大多是年輕女孩。她們每天在工作台前，把火柴棒沾上火柴頭的藥劑。',
     '那時候的火柴頭，用的是白磷。白磷的蒸氣，會慢慢被人吸進身體。許多女工開始牙痛，接著下巴的骨頭壞死，臉腫起來，甚至在黑暗中會發出微微的光。這個病，後來被叫做「磷毒性頜骨壞死」。',
@@ -138,7 +138,7 @@ window.SL_STORIES = [
   src: [['Wikipedia：Phossy jaw', 'https://en.wikipedia.org/wiki/Phossy_jaw'], ['Wikipedia：London matchgirls strike of 1888', 'https://en.wikipedia.org/wiki/London_matchgirls_strike_of_1888']]
 },
 {
-  id: 'vinyl', ic: '🧪', t: '三位工人的同一種癌', sub: '1974 美國氯乙烯工廠肝血管肉瘤', law: '職業癌與暴露標準', min: 3,
+  id: 'vinyl', au: true, ic: '🧪', t: '三位工人的同一種癌', sub: '1974 美國氯乙烯工廠肝血管肉瘤', law: '職業癌與暴露標準', min: 3,
   body: [
     '一九七四年一月，美國肯塔基州一座生產塑膠原料的工廠，公司向外界宣布了一件讓人不安的事。',
     '工廠裡有幾位工人，得了一種非常罕見的肝癌，叫做肝血管肉瘤。這種癌症平常很少見，罕見到一般醫生一輩子可能都碰不到幾個，卻在同一家工廠的工人身上接連出現。',
