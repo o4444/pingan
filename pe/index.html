@@ -333,10 +333,11 @@ html.wkon,html.wkon body{overflow:hidden}
 .wkm-gantt{background:#fff}.wkm-gantt i{height:8px;margin:8px 0 0;background:#5b8def}.wkm-gantt i:nth-child(1){margin-left:10%;width:40%}.wkm-gantt i:nth-child(2){margin-left:30%;width:35%}.wkm-gantt i:nth-child(3){margin-left:50%;width:30%;background:#e8a33d}.wkm-gantt i:nth-child(4){margin-left:20%;width:60%}
 .logo .brand{font-weight:900;letter-spacing:.5px}
 </style>
+<style>/* 導覽列加了「🌙 睡前」：窄螢幕縮小字距、可左右滑 */@media(max-width:560px){nav{overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav button{font-size:14px;padding:6px 4px}}</style>
 </head>
 <body>
 <header><div class="hwrap"><button type="button" class="logo" onclick="essayHome()" aria-label="技師／甲級陪考小家教，回首頁">🎓 <b class="brand">陪考小家教</b> <span class="tag">技師・甲級</span></button>
-<nav><button data-v="essay" onclick="essayHome()">📝 申論考試</button><button data-v="drive" onclick="essaySetView('drive');setNav('drive');gcEv('nav-drive','導覽列行車模式');setTimeout(function(){var e=[].slice.call(document.querySelectorAll('#app h1,#app h2,#app h3')).find(function(x){return x.textContent.indexOf('行車模式')>=0});if(e){var h=document.querySelector('header');window.scrollTo(0,e.getBoundingClientRect().top+scrollY-(h?h.offsetHeight:0)-10)}},80)">🚗 行車</button><button data-v="work" onclick="wkHome();gcEv('nav-work','導覽列認真工作')">💼 認真工作</button><button data-v="rec" onclick="go('rec')">📊 學習紀錄</button><button id="aaBtn" style="padding:6px 8px" onclick="zoomCycle()" aria-label="調整字體大小" title="字體大小">Aa</button></nav></div><div class="stripe"></div></header>
+<nav><button data-v="essay" onclick="essayHome()">📝 申論考試</button><button data-v="drive" onclick="essaySetView('drive');setNav('drive');gcEv('nav-drive','導覽列行車模式');setTimeout(function(){var e=[].slice.call(document.querySelectorAll('#app h1,#app h2,#app h3')).find(function(x){return x.textContent.indexOf('行車模式')>=0});if(e){var h=document.querySelector('header');window.scrollTo(0,e.getBoundingClientRect().top+scrollY-(h?h.offsetHeight:0)-10)}},80)">🚗 行車</button><button data-v="work" onclick="wkHome();gcEv('nav-work','導覽列認真工作')">💼 認真工作</button><button data-v="sleep" onclick="slGo();gcEv('nav-sleep','導覽列睡前故事')">🌙 睡前</button><button data-v="rec" onclick="go('rec')">📊 學習紀錄</button><button id="aaBtn" style="padding:6px 8px" onclick="zoomCycle()" aria-label="調整字體大小" title="字體大小">Aa</button></nav></div><div class="stripe"></div></header>
 <main id="app"></main>
 <!--SERIES-START-->
 <style>
@@ -10711,5 +10712,20 @@ window.addEventListener('hashchange', xqBoot);
 <script src="../fb.js" defer></script>
 <script src="../track.js" defer></script>
 <script src="../sync.js" defer></script>
+<script>
+/* 🌙 睡前法規小故事：點導覽列才載入共用模組（pe/sleep.js）與本站故事（stories.js） */
+function slGo() {
+  window.SL_SITE = 'pe';
+  const ld = src => new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  if (typeof sleepHome === 'function' && window.SL_STORIES) return sleepHome();
+  $('#app').innerHTML = '<div class="panel">載入中…</div>';
+  (typeof sleepHome === 'function' ? Promise.resolve() : ld('sleep.js?v=1')).then(() => window.SL_STORIES ? 0 : ld('stories.js?v=2')).then(() => {
+    if (!setNav.__sl) { const o = setNav; window.setNav = function (v) { if (v !== 'sleep' && typeof slStop === 'function') slStop(); return o.apply(this, arguments); }; window.setNav.__sl = 1; }
+    sleepHome();
+  }).catch(() => { $('#app').innerHTML = '<div class="panel">故事載入失敗，請檢查網路後再試一次。</div>'; });
+}
+/* 連結帶 #sleep（短影片 QR）直接打開睡前故事 */
+if (/^#sleep\b/.test(location.hash)) window.addEventListener('load', () => setTimeout(() => { slGo(); try { setNav('sleep'); } catch (e) { } gcEv('sleep-from-link', '睡前故事連結進入'); }, 400));
+</script>
 </body>
 </html>
