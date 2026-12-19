@@ -8441,7 +8441,7 @@ function records() {
   if (window.PinganSync) h += PinganSync.recCard();
   h += `<details class="panel"><summary><b>💾 備份與換手機</b>　<small style="color:var(--mute)">匯出學習紀錄檔，在新裝置匯入</small></summary><p style="font-size:14px">備份檔包含作答紀錄、成績、草稿、手繪答案與考試日期，<b>不包含贊助解鎖狀態及解鎖碼</b>。更換裝置後，請重新輸入解鎖碼。備份檔只存在你自己的手機或雲端硬碟，本站不會上傳。${(() => { try { const c = localStorage.getItem('pe_code'); return c ? `<br>你的跨裝置解鎖碼：<b style="font-family:monospace">${esc(c)}</b>（在新手機的解鎖頁輸入即可）` : ''; } catch (e) { return ''; } })()}</p><div class="row" style="margin-top:0"><button class="btn" onclick="backupExport()">⬇️ 匯出備份檔</button><label class="btn">⬆️ 匯入備份檔<input type="file" accept=".json,application/json" hidden onchange="backupImport(this)"></label></div><div id="bkmsg" style="font-size:14px"></div></details>`;
   h += `<div class="panel"><h2>🎯 加強練習</h2><p style="margin:0 0 8px;font-size:14px">依科目自己挑題，針對弱科一題一題寫、AI 逐點批改。</p><button class="btn pri" onclick="essaySetView('subj')">📚 依科目挑題練習</button></div>`;
-  h += subjRankHtml() + trendHtml();
+  h += passHtml(true) + subjRankHtml() + trendHtml();
   h += weakLoopHtml() + calcErrHtml();
   if (ps.length) h += `<div class="panel"><h2>📝 完整考試成績</h2>${ps.sort((a, b) => b.year - a.year).map(p => { const r = S.papers[p.id]; return `<div class="lrow"><span style="font-size:13px">${p.year} 年 ${CERTS[p.cert].n}・${esc(p.name)}</span><div class="bar"><i style="width:${r.best}%;background:${r.best >= 60 ? 'var(--ok)' : 'var(--ng)'}"></i></div><span>${r.best}</span></div>`; }).join('')}</div>`;
   if (qk.length) h += `<div class="panel"><h2>⚡ 快速模式技師程度</h2><p style="margin:0;font-size:14px">${qk.slice(-12).map(x => `<b style="color:var(${x.lv >= 60 ? '--ok' : '--ng'})">${x.lv}</b>`).join(' → ')}　（及格線 60）</p></div>`;
@@ -8450,6 +8450,38 @@ function records() {
   h += sponsor() + foot(); $('#app').innerHTML = h; window.scrollTo(0, 0);
 }
 // 各科弱點排行：依各科最近一次得分率由低到高，可直接進該科重練
+/* 🎯 及格預測＋🧠 弱點心智圖（贊助）：依各科、各主題最近一次得分率 */
+function passData() {
+  const subs = Object.entries(ESSAY_SUBJ).filter(([k, s]) => curCert === 'all' || s.cert === curCert || (s.cert === 'law' && curCert !== 'law'));
+  const out = subs.map(([k, s]) => { const qs = ESSAYS.filter(q => q.subj === k && S.essay[q.id] && essayInCert(q)); const sum = qs.reduce((a, q) => a + S.essay[q.id].last / q.score, 0);
+    const tp = {}; qs.forEach(q => { const t = (typeof WK_TOPICS !== 'undefined' && WK_TOPICS[qTopic(q)] && WK_TOPICS[qTopic(q)][1]) || qTopic(q), b = tp[t] = tp[t] || { n: 0, s: 0 }; b.n++; b.s += S.essay[q.id].last / q.score; });
+    return { k, name: s.n, icon: s.icon, n: qs.length, acc: qs.length ? sum / qs.length : null, est: (sum + 0.4 * 2) / (qs.length + 2), tp: Object.entries(tp).map(([t, b]) => ({ t, n: b.n, acc: b.s / b.n })).sort((a, b) => a.acc - b.acc) }; });
+  const done = out.filter(x => x.n).length, score = out.length ? Math.round(out.reduce((a, x) => a + x.est, 0) / out.length * 100) : 0;
+  return { subs: out, done, score };
+}
+function passMap(d) {
+  const W = 360, H = 360, cx = 180, cy = 180, col = a => a == null ? '#b9c0cc' : a < 0.6 ? '#e0533d' : a < 0.8 ? '#f2b705' : '#1e9e54';
+  const n = d.subs.length, R1 = n > 4 ? 105 : 90; let svg = '';
+  d.subs.forEach((s, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n, x = cx + R1 * Math.cos(a), y = cy + R1 * Math.sin(a);
+    const tp = s.tp.slice(0, n > 4 ? 1 : 6), span = n > 4 ? 0 : 1.2;
+    tp.forEach((t, j) => { const b = a + (tp.length > 1 ? (j / (tp.length - 1) - 0.5) * span : 0), tx = cx + (R1 + 62) * Math.cos(b), ty = cy + (R1 + 62) * Math.sin(b);
+      svg += `<line x1="${x}" y1="${y}" x2="${tx}" y2="${ty}" stroke="#c9ced8"/><circle cx="${tx}" cy="${ty}" r="9" fill="${col(t.acc)}"><title>${t.t} ${Math.round(t.acc * 100)}%</title></circle><text x="${tx}" y="${ty + 20}" font-size="9" text-anchor="middle" fill="#333">${t.t.slice(0, 6)}</text>`; });
+    svg = `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#8a93a6" stroke-width="2"/>` + svg + `<g onclick="essayHome('${s.k}')" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="${n > 4 ? 22 : 30}" fill="${col(s.acc)}"/><text x="${x}" y="${y - 2}" font-size="${n > 4 ? 15 : 18}" text-anchor="middle">${s.icon}</text><text x="${x}" y="${y + 13}" font-size="10" text-anchor="middle" fill="#fff" font-weight="700">${s.acc == null ? '未練' : Math.round(s.acc * 100) + '%'}</text></g>`;
+  });
+  return `<svg viewBox="-40 -10 ${W + 80} ${H + 20}" style="width:100%;max-width:460px;display:block;margin:auto">${svg}<circle cx="${cx}" cy="${cy}" r="34" fill="#14213d"/><text x="${cx}" y="${cy - 3}" font-size="12" fill="#fff" text-anchor="middle">預估</text><text x="${cx}" y="${cy + 15}" font-size="17" font-weight="900" fill="#f2b705" text-anchor="middle">${d.score}</text></svg>
+  <div style="font-size:12px;color:var(--mute);text-align:center">🔴 未達 6 成　🟡 6～8 成　🟢 8 成以上　⚪ 還沒練・點科目大圓直接練</div>`;
+}
+function passHtml(full) {
+  const d = passData(), pro = isPro();
+  if (!d.done) return `<div class="panel" style="border:2px solid #14213d"><b>🎯 及格預測＋🧠 弱點心智圖</b><p style="margin:4px 0 0;font-size:14px">每科寫 1～2 題交卷批改，就能看到<b>預估分數</b>和<b>哪一科、哪個主題最弱</b>。</p></div>`;
+  const weak = d.subs.filter(x => x.n).sort((a, b) => a.acc - b.acc)[0], wt = d.subs.flatMap(s => s.tp.map(t => ({ ...t, s: s.name }))).sort((a, b) => a.acc - b.acc).slice(0, 3);
+  const head = `<b>🎯 預估分數 <span style="font-size:22px;color:${d.score >= 60 ? '#1e9e54' : '#c0392b'}">${d.score}</span> 分</b>（及格 60・已練 ${d.done}/${d.subs.length} 科，沒練的科目先用 4 成估）${weak ? `<br>最該補：<b>${weak.icon} ${weak.name}</b>（${Math.round(weak.acc * 100)}%）` : ''}`;
+  if (!full) return `<div class="panel" style="border:2px solid #14213d;padding:10px 14px"><div style="font-size:14px;line-height:1.7">${head}</div><button class="btn" style="margin-top:6px" onclick="gcEv('pass-open','及格預測看心智圖');records()">🧠 看弱點心智圖${pro ? '' : ' 🔒'}</button></div>`;
+  return `<div class="panel" style="border:2px solid #14213d"><h2>🎯 及格預測＋🧠 弱點心智圖</h2><div style="font-size:14px;line-height:1.7;margin-bottom:6px">${head}</div>
+  ${pro ? passMap(d) + (wt.length ? `<p style="margin:8px 0 4px"><b>📋 加強處方</b>：先補這 ${wt.length} 個主題</p>${wt.map(t => `<div style="font-size:14px">・${t.s}／${t.t}（${Math.round(t.acc * 100)}%）</div>`).join('')}` : '')
+    : `<div style="position:relative"><div style="filter:blur(6px);pointer-events:none">${passMap(d)}</div><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><button class="btn pri" onclick="gcEv('mindmap-locked','心智圖點到贊助');unlockView('弱點心智圖是贊助會員功能：一眼看出哪一科、哪個主題最弱，點下去直接練。')">🔒 贊助解鎖心智圖</button></div></div>`}
+  </div>`;
+}
 function subjRankHtml() {
   const rows = Object.entries(ESSAY_SUBJ).map(([k, s]) => { const qs = ESSAYS.filter(q => q.subj === k && S.essay[q.id] && essayInCert(q)); if (!qs.length) return null; const pct = Math.round(qs.reduce((a, q) => a + S.essay[q.id].last / q.score, 0) / qs.length * 100); return { k, s, pct, n: qs.length, low: qs.filter(q => S.essay[q.id].last / q.score < 0.6).length }; }).filter(Boolean).sort((a, b) => a.pct - b.pct);
   if (!rows.length) return '';
@@ -8938,6 +8970,7 @@ function essayHome(subj) {
   <li>📈 <b>弱點閉環</b>：錯的要點自動收進錯題，同觀念再出一題，直到真的會。</li></ul>
   <p style="margin:4px 0 0;font-size:13px;color:var(--mute)">技師考試靠的是「寫得出完整要點」，關鍵在反覆練。每天一點點，累積起來就是你的底氣。（AI 分數僅供練習參考）</p></details>`;
   h += dailyHtml();
+  h += passHtml(false);
   h += sprintHtml();
   h += coachHomeHtml();
   if (essayView === 'full' || essayView === 'year') h += essayYearHtml();
