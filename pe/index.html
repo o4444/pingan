@@ -9868,7 +9868,7 @@ function unlockView(why) {
   ${UAGREE}
   <div class="row"><button class="btn pri dim" id="ugo" onclick="sponsorGo()">☕ 前往贊助</button></div><div id="ugo2"></div>
   <div class="panel" id="ushotbox" style="margin:12px 0 0;background:#f4fbf7;border:2px solid var(--ok)"><b style="font-size:18px">📸 已贊助？上傳贊助成功截圖，立即解鎖</b>
-  <p style="font-size:13px;margin:4px 0">在 Portaly 贊助 <b>200 元以上</b>後，截下「贊助成功」畫面上傳，AI 會檢查平台、金額與日期（14 天內），通過就馬上解鎖。截圖只用來判斷，<b>不會儲存</b>；可以是付款完成畫面或 Portaly 寄來的贊助成功通知信；姓名可先塗掉，但請保留<b>金額</b>與<b>贊助編號</b>。同一張截圖或同一筆贊助只能解鎖一次。</p>
+  <p style="font-size:13px;margin:4px 0">在 Portaly 贊助 <b>200 元以上</b>後，截下「贊助成功」畫面或 Portaly 寄的<b>感謝信</b>（要看得到金額和「支持編號」）、或<b>綠界電子發票</b>頁面上傳，AI 會檢查平台、金額與日期（14 天內），通過就馬上解鎖。截圖只用來判斷，<b>不會儲存</b>；可以是付款完成畫面或 Portaly 寄來的贊助成功通知信；姓名可先塗掉，但請保留<b>金額</b>與<b>贊助編號</b>。同一張截圖或同一筆贊助只能解鎖一次。</p>
   <div class="row" style="margin-top:6px;align-items:center"><button class="btn pri ushotb" type="button" onclick="ushotPick()">📷 選擇贊助成功截圖上傳</button><small id="ushothint" class="ugohint">↑ 請先勾選上方兩項確認</small></div><input type="file" id="ushot" accept="image/*" disabled onchange="unlockShot(this)" style="display:none"><div id="ushotmsg" style="font-size:14px;margin-top:6px"></div></div>
   ${window.PinganSync ? PinganSync.card() : ''}
   <p style="font-size:14px;margin:12px 0 4px">或輸入作者給你的<b>解鎖碼</b>（格式 PE-XXXX-XXXX）：</p>
