@@ -2004,13 +2004,13 @@ function sponsor() { const pro = (() => { try { return localStorage.getItem('pe_
 
 /* 🎯 首頁「我的備考狀態」：及格預測一行＋常用功能捷徑（心智圖、今日複習、錯題 PDF、行車、認真工作、睡前、Google 同步） */
 
-/* 💡 官方題庫 AI 解析：答完按鈕，Worker /explain（同一題全站共用快取）；免費每天 3 題、贊助不限；本機也存一份 */
+/* 💡 官方題庫 AI 解析：答完按鈕，Worker /explain（同一題全站共用快取）；免費每天 3 題、贊助不限；本機也存一份。explfix.js 有校正的題號優先顯示（不呼叫 AI） */
 const explLS = () => { try { return JSON.parse(localStorage.getItem('oshb_expl') || '{}'); } catch (e) { return {}; } };
 const devId = () => { try { let d = localStorage.getItem('oshb_dev'); if (!d) { d = 'd' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem('oshb_dev', d); } return d; } catch (e) { return 'dnostorage00'; } };
 const explFmt = t => bkEsc(t).replace(/【([^】]+)】/g, '<br><b>【$1】</b>').replace(/^<br>/, '').replace(/\n/g, '<br>');
 function explBox(id) {
-  const c = explLS()[id];
-  if (c) return `<div class="expl" id="expl"><b>💡 AI 解析</b><div>${explFmt(c)}</div><small>AI 依現行法規整理，僅供學習參考；作答以官方答案為準。<a href="javascript:void 0" onclick="const b=document.querySelector('#fbk>button');if(b){b.click();b.scrollIntoView({behavior:'smooth'})}">發現錯誤請回報</a></small></div>`;
+  const fx = window.EXPL_FIX && window.EXPL_FIX[id], c = fx || explLS()[id];
+  if (c) return `<div class="expl" id="expl"><b>💡 ${fx ? '解析（作者已查核校正）' : 'AI 解析'}</b><div>${explFmt(c)}</div><small>${fx ? '已依全國法規資料庫現行條文查核；作答以官方答案為準。' : 'AI 依現行法規整理，僅供學習參考；作答以官方答案為準。'}<a href="javascript:void 0" onclick="const b=document.querySelector('#fbk>button');if(b){b.click();b.scrollIntoView({behavior:'smooth'})}">發現錯誤請回報</a></small></div>`;
   return `<div id="expl"><button class="btn" style="border-color:#7a3cd6" onclick="explGet('${id}')">💡 AI 解析：為什麼是這個答案？${isPro() ? '' : '<small style="font-weight:400">（免費每天 3 題）</small>'}</button></div>`;
 }
 async function explGet(id) {
@@ -3011,6 +3011,7 @@ const bkStat = () => { try { return JSON.parse(localStorage.getItem('oshb_bk') |
 const bkSave = s => { try { localStorage.setItem('oshb_bk', JSON.stringify(s)); } catch (e) { } };
 function bkLoad() {
   if (window.BANK116) return Promise.resolve(window.BANK116);
+  if (!window.EXPL_FIX) { const f = document.createElement('script'); f.src = 'explfix.js'; document.head.appendChild(f); } // 作者校正解析（學員回報後查核）
   return new Promise((ok, ng) => { const s = document.createElement('script'); s.src = 'bank116.js?v=2'; s.onload = () => ok(window.BANK116); s.onerror = () => ng(new Error('load')); document.head.appendChild(s); });
 }
 const bkQ = r => ({ id: r[0], sec: r[0].split('-')[0], ans: r[1], multi: r[1].length > 1, q: r[2], o: r.slice(3, 7), isNew: !!r[7] });
