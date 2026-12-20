@@ -13,6 +13,17 @@
     set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } },
     del: (k) => { try { localStorage.removeItem(k); } catch (e) { } },
   };
+  // 👑 贊助會員（含 12/25 前的創始會員）：功能全開，不再顯示贊助／改制提示，避免誤會（2026-12-20 使用者要求）
+  //   隱藏：首頁贊助卡（換成一行會員狀態）、頁尾「☕ 贊助作者」、工具區「請作者喝杯咖啡」、改制公告、開通提醒
+  (function proUi() {
+    if (ls.get('pe_pro') !== '1') return;
+    const root = document.documentElement; root.classList.add('pg-pro');
+    const msg = ls.get('sync_tok') ? '👑 贊助會員（已綁定帳號）：所有功能都已解鎖，感謝支持！' : '👑 贊助會員：所有功能都已解鎖，感謝支持！';
+    const st = document.createElement('style'); st.id = 'pg-pro-css';
+    st.textContent = `html.pg-pro .ptl-s,html.pg-pro #subnotice,html.pg-pro #spremind,html.pg-pro .foot a[href*="portaly.cc"]{display:none!important}
+html.pg-pro .spon{display:block!important;text-align:center}html.pg-pro .spon>*{display:none!important}html.pg-pro .spon::before{content:${JSON.stringify(msg)};font-weight:700;color:#7a5a00}`;
+    (document.head || root).appendChild(st);
+  })();
   const dev = () => { let d = ls.get('sync_dev'); if (!d) { d = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); ls.set('sync_dev', d); } return d; };
   function snapshot() {
     const o = {}; let n = 0;
@@ -227,6 +238,7 @@
     if (Date.now() >= END || !document.body || document.getElementById('spremind')) return;
     const day = new Date().toISOString().slice(0, 10); if (ls.get('sync_ntc') === day) return;
     const pro = !!ls.get('pe_pro'), left = Math.max(0, Math.ceil((END - Date.now()) / 864e5));
+    if (pro) return; // 贊助會員不顯示改制公告（避免誤會要付月費）
     const b = document.createElement('div'); b.id = 'subnotice';
     b.style.cssText = 'position:sticky;top:0;z-index:9990;background:#14213d;color:#fff;font-size:14px;line-height:1.5;padding:8px 36px 8px 12px;border-bottom:3px solid #f2b705';
 
