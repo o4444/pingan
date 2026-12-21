@@ -143,6 +143,12 @@ tr.grp td{background:var(--bg);font-weight:700;font-size:14px}
   <h2><span>🐞 小家教錯誤回報 <b id="bugN"></b></span><span id="bugF" style="font-size:13px"><button class="btn" data-f="0" style="padding:2px 10px">未處理</button> <button class="btn" data-f="all" style="padding:2px 10px">全部</button></span></h2>
   <div id="bugBody" class="dim">讀取中…</div>
 </section>
+<section class="ai" id="mreset">
+  <h2><span>🔁 重設會員裝置</span></h2>
+  <p class="dim" style="margin:0 0 6px;font-size:14px">學員出現「已在 5 台裝置登入」時用。同一帳號滿 5 台會自動登出最久沒用的那台（30 天內最多 3 次），超過才需要這裡重設。輸入學員的<b>贊助編號（Portaly 感謝信的「支持編號」）或解鎖碼</b>；已綁 Google 的也找得到。重設後學員重新登入即可，學習紀錄不會消失。</p>
+  <input id="mrId" class="search" style="max-width:300px" placeholder="支持編號或解鎖碼" autocomplete="off"> <button class="btn" id="mrGo">重設裝置</button>
+  <div id="mrMsg" class="dim" style="margin-top:6px"></div>
+</section>
 <style>
 .bug{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--card)}
 .bug.done{opacity:.55}.bug .h{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px}
@@ -692,6 +698,21 @@ $("#bugBody").addEventListener("click", e => {
   const b = e.target.closest("button[data-id]"); if (b) { b.disabled = true; loadBugs(b.dataset.id, b.dataset.st); }
 });
 $("#bugF").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { bugF = b.dataset.f; renderBugs(); } });
+// ====== 重設會員裝置（Worker /member-reset，需 USAGE_KEY）======
+$("#mrGo").addEventListener("click", async () => {
+  const id = $("#mrId").value.trim(), k = aiKey(), msg = $("#mrMsg");
+  if (!k) { msg.textContent = "請先在上方錯誤回報卡輸入 USAGE_KEY。"; return; }
+  if (id.replace(/[^A-Za-z0-9]/g, "").length < 6) { msg.textContent = "請輸入完整的支持編號或解鎖碼。"; return; }
+  $("#mrGo").disabled = true; msg.textContent = "重設中…";
+  try {
+    const r = await fetch("https://pingan.mrchenshenhao.workers.dev/member-reset?key=" + encodeURIComponent(k) + "&id=" + encodeURIComponent(id), { cache: "no-store" });
+    if (r.status === 403) { msg.textContent = "USAGE_KEY 不正確。"; return; }
+    const j = await r.json();
+    msg.innerHTML = j.ok ? `✅ 已重設（原本登入 ${j.n} 台裝置）。請學員重新整理頁面，再用 Google 或贊助編號登入。` : "⚠️ " + bEsc(j.why || "重設失敗");
+    if (j.ok) $("#mrId").value = "";
+  } catch (e) { msg.textContent = "連不到 Worker（" + (e.message || e) + "）；公司網路可能擋 workers.dev，請改用手機網路。"; }
+  finally { $("#mrGo").disabled = false; }
+});
 loadBugs(); setInterval(() => loadBugs(), 120000);
 loadAI(); setInterval(loadAI, 60000);
 $("#reload").addEventListener("click", loadAI);

@@ -57,6 +57,7 @@
  *   GET  /reports   → 回報與心得列表（需設 USAGE_KEY，?key=）
  *   POST /bug       { site, kind, text, contact, page, ctx, url, vw, ua, err } → 小家教頁面最下方的錯誤回報
  *   GET  /bugs?key=  → 錯誤回報 JSON（儀表板用）；&id=…&st=1 標記已處理、st=0 改回未處理
+ *   GET  /member-reset?key=&id=贊助編號 → 清空該會員的裝置名單（儀表板用）
  *   GET  /bug-status?ids=a,b → 學員查自己回報的處理狀態（只有狀態，不含內容；小家教頁 fb.js 用來顯示「已修正」通知）
  *   GET  /usage     → 每天 AI 用量頁（手機可看）；全站用到 AI_FREE_STOP 次（預設 500）就暫停免費使用者，留給贊助者
  *   POST /model     { q } → { text, engine }：技師申論題「高分示範答案」（依評分要點與參考答案改寫成考場答題格式）
@@ -162,6 +163,19 @@ async function handle(req, env) {
       const id = url.searchParams.get("id"), st = url.searchParams.get("st");
       if (id && (st === "0" || st === "1")) await q.bugSet(id.slice(0, 20), +st);
       return new Response(JSON.stringify({ bugs: await q.bugs() }), { headers: h });
+    }
+    // 重設會員裝置（儀表板用）：一定要 USAGE_KEY；?id=贊助編號或解鎖碼（已併入 Google 帳號的也找得到）
+    if (req.method === "GET" && url.pathname === "/member-reset") {
+      const o = req.headers.get("Origin") || "";
+      const h = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": DEFAULT_ORIGINS.split(",").includes(o) ? o : DEFAULT_ORIGINS.split(",")[0], Vary: "Origin", "X-Robots-Tag": "noindex" };
+      if (!env.USAGE_KEY || url.searchParams.get("key") !== env.USAGE_KEY) return new Response(JSON.stringify({ error: "key" }), { status: 403, headers: h });
+      const q = peStub(env);
+      if (!q) return new Response(JSON.stringify({ error: "unavailable" }), { status: 503, headers: h });
+      const id = String(url.searchParams.get("id") || "").trim();
+      if (memNorm(id).length < 6) return new Response(JSON.stringify({ ok: false, why: "請輸入完整的贊助編號或解鎖碼" }), { headers: h });
+      let mh = await memHash(id); const ah = await q.gGet("id:" + mh); if (ah && (await q.memberHas(ah))) mh = ah;
+      const r = await q.memberDevReset(mh);
+      return new Response(JSON.stringify(r.ok ? { ok: true, n: r.n } : { ok: false, why: "查不到這個贊助編號的會員（可能還沒登入過同步）" }), { headers: h });
     }
     if (req.method === "GET" && url.pathname === "/bug-status") {
       const o = req.headers.get("Origin") || "";
@@ -706,12 +720,12 @@ async function checkCode(env, code) {
 
 /* ===== 會員：用贊助編號（或解鎖碼）跨裝置同步解鎖與學習資料 =====
  * 不收集 Email／姓名；伺服器只存編號的雜湊、裝置代碼（最多 MEMBER_DEVS 台）與學習資料 JSON（上限 300 KB） */
-const MEMBER_DEVS = 5, MEMBER_MAX = 300000;
+const MEMBER_DEVS = 5, MEMBER_SWAP = 3, MEMBER_MAX = 300000; // 滿 5 台時自動登出最久沒用的那台，30 天內最多 3 次
 const memNorm = (id) => String(id || "").toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1");
 const memHash = async (id) => sha("mem:" + memNorm(id));
 async function memberIn(env, q, h, dev) {
-  const r = await q.memberLogin(h, dev, MEMBER_DEVS);
-  if (!r.ok) return { ok: false, why: r.full ? `這個帳號已在 ${MEMBER_DEVS} 台裝置登入，請私訊作者重設裝置` : "登入失敗" };
+  const r = await q.memberLogin(h, dev, MEMBER_DEVS, MEMBER_SWAP);
+  if (!r.ok) return { ok: false, full: !!r.full, why: r.full ? `這個帳號已在 ${MEMBER_DEVS} 台裝置登入，30 天內也已自動換過 ${MEMBER_SWAP} 次新裝置。請到頁面最下方「🐞 回報給作者」選「贊助或解鎖問題」，附上贊助編號，作者會幫你重設裝置` : "登入失敗" };
   return { ok: true, tok: h + "." + (await q.memberSig(h)), data: r.data || null, t: r.t || 0, n: r.n, pro: r.pro, g: await q.gHas(h), token: r.pro ? await issueToken(env) : undefined };
 }
 /* Google ID token 驗證（Google 官方 tokeninfo 端點會檢查簽章與期限；這裡再核對 aud／iss） */

@@ -5,6 +5,28 @@
  */
 import { DurableObject } from "cloudflare:workers";
 
+/**
+ * 會員裝置名單（devs＝JSON 陣列，越後面越近用過）：
+ * - 用過的裝置再登入 → 移到最後（最近用過）
+ * - 新裝置、未滿 max → 加入
+ * - 新裝置、已滿 → 自動登出最久沒用的那台（30 天內最多 swapMax 次，避免一個帳號分給很多人）；超過才拒絕
+ * rs＝JSON 時間陣列（自動替換的時間）。回傳的 devs／rs 字串沒變代表不用寫回。
+ */
+export function devPick(devsS, rsS, dev, max, swapMax, now) {
+  let devs = [], rs = [];
+  try { devs = JSON.parse(devsS || "[]"); } catch { } try { rs = JSON.parse(rsS || "[]"); } catch { }
+  if (!Array.isArray(devs)) devs = []; if (!Array.isArray(rs)) rs = [];
+  rs = rs.filter((t) => now - t < 30 * 864e5);
+  const out = (ok, extra) => { const d = JSON.stringify(devs), r = rs.length ? JSON.stringify(rs) : null; return { ok, devs: d === (devsS || "[]") ? devsS : d, rs: r === (rsS || null) ? rsS : r, n: devs.length, swaps: rs.length, ...extra }; };
+  if (!dev) return out(true, {});
+  const i = devs.indexOf(dev);
+  if (i >= 0) { if (i !== devs.length - 1) { devs.splice(i, 1); devs.push(dev); } return out(true, {}); }
+  if (devs.length < max) { devs.push(dev); return out(true, {}); }
+  if (rs.length >= swapMax) return out(false, {});
+  devs = devs.slice(devs.length - max + 1); devs.push(dev); rs.push(now);
+  return out(true, { swapped: true });
+}
+
 export const FREE_USES = 5; // 免費版每台裝置每天可批改幾題（須與 pe/index.html 的 FREE_AI 一致）
 export const FREE_PHOTOS = 20; // 免費版每台裝置每天可讀幾張照片（一題最多 4 張）
 export const FREE_STOP = 500; // 全站當天 AI 用到幾次後暫停免費使用者，其餘留給贊助者（後台變數 AI_FREE_STOP 可調，0＝不保留）
@@ -30,6 +52,8 @@ export class PeQuota extends DurableObject {
       CREATE TABLE IF NOT EXISTS bug (id TEXT PRIMARY KEY, at INTEGER, ip TEXT, site TEXT, kind TEXT, text TEXT, contact TEXT, page TEXT, ctx TEXT, url TEXT, vw TEXT, ua TEXT, err TEXT, st INTEGER DEFAULT 0) WITHOUT ROWID;`);
     // 免費 Google 會員：pro=0（只同步學習紀錄、不解鎖）；既有會員都是贊助者 pro=1
     try { this.sql.exec("ALTER TABLE member ADD COLUMN pro INTEGER DEFAULT 1"); } catch { }
+    // 裝置自動替換紀錄（JSON 時間陣列）：滿額時自動登出最久沒用的裝置，30 天內最多 MEMBER_SWAP 次
+    try { this.sql.exec("ALTER TABLE member ADD COLUMN rs TEXT"); } catch { }
   }
   one(q, ...a) { return this.sql.exec(q, ...a).toArray()[0]; }
 
@@ -129,15 +153,16 @@ export class PeQuota extends DurableObject {
   memberSetPro(h) { this.sql.exec("UPDATE member SET pro=1, src=CASE WHEN src='gfree' THEN 'gfree+shot' ELSE src END WHERE h=?", h); return true; }
   memberHas(h) { return !!this.one("SELECT 1 AS x FROM member WHERE h=?", h); }
   usedHas(k) { return !!this.one("SELECT 1 AS x FROM used WHERE k=?", k); }
-  memberLogin(h, dev, max) {
-    const r = this.one("SELECT devs, data, t, pro FROM member WHERE h=?", h); if (!r) return { ok: false };
-    let devs = []; try { devs = JSON.parse(r.devs || "[]"); } catch { }
-    if (dev && !devs.includes(dev)) { if (devs.length >= max) return { ok: false, full: true, n: devs.length }; devs.push(dev); this.sql.exec("UPDATE member SET devs=? WHERE h=?", JSON.stringify(devs), h); }
-    return { ok: true, data: r.data, t: r.t, n: devs.length, pro: r.pro !== 0 };
+  memberLogin(h, dev, max, swapMax) {
+    const r = this.one("SELECT devs, data, t, pro, rs FROM member WHERE h=?", h); if (!r) return { ok: false };
+    const p = devPick(r.devs, r.rs, dev, max, swapMax == null ? 3 : swapMax, Date.now());
+    if (p.devs !== r.devs || p.rs !== r.rs) this.sql.exec("UPDATE member SET devs=?, rs=? WHERE h=?", p.devs, p.rs, h);
+    if (!p.ok) return { ok: false, full: true, n: p.n, swaps: p.swaps };
+    return { ok: true, data: r.data, t: r.t, n: p.n, pro: r.pro !== 0, swapped: p.swapped };
   }
   memberGet(h) { const r = this.one("SELECT data, t FROM member WHERE h=?", h); return r ? { ok: true, data: r.data, t: r.t } : { ok: false }; }
   memberPut(h, data) { if (!this.memberHas(h)) return false; const t = Date.now(); this.sql.exec("UPDATE member SET data=?, t=? WHERE h=?", data, t, h); return t; }
-  memberDevReset(h) { this.sql.exec("UPDATE member SET devs='[]' WHERE h=?", h); return true; }
+  memberDevReset(h) { const r = this.one("SELECT devs FROM member WHERE h=?", h); if (!r) return { ok: false }; let n = 0; try { n = JSON.parse(r.devs || "[]").length; } catch { } this.sql.exec("UPDATE member SET devs='[]', rs=NULL WHERE h=?", h); return { ok: true, n }; }
   memberDel(h) { this.sql.exec("DELETE FROM member WHERE h=?", h); this.sql.exec("DELETE FROM gmap WHERE h=?", h); return true; }
   /** Google 帳號（sub 的雜湊）綁定到會員 */
   gGet(g) { return (this.one("SELECT h FROM gmap WHERE g=?", g) || {}).h || null; }
