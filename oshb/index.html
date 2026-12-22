@@ -2647,7 +2647,18 @@ async function unlockTry() {
   try {
     const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('pe-unlock:' + raw));
     const h = [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 24);
-    if (!PRO_H.includes(h)) { m.innerHTML = '<span style="color:var(--ng)">解鎖碼不正確，請確認後再試。</span>'; return; }
+    let ok = PRO_H.includes(h);
+    // 截圖解鎖後發的 14 碼跨裝置解鎖碼（PE-XXXX-XXXX-XXXX）由伺服器簽發，本機清單查不到 → 和技師／甲級一樣問 Worker /redeem（2026-12-22 學員回報：乙級自己發的碼被判不正確）
+    if (!ok && gradeApi()) {
+      m.textContent = '⏳ 驗證中…';
+      const r = await fetch(gradeApi() + '/redeem', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: raw, tok: localStorage.getItem('sync_tok') || '' }) }).catch(() => null);
+      const j = r ? await r.json().catch(() => ({})) : {};
+      if (!r) { m.textContent = '連不到驗證服務，請確認網路後再試（公司網路連不上時請改用手機網路）。'; return; }
+      if (r.status === 429) { m.textContent = '太頻繁了，請稍等一分鐘再試。'; return; }
+      ok = !!j.ok; if (j.token) try { localStorage.setItem('pe_tok', j.token); } catch (e) { }
+    }
+    if (!ok) { m.innerHTML = '<span style="color:var(--ng)">解鎖碼不正確，請確認後再試（請確認是 PE 開頭、含 3 組或 2 組英數字的碼；0 和 O、1 和 I 容易看錯）。</span>'; return; }
+    try { localStorage.setItem('pe_code', ($('#ucode').value || '').trim().toUpperCase()); } catch (e) { }
     localStorage.setItem('pe_pro', '1'); uagSave('code'); gcEv('unlock-code', '解鎖碼解鎖成功');
     m.innerHTML = '<span style="color:var(--ok)">✅ 解鎖成功！</span>';
     setTimeout(() => go('home'), 800);
