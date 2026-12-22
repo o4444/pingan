@@ -155,6 +155,13 @@ th{background:#f1f2f6}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.qcard,.pop,.hel{animation:none}}
 @media(max-width:520px){.dex{grid-template-columns:1fr}.rr{grid-template-columns:30px minmax(0,118px) minmax(0,1fr);font-size:14px}}
+.skb{background:#fff8e1;border:2px solid #f0d980;border-radius:14px;padding:12px 14px;margin:10px 0}
+.skb.big{border-width:3px;box-shadow:0 4px 0 var(--hi)}
+.skl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.skt{display:block;background:#fff;border:1px solid #ecd99a;border-radius:10px;padding:8px 10px;text-decoration:none;color:var(--ink)}
+.skt:hover{border-color:var(--ink)}
+.ska{display:block;font-weight:900;font-size:15px}.skn{display:block;font-size:13px;color:var(--blue);font-weight:700}
+@media(max-width:520px){.skl{grid-template-columns:1fr}}
 .verdict{font-size:20px;font-weight:900;color:var(--ink);background:var(--hi2);border-left:6px solid var(--hi);padding:8px 12px;border-radius:8px;margin:4px 0 8px}
 .idx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;font-size:14px}
 .idx div{display:flex;justify-content:space-between;gap:6px;border-bottom:1px dashed var(--line);padding:3px 0}
@@ -477,6 +484,21 @@ mach:['3.5–5 萬','4.5–5.5 萬','5–6.5 萬','常兼環保、總務，津�
 chem:['4.5–6.5 萬','5.5–7.5 萬','6.5–9 萬','輪班與偏遠地區津貼會讓實領差很多。'],
 csl:['4–6 萬','5–7 萬','技師、講師依案源','資深顧問與講師多為接案或鐘點費，收入不固定。']};
 function payBox(k){const x=PAY3[k];return `<div class="pay3"><div><small>新手（0–2 年）</small><b>${x[0]}</b></div><div><small>3–5 年</small><b>${x[1]}</b></div><div><small>主管／資深</small><b>${x[2]}</b></div></div><p class="note" style="margin:0 0 6px">月薪參考區間，整理日期 ${PAYDATE}；不含年終、分紅、加班費與津貼。${x[3]}資料來自人力銀行職缺、薪資分享網站與業界行情，非官方統計，實際依年資、證照、地區與公司而定。</p>`}
+
+/* ===== 需要的能力 → 平安收工小工具 ===== */
+const TL={oshb:['📝','職安乙級陪考小家教'],ja:['🎯','甲安・甲衛術科小家教'],pe:['🏅','工安・職衛技師小家教'],method:['🏗️','營造施工工法圖解'],size:['📏','營造職安尺寸圖解'],sbia:['🗣️','工地溝通對戰 SBIA'],hazard:['🔍','全員找找看：危害辨識'],cases:['📚','職災案例宣導庫'],psm:['🧪','化工製程安全圖解'],env:['🌿','環保專責「空水廢毒」小家教'],wem:['🌡️','作業環境監測乙級小家教'],isoh:['📋','ISO 45001 稽核員小家教'],isoe:['♻️','ISO 14001 稽核員小家教'],netzero:['🌍','淨零碳規劃管理師小家教'],wordunlock:['🔤','WordUnlock 每日英文'],smr:['👷','營造業工地主任小家教'],qcc:['✅','公共工程品管人員小家教'],fpm:['🧯','防火管理人小家教'],f25:['🪪','F25 白卡體檢報告預審']};
+const SK={
+pub:[['看懂工法與危害','method'],['法規尺寸一眼判斷','size'],['三級品管與文件','qcc'],['跟師傅溝通不吵架','sbia'],['考到乙級管理員','oshb']],
+civ:[['看懂工法與危害','method'],['法規尺寸一眼判斷','size'],['開口糾正又不結仇','sbia'],['現場快速找危害','hazard'],['考到乙級管理員','oshb']],
+fab:[['重疊施工的工法危害','method'],['化學品與製程風險','psm'],['入廠文件與體檢','f25'],['跟承攬商溝通','sbia'],['看懂英文規範','wordunlock'],['往甲級管理師','ja']],
+frn:[['英文報告與會議','wordunlock'],['ISO 45001 管理系統','isoh'],['ISO 14001 環境管理','isoe'],['危害辨識與觀察','hazard'],['往甲級管理師','ja']],
+semi:[['化學品與製程安全','psm'],['環保專責（空水廢毒）','env'],['作業環境監測','wem'],['淨零與 ESG','netzero'],['往甲級衛生管理師','ja']],
+mach:[['機械危害辨識','hazard'],['用職災案例說服老師傅','cases'],['考到乙級管理員','oshb'],['兼任環保專責','env'],['兼任防火管理','fpm']],
+chem:[['製程安全評估','psm'],['作業環境監測','wem'],['環保專責（空水廢毒）','env'],['事故案例與晨會宣導','cases'],['往甲級安全管理師','ja']],
+csl:[['ISO 45001 稽核','isoh'],['ISO 14001 稽核','isoe'],['工安／職衛技師','pe'],['用職災案例上課','cases'],['跟兩邊溝通協調','sbia']]};
+const TURL=k=>'../'+k+'/';
+function skillBox(k,big){const L=SK[k]||[];if(!L.length)return '';
+ return `<div class="skb${big?' big':''}"><b>🧰 想當${sn(k)}工安，要具備這些能力</b><div class="skl">${L.map(([a,t])=>`<a class="skt" href="${TURL(t)}" target="_blank" rel="noopener" data-tool="${t}"><span class="ska">${a}</span><span class="skn">${TL[t][0]} ${TL[t][1]} ↗</span></a>`).join('')}</div><p class="note" style="margin:6px 0 0">點下去用平安收工的免費小工具練習（另開新分頁）。</p></div>`}
 const JOB=q=>'https://www.104.com.tw/jobs/search/?keyword='+encodeURIComponent(q);
 function stars(n){return '★'.repeat(n)+'<i class="off">'+'★'.repeat(5-n)+'</i>'}
 function idxBox(k){const e=EXT[k];return `<div class="idx">${IDX.map((d,i)=>`<div title="${d[2]}"><span>${d[0]} ${d[1]}</span><b>${stars(e.idx[i])}</b></div>`).join('')}</div><p class="note" style="margin:2px 0 0">📈 看漲理由：${e.up}</p><p class="note" style="margin:2px 0 0">⚠️ 背鍋風險代表這個角色可能承受的責任與組織壓力，不代表職安人員依法一定要負事故責任。</p>
@@ -486,6 +508,7 @@ function detail(k,open){const t=T[k];
  return `<div class="verdict">「${EXT[k].v}」</div>
  ${payBox(k)}
  <h3 style="margin:12px 0 4px">工安指數</h3>${idxBox(k)}
+ ${skillBox(k)}
  ${jobBox(k)}
  ${bars(t.bars)}
  <details ${open?'open':''}><summary>難處</summary><ul>${t.hard.map(h=>`<li>${h}</li>`).join('')}</ul></details>
@@ -504,6 +527,7 @@ function result(){setNav('quiz');if(!A||A.length!==Q.length){go('quiz');return}
  const s=score(A),top=s.slice(0,3),rest=s.slice(3);
  const pe=persona(A);$('#app').innerHTML=`<div class="persona pop"><span>你的工安人格</span><b>${pe.e} ${pe.n}</b><i class="pq">「${QUIP[pe.id]}」</i><p>${pe.d}</p><a href="#shareh" class="btn yel" style="margin-top:10px">📷 分享我的人格圖卡</a></div>
  <div class="pod">${top.map((x,i)=>`<a href="#c-${x.k}" class="pd p${i}"><span>${['🥇','🥈','🥉'][i]}</span><b>${T[x.k].e} ${sn(x.k)}</b><em>${x.p}%</em></a>`).join('')}</div>
+ ${skillBox(top[0].k,true)}
  <h1>你的工安起點：${T[top[0].k].e} ${T[top[0].k].n}</h1>
  <p class="sub">下面是契合度最高的三種，點開每一項可以看難處、網路說法和入門步驟。</p>
  ${play(true,top[0].k)}
@@ -602,7 +626,8 @@ function foot(){return `<div class="foot">由台灣職安從業者製作，內�
 /* GoatCounter：104 職缺與遊戲入口點擊統計 */
 document.addEventListener('click',e=>{try{const a=e.target.closest('a');if(!a||!window.goatcounter||!window.goatcounter.count)return;
  const c=a.closest('.res'),k=c?c.id.replace('c-',''):'page';let path='',title='';
- if(a.closest('.jobs')){path='career-104-'+k;title='104 職缺點擊：'+(T[k]?T[k].n:k)}
+ if(a.dataset.tool){path='career-tool-'+a.dataset.tool;title='小工具點擊：'+a.dataset.tool}
+ else if(a.closest('.jobs')){path='career-104-'+k;title='104 職缺點擊：'+(T[k]?T[k].n:k)}
  else if(a.classList.contains('play')||a.classList.contains('playmini')||/o4444\.github\.io\/pingan\/$/.test(a.href)){path='career-game-'+(c?k:view);title='遊戲入口點擊'}
  if(path)window.goatcounter.count({path,title,event:true})}catch(x){}},true);
 home();
