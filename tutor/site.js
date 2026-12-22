@@ -2,12 +2,16 @@
  * 各站只有 SITE 設定（index.html）＋ tutor/pool/ 的題庫；改這支，全部新站一起更新。
  * 載入順序：plan.js → teacher.js → SITE → lib.js → pool/*.js → site.js → law.js → stat.js → core.js → TT.init（見 tools/tutor/build.py）
  */
-// 官方題庫：[編號, 答案, 題目, 選項1～4]（格式同 oshb/bank116.js）。只收單選；「以上皆…」的題目選項不能打亂，先不收
-const offQ = (L, src) => L.filter(x => x[1].length === 1 && !x.slice(3, 7).some(o => /以上|皆/.test(o)))
-    .map(x => { const a = +x[1] - 1, o = x.slice(3, 7); return { q: x[2], a: o[a], d: o.filter((_, i) => i !== a).map(t => [t, ERR.concept, `正確是「${o[a]}」。`]), ex: `答案：<b>${o[a]}</b>。（${src}，官方未附解析）`, off: 1 }; });
+// 官方題庫：[編號, 答案, 題目, 選項1～4, 自編解析（可空白）]（格式同 oshb/bank116.js）。只收單選；選項有「以上皆…」「ABC 皆…」的題目不能打亂，不收
+const offQ = (L, src) => L.filter(x => x[1].length === 1 && !x.slice(3, 7).some(o => /以上(皆|均)|皆(是|非|可|對|錯)|[①②③④A-D]\s*(皆|均)/.test(o)))
+    .map(x => { const a = +x[1] - 1, o = x.slice(3, 7); return { q: x[2], a: o[a], d: o.filter((_, i) => i !== a).map(t => [t, ERR.concept, `正確是「${o[a]}」。`]), ex: x[7] ? `${x[7]}<br><small style="opacity:.75">題目與答案：${src}；解析為本站自編。</small>` : `答案：<b>${o[a]}</b>。（${src}，官方未附解析）`, off: 1, o, no: x[0].split('-')[1] }; });
 if (SITE.common && window.BANK116) CB.com = offQ(window.BANK116.q.filter(x => /^c/.test(x[0])), '技能檢定中心公告共同科目題庫'); // 90006～90009，與職安乙級共用同一份
-if (window.SITE_BANK) { // <站>/bank.js：SITE_BANK = { src:'題庫版本', units:[[代號, 圖示, 名稱]], q:[['代號-1', '2', 題目, 選項1, 選項2, 選項3, 選項4]] }
-  const B = window.SITE_BANK; B.units.slice().reverse().forEach(u => { CB[u[0]] = offQ(B.q.filter(x => x[0].startsWith(u[0] + '-')), B.src).map(x => { delete x.off; return x; }); SITE.units.unshift(u); });
+// <站>/bank.js（tools/tutor/raw/*.txt 由 build.py 轉出）：SITE_BANK = [{ src:'題目來源', units:[[代號, 圖示, 名稱, 整份原卷的名稱（可省略）]], q:[['代號-題號', '2', 題目, 選項1～4, 解析]] }]
+const PAPERS = [];
+if (window.SITE_BANK) {
+  const add = [];
+  [].concat(window.SITE_BANK).forEach(B => B.units.forEach(u => { CB[u[0]] = offQ(B.q.filter(x => x[0].startsWith(u[0] + '-')), B.src).map(x => { delete x.off; x.of = u[3] || u[2]; return x; }); add.push(u.slice(0, 3)); if (u[3]) PAPERS.push([u[0], u[1], u[3], B.src]); }));
+  SITE.units.unshift(...add);
 }
 const UNITS = {};
 SITE.units.forEach(([k, icon, name]) => { if (!CB[k]) return console.error('沒有這個單元的題庫', k); UNITS[k] = { name, icon, gens: ['c_' + k], con: CB[k].length }; });
@@ -15,7 +19,7 @@ SITE.units.forEach(([k, icon, name]) => { if (!CB[k]) return console.error('沒�
 const CONCEPTS = Object.keys(UNITS).filter(k => UNITS[k].con).flatMap(k => CB[k]);
 function conceptQ(k, i) {
   const c = CB[k][i];
-  return { unit: k, level: 0, title: UNITS[k].name, stem: c.q, isCon: true, memo: c.memo, row: c.row, known: [], formula: { expr: '—', vars: '—', cond: '—', plain: c.ex, mnemonic: c.memo ? '這題考數字：想想速記表裡同一組的其他數字' : '先刪掉說得太絕對的選項，再比較剩下的' },
+  return { unit: k, level: 0, title: UNITS[k].name, stem: c.q, isCon: true, memo: c.memo, row: c.row, of: c.of && `${c.of} 第 ${c.no} 題`, known: [], formula: { expr: '—', vars: '—', cond: '—', plain: c.ex, mnemonic: c.memo ? '這題考數字：想想速記表裡同一組的其他數字' : '先刪掉說得太絕對的選項，再比較剩下的' },
     steps: [], check: '', answer: null, opts: textOptions(c.a, c.d.map(x => ({ text: x[0], type: x[1], why: x[2] }))), card: {} };
 }
 const RECENT = {};
@@ -154,7 +158,7 @@ function drillEnd() {
   say(still.length ? 'desk' : 'clap', still.length ? `還有 <b>${still.length}</b> 個考點沒穩定，再來一回就會更熟！` : `全部精熟了，很棒！可以用模擬考驗收。`, still.length ? [['🎯 再一回', 'startDrill()']] : [['📝 模擬考', 'startMock()']]);
 }
 
-function qHead(q, extra = '') { return `<div class="badges"><span class="bd lv">${q.isCon ? (q.memo ? '📏 數字題' : '觀念題') : 'Level ' + q.level}</span><span class="bd">${UNITS[q.unit].icon} ${UNITS[q.unit].name}</span>${q.isCon ? '' : `<span class="bd">${q.title}</span>`}${extra}</div><div class="stem">${q.stem}</div>`; }
+function qHead(q, extra = '') { return `<div class="badges"><span class="bd lv">${q.isCon ? (q.memo ? '📏 數字題' : q.of ? '🏛️ 官方原題' : '觀念題') : 'Level ' + q.level}</span><span class="bd">${UNITS[q.unit].icon} ${UNITS[q.unit].name}</span>${q.isCon ? (q.of ? `<span class="bd">第 ${q.of.split(' 第 ')[1]}</span>` : '') : `<span class="bd">${q.title}</span>`}${extra}</div><div class="stem">${q.stem}</div>`; }
 function optsHtml(q, fn) { return `<div class="opts">${q.opts.map((o, i) => `<button class="opt" data-i="${i}" onclick="${fn}(${i})"><span class="k">${L[i]}</span><span class="num">${o.text}</span></button>`).join('')}</div>`; }
 
 const ASK_TIPS = {
@@ -234,15 +238,23 @@ function startMock(n) {
   if (!n) {
     $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">📝 模擬考</h1><p class="sub">作答中不會顯示對錯，可以回上一題；交卷才公布成績與解析。免費，不限次數。</p>
     <div class="grid"><button class="ucard yel" onclick="startMock(10)"><span class="ic">⚡</span><b>快速 10 題</b><small>約 8 分鐘，隨時測一下</small></button><button class="ucard dark" onclick="startMock(${M.n})"><span class="ic">📝</span><b>完整 ${M.n} 題</b><small>限時 ${M.min} 分鐘，${M.pass} 分及格</small></button></div>
+    ${PAPERS.length ? `<h2 style="margin:18px 0 6px">📄 官方原卷</h2><p style="font-size:14px;color:var(--mute);margin:0 0 8px">照原卷題號與選項順序作答，不限時、會記錄花了多久。送分、多重答案和一定要看圖的題目已拿掉。</p><div class="grid">${PAPERS.map(([k, ic, nm]) => `<button class="ucard" onclick="startPaper('${k}')"><span class="ic">${ic}</span><b>${nm}</b><small>${CB[k].length} 題</small></button>`).join('')}</div>` : ''}
     <p style="font-size:14px;color:var(--mute);margin-bottom:0">${M.note}</p></div>` + sponsor() + foot(); window.scrollTo(0, 0); return;
   }
-  mock = { list: mockList(n), i: 0, t0: Date.now(), lim: n === 10 ? 0 : M.min * 60 };
+  mockRun(mockList(n), n === 10 ? 0 : M.min * 60);
+}
+function startPaper(k) { // 整份官方原卷：題號、選項順序都照原卷
+  setNav('mock'); drill = null; dvStop(); DV = null; clearInterval(startMock._t); const P = PAPERS.find(x => x[0] === k); if (!P) return startMock();
+  mockRun(CB[k].map((c, i) => { const q = conceptQ(k, i); q.gen = 'c_' + k; q.no = c.no; q.opts = c.o.map(t => q.opts.find(x => x.text === t)); return q; }), 0, P[2]);
+}
+function mockRun(list, lim, name) {
+  mock = { list, i: 0, t0: Date.now(), lim, name };
   startMock._t = setInterval(() => { if (!mock) return clearInterval(startMock._t); const s = (Date.now() - mock.t0) / 1000, e = $('#mkT'); if (mock.lim && s >= mock.lim) { alert('時間到，自動交卷。'); return mockEnd(); } if (e) e.textContent = '⏱ ' + mmss(mock.lim ? mock.lim - s : s); }, 1000);
   mockQ(); say('cross', `模擬考開始！一共 ${mock.list.length} 題，<b>全部作答完才公布答案</b>。不會的先跳過，最後再回來。`);
 }
 function mockQ() {
   const l = mock.list, q = l[mock.i], done = l.filter(x => x.chosen != null).length; cur = q;
-  $('#app').innerHTML = `<div class="prog"><i style="width:${done / l.length * 100}%"></i></div><div class="panel"><div class="badges"><span class="bd lv">第 ${mock.i + 1} / ${l.length} 題</span><span class="bd">已答 ${done}</span><span class="bd" id="mkT">⏱</span></div><div class="stem">${q.stem}</div>${optsHtml(q, 'mockAns')}${!q.isCon ? calcBox() : ''}
+  $('#app').innerHTML = `<div class="prog"><i style="width:${done / l.length * 100}%"></i></div><div class="panel"><div class="badges"><span class="bd lv">第 ${mock.i + 1} / ${l.length} 題</span>${q.no ? `<span class="bd">原卷第 ${q.no} 題</span>` : ''}<span class="bd">已答 ${done}</span><span class="bd" id="mkT">⏱</span></div><div class="stem">${q.stem}</div>${optsHtml(q, 'mockAns')}${!q.isCon ? calcBox() : ''}
   <div class="row">${mock.i ? '<button class="btn" onclick="mockGo(-1)">◀ 上一題</button>' : ''}${mock.i < l.length - 1 ? `<button class="btn pri" id="mkNext" onclick="mockGo(1)">${q.chosen == null ? '先跳過 ▶' : '下一題 ▶'}</button>` : ''}<button class="btn yel" onclick="mockSubmit()">交卷</button></div>
   <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">題號總覽</summary><div class="mkno">${l.map((x, i) => `<button class="${x.chosen != null ? 'on' : ''}${i === mock.i ? ' cur' : ''}" onclick="mock.i=${i};mockQ()">${i + 1}</button>`).join('')}</div></details>
   <div class="row"><button class="btn ghost" onclick="go('home')">放棄模擬考</button></div></div>`;
@@ -259,10 +271,10 @@ function mockEnd() {
   const sc = l.filter(hit).length, pt = Math.round(sc / N * 100), bad = l.filter(q => !hit(q)), by = {};
   l.forEach(q => { const u = by[q.unit] = by[q.unit] || { n: 0, c: 0 }; u.n++; if (hit(q)) u.c++; });
   const us = Object.entries(by).sort((a, b) => a[1].c / a[1].n - b[1].c / b[1].n), gens = [...new Set(bad.filter(q => !q.isCon).map(q => q.gen))];
-  let h = `<h1>模擬考成績：${pt} 分</h1><p class="sub">${pt >= SITE.mock.pass ? '🎉 達到及格標準！' : `離 ${SITE.mock.pass} 分還差一點，`}答錯的題目點開可以看解析，觀念題錯題已排進「今日該複習」。</p>`;
+  let h = `<h1>${mock.name ? mock.name + '：' : '模擬考成績：'}${pt} 分</h1><p class="sub">${pt >= SITE.mock.pass ? '🎉 達到及格標準！' : `離 ${SITE.mock.pass} 分還差一點，`}答錯的題目點開可以看解析，觀念題錯題已排進「今日該複習」。</p>`;
   h += `<div class="stat"><div><b>${sc}/${N}</b><small>答對題數</small></div><div><b>${mmss(used)}</b><small>作答時間</small></div><div><b>${l.filter(q => q.chosen == null).length}</b><small>沒作答</small></div></div>`;
   h += `<div class="panel"><h2>各單元表現（最弱的在最上面）</h2>${us.map(([u, o]) => `<div class="lrow"><span>${UNITS[u].icon} ${UNITS[u].name}</span><div class="bar"><i style="width:${o.c / o.n * 100}%;background:${o.c / o.n >= .8 ? 'var(--ok)' : o.c / o.n >= .6 ? 'var(--hi)' : 'var(--ng)'}"></i></div><span>${o.c}/${o.n}</span></div>`).join('')}<div class="row"><button class="btn pri" onclick="startUnit('${us[0][0]}')">先補「${UNITS[us[0][0]].name}」</button>${gens.length ? `<button class="btn" onclick="startDrill(${JSON.stringify(gens).replace(/"/g, '&quot;')})">🎯 計算題特訓</button>` : ''}</div></div>`;
-  h += `<div class="panel">${l.map((q, n) => ({ q, n })).sort((a, b) => hit(a.q) - hit(b.q) || a.n - b.n).map(({ q, n }) => { const ok = hit(q); return `<details class="rv"><summary>${ok ? '✔' : q.chosen == null ? '—' : '✘'} 第 ${n + 1} 題｜${dvStrip(q.stem).slice(0, 34)}…</summary><div style="margin-top:10px"><div class="stem">${q.stem}</div>${feedback(q, q.chosen == null ? q.opts.findIndex(x => x.correct) : q.chosen).replace(q.chosen == null ? '✔ 答對了！' : '\u0000', '沒作答')}</div></details>`; }).join('')}</div>`;
+  h += `<div class="panel">${l.map((q, n) => ({ q, n })).sort((a, b) => hit(a.q) - hit(b.q) || a.n - b.n).map(({ q, n }) => { const ok = hit(q); return `<details class="rv"><summary>${ok ? '✔' : q.chosen == null ? '—' : '✘'} 第 ${q.no || n + 1} 題｜${dvStrip(q.stem).slice(0, 34)}…</summary><div style="margin-top:10px"><div class="stem">${q.stem}</div>${feedback(q, q.chosen == null ? q.opts.findIndex(x => x.correct) : q.chosen).replace(q.chosen == null ? '✔ 答對了！' : '\u0000', '沒作答')}</div></details>`; }).join('')}</div>`;
   h += `<div class="row"><button class="btn" onclick="startMock()">再考一次</button><button class="btn ghost" onclick="go('rec')">看學習紀錄</button><button class="btn ghost" onclick="go('home')">回首頁</button></div>` + sponsor() + foot();
   $('#app').innerHTML = h; mock = null; window.scrollTo(0, 0);
   say(pt >= SITE.mock.pass ? 'clap' : 'desk', `${pt} 分！最該補的是<b>${UNITS[us[0][0]].name}</b>。`, [['先補這一單元', `startUnit('${us[0][0]}')`]]);

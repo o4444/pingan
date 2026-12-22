@@ -17,7 +17,7 @@
 <title>陪考小家教｜消防設備士（專技普考）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../tutor/site.css?v=1">
+<link rel="stylesheet" href="../tutor/site.css?v=2">
 <style>:root{--ink:#5c1414;--hi:#ff9a6c;--hi2:#fff0ea}</style>
 </head>
 <body>
@@ -27,23 +27,24 @@
 <div class="tutor" id="tutor"><div class="tbub" id="tbub"></div><div class="tcol"><img id="timg" alt="安安老師" title="點我收合／展開"><div class="tsw" role="group" aria-label="選擇老師"><button data-g="f" onclick="setTeacher('f')">女老師</button><button data-g="m" onclick="setTeacher('m')">男老師</button></div></div></div>
 <script src="../plan.js?v=1"></script>
 <script>window.PGT = window.PGT || function (k, d) { return d == null ? "" : d; };
-const SITE = {"key": "fse", "name": "消防設備士（專技普考）", "intro": "", "units": [["ff", "🔥", "火災學"], ["fl", "📜", "消防法規"], ["fw", "💧", "水系統"], ["fc", "🧪", "化學系統"], ["fa", "🔔", "警報系統"], ["fe", "🚪", "避難與搶救設備"]], "calc": [["k7", "🔥", "火災學計算", ["lel", "air", "vent", "hrr"]], ["k8", "💧", "水與化學系統計算", ["spw", "hyw", "head", "ta", "co2", "dry3"]], ["k9", "🔔", "警報與避難計算", ["zone", "det", "smk", "ext"]]], "tools": ["fire", "ext", "pump"], "common": 0, "mock": {"n": 50, "min": 60, "pass": 60, "w": {"ff": 11, "fl": 9, "fw": 8, "fc": 6, "fa": 7, "fe": 6, "k7": 1, "k8": 1, "k9": 1}, "note": "正式考試四科，各科含申論題與測驗題；本站練的是測驗題與計算題，申論題要另外練寫。"}, "links": [["考選部", "https://www.moex.gov.tw/", "消防設備人員考試公告、歷屆試題與答案"], ["內政部消防署", "https://www.nfa.gov.tw/", "消防法規、檢修基準、防火管理"], ["各類場所消防安全設備設置標準", "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0120029", "全文與附表"], ["全國法規資料庫", "https://law.moj.gov.tw/", "查現行條文"]], "foot": "題目為作者自編練習題，不是官方題庫；考試科目、題型與及格方式請以<a href=\"https://www.moex.gov.tw/\" target=\"_blank\" rel=\"noopener\">考選部</a>公告為準；設置標準的附表請看全國法規資料庫。"};</script>
+const SITE = {"key": "fse", "name": "消防設備士（專技普考）", "intro": "", "units": [["ff", "🔥", "火災學"], ["fl", "📜", "消防法規"], ["fw", "💧", "水系統"], ["fc", "🧪", "化學系統"], ["fa", "🔔", "警報系統"], ["fe", "🚪", "避難與搶救設備"]], "calc": [["k7", "🔥", "火災學計算", ["lel", "air", "vent", "hrr"]], ["k8", "💧", "水與化學系統計算", ["spw", "hyw", "head", "ta", "co2", "dry3"]], ["k9", "🔔", "警報與避難計算", ["zone", "det", "smk", "ext"]]], "tools": ["fire", "ext", "pump"], "common": 0, "mock": {"n": 50, "min": 60, "pass": 60, "w": {"xf": 6, "xl": 6, "xw": 6, "xa": 6, "ff": 6, "fl": 5, "fw": 4, "fc": 3, "fa": 3, "fe": 2, "k7": 1, "k8": 1, "k9": 1}, "note": "正式考試四科，各科是 2 題申論題（50 分）＋40 題測驗題（每題 1.25 分）；本站練的是測驗題與計算題，申論題要另外練寫。"}, "links": [["考選部", "https://www.moex.gov.tw/", "消防設備人員考試公告、歷屆試題與答案"], ["內政部消防署", "https://www.nfa.gov.tw/", "消防法規、檢修基準、防火管理"], ["各類場所消防安全設備設置標準", "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0120029", "全文與附表"], ["全國法規資料庫", "https://law.moj.gov.tw/", "查現行條文"]], "foot": "題目分兩種：標示「官方原題」的是考選部 115 年試題，答案用官方公告（更正）版、解析為本站自編；其他是作者自編練習題。考試科目、題型與及格方式請以<a href=\"https://www.moex.gov.tw/\" target=\"_blank\" rel=\"noopener\">考選部</a>公告為準；設置標準的附表請看全國法規資料庫。"};</script>
 <script src="../tutor/teacher.js?v=1"></script>
-<script src="../tutor/lib.js?v=1"></script>
-<script src="../tutor/pool/fire.js?v=1"></script>
-<script src="../tutor/pool/calc.js?v=1"></script>
+<script src="../tutor/lib.js?v=2"></script>
+<script src="../tutor/pool/fire.js?v=2"></script>
+<script src="../tutor/pool/calc.js?v=2"></script>
+<script src="bank.js?v=2"></script>
 <script src="../tutor/law.js?v=1"></script>
-<script src="../tutor/site.js?v=1"></script>
+<script src="../tutor/site.js?v=2"></script>
 <script src="../tutor/stat.js?v=1"></script>
 <script src="../tutor/work.js?v=1"></script>
 <script src="../tutor/social.js?v=1"></script>
 <script src="../tutor/core.js?v=4"></script>
 <script>TT.init({
-  P: SITE.key, name: SITE.name, note: '作者自編練習題，不是官方題庫。',
+  P: SITE.key, name: SITE.name, note: '標示「官方原題」的是考選部 115 年試題與更正後答案；其他為作者自編練習題。',
   bank: () => SITE.units.filter(([k]) => UNITS[k]).map(([k]) => [k, 'c_' + k, CB[k]]), src: (q) => (q.isCon ? q.stem : null),
   work: {"sys": "大樓設備管理系統", "crumb": "設備管理 › 消防設備 › 巡檢紀錄", "form": "消防設備巡檢紀錄表", "no": "FM-R-0", "f": ["巡檢日期", "樓層區域", "巡檢人", "巡檢項目"], "res": ["正常", "待修繕"], "file": "設備巡檢統計", "tabs": ["巡檢紀錄", "修繕單", "廠商聯絡"], "meet": "大樓管理會議", "chair": "總務經理", "gantt": "年度維護進度表", "from": ["總務部", "管理中心", "機電組", "保全組", "清潔組", "維護廠商", "人資部", "各樓層窗口"], "area": ["地下停車場", "一樓大廳", "辦公樓層", "員工餐廳", "機房", "安全梯間", "屋頂", "倉庫"], "job": ["年度維護計畫", "設備清點", "廠商詢價", "外觀巡檢", "功能測試", "缺失修繕", "修繕複查", "檢修資料整理", "演練規劃", "演練通知", "演練檢討", "標示更新", "教育訓練"], "pool": [["滅火器外觀", "外觀良好", "一支標籤破損，已更換"], ["滅火器前方淨空", "無雜物", "紙箱擋住，已移除"], ["消防栓箱", "水帶整齊", "箱門卡住，已修復"], ["受信總機", "無異常顯示", "一區故障燈亮，報修中"], ["緊急照明", "測試正常", "兩盞不亮，已報修"], ["出口標示", "燈具正常", "一盞變暗，待更換"], ["安全梯間", "通道淨空", "有腳踏車停放，已勸離"], ["防火門", "可自動關閉", "門弓器漏油，待更換"], ["廣播測試", "聲音清楚", "一樓層音量偏小，調整中"], ["機房清潔", "已清潔", "有雜物，已清除"], ["幫浦室", "無漏水", "壓力表玻璃霧化，待換"], ["停車場管線", "無滲漏", "一處保溫脫落，修補中"], ["鑰匙管理", "借還紀錄完整", "一把未登記，已補"], ["廠商進出登記", "已登記", "漏簽離場時間，已補"], ["樓層平面圖", "張貼最新版", "一樓層隔間變更，更新中"], ["演練名單", "已更新", "兩人異動，修正中"], ["修繕單", "已結案", "一件待料"], ["前次巡檢缺失", "已改善", "一項改善中"]]},
-  social: {"pass": 60, "short": "消防設備士", "note": "作者自編練習題，不是官方題庫。"},
-  exam: () => ({"short": "消防設備士<br>測驗題", "rule": "四科平均 60 分及格；及格人數未達全程到考 16% 時，另有依排名錄取的規定（總成績須滿 50 分、無一科零分）。各科含申論題，本站只估測驗題與計算題的部分，科內比重是估計。", "papers": [{"t": "火災學概要", "pass": 60, "secs": [{"u": "ff", "w": 80}, {"u": "k7", "w": 20}]}, {"t": "消防法規概要", "pass": 60, "secs": [{"u": "fl", "w": 100}]}, {"t": "水與化學系統概要", "pass": 60, "secs": [{"u": "fw", "w": 45}, {"u": "fc", "w": 35}, {"u": "k8", "w": 20}]}, {"t": "警報與避難系統概要", "pass": 60, "secs": [{"u": "fa", "w": 45}, {"u": "fe", "w": 40}, {"u": "k9", "w": 15}]}]}),
+  social: {"pass": 60, "short": "消防設備士", "note": "標示「官方原題」的是考選部 115 年試題與更正後答案；其他為作者自編練習題。"},
+  exam: () => ({"short": "消防設備士<br>測驗題", "rule": "四科平均 60 分及格；及格人數未達全程到考 16% 時，另有依排名錄取的規定（總成績須滿 50 分、無一科零分）。各科含申論題，本站只估測驗題與計算題的部分，科內比重是估計。", "papers": [{"t": "火災學概要", "pass": 60, "secs": [{"u": "xf", "w": 50}, {"u": "ff", "w": 40}, {"u": "k7", "w": 10}]}, {"t": "消防法規概要", "pass": 60, "secs": [{"u": "xl", "w": 50}, {"u": "fl", "w": 50}]}, {"t": "水與化學系統概要", "pass": 60, "secs": [{"u": "xw", "w": 50}, {"u": "fw", "w": 25}, {"u": "fc", "w": 15}, {"u": "k8", "w": 10}]}, {"t": "警報與避難系統概要", "pass": 60, "secs": [{"u": "xa", "w": 50}, {"u": "fa", "w": 22}, {"u": "fe", "w": 20}, {"u": "k9", "w": 8}]}]}),
 });</script>
 <!-- pingan-fb-card start -->
 <style>
