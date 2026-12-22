@@ -1,8 +1,9 @@
 /* 陪考小家教・共用模組（作業環境監測、就業服務、空水廢毒、淨零碳）
- * 用法：主程式之後載入 law.js、stat.js、core.js，再呼叫 TT.init({ 設定 })；主程式不用改，這裡用「包住原函式」的方式接上。
+ * 用法：主程式之後載入 law.js、stat.js、work.js、core.js，再呼叫 TT.init({ 設定 })；主程式不用改，這裡用「包住原函式」的方式接上。
  *   P      localStorage 與 GoatCounter 前綴      name  站名
  *   bank   () => [[單元代號, 考點代號, 題目陣列]]，題目：{ q, a, d:[[文字,錯因,說明]], ex } 或複選 { q, m:[[文字,對錯,錯因,說明]], ex }
  *   units  () => 目前選的證照包含的單元代號（沒有分證照就不用給）
+ *   work   認真工作模式的偽裝內容（說明見 work.js；沒給就不啟用）
  *   exam、grp  及格預測、弱點心智圖、考前衝刺計畫的設定（說明見 stat.js；沒給 exam 就不啟用）
  *   tr     (單元, 第幾題) => 翻譯（就服多語系）    src  (q) => 這一題的中文題目（用來對題號）    miss  複選漏選的錯因代號
  * 功能：觀念題庫（依序／隨機／背誦／搜尋）、今日該複習、我的錯題、收藏、筆記、熟悉度、口訣閃卡、先答一題、法規依據卡、加到主畫面、每天提醒
@@ -25,6 +26,7 @@
   const hash = (s) => { let h = 2166136261; s = String(s); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return 'q' + (h >>> 0).toString(36); };
   const tail = () => sponsor() + foot();
   const ST = () => window.TTStat && C.exam; // 分析模組（stat.js）有沒有啟用
+  const WK = () => window.TTWork && C.work; // 情境模組（work.js）有沒有啟用
   const uname = (k) => (UNITS[k] ? UNITS[k].icon + ' ' + UNITS[k].name : k);
 
   /* ---------- 介面文字（就服有六種語言，其他站只用中文） ---------- */
@@ -89,7 +91,7 @@
   function note(id, v) { const n = get('note', {}); if (v.trim()) n[id] = v.slice(0, 500); else delete n[id]; put('note', n); if (!note.ev) { note.ev = 1; ev('note', '寫題目筆記'); } }
 
   /* ---------- 📚 觀念題庫 ---------- */
-  function leave() { if (typeof dvStop === 'function' && DV) { dvStop(); DV = null; } mock = null; drill = null; setNav('home'); }
+  function leave() { if (typeof dvStop === 'function' && DV) { dvStop(); DV = null; } mock = null; drill = null; cur = null; setNav('home'); } // cur 也要清：不然電腦按數字鍵會作答到上一題
   function bankHome() {
     leave(); ev('bank-open', '觀念題庫首頁');
     const L = here(), s = get('bk', {}), f = get('fav', {}), n = get('note', {}), W = wrongs().length, D = due().length, by = {}, F = {};
@@ -159,7 +161,7 @@
     ttAnswer(it, D.ok, D.ok ? undefined : (w && w.type) || C.miss); show();
   }
   // 名稱固定：track.js 用 ttAnswer 計算完成題數。寫進各站原本的 rec()，學習紀錄、單元掌握度一起更新（下面包住 rec 時會記到 _bk）
-  window.ttAnswer = function (it, ok, type) { rec({ unit: it.unit, gen: it.gen, title: UNITS[it.unit].name, isCon: true, ttid: it.id }, ok, type, {}); };
+  window.ttAnswer = function (it, ok, type) { rec(it.calcQ || { unit: it.unit, gen: it.gen, title: UNITS[it.unit].name, isCon: true, ttid: it.id }, ok, type, {}); };
   window.ttPick = pickOpt;
   function move(d) { QZ.i = Math.max(0, QZ.i + d); QZ.i >= QZ.list.length ? finish() : show(); scrollTo(0, 0); }
   function finish() {
@@ -226,7 +228,7 @@
     const D = due().length, W = wrongs().length, s = get('bk', {}), n = ITEMS.filter((x) => s[x.id]).length, chip = (ic, t, js) => `<button onclick="${js}">${ic} ${t}</button>`;
     let h = '';
     if (!S.total.n && !n) { if (!TRY || TRY.p >= 0) tryNew(); if (TRY) h += `<div class="panel" id="tttry" style="border:2px solid var(--hi)">${tryIn()}</div>`; }
-    h += `<div class="panel" id="tthome">${ST() ? TTStat.head() : ''}${D ? `<button class="ttdue" onclick="TT.srs()">📌 <b>${T('review')} ${D}</b>${pro() ? '' : `<small>免費每天 ${SRS_FREE} 題</small>`}</button>` : ''}<div class="ttchips">${chip('📚', T('bank'), 'TT.bank()')}${ST() ? chip('🧠', TTStat.T('map') + (pro() ? '' : ' 🔒'), 'TT.map()') : ''}${chip('📌', T('review'), 'TT.srs()')}${chip('❌', T('wrong') + (W ? ' ' + W : ''), 'TT.hub()')}${chip('⭐', T('fav'), 'TT.saved()')}${chip('🃏', T('flash'), 'TT.flash()')}${chip('📲', T('pwa'), 'TT.pwa()')}${chip('⏰', T('remind'), 'TT.remind()')}</div></div>${ST() ? TTStat.sprint() : ''}`;
+    h += `<div class="panel" id="tthome">${ST() ? TTStat.head() : ''}${D ? `<button class="ttdue" onclick="TT.srs()">📌 <b>${T('review')} ${D}</b>${pro() ? '' : `<small>免費每天 ${SRS_FREE} 題</small>`}</button>` : ''}<div class="ttchips">${chip('📚', T('bank'), 'TT.bank()')}${ST() ? chip('🧠', TTStat.T('map') + (pro() ? '' : ' 🔒'), 'TT.map()') : ''}${chip('📌', T('review'), 'TT.srs()')}${chip('❌', T('wrong') + (W ? ' ' + W : ''), 'TT.hub()')}${chip('⭐', T('fav'), 'TT.saved()')}${chip('🃏', T('flash'), 'TT.flash()')}${WK() ? chip('💼', TTWork.T('work'), 'wkHome()') : ''}${chip('📲', T('pwa'), 'TT.pwa()')}${chip('⏰', T('remind'), 'TT.remind()')}</div></div>${ST() ? TTStat.sprint() : ''}`;
     g.insertAdjacentHTML('beforebegin', h);
   }
   function saved() {
@@ -259,11 +261,12 @@
       return r;
     };
     // 「清除所有紀錄」：作答與複習進度一起清；自己收藏的題目和筆記保留
-    const b0 = window.blank; window.blank = function () { ['bk', 'srs', 'srsq', 'fc', 'rg', 'day', 'sprint_ok'].forEach((k) => { try { localStorage.removeItem(C.P + '_' + k); } catch (e) { } }); return b0(); };
+    const b0 = window.blank; window.blank = function () { ['bk', 'srs', 'srsq', 'fc', 'rg', 'day', 'sprint_ok', 'wkn'].forEach((k) => { try { localStorage.removeItem(C.P + '_' + k); } catch (e) { } }); if (WK()) TTWork.clear(); return b0(); };
     if (ST()) TTStat.init({ C, LG, lang, get, put, ev, esc, txt, day, pro, shuf, here, open, start, record, items: () => ITEMS, unlock: () => dvUnlock() });
+    if (WK()) TTWork.init({ C, LG, lang, T, get, put, ev, esc, day, pro, shuf, here, view, wrongs, leave, tail, items: () => ITEMS });
     addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); PWA = e; });
     if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.Capacitor) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { }));
-    decorate();
+    decorate(); if (WK() && location.hash === '#work') wkHome(); // 分享用網址：<站>/#work 直接開認真工作模式
   }
   window.TT = {
     init, ev, bank: bankHome, start, find, srs, hub, saved, flash, rate, fav, note, move, check, pwa, remind, tryAns,

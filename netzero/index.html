@@ -26,6 +26,8 @@ header{background:var(--ink);color:#fff;position:sticky;top:0;z-index:5}
 .logo .tag{background:var(--hi);color:var(--ink);font-size:12px;padding:2px 8px;border-radius:4px;font-weight:900}
 nav{margin-left:auto;display:flex;gap:4px}
 nav button{background:transparent;border:0;color:#c9d1e3;font:inherit;font-weight:500;padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button{white-space:nowrap}
+@media(max-width:560px){nav{margin-left:0;width:100%;overflow-x:auto;gap:2px;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav button{padding:6px 9px;font-size:15px}}
 nav button.on,nav button:hover{background:#ffffff1a;color:#fff}
 .stripe{height:6px;background:repeating-linear-gradient(-45deg,var(--hi) 0 14px,var(--ink) 14px 28px)}
 #fb{scroll-margin-top:80px}
@@ -143,38 +145,6 @@ main{padding-bottom:250px}
 .dvopts{display:grid;gap:8px}.dvopt{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;cursor:pointer}.dvst{font-size:18px;font-weight:900;margin:8px 0}.dvans{min-height:24px;color:var(--mute);margin:8px 0}.dvbox .opt{cursor:default}
 .spon a.spu{background:#f5b700;color:#14213d}
 @media(max-width:430px){nav{gap:0}nav button{padding:6px 7px}}
-#wk .wkmtool{display:flex;gap:12px;align-items:center;padding:8px 12px;border-bottom:1px solid #ddd;font-size:13px;flex-wrap:wrap}
-#wk .wkms{margin-left:auto;border:1px solid #ccc;border-radius:14px;padding:2px 12px;color:#888}
-#wk .wkml{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 12px;border-bottom:1px solid #eee;color:#555}#wk .wkml b{grid-column:1;grid-row:1}#wk .wkml em{grid-column:2;grid-row:1}#wk .wkml span{grid-column:1/-1}
-#wk .wkml span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#wk .wkml small{grid-column:1/-1;color:#888;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#wk .wkml em{font-style:normal;font-size:12px;color:#888;grid-row:1}
-#wk .wkml.un b,#wk .wkml.un span{color:#111;font-weight:700}
-#wk .wkmopen{border-bottom:1px solid #ddd;background:#fff}
-#wk .wkmh{padding:10px 14px;border-bottom:1px solid #eee}
-#wk .wkmb{padding:10px 14px;line-height:1.7}
-#wk .wkmb p{margin:4px 0}
-#wk .wkq{color:#555;border-left:3px solid #ccc;padding-left:8px}
-#wk .wktdh{display:flex;gap:10px;align-items:baseline;padding:14px 16px 6px;font-size:18px}
-#wk .wktdh span{font-size:13px}
-#wk .wktdl{padding:0 10px 40px}
-#wk .wktd{display:flex;gap:10px;align-items:flex-start;padding:10px 6px;border-bottom:1px solid #eee}
-#wk .wktd>div{flex:1}
-#wk .wktd small{display:block;color:#777;margin-top:2px}
-#wk .wktd em{font-style:normal;font-size:12px;color:#c0392b}
-#wk .wktd.done b{color:#999;text-decoration:line-through}
-#wk .wktd.done em{color:#999}
-#wk .wkck{flex:none;width:20px;height:20px;border:2px solid #888;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:#fff;margin-right:6px;vertical-align:-4px}
-#wk .wktd.done>.wkck{background:#2b7de9;border-color:#2b7de9}
-#wk .wkck.sm{width:16px;height:16px;border-width:1px;color:#2b7de9}
-#wk .wksub{margin-top:4px}
-#wk .wksub .wkopt{padding:3px 0}
-#wk .wkgan td:nth-child(3){min-width:0}#wk .wkgan th:last-child{font-size:11px;letter-spacing:-.5px}@media(max-width:600px){#wk .wkgan th:nth-child(3),#wk .wkgan td:nth-child(3){display:none}#wk .wkgan th:last-child{width:38%!important}#wk .wkgt{min-width:110px}}
-#wk .wkgt{display:grid;grid-template-columns:repeat(8,1fr);gap:1px;min-width:150px}
-#wk .wkgt i{height:14px;background:#f1f1f1;font-size:9px;font-style:normal;color:#fff;line-height:14px;overflow:hidden;white-space:nowrap}
-#wk .wkgt i.on{background:#5b8def}
-#wk .wkgt i.on.late{background:#e8a33d}
-#wk .wkgt i.on.ok{background:#4caf50}
 .stucards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:10px 0}
 .stucards div{background:#f5f7fa;border-radius:12px;padding:12px;text-align:center}
 .stucards b{display:block;font-size:28px}
@@ -188,17 +158,12 @@ main{padding-bottom:250px}
 .stulock{position:relative}
 .stublur{filter:blur(5px);pointer-events:none;user-select:none}
 .stulockm{position:absolute;inset:30px 10px auto;background:#fff;border:2px solid #14213d;border-radius:14px;padding:16px;text-align:center;box-shadow:0 8px 30px #0003}
-.wkpick.lock{opacity:.8}
-.wkpick .wklk{font-size:12px;color:#b45309;font-weight:700}
-.wkm-mail{background:#fff}.wkm-mail i{height:10px;margin:5px 8px 0;background:#e9e9e9}.wkm-mail i:first-child{background:#2b5797;height:12px;margin:0}
-.wkm-todo{background:#fff}.wkm-todo i{height:8px;margin:7px 8px 0 26px;background:#e3e3e3;position:relative}.wkm-todo i::before{content:'';position:absolute;left:-18px;top:-2px;width:10px;height:10px;border:1px solid #999;border-radius:50%}
-.wkm-gantt{background:#fff}.wkm-gantt i{height:8px;margin:8px 0 0;background:#5b8def}.wkm-gantt i:nth-child(1){margin-left:10%;width:40%}.wkm-gantt i:nth-child(2){margin-left:30%;width:35%}.wkm-gantt i:nth-child(3){margin-left:50%;width:30%;background:#e8a33d}.wkm-gantt i:nth-child(4){margin-left:20%;width:60%}
 .logo .brand{font-weight:900;letter-spacing:.5px}
 </style>
 </head>
 <body>
 <header><div class="hwrap"><div class="logo" onclick="go('home')">🌱 <b class="brand">陪考小家教</b> <span class="tag">iPAS 淨零碳</span></div>
-<nav><button data-v="home" onclick="go('home')">練習</button><button data-v="mock" onclick="startMock()">模擬考</button><button data-v="drive" onclick="driveHome();dvGc('nav-drive','導覽列行車模式')">🚗 行車</button><button data-v="tools" onclick="go('tools')">計算工具</button><button data-v="rec" onclick="go('rec')">學習紀錄</button></nav></div><div class="stripe"></div></header>
+<nav><button data-v="home" onclick="go('home')">練習</button><button data-v="mock" onclick="startMock()">模擬考</button><button data-v="drive" onclick="driveHome();dvGc('nav-drive','導覽列行車模式')">🚗 行車</button><button data-v="work" onclick="wkHome();dvGc('nav-work','導覽列認真工作')">💼 認真工作</button><button data-v="tools" onclick="go('tools')">計算工具</button><button data-v="rec" onclick="go('rec')">學習紀錄</button></nav></div><div class="stripe"></div></header>
 <main id="app"></main>
 <!--SERIES-START-->
 <!--SERIES-END-->
@@ -1316,11 +1281,19 @@ home();
 </script>
 <script src="../tutor/law.js?v=1"></script>
 <script src="../tutor/stat.js?v=1"></script>
-<script src="../tutor/core.js?v=2"></script>
+<script src="../tutor/work.js?v=1"></script>
+<script src="../tutor/core.js?v=3"></script>
 <script>/* 共用模組設定（說明見 tutor/core.js） */
 TT.init({
   P: 'netzero', name: 'iPAS 淨零碳規劃管理師',
   bank: () => [['conA', 'conA', CON_A], ['conB', 'conB', CON_B]], src: (q) => (q.isCon ? q.stem : null),
+  work: {
+    sys: '永續管理系統', crumb: '永續管理 › 溫室氣體盤查 › 數據蒐集', form: '盤查數據蒐集紀錄表', no: 'GHG-R-0', f: ['填表日期', '盤查單位', '填表人', '資料項目'], res: ['已確認', '待補件'],
+    file: '盤查數據彙整', tabs: ['數據彙整', '單據清單', '單位窗口'], meet: '淨零推動小組會議', chair: '副總經理', gantt: '盤查工作進度表',
+    from: ['永續發展室', '總務課', '廠務課', '生產課', '採購課', '物流課', '會計課', '人資課'], area: ['總務課', '廠務課', '生產一課', '生產二課', '採購課', '物流課', '研發課', '台中廠'],
+    job: ['啟動會議', '盤查範圍確認', '排放源清單整理', '單據蒐集', '數據輸入', '數據交叉比對', '盤查清冊編製', '報告書撰寫', '內部查證', '外部查證準備', '減量方案評估', '節能設備汰換', '教育訓練'],
+    pool: [['電費單', '整年單據齊全', '缺一期，已請總務課補印'], ['天然氣費單', '單據齊全', '一張影本模糊，重掃中'], ['柴油領用紀錄', '與採購單相符', '一筆數量待核對'], ['公務車加油紀錄', '已彙整', '兩張發票遺失，洽加油站補開'], ['冷媒填充紀錄', '廠商已提供', '廠商尚未回傳明細'], ['滅火器更換清冊', '已核對', '缺更換日期，已補填'], ['員工人數及工時', '人資課已提供', '外包人員工時待補'], ['緊急發電機用油', '已登錄', '測試紀錄缺一個月'], ['排放源清單', '現場已確認', '新增一台鍋爐，已列入'], ['廢棄物清運量', '與清運單相符', '一個月數量異常，查詢中'], ['原料採購量', '採購課已提供', '單位不一致，換算中'], ['運輸里程', '物流課已彙整', '一家貨運商未回覆'], ['員工通勤問卷', '回收率良好', '兩個單位尚未填寫'], ['差旅紀錄', '會計課已提供', '一筆行程待確認'], ['再生能源單據', '已存檔', '一份證明文件待補'], ['設備節能清單', '已更新', '空壓機資料待補'], ['數據佐證資料夾', '檔名一致', '三個檔案待重新命名'], ['前次查證意見', '已全數回覆', '一項改善中']],
+  },
   exam: () => ({
     short: '淨零碳<br>初級', rule: '初級兩科各 100 分，每科 70 分及格；同時報考兩科時，平均 70 分且單科不低於 60 分也算及格（113 年簡章，報名前請看最新簡章）。科內比重是本站估計：觀念 60%、計算 40%。「節能」類計算比較接近中級範圍。',
     papers: [{ t: '科目一 基礎概論', pass: 70, secs: [{ u: 'conA', w: 60 }, { u: 'price', w: 20 }, { u: 'target', w: 20 }] }, { t: '科目二 盤查規範', pass: 70, secs: [{ u: 'conB', w: 60 }, { u: 'emit', w: 20 }, { u: 'pcf', w: 20 }] }],
