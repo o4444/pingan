@@ -140,8 +140,8 @@ NOTE = {1: '專業科目為作者自編練習題；共同科目為技能檢定�
 
 def page(s, tail):
     c, k = s['c'], s['key']; url = f'https://o4444.github.io/pingan/{k}/'
-    desc = f"{s['name']}免費陪考網頁：{s['og'][1]}。觀念題、法規數字速記表、隨機計算題、模擬考、行車模式，答錯會告訴你錯在哪。"
-    site = dict(key=k, name=s['name'], intro='', units=[U[x] for x in s['units']], calc=s['calc'], tools=s['tools'], common=s.get('common', 0), mock=s['mock'], links=s['links'], foot=s['foot'])
+    desc = f"{s['name']}免費陪考網頁：{'收錄 115 年官方試題與原卷模擬考；' if k in BANKS else ''}{s['og'][1]}。觀念題、法規數字速記表、隨機計算題、模擬考、行車模式，答錯會告訴你錯在哪。"
+    site = dict(key=k, name=s['name'], intro='收錄 115 年官方試題，也能整份照原卷作答。' if k in BANKS else '', units=[U[x] for x in s['units']], calc=s['calc'], tools=s['tools'], common=s.get('common', 0), mock=s['mock'], links=s['links'], foot=s['foot'])
     pools = [p for p, us in POOLS.items() if any(x in us for x in s['units'])]
     js = ''.join(f'<script src="../tutor/pool/{p}.js?v={V}"></script>\n' for p in pools)
     ex_ = json.dumps(s['exam'], ensure_ascii=False)

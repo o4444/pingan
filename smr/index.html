@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- 這頁由 tools/tutor/build.py 產生：站別設定改那支；功能在 tutor/site.js；題目在 tutor/pool/ -->
-<meta name="description" content="營造業工地主任免費陪考網頁：法規・契約・施工・職安・應變。觀念題、法規數字速記表、隨機計算題、模擬考、行車模式，答錯會告訴你錯在哪。">
+<meta name="description" content="營造業工地主任免費陪考網頁：收錄 115 年官方試題與原卷模擬考；法規・契約・施工・職安・應變。觀念題、法規數字速記表、隨機計算題、模擬考、行車模式，答錯會告訴你錯在哪。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="營造業工地主任 陪考小家教">
-<meta property="og:description" content="營造業工地主任免費陪考網頁：法規・契約・施工・職安・應變。觀念題、法規數字速記表、隨機計算題、模擬考、行車模式，答錯會告訴你錯在哪。">
+<meta property="og:description" content="營造業工地主任免費陪考網頁：收錄 115 年官方試題與原卷模擬考；法規・契約・施工・職安・應變。觀念題、法規數字速記表、隨機計算題、模擬考、行車模式，答錯會告訴你錯在哪。">
 <meta property="og:url" content="https://o4444.github.io/pingan/smr/">
 <meta property="og:image" content="https://o4444.github.io/pingan/smr/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -27,7 +27,7 @@
 <div class="tutor" id="tutor"><div class="tbub" id="tbub"></div><div class="tcol"><img id="timg" alt="安安老師" title="點我收合／展開"><div class="tsw" role="group" aria-label="選擇老師"><button data-g="f" onclick="setTeacher('f')">女老師</button><button data-g="m" onclick="setTeacher('m')">男老師</button></div></div></div>
 <script src="../plan.js?v=1"></script>
 <script>window.PGT = window.PGT || function (k, d) { return d == null ? "" : d; };
-const SITE = {"key": "smr", "name": "營造業工地主任", "intro": "", "units": [["bl", "📜", "營建法規"], ["pc", "📑", "採購與契約"], ["gm", "👷", "工地管理與應變"], ["sf", "🦺", "營造安全衛生"], ["sc", "📅", "進度・成本・施工計畫"], ["qs", "✅", "品質管理制度"], ["dw", "📐", "圖說與測量"], ["gt", "⛏️", "土方與基礎"], ["rc", "🧱", "混凝土・鋼筋・模板"], ["st", "🔩", "鋼構・瀝青・防水・泥作"], ["el", "⚡", "電氣與弱電"], ["hv", "🚰", "給排水・空調・電梯"]], "calc": [["k1", "📈", "進度與成本計算", ["cpm", "tf", "pert", "crash", "evm"]], ["k2", "🧮", "測量與數量計算", ["level", "scale", "earth", "compact", "rebar", "vol", "form", "fc", "wc"]]], "tools": ["rebar", "conc", "evm"], "common": 0, "mock": {"n": 50, "min": 90, "pass": 60, "w": {"zc": 8, "zd": 8, "za": 7, "zb": 7, "bl": 3, "pc": 2, "gm": 2, "sf": 3, "sc": 2, "qs": 2, "dw": 1, "gt": 1, "rc": 1, "st": 1, "k1": 1, "k2": 1}, "note": "評定考試分兩類科，每一類科 50 題、60 分及格，不能互相平均。完整模擬考是兩類科混合出題；要照正式考法，請選上面的官方原卷，一次考一個類科。"}, "links": [["內政部國土管理署", "https://www.nlma.gov.tw/", "營造業工地主任評定、室內裝修、建築法規"], ["營造安全衛生設施標準", "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060014", "全文"], ["行政院公共工程委員會", "https://www.pcc.gov.tw/", "品質管理作業要點、品管人員訓練、施工綱要規範"], ["全國法規資料庫", "https://law.moj.gov.tw/", "查現行條文"]], "foot": "題目分兩種：標示「官方原題」的是國土管理署 115 年評定考試試題，答案用官方公告（更正）版、解析為本站自編；其他是作者自編練習題。評定考試、訓練時數與執業證規定請以<a href=\"https://www.nlma.gov.tw/\" target=\"_blank\" rel=\"noopener\">內政部國土管理署</a>公告為準。"};</script>
+const SITE = {"key": "smr", "name": "營造業工地主任", "intro": "收錄 115 年官方試題，也能整份照原卷作答。", "units": [["bl", "📜", "營建法規"], ["pc", "📑", "採購與契約"], ["gm", "👷", "工地管理與應變"], ["sf", "🦺", "營造安全衛生"], ["sc", "📅", "進度・成本・施工計畫"], ["qs", "✅", "品質管理制度"], ["dw", "📐", "圖說與測量"], ["gt", "⛏️", "土方與基礎"], ["rc", "🧱", "混凝土・鋼筋・模板"], ["st", "🔩", "鋼構・瀝青・防水・泥作"], ["el", "⚡", "電氣與弱電"], ["hv", "🚰", "給排水・空調・電梯"]], "calc": [["k1", "📈", "進度與成本計算", ["cpm", "tf", "pert", "crash", "evm"]], ["k2", "🧮", "測量與數量計算", ["level", "scale", "earth", "compact", "rebar", "vol", "form", "fc", "wc"]]], "tools": ["rebar", "conc", "evm"], "common": 0, "mock": {"n": 50, "min": 90, "pass": 60, "w": {"zc": 8, "zd": 8, "za": 7, "zb": 7, "bl": 3, "pc": 2, "gm": 2, "sf": 3, "sc": 2, "qs": 2, "dw": 1, "gt": 1, "rc": 1, "st": 1, "k1": 1, "k2": 1}, "note": "評定考試分兩類科，每一類科 50 題、60 分及格，不能互相平均。完整模擬考是兩類科混合出題；要照正式考法，請選上面的官方原卷，一次考一個類科。"}, "links": [["內政部國土管理署", "https://www.nlma.gov.tw/", "營造業工地主任評定、室內裝修、建築法規"], ["營造安全衛生設施標準", "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060014", "全文"], ["行政院公共工程委員會", "https://www.pcc.gov.tw/", "品質管理作業要點、品管人員訓練、施工綱要規範"], ["全國法規資料庫", "https://law.moj.gov.tw/", "查現行條文"]], "foot": "題目分兩種：標示「官方原題」的是國土管理署 115 年評定考試試題，答案用官方公告（更正）版、解析為本站自編；其他是作者自編練習題。評定考試、訓練時數與執業證規定請以<a href=\"https://www.nlma.gov.tw/\" target=\"_blank\" rel=\"noopener\">內政部國土管理署</a>公告為準。"};</script>
 <script src="../tutor/teacher.js?v=2"></script>
 <script src="../tutor/lib.js?v=2"></script>
 <script src="../tutor/pool/build.js?v=2"></script>
