@@ -175,7 +175,7 @@ def page(s, tail):
 <script src="../plan.js?v=1"></script>
 <script>window.PGT = window.PGT || function (k, d) {{ return d == null ? "" : d; }};
 const SITE = {json.dumps(site, ensure_ascii=False)};</script>
-<script src="../tutor/teacher.js?v=1"></script>
+<script src="../tutor/teacher.js?v=2"></script>
 <script src="../tutor/lib.js?v={V}"></script>
 {'<script src="../oshb/bank116.js"></script>' + chr(10) if s.get('common') else ''}{js}<script src="../tutor/pool/calc.js?v={V}"></script>{chr(10) + '<script src="bank.js?v=' + str(V) + '"></script>' if os.path.exists(os.path.join(ROOT, k, 'bank.js')) else ''}
 <script src="../tutor/law.js?v=1"></script>

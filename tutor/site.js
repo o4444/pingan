@@ -27,7 +27,8 @@ Object.keys(UNITS).filter(k => UNITS[k].con).forEach(k => { G['c_' + k] = () => 
 function makeQuestion(genKey) { const q = G[genKey](); q.gen = genKey; return q; }
 
 let tGender = (() => { try { return localStorage.getItem('tt_teacher') || 'f'; } catch (e) { return 'f'; } })();
-let IMG = tGender === 'm' ? IMG_M : IMG_F;
+let IMG = tGender === 'm' ? IMG_M : IMG_F; // 進站先抓當下姿勢，載完頁面再抓其他姿勢
+addEventListener('load',()=>setTimeout(()=>Object.values(IMG).forEach(u=>{new Image().src=u}),2500));
 // ================= UI =================
 const KEY = SITE.key + '_tutor_v1';
 const SPONSOR = 'https://portaly.cc/o4444/support';
