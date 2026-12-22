@@ -59,7 +59,8 @@
  *   POST /bug       { site, kind, text, contact, page, ctx, url, vw, ua, err } → 小家教頁面最下方的錯誤回報
  *   GET  /bugs?key=  → 錯誤回報 JSON（儀表板用）；&id=…&st=1 標記已處理、st=0 改回未處理
  *   POST /exam      { title, ids, ans, show, site } → { ok, id, key }：老師出卷（官方學科題庫題號）；GET /exam?id= → 學生讀考卷（不含答案）
- *   POST /exam-submit { id, name, picks } → { ok, score, right, n, res, ans? }：學生交卷、伺服器計分；GET /exam-result?id=&key= → 老師看成績
+ *   POST /exam-submit { id, name, picks, sec } → { ok, score, right, n, res, ans?, board? }：學生交卷、伺服器計分；GET /exam-result?id=&key= → 老師看成績
+ *   GET  /exam-board?id= → 同學互考的公開排行榜（建立時 board:true 才有；每個名字取最好的一次）
  *   GET  /member-reset?key=&id=贊助編號 → 清空該會員的裝置名單（儀表板用）
  *   GET  /bug-status?ids=a,b → 學員查自己回報的處理狀態（只有狀態，不含內容；小家教頁 fb.js 用來顯示「已修正」通知）
  *   GET  /usage     → 每天 AI 用量頁（手機可看）；全站用到 AI_FREE_STOP 次（預設 500）就暫停免費使用者，留給贊助者
@@ -80,7 +81,7 @@ export function examCheck(b) {
   if (!ids.every((x) => typeof x === "string" && /^[a-z][a-z0-9]{0,3}-\d{1,4}$/.test(x))) return { err: "題號格式不正確" };
   if (new Set(ids).size !== ids.length) return { err: "題目重複" };
   if (!ans.every((x) => typeof x === "string" && /^[1-4]{1,4}$/.test(x))) return { err: "答案格式不正確" };
-  return { title, ids, ans: ans.map((x) => [...new Set(x)].sort().join("")), show: b.show !== false, site: examStr(b.site, 12) || "oshb" };
+  return { title, ids, ans: ans.map((x) => [...new Set(x)].sort().join("")), show: b.show !== false, site: examStr(b.site, 12) || "oshb", board: b.board === true };
 }
 const MAX_BODY_BYTES = 4_500_000;
 const MAX_IMAGE_CHARS = 4_000_000; // dataURL 長度上限（約 3 MB 圖片）
@@ -248,11 +249,12 @@ async function handle(req, env) {
     if (env.AI) available.push("cf");
 
     // 👩‍🏫 老師出卷：學生讀考卷（不含答案）、老師用金鑰看成績
-    if (req.method === "GET" && (url.pathname === "/exam" || url.pathname === "/exam-result")) {
+    if (req.method === "GET" && (url.pathname === "/exam" || url.pathname === "/exam-result" || url.pathname === "/exam-board")) {
       const q = peStub(env);
       if (!q) return json({ ok: false, why: "出卷功能暫時無法使用" }, 503);
       const id = String(url.searchParams.get("id") || "");
       if (!/^[a-z0-9]{8}$/.test(id)) return json({ ok: false, why: "考卷代碼不正確" }, 400);
+      if (url.pathname === "/exam-board") { const b = await q.examBoard(id); return b ? json({ ok: true, ...b }) : json({ ok: false, why: "這份考卷沒有公開排行榜" }, 404); }
       if (url.pathname === "/exam") { const e = await q.examGet(id); return e ? json({ ok: true, ...e }) : json({ ok: false, why: "找不到這份考卷（可能已過期或連結不完整）" }, 404); }
       const r = await q.examResult(id, String(url.searchParams.get("key") || "").slice(0, 32));
       return r ? json({ ok: true, ...r }) : json({ ok: false, why: "成績連結不正確" }, 403);
@@ -322,7 +324,7 @@ async function handle(req, env) {
       const id = String(body.id || ""), name = examStr(body.name, 20);
       if (!/^[a-z0-9]{8}$/.test(id)) return json({ ok: false, why: "考卷代碼不正確" }, 400);
       if (!name) return json({ ok: false, why: "請填姓名或座號" }, 400);
-      const r = await q.examSubmit({ id, name, picks: body.picks && typeof body.picks === "object" ? body.picks : {}, ip });
+      const r = await q.examSubmit({ id, name, picks: body.picks && typeof body.picks === "object" ? body.picks : {}, ip, sec: Math.max(0, Math.min(86400, parseInt(body.sec, 10) || 0)) });
       return r.ok ? json(r) : json({ ok: false, why: r.why }, r.code || 400);
     }
     let p, provider, stage = "main", grade = null, unlock = false, ocr = false, model = false;
