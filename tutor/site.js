@@ -98,6 +98,7 @@ function home() {
   const wk = weakGens(), nCalc = ALLGENS.filter(g => !/^c_/.test(g)).length, nCon = CONCEPTS.length;
   let h = `<h1>今天想練哪一單元？</h1><p class="sub">${SITE.intro}觀念與法規數字 ${nCon} 題${nCalc ? `、計算題 ${nCalc} 種（數字每次隨機）` : ''}。答錯會告訴你錯在哪，再出同考點的題目讓你驗證。</p><div class="grid">`;
   if (wk.length) h += `<button class="ucard" style="border:2px solid #7a3cd6" onclick="startDrill()"><span class="ic">🎯</span><b>錯題特訓</b><small>${wk.length} 個考點待加強 · 連續答對 2 次才算精熟</small></button>`;
+  h += essayCard();
   for (const [k, u] of Object.entries(UNITS)) {
     const p = pct(S.units[k]);
     h += `<button class="ucard" onclick="startUnit('${k}')"><span class="ic">${u.icon}</span><b>${u.name}</b><small>${u.con ? u.con + ' 題' : u.gens.length + ' 種計算題'}${p !== null ? ` · 正確率 ${p}%（${S.units[k].n} 題）` : ' · 尚未練習'}</small><div class="bar"><i style="width:${p || 0}%"></i></div></button>`;
@@ -240,6 +241,7 @@ function startMock(n) {
     $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">📝 模擬考</h1><p class="sub">作答中不會顯示對錯，可以回上一題；交卷才公布成績與解析。免費，不限次數。</p>
     <div class="grid"><button class="ucard yel" onclick="startMock(10)"><span class="ic">⚡</span><b>快速 10 題</b><small>約 8 分鐘，隨時測一下</small></button><button class="ucard dark" onclick="startMock(${M.n})"><span class="ic">📝</span><b>完整 ${M.n} 題</b><small>限時 ${M.min} 分鐘，${M.pass} 分及格</small></button></div>
     ${PAPERS.length ? `<h2 style="margin:18px 0 6px">📄 官方原卷</h2><p style="font-size:14px;color:var(--mute);margin:0 0 8px">照原卷題號與選項順序作答，不限時、會記錄花了多久。送分、多重答案和一定要看圖的題目已拿掉。</p><div class="grid">${PAPERS.map(([k, ic, nm]) => `<button class="ucard" onclick="startPaper('${k}')"><span class="ic">${ic}</span><b>${nm}</b><small>${CB[k].length} 題</small></button>`).join('')}</div>` : ''}
+    ${SITE.essay ? `<h2 style="margin:18px 0 6px">✍️ 申論題</h2><div class="grid">${essayCard()}</div>` : ''}
     <p style="font-size:14px;color:var(--mute);margin-bottom:0">${M.note}</p></div>` + sponsor() + foot(); window.scrollTo(0, 0); return;
   }
   mockRun(mockList(n), n === 10 ? 0 : M.min * 60);
@@ -368,18 +370,36 @@ function calcRun() { const o = document.getElementById('calcOut'); if (!o) retur
 function toolsView() { mock = null; drill = null; setNav('tools'); $('#app').innerHTML = `<h1>${memoN() ? '速記表' : '工具'}${Object.keys(TOOLS).length ? '・計算工具' : ''}</h1><p class="sub">考前把數字看一輪；工作上想快速估算，也可以用下面的計算工具。</p>` + memoHtml() + toolsHtml() + sponsor() + foot(); calcRun(); window.scrollTo(0, 0); say('present', '勾「遮住答案」就能自己考自己。法規數字以全國法規資料庫現行條文為準。'); }
 
 // ---------- 學習紀錄 ----------
+// ---------- ✍️ 申論題（SITE.essay 有設定的站才有；點進去才載入 tutor/essay.js 和題目檔）----------
+function essayRec() { try { return JSON.parse(localStorage.getItem(SITE.key + '_essay') || '{}') || {}; } catch (e) { return {}; } }
+function essayCard() {
+  const E = SITE.essay; if (!E) return ''; const n = Object.keys(essayRec()).length;
+  return `<button class="ucard" onclick="startEssay()" style="border:2px solid var(--ink)"><span class="ic">✍️</span><b>申論題練習</b><small>115 年官方原題 ${E.n} 題，附參考答案、評分要點和 AI 批改${n ? `・已寫 ${n} 題` : ''}</small></button>`;
+}
+function startEssay(id) { // 名稱固定：track.js 用 start 開頭的函式記「開始練習」
+  const E = SITE.essay; if (!E) return home();
+  if (DV) { dvStop(); DV = null; } mock = null; drill = null; cur = null; clearInterval(startMock._t); setNav('');
+  if (window.EZ) return EZ.open(id);
+  $('#app').innerHTML = '<div class="panel">⏳ 申論題載入中…</div>'; window.scrollTo(0, 0);
+  const js = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(); }; document.body.appendChild(s); });
+  (window.SITE_ESSAY ? Promise.resolve() : js(`../tutor/pool/${E.file}.js?v=${E.v}`)).then(() => js(`../tutor/essay.js?v=${E.v}`)).then(() => EZ.open(id))
+    .catch(() => { $('#app').innerHTML = `<div class="panel"><p>申論題沒有載入成功，請確認網路後再試一次。</p><div class="row"><button class="btn pri" onclick="startEssay()">再試一次</button><button class="btn ghost" onclick="go('home')">回首頁</button></div></div>`; });
+}
+function essayDone() { } // 自己評分完成一題：給 track.js 記「完成題數」（AI 批改由 /grade 自動記）
+
 let confirmReset = false;
 function records() {
   setNav('rec'); const t = S.total, v = S.variant, d = S.drill;
   let h = `<h1>學習紀錄</h1><p class="sub">紀錄存在這台裝置；要換手機或多台裝置一起用，往下用 ☁️ Google 登入同步或 💾 備份。</p>
   <div class="stat"><div><b>${t.n}</b><small>總作答題數</small></div><div><b>${pct(t) ?? '—'}${t.n ? '%' : ''}</b><small>整體正確率</small></div><div><b>${pct(v) ?? '—'}${v.n ? '%' : ''}</b><small>變形題正確率（${v.n} 題）</small></div><div><b>${pct(d) ?? '—'}${d.n ? '%' : ''}</b><small>特訓正確率（${d.n} 題）</small></div></div>`;
   h += `<div class="panel"><h2>各單元掌握度</h2>${Object.entries(UNITS).map(([k, u]) => { const p = pct(S.units[k]); return `<div class="lrow"><span>${u.icon} ${u.name}</span><div class="bar"><i style="width:${p || 0}%;background:${p === null ? '#ccc' : p >= 80 ? 'var(--ok)' : p >= 60 ? 'var(--hi)' : 'var(--ng)'}"></i></div><span>${p === null ? '未練習' : p + '%'}</span></div>`; }).join('')}</div>`;
+  if (SITE.essay) { const r = Object.values(essayRec()), hi = r.filter(x => x.ok).length; h += `<div class="panel"><h2>✍️ 申論題</h2><p style="margin:0">${r.length ? `已寫 <b>${r.length}</b> 題，其中 <b>${hi}</b> 題達到六成。` : '還沒寫過。申論題要動手寫才會進步。'}</p><div class="row"><button class="btn" onclick="startEssay()">${r.length ? '繼續寫' : '開始寫'}</button></div></div>`; }
   const es = Object.entries(S.errs).sort((a, b) => b[1] - a[1]);
   h += `<div class="panel"><h2>常犯錯誤類型</h2>${es.length ? es.map(([k, n]) => `<div class="lrow" style="grid-template-columns:130px 1fr 56px 74px"><span>${k}</span><div class="bar"><i style="width:${n / es[0][1] * 100}%;background:var(--ng)"></i></div><span>${n} 次</span><button class="btn ghost" style="padding:3px 8px;font-size:13px" onclick="startDrillType('${k}')">特訓</button></div>`).join('') : '<p>還沒有錯誤紀錄。</p>'}</div>`;
   const gs = Object.entries(S.gens).filter(([k]) => G[k]).sort((a, b) => a[1].c / a[1].n - b[1].c / b[1].n);
   if (gs.length) h += `<div class="panel"><h2>各考點明細</h2>${gs.map(([k, g]) => `<div class="lrow"><span style="font-size:13px">${(g.st || 0) >= 2 ? '✔ ' : g.w ? '⏳ ' : ''}${g.t}</span><div class="bar"><i style="width:${g.c / g.n * 100}%"></i></div><span>${g.c}/${g.n}</span></div>`).join('')}<p style="font-size:13px;color:var(--mute)">✔ 連續答對 2 次（精熟）　⏳ 有錯誤紀錄、尚未精熟</p><div class="row">${weakGens().length ? `<button class="btn yel" onclick="startDrill()">🎯 錯題特訓（${weakGens().length} 個考點）</button>` : ''}</div></div>`;
   if (window.PinganSync) h += PinganSync.recCard();
-  h += `<div class="panel"><button class="btn ghost" onclick="confirmReset=true;records()">清除所有紀錄</button>${confirmReset ? `<div class="confirm">確定要清除嗎？清除後無法復原。<div class="row"><button class="btn" style="border-color:var(--ng);color:var(--ng)" onclick="S=blank();save();confirmReset=false;records()">確定清除</button><button class="btn ghost" onclick="confirmReset=false;records()">取消</button></div></div>` : ''}</div>` + sponsor() + foot();
+  h += `<div class="panel"><button class="btn ghost" onclick="confirmReset=true;records()">清除所有紀錄</button>${confirmReset ? `<div class="confirm">確定要清除嗎？清除後無法復原。<div class="row"><button class="btn" style="border-color:var(--ng);color:var(--ng)" onclick="S=blank();save();try{localStorage.removeItem(SITE.key+'_essay')}catch(e){};confirmReset=false;records()">確定清除</button><button class="btn ghost" onclick="confirmReset=false;records()">取消</button></div></div>` : ''}</div>` + sponsor() + foot();
   $('#app').innerHTML = h;
   const te = topErr();
   say('present', t.n ? `你已經練了 <b>${t.n}</b> 題，正確率 ${pct(t)}%。${te ? `最該加強的是「<b>${te[0]}</b>」。` : ''}` : '還沒有紀錄喔，先去練幾題吧！', te ? [['🎯 針對特訓', `startDrillType('${te[0]}')`]] : []);

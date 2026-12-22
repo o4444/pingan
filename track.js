@@ -117,6 +117,7 @@
   }
   wrap("answer", function () { daily("start"); send("done"); stage = "answer"; });
   wrap("ttAnswer", function () { daily("start"); send("done"); stage = "answer"; }); // 共用模組 tutor/core.js 的作答
+  wrap("essayDone", function () { daily("start"); send("done"); stage = "grade"; }); // 申論題自己對要點評分（tutor/essay.js）
   wrap("ttExamDone", function () { stage = "answer"; }); // 共用模組 tutor/social.js：考卷交卷
   // 技師／甲安甲衛：本機判斷免費次數用完時也會經過 aiMsg
   wrap("aiMsg", function (e) { if (e && (e.quota === "device" || e.quota === "full")) { daily("quota"); stage = "quota"; } });
