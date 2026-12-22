@@ -217,7 +217,7 @@ html.pg-pro .spon{display:block!important;text-align:center}html.pg-pro .spon>*{
   //   開通頁裡「確認，前往贊助」（#ugo2／.uconf）與免責聲明的聯絡連結（.udisc）照常；已是贊助會員也照常（加碼贊助）；其餘 Portaly 連結一律先開開通頁。
   const SEG = location.pathname.replace(/index\.html$/, '').split('/').filter(Boolean), SITE = SEG[SEG.length - 1] || 'other';
   const gcp = (path, title) => { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: path + location.pathname, title, event: true }); } catch (e) { } };
-  const SPWHY = '💳 贊助後要<b>回到這一頁上傳「贊助成功」截圖</b>（或輸入支持編號），才會開通贊助會員。請先勾選下方兩項，再按「贊助 200 元解鎖」前往 Portaly。';
+  const SPWHY = '💳 贊助後要<b>回到這一頁上傳 Portaly 感謝信截圖</b>（或輸入支持編號），才會開通贊助會員。請先勾選下方兩項，再按「贊助 200 元解鎖」前往 Portaly。';
   PS.unlockGo = function () {
     if (typeof window.unlockView === 'function') { window.unlockView(SPWHY); return; }
     location.href = '../oshb/#unlock-' + SITE + '-sp';
@@ -236,7 +236,7 @@ html.pg-pro .spon{display:block!important;text-align:center}html.pg-pro .spon>*{
     if (!force && ls.get('sync_spr') === day) return false;
     const b = document.createElement('div'); b.id = 'spremind';
     b.style.cssText = 'position:sticky;top:0;z-index:9991;background:#7a2e00;color:#fff;font-size:15px;line-height:1.55;padding:9px 36px 9px 12px;border-bottom:3px solid #f2b705';
-    b.innerHTML = `💳 <b>已在 Portaly 贊助了嗎？</b>還要<b style="color:#ffd75e">上傳「贊助成功」截圖</b>（或輸入支持編號）才會開通贊助會員。<br><a href="javascript:void 0" id="spremgo" style="color:#ffd75e;font-weight:800;white-space:nowrap">📷 上傳截圖開通 →</a>　<a href="javascript:void 0" id="spremno" style="color:#ddd;font-size:13px;white-space:nowrap">我還沒贊助</a>`;
+    b.innerHTML = `💳 <b>已在 Portaly 贊助了嗎？</b>還要<b style="color:#ffd75e">上傳 Portaly 感謝信截圖</b>（或輸入支持編號）才會開通贊助會員。<br><a href="javascript:void 0" id="spremgo" style="color:#ffd75e;font-weight:800;white-space:nowrap">📷 上傳截圖開通 →</a>　<a href="javascript:void 0" id="spremno" style="color:#ddd;font-size:13px;white-space:nowrap">我還沒贊助</a>`;
     const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', '關閉提醒');
     x.style.cssText = 'position:absolute;right:6px;top:6px;background:none;border:0;color:#fff;font-size:18px;cursor:pointer';
     x.onclick = () => { ls.set('sync_spr', day); b.remove(); gc('spremind-close', '開通提醒關閉'); };
