@@ -27,6 +27,18 @@ export function devPick(devsS, rsS, dev, max, swapMax, now) {
   return out(true, { swapped: true });
 }
 
+/* 老師出卷：每個網路每天最多出 30 份；每份最多 500 人交卷；同一網路每份每天最多 150 次（教室共用 Wi-Fi）；保存 180 天 */
+export const EXAM_DAY_MAX = 30, EXAM_SUB_MAX = 500, EXAM_IP_MAX = 150, EXAM_KEEP = 180 * 864e5;
+/** 交卷計分：單選 1 分、複選 2 分（全對才給分），換算 100 分；picks＝{題號: "13"} */
+export function examScore(ids, ans, picks) {
+  let got = 0, max = 0, right = 0; const res = {}, wrong = [], ansMap = {};
+  ids.forEach((q, i) => {
+    const a = String(ans[i] || ""), w = a.length > 1 ? 2 : 1;
+    const p = [...new Set(String((picks && typeof picks === "object" && picks[q]) || "").replace(/[^1-4]/g, ""))].sort().join("");
+    const ok = p !== "" && p === a; max += w; if (ok) { got += w; right++; } else wrong.push(q); res[q] = ok ? 1 : 0; ansMap[q] = a;
+  });
+  return { score: max ? Math.round((got * 100) / max) : 0, right, n: ids.length, res, wrong, ansMap };
+}
 export const FREE_USES = 5; // 免費版每台裝置每天可批改幾題（須與 pe/index.html 的 FREE_AI 一致）
 export const FREE_PHOTOS = 20; // 免費版每台裝置每天可讀幾張照片（一題最多 4 張）
 export const FREE_STOP = 500; // 全站當天 AI 用到幾次後暫停免費使用者，其餘留給贊助者（後台變數 AI_FREE_STOP 可調，0＝不保留）
@@ -49,7 +61,10 @@ export class PeQuota extends DurableObject {
       CREATE TABLE IF NOT EXISTS member (h TEXT PRIMARY KEY, devs TEXT, data TEXT, t INTEGER, src TEXT) WITHOUT ROWID;
       CREATE TABLE IF NOT EXISTS gmap (g TEXT PRIMARY KEY, h TEXT) WITHOUT ROWID;
       CREATE TABLE IF NOT EXISTS expl (qid TEXT PRIMARY KEY, text TEXT, t INTEGER) WITHOUT ROWID;
-      CREATE TABLE IF NOT EXISTS bug (id TEXT PRIMARY KEY, at INTEGER, ip TEXT, site TEXT, kind TEXT, text TEXT, contact TEXT, page TEXT, ctx TEXT, url TEXT, vw TEXT, ua TEXT, err TEXT, st INTEGER DEFAULT 0) WITHOUT ROWID;`);
+      CREATE TABLE IF NOT EXISTS bug (id TEXT PRIMARY KEY, at INTEGER, ip TEXT, site TEXT, kind TEXT, text TEXT, contact TEXT, page TEXT, ctx TEXT, url TEXT, vw TEXT, ua TEXT, err TEXT, st INTEGER DEFAULT 0) WITHOUT ROWID;
+      CREATE TABLE IF NOT EXISTS exam (id TEXT PRIMARY KEY, k TEXT, title TEXT, ids TEXT, ans TEXT, show INTEGER, site TEXT, t INTEGER, ip TEXT) WITHOUT ROWID;
+      CREATE TABLE IF NOT EXISTS exsub (eid TEXT, at INTEGER, name TEXT, score INTEGER, ok INTEGER, n INTEGER, wrong TEXT, ip TEXT);
+      CREATE INDEX IF NOT EXISTS exsub_e ON exsub (eid);`);
     // 免費 Google 會員：pro=0（只同步學習紀錄、不解鎖）；既有會員都是贊助者 pro=1
     try { this.sql.exec("ALTER TABLE member ADD COLUMN pro INTEGER DEFAULT 1"); } catch { }
     // 裝置自動替換紀錄（JSON 時間陣列）：滿額時自動登出最久沒用的裝置，30 天內最多 MEMBER_SWAP 次
@@ -84,6 +99,34 @@ export class PeQuota extends DurableObject {
   }
   bugs(limit = 300) { return this.sql.exec("SELECT id, at, site, kind, text, contact, page, ctx, url, vw, ua, err, st FROM bug ORDER BY at DESC LIMIT ?", limit).toArray(); }
   bugSet(id, st) { this.sql.exec("UPDATE bug SET st=? WHERE id=?", st, id); return true; }
+  /* 👩‍🏫 老師出卷：考卷（含答案，只在伺服器）＋學生交卷紀錄；保存 180 天 */
+  examAdd(e) {
+    const now = Date.now();
+    if (this.one("SELECT COUNT(*) AS c FROM exam WHERE ip=? AND t>?", e.ip, now - DAY).c >= EXAM_DAY_MAX) return null;
+    this.sql.exec("DELETE FROM exam WHERE t<?", now - EXAM_KEEP); this.sql.exec("DELETE FROM exsub WHERE at<?", now - EXAM_KEEP);
+    const abc = "abcdefghjkmnpqrstuvwxyz23456789", rnd = (n) => { const b = crypto.getRandomValues(new Uint8Array(n)); return [...b].map((x) => abc[x % abc.length]).join(""); };
+    let id = rnd(8); while (this.one("SELECT id FROM exam WHERE id=?", id)) id = rnd(8);
+    const k = hex(crypto.getRandomValues(new Uint8Array(8)));
+    this.sql.exec("INSERT INTO exam (id, k, title, ids, ans, show, site, t, ip) VALUES (?,?,?,?,?,?,?,?,?)", id, k, e.title, JSON.stringify(e.ids), JSON.stringify(e.ans), e.show ? 1 : 0, e.site, now, e.ip);
+    return { id, key: k };
+  }
+  examGet(id) {
+    const r = this.one("SELECT title, ids, show, site, t FROM exam WHERE id=?", id); if (!r) return null;
+    const ids = JSON.parse(r.ids); return { title: r.title, ids, n: ids.length, show: !!r.show, site: r.site };
+  }
+  examSubmit({ id, name, picks, ip }) {
+    const e = this.one("SELECT ids, ans, show FROM exam WHERE id=?", id); if (!e) return { ok: false, why: "找不到這份考卷（可能已過期）", code: 404 };
+    if (this.one("SELECT COUNT(*) AS c FROM exsub WHERE eid=?", id).c >= EXAM_SUB_MAX) return { ok: false, why: "這份考卷交卷人數已達上限", code: 429 };
+    if (this.one("SELECT COUNT(*) AS c FROM exsub WHERE eid=? AND ip=? AND at>?", id, ip, Date.now() - DAY).c >= EXAM_IP_MAX) return { ok: false, why: "同一個網路交卷次數太多，請稍後再試", code: 429 };
+    const r = examScore(JSON.parse(e.ids), JSON.parse(e.ans), picks);
+    this.sql.exec("INSERT INTO exsub (eid, at, name, score, ok, n, wrong, ip) VALUES (?,?,?,?,?,?,?,?)", id, Date.now(), name, r.score, r.right, r.n, JSON.stringify(r.wrong), ip);
+    return { ok: true, score: r.score, right: r.right, n: r.n, res: r.res, ans: e.show ? r.ansMap : undefined };
+  }
+  examResult(id, key) {
+    const e = this.one("SELECT k, title, ids, show, t FROM exam WHERE id=?", id); if (!e || !key || e.k !== key) return null;
+    const subs = this.sql.exec("SELECT name, score, ok, n, wrong, at FROM exsub WHERE eid=? ORDER BY at DESC LIMIT ?", id, EXAM_SUB_MAX).toArray().map((x) => ({ name: x.name, score: x.score, ok: x.ok, n: x.n, at: x.at, wrong: JSON.parse(x.wrong || "[]") }));
+    return { title: e.title, ids: JSON.parse(e.ids), show: !!e.show, t: e.t, subs };
+  }
   reports() { return this.sql.exec("SELECT at, site, exam, round, result, months, feats, text, nick, ok FROM report ORDER BY at DESC LIMIT 500").toArray(); }
 
   /** 全站用量統計：只有次數，沒有個人資料 */

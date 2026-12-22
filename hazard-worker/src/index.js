@@ -57,6 +57,8 @@
  *   GET  /reports   → 回報與心得列表（需設 USAGE_KEY，?key=）
  *   POST /bug       { site, kind, text, contact, page, ctx, url, vw, ua, err } → 小家教頁面最下方的錯誤回報
  *   GET  /bugs?key=  → 錯誤回報 JSON（儀表板用）；&id=…&st=1 標記已處理、st=0 改回未處理
+ *   POST /exam      { title, ids, ans, show, site } → { ok, id, key }：老師出卷（官方學科題庫題號）；GET /exam?id= → 學生讀考卷（不含答案）
+ *   POST /exam-submit { id, name, picks } → { ok, score, right, n, res, ans? }：學生交卷、伺服器計分；GET /exam-result?id=&key= → 老師看成績
  *   GET  /member-reset?key=&id=贊助編號 → 清空該會員的裝置名單（儀表板用）
  *   GET  /bug-status?ids=a,b → 學員查自己回報的處理狀態（只有狀態，不含內容；小家教頁 fb.js 用來顯示「已修正」通知）
  *   GET  /usage     → 每天 AI 用量頁（手機可看）；全站用到 AI_FREE_STOP 次（預設 500）就暫停免費使用者，留給贊助者
@@ -65,10 +67,20 @@
  *                   拍照批改：辨識手寫申論答案照片為文字（提示詞固定在這裡，照片不儲存）
  */
 
-import { PeQuota, FREE_STOP, FREE_USES, isAuthorCode, ipKey } from "./quota.js";
+import { PeQuota, FREE_STOP, FREE_USES, isAuthorCode, ipKey, EXAM_DAY_MAX } from "./quota.js";
 export { PeQuota };
 
 const DEFAULT_ORIGINS = "https://o4444.github.io";
+/* 👩‍🏫 老師出卷：檢查建立考卷的資料（題號格式同官方題庫 s1-176、c3-12；答案 1～4） */
+export const examStr = (v, n) => (typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, n) : "");
+export function examCheck(b) {
+  const title = examStr(b && b.title, 40) || "隨堂測驗", ids = Array.isArray(b && b.ids) ? b.ids : [], ans = Array.isArray(b && b.ans) ? b.ans : [];
+  if (!ids.length || ids.length > 100 || ids.length !== ans.length) return { err: "題目數量要 1～100 題" };
+  if (!ids.every((x) => typeof x === "string" && /^[a-z][a-z0-9]{0,3}-\d{1,4}$/.test(x))) return { err: "題號格式不正確" };
+  if (new Set(ids).size !== ids.length) return { err: "題目重複" };
+  if (!ans.every((x) => typeof x === "string" && /^[1-4]{1,4}$/.test(x))) return { err: "答案格式不正確" };
+  return { title, ids, ans: ans.map((x) => [...new Set(x)].sort().join("")), show: b.show !== false, site: examStr(b.site, 12) || "oshb" };
+}
 const MAX_BODY_BYTES = 4_500_000;
 const MAX_IMAGE_CHARS = 4_000_000; // dataURL 長度上限（約 3 MB 圖片）
 const MAX_PROMPT_CHARS = 8000;
@@ -234,11 +246,21 @@ async function handle(req, env) {
     if (env.OPENROUTER_API_KEY) available.push("openrouter");
     if (env.AI) available.push("cf");
 
+    // 👩‍🏫 老師出卷：學生讀考卷（不含答案）、老師用金鑰看成績
+    if (req.method === "GET" && (url.pathname === "/exam" || url.pathname === "/exam-result")) {
+      const q = peStub(env);
+      if (!q) return json({ ok: false, why: "出卷功能暫時無法使用" }, 503);
+      const id = String(url.searchParams.get("id") || "");
+      if (!/^[a-z0-9]{8}$/.test(id)) return json({ ok: false, why: "考卷代碼不正確" }, 400);
+      if (url.pathname === "/exam") { const e = await q.examGet(id); return e ? json({ ok: true, ...e }) : json({ ok: false, why: "找不到這份考卷（可能已過期或連結不完整）" }, 404); }
+      const r = await q.examResult(id, String(url.searchParams.get("key") || "").slice(0, 32));
+      return r ? json({ ok: true, ...r }) : json({ ok: false, why: "成績連結不正確" }, 403);
+    }
     if (req.method === "GET" && url.pathname === "/providers") {
       return json({ providers: available });
     }
 
-    const route = url.pathname === "/grade" ? "grade" : url.pathname === "/analyze" ? "analyze" : url.pathname === "/unlock" ? "unlock" : url.pathname === "/ocr" ? "ocr" : url.pathname === "/redeem" ? "redeem" : url.pathname === "/member" ? "member" : url.pathname === "/sync" ? "sync" : url.pathname === "/gauth" ? "gauth" : url.pathname === "/explain" ? "explain" : url.pathname === "/model" ? "model" : url.pathname === "/report" ? "report" : url.pathname === "/bug" ? "bug" : "";
+    const route = url.pathname === "/grade" ? "grade" : url.pathname === "/analyze" ? "analyze" : url.pathname === "/unlock" ? "unlock" : url.pathname === "/ocr" ? "ocr" : url.pathname === "/redeem" ? "redeem" : url.pathname === "/member" ? "member" : url.pathname === "/sync" ? "sync" : url.pathname === "/gauth" ? "gauth" : url.pathname === "/explain" ? "explain" : url.pathname === "/model" ? "model" : url.pathname === "/report" ? "report" : url.pathname === "/bug" ? "bug" : url.pathname === "/exam" ? "exam" : url.pathname === "/exam-submit" ? "exam-submit" : "";
     if (req.method !== "POST" || !route) {
       return json({ error: "not found" }, 404);
     }
@@ -285,6 +307,22 @@ async function handle(req, env) {
         contact: str(body.contact, 80), page: str(body.page, 80), ctx: str(body.ctx, 400), url: str(body.url, 200), vw: str(body.vw, 20), ua: str(body.ua, 160), err: str(body.err, 800),
       });
       return ok ? json({ ok: true, id: ok }) : json({ error: "too many", detail: "今天回報次數已達上限，謝謝你的幫忙！" }, 429);
+    }
+    if (route === "exam" || route === "exam-submit") {
+      const q = peStub(env);
+      if (!q) return json({ ok: false, why: "出卷功能暫時無法使用" }, 503);
+      const ip = await sha(ipKey(req.headers.get("CF-Connecting-IP") || "unknown"));
+      if (route === "exam") {
+        const v = examCheck(body);
+        if (v.err) return json({ ok: false, why: v.err }, 400);
+        const r = await q.examAdd({ ...v, ip });
+        return r ? json({ ok: true, ...r }) : json({ ok: false, why: `今天出卷次數已達上限（每天 ${EXAM_DAY_MAX} 份）` }, 429);
+      }
+      const id = String(body.id || ""), name = examStr(body.name, 20);
+      if (!/^[a-z0-9]{8}$/.test(id)) return json({ ok: false, why: "考卷代碼不正確" }, 400);
+      if (!name) return json({ ok: false, why: "請填姓名或座號" }, 400);
+      const r = await q.examSubmit({ id, name, picks: body.picks && typeof body.picks === "object" ? body.picks : {}, ip });
+      return r.ok ? json(r) : json({ ok: false, why: r.why }, r.code || 400);
     }
     let p, provider, stage = "main", grade = null, unlock = false, ocr = false, model = false;
     if (route === "redeem" || route === "member" || route === "sync" || route === "gauth" || route === "explain") {
