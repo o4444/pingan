@@ -26,8 +26,9 @@
  *   MISTRAL_MODELS      預設 mistral-medium-latest,mistral-small-latest（額度每個模型分開算，逗號分隔；off 停用）
  *   GROQ_API_KEY        選填：免費方案，接在 Mistral 之後（只處理文字）
  *   GROQ_MODELS         預設 qwen/qwen3.8-27b,openai/gpt-oss-120b,openai/gpt-oss-20b（off 停用）
+ *   FOUNDER_MIN         創始會員最低金額（預設 200）：12/25 前只收 200 以上；12/25 前付款但未滿 200，12/25 起依方案制開通（100＝單項 1 個月）
  *   SUB_CUTOFF          方案制開始時間（預設 2026-12-25T00:00:00+08:00）：之後截圖開通依金額給單項 100／全包 200（月）、249／499（3 個月）、1,990（全包 1 年），不再發永久解鎖碼；截圖上日期在這之前的仍算創始會員
- *   PRO_MIN_AMOUNT      技師小家教贊助截圖解鎖的最低金額（預設 100；頁面標示 200 元起，但 100 元截圖照樣通過）
+ *   PRO_MIN_AMOUNT      （已停用，改用 FOUNDER_MIN）
  *   PRO_MAX_DAYS        贊助日期需在幾天內（預設 14）
  *   PRO_RECIPIENT       截圖上需出現的平台／收款者關鍵字，逗號分隔（預設 portaly,o4444,ai宅運用）
  *   KV 綁定「PRO」       選填：記錄已用過的截圖與訂單編號雜湊，防止同一筆贊助重複解鎖
@@ -509,7 +510,8 @@ function parseJSON(t) {
   try { const o = JSON.parse(m[0]); return o && typeof o === "object" ? o : null; } catch { return null; }
 }
 async function judgeUnlock(env, o, b64, pre) {
-  const min = parseInt(env.PRO_MIN_AMOUNT || "100", 10) || 100;
+  // 方案制（pre）最低 100（單項），金額夠不夠所選方案由 pre 判斷；12/25 前（創始會員）最低 200
+  const min = pre ? 100 : founderMin(env);
   const days = parseInt(env.PRO_MAX_DAYS || "14", 10) || 14;
   const keys = String(env.PRO_RECIPIENT || "portaly,o4444,ai宅運用,ai宅").toLowerCase().split(",").map((s) => s.trim()).filter(Boolean);
   const why = [];
@@ -518,7 +520,9 @@ async function judgeUnlock(env, o, b64, pre) {
   const inv = o.is_invoice === true && /綠界|ecpay|電子發票/i.test(String(o.platform || "")); // 學員常傳的綠界電子發票頁（Portaly 開立）
   if (!inv && !keys.some((k) => who.includes(k))) why.push("看不出是在 Portaly 贊助本站作者");
   const amt = Number(o.amount) || 0;
-  if (amt < min) why.push(`金額需達 ${min} 元（讀到 ${amt || "無"}）`);
+  if (amt < min) why.push(!pre && amt >= 100
+    ? `12/25 前只有 ${min} 元的創始會員方案（讀到 ${amt} 元）。100 元單項方案 12/25 起開放，到時用同一張截圖就能開通單項 1 個月`
+    : `金額需達 ${min} 元（讀到 ${amt || "無"}）`);
   // 看得到日期才檢查（通知信常只顯示時間）；看不到日期時改靠贊助編號防重複
   const d = o.date ? Date.parse(String(o.date) + "T00:00:00+08:00") : 0;
   if (d && (Date.now() - d > days * 864e5 || d - Date.now() > 864e5)) why.push(`需為最近 ${days} 天內的贊助`);
@@ -783,10 +787,12 @@ const memNorm = (id) => String(id || "").toUpperCase().replace(/[^A-Z0-9]/g, "")
 const memHash = async (id) => sha("mem:" + memNorm(id));
 /* 💳 方案制（SUB_CUTOFF 起）：截圖開通依金額給單項／全包的期限，不再發永久解鎖碼；截圖上看得到 12/25 前的付款日期仍算創始會員 */
 const planCut = (env) => Date.parse(env.SUB_CUTOFF || "2026-12-25T00:00:00+08:00") || 0;
+export const founderMin = (env) => parseInt(env.FOUNDER_MIN || "200", 10) || 200;
 export function planMode(env, o, now = Date.now()) {
   const cut = planCut(env); if (now < cut) return false;
   const d = o && o.date ? Date.parse(String(o.date) + "T00:00:00+08:00") : 0;
-  return !(d && d < cut);
+  // 12/25 前付款＋金額達創始會員門檻（200）才算創始會員；未滿 200 一律走方案制（100＝單項）
+  return !(d && d < cut && (Number(o.amount) || 0) >= founderMin(env));
 }
 async function planUnlock(env, u, body, grant) {
   const q = peStub(env); if (!q) return { ok: false, why: ["開通服務暫時無法使用，請稍後再試"] };
