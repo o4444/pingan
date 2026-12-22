@@ -14,12 +14,12 @@
     ['pe', '工安／職衛技師', '專技高考，最高一階', '技師']
   ];
   var NODES = [
-    { c: 'learn', t: '🧭 先了解這行', sh: '🧭 先了解這行', s: '免費', it: [['career', '工安入門建議', '新人先看'], ['method', '營造工法圖解', '工法與危害'], ['psm', '化工製程安全', '製程危害']] },
+    { c: 'learn', t: '🧭 先了解這行', sh: '🧭 先了解這行', s: '免費', it: [['career', '工安入門建議', '新人先看', '工安入門'], ['method', '營造工法圖解', '工法與危害', '工法圖解'], ['psm', '化工製程安全', '製程危害', '製程安全']] },
     { c: 'main', t: '🪜 主線：證照晉升', sh: '🪜 主線晉升', s: '一路往上考', main: 1 },
     { c: 'wem', t: '🧪 作業環境監測', sh: '🧪 環境監測', it: [['wem', '作業環境監測乙級', '化學性、物理性', '環測乙級']] },
     { c: 'esb', t: '🤝 人資・就業服務', sh: '🤝 就業服務', it: [['esb', '就業服務乙級', '就服、人資方向', '就服乙級']] },
     { c: 'env', t: '♻️ 環保專責', sh: '♻️ 環保專責', it: [['env', '空、水、廢、毒', '環保專責人員', '空水廢毒']] },
-    { c: 'build', t: '🏗️ 營造', sh: '🏗️ 營造', s: '即將推出', it: [['', '建築工程管理', '甲級、乙級'], ['', '營造工程管理', '甲級、乙級'], ['', '室內裝修工程管理', '乙級', '室內裝修管理']] },
+    { c: 'build', t: '🏗️ 營造', sh: '🏗️ 營造', s: '即將推出', it: [['', '建築工程管理', '甲級、乙級', '建築工程'], ['', '營造工程管理', '甲級、乙級', '營造工程'], ['', '室內裝修工程管理', '乙級', '室內裝修']] },
     { c: 'qc', t: '📐 公共工程品管', sh: '📐 工程品管', s: '即將推出', it: [['', '品管人員（土木）', '工程會品管訓練', '品管・土木'], ['', '品管人員（機電）', '工程會品管訓練', '品管・機電']] },
     { c: 'nz', t: '🌱 淨零碳', sh: '🌱 淨零碳', it: [['netzero', '淨零碳規劃管理師', '經濟部 iPAS', '淨零碳規劃']] }
   ];
@@ -66,16 +66,16 @@
     '#pgCmap .cm-s{display:none}' +
     '#pgCmap .cm-legend{display:none;margin:0 0 10px;text-align:center;font-size:12px;color:#52606d}#pgCmap .cm-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 3px 0 8px}' +
     // 手機：同一張放射圖縮小成 3 欄，只留名稱（不放說明），整張約一個螢幕高
-    '@media (max-width:720px){#pgCmap{margin:20px 8px 0;padding:14px 8px 12px}#pgCmap h2{font-size:18px}#pgCmap .cm-sub{font-size:13px;margin:4px 0 12px}' +
-    '#pgCmap .cm-g{gap:22px 10px}' +
-    '#pgCmap .cm-n{padding:6px 5px 5px;border-radius:11px}#pgCmap .cm-main{border-width:2px}' +
-    '#pgCmap .cm-h{font-size:12.5px;margin:0 0 5px;flex-wrap:wrap;gap:2px 4px;line-height:1.25}' +
-    '#pgCmap .cm-b{gap:4px}#pgCmap .cm-i{min-height:36px;padding:5px 6px;border-radius:8px;display:flex;align-items:center}' +
-    '#pgCmap .cm-i b{font-size:12.5px;line-height:1.25;display:block}#pgCmap .cm-i small,#pgCmap .cm-i em{display:none}' +
+    '@media (max-width:720px){#pgCmap{margin:20px 6px 0;padding:14px 6px 12px}#pgCmap h2{font-size:20px}#pgCmap .cm-sub{font-size:15px;margin:4px 0 10px}' +
+    '#pgCmap .cm-g{gap:22px 8px}' +
+    '#pgCmap .cm-n{padding:6px 4px 4px;border-radius:11px}#pgCmap .cm-main{border-width:2px}' +
+    '#pgCmap .cm-h{font-size:14.5px;margin:0 0 5px;flex-wrap:wrap;gap:2px 4px;line-height:1.25}' +
+    '#pgCmap .cm-b{gap:4px}#pgCmap .cm-i{min-height:40px;padding:5px 5px;border-radius:8px;display:flex;align-items:center}' +
+    '#pgCmap .cm-i b{font-size:15px;line-height:1.25;display:block}#pgCmap .cm-i small,#pgCmap .cm-i em{display:none}' +
     '#pgCmap .cm-on{background:#e8590c;border-color:#e8590c;color:#fff}' +
-    '#pgCmap .cm-up{font-size:9px}' +
-    '#pgCmap .cm-core{padding:10px 8px;border-radius:16px;max-width:100%}#pgCmap .cm-core b{font-size:14px}#pgCmap .cm-core small{font-size:10.5px}' +
-    '#pgCmap .cm-note{font-size:12px;margin-top:12px}#pgCmap .cm-legend{display:block}' +
+    '#pgCmap .cm-up{font-size:10px}' +
+    '#pgCmap .cm-core{padding:10px 8px;border-radius:16px;max-width:100%}#pgCmap .cm-core b{font-size:17px}#pgCmap .cm-core small{font-size:12px}' +
+    '#pgCmap .cm-note{font-size:14px;margin-top:12px}#pgCmap .cm-legend{font-size:14px}#pgCmap .cm-legend{display:block}' +
     '#pgCmap .cm-l{display:none}#pgCmap .cm-s{display:inline}#pgCmap .cm-h .cm-p{display:none}}' +
     'body.exam #pgCmap{display:none!important}@media print{#pgCmap{display:none!important}}';
 
