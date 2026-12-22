@@ -5,12 +5,13 @@
  *   units  () => 目前選的證照包含的單元代號（沒有分證照就不用給）
  *   work   認真工作模式的偽裝內容（說明見 work.js；沒給就不啟用）
  *   social 考考朋友圖卡、出考卷・同學挑戰的設定（說明見 social.js；沒給就不啟用）
+ *   sleep  睡前故事 { name 標題站名, intro 說明 }；故事放 <站>/stories.js、配音放 <站>/sleep/<id>/<段>.mp3，播放程式共用 pe/sleep.js（沒給就不啟用）
  *   exam、grp  及格預測、弱點心智圖、考前衝刺計畫的設定（說明見 stat.js；沒給 exam 就不啟用）
  *   note   題庫頁的來源說明（沒給就寫「作者自編練習題，不是官方題庫」）
  *   tr     (單元, 第幾題) => 翻譯（就服多語系）    src  (q) => 這一題的中文題目（用來對題號）    miss  複選漏選的錯因代號
  * 功能：觀念題庫（依序／隨機／背誦／搜尋）、今日該複習、我的錯題、收藏、筆記、熟悉度、口訣閃卡、先答一題、法規依據卡、加到主畫面、每天提醒
  * 紀錄：<P>_bk {題號:[次數,答對,最近答錯]}、<P>_srs、<P>_fav、<P>_note、<P>_fc、<P>_srsq、<P>_recite（sync.js 會自動同步）
- * 額度：今日該複習免費每天 3 題，贊助不限；其他免費。
+ * 額度：今日該複習免費每天 3 題、睡前故事前 3 篇免費，贊助不限；其他免費。
  * 換官方題庫時：把 bank 改成回傳官方題目即可，其他不用動。
  */
 (function () {
@@ -30,6 +31,7 @@
   const ST = () => window.TTStat && C.exam; // 分析模組（stat.js）有沒有啟用
   const WK = () => window.TTWork && C.work; // 情境模組（work.js）有沒有啟用
   const SO = () => window.TTSoc && C.social; // 社群模組（social.js）有沒有啟用
+  const SP = () => !!C.sleep; // 睡前故事有沒有啟用
   const uname = (k) => (UNITS[k] ? UNITS[k].icon + ' ' + UNITS[k].name : k);
 
   /* ---------- 介面文字（就服有六種語言，其他站只用中文） ---------- */
@@ -41,6 +43,7 @@
     fav: ['收藏・筆記', 'Saved & notes', 'Naka-save at tala', 'Tersimpan & catatan', 'Đã lưu & ghi chú', 'บันทึกและโน้ต'],
     flash: ['口訣閃卡', 'Flashcards', 'Flashcards', 'Kartu hafalan', 'Thẻ ghi nhớ', 'บัตรคำ'],
     pwa: ['加到主畫面', 'Add to Home Screen', 'Idagdag sa Home Screen', 'Tambah ke layar utama', 'Thêm vào màn hình chính', 'เพิ่มไปยังหน้าจอหลัก'],
+    sleep: ['睡前故事', 'Bedtime stories', 'Kuwento bago matulog', 'Cerita sebelum tidur', 'Chuyện trước khi ngủ', 'นิทานก่อนนอน'],
     remind: ['每天提醒我', 'Daily reminder', 'Paalala araw-araw', 'Pengingat harian', 'Nhắc hằng ngày', 'เตือนทุกวัน'],
     ok: ['✅ 答對了', '✅ Correct', '✅ Tama', '✅ Benar', '✅ Đúng', '✅ ถูกต้อง'],
     ng: ['❌ 答錯了', '❌ Wrong', '❌ Mali', '❌ Salah', '❌ Sai', '❌ ผิด'],
@@ -234,13 +237,26 @@
     const D = due().length, W = wrongs().length, s = get('bk', {}), n = ITEMS.filter((x) => s[x.id]).length, chip = (ic, t, js) => `<button onclick="${js}">${ic} ${t}</button>`;
     let h = '';
     if (!S.total.n && !n) { if (!TRY || TRY.p >= 0) tryNew(); if (TRY) h += `<div class="panel" id="tttry" style="border:2px solid var(--hi)">${tryIn()}</div>`; }
-    h += `<div class="panel" id="tthome">${SO() ? TTSoc.head() : ''}${ST() ? TTStat.head() : ''}${D ? `<button class="ttdue" onclick="TT.srs()">📌 <b>${T('review')} ${D}</b>${pro() ? '' : `<small>免費每天 ${SRS_FREE} 題</small>`}</button>` : ''}<div class="ttchips">${chip('📚', T('bank'), 'TT.bank()')}${ST() ? chip('🧠', TTStat.T('map') + (pro() ? '' : ' 🔒'), 'TT.map()') : ''}${chip('📌', T('review'), 'TT.srs()')}${chip('❌', T('wrong') + (W ? ' ' + W : ''), 'TT.hub()')}${chip('⭐', T('fav'), 'TT.saved()')}${chip('🃏', T('flash'), 'TT.flash()')}${WK() ? chip('💼', TTWork.T('work'), 'wkHome()') : ''}${SO() ? chip('🏆', TTSoc.T('exam'), 'TTSoc.home()') : ''}${chip('📲', T('pwa'), 'TT.pwa()')}${chip('⏰', T('remind'), 'TT.remind()')}</div></div>${ST() ? TTStat.sprint() : ''}`;
+    h += `<div class="panel" id="tthome">${SO() ? TTSoc.head() : ''}${ST() ? TTStat.head() : ''}${D ? `<button class="ttdue" onclick="TT.srs()">📌 <b>${T('review')} ${D}</b>${pro() ? '' : `<small>免費每天 ${SRS_FREE} 題</small>`}</button>` : ''}<div class="ttchips">${chip('📚', T('bank'), 'TT.bank()')}${ST() ? chip('🧠', TTStat.T('map') + (pro() ? '' : ' 🔒'), 'TT.map()') : ''}${chip('📌', T('review'), 'TT.srs()')}${chip('❌', T('wrong') + (W ? ' ' + W : ''), 'TT.hub()')}${chip('⭐', T('fav'), 'TT.saved()')}${chip('🃏', T('flash'), 'TT.flash()')}${WK() ? chip('💼', TTWork.T('work'), 'wkHome()') : ''}${SP() ? chip('🌙', T('sleep'), 'TT.sleep()') : ''}${SO() ? chip('🏆', TTSoc.T('exam'), 'TTSoc.home()') : ''}${chip('📲', T('pwa'), 'TT.pwa()')}${chip('⏰', T('remind'), 'TT.remind()')}</div></div>${ST() ? TTStat.sprint() : ''}`;
     g.insertAdjacentHTML('beforebegin', h);
   }
   function saved() {
     const f = get('fav', {}), n = get('note', {}), L = ITEMS.filter((x) => f[x.id] || n[x.id]);
     leave(); ev('saved-open', '收藏筆記'); 
     app().innerHTML = `<div class="panel"><h1 style="margin-top:0">⭐ ${T('fav')}</h1>${L.length ? `<div class="row"><button class="btn pri" onclick="TT.start('fav')" ${L.some((x) => f[x.id]) ? '' : 'disabled'}>⭐ 練收藏的題目</button><button class="btn" onclick="TT.start('note')" ${L.some((x) => n[x.id]) ? '' : 'disabled'}>📝 練有筆記的</button></div>${L.map((x) => `<button class="ttitem" onclick="TT.one('${x.id}')"><span>${f[x.id] ? '⭐ ' : ''}${view(x).q}</span>${n[x.id] ? `<small>📝 ${esc(n[x.id])}</small>` : ''}</button>`).join('')}` : '<p>還沒有收藏。作答後按「☆ 收藏這題」或寫下筆記，就會出現在這裡。</p>'}<div class="row"><button class="btn" onclick="TT.bank()">📚 ${T('bank')}</button><button class="btn ghost" onclick="go('home')">${T('home')}</button></div></div>` + foot(); scrollTo(0, 0);
+  }
+  /* ---------- 🌙 睡前故事：第一次點才載入播放程式（pe/sleep.js，和技師、甲級共用）與本站故事（stories.js） ---------- */
+  function sleep(from) {
+    leave(); setNav('sleep'); if (from) ev('sleep-from-link', '睡前故事連結進入');
+    window.SL_SITE = C.P;
+    window.SL_CFG = Object.assign({ name: C.name, pro, ev, foot: tail, unlock: () => { location.href = '../oshb/#unlock-' + C.P + '-sl'; } }, C.sleep);
+    const ld = (u) => new Promise((ok, ng) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => { s.remove(); ng(); }; document.head.appendChild(s); });
+    const has = typeof sleepHome === 'function';
+    if (!has || !window.SL_STORIES) app().innerHTML = '<div class="panel">🌙 故事載入中…</div>';
+    (has ? Promise.resolve() : ld('../pe/sleep.js?v=2')).then(() => (window.SL_STORIES ? 0 : ld('stories.js?v=1'))).then(() => {
+      if (!setNav.__sl) { const o = setNav; window.setNav = function (v) { if (v !== 'sleep' && typeof slStop === 'function') slStop(); return o.apply(this, arguments); }; window.setNav.__sl = 1; }
+      sleepHome();
+    }).catch(() => { app().innerHTML = '<div class="panel">故事載入失敗，請檢查網路後再試一次。<div class="row"><button class="btn pri" onclick="TT.sleep()">再試一次</button><button class="btn" onclick="go(\'home\')">回首頁</button></div></div>'; });
   }
   function init(cfg) {
     C = cfg; build();
@@ -267,7 +283,7 @@
       return r;
     };
     // 「清除所有紀錄」：作答與複習進度一起清；自己收藏的題目和筆記保留
-    const b0 = window.blank; window.blank = function () { ['bk', 'srs', 'srsq', 'fc', 'rg', 'day', 'sprint_ok', 'wkn'].forEach((k) => { try { localStorage.removeItem(C.P + '_' + k); } catch (e) { } }); if (WK()) TTWork.clear(); return b0(); };
+    const b0 = window.blank; window.blank = function () { ['bk', 'srs', 'srsq', 'fc', 'rg', 'day', 'sprint_ok', 'wkn', 'sl_done'].forEach((k) => { try { localStorage.removeItem(C.P + '_' + k); } catch (e) { } }); if (WK()) TTWork.clear(); return b0(); };
     if (ST()) TTStat.init({ C, LG, lang, get, put, ev, esc, txt, day, pro, shuf, here, open, start, record, items: () => ITEMS, unlock: () => dvUnlock() });
     if (WK()) TTWork.init({ C, LG, lang, T, get, put, ev, esc, day, pro, shuf, here, view, wrongs, leave, tail, items: () => ITEMS });
     if (SO()) TTSoc.init({ C, LG, lang, T, get, put, ev, esc, txt, pro, shuf, here, view, open, log, leave, items: () => ITEMS });
@@ -275,9 +291,10 @@
     if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.Capacitor) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { }));
     decorate(); if (SO() && TTSoc.route()) return; // 分享用網址：?ex= 作答、?exr= 成績、?q= 朋友考你一題、#exam 出考卷
     if (WK() && location.hash === '#work') wkHome(); // <站>/#work 直接開認真工作模式
+    if (SP() && location.hash === '#sleep') sleep(true); // <站>/#sleep 直接開睡前故事
   }
   window.TT = {
-    init, ev, bank: bankHome, start, find, srs, hub, saved, flash, rate, fav, note, move, check, pwa, remind, tryAns,
+    init, ev, sleep: () => sleep(), bank: bankHome, start, find, srs, hub, saved, flash, rate, fav, note, move, check, pwa, remind, tryAns,
     one: (id) => open([BY[id]], '⭐ ' + T('fav')),
     recite: (on) => { put('recite', on ? 1 : 0); ev('recite-' + (on ? 'on' : 'off'), '背誦模式切換'); },
     flip: () => { FC.flip = !FC.flip; card(); }, tryNext: () => { tryNew(); tryDraw(); ev('try1-next', '首頁再一題'); },

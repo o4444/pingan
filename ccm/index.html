@@ -39,7 +39,7 @@ const SITE = {"key": "ccm", "name": "營造工程管理（甲級、乙級）", "
 <script src="../tutor/stat.js?v=1"></script>
 <script src="../tutor/work.js?v=1"></script>
 <script src="../tutor/social.js?v=1"></script>
-<script src="../tutor/core.js?v=4"></script>
+<script src="../tutor/core.js?v=5"></script>
 <script>TT.init({
   P: SITE.key, name: SITE.name, note: '專業科目為作者自編練習題；共同科目為技能檢定中心公告題庫。',
   bank: () => SITE.units.filter(([k]) => UNITS[k]).map(([k]) => [k, 'c_' + k, CB[k]]), src: (q) => (q.isCon ? q.stem : null),
