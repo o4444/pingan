@@ -1924,12 +1924,18 @@ home();
 
 </script>
 <script src="../tutor/law.js?v=1"></script>
-<script src="../tutor/core.js?v=1"></script>
+<script src="../tutor/stat.js?v=1"></script>
+<script src="../tutor/core.js?v=2"></script>
 <script>/* 共用模組設定（說明見 tutor/core.js） */
 TT.init({
   P: 'wem', name: '作業環境監測乙級',
   bank: () => [['chemL', 'conChemL', CON_CHEM_L], ['chemT', 'conChemT', CON_CHEM_T], ['physL', 'conPhysL', CON_PHYS_L], ['physT', 'conPhysT', CON_PHYS_T], ['comA', 'conComA', CON_COM_A], ['comB', 'conComB', CON_COM_B]],
   units: () => certUnits().map(([k]) => k), src: (q) => (q.isCon ? q.stem : null),
+  grp: (c) => CGRP[c.g],
+  exam: () => ({
+    short: '環測<br>乙級', rule: '學科 80 題、滿分 100、60 分及格：專業科目 84 分、共同科目 16 分（職安衛、工作倫理、環境保護、節能減碳各 4 題）。沒有查到官方的專業科目各單元配分，這裡先平均分配。只估學科，術科請看「術科實戰要訣」。',
+    papers: [{ t: '學科', pass: 60, secs: (curCert === 'phys' ? ['physL', 'physT', 'physK'] : ['chemL', 'chemT', 'chemK']).map((u) => ({ u, w: 28 })).concat([{ u: 'comA', w: 8 }, { u: 'comB', w: 8 }]) }],
+  }),
 });</script>
 <!-- pingan-tools start -->
 <style>

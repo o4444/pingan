@@ -1,8 +1,9 @@
 /* 陪考小家教・共用模組（作業環境監測、就業服務、空水廢毒、淨零碳）
- * 用法：主程式之後載入 law.js、core.js，再呼叫 TT.init({ 設定 })；主程式不用改，這裡用「包住原函式」的方式接上。
+ * 用法：主程式之後載入 law.js、stat.js、core.js，再呼叫 TT.init({ 設定 })；主程式不用改，這裡用「包住原函式」的方式接上。
  *   P      localStorage 與 GoatCounter 前綴      name  站名
  *   bank   () => [[單元代號, 考點代號, 題目陣列]]，題目：{ q, a, d:[[文字,錯因,說明]], ex } 或複選 { q, m:[[文字,對錯,錯因,說明]], ex }
  *   units  () => 目前選的證照包含的單元代號（沒有分證照就不用給）
+ *   exam、grp  及格預測、弱點心智圖、考前衝刺計畫的設定（說明見 stat.js；沒給 exam 就不啟用）
  *   tr     (單元, 第幾題) => 翻譯（就服多語系）    src  (q) => 這一題的中文題目（用來對題號）    miss  複選漏選的錯因代號
  * 功能：觀念題庫（依序／隨機／背誦／搜尋）、今日該複習、我的錯題、收藏、筆記、熟悉度、口訣閃卡、先答一題、法規依據卡、加到主畫面、每天提醒
  * 紀錄：<P>_bk {題號:[次數,答對,最近答錯]}、<P>_srs、<P>_fav、<P>_note、<P>_fc、<P>_srsq、<P>_recite（sync.js 會自動同步）
@@ -23,6 +24,7 @@
   const pro = () => { try { return localStorage.getItem('pe_pro') === '1'; } catch (e) { return false; } };
   const hash = (s) => { let h = 2166136261; s = String(s); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return 'q' + (h >>> 0).toString(36); };
   const tail = () => sponsor() + foot();
+  const ST = () => window.TTStat && C.exam; // 分析模組（stat.js）有沒有啟用
   const uname = (k) => (UNITS[k] ? UNITS[k].icon + ' ' + UNITS[k].name : k);
 
   /* ---------- 介面文字（就服有六種語言，其他站只用中文） ---------- */
@@ -186,7 +188,7 @@
   }
   function card() {
     const x = FC.L[FC.i], lv = get('fc', {});
-    if (!x) { ev('flash-end', '口訣閃卡一輪完成'); app().innerHTML = `<div class="panel" style="text-align:center"><h2>🃏 這一輪 ${FC.L.length} 張翻完了</h2><p>記住 ${FC.ok} 張，還不熟的下一輪會先出現。</p><div class="row" style="justify-content:center"><button class="btn pri" onclick="TT.flash()">再來一輪</button><button class="btn" onclick="go('home')">${T('home')}</button></div></div>` + tail(); return; }
+    if (!x) { ev('flash-end', '口訣閃卡一輪完成'); if (ST()) TTStat.count('f'); app().innerHTML = `<div class="panel" style="text-align:center"><h2>🃏 這一輪 ${FC.L.length} 張翻完了</h2><p>記住 ${FC.ok} 張，還不熟的下一輪會先出現。</p><div class="row" style="justify-content:center"><button class="btn pri" onclick="TT.flash()">再來一輪</button><button class="btn" onclick="go('home')">${T('home')}</button></div></div>` + tail(); return; }
     app().innerHTML = `<div class="prog"><i style="width:${Math.round(FC.i / FC.L.length * 100)}%"></i></div><p class="sub" style="margin:6px 0">🃏 ${T('flash')} ${FC.i + 1}/${FC.L.length}・已熟記 ${FC.all.filter((y) => (lv[y.k] || 0) >= 3).length}/${FC.all.length} 張</p>
     <button id="ttcard" class="panel ttcard${FC.flip ? ' on' : ''}" onclick="TT.flip()"><small>${uname(x.u)}</small>${FC.flip ? `<span class="a">${x.a}</span><span class="x">${x.x}</span>` : `<span class="q">${x.q}</span><small>想一下，再點卡片翻面</small>`}</button>
     ${FC.flip ? `<div class="row"><button class="btn" style="flex:1;border-color:var(--ng)" onclick="TT.rate(0)">😵 還不熟</button><button class="btn pri" style="flex:1" onclick="TT.rate(1)">😎 記住了</button></div>${x.it ? law(x.it) : ''}` : ''}<div class="row"><button class="btn ghost" onclick="go('home')">${T('home')}</button></div>`;
@@ -224,7 +226,7 @@
     const D = due().length, W = wrongs().length, s = get('bk', {}), n = ITEMS.filter((x) => s[x.id]).length, chip = (ic, t, js) => `<button onclick="${js}">${ic} ${t}</button>`;
     let h = '';
     if (!S.total.n && !n) { if (!TRY || TRY.p >= 0) tryNew(); if (TRY) h += `<div class="panel" id="tttry" style="border:2px solid var(--hi)">${tryIn()}</div>`; }
-    h += `<div class="panel" id="tthome">${D ? `<button class="ttdue" onclick="TT.srs()">📌 <b>${T('review')} ${D}</b>${pro() ? '' : `<small>免費每天 ${SRS_FREE} 題</small>`}</button>` : ''}<div class="ttchips">${chip('📚', T('bank'), 'TT.bank()')}${chip('📌', T('review'), 'TT.srs()')}${chip('❌', T('wrong') + (W ? ' ' + W : ''), 'TT.hub()')}${chip('⭐', T('fav'), 'TT.saved()')}${chip('🃏', T('flash'), 'TT.flash()')}${chip('📲', T('pwa'), 'TT.pwa()')}${chip('⏰', T('remind'), 'TT.remind()')}</div></div>`;
+    h += `<div class="panel" id="tthome">${ST() ? TTStat.head() : ''}${D ? `<button class="ttdue" onclick="TT.srs()">📌 <b>${T('review')} ${D}</b>${pro() ? '' : `<small>免費每天 ${SRS_FREE} 題</small>`}</button>` : ''}<div class="ttchips">${chip('📚', T('bank'), 'TT.bank()')}${ST() ? chip('🧠', TTStat.T('map') + (pro() ? '' : ' 🔒'), 'TT.map()') : ''}${chip('📌', T('review'), 'TT.srs()')}${chip('❌', T('wrong') + (W ? ' ' + W : ''), 'TT.hub()')}${chip('⭐', T('fav'), 'TT.saved()')}${chip('🃏', T('flash'), 'TT.flash()')}${chip('📲', T('pwa'), 'TT.pwa()')}${chip('⏰', T('remind'), 'TT.remind()')}</div></div>${ST() ? TTStat.sprint() : ''}`;
     g.insertAdjacentHTML('beforebegin', h);
   }
   function saved() {
@@ -247,7 +249,7 @@
 .ttitem{display:block;width:100%;font:inherit;color:inherit;text-align:left;padding:12px 0;border:0;border-bottom:1px solid var(--line);background:none;cursor:pointer}.ttitem small{display:block;color:var(--mute)}
 #app .btn:disabled{opacity:.45;cursor:default}</style>`);
     const h0 = window.home; window.home = function () { const r = h0.apply(this, arguments); decorate(); return r; };
-    const r0 = window.rec; window.rec = function (q, ok) { const r = r0.apply(this, arguments); try { const id = q.ttid || (C.src(q) && hash(C.src(q))); if (id && BY[id]) record(id, ok); } catch (e) { } return r; };
+    const r0 = window.rec; window.rec = function (q, ok) { const r = r0.apply(this, arguments); try { const id = q.ttid || (C.src(q) && hash(C.src(q))); if (id && BY[id]) record(id, ok); if (ST()) TTStat.rec(q, ok, !!id); } catch (e) { } return r; };
     const a0 = window.answer; window.answer = function () {
       const was = cur && cur.chosen != null, r = a0.apply(this, arguments);
       if (!was && cur && cur.chosen != null) { // 原本的解析下面加：法規依據、收藏、筆記
@@ -257,7 +259,8 @@
       return r;
     };
     // 「清除所有紀錄」：作答與複習進度一起清；自己收藏的題目和筆記保留
-    const b0 = window.blank; window.blank = function () { ['bk', 'srs', 'srsq', 'fc'].forEach((k) => { try { localStorage.removeItem(C.P + '_' + k); } catch (e) { } }); return b0(); };
+    const b0 = window.blank; window.blank = function () { ['bk', 'srs', 'srsq', 'fc', 'rg', 'day', 'sprint_ok'].forEach((k) => { try { localStorage.removeItem(C.P + '_' + k); } catch (e) { } }); return b0(); };
+    if (ST()) TTStat.init({ C, LG, lang, get, put, ev, esc, txt, day, pro, shuf, here, open, start, record, items: () => ITEMS, unlock: () => dvUnlock() });
     addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); PWA = e; });
     if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.Capacitor) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { }));
     decorate();

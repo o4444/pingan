@@ -1315,11 +1315,16 @@ home();
 
 </script>
 <script src="../tutor/law.js?v=1"></script>
-<script src="../tutor/core.js?v=1"></script>
+<script src="../tutor/stat.js?v=1"></script>
+<script src="../tutor/core.js?v=2"></script>
 <script>/* 共用模組設定（說明見 tutor/core.js） */
 TT.init({
   P: 'netzero', name: 'iPAS 淨零碳規劃管理師',
   bank: () => [['conA', 'conA', CON_A], ['conB', 'conB', CON_B]], src: (q) => (q.isCon ? q.stem : null),
+  exam: () => ({
+    short: '淨零碳<br>初級', rule: '初級兩科各 100 分，每科 70 分及格；同時報考兩科時，平均 70 分且單科不低於 60 分也算及格（113 年簡章，報名前請看最新簡章）。科內比重是本站估計：觀念 60%、計算 40%。「節能」類計算比較接近中級範圍。',
+    papers: [{ t: '科目一 基礎概論', pass: 70, secs: [{ u: 'conA', w: 60 }, { u: 'price', w: 20 }, { u: 'target', w: 20 }] }, { t: '科目二 盤查規範', pass: 70, secs: [{ u: 'conB', w: 60 }, { u: 'emit', w: 20 }, { u: 'pcf', w: 20 }] }],
+  }),
 });</script>
 <!-- pingan-fb-card start -->
 <style>

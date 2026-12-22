@@ -2483,12 +2483,17 @@ home();
 
 </script>
 <script src="../tutor/law.js?v=1"></script>
-<script src="../tutor/core.js?v=1"></script>
+<script src="../tutor/stat.js?v=1"></script>
+<script src="../tutor/core.js?v=2"></script>
 <script>/* 共用模組設定（說明見 tutor/core.js） */
 TT.init({
   P: 'esb', name: '就業服務乙級',
   bank: () => Object.keys(CB).map((k) => [k, 'c_' + k, CB[k]]), miss: ERR.miss,
   tr: (k, i) => (CBT[LANG] && CBT[LANG][k] && CBT[LANG][k][i]) || null, src: (q) => (q.cid != null ? CB[q.unit][q.cid].q : null),
+  exam: () => ({
+    short: '就服<br>乙級', rule: '學科滿分 100、60 分及格：專業科目 84 分，依官方題庫三個工作項目的題數比例分配（職業介紹與仲介約 68%、招募約 17%、職涯諮詢輔導約 15%；第一項裡的六個單元平均分配）。共同科目 16 分這裡還沒有題目，先用五成估；想練可以到<a href="../oshb/">職安乙級小家教</a>的官方題庫，共同科目是同一份。只估學科，不含術科。',
+    papers: [{ t: '學科', pass: 60, secs: ['job', 'mig', 'ei', 'labor', 'equity', 'market'].map((u) => ({ u, w: 9.5 })).concat([{ u: 'recruit', w: 14 }, { u: 'career', w: 13 }, { t: '共同科目', w: 16 }]) }],
+  }),
 });</script>
 <!-- pingan-fb-card start -->
 <style>

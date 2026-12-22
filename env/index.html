@@ -2285,12 +2285,18 @@ home();
 
 </script>
 <script src="../tutor/law.js?v=1"></script>
-<script src="../tutor/core.js?v=1"></script>
+<script src="../tutor/stat.js?v=1"></script>
+<script src="../tutor/core.js?v=2"></script>
 <script>/* 共用模組設定（說明見 tutor/core.js） */
 TT.init({
   P: 'env', name: '環保專責空水廢毒',
   bank: () => [['airL', 'conAirL', CON_AIR_L], ['airT', 'conAirT', CON_AIR_T], ['waterL', 'conWaterL', CON_WATER_L], ['waterT', 'conWaterT', CON_WATER_T], ['wasteL', 'conWasteL', CON_WASTE_L], ['wasteT', 'conWasteT', CON_WASTE_T], ['toxicL', 'conToxicL', CON_TOXIC_L], ['toxicT', 'conToxicT', CON_TOXIC_T]],
   units: () => certUnits().map(([k]) => k), src: (q) => (q.isCon ? q.stem : null),
+  grp: (c) => CGRP[c.g],
+  exam: () => ({ // 結訓測驗分科考，每科都要 60 分；這裡把題目分成「法規」「技術與計算」兩塊
+    short: curCert === 'all' ? '空水<br>廢毒' : CERTS[curCert].icon + ' ' + CERTS[curCert].n + '<br>專責', rule: '環保專責人員結訓測驗每科滿分 100，各科都要 60 分以上才合格（環境保護專責及技術人員訓練管理辦法第 18 條）。這裡把題目分成「法規」和「技術與計算」兩塊各自估分，其中技術 70%、計算 30% 是本站估計；實際科目以訓練班簡章為準。',
+    papers: ['air', 'water', 'waste', 'toxic'].filter((c) => curCert === 'all' || c === curCert).flatMap((c) => { const n = curCert === 'all' ? CERTS[c].n + '・' : ''; return [{ t: n + '法規', pass: 60, secs: [{ u: c + 'L', w: 100 }] }, { t: n + '技術計算', pass: 60, secs: [{ u: c + 'T', w: 70 }, { u: c + 'K', w: 30 }] }]; }),
+  }),
 });</script>
 <!-- pingan-tools start -->
 <style>
