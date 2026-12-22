@@ -39,6 +39,25 @@ export function examScore(ids, ans, picks) {
   });
   return { score: max ? Math.round((got * 100) / max) : 0, right, n: ids.length, res, wrong, ansMap };
 }
+/* 方案制（2026-12-25 起）：單項各站代號、全包 all */
+export const PLAN_KEYS = ["all", "oshb", "ja", "pe", "wem", "esb", "env", "netzero"];
+export function planParse(s) { let o = {}; try { o = JSON.parse(s || "{}") || {}; } catch { } const r = {}; for (const k of PLAN_KEYS) if (+o[k] > 0) r[k] = +o[k]; return r; }
+/** 方案中最晚的有效到期日（0＝沒有有效方案） */
+export function planLive(p, now = Date.now()) { return Math.max(0, ...Object.values(p || {}).filter((t) => t > now)); }
+/**
+ * 依付款金額與學員選的方案決定開通內容：
+ * 全包 1,990＝1 年、499＝3 個月、200＝1 個月；單項 249＝3 個月、100＝1 個月（多給幾天寬限，避免扣款日差幾天就斷）
+ */
+export function planGrant(amount, plan) {
+  const a = Number(amount) || 0, one = PLAN_KEYS.includes(plan) && plan !== "all" ? plan : "";
+  if (a >= 1990) return { key: "all", days: 370 };
+  if (a >= 499) return { key: "all", days: 95 };
+  if (a >= 249 && one) return { key: one, days: 95 };
+  if (a >= 200) return { key: "all", days: 35 };
+  if (a >= 100 && one) return { key: one, days: 35 };
+  if (a >= 100) return { err: "這筆金額可以開通一個單項（1 個月），請在上方選擇要開通哪一個小家教" };
+  return { err: `金額需達 100 元（讀到 ${a || "無"}）` };
+}
 export const FREE_USES = 5; // 免費版每台裝置每天可批改幾題（須與 pe/index.html 的 FREE_AI 一致）
 export const FREE_PHOTOS = 20; // 免費版每台裝置每天可讀幾張照片（一題最多 4 張）
 export const FREE_STOP = 500; // 全站當天 AI 用到幾次後暫停免費使用者，其餘留給贊助者（後台變數 AI_FREE_STOP 可調，0＝不保留）
@@ -67,6 +86,7 @@ export class PeQuota extends DurableObject {
       CREATE INDEX IF NOT EXISTS exsub_e ON exsub (eid);`);
     // 免費 Google 會員：pro=0（只同步學習紀錄、不解鎖）；既有會員都是贊助者 pro=1
     try { this.sql.exec("ALTER TABLE member ADD COLUMN pro INTEGER DEFAULT 1"); } catch { }
+    try { this.sql.exec("ALTER TABLE member ADD COLUMN plans TEXT"); } catch { } // 方案制（12/25 起）：{全包 all／各站代號: 到期毫秒}
     // 裝置自動替換紀錄（JSON 時間陣列）：滿額時自動登出最久沒用的裝置，30 天內最多 MEMBER_SWAP 次
     try { this.sql.exec("ALTER TABLE member ADD COLUMN rs TEXT"); } catch { }
   }
@@ -195,13 +215,22 @@ export class PeQuota extends DurableObject {
   memberPro(h) { const r = this.one("SELECT pro FROM member WHERE h=?", h); return r ? r.pro !== 0 : null; }
   memberSetPro(h) { this.sql.exec("UPDATE member SET pro=1, src=CASE WHEN src='gfree' THEN 'gfree+shot' ELSE src END WHERE h=?", h); return true; }
   memberHas(h) { return !!this.one("SELECT 1 AS x FROM member WHERE h=?", h); }
+  /** 方案制：帳號是否永久會員（12/25 前贊助）與各方案到期日 */
+  memberPlans(h) { const r = this.one("SELECT pro, plans FROM member WHERE h=?", h); return r ? { pro: r.pro !== 0, plans: planParse(r.plans) } : null; }
+  /** 加購方案：沒有帳號就開一個（非永久會員）；從「現在」或「目前到期日」較晚者往後延 days 天 */
+  memberPlanAdd(h, key, days, src) {
+    this.sql.exec("INSERT INTO member (h, devs, data, t, src, pro) VALUES (?, '[]', NULL, 0, ?, 0) ON CONFLICT DO NOTHING", h, src || "plan");
+    const p = planParse((this.one("SELECT plans FROM member WHERE h=?", h) || {}).plans), now = Date.now();
+    p[key] = Math.max(now, p[key] || 0) + days * 864e5;
+    this.sql.exec("UPDATE member SET plans=? WHERE h=?", JSON.stringify(p), h); return p;
+  }
   usedHas(k) { return !!this.one("SELECT 1 AS x FROM used WHERE k=?", k); }
   memberLogin(h, dev, max, swapMax) {
-    const r = this.one("SELECT devs, data, t, pro, rs FROM member WHERE h=?", h); if (!r) return { ok: false };
+    const r = this.one("SELECT devs, data, t, pro, rs, plans FROM member WHERE h=?", h); if (!r) return { ok: false };
     const p = devPick(r.devs, r.rs, dev, max, swapMax == null ? 3 : swapMax, Date.now());
     if (p.devs !== r.devs || p.rs !== r.rs) this.sql.exec("UPDATE member SET devs=?, rs=? WHERE h=?", p.devs, p.rs, h);
     if (!p.ok) return { ok: false, full: true, n: p.n, swaps: p.swaps };
-    return { ok: true, data: r.data, t: r.t, n: p.n, pro: r.pro !== 0, swapped: p.swapped };
+    return { ok: true, data: r.data, t: r.t, n: p.n, pro: r.pro !== 0, swapped: p.swapped, plans: planParse(r.plans) };
   }
   memberGet(h) { const r = this.one("SELECT data, t FROM member WHERE h=?", h); return r ? { ok: true, data: r.data, t: r.t } : { ok: false }; }
   memberPut(h, data) { if (!this.memberHas(h)) return false; const t = Date.now(); this.sql.exec("UPDATE member SET data=?, t=? WHERE h=?", data, t, h); return t; }
@@ -219,7 +248,7 @@ export class PeQuota extends DurableObject {
     const n = Math.max(0, ...keys.map(uses));
     if (n >= max) return false;
     for (const k of keys) this.sql.exec("INSERT INTO used VALUES (?) ON CONFLICT DO NOTHING", n ? k + "#" + (n + 1) : k);
-    return true;
+    return n + 1; // 第幾次使用（方案制只有第 1 次延長期限）
   }
 
   async key() {
@@ -245,8 +274,16 @@ export class PeQuota extends DurableObject {
     const sig = await crypto.subtle.sign("HMAC", await this.key(), new TextEncoder().encode("pro." + id));
     return "pro." + id + "." + hex(new Uint8Array(sig));
   }
+  /** 方案權杖 pln.<到期秒 36 進位>.<亂數>.<簽章>：到期後失效 */
+  async issueExp(exp) {
+    const id = "pln." + Math.floor(exp / 1000).toString(36) + "." + hex(crypto.getRandomValues(new Uint8Array(9)));
+    const sig = await crypto.subtle.sign("HMAC", await this.key(), new TextEncoder().encode(id));
+    return id + "." + hex(new Uint8Array(sig));
+  }
   async verify(token) {
-    const m = /^(pro\.[0-9a-f]{18})\.([0-9a-f]{64})$/.exec(String(token || ""));
+    const t = String(token || ""), e = /^pln\.([0-9a-z]{1,10})\.[0-9a-f]{18}\.[0-9a-f]{64}$/.exec(t);
+    if (e && parseInt(e[1], 36) * 1000 < Date.now()) return false;
+    const m = /^((?:pro|pln\.[0-9a-z]{1,10})\.[0-9a-f]{18})\.([0-9a-f]{64})$/.exec(t);
     if (!m) return false;
     return crypto.subtle.verify("HMAC", await this.key(), Uint8Array.from(m[2].match(/../g), (x) => parseInt(x, 16)), new TextEncoder().encode(m[1]));
   }
