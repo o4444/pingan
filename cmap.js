@@ -64,7 +64,7 @@
     '#pgCmap .cm-note{margin:16px 0 0;text-align:center;font-size:13px;color:#52606d}' +
     '@media (max-width:720px){#pgCmap{margin:20px 12px 0;padding:16px 12px}#pgCmap svg{display:none}' +
     '#pgCmap .cm-g{display:block;padding-left:18px;border-left:3px solid #f4c9a8;margin-left:8px}' +
-    '#pgCmap .cm-core{display:block;margin:0 0 14px -30px;border-radius:14px;text-align:left;padding:12px 16px}' +
+    '#pgCmap .cm-core{display:block;justify-self:stretch;margin:0 0 14px -30px;border-radius:14px;text-align:left;padding:12px 16px}' +
     '#pgCmap .cm-n{margin:0 0 12px}#pgCmap .cm-n::before{content:"";position:absolute;left:-20px;top:20px;width:18px;border-top:3px solid #f4c9a8}' +
     '#pgCmap .cm-main{order:-1}}' +
     'body.exam #pgCmap{display:none!important}@media print{#pgCmap{display:none!important}}';
