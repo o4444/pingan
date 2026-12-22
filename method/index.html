@@ -41,7 +41,15 @@ a{color:var(--b)}:root[data-theme=dark] a{color:#74c0fc}
 .hz{cursor:pointer}.hz circle{fill:transparent;stroke:transparent;stroke-width:4}
 .hunt .hz circle.ring{stroke:rgba(232,89,12,.0)}
 .hz.found circle.ring{stroke:#e8590c;fill:rgba(255,196,0,.25)}
-.hz.found text{display:block}.hz text{display:none;font:700 15px "Noto Sans TC",sans-serif;fill:#fff;paint-order:stroke;stroke:#c92a2a;stroke-width:4px}
+.hz.found text{display:block}.hz.hint circle.ring{stroke:#ffc400;fill:rgba(255,196,0,.35);animation:hzp 0.8s ease-in-out 3}
+@keyframes hzp{50%{stroke-width:9}}
+.hcbar{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:6px 0;font-size:16px}
+.hcsvg{position:relative;border-radius:12px;overflow:hidden;background:#0b1220;touch-action:manipulation}.hcsvg svg{display:block;width:100%;height:auto}
+.hcsvg .hcz{fill:transparent;cursor:crosshair}.hcsvg .hcz.ok{fill:rgba(34,197,94,.22);stroke:#22c55e;stroke-width:2;stroke-dasharray:5 4}
+.hcsvg .hcz.hint{fill:rgba(255,196,0,.3);stroke:#ffc400;stroke-width:3;animation:hzp .8s ease-in-out 3}
+.hcsvg .hcx{stroke:#ef4444;stroke-width:4;stroke-linecap:round}
+@media(prefers-reduced-motion:reduce){.hz.hint circle.ring,.hcsvg .hcz.hint{animation:none}}
+.hz text{display:none;font:700 15px "Noto Sans TC",sans-serif;fill:#fff;paint-order:stroke;stroke:#c92a2a;stroke-width:4px}
 nav{position:sticky;top:0;z-index:5;background:#1b1f24;display:flex;overflow-x:auto;gap:2px;padding:0 max(4vw,8px)}
 nav button{flex:none;background:none;border:0;color:#cfd4da;font:700 15px "Noto Sans TC",sans-serif;padding:12px 14px;min-height:46px;cursor:pointer;border-bottom:4px solid transparent}
 nav button[aria-selected=true]{color:#ffc400;border-bottom-color:#ffc400}
@@ -381,10 +389,24 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
 
 <section class="band hidden" id="p-hunt">
 <h2>找危害：剖面圖裡藏了 7 個危害</h2>
+<p class="note" style="margin:-4px 0 8px">找完這 7 個，往下還有「🎯 工法隨機挑戰」：58 種工法隨機出題，每次都不一樣。</p>
 <p class="lead">往上捲到剖面圖，直接點你覺得危險的地方。點錯會記一次失誤。找完再做下面的工法小測驗。</p>
 <div class="two">
-<div class="panel"><div class="score" id="hscore">0 / 7</div><div class="meter"><i id="hbar"></i></div><p class="note" id="hmiss">失誤 0 次</p><ul class="haz" id="hlist"></ul><div class="row"><button class="btn l" id="hreset">重新開始</button><button class="btn" id="hshow">顯示答案</button></div></div>
+<div class="panel"><div class="score" id="hscore">0 / 7</div><div class="meter"><i id="hbar"></i></div><p class="note" id="hmiss">失誤 0 次</p><ul class="haz" id="hlist"></ul><div class="row"><button class="btn l" id="hreset">重新開始</button><button class="btn l" id="hhint">💡 提示（扣分）</button><button class="btn" id="hshow">顯示答案</button></div><p class="note" id="hstat" aria-live="polite"></p></div>
 <div><div id="quiz"></div><div class="panel"><b>測驗得分：</b><span id="qscore">0</span> / <span id="qtotal">0</span> <button class="btn l" id="qreset" style="margin-left:8px">再做一次</button></div></div>
+</div>
+
+<div class="panel" id="hc" style="margin-top:18px">
+<h3 style="margin:0 0 4px">🎯 工法隨機挑戰</h3>
+<p class="note" style="margin:0 0 8px">從 58 種工法隨機抽 5 題，紅色數字都藏起來了。看剖面圖，點你覺得危險的位置：點中就會揭曉是什麼危害、怎麼防。每題找到 1 個以上就能按「下一題」，全部找到最高分。</p>
+<div class="row" id="hcTop"><button class="btn" id="hcGo" type="button">▶ 開始挑戰</button><span class="note" id="hcInfo"></span></div>
+<div id="hcStage" class="hidden">
+<div class="hcbar"><b id="hcName"></b><span id="hcProg"></span></div>
+<div id="hcSvg" class="hcsvg"></div>
+<div class="row"><button class="btn l" id="hcHint" type="button">💡 提示（-5 分）</button><button class="btn l" id="hcGive" type="button">看答案</button><button class="btn" id="hcNext" type="button" disabled>下一題 ›</button></div>
+<ul class="haz" id="hcList"></ul>
+</div>
+<div id="hcEnd" class="hidden"></div>
 </div>
 </section>
 
@@ -504,7 +526,7 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
 <h3>其他參考資料</h3>
 <ul id="srcs"></ul>
 </section>
-<p class="note" style="text-align:center;margin:18px 0 0">版本 v7.11（2026-12-23 更新）｜法規最後核對 2026-12-01｜教學示意，非法規符合性判定</p>
+<p class="note" style="text-align:center;margin:18px 0 0">版本 v7.12（2026-12-23 更新）｜法規最後核對 2026-12-01｜教學示意，非法規符合性判定</p>
 </main>
 
 
@@ -3740,6 +3762,49 @@ $('#qcCopy').onclick=async()=>{if(!qcM)return;const L=[`【${qcM.n}】現場查�
  if(qcM.law&&qcM.law.length)L.push('','依據：'+qcM.law.join('；'));L.push('','（營造施工工法圖解 https://o4444.github.io/pingan/method/）');
  try{await navigator.clipboard.writeText(L.join('\n'));$('#qcCopy').textContent='✅ 已複製'}catch(e){$('#qcCopy').textContent='⚠ 無法複製'}setTimeout(()=>$('#qcCopy').textContent='📋 複製查核清單',2500)};
 $('#qcJha').onclick=()=>{if(!qcM)return;jAdd(qcM.id);tab('jha');setTimeout(()=>{const c=$('#cklist');if(c)c.scrollIntoView({behavior:'smooth'})},60)};
+/* ===== 找危害升級：原 7 點計時／提示／星等，工法隨機挑戰 ===== */
+const HKEY='pingan-method-hunt';let HB={};try{HB=JSON.parse(localStorage.getItem(HKEY)||'{}')||{}}catch(e){}
+const hbSave=()=>{try{localStorage.setItem(HKEY,JSON.stringify(HB))}catch(e){}};
+const star=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+let hT0=0,hHint=0,hDone=false;
+fig.addEventListener('click',()=>{if(hunting&&!hT0)hT0=Date.now()},true);
+{const _dh=drawH;drawH=function(){_dh();const st=$('#hstat');if(!st)return;
+ if(found.size===7&&!hDone&&hT0){hDone=true;const sec=Math.round((Date.now()-hT0)/1000),sv=miss<=2&&!hHint?3:miss<=6&&hHint<=1?2:1;
+  const best=HB.main;if(!best||sv>best.s||(sv===best.s&&sec<best.t)){HB.main={s:sv,t:sec};hbSave()}
+  st.textContent=`用時 ${sec} 秒、失誤 ${miss} 次、提示 ${hHint} 次 → ${star(sv)}`+(HB.main?`　最佳：${star(HB.main.s)} ${HB.main.t} 秒`:'')}
+ else if(!hDone)st.textContent=HB.main?`最佳紀錄：${star(HB.main.s)}，${HB.main.t} 秒`:'第一次玩？找完會依失誤與提示給星等。'}}
+{const r=$('#hreset').onclick;$('#hreset').onclick=()=>{hT0=0;hHint=0;hDone=false;r()}}
+$('#hshow').addEventListener('click',()=>{hDone=true;$('#hstat').textContent='已顯示答案，這次不計分。'});
+$('#hhint').onclick=()=>{const i=HZ.findIndex((_,k)=>!found.has(k));if(i<0)return;hHint++;if(!hT0)hT0=Date.now();const g=$(`.hz[data-h="${i}"]`);if(!g)return;g.classList.add('hint');fig.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>g.classList.remove('hint'),2600)};
+drawH();
+/* 工法隨機挑戰 */
+let HC=null;
+const hcPool=()=>M.filter(m=>{const g=GM[m.g];return g&&g.hazards&&g.hazards.length});
+function hcStart(){const P=hcPool().sort(()=>Math.random()-.5).slice(0,5);HC={list:P,i:0,score:0,miss:0,hint:0,found:0,total:0,t0:Date.now()};$('#hcEnd').classList.add('hidden');$('#hcStage').classList.remove('hidden');$('#hcGo').textContent='↻ 重新抽題';hcLoad()}
+function hcLoad(){const m=HC.list[HC.i],g=GM[m.g];HC.f=new Set();HC.gave=false;
+ $('#hcName').textContent=`第 ${HC.i+1}／${HC.list.length} 題：${m.n}`;
+ let svg=(generateMethodSVG(g.id)||extraSVG(g.id)||newSVG(g.id)||'');
+ const zs=g.hazards.map((h,k)=>{const z=h.zone,pd=10;return `<rect class="hcz" data-z="${k}" x="${z.x-pd}" y="${z.y-pd}" width="${z.w+pd*2}" height="${z.h+pd*2}" rx="10"/>`}).join('');
+ svg=svg.replace('</svg>',`<g id="hcMk"></g>${zs}</svg>`);$('#hcSvg').innerHTML=svg;hcDraw()}
+function hcDraw(){const m=HC.list[HC.i],g=GM[m.g],n=g.hazards.length;
+ $('#hcProg').textContent=`找到 ${HC.f.size}／${n}　總分 ${HC.score}　失誤 ${HC.miss}`;
+ $('#hcNext').disabled=!(HC.f.size||HC.gave);$('#hcNext').textContent=HC.i===HC.list.length-1?'看成績 ›':'下一題 ›';
+ $('#hcList').innerHTML=g.hazards.map((h,k)=>HC.f.has(k)||HC.gave?`<li><em>${h.id}</em><b>${esc(h.type)}</b>：${esc(String(h.engineering).split(/[；。]/)[0])}。</li>`:`<li><em>${h.id}</em>？？？</li>`).join('')}
+function hcMark(svg,x,y,cls){const ns='http://www.w3.org/2000/svg',mk=svg.querySelector('#hcMk');if(cls==='x'){[[-9,-9,9,9],[-9,9,9,-9]].forEach(([a,b,c,d])=>{const l=document.createElementNS(ns,'line');l.setAttribute('x1',x+a);l.setAttribute('y1',y+b);l.setAttribute('x2',x+c);l.setAttribute('y2',y+d);l.setAttribute('class','hcx');mk.appendChild(l)});setTimeout(()=>{mk.innerHTML=''},900)}}
+$('#hcSvg').addEventListener('click',e=>{if(!HC)return;const svg=$('#hcSvg svg');if(!svg)return;const r=e.target.closest('.hcz');const m=HC.list[HC.i],g=GM[m.g];
+ if(r){const k=+r.dataset.z;if(!HC.f.has(k)){HC.f.add(k);r.classList.add('ok');if(!HC.gave)HC.score+=10;const h=g.hazards[k],ns='http://www.w3.org/2000/svg',t=document.createElementNS(ns,'text');t.setAttribute('x',h.x);t.setAttribute('y',h.y+5);t.setAttribute('text-anchor','middle');t.setAttribute('fill','#fff');t.setAttribute('font-size','15');t.setAttribute('font-weight','bold');t.setAttribute('stroke','#16a34a');t.setAttribute('stroke-width','4');t.setAttribute('paint-order','stroke');t.textContent=h.id+' '+String(h.type).replace(/（.*$/,'');svg.querySelector('#hcMk').appendChild(t)}hcDraw();return}
+ const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const c=svg.getScreenCTM();if(!c)return;const q=pt.matrixTransform(c.inverse());HC.miss++;HC.score=Math.max(0,HC.score-2);hcMark(svg,q.x,q.y,'x');hcDraw()});
+$('#hcHint').onclick=()=>{if(!HC)return;const g=GM[HC.list[HC.i].g],k=g.hazards.findIndex((_,i)=>!HC.f.has(i));if(k<0)return;HC.hint++;HC.score=Math.max(0,HC.score-5);const r=$(`#hcSvg .hcz[data-z="${k}"]`);if(r){r.classList.add('hint');setTimeout(()=>r.classList.remove('hint'),2600)}hcDraw()};
+$('#hcGive').onclick=()=>{if(!HC)return;HC.gave=true;$$('#hcSvg .hcz').forEach(r=>r.classList.add('ok'));hcDraw()};
+$('#hcNext').onclick=()=>{if(!HC)return;const g=GM[HC.list[HC.i].g];HC.found+=HC.f.size;HC.total+=g.hazards.length;if(HC.i<HC.list.length-1){HC.i++;hcLoad();$('#hc').scrollIntoView({behavior:'smooth'});return}hcEnd()};
+function hcEnd(){const sec=Math.round((Date.now()-HC.t0)/1000),pct=HC.total?HC.found/HC.total:0,sv=pct>=.9&&HC.miss<=5?3:pct>=.6?2:1;
+ const b=HB.chal;let nb=false;if(!b||HC.score>b.score){HB.chal={score:HC.score,s:sv,t:sec};hbSave();nb=true}
+ $('#hcStage').classList.add('hidden');$('#hcEnd').classList.remove('hidden');
+ $('#hcEnd').innerHTML=`<div class="score">${star(sv)}　${HC.score} 分</div><p>找到 ${HC.found}／${HC.total} 個危害、失誤 ${HC.miss} 次、提示 ${HC.hint} 次，用時 ${sec} 秒。${nb?'🎉 新的最佳紀錄！':`最佳：${HB.chal.score} 分`}</p><p class="note">這 5 題：${HC.list.map(m=>`<a href="#" data-om="${m.id}">${esc(m.n)}</a>`).join('、')}（點名稱回到工法圖鑑看完整說明）</p>`;
+ $('#hcInfo').textContent=''}
+$('#hcEnd').addEventListener('click',e=>{const a=e.target.closest('[data-om]');if(a){e.preventDefault();openM(a.dataset.om)}});
+$('#hcGo').onclick=hcStart;
+$('#hcInfo').textContent=HB.chal?`最佳紀錄：${HB.chal.score} 分 ${star(HB.chal.s)}`:'';
 const TABS=['methods','cases','hunt','d4','report','jha','src'];
 function tab(t){if(!TABS.includes(t))t='methods';$$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));TABS.forEach(x=>$('#p-'+x).classList.toggle('hidden',x!==t));hunting=t==='hunt';$('#hzLayer').classList.toggle('hidden',!hunting);fig.classList.toggle('hunt',hunting);$('#tip').textContent=hunting?'🎯 點出圖中的危害':'👆 點圖上的構造看工法';if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);if(t==='methods'&&cur)setTimeout(drawStage)}
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b){tab(b.dataset.t);if(b.dataset.t==='hunt')fig.scrollIntoView({behavior:'smooth'})}};
