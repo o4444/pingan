@@ -226,7 +226,19 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
 .jsel select{flex:1 1 240px}
 .jb{min-height:34px;min-width:34px;padding:2px 8px;margin:2px 4px 0 0;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:700 13px "Noto Sans TC",sans-serif;cursor:pointer}.jb:disabled{opacity:.35;cursor:default}.mt .jb{background:#2a3038;color:#ffc400;border-color:#ffc400}.jops{display:flex;flex-wrap:wrap;margin-top:4px}
 .jchips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
-#jhaPrint,#chkPrint,#tbmPrint{display:none}
+#jhaPrint,#chkPrint,#tbmPrint,#hoPrint{display:none}
+@media print{
+ body.ph>*:not(#hoPrint){display:none!important}
+ @page ho{size:A4 portrait;margin:10mm}
+ body.ph #hoPrint{page:ho;display:block!important;color:#000;font:10pt/1.5 "Noto Sans TC",sans-serif}
+ #hoPrint h1{font-size:18pt;margin:0}#hoPrint h2{font-size:12pt;margin:10px 0 4px;border-left:5px solid #f59f00;padding-left:6px}
+ #hoPrint .hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #1b1f24;padding-bottom:4px;margin-bottom:6px}
+ #hoPrint .tag{display:inline-block;border:1px solid #444;border-radius:4px;padding:0 5px;margin-right:4px;font-size:9pt}
+ #hoPrint .fg{border:1px solid #888;border-radius:6px;overflow:hidden;margin:6px 0}#hoPrint .fg svg{display:block;width:100%;height:auto;max-height:78mm}
+ #hoPrint table{border-collapse:collapse;width:100%;table-layout:fixed}#hoPrint th,#hoPrint td{border:1px solid #555;padding:3px 4px;vertical-align:top;text-align:left;font-size:9pt}#hoPrint th{background:#eee}
+ #hoPrint tr{break-inside:avoid}#hoPrint ol,#hoPrint ul{margin:2px 0;padding-left:18px}
+ #hoPrint .ft{margin-top:8px;border-top:1px solid #888;padding-top:4px;font-size:8.5pt;color:#333;display:flex;justify-content:space-between;gap:8px}
+}
 .ck{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .ck .seg{display:flex;gap:4px}.ck .seg button{min-width:52px;min-height:40px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;font:700 14px "Noto Sans TC",sans-serif;cursor:pointer}
 .ck .seg button[aria-pressed=true][data-v=ok]{background:#2f9e44;border-color:#2f9e44;color:#fff}.ck .seg button[aria-pressed=true][data-v=ng]{background:#e03131;border-color:#e03131;color:#fff}.ck .seg button[aria-pressed=true][data-v=na]{background:#868e96;border-color:#868e96;color:#fff}
@@ -362,7 +374,7 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
 <div class="bar"><input type="search" id="q" placeholder="搜尋工法或危害，例如：湧水、墜落、吊籠" aria-label="搜尋工法"></div>
 <div class="tline" id="tline"></div>
 <div class="wb" id="wb">
-<div class="wbh"><div><div class="tags" id="wtags"></div><h3 id="wtitle"></h3><p id="wsub"></p></div><div class="row" style="margin:0"><button class="btn l" id="wprev">‹ 上一個</button><button class="btn l" id="wnext">下一個 ›</button><button class="btn" id="wjha" title="把這個工法的危害帶入 JHA 風險評估表">🧾 加入 JHA</button></div></div>
+<div class="wbh"><div><div class="tags" id="wtags"></div><h3 id="wtitle"></h3><p id="wsub"></p></div><div class="row" style="margin:0"><button class="btn l" id="wprev">‹ 上一個</button><button class="btn l" id="wnext">下一個 ›</button><button class="btn" id="wjha" title="把這個工法的危害帶入 JHA 風險評估表">🧾 加入 JHA</button><button class="btn l" id="wprint" title="把這個工法印成 A4 講義或存 PDF">🖨️ 列印講義</button></div></div>
 <div class="wbg">
 <div><div class="stbar"><button class="chip" id="v3d" aria-pressed="true">立體示意</button><button class="chip" id="v2d" aria-pressed="false">剖面示意</button><span style="flex:1"></span><button class="chip" id="vanim" aria-pressed="false">⏸ 暫停</button><button class="chip" id="vhot" aria-pressed="false">隱藏熱點</button></div>
 <div class="stage" id="stage"><div class="s3" id="s3"><canvas id="iso-3d-canvas" aria-label="施工工法立體示意動畫"></canvas><div id="hot3"></div><span class="hint">↔ 可左右拖曳旋轉</span><span class="schem">施工工法立體示意</span></div><div class="s2 hidden" id="s2"></div><div class="snone hidden" id="snone">這個工法還沒有專屬圖解，危害與對策請看右側與下方。</div></div>
@@ -536,7 +548,7 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
 <h3>其他參考資料</h3>
 <ul id="srcs"></ul>
 </section>
-<p class="note" style="text-align:center;margin:18px 0 0">版本 v7.13（2026-12-23 更新）｜法規最後核對 2026-12-01｜教學示意，非法規符合性判定</p>
+<p class="note" style="text-align:center;margin:18px 0 0">版本 v7.14（2026-12-23 更新）｜法規最後核對 2026-12-01｜教學示意，非法規符合性判定</p>
 </main>
 
 
@@ -3836,6 +3848,21 @@ $('#hcInfo').textContent=HB.chal?`最佳紀錄：${HB.chal.score} 分 ${star(HB.
   if(e.key==='ArrowRight'){$('#wnext').click();e.preventDefault()}else if(e.key==='ArrowLeft'){$('#wprev').click();e.preventDefault()}
   else if(/^[1-9]$/.test(e.key)){const g=GM[(byId[cur]||{}).g];const i=+e.key-1;if(g&&g.hazards[i]){pickHz(i);e.preventDefault()}}});
 }
+/* ===== 工法單頁講義（列印／存 PDF） ===== */
+function hoHTML(m){const g=GM[m.g];let fig='';
+ if(g){fig=(generateMethodSVG(g.id)||extraSVG(g.id)||newSVG(g.id)||'');const hs=g.hazards.map(h=>`<g><circle cx="${h.x}" cy="${h.y}" r="14" fill="#e03131" stroke="#fff" stroke-width="2.5"/><text x="${h.x}" y="${h.y+5}" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">${h.id}</text></g>`).join('');fig=fig.replace('</svg>',hs+'</svg>')}
+ const hz=g?g.hazards:[],cs=C.filter(c=>c.m.includes(m.id)),d=new Date().toLocaleDateString('zh-TW');
+ return `<div class="hd"><div><div style="font-size:9pt">營造施工工法圖解｜工法講義</div><h1>${esc(m.n)}</h1></div><div style="text-align:right;font-size:9pt"><span class="tag">${esc(PH[m.ph]||'')}</span>${+m.tw?'<span class="tag">台灣常用</span>':''}${cs.length?'<span class="tag">有台灣事故案例</span>':''}</div></div>
+ <p style="margin:0 0 4px">${esc(m.s||'')}</p>
+ ${fig?`<div class="fg">${fig}</div><p style="margin:0;font-size:8.5pt;color:#333">圖為施工工法立體／剖面示意，非精確工程模型；紅色數字對應下表危害。</p>`:''}
+ <h2>施工步驟</h2><ol>${(m.st||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+ ${hz.length?`<h2>主要危害與對策</h2><table><colgroup><col style="width:4%"><col style="width:15%"><col style="width:23%"><col style="width:22%"><col style="width:20%"><col style="width:16%"></colgroup><tr><th>#</th><th>危害（風險）</th><th>可能發生</th><th>工程控制</th><th>管理控制</th><th>個人防護</th></tr>${hz.map(h=>`<tr><td><b>${h.id}</b></td><td><b>${esc(h.type)}</b><br>（${esc(h.severity)}）</td><td>${esc(h.scenario)}</td><td>${esc(h.engineering)}</td><td>${esc(h.management)}</td><td>${esc(h.ppe)}</td></tr>`).join('')}</table>`:''}
+ ${(m.k&&m.k.length)?`<h2>重點對策</h2><ul>${m.k.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+ ${(m.law&&m.law.length)?`<h2>法規依據</h2><ul>${m.law.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+ ${cs.length?`<h2>相關台灣事故案例</h2><ul>${cs.map(c=>`<li><b>${esc(c.d)} ${esc(c.t)}</b>：${esc(c.l)}</li>`).join('')}</ul>`:''}
+ <div class="ft"><span>教學示意，非法規符合性判定；條文以全國法規資料庫現行版本為準。</span><span>https://o4444.github.io/pingan/method/　列印日期 ${d}</span></div>`}
+$('#wprint').onclick=()=>{const m=byId[cur];if(!m)return;let el=$('#hoPrint');if(!el){el=document.createElement('div');el.id='hoPrint';document.body.appendChild(el)}el.innerHTML=hoHTML(m);document.body.classList.add('ph');
+ setTimeout(()=>{try{window.print()}catch(e){}document.body.classList.remove('ph')},60)};
 const TABS=['methods','cases','hunt','d4','report','jha','src'];
 function tab(t){if(!TABS.includes(t))t='methods';$$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));TABS.forEach(x=>$('#p-'+x).classList.toggle('hidden',x!==t));hunting=t==='hunt';$('#hzLayer').classList.toggle('hidden',!hunting);fig.classList.toggle('hunt',hunting);$('#tip').textContent=hunting?'🎯 點出圖中的危害':'👆 點圖上的構造看工法';if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);if(t==='methods'&&cur)setTimeout(drawStage)}
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b){tab(b.dataset.t);if(b.dataset.t==='hunt')fig.scrollIntoView({behavior:'smooth'})}};
