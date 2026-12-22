@@ -92,7 +92,7 @@
       order.map(node).join('') + '</div></div>' +
       '<p class="cm-note">每天都能免費練；完整功能單項 100 元／月、全包 200 元／月一次解鎖全部小家教。營造、品管題庫整理中，題目只用官方公告題庫。</p>';
     var foot = document.getElementById('pinganTools');
-    if (foot && foot.parentNode) foot.parentNode.insertBefore(s, foot); else document.body.appendChild(s);
+    if (foot && foot.parentNode) foot.parentNode.insertBefore(s, foot); else { s.style.marginBottom = '110px'; document.body.appendChild(s); } // 頁面最後一塊：留空間給右下角浮動按鈕
     s.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('a[data-k]'); if (!a) return;
       var gc = window.goatcounter, p = 'cmap-' + a.getAttribute('data-k');
