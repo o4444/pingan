@@ -18,7 +18,8 @@
   (function proUi() {
     if (ls.get('pe_pro') !== '1') return;
     const root = document.documentElement; root.classList.add('pg-pro');
-    const msg = ls.get('sync_tok') ? '👑 贊助會員（已綁定帳號）：所有功能都已解鎖，感謝支持！' : '👑 贊助會員：所有功能都已解鎖，感謝支持！';
+    const PP = window.PinganPlan, pe = PP && !PP.life() && PP.exp(PP.HERE);
+    const msg = pe ? `✅ 已開通，有效到 ${new Date(pe).toLocaleDateString('zh-TW')}（到期前再付一次就往後延）` : ls.get('sync_tok') ? '👑 贊助會員（已綁定帳號）：所有功能都已解鎖，感謝支持！' : '👑 贊助會員：所有功能都已解鎖，感謝支持！';
     const st = document.createElement('style'); st.id = 'pg-pro-css';
     st.textContent = `html.pg-pro .ptl-s,html.pg-pro #subnotice,html.pg-pro #spremind,html.pg-pro .foot a[href*="portaly.cc"]{display:none!important}
 html.pg-pro .spon{display:block!important;text-align:center}html.pg-pro .spon>*{display:none!important}html.pg-pro .spon::before{content:${JSON.stringify(msg)};font-weight:700;color:#7a5a00}`;
@@ -84,6 +85,7 @@ html.pg-pro .spon{display:block!important;text-align:center}html.pg-pro .spon>*{
   async function pull() {
     const tok = ls.get('sync_tok'); if (!tok) return 0;
     const j = await call('/sync', { tok, op: 'pull' }).catch(() => null);
+    if (j && j.ok && window.PinganPlan && (j.pro !== undefined || j.plans)) PinganPlan.acct(j); // 方案在別台裝置續費也會同步過來
     if (!j || !j.ok || !j.data) return 0;
     if (String(j.t) === ls.get('sync_t')) return 0;
     const n = applyRemote(parse(j.data) || {}); ls.set('sync_t', String(j.t)); return n;
@@ -97,13 +99,13 @@ html.pg-pro .spon{display:block!important;text-align:center}html.pg-pro .spon>*{
       id = String(id || '').trim(); if (!id) return { ok: false, why: '請輸入贊助編號或解鎖碼' };
       const j = await call('/member', { id, dev: dev(), tok: ls.get('sync_tok') || undefined }).catch((e) => ({ ok: false, why: '連不上同步伺服器（' + (e.message || e) + '）。公司網路可能會擋，請改用手機網路再試' }));
       if (!j.ok) return j;
-      ls.set('sync_tok', j.tok); if (j.pro !== false) ls.set('pe_pro', '1'); if (j.token) ls.set('pe_tok', j.token); ls.set('sync_pro', j.pro === false ? '0' : '1');
+      ls.set('sync_tok', j.tok); if (window.PinganPlan) PinganPlan.acct(j); else { if (j.pro !== false) ls.set('pe_pro', '1'); if (j.token) ls.set('pe_tok', j.token); } ls.set('sync_pro', j.pro === false ? '0' : '1');
       ls.set('sync_id', '…' + id.replace(/\s/g, '').slice(-4)); if (j.g) ls.set('sync_g', '1'); else ls.del('sync_g');
       const n = j.data ? applyRemote(parse(j.data) || {}) : 0; ls.set('sync_t', String(j.t || 0)); ls.del('sync_h');
       await push(true); gc('login', '跨裝置同步登入');
       return { ok: true, merged: n, devices: j.n };
     },
-    logout() { ['sync_tok', 'sync_id', 'sync_t', 'sync_h', 'sync_g', 'sync_pro'].forEach(ls.del); try { window.google && google.accounts.id.disableAutoSelect(); } catch (e) { } gc('logout', '跨裝置同步登出'); },
+    logout() { if (window.PinganPlan) PinganPlan.clear(); ['sync_tok', 'sync_id', 'sync_t', 'sync_h', 'sync_g', 'sync_pro'].forEach(ls.del); try { window.google && google.accounts.id.disableAutoSelect(); } catch (e) { } gc('logout', '跨裝置同步登出'); },
     async del() { const tok = ls.get('sync_tok'); if (tok) await call('/sync', { tok, op: 'delete' }).catch(() => null); PS.logout(); gc('delete', '刪除雲端資料'); },
     push: () => push(true), pull,
     /** Google 登入：已綁定 Google 的贊助者直接登入；已登入的裝置可綁定 Google */
@@ -112,7 +114,7 @@ html.pg-pro .spon{display:block!important;text-align:center}html.pg-pro .spon>*{
       const j = await call('/gauth', tok ? { cred, tok } : { cred, dev: dev() }).catch((e) => ({ ok: false, why: '連不上同步伺服器（' + (e.message || e) + '）。公司網路可能會擋，請改用手機網路再試' }));
       if (!j.ok) return j;
       if (j.linked) { ls.set('sync_g', '1'); gc('glink', '綁定 Google'); return { ok: true, linked: true }; }
-      ls.set('sync_tok', j.tok); if (j.pro !== false) ls.set('pe_pro', '1'); if (j.token) ls.set('pe_tok', j.token); ls.set('sync_pro', j.pro === false ? '0' : '1'); ls.set('sync_id', 'Google'); ls.set('sync_g', '1');
+      ls.set('sync_tok', j.tok); if (window.PinganPlan) PinganPlan.acct(j); else { if (j.pro !== false) ls.set('pe_pro', '1'); if (j.token) ls.set('pe_tok', j.token); } ls.set('sync_pro', j.pro === false ? '0' : '1'); ls.set('sync_id', 'Google'); ls.set('sync_g', '1');
       const n = j.data ? applyRemote(parse(j.data) || {}) : 0; ls.set('sync_t', String(j.t || 0)); ls.del('sync_h');
       await push(true); gc('glogin', 'Google 登入');
       return { ok: true, merged: n, devices: j.n };
@@ -150,6 +152,8 @@ html.pg-pro .spon{display:block!important;text-align:center}html.pg-pro .spon>*{
     },
     /** 解鎖狀態一行字（贊助會員／免費會員） */
     st() {
+      const PP = window.PinganPlan, ps = PP && !PP.life() && PP.status();
+      if (ps) return `<p class="psst" style="font-size:15px;margin:6px 0;padding:6px 10px;background:#eafaf0;border:2px solid #1e9e54;border-radius:8px">${ps}${ls.get('pe_pro') ? '' : '<br><small>這一個小家教不在你的方案裡，可以加購單項或改成全包。</small>'}</p>`;
       return ls.get('pe_pro') ? '<p class="psst" style="font-size:15px;margin:6px 0;padding:6px 10px;background:#fff6d6;border:2px solid #e0b100;border-radius:8px">👑 <b>已解鎖（贊助會員）</b>：所有贊助功能都能用。</p>'
         : '<p class="psst" style="font-size:15px;margin:6px 0;padding:6px 10px;background:#f3f4f7;border:2px solid #c9ced8;border-radius:8px">🙂 <b>目前是免費會員</b>（尚未解鎖）。已贊助的話，在下面 <b>② 上傳截圖</b> 或 <b>③ 輸入贊助碼／支持編號</b>，就會升級並綁定這個帳號。</p>';
     },
@@ -217,7 +221,8 @@ html.pg-pro .spon{display:block!important;text-align:center}html.pg-pro .spon>*{
   //   開通頁裡「確認，前往贊助」（#ugo2／.uconf）與免責聲明的聯絡連結（.udisc）照常；已是贊助會員也照常（加碼贊助）；其餘 Portaly 連結一律先開開通頁。
   const SEG = location.pathname.replace(/index\.html$/, '').split('/').filter(Boolean), SITE = SEG[SEG.length - 1] || 'other';
   const gcp = (path, title) => { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: path + location.pathname, title, event: true }); } catch (e) { } };
-  const SPWHY = '💳 贊助後要<b>回到這一頁上傳 Portaly 感謝信截圖</b>（或輸入支持編號），才會開通贊助會員。請先勾選下方兩項，再按「贊助 200 元解鎖」前往 Portaly。';
+  const SPWHY0 = '💳 贊助後要<b>回到這一頁上傳 Portaly 感謝信截圖</b>（或輸入支持編號），才會開通贊助會員。請先勾選下方兩項，再按「贊助 200 元解鎖」前往 Portaly。';
+  const SPWHY = window.PGT ? PGT('spwhy', SPWHY0) : SPWHY0;
   PS.unlockGo = function () {
     if (typeof window.unlockView === 'function') { window.unlockView(SPWHY); return; }
     location.href = '../oshb/#unlock-' + SITE + '-sp';
@@ -262,8 +267,8 @@ html.pg-pro .spon{display:block!important;text-align:center}html.pg-pro .spon>*{
     b.style.cssText = 'position:sticky;top:0;z-index:9990;background:#14213d;color:#fff;font-size:14px;line-height:1.5;padding:8px 36px 8px 12px;border-bottom:3px solid #f2b705';
 
     b.innerHTML = pro
-      ? `🏅 <b>你是陪考小家教創始會員！</b>12/25 起改為每月訂閱制，<b style="color:#f2b705">已贊助的創始會員不受影響、永久不用月費</b>。謝謝你的支持 🙏`
-      : `📢 <b>陪考小家教 12/25 起改為每月訂閱制（NT$200／月）</b>。12/25 前贊助解鎖＝<b style="color:#f2b705">創始會員，永久不用月費</b>；已贊助的創始會員不受影響。${left ? `（剩 ${left} 天）` : ''} <a href="javascript:void 0" id="subntcgo" style="color:#f2b705;font-weight:700;white-space:nowrap">現在解鎖 →</a>`;
+      ? `🏅 <b>你是陪考小家教創始會員！</b>12/25 起改為方案制（單項 100 元／月、全包 200 元／月），<b style="color:#f2b705">創始會員全部小家教永久免費、不用月費</b>。謝謝你的支持 🙏`
+      : `📢 <b>12/25 起改為方案制：單項 100 元／月、全包 200 元／月（年繳 1,990）</b>。12/25 前贊助解鎖＝<b style="color:#f2b705">創始會員，全部小家教永久不用月費</b>。${left ? `（剩 ${left} 天）` : ''} <a href="javascript:void 0" id="subntcgo" style="color:#f2b705;font-weight:700;white-space:nowrap">現在解鎖 →</a>`;
     const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', '關閉公告');
     x.style.cssText = 'position:absolute;right:6px;top:6px;background:none;border:0;color:#fff;font-size:18px;cursor:pointer';
     x.onclick = () => { ls.set('sync_ntc', day); b.remove(); gc('notice-close', '改制預告關閉'); };

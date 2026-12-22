@@ -97,7 +97,7 @@ function plLawIdx() {
   PL_LAWS.forEach((L, i) => { all.push([L[0], i, 0]); L[1].forEach(a => all.push([a, i, 1])); });
   all.sort((a, b) => b[0].length - a[0].length);
   const map = {}; all.forEach(x => { map[x[0]] = x; });
-  plLawIx = { re: new RegExp('(' + all.map(x => x[0]).join('|') + ')\\s*(?:（[^）]{0,12}）)?\\s*第\\s*([0-9０-９一二三四五六七八九十百零〇]+)\\s*(?:[-－]\\s*([0-9０-９]+)\\s*)?條(?:\\s*之\\s*([0-9０-９一二三四五六七八九十]+))?', 'g'), map };
+  plLawIx = { re: new RegExp('(' + all.map(x => x[0]).join('|') + ')\\s*(?:（[^）]{0,12}）)?\\s*第\\s*([0-9０-９一二三四五六七八九十百零〇]+)\\s*(?:[-－]\\s*([0-9０-９]+)\\s*)?(?:[、，,及和]\\s*[0-9０-９]+(?:[-－][0-9０-９]+)?\\s*)*條(?:\\s*之\\s*([0-9０-９一二三四五六七八九十]+))?', 'g'), map };
   return plLawIx;
 }
 function plCn(s) {

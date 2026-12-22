@@ -213,6 +213,8 @@ main{padding-bottom:250px}
 <section class="series" aria-label="陪考小家教全系列"><h2>📚 陪考小家教・全系列　<small style="font-weight:400;color:#5b6675;font-size:13px">陪你一路考到證照</small></h2><div class="sg"><a class="sc2" href="../oshb/" title="職業安全衛生管理員">🦺 職安乙級</a><a class="sc2" href="../netzero/" title="經濟部 iPAS">🌱 淨零碳規劃管理師</a><a class="sc2" href="../env/" title="環保專責證照">🌏 空水廢毒</a><a class="sc2" href="../ja/" title="職業安全・衛生管理甲級">🏅 甲安／甲衛術科</a><a class="sc2" href="../wem/" title="化學性／物理性因子">🔬 作業環境監測乙級</a><a class="sc2" href="../pe/" title="專技高考 工業安全・職業衛生">🎓 工安／職衛技師</a></div></section>
 <!--SERIES-END-->
 <div class="tutor" id="tutor"><div class="tbub" id="tbub"></div><div class="tcol"><img id="timg" alt="安安老師" title="點我收合／展開"><div class="tsw" id="tsw" role="group" aria-label="選擇老師"><button data-g="f" onclick="setTeacher('f')">👩‍🏫 女老師</button><button data-g="m" onclick="setTeacher('m')">👨‍🏫 男老師</button></div></div></div>
+<script src="../plan.js?v=1"></script>
+<script>window.PGT = window.PGT || function (k, d) { return d == null ? "" : d; };</script>
 <script>
 // ===== 就服乙級陪考：多語題目產生器（純邏輯，無 DOM） =====
 const STR = {};
@@ -2335,7 +2337,7 @@ function driveHome() {
   <h3>作答方式</h3><div class="dvopts">${opt('how', 'ans', p.how, '🎙 開口作答：數字題說數字，選擇題說「A、B、C、D」，或直接說答案內容（例如「3 小時」）')}${opt('how', 'listen', p.how, '👂 只聽不答：念題目、停 3 秒、念答案（搭車、不方便說話時）')}</div>
   <h3>語速</h3><input type="range" id="dvR" min="0.8" max="1.5" step="0.05" value="${p.r}" style="width:100%">
   <h3>每題作答時間（聽到嗶聲後）</h3><select id="dvW" style="font-size:16px;padding:8px;border-radius:8px">${[8, 15, 25, 40].map(x => `<option value="${x}" ${+p.w === x ? 'selected' : ''}>${x} 秒${x === 15 ? '（建議）' : x === 40 ? '（慢慢想）' : ''}</option>`).join('')}</select>
-  <p style="font-size:14px;color:var(--mute)">每題約 20～35 秒。${dvPro() ? '已解鎖：不限題數。' : `免費版每天 ${DV_FREE} 題（約 20 分鐘），今天還剩 <b>${left}</b> 題；贊助 200 元起解鎖後不限，全系列小家教共用。<a href="../oshb/#unlock-${DV_P}">已贊助？上傳截圖或輸入解鎖碼 ›</a>`}${VSR ? '' : '<br>⚠️ 這個瀏覽器不支援語音辨識，會自動用「只聽不答」。建議用 Chrome（Android）或 Safari（iPhone）。'}</p>
+  <p style="font-size:14px;color:var(--mute)">每題約 20～35 秒。${dvPro() ? '已解鎖：不限題數。' : `免費版每天 ${DV_FREE} 題（約 20 分鐘），今天還剩 <b>${left}</b> 題；${PGT('dv', '贊助 200 元起解鎖後不限，全系列小家教共用')}。<a href="../oshb/#unlock-${DV_P}">已贊助？上傳截圖或輸入解鎖碼 ›</a>`}${VSR ? '' : '<br>⚠️ 這個瀏覽器不支援語音辨識，會自動用「只聽不答」。建議用 Chrome（Android）或 Safari（iPhone）。'}</p>
   <div class="row"><button class="btn pri" onclick="driveStart()" ${left ? '' : 'disabled'}>▶ 開始</button><button class="btn" onclick="dvTest()">🔊 測試聲音</button>${left ? '' : '<button class="btn yel" onclick="dvUnlock()">今天額度用完：贊助解鎖</button>'}</div>
   <p id="dvtest" style="font-size:14px"></p><div class="row"><button class="btn" onclick="stuReport('drive')">📊 本週學習報告</button></div>
   <p style="font-size:13px;color:var(--mute)">語音指令：「再念一次」（重聽題目）「等一下」（多給時間想）「不知道」「結束練習」。車用藍牙建議設為媒體音訊；第一次使用請允許麥克風。</p></div>` + foot();
@@ -2468,7 +2470,7 @@ function driveEnd(early, quota) {
   dvGc('drive-end', '行車模式結束');
   let h = `<div class="panel"><h1 style="margin-top:0">🚗 行車模式${quota ? '：今天的免費額度用完了' : '結束'}</h1>${D.n ? `<div class="stat"><div><b>${D.ok}/${D.n}</b><small>答對題數</small></div><div><b>${D.i}</b><small>聽完題數</small></div></div>` : `<p>這次聽了 ${D.i} 題。</p>`}`;
   if (D.wrong.length) h += `<h2>答錯的題目</h2>${dvIsPro() ? '<p style="font-size:14px">已記進「❌ 我的錯題重聽」，下次可以只練這些。</p>' : `<p style="font-size:14px">這些題目已自動記下（目前共 ${dvWN()} 題）。<a href="javascript:void 0" onclick="dvGoUnlock()">🔓 贊助解鎖</a>後可用「我的錯題重聽」只練錯題。</p>`}` + D.wrong.map(w => `<details class="rv"><summary>✘ ${dvStrip(w.q)}</summary><p><b>答案：${w.a}</b></p><p>${w.ex || ''}</p></details>`).join('');
-  if (quota) h += `<p>免費版每天 ${DV_FREE} 題（約 20 分鐘），明天會重新計算。贊助 200 元起解鎖後不限次數，全系列小家教共用同一組解鎖。</p><div class="row"><button class="btn yel" onclick="dvUnlock()">💛 贊助解鎖</button></div>`;
+  if (quota) h += `<p>免費版每天 ${DV_FREE} 題（約 20 分鐘），明天會重新計算。${PGT('dvq', '贊助 200 元起解鎖後不限次數，全系列小家教共用同一組解鎖')}。</p><div class="row"><button class="btn yel" onclick="dvUnlock()">💛 贊助解鎖</button></div>`;
   h += `<div class="row"><button class="btn pri" onclick="driveHome()">再練一回</button><button class="btn ghost" onclick="go('home')">回首頁</button></div></div>` + sponsor() + foot();
   $('#app').innerHTML = h; window.scrollTo(0, 0);
 }

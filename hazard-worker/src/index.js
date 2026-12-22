@@ -26,6 +26,7 @@
  *   MISTRAL_MODELS      預設 mistral-medium-latest,mistral-small-latest（額度每個模型分開算，逗號分隔；off 停用）
  *   GROQ_API_KEY        選填：免費方案，接在 Mistral 之後（只處理文字）
  *   GROQ_MODELS         預設 qwen/qwen3.8-27b,openai/gpt-oss-120b,openai/gpt-oss-20b（off 停用）
+ *   SUB_CUTOFF          方案制開始時間（預設 2026-12-25T00:00:00+08:00）：之後截圖開通依金額給單項 100／全包 200（月）、249／499（3 個月）、1,990（全包 1 年），不再發永久解鎖碼；截圖上日期在這之前的仍算創始會員
  *   PRO_MIN_AMOUNT      技師小家教贊助截圖解鎖的最低金額（預設 100；頁面標示 200 元起，但 100 元截圖照樣通過）
  *   PRO_MAX_DAYS        贊助日期需在幾天內（預設 14）
  *   PRO_RECIPIENT       截圖上需出現的平台／收款者關鍵字，逗號分隔（預設 portaly,o4444,ai宅運用）
@@ -67,7 +68,7 @@
  *                   拍照批改：辨識手寫申論答案照片為文字（提示詞固定在這裡，照片不儲存）
  */
 
-import { PeQuota, FREE_STOP, FREE_USES, isAuthorCode, ipKey, EXAM_DAY_MAX } from "./quota.js";
+import { PeQuota, FREE_STOP, FREE_USES, isAuthorCode, ipKey, EXAM_DAY_MAX, planGrant, planLive } from "./quota.js";
 export { PeQuota };
 
 const DEFAULT_ORIGINS = "https://o4444.github.io";
@@ -431,7 +432,9 @@ async function handle(req, env) {
     try {
       if (unlock) {
         const r = await run(env, stage, p, (t) => !!parseJSON(t));
-        const u = await judgeUnlock(env, parseJSON(r.text), p.b64);
+        const o = parseJSON(r.text) || {}, pm = planMode(env, o); let grant = null;
+        const u = await judgeUnlock(env, o, p.b64, pm ? (amt) => { grant = planGrant(amt, String(body.plan || "")); return grant.err || ""; } : null);
+        if (pm && (u.ok || (u.again && u.oid))) { const v = await planUnlock(env, u, body, grant); await note([v.ok ? "pay" : "payx", "plan"]); return json(v); }
         if (!u.ok && u.again && u.oid) { u.member = u.oid; try { const q = peStub(env); const [th, sg] = String(body.tok || "").split(".");
           if (q && th && sg && sg === (await q.memberSig(th)) && (await q.memberHas(th))) { // 同一張截圖再傳一次＋已登入：把這筆贊助升級到目前帳號
             await q.memberSetPro(th); await q.gSet("id:" + (await memHash(u.oid)), th); u.ok = true; u.again = false; u.upgraded = true; u.token = await issueToken(env); delete u.member; }
@@ -503,7 +506,7 @@ function parseJSON(t) {
   const m = String(t || "").match(/\{[\s\S]*\}/); if (!m) return null;
   try { const o = JSON.parse(m[0]); return o && typeof o === "object" ? o : null; } catch { return null; }
 }
-async function judgeUnlock(env, o, b64) {
+async function judgeUnlock(env, o, b64, pre) {
   const min = parseInt(env.PRO_MIN_AMOUNT || "100", 10) || 100;
   const days = parseInt(env.PRO_MAX_DAYS || "14", 10) || 14;
   const keys = String(env.PRO_RECIPIENT || "portaly,o4444,ai宅運用,ai宅").toLowerCase().split(",").map((s) => s.trim()).filter(Boolean);
@@ -520,8 +523,9 @@ async function judgeUnlock(env, o, b64) {
   if (!d && String(o.order_id || "").replace(/\s/g, "").length < 4) why.push("看不到日期，也看不到贊助編號");
   if (o.suspicious) why.push("截圖疑似經過修改");
   if (why.length) return { ok: false, why };
+  if (pre) { const e = pre(amt); if (e) return { ok: false, why: [e] }; } // 方案制：金額不夠所選方案時先擋下，不算使用次數
   // 防止同一張圖或同一筆訂單重複使用（只存雜湊）
-  const store = peStub(env);
+  const store = peStub(env); let use = 1;
   if (store) {
     let fresh = true;
     try {
@@ -529,6 +533,7 @@ async function judgeUnlock(env, o, b64) {
       const oid = String(o.order_id || "").replace(/\s/g, "");
       if (oid.length >= 4) ks.push("ord:" + (await sha(oid)));
       fresh = await store.claim(ks, Math.max(1, parseInt(env.CLAIM_MAX || "3", 10) || 3));
+      if (typeof fresh === "number") use = fresh;
     } catch { /* 故障時不阻擋 */ }
     if (!fresh) {
       // 同一筆贊助換裝置再傳一次：看得到贊助編號就改用會員同步（最多 5 台裝置），不再發新的解鎖碼
@@ -537,7 +542,7 @@ async function judgeUnlock(env, o, b64) {
       return { ok: false, why: ["這張截圖／這筆贊助已經解鎖過 3 次了，請改輸入當時拿到的解鎖碼或贊助編號"] };
     }
   }
-  return { ok: true, amount: amt, oid: String(o.order_id || "").replace(/\s/g, "").length >= 4 ? String(o.order_id).replace(/\s/g, "") : "" };
+  return { ok: true, amount: amt, use, oid: String(o.order_id || "").replace(/\s/g, "").length >= 4 ? String(o.order_id).replace(/\s/g, "") : "" };
 }
 
 async function sha(s) {
@@ -730,7 +735,7 @@ async function ensureOK(r) {
  *   ACCEPT_DEFAULT_CODES 預設 on；確認沒有贊助者用預設字串的舊碼後可設 off（預設字串在公開程式碼裡，可被偽造） */
 const CODE_ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // 舊碼字元（已不含 0 O 1 I）
 // 2026-12-22 起新發的碼：再去掉容易看錯的 D Q L B 8 S 5 Z 2 G 6 U V（使用者要求避免 O/0 這類字），共 19 個字元
-export const CODE_SAFE = "ACEFHJKMNPRTWXY3479";
+const CODE_SAFE = "ACEFHJKMNPRTWXY3479";
 // 輸入容錯：同一組裡的字元視為相同（0/O/Q/D、1/I/L、8/B、5/S、2/Z、6/G、U/V）
 const CONF = ["O0QD", "I1L", "B8", "S5", "Z2", "G6", "UV"];
 const confK = (ch) => { for (const g of CONF) if (g.includes(ch)) return g[0]; return ch; };
@@ -774,10 +779,38 @@ async function checkCode(env, code) {
 const MEMBER_DEVS = 5, MEMBER_SWAP = 3, MEMBER_MAX = 300000; // 滿 5 台時自動登出最久沒用的那台，30 天內最多 3 次
 const memNorm = (id) => String(id || "").toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1");
 const memHash = async (id) => sha("mem:" + memNorm(id));
+/* 💳 方案制（SUB_CUTOFF 起）：截圖開通依金額給單項／全包的期限，不再發永久解鎖碼；截圖上看得到 12/25 前的付款日期仍算創始會員 */
+const planCut = (env) => Date.parse(env.SUB_CUTOFF || "2026-12-25T00:00:00+08:00") || 0;
+export function planMode(env, o, now = Date.now()) {
+  const cut = planCut(env); if (now < cut) return false;
+  const d = o && o.date ? Date.parse(String(o.date) + "T00:00:00+08:00") : 0;
+  return !(d && d < cut);
+}
+async function planUnlock(env, u, body, grant) {
+  const q = peStub(env); if (!q) return { ok: false, why: ["開通服務暫時無法使用，請稍後再試"] };
+  const [th, sg] = String(body.tok || "").split(".");
+  const me = th && sg && sg === (await q.memberSig(th)) && (await q.memberHas(th)) ? th : null;
+  const oh = u.oid ? await memHash(u.oid) : null;
+  let target = null, granted = null;
+  if (u.ok && u.use === 1 && grant && !grant.err) {
+    target = me || oh;
+    if (!target) return { ok: false, why: ["看不到支持編號：請改傳 Portaly 寄到 Email 的感謝信截圖（有支持編號），或先用 Google 登入再上傳"] };
+    await q.memberPlanAdd(target, grant.key, grant.days, me ? "plan+login" : "plan");
+    if (me && oh) await q.gSet("id:" + oh, me);
+    granted = grant;
+  } else { // 同一筆付款在別台裝置再傳一次：不再延長，只把已開通的方案帶過來
+    const ah = oh && (await q.gGet("id:" + oh));
+    target = (ah && (await q.memberHas(ah)) && ah) || (oh && (await q.memberHas(oh)) && oh) || null;
+    if (!target) return { ok: false, why: ["這筆付款已經用過了，請改用支持編號或 Google 登入同步"] };
+  }
+  const st = (await q.memberPlans(target)) || { pro: false, plans: {} }, live = planLive(st.plans);
+  return { ok: true, plan: true, granted, plans: st.plans, pro: st.pro, member: u.oid || undefined, token: st.pro ? await issueToken(env) : live ? await q.issueExp(live) : undefined };
+}
 async function memberIn(env, q, h, dev) {
   const r = await q.memberLogin(h, dev, MEMBER_DEVS, MEMBER_SWAP);
   if (!r.ok) return { ok: false, full: !!r.full, why: r.full ? `這個帳號已在 ${MEMBER_DEVS} 台裝置登入，30 天內也已自動換過 ${MEMBER_SWAP} 次新裝置。請到頁面最下方「🐞 回報給作者」選「贊助或解鎖問題」，附上贊助編號，作者會幫你重設裝置` : "登入失敗" };
-  return { ok: true, tok: h + "." + (await q.memberSig(h)), data: r.data || null, t: r.t || 0, n: r.n, pro: r.pro, g: await q.gHas(h), token: r.pro ? await issueToken(env) : undefined };
+  const live = planLive(r.plans);
+  return { ok: true, tok: h + "." + (await q.memberSig(h)), data: r.data || null, t: r.t || 0, n: r.n, pro: r.pro, plans: r.plans || {}, g: await q.gHas(h), token: r.pro ? await issueToken(env) : live ? await q.issueExp(live) : undefined };
 }
 /* Google ID token 驗證（Google 官方 tokeninfo 端點會檢查簽章與期限；這裡再核對 aud／iss） */
 const GOOGLE_CLIENT_ID = "1087015336343-662d4os0icf5tag8pn9pv432vl5sppnr.apps.googleusercontent.com";
@@ -879,7 +912,11 @@ async function memberRoute(env, route, b) {
   }
   const [h, sig] = String(b.tok || "").split(".");
   if (!h || !sig || sig !== (await q.memberSig(h))) return { ok: false, why: "請重新輸入贊助編號登入" };
-  if (b.op === "pull") return await q.memberGet(h);
+  if (b.op === "pull") { // 一併回傳方案（在別台裝置續費也會同步過來）
+    const g = await q.memberGet(h), st = await q.memberPlans(h);
+    if (g.ok && st) { g.pro = st.pro; g.plans = st.plans; const live = planLive(st.plans); if (!st.pro && live) g.token = await q.issueExp(live); }
+    return g;
+  }
   if (b.op === "delete") { await q.memberDel(h); return { ok: true }; }
   const data = typeof b.data === "string" ? b.data : "";
   if (!data || data.length > MEMBER_MAX) return { ok: false, why: "學習資料太大" };
