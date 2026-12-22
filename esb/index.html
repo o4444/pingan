@@ -26,6 +26,8 @@ header{background:var(--ink);color:#fff;position:sticky;top:0;z-index:5}
 .logo .tag{background:var(--hi);color:var(--ink);font-size:12px;padding:2px 8px;border-radius:4px;font-weight:900}
 nav{margin-left:auto;display:flex;gap:4px}
 nav button{background:transparent;border:0;color:#c9d1e3;font:inherit;font-weight:500;padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button{white-space:nowrap}
+@media(max-width:560px){nav{margin-left:0;width:100%;overflow-x:auto;gap:2px;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav button{padding:6px 9px;font-size:15px}}
 nav button.on,nav button:hover{background:#ffffff1a;color:#fff}
 .stripe{height:6px;background:repeating-linear-gradient(-45deg,var(--hi) 0 14px,var(--ink) 14px 28px)}
 #fb{scroll-margin-top:80px}
@@ -147,38 +149,6 @@ main{padding-bottom:250px}
 .dvopts{display:grid;gap:8px}.dvopt{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;cursor:pointer}.dvst{font-size:18px;font-weight:900;margin:8px 0}.dvans{min-height:24px;color:var(--mute);margin:8px 0}.dvbox .opt{cursor:default}
 .spon a.spu{background:#f5b700;color:#14213d}
 @media(max-width:430px){nav{gap:0}nav button{padding:6px 7px}}
-#wk .wkmtool{display:flex;gap:12px;align-items:center;padding:8px 12px;border-bottom:1px solid #ddd;font-size:13px;flex-wrap:wrap}
-#wk .wkms{margin-left:auto;border:1px solid #ccc;border-radius:14px;padding:2px 12px;color:#888}
-#wk .wkml{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 12px;border-bottom:1px solid #eee;color:#555}#wk .wkml b{grid-column:1;grid-row:1}#wk .wkml em{grid-column:2;grid-row:1}#wk .wkml span{grid-column:1/-1}
-#wk .wkml span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#wk .wkml small{grid-column:1/-1;color:#888;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#wk .wkml em{font-style:normal;font-size:12px;color:#888;grid-row:1}
-#wk .wkml.un b,#wk .wkml.un span{color:#111;font-weight:700}
-#wk .wkmopen{border-bottom:1px solid #ddd;background:#fff}
-#wk .wkmh{padding:10px 14px;border-bottom:1px solid #eee}
-#wk .wkmb{padding:10px 14px;line-height:1.7}
-#wk .wkmb p{margin:4px 0}
-#wk .wkq{color:#555;border-left:3px solid #ccc;padding-left:8px}
-#wk .wktdh{display:flex;gap:10px;align-items:baseline;padding:14px 16px 6px;font-size:18px}
-#wk .wktdh span{font-size:13px}
-#wk .wktdl{padding:0 10px 40px}
-#wk .wktd{display:flex;gap:10px;align-items:flex-start;padding:10px 6px;border-bottom:1px solid #eee}
-#wk .wktd>div{flex:1}
-#wk .wktd small{display:block;color:#777;margin-top:2px}
-#wk .wktd em{font-style:normal;font-size:12px;color:#c0392b}
-#wk .wktd.done b{color:#999;text-decoration:line-through}
-#wk .wktd.done em{color:#999}
-#wk .wkck{flex:none;width:20px;height:20px;border:2px solid #888;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:#fff;margin-right:6px;vertical-align:-4px}
-#wk .wktd.done>.wkck{background:#2b7de9;border-color:#2b7de9}
-#wk .wkck.sm{width:16px;height:16px;border-width:1px;color:#2b7de9}
-#wk .wksub{margin-top:4px}
-#wk .wksub .wkopt{padding:3px 0}
-#wk .wkgan td:nth-child(3){min-width:0}#wk .wkgan th:last-child{font-size:11px;letter-spacing:-.5px}@media(max-width:600px){#wk .wkgan th:nth-child(3),#wk .wkgan td:nth-child(3){display:none}#wk .wkgan th:last-child{width:38%!important}#wk .wkgt{min-width:110px}}
-#wk .wkgt{display:grid;grid-template-columns:repeat(8,1fr);gap:1px;min-width:150px}
-#wk .wkgt i{height:14px;background:#f1f1f1;font-size:9px;font-style:normal;color:#fff;line-height:14px;overflow:hidden;white-space:nowrap}
-#wk .wkgt i.on{background:#5b8def}
-#wk .wkgt i.on.late{background:#e8a33d}
-#wk .wkgt i.on.ok{background:#4caf50}
 .stucards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:10px 0}
 .stucards div{background:#f5f7fa;border-radius:12px;padding:12px;text-align:center}
 .stucards b{display:block;font-size:28px}
@@ -192,17 +162,12 @@ main{padding-bottom:250px}
 .stulock{position:relative}
 .stublur{filter:blur(5px);pointer-events:none;user-select:none}
 .stulockm{position:absolute;inset:30px 10px auto;background:#fff;border:2px solid #14213d;border-radius:14px;padding:16px;text-align:center;box-shadow:0 8px 30px #0003}
-.wkpick.lock{opacity:.8}
-.wkpick .wklk{font-size:12px;color:#b45309;font-weight:700}
-.wkm-mail{background:#fff}.wkm-mail i{height:10px;margin:5px 8px 0;background:#e9e9e9}.wkm-mail i:first-child{background:#2b5797;height:12px;margin:0}
-.wkm-todo{background:#fff}.wkm-todo i{height:8px;margin:7px 8px 0 26px;background:#e3e3e3;position:relative}.wkm-todo i::before{content:'';position:absolute;left:-18px;top:-2px;width:10px;height:10px;border:1px solid #999;border-radius:50%}
-.wkm-gantt{background:#fff}.wkm-gantt i{height:8px;margin:8px 0 0;background:#5b8def}.wkm-gantt i:nth-child(1){margin-left:10%;width:40%}.wkm-gantt i:nth-child(2){margin-left:30%;width:35%}.wkm-gantt i:nth-child(3){margin-left:50%;width:30%;background:#e8a33d}.wkm-gantt i:nth-child(4){margin-left:20%;width:60%}
 .logo .brand{font-weight:900;letter-spacing:.5px}
 </style>
 </head>
 <body>
 <header><div class="hwrap"><div class="logo" onclick="go('home')">🤝 <b class="brand">陪考小家教</b> <span class="tag" id="logoT">就服乙級</span></div>
-<nav><button data-v="home" onclick="go('home')">練習</button><button data-v="mock" onclick="startMock()">模擬考</button><button data-v="drive" onclick="driveHome();dvGc('nav-drive','導覽列行車模式')">🚗 行車</button><button data-v="tools" onclick="go('tools')">計算工具</button><button data-v="rec" onclick="go('rec')">學習紀錄</button></nav><div id="lsw"></div></div><div class="stripe"></div></header>
+<nav><button data-v="home" onclick="go('home')">練習</button><button data-v="mock" onclick="startMock()">模擬考</button><button data-v="drive" onclick="driveHome();dvGc('nav-drive','導覽列行車模式')">🚗 行車</button><button data-v="work" onclick="wkHome();dvGc('nav-work','導覽列認真工作')">💼 認真工作</button><button data-v="tools" onclick="go('tools')">計算工具</button><button data-v="rec" onclick="go('rec')">學習紀錄</button></nav><div id="lsw"></div></div><div class="stripe"></div></header>
 <main id="app"></main>
 <!--SERIES-START-->
 <!--SERIES-END-->
@@ -614,6 +579,7 @@ Object.assign(STR, {
 "nav.home": ["練習", "Practice", "Ensayo", "Latihan", "Luyện tập", "ฝึกฝน"],
 "nav.mock": ["模擬考", "Mock exam", "Mock exam", "Ujian simulasi", "Thi thử", "สอบจำลอง"],
 "nav.drive": ["🚗 行車", "🚗 Drive", "🚗 Drive", "🚗 Berkendara", "🚗 Lái xe", "🚗 ขับรถ"],
+"nav.work": ["💼 認真工作", "💼 Work mode", "💼 Work mode", "💼 Mode kerja", "💼 Chế độ làm việc", "💼 โหมดทำงาน"],
 "nav.tools": ["計算工具", "Calculators", "Calculator", "Kalkulator", "Công cụ tính", "เครื่องคำนวณ"],
 "nav.rec": ["學習紀錄", "My progress", "Aking progreso", "Progres saya", "Tiến độ", "ความก้าวหน้า"],
 "t.name": ["安安老師", "Teacher An", "Teacher An", "Guru An", "Cô giáo An", "ครูอัน"],
@@ -2484,12 +2450,20 @@ home();
 </script>
 <script src="../tutor/law.js?v=1"></script>
 <script src="../tutor/stat.js?v=1"></script>
-<script src="../tutor/core.js?v=2"></script>
+<script src="../tutor/work.js?v=1"></script>
+<script src="../tutor/core.js?v=3"></script>
 <script>/* 共用模組設定（說明見 tutor/core.js） */
 TT.init({
   P: 'esb', name: '就業服務乙級',
   bank: () => Object.keys(CB).map((k) => [k, 'c_' + k, CB[k]]), miss: ERR.miss,
   tr: (k, i) => (CBT[LANG] && CBT[LANG][k] && CBT[LANG][k][i]) || null, src: (q) => (q.cid != null ? CB[q.unit][q.cid].q : null),
+  work: {
+    sys: '就業服務管理系統', crumb: '業務管理 › 求職求才 › 服務紀錄', form: '求職求才服務紀錄表', no: 'ES-R-0', f: ['受理日期', '服務據點', '承辦人', '辦理項目'], res: ['已完成', '待補件'],
+    file: '服務案件統計', tabs: ['案件清單', '求才職缺', '到期提醒'], meet: '業務檢討會議', chair: '經理', gantt: '案件進度表',
+    from: ['業務組', '求才服務組', '外籍移工服務組', '翻譯組', '行政組', '會計組', '客服組', '經理室'], area: ['一般服務台', '求才服務區', '就業諮詢室', '外籍移工服務組', '北區據點', '中區據點', '南區據點', '徵才活動會場'],
+    job: ['求才需求訪談', '職缺刊登', '履歷篩選', '面試安排', '錄取通知', '徵才活動籌備', '文件翻譯', '送件申請', '接機及入住安排', '健康檢查安排', '到期案件清查', '雇主滿意度電訪', '服務品質檢討'],
+    pool: [['求職登記表', '資料填寫完整', '缺學經歷資料，已通知補件'], ['求才登記表', '職缺條件清楚', '工作地點未填，已電洽雇主'], ['職缺刊登內容', '用語已檢查', '一則用語不妥，已請雇主修正'], ['面試安排', '時間已通知雙方', '一人改期，重新安排'], ['面試結果回報', '雇主已回覆', '兩家尚未回覆，追蹤中'], ['委任契約', '雙方已簽名', '缺一頁附件，已補寄'], ['收費收據', '已開立並存查', '一張抬頭有誤，重開中'], ['聘僱到期清冊', '已逐筆核對', '三件即將到期，已提醒雇主'], ['健康檢查安排', '已預約', '一人未到檢，重新預約'], ['居留證件影本', '已建檔', '一份影本模糊，請對方重傳'], ['宿舍訪視紀錄', '環境良好', '熱水器故障，已請雇主報修'], ['薪資明細翻譯', '已完成', '印尼文版校對中'], ['雇主電話訪問', '已完成', '兩家未接，改日再撥'], ['就業諮詢預約', '時段已確認', '一人取消，釋出時段'], ['職業訓練轉介', '已送出名單', '一人報名表未簽名'], ['個人資料保管', '櫃體已上鎖', '一份文件未歸檔，已收妥'], ['徵才活動攤位', '廠商名單確認', '一家更換聯絡人'], ['公告欄資訊', '已更新', '一張過期公告已撤下']],
+  },
   exam: () => ({
     short: '就服<br>乙級', rule: '學科滿分 100、60 分及格：專業科目 84 分，依官方題庫三個工作項目的題數比例分配（職業介紹與仲介約 68%、招募約 17%、職涯諮詢輔導約 15%；第一項裡的六個單元平均分配）。共同科目 16 分這裡還沒有題目，先用五成估；想練可以到<a href="../oshb/">職安乙級小家教</a>的官方題庫，共同科目是同一份。只估學科，不含術科。',
     papers: [{ t: '學科', pass: 60, secs: ['job', 'mig', 'ei', 'labor', 'equity', 'market'].map((u) => ({ u, w: 9.5 })).concat([{ u: 'recruit', w: 14 }, { u: 'career', w: 13 }, { t: '共同科目', w: 16 }]) }],
