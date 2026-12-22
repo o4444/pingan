@@ -199,7 +199,14 @@ footer.ft{max-width:1080px;margin:0 auto;padding:6px 12px 10px;color:var(--mute)
 <p class="sm mute">依《勞動檢查法》第 26 條與《危險性工作場所審查及檢查辦法》第 2 條（109.07.17 修正）。勾選或填數字，結果會即時顯示。營造工程的丁類請用「營造施工工法圖解」。</p>
 <h3>甲類</h3>
 <label class="q"><input type="checkbox" id="qa1"><span>從事<b>石油產品之裂解反應</b>，以製造石化基本原料（乙烯、丙烯、丁二烯等）</span></label>
-<label class="q"><input type="checkbox" id="qa2"><span>製造、處置、使用<b>危險物、有害物</b>的數量，達《勞動檢查法施行細則》<b>附表一、附表二</b>規定數量<br><span class="sm mute">（數量請對照施行細則附表，各物質不同；不確定就先勾起來，請安衛人員核對）</span></span></label>
+<label class="q"><input type="checkbox" id="qa2"><span>製造、處置、使用<b>危險物、有害物</b>的數量，達《勞動檢查法施行細則》<b>附表一、附表二</b>規定數量<br><span class="sm mute">（可用下方查詢表輸入存量自動判定；表外物質不確定就先勾起來，請安衛人員核對）</span></span></label>
+<details class="box" id="qtBox" style="margin:6px 0 10px"><summary>🔎 查附表一、二規定量（輸入你廠內的最大存量）</summary>
+<p class="sm">輸入同一事業單位、間距 500 公尺以內各工作場所<b>合併</b>的數量（公斤）。任一物質達規定量，就會自動勾選上面的甲類（2）。</p>
+<input id="qtF" placeholder="搜尋物質，例如：氨、氫、過氧化" style="width:100%;margin-bottom:8px">
+<div class="tw"><table id="qtT"></table></div>
+<p class="sm mute">資料：勞動檢查法施行細則第 29 條附表一（危險物）、附表二（有害物，109 年修正版）。間距指連接各工作場所中心點之工作場所內緣距離。表內未列者及「其他中央主管機關指定公告者」請另查；正式判定以全國法規資料庫原表為準。</p>
+</details>
+
 <h3>乙類</h3>
 <label class="q"><input type="checkbox" id="qb1"><span>使用<b>異氰酸甲酯、氯化氫、氨、甲醛、過氧化氫或吡啶</b>，從事<b>農藥原體合成</b></span></label>
 <label class="q"><input type="checkbox" id="qb2"><span><b>爆竹煙火</b>工廠</span></label>
@@ -356,7 +363,7 @@ footer.ft{max-width:1080px;margin:0 auto;padding:6px 12px 10px;color:var(--mute)
 </section>
 </main>
 <div id="hzPrint"></div><div id="jhaPrint"></div><div id="chkPrint"></div><div id="tbmPrint"></div>
-<footer class="ft">化工製程安全圖解 v1.6（2026-12-01）・平安收工 製作</footer>
+<footer class="ft">化工製程安全圖解 v1.7（2026-12-01）・平安收工 製作</footer>
 <!-- pingan-tools start -->
 <style>
 #pinganTools{box-sizing:border-box;max-width:560px;margin:28px auto 0;padding:16px 18px;border-radius:14px;background:#fff;border:1px solid #d8dee6;box-shadow:0 2px 10px rgba(0,0,0,.08);font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#1f2933;line-height:1.5;position:relative;z-index:1;clear:both;text-align:left}
@@ -731,7 +738,7 @@ $('#whz').onclick=()=>{addFrom(cur);tab('hazop')};
 
 /* ===== 甲乙丙判定 ===== */
 function judge(){const v=id=>$('#'+id).checked,n=id=>parseFloat($('#'+id).value)||0;const r=[];
-if(v('qa1'))r.push(['甲','從事石油產品裂解反應製造石化基本原料']);if(v('qa2'))r.push(['甲','危險物、有害物數量達施行細則附表一、二規定']);
+if(v('qa1'))r.push(['甲','從事石油產品裂解反應製造石化基本原料']);if(v('qa2')){const hh=typeof qtHit==='function'?qtHit():[];r.push(['甲','危險物、有害物數量達施行細則附表一、二規定'+(hh.length?'（'+hh.map(q=>q[0]).join('、')+'）':'')])}
 if(v('qb1'))r.push(['乙','使用指定物質從事農藥原體合成']);if(v('qb2'))r.push(['乙','爆竹煙火工廠']);if(v('qb3'))r.push(['乙','火藥類製造工作場所']);
 if(n('qc1')>=500)r.push(['丙','蒸汽鍋爐傳熱面積 '+n('qc1')+' m² ≥ 500']);if(n('qc2')>=150)r.push(['丙','冷凍能力 '+n('qc2')+' 公噸 ≥ 150']);if(n('qc3')>=1000)r.push(['丙','毒性／可燃性／氧氣處理能力 '+n('qc3')+' m³ ≥ 1,000']);if(n('qc4')>=5000)r.push(['丙','其他高壓氣體處理能力 '+n('qc4')+' m³ ≥ 5,000']);
 const near=[];[['qc1',500,'鍋爐傳熱面積'],['qc2',150,'冷凍能力'],['qc3',1000,'毒性可燃處理能力'],['qc4',5000,'其他高壓氣體處理能力']].forEach(([id,t,nm])=>{const x=n(id);if(x>=t*.8&&x<t)near.push(`${nm}已達門檻 ${Math.round(x/t*100)}%，擴充前請先評估`)});
@@ -742,6 +749,16 @@ const ob={甲:'<li>使勞工作業 <b>30 日前</b>向當地勞動檢查機構<b
 丙:'<li>使勞工作業 <b>45 日前</b>申請<b>審查及檢查</b>（格式三＋應審查資料）</li><li>依設施種類檢查（一般高壓氣體、液化石油氣、冷凍用高壓氣體、加氣站、鍋爐設施；附件九至十三）；45 日內通知結果</li><li>合格後依規定重新評估</li>'};
 el.className='res hit';el.innerHTML=`<b style="font-size:18px">可能屬於：${ks.map(k=>`<span class="tag t${k}" style="font-size:15px">${k}類</span>`).join(' ')}</b><ul class="sm">${r.map(x=>`<li>${x[0]}類：${esc(x[1])}</li>`).join('')}</ul>`+ks.map(k=>`<div class="box" style="margin-top:8px"><b>${k}類要做的事</b><ul class="sm" style="margin:4px 0 0;padding-left:18px">${ob[k]}</ul></div>`).join('')+'<p class="sm" style="margin:8px 0 0">📌 勞動檢查法第 26 條：危險性工作場所<b>非經勞動檢查機構審查或檢查合格，不得使勞工在該場所作業</b>。</p>'+(near.length?'<p class="sm" style="color:var(--y)">⚠ '+near.join('；')+'</p>':'')}
 $('#judge').addEventListener('input',judge);
+/* ===== 附表一、二規定量查詢 ===== */
+const QT=[['硝化乙二醇','一',1000],['硝化甘油','一',1000],['硝化纖維（含氮量大於 12.6%）','一',10000],['三硝基苯','一',5000],['三硝基甲苯','一',5000],['三硝基酚','一',5000],['雷汞','一',1000],['疊氮化鉛','一',5000],['史蒂芬酸鉛','一',5000],['重氮硝基酚','一',1000],['過氧化丁酮','一',2000],['過氧化二苯甲醯','一',3000],['過氧化氫','一',5000],['過醋酸','一',5000],['氯酸鈉','一',25000],['環氧丙烷','一',10000],['二硫化碳','一',5000],['丙烯腈','一',20000],['環氧乙烷','一',5000],['乙炔','一',5000],['氫氣','一',5000],['矽甲烷','一',50],
+['黃磷火柴','二',1],['含苯膠糊','二',1],['二氯聯苯胺及其鹽類','二',10],['α-萘胺及其鹽類','二',10],['鄰-二甲基聯苯胺及其鹽類','二',10],['二甲氧基聯苯胺及其鹽類','二',10],['鈹及其化合物','二',10],['四羰化鎳','二',100],['β-丙內酯','二',100],['氯','二',5000],['氰化氫','二',1000],['次乙亞胺','二',500],['磷化氫','二',50],['異氰酸甲酯','二',300],['氟化氫','二',1000],['四甲基鉛','二',1000],['四乙基鉛','二',5000],['氨','二',50000],['氯化氫','二',5000],['二氧化硫','二',1000],['光氣','二',100],['甲醛','二',5000],['丙烯醛','二',150],['臭氧','二',100],['砷化氫','二',50],['溴','二',1000],['溴甲烷','二',2000]];
+let QV=LS('pingan-psm-qty')||{};
+function qtR(){const f=($('#qtF').value||'').trim();$('#qtT').innerHTML='<tr><th>物質</th><th>附表</th><th style="text-align:right">規定量 kg</th><th>你的數量 kg</th><th>判定</th></tr>'+QT.map((q,i)=>[q,i]).filter(([q])=>!f||q[0].includes(f)).map(([q,i])=>{const v=+QV[i]||0,r=v/q[2];return `<tr><td>${q[0]}</td><td>附表${q[1]}</td><td style="text-align:right">${q[2].toLocaleString()}</td><td><input type="number" min="0" inputmode="decimal" data-q="${i}" value="${QV[i]||''}" style="width:110px"></td><td>${v?(r>=1?'<b style="color:var(--r)">達規定量</b>':r>=.8?`<span style="color:var(--y)">接近（${Math.round(r*100)}%）</span>`:`${Math.round(r*100)}%`):''}</td></tr>`}).join('')}
+function qtHit(){return QT.filter((q,i)=>(+QV[i]||0)>=q[2])}
+$('#qtF').addEventListener('input',qtR);
+$('#qtT').addEventListener('change',e=>{const i=e.target.dataset.q;if(i===undefined)return;QV[i]=e.target.value;LS('pingan-psm-qty',QV);qtR();if(qtHit().length&&!$('#qa2').checked){$('#qa2').checked=true}judge()});
+qtR();
+
 
 /* ===== 評估流程、方法、PSM ===== */
 const STEPS=[['界定範圍','先確定是哪一類場所、評估範圍包含哪些製程區（可以單一製程區或合併）。'],['組評估小組','負責人、製程安全評估人員、安衛人員、作業主管、熟悉作業的勞工，五種人缺一不可。'],['蒐集製程安全資訊','化學品危害資訊、流程圖與反應資料、安全上下限、P&ID、防爆區劃分、釋壓設計等（附表一）。'],['初步危害分析','先粗篩：哪些區域有大量易燃、毒性物質，哪裡高溫高壓，挑出「重大潛在危害」。'],['選評估方法','依製程複雜度選：簡單用檢核表／What-if，連續製程常用 HazOp，關鍵設備用 FMEA、FTA。'],['逐節點分析','把製程切成節點，用引導字找偏離、原因、後果、現有防護。'],['風險分級','依公司風險矩陣評估嚴重度與可能性，決定哪些要改善。'],['提出改善對策','依「消除→取代→工程控制→管理→防護具」順序；建議事項要有負責人與期限，否決也要有理由。'],['製作報告送審／報備','依類別準備申請書與附件；甲類每 5 年或製程修改要報備並登錄網站。'],['追蹤與重新評估','追蹤對策完成率；製程修改、5 年到期、發生事故後都要檢討更新。']];
