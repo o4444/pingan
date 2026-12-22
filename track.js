@@ -116,6 +116,7 @@
     } catch (e) {}
   }
   wrap("answer", function () { daily("start"); send("done"); stage = "answer"; });
+  wrap("ttAnswer", function () { daily("start"); send("done"); stage = "answer"; }); // 共用模組 tutor/core.js 的作答
   // 技師／甲安甲衛：本機判斷免費次數用完時也會經過 aiMsg
   wrap("aiMsg", function (e) { if (e && (e.quota === "device" || e.quota === "full")) { daily("quota"); stage = "quota"; } });
   ["unlockView", "proView", "sponsorView"].forEach(function (n) { wrap(n, function () { stage = "unlock"; }); });

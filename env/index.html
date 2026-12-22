@@ -11,6 +11,8 @@
 <meta property="og:image" content="https://o4444.github.io/pingan/env/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>陪考小家教｜環保專責「空水廢毒」</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -2282,6 +2284,14 @@ document.addEventListener('keydown', e => {
 home();
 
 </script>
+<script src="../tutor/law.js?v=1"></script>
+<script src="../tutor/core.js?v=1"></script>
+<script>/* 共用模組設定（說明見 tutor/core.js） */
+TT.init({
+  P: 'env', name: '環保專責空水廢毒',
+  bank: () => [['airL', 'conAirL', CON_AIR_L], ['airT', 'conAirT', CON_AIR_T], ['waterL', 'conWaterL', CON_WATER_L], ['waterT', 'conWaterT', CON_WATER_T], ['wasteL', 'conWasteL', CON_WASTE_L], ['wasteT', 'conWasteT', CON_WASTE_T], ['toxicL', 'conToxicL', CON_TOXIC_L], ['toxicT', 'conToxicT', CON_TOXIC_T]],
+  units: () => certUnits().map(([k]) => k), src: (q) => (q.isCon ? q.stem : null),
+});</script>
 <!-- pingan-tools start -->
 <style>
 #pinganTools{box-sizing:border-box;max-width:560px;margin:28px auto 0;padding:16px 18px;border-radius:14px;background:#fff;border:1px solid #d8dee6;box-shadow:0 2px 10px rgba(0,0,0,.08);font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#1f2933;line-height:1.5;position:relative;z-index:1;clear:both;text-align:left}
