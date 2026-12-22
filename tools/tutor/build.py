@@ -1,11 +1,11 @@
 """產生「共用引擎」的小家教頁面（營造、品管、消防、稽核 11 站）。
 改站名、單元、配分、配色 → 改下面的 SITES，再執行：python3 tools/tutor/build.py（圖示、分享圖另外跑 icons.py）
 改功能 → tutor/site.js；改題目 → tutor/pool/*.js；改完不用重跑這支（除非要換 ?v= 版本號）。
-官方題庫到了：把 PDF 轉成 <站>/bank.js（格式見 tutor/site.js 的 SITE_BANK），重跑這支就會自動載入，題庫會排在單元最前面。
+官方題庫：原稿放 tools/tutor/raw/*.txt（一行一題，格式見檔頭），在下面 BANKS 登記，重跑這支就會轉成 <站>/bank.js 並排在單元最前面。
 """
 import json, os
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-V = 1  # tutor/ 下新檔案的版本號，改了 site.js／lib.js／pool 就加 1
+V = 2  # tutor/ 下新檔案的版本號，改了 site.js／lib.js／pool 就加 1
 BUILD = dict(ink='#4a2c12', hi='#ffb020', hi2='#fff4dc'); QC = dict(ink='#1f3a5f', hi='#6cc5ff', hi2='#e6f5ff')
 FIRE = dict(ink='#5c1414', hi='#ff9a6c', hi2='#fff0ea'); AUDIT = dict(ink='#2b2a5a', hi='#b9a7ff', hi2='#f1edff')
 U = dict(bl=['bl', '📜', '營建法規'], pc=['pc', '📑', '採購與契約'], tr=['tr', '🏛️', '建築技術規則'], dw=['dw', '📐', '圖說與測量'], gt=['gt', '⛏️', '土方與基礎'], rc=['rc', '🧱', '混凝土・鋼筋・模板'],
@@ -68,9 +68,9 @@ SITES = [
   links=[WDA, NLMA, ['建築物室內裝修管理辦法', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0070148', '全文'], LAW], foot=FT + '「共同科目」為技能檢定中心公告題庫。正式考試範圍請以<a href="https://www.wdasec.gov.tw/" target="_blank" rel="noopener">技能檢定中心</a>公告為準，法規以全國法規資料庫現行條文為準。'),
  dict(key='smr', name='營造業工地主任', tag='營造業工地主任', short='工地主任', icon='👷', badge='國土管理署評定考試', og=['營造業工地主任', '法規・契約・施工・職安・應變', '220 小時訓練後的評定考試陪你練'], c=BUILD,
   units=['bl', 'pc', 'gm', 'sf', 'sc', 'qs', 'dw', 'gt', 'rc', 'st', 'el', 'hv'], calc=[C1, C2], tools=['rebar', 'conc', 'evm'],
-  mock=mk(50, 90, dict(bl=7, pc=5, gm=5, sf=8, sc=4, qs=4, dw=2, gt=3, rc=4, st=2, el=2, hv=1, k1=2, k2=1), '評定考試分兩類科，每一類科 60 分及格、不能互相平均；本站混合出題，一回 50 題、90 分鐘。'),
-  exam=ex('工地主任<br>評定', '評定考試分兩類科，各 60 分及格，不能用平均抵補。本站先用一張綜合卷估分，單元比重是估計。', [('綜合', 60, dict(bl=14, pc=10, gm=10, sf=16, sc=8, qs=8, dw=5, gt=6, rc=8, st=4, el=3, hv=2, k1=4, k2=2))]),
-  links=[NLMA, SAFE, PCC, LAW], foot=FT + '評定考試、訓練時數與執業證規定請以<a href="https://www.nlma.gov.tw/" target="_blank" rel="noopener">內政部國土管理署</a>公告為準。'),
+  mock=mk(50, 90, dict(zc=8, zd=8, za=7, zb=7, bl=3, pc=2, gm=2, sf=3, sc=2, qs=2, dw=1, gt=1, rc=1, st=1, k1=1, k2=1), '評定考試分兩類科，每一類科 50 題、60 分及格，不能互相平均。完整模擬考是兩類科混合出題；要照正式考法，請選上面的官方原卷，一次考一個類科。'),
+  exam=ex('工地主任<br>評定', '評定考試分兩類科，各 60 分及格，不能用平均抵補。本站以官方原題為主、加上同範圍的自編題估分，比重是估計。', [('第一類科', 60, dict(zc=35, za=35, gt=8, sf=8, sc=8, k1=6)), ('第二類科', 60, dict(zd=35, zb=35, bl=8, pc=8, rc=6, gm=4, el=2, hv=2))]),
+  links=[NLMA, SAFE, PCC, LAW], foot='題目分兩種：標示「官方原題」的是國土管理署 115 年評定考試試題，答案用官方公告（更正）版、解析為本站自編；其他是作者自編練習題。' + '評定考試、訓練時數與執業證規定請以<a href="https://www.nlma.gov.tw/" target="_blank" rel="noopener">內政部國土管理署</a>公告為準。'),
  dict(key='qcc', name='公共工程品管人員（土木建築）', tag='公共工程品管・土木', short='品管土木', icon='📐', badge='工程會品管訓練', og=['公共工程品管人員', '土木建築｜三級品管・統計・材料試驗', '品管班結訓測驗陪你練'], c=QC,
   units=['qs', 'qt', 'pc', 'gt', 'rc', 'st', 'hv', 'sf'], calc=[['k4', '📈', '品管統計計算', ['sd', 'cv', 'cp', 'cpk', 'ucl', 'fcr']], ['k5', '🧪', '材料試驗與進度', ['fc', 'wc', 'compact', 'rebar', 'evm']]], tools=['cpk', 'evm', 'conc'],
   mock=mk(50, 45, dict(qs=13, qt=7, pc=6, gt=4, rc=7, st=4, hv=2, sf=4, k4=2, k5=1), '結訓測驗為 100 題選擇題、90 分鐘；本站一回 50 題、45 分鐘，節奏相同。'),
@@ -83,16 +83,16 @@ SITES = [
   links=[PCC, SAFE, LAW], foot=FT + '訓練、測驗與回訓規定請以<a href="https://www.pcc.gov.tw/" target="_blank" rel="noopener">行政院公共工程委員會</a>公告為準。'),
  dict(key='fse', name='消防設備士（專技普考）', tag='消防設備士 普考', short='消防士', icon='🧯', badge='專技普通考試', og=['消防設備士', '火災學・消防法規・水化・警報避難', '四科測驗題打底，計算題隨機出題'], c=FIRE,
   units=['ff', 'fl', 'fw', 'fc', 'fa', 'fe'], calc=[['k7', '🔥', '火災學計算', ['lel', 'air', 'vent', 'hrr']], ['k8', '💧', '水與化學系統計算', ['spw', 'hyw', 'head', 'ta', 'co2', 'dry3']], ['k9', '🔔', '警報與避難計算', ['zone', 'det', 'smk', 'ext']]], tools=['fire', 'ext', 'pump'],
-  mock=mk(50, 60, dict(ff=11, fl=9, fw=8, fc=6, fa=7, fe=6, k7=1, k8=1, k9=1), '正式考試四科，各科含申論題與測驗題；本站練的是測驗題與計算題，申論題要另外練寫。'),
+  mock=mk(50, 60, dict(xf=6, xl=6, xw=6, xa=6, ff=6, fl=5, fw=4, fc=3, fa=3, fe=2, k7=1, k8=1, k9=1), '正式考試四科，各科是 2 題申論題（50 分）＋40 題測驗題（每題 1.25 分）；本站練的是測驗題與計算題，申論題要另外練寫。'),
   exam=ex('消防設備士<br>測驗題', '四科平均 60 分及格；及格人數未達全程到考 16% 時，另有依排名錄取的規定（總成績須滿 50 分、無一科零分）。各科含申論題，本站只估測驗題與計算題的部分，科內比重是估計。',
-   [('火災學概要', 60, dict(ff=80, k7=20)), ('消防法規概要', 60, dict(fl=100)), ('水與化學系統概要', 60, dict(fw=45, fc=35, k8=20)), ('警報與避難系統概要', 60, dict(fa=45, fe=40, k9=15))]),
-  links=[MOEX, NFA, FSTD, LAW], foot=FT + '考試科目、題型與及格方式請以<a href="https://www.moex.gov.tw/" target="_blank" rel="noopener">考選部</a>公告為準；設置標準的附表請看全國法規資料庫。'),
+   [('火災學概要', 60, dict(xf=50, ff=40, k7=10)), ('消防法規概要', 60, dict(xl=50, fl=50)), ('水與化學系統概要', 60, dict(xw=50, fw=25, fc=15, k8=10)), ('警報與避難系統概要', 60, dict(xa=50, fa=22, fe=20, k9=8))]),
+  links=[MOEX, NFA, FSTD, LAW], foot='題目分兩種：標示「官方原題」的是考選部 115 年試題，答案用官方公告（更正）版、解析為本站自編；其他是作者自編練習題。' + '考試科目、題型與及格方式請以<a href="https://www.moex.gov.tw/" target="_blank" rel="noopener">考選部</a>公告為準；設置標準的附表請看全國法規資料庫。'),
  dict(key='fsp', name='消防設備師（專技高考）', tag='消防設備師 高考', short='消防師', icon='🚒', badge='專技高等考試', og=['消防設備師', '六科觀念＋計算題打底', '數字背熟，申論題才寫得完整'], c=FIRE,
   units=['ff', 'fl', 'fa', 'fe', 'fw', 'fc'], calc=[['k7', '🔥', '火災學計算', ['lel', 'air', 'vent', 'hrr']], ['k8', '💧', '水與化學系統計算', ['spw', 'hyw', 'head', 'ta', 'co2', 'dry3', 'pump']], ['k9', '🔔', '警報與避難計算', ['zone', 'det', 'smk', 'ext']]], tools=['fire', 'ext', 'pump'],
-  mock=mk(50, 60, dict(ff=9, fl=9, fa=8, fe=8, fw=7, fc=6, k7=1, k8=1, k9=1), '高考以申論與計算為主；本站的選擇題與計算題用來把數字和觀念背熟，申論題要另外練寫。'),
+  mock=mk(50, 60, dict(yl=10, xf=4, xw=5, xa=5, ff=5, fl=5, fa=4, fe=3, fw=3, fc=3, k7=1, k8=1, k9=1), '高考以申論與計算為主，「消防法規」有 40 題測驗題；本站的選擇題與計算題用來把數字和觀念背熟，申論題要另外練寫。'),
   exam=ex('消防設備師<br>觀念', '六科平均 60 分及格；及格人數未達全程到考 10% 時，另有依排名錄取的規定（總成績須滿 50 分、無一科零分）。高考以申論題為主，這裡的分數只代表觀念與計算的熟練度，不是預測考試分數。',
-   [('火災學', 60, dict(ff=70, k7=30)), ('消防法規', 60, dict(fl=100)), ('警報系統', 60, dict(fa=85, k9=15)), ('避難系統', 60, dict(fe=100)), ('水系統', 60, dict(fw=70, k8=30)), ('化學系統', 60, dict(fc=70, k8=30))]),
-  links=[MOEX, NFA, FSTD, LAW], foot=FT + '考試科目、題型與及格方式請以<a href="https://www.moex.gov.tw/" target="_blank" rel="noopener">考選部</a>公告為準；設置標準的附表請看全國法規資料庫。'),
+   [('火災學', 60, dict(ff=70, k7=30)), ('消防法規', 60, dict(yl=50, fl=50)), ('警報系統', 60, dict(fa=85, k9=15)), ('避難系統', 60, dict(fe=100)), ('水系統', 60, dict(fw=70, k8=30)), ('化學系統', 60, dict(fc=70, k8=30))]),
+  links=[MOEX, NFA, FSTD, LAW], foot='題目分兩種：標示「官方原題」的是考選部 115 年試題，答案用官方公告（更正）版、解析為本站自編；其他是作者自編練習題。' + '考試科目、題型與及格方式請以<a href="https://www.moex.gov.tw/" target="_blank" rel="noopener">考選部</a>公告為準；設置標準的附表請看全國法規資料庫。'),
  dict(key='fpm', name='防火管理人（初訓、複訓測驗）', tag='防火管理人', short='防火管理', icon='🚨', badge='初訓・複訓', og=['防火管理人', '消防防護計畫・自衛編組・初期應變', '初訓、複訓測驗前快速複習'], c=FIRE,
   units=['fm', 'fl', 'fe', 'fa', 'ff'], calc=[['k9', '🧮', '數量估算', ['ext', 'det', 'zone']]], tools=['ext'],
   mock=mk(30, 30, dict(fm=14, fl=4, fe=4, fa=3, ff=4, k9=1), '初訓至少 12 小時、複訓至少 6 小時，結訓前要通過測驗；題數與及格標準以訓練機構公告為準，本站以 70 分當練習目標。', 70),
@@ -109,14 +109,39 @@ SITES = [
   exam=ex('ISO 14001<br>觀念', '各訓練機構的考試題型與及格標準不同；本站以 70 分當練習目標，單元比重是估計。', [('觀念測驗', 70, dict(ie=45, ia=33, ig=18, kb=4))]),
   links=[['ISO：14001:2026 改了什麼', 'https://www.iso.org/climate-change/iso-14001-2026', '官方說明（英文）'], ['環境部', 'https://www.moenv.gov.tw/', '環保法規與許可'], LAW], foot=FT + '內容以作者自己的話整理，標準原文請向 ISO 或經濟部標準檢驗局購買。ISO 14001:2026 於 2026 年 4 月 15 日發布，轉版期限以驗證機構公告為準。'),
 ]
+# 官方試題：站 → [(原稿, 來源說明, {單元: (圖示, 單元名稱, 原卷名稱)})]；設備師也放設備士同年試題（科目重疊，拿來打底）
+FSE115 = ('fse115', '考選部 115 年專技普考消防設備士試題', dict(xf=('🏛️', '115 年試題｜火災學概要', '115 年設備士 火災學概要'), xl=('🏛️', '115 年試題｜消防法規概要', '115 年設備士 消防法規概要'),
+  xw=('🏛️', '115 年試題｜水與化學系統概要', '115 年設備士 水與化學系統概要'), xa=('🏛️', '115 年試題｜警報與避難系統概要', '115 年設備士 警報與避難系統概要')))
+BANKS = dict(
+  fse=[FSE115],
+  fsp=[('fsp115', '考選部 115 年專技高考消防設備師試題', dict(yl=('🏛️', '115 年試題｜消防法規', '115 年設備師 消防法規'))),
+       (FSE115[0], FSE115[1], {k: (v[0], v[1].replace('115 年試題', '115 年設備士試題'), v[2]) for k, v in FSE115[2].items()})],
+  smr=[('smr1153', '內政部國土管理署 115 年度第三次工地主任評定考試', dict(zc=('🏛️', '115 年第 3 次｜第一類科', '115 年第 3 次 第一類科'), zd=('🏛️', '115 年第 3 次｜第二類科', '115 年第 3 次 第二類科'))),
+       ('smr1151', '內政部國土管理署 115 年度第一次工地主任評定考試', dict(za=('🏛️', '115 年第 1 次｜第一類科', '115 年第 1 次 第一類科'), zb=('🏛️', '115 年第 1 次｜第二類科', '115 年第 1 次 第二類科')))])
+
+def bank(key):
+    out = []
+    for raw, src, us in BANKS[key]:
+        u, q = None, []
+        for l in open(os.path.join(ROOT, 'tools/tutor/raw', raw + '.txt'), encoding='utf-8'):
+            l = l.strip()
+            if not l or l[0] == '#': continue
+            if l[0] == '@': u = l[1:]; continue
+            p = l.split('|'); assert len(p) == 8 and p[1] in 'ABCD' and len(set(p[3:7])) == 4, l
+            if u in us: q.append([f'{u}-{p[0]}', str('ABCD'.index(p[1]) + 1), *p[2:7], *([p[7]] if p[7] else [])])
+        out.append(dict(src=src, units=[[k, *v] for k, v in us.items()], q=q))
+    return '/* 由 tools/tutor/build.py 產生，原稿在 tools/tutor/raw/ */\nwindow.SITE_BANK = [\n' + ',\n'.join('{"src":%s,"units":%s,"q":[\n%s\n]}' % (json.dumps(b['src'], ensure_ascii=False), json.dumps(b['units'], ensure_ascii=False), ',\n'.join(json.dumps(x, ensure_ascii=False, separators=(',', ':')) for x in b['q'])) for b in out) + '];\n'
+
 POOLS = dict(build='bl pc tr dw gt rc st sc sf gm rn mt'.split(), qc='qs qt el hv'.split(), fire='ff fl fw fc fa fe fm'.split(), iso='ig ia ih ie'.split())
 WORK = {BUILD['ink']: W_BUILD, QC['ink']: W_QC, FIRE['ink']: W_FIRE, AUDIT['ink']: W_AUDIT}
-NOTE = {1: '專業科目為作者自編練習題；共同科目為技能檢定中心公告題庫。', 0: '作者自編練習題，不是官方題庫。'}
+NOTE = {1: '專業科目為作者自編練習題；共同科目為技能檢定中心公告題庫。', 0: '作者自編練習題，不是官方題庫。',
+  'fse': '標示「官方原題」的是考選部 115 年試題與更正後答案；其他為作者自編練習題。', 'fsp': '標示「官方原題」的是考選部 115 年試題與更正後答案；其他為作者自編練習題。',
+  'smr': '標示「官方原題」的是國土管理署 115 年評定考試試題與公告答案；其他為作者自編練習題。'}
 
 def page(s, tail):
     c, k = s['c'], s['key']; url = f'https://o4444.github.io/pingan/{k}/'
-    desc = f"{s['name']}免費陪考網頁：{s['og'][1]}。觀念題、法規數字速記表、隨機計算題、模擬考、行車模式，答錯會告訴你錯在哪。"
-    site = dict(key=k, name=s['name'], intro='', units=[U[x] for x in s['units']], calc=s['calc'], tools=s['tools'], common=s.get('common', 0), mock=s['mock'], links=s['links'], foot=s['foot'])
+    desc = f"{s['name']}免費陪考網頁：{'收錄 115 年官方試題與原卷模擬考；' if k in BANKS else ''}{s['og'][1]}。觀念題、法規數字速記表、隨機計算題、模擬考、行車模式，答錯會告訴你錯在哪。"
+    site = dict(key=k, name=s['name'], intro='收錄 115 年官方試題，也能整份照原卷作答。' if k in BANKS else '', units=[U[x] for x in s['units']], calc=s['calc'], tools=s['tools'], common=s.get('common', 0), mock=s['mock'], links=s['links'], foot=s['foot'])
     pools = [p for p, us in POOLS.items() if any(x in us for x in s['units'])]
     js = ''.join(f'<script src="../tutor/pool/{p}.js?v={V}"></script>\n' for p in pools)
     ex_ = json.dumps(s['exam'], ensure_ascii=False)
@@ -138,7 +163,7 @@ def page(s, tail):
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>陪考小家教｜{s['name']}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="../tutor/site.css?v={V}">
 <style>:root{{--ink:{c['ink']};--hi:{c['hi']};--hi2:{c['hi2']}}}</style>
 </head>
@@ -150,7 +175,7 @@ def page(s, tail):
 <script src="../plan.js?v=1"></script>
 <script>window.PGT = window.PGT || function (k, d) {{ return d == null ? "" : d; }};
 const SITE = {json.dumps(site, ensure_ascii=False)};</script>
-<script src="../tutor/teacher.js?v=1"></script>
+<script src="../tutor/teacher.js?v=2"></script>
 <script src="../tutor/lib.js?v={V}"></script>
 {'<script src="../oshb/bank116.js"></script>' + chr(10) if s.get('common') else ''}{js}<script src="../tutor/pool/calc.js?v={V}"></script>{chr(10) + '<script src="bank.js?v=' + str(V) + '"></script>' if os.path.exists(os.path.join(ROOT, k, 'bank.js')) else ''}
 <script src="../tutor/law.js?v=1"></script>
@@ -160,10 +185,10 @@ const SITE = {json.dumps(site, ensure_ascii=False)};</script>
 <script src="../tutor/social.js?v=1"></script>
 <script src="../tutor/core.js?v=4"></script>
 <script>TT.init({{
-  P: SITE.key, name: SITE.name, note: '{NOTE[s.get('common', 0)]}',
+  P: SITE.key, name: SITE.name, note: '{NOTE.get(s['key']) or NOTE[s.get('common', 0)]}',
   bank: () => SITE.units.filter(([k]) => UNITS[k]).map(([k]) => [k, 'c_' + k, CB[k]]), src: (q) => (q.isCon ? q.stem : null),
   work: {json.dumps(WORK[s['c']['ink']], ensure_ascii=False)},
-  social: {json.dumps(dict([('pass', s['mock']['pass']), ('short', s['name'].split('（')[0]), ('note', NOTE[s.get('common', 0)])]), ensure_ascii=False)},
+  social: {json.dumps(dict([('pass', s['mock']['pass']), ('short', s['name'].split('（')[0]), ('note', NOTE.get(s['key']) or NOTE[s.get('common', 0)])]), ensure_ascii=False)},
   exam: () => ({ex_}),
 }});</script>
 {tail}'''
@@ -173,6 +198,7 @@ def main():
     tail = nz[nz.index('<!-- pingan-fb-card start -->'):]
     for s in SITES:
         d = os.path.join(ROOT, s['key']); os.makedirs(d, exist_ok=True)
+        if s['key'] in BANKS: open(os.path.join(d, 'bank.js'), 'w', encoding='utf-8').write(bank(s['key']))
         open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(page(s, tail))
         m = dict(name='陪考小家教｜' + s['name'], short_name='陪考・' + s['short'], description=s['name'] + '陪考：觀念題庫、數字速記表、今日該複習、口訣閃卡、模擬考、行車模式', start_url='./?src=pwa', scope='./', display='standalone',
                  background_color='#f6f4ee', theme_color=s['c']['ink'], lang='zh-Hant-TW', icons=[dict(src=f'icon-{n}.png', sizes=f'{n}x{n}', type='image/png', purpose='any maskable') for n in (192, 512)])
