@@ -53,6 +53,21 @@ tr:last-child td{border-bottom:0}
 .ai .days{display:flex;gap:6px;align-items:flex-end;height:60px;margin-top:10px}
 .ai .days div{flex:1;background:var(--bar);border-radius:3px 3px 0 0;min-height:2px;position:relative}
 .ai .days span{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:11px;color:var(--muted)}
+.tabs{display:flex;gap:4px;overflow-x:auto;position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.tabs button{flex:1 0 auto;border:0;background:none;color:var(--muted);font-size:15px;padding:8px 10px;border-radius:10px;cursor:pointer;white-space:nowrap}
+.tabs button.on{background:var(--accent);color:#fff;font-weight:700}
+.badge{display:inline-block;min-width:18px;margin-left:4px;padding:0 5px;border-radius:9px;background:#dc2626;color:#fff;font-size:12px;line-height:18px;text-align:center}
+.badge:empty{display:none}
+.kpis.small .kpi .v{font-size:20px}
+details.info{margin-top:8px;font-size:13px;color:var(--muted)}details.info summary{cursor:pointer}details.info p{margin:6px 0 0;line-height:1.6}
+.todo{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:16px}
+.todo a{display:block;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:12px 14px;color:var(--ink);text-decoration:none;font-size:15px}
+.todo a.warn{border-left-color:#dc2626}.todo a b{font-size:22px;display:block}
+@media (max-width:720px){
+  table.tools td.hide-m{display:none}
+  #fnTable td[data-l]{display:inline-block;width:auto;margin-right:12px;font-size:14px}
+  .bar-top a.btn{display:none}
+}
 .foot{color:var(--muted);font-size:13px;margin-top:14px}
 @media (max-width:720px){.hide-m{display:none}}
 .hl{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:16px}
@@ -87,8 +102,7 @@ tr.grp td{background:var(--bg);font-weight:700;font-size:14px}
 </head>
 <body>
 <div class="wrap">
-<h1>📊 我的 AI 工具儀表板</h1>
-<p class="sub">所有工具的流量統計與最新連結｜流量來源：GoatCounter（pingan）・更新時間來源：GitHub</p>
+<h1>📊 陪考小家教儀表板</h1>
 
 <div class="bar-top">
   <div class="seg" id="range">
@@ -97,69 +111,41 @@ tr.grp td{background:var(--bg);font-weight:700;font-size:14px}
     <button data-d="30" class="on">30 天</button>
     <button data-d="0">全部</button>
   </div>
-  <input class="search" id="q" placeholder="搜尋工具…">
   <button class="btn" id="reload">↻ 重新整理</button>
-  <a class="btn" href="https://pingan.goatcounter.com/" target="_blank" rel="noopener">GoatCounter 完整報表 ↗</a>
+  <a class="btn" href="https://pingan.goatcounter.com/" target="_blank" rel="noopener">GoatCounter ↗</a>
 </div>
+
+<nav class="tabs" id="tabs">
+  <button data-t="home" class="on">📌 總覽</button>
+  <button data-t="tools">🧰 工具</button>
+  <button data-t="use">📈 分析</button>
+  <button data-t="ai">🤖 AI</button>
+  <button data-t="bug">🐞 回報<span class="badge" id="bugBadge"></span></button>
+</nav>
 
 <div class="note" id="note"></div>
 
-<section class="hl" id="hl"><h2>👀 一眼看重點</h2><ul id="hlList"><li class="dim">讀取中…</li></ul></section>
-
-<div class="kpis">
-  <div class="kpi"><div class="l">工具數</div><div class="v" id="kTools">–</div></div>
-  <div class="kpi"><div class="l">全站瀏覽（區間）</div><div class="v" id="kTotal">–</div></div>
-  <div class="kpi"><div class="l">工具頁瀏覽合計</div><div class="v" id="kSum">–</div></div>
-  <div class="kpi"><div class="l">贊助點擊（區間）</div><div class="v" id="kSp">–</div></div>
-  <div class="kpi"><div class="l">新使用者（區間）</div><div class="v" id="kNew">–</div></div>
-  <div class="kpi"><div class="l">完成題數（區間）</div><div class="v" id="kDone">–</div></div>
-  <div class="kpi"><div class="l">完成贊助（截圖驗證）</div><div class="v" id="kPay">–</div></div>
-  <div class="kpi"><div class="l">最熱門</div><div class="v" id="kTop" style="font-size:18px">–</div></div>
+<div class="pane" data-p="home">
+  <div class="kpis">
+    <div class="kpi"><div class="l">全站瀏覽</div><div class="v" id="kTotal">–</div></div>
+    <div class="kpi"><div class="l">新使用者</div><div class="v" id="kNew">–</div></div>
+    <div class="kpi"><div class="l">完成題數</div><div class="v" id="kDone">–</div></div>
+    <div class="kpi"><div class="l">完成贊助</div><div class="v" id="kPay">–</div></div>
+  </div>
+  <div class="todo" id="todo"></div>
+  <section class="hl" id="hl"><h2>👀 一眼看重點</h2><ul id="hlList"><li class="dim">讀取中…</li></ul></section>
 </div>
 
-<section class="ai" id="funnel">
-  <h2><span>🧭 使用漏斗與流量來源</span><span class="dim" style="font-size:12px;font-weight:400">埋點 12/13 上線，之後才開始累積</span></h2>
-  <div id="srcBox" class="dim">讀取中…</div>
-  <div style="overflow-x:auto;margin-top:10px"><table class="tools" id="fnTable"><thead><tr>
-    <th>工具</th><th class="num" title="這台裝置第一次開這個工具">新使用者</th><th class="num" title="每台裝置每天算 1 次">每日使用者</th>
-    <th class="num" title="每台裝置每天第一次開始練習">開始練習</th><th class="num" title="選擇題作答一次、AI 批改成功一次各算 1 題">完成題數</th>
-    <th class="num" title="每台裝置每天第一次遇到免費 AI 額度用完">額度用完</th><th class="num">贊助點擊</th>
-  </tr></thead><tbody id="fnRows"></tbody></table></div>
-  <p class="dim" style="font-size:12px;margin:8px 0 0">「完成贊助」＝贊助截圖經 AI 驗證成功的次數（Portaly 沒有提供即時通知，實際入帳請看 Portaly 後台）。流量來源只算每次進站的第一頁，站內互相點進去不算；從平安收工首頁點進各工具的次數看上方表格的「首頁導流」。</p>
-</section>
-
-<section class="ai" id="stay">
-  <h2><span>⏱ 使用時間與離開點</span><select id="stayTool" class="search" style="max-width:260px;flex:0 1 auto;padding:4px 8px"></select></h2>
-  <div id="stayBody" class="dim">讀取中…</div>
-  <p class="dim" style="font-size:12px;margin:8px 0 0">只算畫面開著、有在操作的時間（切到別的 App、閒置超過 5 分鐘不計）。手機切到背景就算離開，之後回來繼續用不會再算一次。點了贊助連結會跳去 Portaly，所以「點了贊助連結」是好的離開。各工具「離開前最後點的按鈕」細節請到 GoatCounter 後台搜尋 t-exitd。</p>
-</section>
-
-<section class="ai" id="ai">
-  <h2><span>🤖 技師小家教 AI 用量（今天）</span><a class="btn" style="padding:2px 10px;font-size:13px" href="https://pingan.mrchenshenhao.workers.dev/usage" target="_blank" rel="noopener">完整用量頁 ↗</a></h2>
-  <div id="aiBody" class="dim">讀取中…</div>
-</section>
-
-<section class="ai" id="bug">
-  <h2><span>🐞 小家教錯誤回報 <b id="bugN"></b></span><span id="bugF" style="font-size:13px"><button class="btn" data-f="0" style="padding:2px 10px">未處理</button> <button class="btn" data-f="all" style="padding:2px 10px">全部</button></span></h2>
-  <div id="bugBody" class="dim">讀取中…</div>
-</section>
-<section class="ai" id="mreset">
-  <h2><span>🔁 重設會員裝置</span></h2>
-  <p class="dim" style="margin:0 0 6px;font-size:14px">學員出現「已在 5 台裝置登入」時用。同一帳號滿 5 台會自動登出最久沒用的那台（30 天內最多 3 次），超過才需要這裡重設。輸入學員的<b>贊助編號（Portaly 感謝信的「支持編號」）或解鎖碼</b>；已綁 Google 的也找得到。重設後學員重新登入即可，學習紀錄不會消失。</p>
-  <input id="mrId" class="search" style="max-width:300px" placeholder="支持編號或解鎖碼" autocomplete="off"> <button class="btn" id="mrGo">重設裝置</button>
-  <div id="mrMsg" class="dim" style="margin-top:6px"></div>
-</section>
-<style>
-.bug{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--card)}
-.bug.done{opacity:.55}.bug .h{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px}
-.bug .t{margin:6px 0;white-space:pre-wrap;font-size:15px}.bug .tag{border-radius:999px;padding:1px 8px;background:#fff4c2;color:#14213d;font-weight:700}
-.bug details{font-size:12px;margin-top:4px}.bug details p{margin:3px 0;word-break:break-all}
-.bug .btn{padding:4px 10px;font-size:13px;margin-left:auto}
-</style>
-
-<div class="chips" id="cats"></div>
-
-<table class="tools">
+<div class="pane" data-p="tools" hidden>
+  <div class="kpis small">
+    <div class="kpi"><div class="l">工具數</div><div class="v" id="kTools">–</div></div>
+    <div class="kpi"><div class="l">工具頁瀏覽合計</div><div class="v" id="kSum">–</div></div>
+    <div class="kpi"><div class="l">贊助點擊</div><div class="v" id="kSp">–</div></div>
+    <div class="kpi"><div class="l">最熱門</div><div class="v" id="kTop" style="font-size:16px">–</div></div>
+  </div>
+  <input class="search" id="q" placeholder="🔍 搜尋工具…" style="width:100%;margin-bottom:10px">
+  <div class="chips" id="cats"></div>
+  <table class="tools">
   <thead><tr>
     <th data-s="name">工具</th>
     <th data-s="views" class="num" title="括號內是與前一期相比的變化">瀏覽次數 ▾</th>
@@ -170,13 +156,56 @@ tr.grp td{background:var(--bg);font-weight:700;font-size:14px}
   </tr></thead>
   <tbody id="rows"></tbody>
 </table>
+  <details class="info"><summary>ℹ️ 欄位說明</summary><p>
+    「瀏覽次數」括號是與前一期相比的變化。「首頁導流」＝平安收工首頁卡片點進來的次數。「贊助點擊」＝贊助按鈕被點的次數（實際付款看 Portaly 後台）。<br>
+    新增工具：在本頁原始碼的 <code>TOOLS</code> 清單加一行。沒有數字時：GoatCounter → Settings → 勾選「Allow adding visitor counts on your website」。</p></details>
+</div>
 
-<p class="foot">
-  ➕ 新增工具：在本頁原始碼的 <code>TOOLS</code> 清單加一行即可。<br>
-  「首頁導流」= 平安收工首頁「其他工具」卡片的點擊事件（tool-xxx）。<br>
-  「贊助點擊」= 該頁贊助按鈕被點的次數（只算點擊，實際贊助請看 Portaly 後台）。<br>
-  沒有數字時：請到 GoatCounter → Settings → 勾選「Allow adding visitor counts on your website」。
-</p>
+<div class="pane" data-p="use" hidden>
+<section class="ai" id="funnel">
+  <h2><span>🧭 使用漏斗與流量來源</span><span class="dim" style="font-size:12px;font-weight:400">埋點 12/13 上線，之後才開始累積</span></h2>
+  <div id="srcBox" class="dim">讀取中…</div>
+  <div style="overflow-x:auto;margin-top:10px"><table class="tools" id="fnTable"><thead><tr>
+    <th>工具</th><th class="num" title="這台裝置第一次開這個工具">新使用者</th><th class="num" title="每台裝置每天算 1 次">每日使用者</th>
+    <th class="num" title="每台裝置每天第一次開始練習">開始練習</th><th class="num" title="選擇題作答一次、AI 批改成功一次各算 1 題">完成題數</th>
+    <th class="num" title="每台裝置每天第一次遇到免費 AI 額度用完">額度用完</th><th class="num">贊助點擊</th>
+  </tr></thead><tbody id="fnRows"></tbody></table></div>
+  <details class="info"><summary>ℹ️ 怎麼算的</summary><p>「完成贊助」＝贊助截圖經 AI 驗證成功的次數（Portaly 沒有提供即時通知，實際入帳請看 Portaly 後台）。流量來源只算每次進站的第一頁，站內互相點進去不算；從平安收工首頁點進各工具的次數看上方表格的「首頁導流」。</p></details>
+</section>
+
+<section class="ai" id="stay">
+  <h2><span>⏱ 使用時間與離開點</span><select id="stayTool" class="search" style="max-width:260px;flex:0 1 auto;padding:4px 8px"></select></h2>
+  <div id="stayBody" class="dim">讀取中…</div>
+  <details class="info"><summary>ℹ️ 怎麼算的</summary><p>只算畫面開著、有在操作的時間（切到別的 App、閒置超過 5 分鐘不計）。手機切到背景就算離開，之後回來繼續用不會再算一次。點了贊助連結會跳去 Portaly，所以「點了贊助連結」是好的離開。各工具「離開前最後點的按鈕」細節請到 GoatCounter 後台搜尋 t-exitd。</p></details>
+</section>
+</div>
+
+<div class="pane" data-p="ai" hidden>
+<section class="ai" id="ai">
+  <h2><span>🤖 技師小家教 AI 用量（今天）</span><a class="btn" style="padding:2px 10px;font-size:13px" href="https://pingan.mrchenshenhao.workers.dev/usage" target="_blank" rel="noopener">完整用量頁 ↗</a></h2>
+  <div id="aiBody" class="dim">讀取中…</div>
+</section>
+</div>
+
+<div class="pane" data-p="bug" hidden>
+<section class="ai" id="bug">
+  <h2><span>🐞 小家教錯誤回報 <b id="bugN"></b></span><span id="bugF" style="font-size:13px"><button class="btn" data-f="0" style="padding:2px 10px">未處理</button> <button class="btn" data-f="all" style="padding:2px 10px">全部</button></span></h2>
+  <div id="bugBody" class="dim">讀取中…</div>
+</section>
+<section class="ai" id="mreset">
+  <h2><span>🔁 重設會員裝置</span></h2>
+  <details class="info" style="margin:0 0 8px"><summary>ℹ️ 什麼時候用</summary><p>學員出現「已在 5 台裝置登入」時用。同一帳號滿 5 台會自動登出最久沒用的那台（30 天內最多 3 次），超過才需要這裡重設。輸入學員的<b>贊助編號（Portaly 感謝信的「支持編號」）或解鎖碼</b>；已綁 Google 的也找得到。重設後學員重新登入即可，學習紀錄不會消失。</p></details>
+  <input id="mrId" class="search" style="max-width:300px" placeholder="支持編號或解鎖碼" autocomplete="off"> <button class="btn" id="mrGo">重設裝置</button>
+  <div id="mrMsg" class="dim" style="margin-top:6px"></div>
+</section>
+<style>
+.bug{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--card)}
+.bug.done{opacity:.55}.bug .h{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px}
+.bug .t{margin:6px 0;white-space:pre-wrap;font-size:15px}.bug .tag{border-radius:999px;padding:1px 8px;background:#fff4c2;color:#14213d;font-weight:700}
+.bug details{font-size:12px;margin-top:4px}.bug details p{margin:3px 0;word-break:break-all}
+.bug .btn{padding:4px 10px;font-size:13px;margin-left:auto}
+</style>
+</div>
 </div>
 
 <script>
@@ -348,6 +377,7 @@ function paySum() {
   }
   return out;
 }
+let fnAll = false;
 const msum = k => rows.reduce((s, r) => s + ((r.m && r.m[k]) || 0), 0);
 function renderFunnel() {
   const names = {fb: "Facebook／IG／Threads", search: "搜尋引擎", line: "LINE", share: "其他分享（Dcard、PTT、X 等）", direct: "直接開啟（書籤、輸入網址、QR）", other: "其他網站"};
@@ -357,15 +387,18 @@ function renderFunnel() {
     box.className = "";
     box.innerHTML = `<b>流量來源</b>（${days === 1 ? "今天" : days ? "近 " + days + " 天" : "全部"}，共 ${fmt(tot)} 次進站）`
       + Object.keys(names).map(k => { const n = SRC[k] || 0, pc = tot ? Math.round(n / tot * 100) : 0;
-        return `<div style="display:flex;align-items:center;gap:8px;margin-top:4px;font-size:14px"><span style="width:15em">${names[k]}</span><div class="meter" style="flex:1;margin:0"><i style="width:${pc}%"></i></div><b style="width:6em;text-align:right">${fmt(n)}（${pc}%）</b></div>`; }).join("");
+        return `<div style="display:flex;align-items:center;gap:8px;margin-top:4px;font-size:14px"><span style="width:min(15em,45%);font-size:13px">${names[k]}</span><div class="meter" style="flex:1;margin:0"><i style="width:${pc}%"></i></div><b style="width:6em;text-align:right">${fmt(n)}（${pc}%）</b></div>`; }).join("");
   }
   const tb = $("#fnRows"); if (!tb) return;
   const list = rows.filter(r => (!catSel || r.cat === catSel)).slice()
     .sort((a, b) => ((b.m && b.m.u) || 0) - ((a.m && a.m.u) || 0));
   const cell = (r, k, lab) => `<td class="num" data-l="${lab}">${r.m && r.m[k] != null ? (r.m[k] ? fmt(r.m[k]) : '<span class="dim">0</span>') : "…"}</td>`;
-  tb.innerHTML = list.map(r => `<tr><td class="name">${r.name}<span class="tag">${r.cat}</span></td>
+  const more = list.length > 6 && !fnAll;
+  tb.innerHTML = (more ? list.slice(0, 6) : list).map(r => `<tr><td class="name">${r.name}<span class="tag">${r.cat}</span></td>
     ${cell(r, "new", "新使用者")}${cell(r, "u", "每日使用者")}${cell(r, "start", "開始練習")}${cell(r, "done", "完成題數")}${cell(r, "quota", "額度用完")}
     <td class="num" data-l="贊助點擊">${r.sponsor ? `<b class="up">${fmt(r.sponsor)}</b>` : '<span class="dim">0</span>'}</td></tr>`).join("");
+  tb.insertAdjacentHTML("beforeend", list.length > 6 ? `<tr><td colspan="7" style="text-align:center"><button class="btn" id="fnMore">${more ? `顯示全部 ${list.length} 個工具 ▾` : "收起 ▴"}</button></td></tr>` : "");
+  const fm = $("#fnMore"); if (fm) fm.onclick = () => { fnAll = !fnAll; renderFunnel(); };
   const ps = paySum();
   $("#kNew").textContent = fmt(msum("new"));
   $("#kDone").textContent = fmt(msum("done"));
@@ -422,6 +455,7 @@ async function loadStay() {
 let stayHL = null;
 
 // ====== 一眼看重點 ======
+const capList = (arr, n) => arr.length > n ? arr.slice(0, n).join("、") + ` 等 ${arr.length} 個` : arr.join("、");
 function renderHL() {
   const ul = $("#hlList"); if (!ul) return;
   if (rows.some(r => r.loading)) { ul.innerHTML = '<li class="dim">讀取中…</li>'; return; }
@@ -441,9 +475,9 @@ function renderHL() {
     if (dn && dn.d < 0) items.push(`📉 減少最多：<b>${dn.r.name}</b> <span class="down">−${fmt(-dn.d)} 次</span>`);
   }
   const zero = rows.filter(r => r.views === 0);
-  items.push(zero.length ? `😴 ${per}沒人開過：${zero.map(r => r.name).join("、")}` : `✅ 每個工具${per}都有人用`);
+  items.push(zero.length ? `😴 ${per}沒人開過：${capList(zero.map(r => r.name), 4)}` : `✅ 每個工具${per}都有人用`);
   const sp = rows.filter(r => r.sponsor > 0);
-  items.push(sp.length ? `💰 贊助按鈕被點 <b>${fmt(sp.reduce((s, r) => s + r.sponsor, 0))}</b> 次：${sp.map(r => r.name + " " + r.sponsor).join("、")}（實際贊助請看 Portaly）` : `💰 ${per}沒有人點贊助按鈕`);
+  items.push(sp.length ? `💰 贊助按鈕被點 <b>${fmt(sp.reduce((s, r) => s + r.sponsor, 0))}</b> 次：${capList(sp.slice().sort((a, b) => b.sponsor - a.sponsor).map(r => r.name + " " + r.sponsor), 3)}（實際贊助請看 Portaly）` : `💰 ${per}沒有人點贊助按鈕`);
   {
     const ps = paySum();
     items.push(`🧭 漏斗：新使用者 <b>${fmt(msum("new"))}</b> → 開始練習 <b>${fmt(msum("start"))}</b> 人次 → 完成 <b>${fmt(msum("done"))}</b> 題 → 額度用完 <b>${fmt(msum("quota"))}</b> 人次 → 贊助點擊 <b>${fmt(rows.reduce((s, r) => s + (r.sponsor || 0), 0))}</b> → 完成贊助 <b>${ps ? fmt(ps.pay) : "–"}</b>`);
@@ -454,7 +488,7 @@ function renderHL() {
   if (stayHL) items.push(`⏱ ${stayHL.name}估計平均使用 <b>${stayHL.avg}</b>${stayHL.worst ? `，最多人在「<b>${stayHL.worst}</b>」離開` : ""}`);
   if (AIJ) items.push(`🤖 技師 AI 今天已用 <b>${fmt(AIJ.used)}</b> 次${AIJ.stop ? `，免費學員還能用約 <b class="${AIJ.left ? "up" : "down"}">${fmt(AIJ.left)}</b> 題` : ""}${AIJ.engines ? (c => `；免費 AI 容量估計還剩 <b>${fmt(c.known)}</b> 次${c.open ? `（另有 ${c.open} 個備援）` : ""}${c.list.some(x => x.hit) ? `，<span class="down">${c.list.filter(x => x.hit).map(x => engLabel(x.n)).join("、")} 今天撞到上限</span>` : ""}`)(capInfo(AIJ)) : ""}`);
   const upd = rows.filter(r => r.commit && Date.now() - new Date(r.commit.date) < 7 * 864e5);
-  if (upd.length) items.push(`🛠 最近 7 天有更新：${upd.map(r => r.name).join("、")}`);
+  if (upd.length) items.push(`🛠 最近 7 天有更新：${capList(upd.map(r => r.name), 4)}`);
   ul.innerHTML = items.map(x => `<li>${x}</li>`).join("");
 }
 
@@ -519,6 +553,29 @@ document.addEventListener("click", e => {
 
 load().then(loadCommits);
 loadStay();
+
+// ====== 分頁 ======
+function showTab(t) {
+  if (!document.querySelector(`.pane[data-p="${t}"]`)) t = "home";
+  document.querySelectorAll(".pane").forEach(p => p.hidden = p.dataset.p !== t);
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+  try { localStorage.setItem("dash-tab", t); } catch (e) {}
+  if (location.hash.slice(1) !== t) history.replaceState(null, "", "#" + t);
+}
+$("#tabs").addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if (b) { showTab(b.dataset.t); scrollTo({top: 0}); } });
+document.addEventListener("click", e => { const a = e.target.closest("a[data-go]"); if (a) { e.preventDefault(); showTab(a.dataset.go); scrollTo({top: 0}); } });
+showTab(location.hash.slice(1) || (() => { try { return localStorage.getItem("dash-tab"); } catch (e) { return ""; } })() || "home");
+// 總覽的「待處理」卡片：未處理回報、AI 免費額度、使用時間
+function renderTodo() {
+  const box = $("#todo"); if (!box) return;
+  const open = BUGS.filter(b => !b.st).length;
+  $("#bugBadge").textContent = open || "";
+  const c = [];
+  c.push(open ? `<a href="#bug" data-go="bug" class="warn"><b>${open}</b>筆錯誤回報待處理 →</a>` : `<a href="#bug" data-go="bug"><b>0</b>筆錯誤回報待處理 👍</a>`);
+  if (AIJ && AIJ.stop) c.push(`<a href="#ai" data-go="ai" class="${AIJ.left ? "" : "warn"}"><b>${fmt(AIJ.left)}</b>題：免費學員今天還能 AI 批改 →</a>`);
+  c.push(`<a href="#use" data-go="use"><b>${stayHL ? stayHL.avg : "…"}</b>平均使用時間${stayHL && stayHL.worst ? `，最多人在「${stayHL.worst}」離開` : ""} →</a>`);
+  box.innerHTML = c.join("");
+}
 
 // ====== 技師小家教 AI 用量（Cloudflare Worker /usage?format=json）======
 const AI_API = "https://pingan.mrchenshenhao.workers.dev/usage?format=json&days=60";
@@ -717,6 +774,7 @@ loadBugs(); setInterval(() => loadBugs(), 120000);
 loadAI(); setInterval(loadAI, 60000);
 $("#reload").addEventListener("click", loadAI);
 $("#reload").addEventListener("click", () => loadBugs());
+renderTodo(); setInterval(renderTodo, 3000);
 </script>
 </body>
 </html>
