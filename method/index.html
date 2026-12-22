@@ -200,6 +200,7 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
 .jmx{border-collapse:collapse;font-size:13px}.jmx td,.jmx th{border:1px solid var(--line);padding:6px 8px;text-align:center}
 .jsel{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
 .jsel select{flex:1 1 240px}
+.jb{min-height:34px;min-width:34px;padding:2px 8px;margin:2px 4px 0 0;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:700 13px "Noto Sans TC",sans-serif;cursor:pointer}.jb:disabled{opacity:.35;cursor:default}.mt .jb{background:#2a3038;color:#ffc400;border-color:#ffc400}.jops{display:flex;flex-wrap:wrap;margin-top:4px}
 .jchips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
 #jhaPrint,#chkPrint{display:none}
 .ck{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
@@ -429,7 +430,7 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
 
 <section class="band hidden" id="p-jha">
 <h2>JHA／施工風險評估表</h2>
-<p class="lead">選工法，就會帶入施工步驟、危害、情境和三級對策。你只要依現場調整可能性、嚴重度、現有措施和負責人，就能列印成 A4 橫式，或複製貼到 Word／Excel。資料只存在你這台裝置的瀏覽器。</p>
+<p class="lead">選工法，就會帶入施工步驟、危害、情境和三級對策。每列可用 ▲ 上移、✕ 刪除（按兩次確認），也能在工法標題列「＋ 自訂一列」補上現場特有的危害；誤刪的預設列可按「↺ 還原」。你只要依現場調整可能性、嚴重度、現有措施和負責人，就能列印成 A4 橫式，或複製貼到 Word／Excel。資料只存在你這台裝置的瀏覽器。</p>
 <p class="note">依據：職業安全衛生法第 5 條第 2 項（設計或施工規劃階段實施風險評估）、營造安全衛生設施標準第 6 條（作業前實施危害調查、評估並列入施工計畫）。表格欄位參考職安署〈營造工程風險評估技術指引〉的思路簡化，對策依「消除 → 降低 → 工程控制 → 管理控制 → 個人防護具」順序填寫。風險矩陣是 4×4 教學示範，正式評估請改用公司或業主規定的矩陣。</p>
 <div class="panel">
 <div class="jinfo">
@@ -475,7 +476,7 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
 <h3>其他參考資料</h3>
 <ul id="srcs"></ul>
 </section>
-<p class="note" style="text-align:center;margin:18px 0 0">版本 v7.8（2026-12-01 更新）｜法規最後核對 2026-12-01｜教學示意，非法規符合性判定</p>
+<p class="note" style="text-align:center;margin:18px 0 0">版本 v7.9（2026-12-22 更新）｜法規最後核對 2026-12-01｜教學示意，非法規符合性判定</p>
 </main>
 
 
@@ -3593,6 +3594,10 @@ return (m.h||[]).map((h,i)=>({type:hn(h),sev:'高',sc:h[1]||'',e:'',mg:(m.k||[])
 function jGuess(steps,h){const hb=bg(h.type+h.sc);let best=0,bi=0;steps.forEach((st,i)=>{let n=0;bg(st).forEach(x=>{if(hb.has(x))n++});if(n>best){best=n;bi=i}});return bi}
 function jRow(mid,i){const k=mid+'-'+i;if(!J.rows[k]){const m=byId[mid],h=jHz(m)[i],S=sev2S(h.sev);J.rows[k]={st:jGuess(jSteps(m),h),cur:'',s:S,p:3,add:[h.e&&'【工程】'+h.e,h.mg&&'【管理】'+h.mg,h.pp&&'【防護具】'+h.pp].filter(Boolean).join('\n'),s2:S,p2:S>=4?1:2,own:'',due:''}}return J.rows[k]}
 function jOpt(n,v,lab){let o='';for(let i=1;i<=4;i++)o+=`<option value="${i}"${+v===i?' selected':''}>${i}${lab?' '+lab[i].split('（')[0]:''}</option>`;return o}
+const jIsC=k=>/-c\d+$/.test(k);
+function jOrd(id){J.order=J.order||{};if(!J.order[id])J.order[id]=jHz(byId[id]).map((_,i)=>id+'-'+i);return J.order[id]}
+function jGet(id,k){return jIsC(k)?J.rows[k]:jRow(id,+k.slice(id.length+1))}
+function jMeta(id,k){const m=byId[id],r=jGet(id,k);if(jIsC(k))return{c:1,step:r.stx||'',type:r.ty||'',sc:r.sc||''};const z=jHz(m)[+k.slice(id.length+1)],st=jSteps(m);return{c:0,step:(+r.st+1)+'. '+st[r.st],type:z.type,sc:z.sc}}
 function drawJHA(){
  $('#jpick').innerHTML='<option value="">— 選擇工法（依施工階段）—</option>'+PH.map((ph,pi)=>`<optgroup label="${esc(ph)}">${M.filter(m=>m.ph===pi).map(m=>`<option value="${m.id}"${J.ids.includes(m.id)?' disabled':''}>${esc(m.n)}</option>`).join('')}</optgroup>`).join('');
  $('#jchips').innerHTML=J.ids.length?J.ids.map(id=>`<button class="chip" data-jdel="${id}" aria-label="移除 ${esc(byId[id].n)}">${esc(byId[id].n)} ✕</button>`).join(''):'<span class="note">還沒有加入工法。可在上方選擇，或在工法圖鑑按「🧾 加入 JHA」。</span>';
@@ -3600,22 +3605,32 @@ function drawJHA(){
  let mx='<tr><th>S＼P</th>'+[1,2,3,4].map(p=>`<th>${p} ${JS_P[p]}</th>`).join('')+'</tr>';for(let S=4;S>=1;S--)mx+=`<tr><th style="text-align:left">${S} ${JS_S[S]}</th>`+[1,2,3,4].map(p=>`<td>${rkTag(S*p)}</td>`).join('')+'</tr>';$('#jmx').innerHTML=mx;
  if(!J.ids.length){$('#jwrap').innerHTML='';return}
  let n=0,h='<table class="jt"><thead><tr><th>#</th><th style="min-width:150px">作業步驟</th><th style="min-width:110px">危害類型</th><th style="min-width:200px">危害情境／可能後果</th><th style="min-width:170px">現有控制措施</th><th>初始 S／P</th><th>初始風險</th><th style="min-width:260px">降低風險對策（消除→工程→管理→防護具）</th><th>殘餘 S／P</th><th>殘餘風險</th><th style="min-width:120px">負責人／期限</th></tr></thead><tbody>';
- J.ids.forEach(id=>{const m=byId[id],st=jSteps(m),hz=jHz(m);h+=`<tr><td colspan="11" class="mt">${esc(m.n)}　<small style="font-weight:400;color:#ddd">${hz.length} 項危害</small></td></tr>`;
-  hz.forEach((z,i)=>{const r=jRow(id,i),k=id+'-'+i;n++;
-   h+=`<tr data-jk="${k}"><td>${n}</td><td><select data-f="st" aria-label="作業步驟">${st.map((x,j)=>`<option value="${j}"${r.st==j?' selected':''}>${j+1}. ${esc(x)}</option>`).join('')}</select></td><td><b>${esc(z.type)}</b></td><td>${esc(z.sc)}</td>`+
-   `<td><textarea data-f="cur" placeholder="現場已有的護欄、許可、檢點…">${esc(r.cur)}</textarea></td>`+
+ J.ids.forEach(id=>{const m=byId[id],st=jSteps(m),hz=jHz(m),O=jOrd(id),del=hz.length-O.filter(k=>!jIsC(k)).length;
+  h+=`<tr><td colspan="11" class="mt">${esc(m.n)}　<small style="font-weight:400;color:#ddd">${O.length} 列</small> <button class="jb" data-jnew="${id}" type="button">＋ 自訂一列</button>${del?`<button class="jb" data-jres="${id}" type="button">↺ 還原刪除的 ${del} 列</button>`:''}</td></tr>`;
+  O.forEach((k,pos)=>{const r=jGet(id,k),c=jIsC(k);n++;
+   h+=`<tr data-jk="${k}" data-jid="${id}"><td>${n}<div class="jops"><button class="jb" data-jup="${pos}" type="button" aria-label="上移這列"${pos?'':' disabled'}>▲</button><button class="jb" data-jrm="${pos}" type="button" aria-label="刪除這列">✕</button></div></td>`;
+   if(c)h+=`<td><input data-f="stx" placeholder="作業步驟" value="${esc(r.stx||'')}" style="width:100%"></td><td><input data-f="ty" placeholder="危害類型" value="${esc(r.ty||'')}" style="width:100%"></td><td><textarea data-f="sc" placeholder="危害情境／可能後果">${esc(r.sc||'')}</textarea></td>`;
+   else{const z=hz[+k.slice(id.length+1)];h+=`<td><select data-f="st" aria-label="作業步驟">${st.map((x,j)=>`<option value="${j}"${r.st==j?' selected':''}>${j+1}. ${esc(x)}</option>`).join('')}</select></td><td><b>${esc(z.type)}</b></td><td>${esc(z.sc)}</td>`}
+   h+=`<td><textarea data-f="cur" placeholder="現場已有的護欄、許可、檢點…">${esc(r.cur)}</textarea></td>`+
    `<td><div class="sp"><select data-f="s" aria-label="初始嚴重度">${jOpt(4,r.s)}</select><select data-f="p" aria-label="初始可能性">${jOpt(4,r.p)}</select></div></td><td data-o="r1">${rkTag(r.s*r.p)}</td>`+
    `<td><textarea data-f="add" style="min-height:120px">${esc(r.add)}</textarea></td>`+
    `<td><div class="sp"><select data-f="s2" aria-label="殘餘嚴重度">${jOpt(4,r.s2)}</select><select data-f="p2" aria-label="殘餘可能性">${jOpt(4,r.p2)}</select></div></td><td data-o="r2">${rkTag(r.s2*r.p2)}</td>`+
    `<td><input data-f="own" placeholder="負責人" value="${esc(r.own)}" style="width:100%;margin-bottom:4px"><input data-f="due" type="date" value="${esc(r.due)}" style="width:100%"></td></tr>`})});
  $('#jwrap').innerHTML=h+'</tbody></table>';
 }
-function jFlat(){const out=[];let n=0;J.ids.forEach(id=>{const m=byId[id],st=jSteps(m);jHz(m).forEach((z,i)=>{const r=jRow(id,i);n++;out.push([n,m.n,(+r.st+1)+'. '+st[r.st],z.type,z.sc,r.cur,r.s,r.p,r.s*r.p+' '+RKN[rkLv(r.s*r.p)],r.add,r.s2,r.p2,r.s2*r.p2+' '+RKN[rkLv(r.s2*r.p2)],r.own,r.due])})});return out}
+function jFlat(){const out=[];let n=0;J.ids.forEach(id=>{const m=byId[id];jOrd(id).forEach(k=>{const r=jGet(id,k),q=jMeta(id,k);n++;out.push([n,m.n,q.step,q.type,q.sc,r.cur,r.s,r.p,r.s*r.p+' '+RKN[rkLv(r.s*r.p)],r.add,r.s2,r.p2,r.s2*r.p2+' '+RKN[rkLv(r.s2*r.p2)],r.own,r.due])})});return out}
+$('#jwrap').addEventListener('click',e=>{const b=e.target.closest('.jb');if(!b)return;
+ if(b.dataset.jnew){const id=b.dataset.jnew,k=id+'-c'+Date.now();J.rows[k]={stx:'',ty:'',sc:'',cur:'',s:3,p:3,add:'',s2:3,p2:2,own:'',due:''};jOrd(id).push(k);jSave();drawJHA();const t=$(`tr[data-jk="${k}"] input`);if(t)t.focus();return}
+ if(b.dataset.jres){const id=b.dataset.jres,O=jOrd(id);jHz(byId[id]).forEach((_,i)=>{const k=id+'-'+i;if(!O.includes(k))O.push(k)});jSave();drawJHA();return}
+ const tr=b.closest('tr[data-jid]');if(!tr)return;const id=tr.dataset.jid,O=jOrd(id);
+ if(b.dataset.jup){const i=+b.dataset.jup;if(i>0){[O[i-1],O[i]]=[O[i],O[i-1]];jSave();drawJHA()}return}
+ if(b.dataset.jrm){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='確定刪除？';setTimeout(()=>{if(b.isConnected){b.dataset.ok='';b.textContent='✕'}},3000);return}
+  const k=O.splice(+b.dataset.jrm,1)[0];if(jIsC(k))delete J.rows[k];jSave();drawJHA()}});
 const JHEAD=['#','工法','作業步驟','危害類型','危害情境／可能後果','現有控制措施','S','P','初始風險','降低風險對策','殘餘S','殘餘P','殘餘風險','負責人','完成期限'],JPH=['#','工法','作業步驟','危害類型','危害情境／可能後果','現有措施','S','P','初始','降低風險對策','S','P','殘餘','負責人','期限'],JW=[3,4,9,7,17,9,3,3,5,19,3,3,5,5,6];
 function jTable(){const i=J.info;return `<h2>施工風險評估表（JHA）</h2><p>工程名稱：${esc(i.name||'')}　作業地點：${esc(i.loc||'')}　評估日期：${esc(i.date||'')}</p><table style="table-layout:fixed"><colgroup>${JW.map(w=>`<col style="width:${w}%">`).join('')}</colgroup><thead><tr>${JPH.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${jFlat().map(r=>`<tr>${r.map(c=>`<td>${esc(c).replace(/\n/g,'<br>')}</td>`).join('')}</tr>`).join('')}</tbody></table><p style="margin-top:6px;font-size:9pt">風險 R＝S×P（4×4 示範矩陣）：1～2 低、3～4 中、6～8 高、9～16 極高。S：1 輕微 2 中度 3 嚴重 4 重大；P：1 極少 2 偶爾 3 可能 4 經常。</p><table style="margin-top:10px"><tr><td style="height:46px;width:33%">評估人員：${esc(i.who||'')}</td><td style="width:33%">審核：${esc(i.chk||'')}</td><td>核准：</td></tr></table>`}
 function jAdd(id){if(!id||!byId[id]||J.ids.includes(id))return;J.ids.push(id);jSave();drawJHA()}
 $('#jadd').onclick=()=>jAdd($('#jpick').value);
-$('#jchips').onclick=e=>{const b=e.target.closest('[data-jdel]');if(!b)return;const id=b.dataset.jdel;J.ids=J.ids.filter(x=>x!==id);Object.keys(J.rows).forEach(k=>{if(k.startsWith(id+'-'))delete J.rows[k]});jSave();drawJHA()};
+$('#jchips').onclick=e=>{const b=e.target.closest('[data-jdel]');if(!b)return;const id=b.dataset.jdel;J.ids=J.ids.filter(x=>x!==id);Object.keys(J.rows).forEach(k=>{if(k.startsWith(id+'-'))delete J.rows[k]});if(J.order)delete J.order[id];jSave();drawJHA()};
 $('#p-jha').addEventListener('input',e=>{const t=e.target;if(t.id&&t.id.startsWith('ji-')){J.info[t.id.slice(3)]=t.value;jSave();return}
  const tr=t.closest('tr[data-jk]');if(!tr||!t.dataset.f)return;const r=J.rows[tr.dataset.jk];if(!r)return;r[t.dataset.f]=t.value;if('s p s2 p2'.includes(t.dataset.f)){r[t.dataset.f]=+t.value;tr.querySelector('[data-o=r1]').innerHTML=rkTag(r.s*r.p);tr.querySelector('[data-o=r2]').innerHTML=rkTag(r.s2*r.p2)}jSave()});
 $('#jprint').onclick=()=>{if(!J.ids.length){$('#jmsg').textContent='請先加入至少一個工法。';return}$('#jhaPrint').innerHTML=jTable();document.body.classList.add('pj');try{window.print()}catch(e){$('#jmsg').textContent='這個畫面不允許列印，請用「複製表格」貼到 Word。'}setTimeout(()=>document.body.classList.remove('pj'),800)};
