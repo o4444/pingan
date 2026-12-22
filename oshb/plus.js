@@ -416,7 +416,7 @@ async function texHome() {
   const nf = Object.keys(plFav()).length, my = PL.get('oshb_tex', []);
   $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">📝 出考卷：老師隨堂考・同學互相挑戰</h1>
   <p class="sub">從官方學科題庫組一份考卷，產生連結和 QR Code。用手機掃碼就能作答（免登入、免安裝），交卷自動計分。</p>
-  <div class="fld">用途<div class="mkpick"><label><input type="radio" name="txmode" value="t" checked onchange="texMode()"><span>👩‍🏫 老師隨堂測驗（只有出卷人看得到全班成績）</span></label><label><input type="radio" name="txmode" value="b" onchange="texMode()"><span>🏆 同學互相挑戰（交卷後公開排行榜，比誰考得好）</span></label></div></div>
+  <div class="fld">用途<div class="mkpick"><label><input type="radio" name="txmode" value="t" checked onchange="texMode()"><span>👩‍🏫 老師隨堂測驗（只有出卷人看得到全班成績）</span></label><label><input type="radio" name="txmode" value="b" onchange="texMode()"><span>🏆 同學互相挑戰（交卷後公開排行榜，比誰考得好）<small style="display:block;color:var(--mute);font-size:13px">免費每天出 1 份・方案會員不限・作答不限</small></span></label></div></div>
   <label class="fld">考卷名稱<input id="txT" maxlength="40" value="職安乙級隨堂測驗"></label>
   <div class="fld">題目範圍<div class="chips2">${TX_SECS.map(([k, n]) => `<label><input type="checkbox" class="txs" value="${k}" ${k[0] === 's' ? 'checked' : ''}>${n}</label>`).join('')}<label><input type="checkbox" id="txFav" ${nf ? '' : 'disabled'}>⭐ 只用我的收藏（${nf}）</label></div></div>
   <label class="fld">題數<select id="txN"><option>10</option><option selected>20</option><option>30</option><option>50</option></select></label>
@@ -453,12 +453,27 @@ function texSwap(i) {
   if (!cand.length) return alert('這個範圍沒有其他題目可以換了');
   TEX.list[i] = plPick(cand); const y = window.scrollY; texList(); window.scrollTo(0, y);
 }
+const TX_BFREE = 1;
+const txBUsed = () => { const o = PL.get('oshb_txb', {}); return o.d === new Date().toLocaleDateString('sv') ? o.n || 0 : 0; };
+const txPro = () => typeof isPro === 'function' && isPro();
+function texLimit() {
+  plEv('tex-board-limit', '同學挑戰卷免費額度用完');
+  if (txPro()) { $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">🔄 會員資料要同步一下</h1><p>這台裝置顯示已開通，但會員憑證過期或還沒同步，所以先算免費額度。請到「學習紀錄」用 Google 登入同步一次，或重新輸入解鎖碼／支持編號，就能不限份數出挑戰卷。</p><div class="row"><button class="btn yel" onclick="go('rec')">到學習紀錄同步</button><button class="btn" onclick="texHome()">回出卷頁</button></div></div>`; window.scrollTo(0, 0); return; }
+  $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">🏆 今天的免費挑戰卷用完了</h1>
+  <p>免費每天可以出 <b>${TX_BFREE} 份</b>同學挑戰卷，明天再來出一份；同學來作答、看排行榜不受限制。</p>
+  <p>想每天出很多份、天天跟同學比？<b>方案會員不限份數</b>。老師隨堂測驗也不受限制。</p>
+  <div class="row"><button class="btn yel" onclick="plEv('tex-board-unlock','挑戰卷限制→開通');unlockView('同學挑戰卷：方案會員不限份數。')">🔓 開通方案</button><button class="btn" onclick="texHome()">回出卷頁</button><button class="btn ghost" onclick="home()">回首頁</button></div></div>`;
+  window.scrollTo(0, 0);
+}
 async function texCreate(b) {
+  if (TEX.board && !txPro() && txBUsed() >= TX_BFREE) return texLimit();
   if (b) { b.disabled = true; b.textContent = '建立中…'; }
   try {
-    const r = await fetch(txApi() + '/exam', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: TEX.title, ids: TEX.list.map(q => q.id), ans: TEX.list.map(q => q.ans), show: TEX.show, board: !!TEX.board, site: 'oshb' }) });
+    const r = await fetch(txApi() + '/exam', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: TEX.title, ids: TEX.list.map(q => q.id), ans: TEX.list.map(q => q.ans), show: TEX.show, board: !!TEX.board, site: 'oshb', dev: typeof devId === 'function' ? devId() : '', tok: PL.get('pe_tok', '') || localStorage.getItem('pe_tok') || '' }) });
     const j = await r.json().catch(() => ({}));
+    if (j.limit === 'board') { PL.set('oshb_txb', { d: new Date().toLocaleDateString('sv'), n: TX_BFREE }); return texLimit(); }
     if (!j.ok) throw new Error(j.why || j.detail || ('建立失敗（' + r.status + '）'));
+    if (TEX.board && !txPro()) PL.set('oshb_txb', { d: new Date().toLocaleDateString('sv'), n: txBUsed() + 1 });
     const my = PL.get('oshb_tex', []); my.unshift({ id: j.id, key: j.key, title: TEX.title, n: TEX.list.length, t: Date.now(), board: !!TEX.board }); PL.set('oshb_tex', my.slice(0, 50));
     plEv(TEX.board ? 'tex-create-board' : 'tex-create', TEX.board ? '建立同學挑戰卷' : '老師建立考卷'); texShare(j.id);
   } catch (e) { alert(String(e.message || e) + '\n（公司網路可能會擋，請改用手機網路再試）'); if (b) { b.disabled = false; b.textContent = '✅ 建立考卷並產生 QR Code'; } }
