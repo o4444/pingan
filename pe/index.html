@@ -9914,7 +9914,7 @@ function unlockView(why) {
   <div class="row" style="margin-top:6px;align-items:center"><button class="btn pri ushotb" type="button" onclick="ushotPick()">📷 選擇贊助成功截圖上傳</button><small id="ushothint" class="ugohint">↑ 請先勾選上方兩項確認</small></div><input type="file" id="ushot" accept="image/*" disabled onchange="unlockShot(this)" style="display:none"><div id="ushotmsg" style="font-size:14px;margin-top:6px"></div></div>
   <p style="font-size:16px;margin:14px 0 4px"><b>③ 或輸入贊助碼／支持編號（擇一即可）</b><br><small style="font-size:13px">贊助碼：作者給你的 PE-XXXX-XXXX；支持編號：Portaly 感謝信上的那串英數字。</small></p>
   <div class="row" style="margin-top:0"><input id="ucode" class="ucode" placeholder="贊助碼 PE-XXXX-XXXX 或 支持編號" autocomplete="off" autocapitalize="characters" onkeydown="if(event.key==='Enter')unlockTry()"><button class="btn pri" onclick="unlockTry()">解鎖</button></div><div id="umsg" style="font-size:14px;margin-top:6px"></div>
-  <p style="font-size:12px;color:var(--mute)">有用 Google 登入的話，換裝置用 Google 登入就自動解鎖；沒登入時解鎖只存在這台裝置，換手機後再輸入一次即可。</p>
+  <p style="font-size:12px;color:var(--mute)">💡 換手機、電腦最方便：<b>用 Google 登入就自動解鎖</b>（上面 ①），不用記任何碼。沒有 Google 帳號才需要輸入碼，建議用複製貼上；容易看錯的 0／O、1／I、8／B、5／S 輸入時會自動容錯。</p>
   ${UNLOCK_DISC}
   <div class="row"><button class="btn ghost" onclick="essayHome()">← 回申論考試</button></div></div>` + foot();
   window.scrollTo(0, 0);
@@ -9966,7 +9966,9 @@ async function unlockShot(inp) {
     if (j.ok) {
       localStorage.setItem('pe_pro', '1'); if (j.token) lsSet('pe_tok', j.token); uagSave('screenshot'); gcEv('unlock-shot', '截圖解鎖成功');
       const sx = syncAfterShot(j);
-      if (j.code) { try { localStorage.setItem('pe_code', j.code); } catch (e) {} m.innerHTML = `<span style="color:var(--ok)">✅ 確認贊助，解鎖成功！感謝支持。</span><br>你的<b>跨裝置解鎖碼</b>：<b style="font-family:monospace;font-size:18px">${esc(j.code)}</b><br><small>請截圖或抄下來；換手機或清除瀏覽資料後，在本頁輸入這組碼即可再次解鎖（也可在「學習紀錄 → 備份與換手機」查看）。</small>${sx}<div class="row"><button class="btn pri" onclick="essayHome()">開始寫考卷</button></div>`; return; }
+      if (j.code) { try { localStorage.setItem('pe_code', j.code); } catch (e) {} }
+      if (window.PinganSync && PinganSync.afterUnlock && (j.code || j.member)) { m.innerHTML = `<span style="color:var(--ok)">✅ 確認贊助，解鎖成功！感謝支持。</span>${PinganSync.afterUnlock(j)}<div class="row"><button class="btn pri" onclick="essayHome()">開始寫考卷</button></div>`; return; }
+      if (j.code) { m.innerHTML = `<span style="color:var(--ok)">✅ 確認贊助，解鎖成功！感謝支持。</span><br>你的<b>跨裝置解鎖碼</b>：<b style="font-family:monospace;font-size:18px">${esc(j.code)}</b><br><small>請截圖或抄下來；換手機或清除瀏覽資料後，在本頁輸入這組碼即可再次解鎖（也可在「學習紀錄 → 備份與換手機」查看）。</small>${sx}<div class="row"><button class="btn pri" onclick="essayHome()">開始寫考卷</button></div>`; return; }
       if (sx) { m.innerHTML = '<span style="color:var(--ok)">✅ 確認贊助，解鎖成功！感謝支持。</span>' + sx + '<div class="row"><button class="btn pri" onclick="essayHome()">開始</button></div>'; return; }
       m.innerHTML = '<span style="color:var(--ok)">✅ 確認贊助，解鎖成功！感謝支持。</span>'; setTimeout(() => essayHome(), 1200); return;
     }
@@ -9975,6 +9977,13 @@ async function unlockShot(inp) {
     else m.textContent = r.status === 429 ? '太頻繁了，請稍等一分鐘再試。' : '解鎖服務暫時無法使用（' + (j.detail || j.error || r.status) + '），請稍後再試或私訊作者取得解鎖碼。';
   } catch (e) { m.textContent = '上傳失敗：' + (e.message || e) + '。請稍後再試或改用解鎖碼。'; }
   inp.disabled = false; inp.value = '';
+}
+// 作者贊助碼（PE-XXXX-XXXX）本機比對：容易看錯的字元（0/O/Q/D、1/I/L、8/B、5/S、2/Z、6/G、U/V）自動容錯（2026-12-22）
+async function proHit(raw) {
+  const C = ['O0QD', 'I1L', 'B8', 'S5', 'Z2', 'G6', 'UV']; let vs = [''];
+  for (const ch of raw) { const g = C.find((x) => x.includes(ch)); const o = g ? [ch, ...[...g].filter((x) => x !== ch)] : [ch]; const nx = []; for (const p of vs) for (const c of o) nx.push(p + c); vs = nx.slice(0, 256); }
+  for (const v of vs) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('pe-unlock:' + v)); if (PRO_H.includes([...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('').slice(0, 24))) return true; }
+  return false;
 }
 async function unlockTry() {
   const raw = ($('#ucode').value || '').toUpperCase().replace(/[^A-Z0-9]/g, ''), m = $('#umsg');
@@ -9987,9 +9996,7 @@ async function unlockTry() {
   }
   if (!uagOk()) return uagNeed();
   try {
-    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('pe-unlock:' + raw));
-    const h = [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 24);
-    let ok = PRO_H.includes(h);
+    let ok = await proHit(raw);
     if (gradeApi()) {
       m.textContent = '⏳ 驗證中…';
       const r = await fetch(gradeApi() + '/redeem', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: raw, tok: localStorage.getItem('sync_tok') || '' }) }).catch(() => null);

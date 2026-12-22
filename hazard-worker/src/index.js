@@ -690,31 +690,44 @@ async function ensureOK(r) {
  * 舊碼：以前用 PRO_SECRET → GEMINI_API_KEY → 預設字串簽，三種都繼續接受，日後新增或更換 Gemini 金鑰也不會讓舊碼失效。
  *   PRO_SECRET_OLD      選填：以前用過的金鑰（逗號分隔），讓當時發的碼繼續有效
  *   ACCEPT_DEFAULT_CODES 預設 on；確認沒有贊助者用預設字串的舊碼後可設 off（預設字串在公開程式碼裡，可被偽造） */
-const CODE_ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-async function legacySig(secret, nonce) {
+const CODE_ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // 舊碼字元（已不含 0 O 1 I）
+// 2026-12-22 起新發的碼：再去掉容易看錯的 D Q L B 8 S 5 Z 2 G 6 U V（使用者要求避免 O/0 這類字），共 19 個字元
+export const CODE_SAFE = "ACEFHJKMNPRTWXY3479";
+// 輸入容錯：同一組裡的字元視為相同（0/O/Q/D、1/I/L、8/B、5/S、2/Z、6/G、U/V）
+const CONF = ["O0QD", "I1L", "B8", "S5", "Z2", "G6", "UV"];
+const confK = (ch) => { for (const g of CONF) if (g.includes(ch)) return g[0]; return ch; };
+export const confEq = (a, b) => a.length === b.length && [...a].every((c, i) => confK(c) === confK(b[i]));
+export function confVariants(s, max) {
+  let out = [""];
+  for (const ch of s) { const g = CONF.find((x) => x.includes(ch)); const o = g ? [ch, ...[...g].filter((x) => x !== ch)] : [ch]; const nx = []; for (const p of out) for (const c of o) nx.push(p + c); out = nx.slice(0, max); }
+  return out;
+}
+async function legacySig(secret, nonce, abc) {
+  abc = abc || CODE_ABC;
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode("pe-code:" + secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(nonce)));
-  return [...sig.slice(0, 6)].map((b) => CODE_ABC[b % 32]).join("");
+  return [...sig.slice(0, 6)].map((b) => abc[b % abc.length]).join("");
 }
-async function codeSig(env, nonce) {
+async function codeSigs(env, nonces, abc) {
   const q = peStub(env);
-  if (q) { try { return await q.codeSig(nonce); } catch { /* 綁定故障時退回舊做法 */ } }
-  return legacySig(env.PRO_SECRET || env.GEMINI_API_KEY || "pingan-pe-code", nonce);
+  if (q) { try { return await q.codeSigs(nonces, abc); } catch { /* 綁定故障時退回舊做法 */ } }
+  const k = env.PRO_SECRET || env.GEMINI_API_KEY || "pingan-pe-code";
+  return Promise.all(nonces.map((n) => legacySig(k, n, abc)));
 }
 async function makeCode(env) {
-  const r = crypto.getRandomValues(new Uint8Array(6));
-  const nonce = [...r].map((b) => CODE_ABC[b % 32]).join("");
-  const c = nonce + (await codeSig(env, nonce));
+  let nonce = "";
+  while (nonce.length < 6) { for (const b of crypto.getRandomValues(new Uint8Array(12))) if (b < 247 && nonce.length < 6) nonce += CODE_SAFE[b % 19]; } // 247 = 19×13，避免偏差
+  const c = nonce + (await codeSigs(env, [nonce], CODE_SAFE))[0];
   return "PE-" + c.slice(0, 4) + "-" + c.slice(4, 8) + "-" + c.slice(8);
 }
 async function checkCode(env, code) {
   const c = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/^PE/, "");
   if (c.length !== 12) return false;
-  const nonce = c.slice(0, 6), sig = c.slice(6);
-  if ((await codeSig(env, nonce)) === sig) return true;
+  const sig = c.slice(6), ns = confVariants(c.slice(0, 6), 32);
+  for (const abc of [CODE_SAFE, CODE_ABC]) if ((await codeSigs(env, ns, abc)).some((s) => confEq(s, sig))) return true;
   const olds = [env.PRO_SECRET, env.GEMINI_API_KEY, ...String(env.PRO_SECRET_OLD || "").split(",").map((x) => x.trim())];
   if (env.ACCEPT_DEFAULT_CODES !== "off") olds.push("pingan-pe-code");
-  for (const k of new Set(olds.filter(Boolean))) if ((await legacySig(k, nonce)) === sig) return true;
+  for (const k of new Set(olds.filter(Boolean))) for (const n of ns.slice(0, 8)) if (confEq(await legacySig(k, n), sig)) return true;
   return false;
 }
 
