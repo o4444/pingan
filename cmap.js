@@ -73,7 +73,9 @@
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     var s = document.createElement('section');
     s.id = 'pgCmap'; s.setAttribute('aria-label', '職安衛職涯地圖');
-    var order = [NODES[1]].concat(NODES.filter(function (n) { return !n.main; }));
+    // 手機版照這個順序：主線 → 已上線 → 即將推出（桌機用 grid 位置，不受影響）
+    var soon = function (n) { return n.s === '即將推出'; };
+    var order = [NODES[1]].concat(NODES.filter(function (n) { return !n.main && !soon(n); }), NODES.filter(soon));
     s.innerHTML = '<h2>🗺️ 職安衛職涯地圖</h2><p class="cm-sub">從職安乙級一路往上考，也能往監測、環保、淨零、營造、品管擴張。點方框就能開始練。</p>' +
       '<div class="cm-wrap"><svg aria-hidden="true"></svg><div class="cm-g"><div class="cm-core"><b>🦺 職安衛職涯</b><small>你的下一張證照</small></div>' +
       order.map(node).join('') + '</div></div>' +
