@@ -129,10 +129,12 @@ footer.ft{max-width:1080px;margin:0 auto;padding:6px 12px 10px;color:var(--mute)
 @keyframes rise{from{transform:scaleY(.6)}to{transform:scaleY(1.15)}}
 @media (prefers-reduced-motion:reduce){#stage *{animation:none!important}}
 /* print */
-#hzPrint{display:none}
+#hzPrint,#jhaPrint{display:none}
 @media print{
  header,nav,#pinganTools,#pinganFbCard,footer.ft,section.tab{display:none!important}
  body.ph #hzPrint{display:block}
+ body.pj #jhaPrint{display:block}
+ #jhaPrint{font-size:10pt;color:#000}#jhaPrint table{font-size:9pt}#jhaPrint th,#jhaPrint td{border:1px solid #444;padding:3px 4px}
  #hzPrint{font-size:10pt;color:#000}
  #hzPrint table{font-size:9pt}#hzPrint th,#hzPrint td{border:1px solid #444;padding:3px 4px}
  @page{size:A4 landscape;margin:10mm}
@@ -150,6 +152,7 @@ footer.ft{max-width:1080px;margin:0 auto;padding:6px 12px 10px;color:var(--mute)
 <button role="tab" data-t="judge">🧭 甲乙丙判定</button>
 <button role="tab" data-t="psa">🧪 評估流程與 PSM</button>
 <button role="tab" data-t="hazop">📝 HazOp 練習表</button>
+<button role="tab" data-t="jha">🧾 JHA 草稿</button>
 <button role="tab" data-t="cases">⚠️ 台灣事故案例</button>
 <button role="tab" data-t="src">📚 法規與來源</button>
 </div></nav>
@@ -173,6 +176,7 @@ footer.ft{max-width:1080px;margin:0 auto;padding:6px 12px 10px;color:var(--mute)
 <a class="btn" id="wvid" target="_blank" rel="noopener">▶ 看製程影片</a>
 <a class="btn" id="wacc" target="_blank" rel="noopener">🎥 看事故影片</a>
 <button class="btn p" id="whz" type="button">📝 加入 HazOp 練習表</button>
+<button class="btn p" id="wjha" type="button">🧾 加入 JHA 草稿</button>
 </div>
 <h3>主要危害（點卡片可對照畫面位置）</h3>
 <div class="hzs" id="whzs"></div>
@@ -280,6 +284,30 @@ footer.ft{max-width:1080px;margin:0 auto;padding:6px 12px 10px;color:var(--mute)
 </details>
 </section>
 
+<section class="tab" id="jha">
+<div class="card">
+<h2>🧾 JHA 工作安全分析草稿</h2>
+<p class="sm">選一個製程，按「帶入作業步驟」，會自動列出這個製程常見的作業步驟、危害和建議對策，你再依現場改。每列填 <b>嚴重度 S × 可能性 P</b>，自動算風險。資料只存在這台裝置。</p>
+<p class="sm mute">依據：職業安全衛生法第 5 條第 2 項（雇主應實施風險評估）。對策順序：消除 → 取代 → 工程控制 → 管理控制 → 個人防護具。HazOp 看「製程偏離」，JHA 看「人在做哪個步驟會受傷」，兩者互補。</p>
+<div class="row" style="margin:8px 0"><select id="jSel" aria-label="選擇製程"></select><button class="btn p" id="jPick" type="button">＋ 帶入作業步驟</button><button class="btn" id="jNew" type="button">＋ 自訂一列</button></div>
+<div class="grid2">
+<div><label class="sm mute">作業名稱</label><input id="jiN" style="width:100%" placeholder="例：甲苯槽車卸料"></div>
+<div><label class="sm mute">地點</label><input id="jiL" style="width:100%"></div>
+<div><label class="sm mute">日期</label><input id="jiD" type="date" style="width:100%"></div>
+<div><label class="sm mute">分析人員</label><input id="jiA" style="width:100%"></div>
+<div><label class="sm mute">作業主管</label><input id="jiS" style="width:100%"></div>
+</div>
+<div class="row" style="margin-top:10px">
+<button class="btn" id="jPrint" type="button">🖨 列印／存 PDF</button>
+<button class="btn" id="jCopy" type="button">📋 複製表格</button>
+<button class="btn" id="jCsv" type="button">⬇ 下載 CSV</button>
+<button class="btn" id="jClr" type="button">🗑 清除全部</button>
+</div>
+<p class="sm" id="jSum"></p>
+</div>
+<div id="jrows"></div>
+</section>
+
 <section class="tab" id="cases">
 <div class="card"><h2>⚠️ 台灣製程事故案例</h2><p class="sm mute">每件都對照「如果 PSM 哪一個要素做好，可能就不會發生」。資料狀態標示來源層級；原因以已公開的判決、監察院調查或主管機關說明為準，調查未完的以「初判」標示。</p></div>
 <div id="clist"></div>
@@ -295,8 +323,8 @@ footer.ft{max-width:1080px;margin:0 auto;padding:6px 12px 10px;color:var(--mute)
 </div>
 </section>
 </main>
-<div id="hzPrint"></div>
-<footer class="ft">化工製程安全圖解 v1.1（2026-12-01）・平安收工 製作</footer>
+<div id="hzPrint"></div><div id="jhaPrint"></div>
+<footer class="ft">化工製程安全圖解 v1.2（2026-12-01）・平安收工 製作</footer>
 <!-- pingan-tools start -->
 <style>
 #pinganTools{box-sizing:border-box;max-width:560px;margin:28px auto 0;padding:16px 18px;border-radius:14px;background:#fff;border:1px solid #d8dee6;box-shadow:0 2px 10px rgba(0,0,0,.08);font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#1f2933;line-height:1.5;position:relative;z-index:1;clear:both;text-align:left}
@@ -718,8 +746,61 @@ $('#ltab').innerHTML='<tr><th>法規</th><th>本頁引用重點</th></tr>'+LAWS.
 $('#olist').innerHTML=[['職安署 製程安全管理資訊應用與交流網站','https://psm.osha.gov.tw'],['職安署 小型企業製程安全管理實施指引（108.07.09）','https://www.laws.taipei.gov.tw/lawatt/Law/A040290071000700-20190709-1000-001.pdf'],['高雄市勞檢處 甲乙丙類危險性工作場所送審文件參考手冊','https://orgws.kcg.gov.tw/001/KcgOrgUploadFiles/405/relfile/73726/59964/386327b9-7c78-4f58-8ee4-49ce30f3aaa3.pdf'],['臺中市勞檢處 甲類工作場所製程修改之安全評估實務參考手冊','https://www.doli.taichung.gov.tw/media/768237/1051176a00_attch1.pdf']].map(x=>`<li><a href="${x[1]}" target="_blank" rel="noopener">${x[0]}</a></li>`).join('');
 
 /* ===== 分頁 ===== */
-const TABS=['proc','judge','psa','hazop','cases','src'];
-function tab(t,go){if(!TABS.includes(t))t='proc';$$('section.tab').forEach(s=>s.classList.toggle('on',s.id===t));$$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));if(t==='hazop')hR();const nb=$(`nav button[data-t="${t}"]`);nb&&nb.scrollIntoView({inline:'center',block:'nearest'});if(go){const el=$('#'+go);el&&setTimeout(()=>el.scrollIntoView({behavior:'smooth'}),30)}else window.scrollTo({top:0})}
+/* ===== JHA 草稿（作業步驟資料）===== */
+const JS={
+tank:[['確認可收容量與閥位','fire','液位計誤判或閥門開錯，收料時溢流','核對液位與收料量，雙人確認閥位'],['接地後開閥收料','fire','初期流速過快累積靜電','確認接地，初期限速'],['收料中巡檢','tox','呼吸閥、法蘭逸散蒸氣被吸入','站上風處巡檢，攜帶氣體偵測器'],['槽頂人工量油、採樣','fire','量尺靜電火花；槽頂墜落','靜置後再量、用防靜電量尺；扶手完整、不單獨上槽'],['收料完成關閥','fire','閥未關緊持續進料','關閥後再確認液位不再上升']],
+load:[['槽車進廠定位','pin','倒車撞人、定位不當','引導人員、倒車警報、人車分道'],['熄火並防止駛離','fire','司機提早開走拉斷管線；重車溜動','鑰匙交管制人員；防駛離柵欄或車輛束縛器與裝卸連鎖，重車不能只靠輪擋'],['接地、連接軟管','fire','靜電火花；接頭洩漏噴濺','先接地再開蓋；檢查接頭與墊片；戴面罩、化學手套'],['卸料全程監看','tox','軟管破裂洩漏','人員不得離開；確認 ESD 位置與操作方式'],['拆管、放行','tox','殘液噴濺；漏拆接地就開走','先洩壓排空；管線、接地全拆並確認後才放行']],
+perox:[['進貨驗收入庫','fire','存量超過管制量','核對存量上限，超量不收'],['庫內存放','run','溫度超過安全儲存溫度，蓄熱分解','溫度監控與警報，依 SDS 儲存溫度'],['領用搬運','fire','掉落撞擊；與促進劑混放','原包裝搬運，與不相容物分開'],['製程投料','run','一次投太多或接觸高溫','只領當班用量，投料前確認溫度'],['餘料與空桶處理','fire','殘料分解起火','餘料退回專區，空桶依規定處理']],
+batch:[['投料前確認','run','原料錯誤；冷卻、攪拌未運轉','雙人確認物料；確認冷卻水流量與攪拌運轉'],['加料','run','加料過快，放熱失控','依程序限速；溫度連鎖停止加料'],['反應監控','press','溫度壓力上升未察覺','高溫高壓警報；異常立即停止加料'],['取樣','tox','開口取樣吸入或噴濺','密閉取樣器；面罩、手套'],['出料與清洗','burn','高溫物料灼燙；清洗時進入槽內','冷卻後出料；入槽依局限空間作業許可']],
+crack:[['點火前吹驅','fire','爐膛殘留燃料點火爆炸','確認吹驅時間、可燃氣體測定'],['點火升溫','fire','回火；熄火後再點火','火焰偵測器，熄火即切斷燃料'],['操作巡檢','burn','高溫表面、觀火孔熱氣','耐熱防護具，不直視觀火孔'],['除焦作業','burn','高溫蒸汽、空氣噴出','依除焦程序，劃定隔離區'],['停爐降溫','fire','進料停止但燃料未停，爐管乾燒','依停爐程序先降燃料']],
+pest:[['鋼瓶更換','tox','接頭洩漏毒性氣體','鋼瓶櫃負壓排氣；更換後洩漏測試；呼吸器待命'],['投料反應','run','溫度失控','溫度連鎖、確認冷卻'],['洗滌塔操作','tox','洗滌液失效，毒氣排出','確認洗滌液 pH 與循環流量'],['取樣分析','tox','吸入、噴濺','密閉取樣、局部排氣'],['洩漏應變','tox','未戴呼吸器進入搶救','依應變程序，戴空氣呼吸器、兩人一組']],
+dist:[['開車升溫','press','升溫過快、冷凝器未開','先開冷卻水再加熱'],['操作監控','press','塔壓上升','高壓警報、切斷熱源'],['回流槽排液、採樣','fire','易燃液體逸散','密閉採樣、接地'],['停車排放','fire','排放時可燃蒸氣外洩','排放接至密閉系統或火炬'],['塔內檢修','oxy','殘留蒸氣、缺氧','盲板隔離、清洗通風、測定後入塔']],
+htf:[['升溫啟動','fire','系統含水，升溫突沸','依程序緩慢升溫脫水'],['巡檢管線與法蘭','fire','保溫層下油霧洩漏未察覺','巡檢路線包含保溫段；聞到異味立即通報'],['發現洩漏處理','fire','單獨開門查看時氣爆','先通報、停熱源、遠端隔離，不單獨進入'],['法蘭熱栓緊','burn','高溫油噴出','熱栓緊許可、耐熱防護具'],['保溫拆除檢查','fire','油浸保溫材自燃','油浸保溫材立即更換']],
+pipe:[['規劃作業與隔離','fire','未確認管內物料與壓力','對照 P&ID、隔離、洩壓排空'],['拆保溫、測厚','fall','管架高處作業墜落','施工架或高空工作車、安全帶'],['開管、拆法蘭','tox','殘液殘氣噴出','先鬆遠側螺栓；面罩、手套'],['動火修補','fire','管內殘留可燃物','動火許可、可燃氣體測定、監火人員'],['復原與試壓','press','試壓時破裂','依規定試壓，人員遠離']],
+dust:[['作業前清掃','dust','積塵飛揚形成粉塵雲','用防爆吸塵器，不用壓縮空氣吹'],['研磨／投料','dust','火花被吸入集塵管','火花捕集；不同材質不共用集塵機'],['集塵機運轉監看','dust','壓差異常、溫度上升','壓差監測、火花偵測'],['更換集塵袋、清灰','dust','粉塵爆燃、吸入','停機、接地、防塵口罩'],['設備維修動火','fire','殘留粉塵被引燃','先清除粉塵；動火許可']],
+dryer:[['啟動熱風爐','fire','爐內殘留燃料爆炸','吹驅、火焰偵測'],['進料乾燥','dust','入口溫度過高起火','溫度連鎖'],['清理塔壁積料','dust','悶燒物料復燃','冷卻後清理，CO 偵測確認'],['進塔檢查','oxy','惰化氣體造成缺氧、高溫','局限空間作業程序、測氧'],['卸料包裝','dust','粉塵飛揚','局部排氣、接地']],
+boiler:[['點火前檢查','press','水位計假指示','沖洗水位計、雙重水位確認'],['點火升壓','fire','爐膛爆炸','吹驅、火焰偵測'],['運轉巡檢','press','低水位、安全閥失效','低水位警報、每日檢點'],['排放（排污）','burn','高溫水汽噴濺','緩開排放閥、耐熱防護具'],['停爐檢修入爐','oxy','殘留高溫、缺氧','冷卻、通風、測定、局限空間許可']],
+nh3:[['每日巡檢','tox','微量洩漏未察覺','攜帶氨偵測器；確認固定式偵測器正常'],['冷凍庫內作業','tox','人員受困、洩漏','入庫登記、緊急開門裝置、不單獨作業'],['排油、排空','tox','排油時氨氣噴出','依程序作業，戴防毒面具'],['維修閥件','tox','殘留氨噴出','隔離抽空，空氣呼吸器待命'],['洩漏應變','tox','救援人員中毒','灑水幕、空氣呼吸器、兩人一組']],
+flare:[['分離罐排液','fire','排液時可燃液體外洩','密閉排放、接地'],['引火火焰巡檢','tox','火焰熄滅，未燃排放','火焰監測'],['釋壓閥拆裝校驗','press','管線殘壓；盲板遺漏','盲板清單管理、啟動前安全檢查'],['火炬區作業','burn','大量排放時熱輻射','劃定禁入區，排放時撤離']],
+semi:[['鋼瓶更換前吹驅','fire','吹驅不完全，遇空氣自燃','自動吹驅盤、雙人作業'],['拆裝接頭','tox','毒性氣體洩漏','洩漏測試、空氣呼吸器待命'],['鋼瓶搬運','pin','鋼瓶倒塌壓傷','鋼瓶推車、固定鏈'],['偵測警報應變','tox','未確認濃度就進入','遠端確認濃度，依應變程序'],['排氣系統檢修','tox','管內殘留毒性物','隔離、吹驅、測定']],
+plate:[['配藥加藥','tox','加錯藥產生毒氣；噴濺','標示、雙人確認；面罩、手套'],['吊掛工件入槽','pin','吊車撞擊、工件掉落','吊車行程範圍禁入'],['工件水洗轉槽','tox','帶酸進氰化物槽產生氰化氫','確實水洗，酸、氰槽分區'],['換槽液、清槽','oxy','槽內毒氣、缺氧','局限空間程序、測定'],['局部排氣檢查','tox','排氣不足，酸霧累積','定期測風速']],
+paint:[['調漆','fire','溶劑蒸氣、靜電','接地、通風，只放當班用量'],['噴塗','tox','吸入有機溶劑','排氣與噴槍連鎖、防毒面具'],['清洗噴槍','fire','清洗溶劑起火','密閉清洗設備、接地'],['清理濾網與水洗槽','fire','漆渣自燃','漆渣浸水、存放加蓋金屬桶'],['廢溶劑處理','fire','不相容物混合起火','分類存放']],
+firew:[['秤料、混藥','fire','摩擦、撞擊、靜電點火','非鐵工具、導電地板、人體靜電消除'],['填裝','fire','敏感藥劑受壓','限量；遠端或分隔作業'],['半成品搬運','fire','掉落；存量累積','即時移出、每室限量'],['乾燥','fire','過熱','溫度控制'],['廢藥處理','fire','不當焚燒爆炸','依規定處理']],
+wwt:[['作業前測定','oxy','硫化氫、缺氧','測定氧氣與硫化氫濃度'],['強制通風','oxy','通風不足','通風後再測定'],['進入槽內清理','oxy','攪動污泥釋出硫化氫','連續偵測；安全帶與救援索；監視人員在外'],['污泥清運','tox','吸入、噴濺','防護具'],['緊急救援','oxy','未戴呼吸器入槽救人','先通報，戴呼吸器才可進入']]
+};
+let J=LS('pingan-psm-jha')||{rows:[],info:{}};
+const jSave=()=>LS('pingan-psm-jha',J);
+const DS={fire:4,press:4,run:4,dust:4,oxy:4,tox:3,pin:3,fall:3,ele:3,burn:2};
+function jAdd(id){const p=GM[id],st=JS[id];if(!p||!st)return 0;st.forEach(r=>{const s=DS[r[1]]||3;J.rows.push({pid:id,proc:p.n,step:r[0],y:r[1],sc:r[2],ex:'',s,p:3,ctl:r[3],s2:s,p2:s>=4?1:2,own:''})});jSave();return st.length}
+function jR(){const o=J.info;$('#jiN').value=o.n||'';$('#jiL').value=o.l||'';$('#jiD').value=o.d||'';$('#jiA').value=o.a||'';$('#jiS').value=o.s||'';
+const hi=J.rows.filter(r=>r.s*r.p>=6).length,hr=J.rows.filter(r=>r.s2*r.p2>=6).length;
+$('#jSum').innerHTML=J.rows.length?`共 ${J.rows.length} 個步驟，初始高風險以上 <b style="color:var(--r)">${hi}</b> 列；採取對策後仍為高風險 <b style="color:var(--r)">${hr}</b> 列${hr?'（請再加強對策或停止作業）':''}。`:'還沒有資料。上面選一個製程按「帶入作業步驟」，或到製程圖鑑按「加入 JHA 草稿」。';
+const opt=v=>[1,2,3,4].map(x=>`<option ${x==v?'selected':''}>${x}</option>`).join('');
+const tys=v=>Object.keys(HT).map(k=>`<option value="${k}" ${k===v?'selected':''}>${HT[k]}</option>`).join('');
+$('#jrows').innerHTML=J.rows.map((r,i)=>{const a=rk(r.s,r.p),b=rk(r.s2,r.p2);return `<div class="hzrow" data-i="${i}"><div class="row" style="justify-content:space-between"><b>#${i+1} ${esc(r.proc)}</b><span class="row"><button class="btn" data-up="${i}" type="button" style="min-height:36px" aria-label="上移">↑</button><button class="btn" data-del="${i}" type="button" style="min-height:36px">刪除</button></span></div><div class="g">
+<div><label>作業步驟</label><input data-f="step" value="${esc(r.step)}" style="width:100%"></div>
+<div><label>危害類型</label><select data-f="y" style="width:100%">${tys(r.y)}</select></div>
+<div><label>危害情境（會怎麼受傷）</label><textarea data-f="sc">${esc(r.sc)}</textarea></div>
+<div><label>現有措施</label><textarea data-f="ex" placeholder="現場已經在做的">${esc(r.ex)}</textarea></div>
+<div><label>初始風險 嚴重度 S × 可能性 P</label><div class="sp"><select data-f="s">${opt(r.s)}</select>×<select data-f="p">${opt(r.p)}</select><span class="rk ${a[1]}">${r.s*r.p} ${a[0]}</span></div></div>
+<div><label>降低風險對策</label><textarea data-f="ctl">${esc(r.ctl)}</textarea></div>
+<div><label>殘餘風險 S × P</label><div class="sp"><select data-f="s2">${opt(r.s2)}</select>×<select data-f="p2">${opt(r.p2)}</select><span class="rk ${b[1]}">${r.s2*r.p2} ${b[0]}</span></div></div>
+<div><label>負責人／期限</label><input data-f="own" value="${esc(r.own)}" style="width:100%"></div></div></div>`}).join('')}
+$('#jrows').addEventListener('change',e=>{const f=e.target.dataset.f,w=e.target.closest('.hzrow');if(!f||!w)return;const r=J.rows[+w.dataset.i],n=['s','p','s2','p2'].includes(f);r[f]=n?+e.target.value:e.target.value;jSave();if(n)jR()});
+$('#jrows').addEventListener('click',e=>{const d=e.target.dataset;if(d.del!==undefined){J.rows.splice(+d.del,1);jSave();jR()}else if(d.up!==undefined&&+d.up>0){const i=+d.up;[J.rows[i-1],J.rows[i]]=[J.rows[i],J.rows[i-1]];jSave();jR()}});
+[['jiN','n'],['jiL','l'],['jiD','d'],['jiA','a'],['jiS','s']].forEach(([id,k])=>$('#'+id).addEventListener('change',e=>{J.info[k]=e.target.value;jSave()}));
+$('#jSel').innerHTML=CATS.map((c,ci)=>`<optgroup label="${c}">`+P.filter(p=>p.c===ci).map(p=>`<option value="${p.id}">${p.i} ${p.n}</option>`).join('')+'</optgroup>').join('');
+$('#jPick').onclick=()=>{jAdd($('#jSel').value);jR()};
+$('#jNew').onclick=()=>{J.rows.push({pid:'',proc:'自訂',step:'',y:'fire',sc:'',ex:'',s:3,p:3,ctl:'',s2:3,p2:2,own:''});jSave();jR()};
+let jc=0;$('#jClr').onclick=()=>{if(!jc){jc=1;$('#jClr').textContent='再按一次確認清除';setTimeout(()=>{jc=0;$('#jClr').textContent='🗑 清除全部'},3000);return}J.rows=[];jSave();jR();jc=0;$('#jClr').textContent='🗑 清除全部'};
+const JC=['#','製程','作業步驟','危害類型','危害情境','現有措施','S','P','R','降低風險對策','S2','P2','R2','負責人／期限'];
+const jA=(r,i)=>[i+1,r.proc,r.step,HT[r.y]||r.y,r.sc,r.ex,r.s,r.p,r.s*r.p,r.ctl,r.s2,r.p2,r.s2*r.p2,r.own];
+$('#jCsv').onclick=()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const t='\ufeff'+[JC,...J.rows.map(jA)].map(r=>r.map(q).join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='JHA草稿.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('#jCopy').onclick=async()=>{const tsv=[JC,...J.rows.map(jA)].map(r=>r.map(v=>String(v??'').replace(/[\t\n]/g,' ')).join('\t')).join('\n');try{await navigator.clipboard.writeText(tsv);$('#jCopy').textContent='✅ 已複製，可貼到 Excel';}catch(e){$('#jCopy').textContent='⚠ 無法複製';}setTimeout(()=>$('#jCopy').textContent='📋 複製表格',2500)};
+$('#jPrint').onclick=()=>{const o=J.info;$('#jhaPrint').innerHTML=`<h2 style="margin:0 0 4px">工作安全分析（JHA）表　草稿</h2><p style="margin:0 0 6px">作業名稱：${esc(o.n||'＿＿＿＿')}　地點：${esc(o.l||'＿＿＿＿')}　日期：${esc(o.d||'＿＿＿＿')}　分析人員：${esc(o.a||'＿＿＿＿')}　作業主管：${esc(o.s||'＿＿＿＿')}</p><table><tr>${JC.map(c=>`<th>${c}</th>`).join('')}</tr>${J.rows.map((r,i)=>'<tr>'+jA(r,i).map(v=>`<td>${esc(v)}</td>`).join('')+'</tr>').join('')}</table><p style="margin-top:8px">風險 R＝S×P（教學示範 4×4：1～2 低、3～4 中、6～8 高、9～16 極高）。殘餘風險仍為高風險以上者，改善完成並經確認前不得作業。本表為草稿，請依現場實際作業、公司風險矩陣與程序修訂。</p><p style="margin-top:14px">分析人員：＿＿＿＿＿　作業主管：＿＿＿＿＿　安衛人員：＿＿＿＿＿　作業人員確認：＿＿＿＿＿</p>`;document.body.classList.add('pj');setTimeout(()=>{try{window.print()}catch(e){}document.body.classList.remove('pj')},50)};
+$('#wjha').onclick=()=>{jAdd(cur);tab('jha')};
+const TABS=['proc','judge','psa','hazop','jha','cases','src'];
+function tab(t,go){if(!TABS.includes(t))t='proc';$$('section.tab').forEach(s=>s.classList.toggle('on',s.id===t));$$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));if(t==='hazop')hR();if(t==='jha')jR();const nb=$(`nav button[data-t="${t}"]`);nb&&nb.scrollIntoView({inline:'center',block:'nearest'});if(go){const el=$('#'+go);el&&setTimeout(()=>el.scrollIntoView({behavior:'smooth'}),30)}else window.scrollTo({top:0})}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tab(b.dataset.t);try{history.replaceState(null,'','#'+b.dataset.t)}catch(x){}}});
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const h=a.getAttribute('href').slice(1);if(a.dataset.go){e.preventDefault();tab('cases',a.dataset.go)}else if(h.startsWith('p-')){e.preventDefault();tab('proc');sel(h.slice(2))}else if(TABS.includes(h)){e.preventDefault();tab(h)}});
 $('#theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);r.dataset.theme=d?'light':'dark';LS('pingan-theme',r.dataset.theme)};
