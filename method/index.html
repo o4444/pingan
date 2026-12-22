@@ -202,7 +202,7 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
 .jsel select{flex:1 1 240px}
 .jb{min-height:34px;min-width:34px;padding:2px 8px;margin:2px 4px 0 0;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:700 13px "Noto Sans TC",sans-serif;cursor:pointer}.jb:disabled{opacity:.35;cursor:default}.mt .jb{background:#2a3038;color:#ffc400;border-color:#ffc400}.jops{display:flex;flex-wrap:wrap;margin-top:4px}
 .jchips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
-#jhaPrint,#chkPrint{display:none}
+#jhaPrint,#chkPrint,#tbmPrint{display:none}
 .ck{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .ck .seg{display:flex;gap:4px}.ck .seg button{min-width:52px;min-height:40px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;font:700 14px "Noto Sans TC",sans-serif;cursor:pointer}
 .ck .seg button[aria-pressed=true][data-v=ok]{background:#2f9e44;border-color:#2f9e44;color:#fff}.ck .seg button[aria-pressed=true][data-v=ng]{background:#e03131;border-color:#e03131;color:#fff}.ck .seg button[aria-pressed=true][data-v=na]{background:#868e96;border-color:#868e96;color:#fff}
@@ -215,6 +215,9 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
  body.pj main>*:not(#p-jha){display:none!important}
  body.pj #p-jha>*:not(#jhaPrint),body.pc #p-jha>*:not(#chkPrint){display:none!important}
  body.pc>*:not(main),body.pc main>*:not(#p-jha){display:none!important}
+ body.pt>*:not(main),body.pt main>*:not(#p-jha),body.pt #p-jha>*:not(#tbmPrint){display:none!important}
+ body.pt #tbmPrint{display:block!important;color:#000;font-size:10.5pt}
+ #tbmPrint table{border-collapse:collapse;width:100%}#tbmPrint th,#tbmPrint td{border:1px solid #444;padding:6px 4px;text-align:left}#tbmPrint th{background:#eee}
  body.pj #jhaPrint,body.pc #chkPrint{display:block!important;color:#000;font-size:10.5pt}
  #chkPrint table{border-collapse:collapse;width:100%;table-layout:fixed}#chkPrint th,#chkPrint td{border:1px solid #444;padding:3px 5px;vertical-align:top;text-align:left}#chkPrint th{background:#eee}#chkPrint h2{font-size:15pt;margin:0 0 4px}#chkPrint h3{font-size:11.5pt;margin:8px 0 3px}#chkPrint tr{break-inside:avoid}
  #jhaPrint table{border-collapse:collapse;width:100%}#jhaPrint th,#jhaPrint td{border:1px solid #444;padding:3px 4px;vertical-align:top;text-align:left}
@@ -320,7 +323,7 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
 <button role="tab" data-t="hunt">🎯 找危害</button>
 <button role="tab" data-t="d4">📋 丁類判定與送審</button>
 <button role="tab" data-t="report">📝 評估報告書</button>
-<button role="tab" data-t="jha">🧾 JHA／檢查表</button>
+<button role="tab" data-t="jha">🧾 JHA／檢查表／TBM</button>
 <button role="tab" data-t="src">📚 來源</button>
 </nav>
 
@@ -464,7 +467,18 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
 <div class="row"><button class="btn" id="cprint">🖨️ 列印檢查表</button><button class="btn l" id="call">未檢項目全設合格</button><button class="btn l" id="creset">清除勾選</button></div>
 </div>
 <div id="cklist"></div>
-<div id="jhaPrint"></div><div id="chkPrint"></div>
+<h3 style="margin-top:28px">📣 TBM／危害告知</h3>
+<p class="lead">依上面的 JHA 自動產生工具箱會議（晨會）要講的內容。可以直接朗讀、複製貼到 LINE 群組，或印出來當簽到表。</p>
+<div class="panel" id="tbmCard">
+<div class="jinfo">
+<label>緊急通報電話／對象<input id="tbP" placeholder="例如：工地主任 0912-345-678"></label>
+<label>緊急集合點<input id="tbA" placeholder="例如：大門口警衛室前"></label>
+<label>主持人<input id="tbH" placeholder="姓名／職稱"></label>
+</div>
+<div class="row"><button class="btn" id="tbSay" type="button">🔊 朗讀</button><button class="btn l" id="tbCopy" type="button">📋 複製文字</button><button class="btn l" id="tbPrint" type="button">🖨️ 列印（含簽到表）</button></div>
+<pre id="tbTxt" style="white-space:pre-wrap;font:16px/1.75 'Noto Sans TC',sans-serif;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:14px;margin:12px 0 0"></pre>
+</div>
+<div id="jhaPrint"></div><div id="chkPrint"></div><div id="tbmPrint"></div>
 </section>
 
 <section class="band hidden" id="p-src">
@@ -476,7 +490,7 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
 <h3>其他參考資料</h3>
 <ul id="srcs"></ul>
 </section>
-<p class="note" style="text-align:center;margin:18px 0 0">版本 v7.9（2026-12-22 更新）｜法規最後核對 2026-12-01｜教學示意，非法規符合性判定</p>
+<p class="note" style="text-align:center;margin:18px 0 0">版本 v7.10（2026-12-23 更新）｜法規最後核對 2026-12-01｜教學示意，非法規符合性判定</p>
 </main>
 
 
@@ -3669,6 +3683,31 @@ $('#cprint').onclick=()=>{$('#chkPrint').innerHTML=ckTable();document.body.class
 {const _dj=drawJHA;drawJHA=function(){_dj();drawCK()}}
 if(!J.cinfo||!J.cinfo.time){J.cinfo=J.cinfo||{};J.cinfo.time=new Date(Date.now()+8*3600e3).toISOString().slice(11,16)}
 drawCK();
+/* ===== TBM／危害告知（比照化工製程安全圖解 v1.4） ===== */
+const tbNP=t=>String(t||'').replace(/（[^）]*）|\([^)]*\)|「|」/g,'').replace(/\s+/g,' ').trim();
+function tbCtl(t){const L=String(t||'').split(/\n+/).map(x=>tbNP(x.replace(/^【[^】]*】/,'')).split(/[；;。]/)[0].trim()).filter(Boolean);return L.slice(0,2).join('，')||'依施工計畫做好防護'}
+function tbRows(){const out=[];J.ids.forEach(id=>{const m=byId[id];jOrd(id).forEach(k=>{const r=jGet(id,k),q=jMeta(id,k);out.push({m:m.n,step:q.step.replace(/^\d+\.\s*/,'')||'（作業步驟）',type:q.type,sc:tbNP(q.sc)||'發生危害',ctl:tbCtl(r.add),s:+r.s,p:+r.p,s2:+r.s2,p2:+r.p2})})});return out}
+function tbmText(){const o=J.info,t=J.tbm=J.tbm||{},R=tbRows();if(!R.length)return '還沒有 JHA 資料。先在上面加入工法，這裡就會產生 TBM 內容。';
+ const L=[];L.push(`各位早，今天的工程是「${o.name||'（工程名稱）'}」${o.loc?'，作業地點在'+o.loc:''}。`);
+ const by={};R.forEach(r=>{(by[r.m]=by[r.m]||[]).push(r)});L.push('','【今天的步驟和危險】');let n=0;
+ Object.entries(by).forEach(([mn,rs])=>{if(Object.keys(by).length>1)L.push(`〈${mn}〉`);rs.forEach(r=>{n++;L.push(`${n}. ${r.step}：可能${r.sc.replace(/。$/,'')}。所以我們要${r.ctl}。`)})});
+ const res=R.filter(r=>r.s2*r.p2>=6),top=R.filter(r=>r.s>=4).slice(0,3);
+ if(res.length){L.push('','【特別注意】下列項目採取對策後風險仍高，作業主管要在場盯：');res.forEach(r=>L.push(`・${r.step}（${r.type}）`))}
+ else if(top.length)L.push('',`【特別注意】最可能出大事的是：${top.map(r=>`${r.step}（${r.type}）`).join('、')}。`);
+ const ng=Object.keys(J.chk||{}).filter(k=>J.chk[k]==='ng');if(ng.length)L.push('',`【施工前檢查有 ${ng.length} 項不合格】改善完成並經確認前，相關作業不得開始。`);
+ L.push('','【緊急狀況】',`發生墜落、倒塌、感電或有人受傷，先大聲呼叫、停止作業，不要冒險搶救，立即通報${t.p||'（通報對象）'}，到${t.a||'（集合點）'}集合清點人數。`);
+ L.push('','【確認】每個人都清楚自己的工作和危險了嗎？安全帽、安全帶、安全鞋都穿戴好了嗎？身體不舒服的人請現在說。看到不安全的狀況，每個人都可以喊停。');
+ return L.join('\n')}
+function drawTBM(){const t=J.tbm=J.tbm||{};[['tbP','p'],['tbA','a'],['tbH','h']].forEach(([id,k])=>{const el=$('#'+id);if(el&&document.activeElement!==el)el.value=t[k]||''});$('#tbTxt').textContent=tbmText()}
+[['tbP','p'],['tbA','a'],['tbH','h']].forEach(([id,k])=>$('#'+id).addEventListener('input',e=>{J.tbm=J.tbm||{};J.tbm[k]=e.target.value;jSave();$('#tbTxt').textContent=tbmText()}));
+$('#p-jha').addEventListener('change',e=>{if(!e.target.closest('#tbmCard'))drawTBM()});
+$('#tbCopy').onclick=async()=>{try{await navigator.clipboard.writeText(tbmText());$('#tbCopy').textContent='✅ 已複製'}catch(e){$('#tbCopy').textContent='⚠ 無法複製，請長按選取'}setTimeout(()=>$('#tbCopy').textContent='📋 複製文字',2500)};
+$('#tbSay').onclick=()=>{try{const ss=window.speechSynthesis;if(!ss)throw 0;if(ss.speaking){ss.cancel();$('#tbSay').textContent='🔊 朗讀';return}const u=new SpeechSynthesisUtterance(tbmText().replace(/[【】〈〉・]/g,' '));u.lang='zh-TW';u.rate=1;u.onend=()=>$('#tbSay').textContent='🔊 朗讀';ss.speak(u);$('#tbSay').textContent='⏹ 停止'}catch(e){$('#tbSay').textContent='⚠ 此瀏覽器不支援朗讀'}};
+$('#tbPrint').onclick=()=>{const o=J.info,t=J.tbm||{};let sg='';for(let i=1;i<=15;i++)sg+=`<tr><td>${i}</td><td></td><td></td><td></td></tr>`;
+ $('#tbmPrint').innerHTML=`<h2 style="margin:0 0 4px;font-size:15pt">工具箱會議（TBM）／危害告知紀錄</h2><p style="margin:0 0 6px">工程名稱：${esc(o.name||'＿＿＿＿')}　地點：${esc(o.loc||'＿＿＿＿')}　日期：${esc(o.date||'＿＿＿＿')}　主持人：${esc(t.h||'＿＿＿＿')}</p><div style="white-space:pre-wrap;border:1px solid #444;padding:6px 8px;line-height:1.6">${esc(tbmText())}</div><h3 style="margin:10px 0 4px;font-size:11.5pt">參加人員簽到（簽名代表已了解上述危害與對策）</h3><table><tr><th style="width:6%">#</th><th>姓名（簽名）</th><th style="width:25%">單位／公司</th><th style="width:22%">身體狀況良好 □是 □否</th></tr>${sg}</table>`;
+ document.body.classList.add('pt');setTimeout(()=>{try{window.print()}catch(e){$('#jmsg').textContent='這個畫面不允許列印，請在 pingan 網站上列印。'}document.body.classList.remove('pt')},50)};
+{const _dc=drawCK;drawCK=function(){_dc();drawTBM()}}
+drawTBM();
 const TABS=['methods','cases','hunt','d4','report','jha','src'];
 function tab(t){if(!TABS.includes(t))t='methods';$$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));TABS.forEach(x=>$('#p-'+x).classList.toggle('hidden',x!==t));hunting=t==='hunt';$('#hzLayer').classList.toggle('hidden',!hunting);fig.classList.toggle('hunt',hunting);$('#tip').textContent=hunting?'🎯 點出圖中的危害':'👆 點圖上的構造看工法';if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);if(t==='methods'&&cur)setTimeout(drawStage)}
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b){tab(b.dataset.t);if(b.dataset.t==='hunt')fig.scrollIntoView({behavior:'smooth'})}};
