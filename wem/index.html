@@ -1167,9 +1167,9 @@ function makeQuestion(genKey, keep) { const q = G[genKey](keep || {}); q.gen = g
 if (typeof module !== 'undefined') module.exports = { G, UNITS, CERTS, ERR, makeQuestion, UNIT_TABLE, GENERIC_CARD, CONCEPTS, CGRP };
 </script>
 <script>
-const IMGSET=(p,k)=>Object.fromEntries(k.split(' ').map(x=>[x,'../tutor/img/'+p+'-'+x+'.webp']));
-const IMG_F=IMGSET('f','present wave think pointup desk tablet thumb clap face stand cross');
-const IMG_M=IMGSET('m','present clap tablet pointup desk think stand face cross wave thumb');
+const IMGSET=(p,k)=>Object.fromEntries(k.split(' ').map(x=>x.split(':')).map(x=>[x[0],'../tutor/img/'+p+'-'+(x[1]||x[0])+'.webp'])); // 「姿勢:共用哪張圖」
+const IMG_F=IMGSET('f','present wave:present think pointup desk tablet thumb:clap clap face:cross stand:cross cross');
+const IMG_M=IMGSET('m','present:clap clap tablet pointup desk think stand face:cross cross wave:thumb thumb');
 let tGender = (() => { try { return localStorage.getItem('wem_teacher') || 'f'; } catch (e) { return 'f'; } })();
 let IMG = tGender === 'm' ? IMG_M : IMG_F; // 圖片放在 tutor/img/，全系列共用、只下載一次
 addEventListener('load',()=>setTimeout(()=>Object.values(IMG).forEach(u=>{new Image().src=u}),2500));

@@ -1881,7 +1881,7 @@ if (typeof module !== 'undefined') module.exports = { G, UNITS, ERR, makeQuestio
 
 </script>
 <script>
-const IMGSET=(p,k)=>Object.fromEntries(k.split(' ').map(x=>[x,'../tutor/img/'+p+'-'+x+'.webp']));
+const IMGSET=(p,k)=>Object.fromEntries(k.split(' ').map(x=>x.split(':')).map(x=>[x[0],'../tutor/img/'+p+'-'+(x[1]||x[0])+'.webp'])); // 「姿勢:共用哪張圖」
 const IMG=IMGSET('o','stand tablet desk thumb think pointup wave cross present clap face'); // 圖片放在 tutor/img/
 addEventListener('load',()=>setTimeout(()=>Object.values(IMG).forEach(u=>{new Image().src=u}),2500));
 // ================= UI =================
