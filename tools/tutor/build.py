@@ -1,0 +1,183 @@
+"""產生「共用引擎」的小家教頁面（營造、品管、消防、稽核 11 站）。
+改站名、單元、配分、配色 → 改下面的 SITES，再執行：python3 tools/tutor/build.py（圖示、分享圖另外跑 icons.py）
+改功能 → tutor/site.js；改題目 → tutor/pool/*.js；改完不用重跑這支（除非要換 ?v= 版本號）。
+官方題庫到了：把 PDF 轉成 <站>/bank.js（格式見 tutor/site.js 的 SITE_BANK），重跑這支就會自動載入，題庫會排在單元最前面。
+"""
+import json, os
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+V = 1  # tutor/ 下新檔案的版本號，改了 site.js／lib.js／pool 就加 1
+BUILD = dict(ink='#4a2c12', hi='#ffb020', hi2='#fff4dc'); QC = dict(ink='#1f3a5f', hi='#6cc5ff', hi2='#e6f5ff')
+FIRE = dict(ink='#5c1414', hi='#ff9a6c', hi2='#fff0ea'); AUDIT = dict(ink='#2b2a5a', hi='#b9a7ff', hi2='#f1edff')
+U = dict(bl=['bl', '📜', '營建法規'], pc=['pc', '📑', '採購與契約'], tr=['tr', '🏛️', '建築技術規則'], dw=['dw', '📐', '圖說與測量'], gt=['gt', '⛏️', '土方與基礎'], rc=['rc', '🧱', '混凝土・鋼筋・模板'],
+  st=['st', '🔩', '鋼構・瀝青・防水・泥作'], sc=['sc', '📅', '進度・成本・施工計畫'], sf=['sf', '🦺', '營造安全衛生'], gm=['gm', '👷', '工地管理與應變'], rn=['rn', '📜', '室內裝修法規'], mt=['mt', '🪵', '裝修材料與工法'],
+  qs=['qs', '✅', '品質管理制度'], qt=['qt', '📊', '品管統計'], el=['el', '⚡', '電氣與弱電'], hv=['hv', '🚰', '給排水・空調・電梯'], com=['com', '📚', '共同科目（官方題庫）'],
+  ff=['ff', '🔥', '火災學'], fl=['fl', '📜', '消防法規'], fw=['fw', '💧', '水系統'], fc=['fc', '🧪', '化學系統'], fa=['fa', '🔔', '警報系統'], fe=['fe', '🚪', '避難與搶救設備'], fm=['fm', '🧯', '防火管理實務'],
+  ig=['ig', '🧩', '管理系統共同架構'], ia=['ia', '🔎', '稽核實務'], ih=['ih', '🦺', 'ISO 45001 職安衛'], ie=['ie', '🌿', 'ISO 14001 環境'])
+C1 = ['k1', '📈', '進度與成本計算', ['cpm', 'tf', 'pert', 'crash', 'evm']]
+C2 = ['k2', '🧮', '測量與數量計算', ['level', 'scale', 'earth', 'compact', 'rebar', 'vol', 'form', 'fc', 'wc']]
+LAW = ['全國法規資料庫', 'https://law.moj.gov.tw/', '查現行條文']
+WDA = ['技能檢定中心', 'https://www.wdasec.gov.tw/', '學科測試參考資料、術科參考資料、簡章']
+PCC = ['行政院公共工程委員會', 'https://www.pcc.gov.tw/', '品質管理作業要點、品管人員訓練、施工綱要規範']
+NLMA = ['內政部國土管理署', 'https://www.nlma.gov.tw/', '營造業工地主任評定、室內裝修、建築法規']
+MOEX = ['考選部', 'https://www.moex.gov.tw/', '消防設備人員考試公告、歷屆試題與答案']
+NFA = ['內政部消防署', 'https://www.nfa.gov.tw/', '消防法規、檢修基準、防火管理']
+SAFE = ['營造安全衛生設施標準', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060014', '全文']
+FSTD = ['各類場所消防安全設備設置標準', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0120029', '全文與附表']
+SKILL = '學科 80 題：單選 60 題各 1 分、複選 20 題各 2 分，60 分及格，其中共同科目 16 題。專業各工作項目的比重是本站估計。'
+FT = '題目為作者自編練習題，不是官方題庫；'
+def ex(short, rule, papers): return dict(short=short, rule=rule, papers=[dict(t=t, **{'pass': p}, secs=[dict(u=k, w=w) for k, w in s.items()]) for t, p, s in papers])
+def mk(n, mn, w, note, ps=60): return dict(n=n, min=mn, **{'pass': ps}, w=w, note=note)
+
+# 💼 認真工作模式的偽裝內容（說明見 tutor/work.js；假資料不寫法規數字）
+W_BUILD = dict(sys='工程管理系統', crumb='工務管理 › 施工日報 › 現場查核', form='現場施工查核紀錄表', no='CON-R-0', f=['查核日期', '施工區域', '查核人', '查核項目'], res=['符合', '待改善'],
+  file='工區查核統計', tabs=['查核紀錄', '缺失追蹤', '廠商名冊'], meet='工務協調會議', chair='工地主任', gantt='施工進度表',
+  **{'from': ['工務所', '工程部', '品管組', '安衛組', '測量組', '採購部', '機電組', '總公司工務處']}, area=['A 棟', 'B 棟', '地下室', '一樓大廳', '標準層', '屋頂', '東側圍籬', '材料堆置區'],
+  job=['放樣', '基礎開挖', '鋼筋綁紮', '模板組立', '混凝土澆置', '砌磚', '水電配管', '外牆打底', '防水施作', '門窗安裝', '地坪鋪貼', '油漆粉刷', '清潔整理'],
+  pool=[['放樣尺寸複核', '與圖說相符', '一處偏差，已重新放樣'], ['鋼筋進場點收', '數量正確', '一批標籤脫落，待確認'], ['模板清潔', '表面乾淨', '殘留水泥，已清除'], ['預埋管線位置', '已核對', '一處移位，修正中'], ['混凝土澆置準備', '人員機具到齊', '備用振動棒待補'], ['磚牆砌築', '灰縫整齊', '一段平整度不足，修整中'], ['材料堆置', '整齊並標示', '通道旁有餘料，已移除'], ['施工圖版次', '現場為最新版', '一份舊版已回收'], ['送審資料', '已核定', '型錄缺一頁，補件中'], ['樣品確認', '業主已簽認', '顏色待確認'], ['水電套圖', '已完成', '一處高程衝突，協調中'], ['防水試水', '無滲漏', '角落滲水，補強中'], ['門窗安裝', '開關順暢', '一樘五金鬆動，已調整'], ['工區清潔', '已清掃', '廢料未分類，已改善'], ['協力廠商出工', '人數與日報相符', '一家缺工，已聯繫'], ['吊料時段安排', '已公告', '兩家時段重疊，已協調'], ['竣工文件整理', '已歸檔', '照片說明待補'], ['前次缺失改善', '已複查', '一項改善中']])
+W_QC = dict(sys='品質管理系統', crumb='品質管理 › 自主檢查 › 抽查紀錄', form='自主檢查抽查紀錄表', no='QC-R-0', f=['抽查日期', '工項', '抽查人', '檢查項目'], res=['合格', '不合格'],
+  file='品質抽查統計', tabs=['抽查紀錄', '試驗報告', '缺失追蹤'], meet='品質檢討會議', chair='專案經理', gantt='檢試驗進度表',
+  **{'from': ['品管組', '工務所', '監造單位', '試驗室', '採購部', '機電組', '工程部', '文管中心']}, area=['結構工程', '裝修工程', '電氣工程', '給排水工程', '空調工程', '消防工程', '弱電工程', '景觀工程'],
+  job=['品質計畫修訂', '材料送審', '材料進場點收', '取樣送驗', '試驗報告彙整', '自主檢查', '缺失改善', '內部稽核', '統計分析', '功能測試', '文件整理', '月報撰寫', '教育訓練'],
+  pool=[['材料送審進度', '依時程送出', '一項待補型錄'], ['進場點收紀錄', '數量相符', '一批包裝破損，已拍照'], ['取樣會同簽名', '簽名完整', '漏簽一欄，已補'], ['試驗報告歸檔', '編號連續', '一份報告未回，已催'], ['自主檢查表', '填寫完整', '漏填位置，已退回補正'], ['檢查照片', '有日期與說明', '兩張模糊，重拍'], ['缺失改善追蹤', '已結案', '一項逾期，已通知'], ['施工圖版次', '現場為最新版', '舊版一份已回收'], ['設備型號核對', '與核定相符', '一台銘牌待確認'], ['管線標示', '標示清楚', '一段漏貼，已補'], ['配電盤清潔', '內部乾淨', '有線頭殘留，已清除'], ['水壓試驗紀錄', '紀錄完整', '接頭滴水，已更換'], ['風管吊架', '固定牢固', '一處鬆動，已鎖緊'], ['協力廠自主檢查', '每日繳交', '一家遲交，已提醒'], ['量測儀器', '標籤清楚', '一台送校中'], ['會議決議追蹤', '全數回覆', '一項待回覆'], ['文件借閱', '已歸還', '一冊未歸還'], ['前次稽核意見', '已改善', '一項改善中']])
+W_FIRE = dict(sys='大樓設備管理系統', crumb='設備管理 › 消防設備 › 巡檢紀錄', form='消防設備巡檢紀錄表', no='FM-R-0', f=['巡檢日期', '樓層區域', '巡檢人', '巡檢項目'], res=['正常', '待修繕'],
+  file='設備巡檢統計', tabs=['巡檢紀錄', '修繕單', '廠商聯絡'], meet='大樓管理會議', chair='總務經理', gantt='年度維護進度表',
+  **{'from': ['總務部', '管理中心', '機電組', '保全組', '清潔組', '維護廠商', '人資部', '各樓層窗口']}, area=['地下停車場', '一樓大廳', '辦公樓層', '員工餐廳', '機房', '安全梯間', '屋頂', '倉庫'],
+  job=['年度維護計畫', '設備清點', '廠商詢價', '外觀巡檢', '功能測試', '缺失修繕', '修繕複查', '檢修資料整理', '演練規劃', '演練通知', '演練檢討', '標示更新', '教育訓練'],
+  pool=[['滅火器外觀', '外觀良好', '一支標籤破損，已更換'], ['滅火器前方淨空', '無雜物', '紙箱擋住，已移除'], ['消防栓箱', '水帶整齊', '箱門卡住，已修復'], ['受信總機', '無異常顯示', '一區故障燈亮，報修中'], ['緊急照明', '測試正常', '兩盞不亮，已報修'], ['出口標示', '燈具正常', '一盞變暗，待更換'], ['安全梯間', '通道淨空', '有腳踏車停放，已勸離'], ['防火門', '可自動關閉', '門弓器漏油，待更換'], ['廣播測試', '聲音清楚', '一樓層音量偏小，調整中'], ['機房清潔', '已清潔', '有雜物，已清除'], ['幫浦室', '無漏水', '壓力表玻璃霧化，待換'], ['停車場管線', '無滲漏', '一處保溫脫落，修補中'], ['鑰匙管理', '借還紀錄完整', '一把未登記，已補'], ['廠商進出登記', '已登記', '漏簽離場時間，已補'], ['樓層平面圖', '張貼最新版', '一樓層隔間變更，更新中'], ['演練名單', '已更新', '兩人異動，修正中'], ['修繕單', '已結案', '一件待料'], ['前次巡檢缺失', '已改善', '一項改善中']])
+W_AUDIT = dict(sys='管理系統文件平台', crumb='文件管理 › 程序文件 › 年度審閱', form='文件審閱紀錄表', no='DOC-R-0', f=['審閱日期', '權責單位', '審閱人', '文件名稱'], res=['現行有效', '待修訂'],
+  file='文件審閱清單', tabs=['審閱清單', '修訂紀錄', '單位窗口'], meet='管理系統推動會議', chair='管理代表', gantt='年度推動進度表',
+  **{'from': ['管理部', '環安衛室', '品保部', '生產部', '廠務部', '人資部', '採購部', '文管中心']}, area=['管理部', '生產一課', '生產二課', '廠務課', '倉儲課', '研發部', '採購部', '人資部'],
+  job=['年度計畫', '文件盤點', '程序修訂', '目標追蹤', '法規資料更新', '教育訓練', '單位訪談', '資料彙整', '會議資料準備', '改善追蹤', '供應商資料更新', '表單整併', '年度總結'],
+  pool=[['文件管制程序', '內容現行', '附件編號待更新'], ['教育訓練程序', '內容現行', '表單改版，修訂中'], ['採購管理程序', '內容現行', '組織名稱待更新'], ['溝通程序', '內容現行', '窗口異動，更新中'], ['緊急應變程序', '內容現行', '聯絡電話待更新'], ['目標管理表', '進度已填', '一單位未回覆'], ['法規清單', '已更新', '兩項待確認適用性'], ['設備清冊', '與現場相符', '新設備待登錄'], ['承攬商名冊', '已更新', '一家資料待補'], ['會議紀錄', '已發布', '簽名頁待補'], ['訓練紀錄', '簽到完整', '測驗卷待歸檔'], ['改善通知單', '已結案', '一件待佐證'], ['校正紀錄', '已歸檔', '一份待回傳'], ['廢棄物單據', '已歸檔', '一張待核對'], ['化學品清單', '已更新', '一項待補登'], ['職務說明書', '已審閱', '新增職務待編寫'], ['意見箱彙整', '已回覆', '一件待回覆'], ['前次會議決議', '已完成', '一項進行中']])
+
+SITES = [
+ dict(key='bcm', name='建築工程管理（甲級、乙級）', tag='建築工程管理 甲・乙', short='建築工管', icon='🏢', badge='技術士技能檢定', og=['建築工程管理', '法規・施工・進度・職安 一次練', '甲級、乙級學科打底，共同科目用官方題庫'], c=BUILD, common=1,
+  units=['bl', 'tr', 'dw', 'gt', 'rc', 'st', 'sc', 'qs', 'sf', 'com'], calc=[C1, C2], tools=['rebar', 'conc', 'evm'],
+  mock=mk(50, 60, dict(bl=5, tr=4, dw=4, gt=4, rc=6, st=3, sc=4, qs=4, sf=5, com=8, k1=2, k2=3), '比照學科單選題型出題；正式學科 80 題含複選 20 題，等官方題庫整理好會加上官方格式模擬考。'),
+  exam=ex('建築工管<br>學科', SKILL, [('學科', 60, dict(bl=9, tr=8, dw=8, gt=8, rc=13, st=6, sc=8, qs=7, sf=9, k1=4, k2=4, com=16))]),
+  links=[WDA, NLMA, SAFE, LAW], foot=FT + '「共同科目」為技能檢定中心公告題庫。正式考試範圍請以<a href="https://www.wdasec.gov.tw/" target="_blank" rel="noopener">技能檢定中心</a>公告為準，法規以全國法規資料庫現行條文為準。'),
+ dict(key='ccm', name='營造工程管理（甲級、乙級）', tag='營造工程管理 甲・乙', short='營造工管', icon='🌉', badge='技術士技能檢定', og=['營造工程管理', '土方・混凝土・鋼構・進度・品管', '甲級、乙級學科打底，共同科目用官方題庫'], c=BUILD, common=1,
+  units=['bl', 'pc', 'dw', 'gt', 'rc', 'st', 'sc', 'qs', 'qt', 'sf', 'com'], calc=[C1, C2], tools=['rebar', 'conc', 'evm'],
+  mock=mk(50, 60, dict(bl=5, pc=3, dw=4, gt=5, rc=6, st=3, sc=4, qs=3, qt=2, sf=5, com=8, k1=2, k2=3), '比照學科單選題型出題；正式學科 80 題含複選 20 題，等官方題庫整理好會加上官方格式模擬考。'),
+  exam=ex('營造工管<br>學科', SKILL, [('學科', 60, dict(bl=8, pc=5, dw=8, gt=10, rc=13, st=6, sc=8, qs=6, qt=3, sf=9, k1=4, k2=4, com=16))]),
+  links=[WDA, PCC, SAFE, LAW], foot=FT + '「共同科目」為技能檢定中心公告題庫。正式考試範圍請以<a href="https://www.wdasec.gov.tw/" target="_blank" rel="noopener">技能檢定中心</a>公告為準，法規以全國法規資料庫現行條文為準。'),
+ dict(key='idm', name='建築物室內裝修工程管理乙級', tag='室內裝修工程管理 乙級', short='室內裝修', icon='🛋️', badge='技術士技能檢定', og=['室內裝修工程管理', '裝修法規・材料工法・防火・估算', '乙級學科打底，共同科目用官方題庫'], c=BUILD, common=1,
+  units=['rn', 'mt', 'tr', 'sc', 'qs', 'sf', 'com'], calc=[['k3', '🧮', '裝修估算與進度', ['tile', 'paint', 'lux', 'scale', 'cpm', 'crash']]], tools=['conc', 'evm'],
+  mock=mk(50, 60, dict(rn=9, mt=12, tr=6, sc=4, qs=3, sf=5, com=8, k3=3), '比照學科單選題型出題；正式學科 80 題含複選 20 題，等官方題庫整理好會加上官方格式模擬考。'),
+  exam=ex('室內裝修<br>學科', SKILL, [('學科', 60, dict(rn=17, mt=25, tr=12, sc=8, qs=6, sf=10, k3=6, com=16))]),
+  links=[WDA, NLMA, ['建築物室內裝修管理辦法', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0070148', '全文'], LAW], foot=FT + '「共同科目」為技能檢定中心公告題庫。正式考試範圍請以<a href="https://www.wdasec.gov.tw/" target="_blank" rel="noopener">技能檢定中心</a>公告為準，法規以全國法規資料庫現行條文為準。'),
+ dict(key='smr', name='營造業工地主任', tag='營造業工地主任', short='工地主任', icon='👷', badge='國土管理署評定考試', og=['營造業工地主任', '法規・契約・施工・職安・應變', '220 小時訓練後的評定考試陪你練'], c=BUILD,
+  units=['bl', 'pc', 'gm', 'sf', 'sc', 'qs', 'dw', 'gt', 'rc', 'st', 'el', 'hv'], calc=[C1, C2], tools=['rebar', 'conc', 'evm'],
+  mock=mk(50, 90, dict(bl=7, pc=5, gm=5, sf=8, sc=4, qs=4, dw=2, gt=3, rc=4, st=2, el=2, hv=1, k1=2, k2=1), '評定考試分兩類科，每一類科 60 分及格、不能互相平均；本站混合出題，一回 50 題、90 分鐘。'),
+  exam=ex('工地主任<br>評定', '評定考試分兩類科，各 60 分及格，不能用平均抵補。本站先用一張綜合卷估分，單元比重是估計。', [('綜合', 60, dict(bl=14, pc=10, gm=10, sf=16, sc=8, qs=8, dw=5, gt=6, rc=8, st=4, el=3, hv=2, k1=4, k2=2))]),
+  links=[NLMA, SAFE, PCC, LAW], foot=FT + '評定考試、訓練時數與執業證規定請以<a href="https://www.nlma.gov.tw/" target="_blank" rel="noopener">內政部國土管理署</a>公告為準。'),
+ dict(key='qcc', name='公共工程品管人員（土木建築）', tag='公共工程品管・土木', short='品管土木', icon='📐', badge='工程會品管訓練', og=['公共工程品管人員', '土木建築｜三級品管・統計・材料試驗', '品管班結訓測驗陪你練'], c=QC,
+  units=['qs', 'qt', 'pc', 'gt', 'rc', 'st', 'hv', 'sf'], calc=[['k4', '📈', '品管統計計算', ['sd', 'cv', 'cp', 'cpk', 'ucl', 'fcr']], ['k5', '🧪', '材料試驗與進度', ['fc', 'wc', 'compact', 'rebar', 'evm']]], tools=['cpk', 'evm', 'conc'],
+  mock=mk(50, 45, dict(qs=13, qt=7, pc=6, gt=4, rc=7, st=4, hv=2, sf=4, k4=2, k5=1), '結訓測驗為 100 題選擇題、90 分鐘；本站一回 50 題、45 分鐘，節奏相同。'),
+  exam=ex('品管土木<br>結訓測驗', '結訓測驗 100 題選擇題、每題 1 分、90 分鐘，60 分及格；總成績另含統計與品質分析習作 15%、品質或監造計畫習作 35%、期末測驗 50%。單元比重是本站估計。', [('期末測驗', 60, dict(qs=26, qt=14, pc=12, gt=8, rc=14, st=8, hv=4, sf=8, k4=4, k5=2))]),
+  links=[PCC, SAFE, LAW], foot=FT + '訓練、測驗與回訓規定請以<a href="https://www.pcc.gov.tw/" target="_blank" rel="noopener">行政院公共工程委員會</a>公告為準。'),
+ dict(key='qcm', name='公共工程品管人員（機電）', tag='公共工程品管・機電', short='品管機電', icon='⚡', badge='工程會品管訓練', og=['公共工程品管人員', '機電｜三級品管・電氣・空調・功能測試', '品管班結訓測驗陪你練'], c=QC,
+  units=['qs', 'qt', 'pc', 'el', 'hv', 'fw', 'fa', 'sf'], calc=[['k4', '📈', '品管統計計算', ['sd', 'cv', 'cp', 'cpk', 'ucl']], ['k6', '🔌', '機電計算', ['p3', 'pfc', 'vd', 'pump', 'rt', 'lux']]], tools=['p3', 'pump', 'cpk'],
+  mock=mk(50, 45, dict(qs=13, qt=6, pc=6, el=8, hv=7, fw=2, fa=2, sf=3, k4=1, k6=2), '結訓測驗為 100 題選擇題、90 分鐘；本站一回 50 題、45 分鐘，節奏相同。'),
+  exam=ex('品管機電<br>結訓測驗', '結訓測驗 100 題選擇題、每題 1 分、90 分鐘，60 分及格；總成績另含統計與品質分析習作 15%、品質或監造計畫習作 35%、期末測驗 50%。單元比重是本站估計。', [('期末測驗', 60, dict(qs=26, qt=12, pc=12, el=16, hv=14, fw=4, fa=4, sf=6, k4=3, k6=3))]),
+  links=[PCC, SAFE, LAW], foot=FT + '訓練、測驗與回訓規定請以<a href="https://www.pcc.gov.tw/" target="_blank" rel="noopener">行政院公共工程委員會</a>公告為準。'),
+ dict(key='fse', name='消防設備士（專技普考）', tag='消防設備士 普考', short='消防士', icon='🧯', badge='專技普通考試', og=['消防設備士', '火災學・消防法規・水化・警報避難', '四科測驗題打底，計算題隨機出題'], c=FIRE,
+  units=['ff', 'fl', 'fw', 'fc', 'fa', 'fe'], calc=[['k7', '🔥', '火災學計算', ['lel', 'air', 'vent', 'hrr']], ['k8', '💧', '水與化學系統計算', ['spw', 'hyw', 'head', 'ta', 'co2', 'dry3']], ['k9', '🔔', '警報與避難計算', ['zone', 'det', 'smk', 'ext']]], tools=['fire', 'ext', 'pump'],
+  mock=mk(50, 60, dict(ff=11, fl=9, fw=8, fc=6, fa=7, fe=6, k7=1, k8=1, k9=1), '正式考試四科，各科含申論題與測驗題；本站練的是測驗題與計算題，申論題要另外練寫。'),
+  exam=ex('消防設備士<br>測驗題', '四科平均 60 分及格；及格人數未達全程到考 16% 時，另有依排名錄取的規定（總成績須滿 50 分、無一科零分）。各科含申論題，本站只估測驗題與計算題的部分，科內比重是估計。',
+   [('火災學概要', 60, dict(ff=80, k7=20)), ('消防法規概要', 60, dict(fl=100)), ('水與化學系統概要', 60, dict(fw=45, fc=35, k8=20)), ('警報與避難系統概要', 60, dict(fa=45, fe=40, k9=15))]),
+  links=[MOEX, NFA, FSTD, LAW], foot=FT + '考試科目、題型與及格方式請以<a href="https://www.moex.gov.tw/" target="_blank" rel="noopener">考選部</a>公告為準；設置標準的附表請看全國法規資料庫。'),
+ dict(key='fsp', name='消防設備師（專技高考）', tag='消防設備師 高考', short='消防師', icon='🚒', badge='專技高等考試', og=['消防設備師', '六科觀念＋計算題打底', '數字背熟，申論題才寫得完整'], c=FIRE,
+  units=['ff', 'fl', 'fa', 'fe', 'fw', 'fc'], calc=[['k7', '🔥', '火災學計算', ['lel', 'air', 'vent', 'hrr']], ['k8', '💧', '水與化學系統計算', ['spw', 'hyw', 'head', 'ta', 'co2', 'dry3', 'pump']], ['k9', '🔔', '警報與避難計算', ['zone', 'det', 'smk', 'ext']]], tools=['fire', 'ext', 'pump'],
+  mock=mk(50, 60, dict(ff=9, fl=9, fa=8, fe=8, fw=7, fc=6, k7=1, k8=1, k9=1), '高考以申論與計算為主；本站的選擇題與計算題用來把數字和觀念背熟，申論題要另外練寫。'),
+  exam=ex('消防設備師<br>觀念', '六科平均 60 分及格；及格人數未達全程到考 10% 時，另有依排名錄取的規定（總成績須滿 50 分、無一科零分）。高考以申論題為主，這裡的分數只代表觀念與計算的熟練度，不是預測考試分數。',
+   [('火災學', 60, dict(ff=70, k7=30)), ('消防法規', 60, dict(fl=100)), ('警報系統', 60, dict(fa=85, k9=15)), ('避難系統', 60, dict(fe=100)), ('水系統', 60, dict(fw=70, k8=30)), ('化學系統', 60, dict(fc=70, k8=30))]),
+  links=[MOEX, NFA, FSTD, LAW], foot=FT + '考試科目、題型與及格方式請以<a href="https://www.moex.gov.tw/" target="_blank" rel="noopener">考選部</a>公告為準；設置標準的附表請看全國法規資料庫。'),
+ dict(key='fpm', name='防火管理人（初訓、複訓測驗）', tag='防火管理人', short='防火管理', icon='🚨', badge='初訓・複訓', og=['防火管理人', '消防防護計畫・自衛編組・初期應變', '初訓、複訓測驗前快速複習'], c=FIRE,
+  units=['fm', 'fl', 'fe', 'fa', 'ff'], calc=[['k9', '🧮', '數量估算', ['ext', 'det', 'zone']]], tools=['ext'],
+  mock=mk(30, 30, dict(fm=14, fl=4, fe=4, fa=3, ff=4, k9=1), '初訓至少 12 小時、複訓至少 6 小時，結訓前要通過測驗；題數與及格標準以訓練機構公告為準，本站以 70 分當練習目標。', 70),
+  exam=ex('防火管理人<br>測驗', '測驗題數與及格標準以訓練機構公告為準；本站以 70 分當練習目標，單元比重是估計。', [('測驗', 70, dict(fm=50, fl=14, fe=13, fa=8, ff=12, k9=3))]),
+  links=[NFA, ['消防法施行細則', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0120002', '消防防護計畫、訓練規定'], FSTD, LAW], foot=FT + '訓練與測驗規定請以<a href="https://www.nfa.gov.tw/" target="_blank" rel="noopener">內政部消防署</a>及訓練機構公告為準。'),
+ dict(key='isoh', name='ISO 45001 稽核員', tag='ISO 45001 稽核員', short='45001', icon='📋', badge='職安衛管理系統', og=['ISO 45001 稽核員', '條款・風險評估・稽核技巧', '內部稽核員、主導稽核員課程陪你練'], c=AUDIT,
+  units=['ih', 'ia', 'ig', 'sf'], calc=[['ka', '📈', '績效與抽樣計算', ['fr', 'sr', 'site']]], tools=['frsr'],
+  mock=mk(40, 50, dict(ih=16, ia=13, ig=7, sf=2, ka=2), '各訓練機構的考試題型、及格標準不同；本站以 70 分當練習目標。', 70),
+  exam=ex('ISO 45001<br>觀念', '各訓練機構的考試題型與及格標準不同；本站以 70 分當練習目標，單元比重是估計。', [('觀念測驗', 70, dict(ih=42, ia=33, ig=17, sf=4, ka=4))]),
+  links=[['ISO 官方網站', 'https://www.iso.org/', '標準現況與出版資訊'], ['職業安全衛生署', 'https://www.osha.gov.tw/', 'TOSHMS 與職安法規'], LAW], foot=FT + '內容以作者自己的話整理，標準原文請向 ISO 或經濟部標準檢驗局購買。ISO 45001 新版預計 2027 年發布，發布後會更新題目。'),
+ dict(key='isoe', name='ISO 14001 稽核員', tag='ISO 14001 稽核員', short='14001', icon='🌿', badge='環境管理系統', og=['ISO 14001 稽核員', '2026 新版重點・環境考量面・稽核技巧', '內部稽核員、主導稽核員課程陪你練'], c=AUDIT,
+  units=['ie', 'ia', 'ig'], calc=[['kb', '📈', '環境績效與抽樣計算', ['rate', 'cod', 'site']]], tools=['load'],
+  mock=mk(40, 50, dict(ie=17, ia=14, ig=7, kb=2), '各訓練機構的考試題型、及格標準不同；本站以 70 分當練習目標。', 70),
+  exam=ex('ISO 14001<br>觀念', '各訓練機構的考試題型與及格標準不同；本站以 70 分當練習目標，單元比重是估計。', [('觀念測驗', 70, dict(ie=45, ia=33, ig=18, kb=4))]),
+  links=[['ISO：14001:2026 改了什麼', 'https://www.iso.org/climate-change/iso-14001-2026', '官方說明（英文）'], ['環境部', 'https://www.moenv.gov.tw/', '環保法規與許可'], LAW], foot=FT + '內容以作者自己的話整理，標準原文請向 ISO 或經濟部標準檢驗局購買。ISO 14001:2026 於 2026 年 4 月 15 日發布，轉版期限以驗證機構公告為準。'),
+]
+POOLS = dict(build='bl pc tr dw gt rc st sc sf gm rn mt'.split(), qc='qs qt el hv'.split(), fire='ff fl fw fc fa fe fm'.split(), iso='ig ia ih ie'.split())
+WORK = {BUILD['ink']: W_BUILD, QC['ink']: W_QC, FIRE['ink']: W_FIRE, AUDIT['ink']: W_AUDIT}
+NOTE = {1: '專業科目為作者自編練習題；共同科目為技能檢定中心公告題庫。', 0: '作者自編練習題，不是官方題庫。'}
+
+def page(s, tail):
+    c, k = s['c'], s['key']; url = f'https://o4444.github.io/pingan/{k}/'
+    desc = f"{s['name']}免費陪考網頁：{s['og'][1]}。觀念題、法規數字速記表、隨機計算題、模擬考、行車模式，答錯會告訴你錯在哪。"
+    site = dict(key=k, name=s['name'], intro='', units=[U[x] for x in s['units']], calc=s['calc'], tools=s['tools'], common=s.get('common', 0), mock=s['mock'], links=s['links'], foot=s['foot'])
+    pools = [p for p, us in POOLS.items() if any(x in us for x in s['units'])]
+    js = ''.join(f'<script src="../tutor/pool/{p}.js?v={V}"></script>\n' for p in pools)
+    ex_ = json.dumps(s['exam'], ensure_ascii=False)
+    return f'''<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 這頁由 tools/tutor/build.py 產生：站別設定改那支；功能在 tutor/site.js；題目在 tutor/pool/ -->
+<meta name="description" content="{desc}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{s['name']} 陪考小家教">
+<meta property="og:description" content="{desc}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{url}og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>陪考小家教｜{s['name']}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tutor/site.css?v={V}">
+<style>:root{{--ink:{c['ink']};--hi:{c['hi']};--hi2:{c['hi2']}}}</style>
+</head>
+<body>
+<header><div class="hwrap"><div class="logo" onclick="go('home')">{s['icon']} <b class="brand">陪考小家教</b> <span class="tag">{s['tag']}</span></div>
+<nav><button data-v="home" onclick="go('home')">練習</button><button data-v="mock" onclick="startMock()">模擬考</button><button data-v="drive" onclick="driveHome();dvGc('nav-drive','導覽列行車模式')">🚗 行車</button><button data-v="work" onclick="wkHome();dvGc('nav-work','導覽列認真工作')">💼 認真工作</button><button data-v="tools" onclick="go('tools')">📏 速記</button><button data-v="rec" onclick="go('rec')">紀錄</button></nav></div><div class="stripe"></div></header>
+<main id="app"></main>
+<div class="tutor" id="tutor"><div class="tbub" id="tbub"></div><div class="tcol"><img id="timg" alt="安安老師" title="點我收合／展開"><div class="tsw" role="group" aria-label="選擇老師"><button data-g="f" onclick="setTeacher('f')">女老師</button><button data-g="m" onclick="setTeacher('m')">男老師</button></div></div></div>
+<script src="../plan.js?v=1"></script>
+<script>window.PGT = window.PGT || function (k, d) {{ return d == null ? "" : d; }};
+const SITE = {json.dumps(site, ensure_ascii=False)};</script>
+<script src="../tutor/teacher.js?v=1"></script>
+<script src="../tutor/lib.js?v={V}"></script>
+{'<script src="../oshb/bank116.js"></script>' + chr(10) if s.get('common') else ''}{js}<script src="../tutor/pool/calc.js?v={V}"></script>{chr(10) + '<script src="bank.js?v=' + str(V) + '"></script>' if os.path.exists(os.path.join(ROOT, k, 'bank.js')) else ''}
+<script src="../tutor/law.js?v=1"></script>
+<script src="../tutor/site.js?v={V}"></script>
+<script src="../tutor/stat.js?v=1"></script>
+<script src="../tutor/work.js?v=1"></script>
+<script src="../tutor/social.js?v=1"></script>
+<script src="../tutor/core.js?v=4"></script>
+<script>TT.init({{
+  P: SITE.key, name: SITE.name, note: '{NOTE[s.get('common', 0)]}',
+  bank: () => SITE.units.filter(([k]) => UNITS[k]).map(([k]) => [k, 'c_' + k, CB[k]]), src: (q) => (q.isCon ? q.stem : null),
+  work: {json.dumps(WORK[s['c']['ink']], ensure_ascii=False)},
+  social: {json.dumps(dict([('pass', s['mock']['pass']), ('short', s['name'].split('（')[0]), ('note', NOTE[s.get('common', 0)])]), ensure_ascii=False)},
+  exam: () => ({ex_}),
+}});</script>
+{tail}'''
+
+def main():
+    nz = open(os.path.join(ROOT, 'netzero/index.html'), encoding='utf-8').read()
+    tail = nz[nz.index('<!-- pingan-fb-card start -->'):]
+    for s in SITES:
+        d = os.path.join(ROOT, s['key']); os.makedirs(d, exist_ok=True)
+        open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(page(s, tail))
+        m = dict(name='陪考小家教｜' + s['name'], short_name='陪考・' + s['short'], description=s['name'] + '陪考：觀念題庫、數字速記表、今日該複習、口訣閃卡、模擬考、行車模式', start_url='./?src=pwa', scope='./', display='standalone',
+                 background_color='#f6f4ee', theme_color=s['c']['ink'], lang='zh-Hant-TW', icons=[dict(src=f'icon-{n}.png', sizes=f'{n}x{n}', type='image/png', purpose='any maskable') for n in (192, 512)])
+        open(os.path.join(d, 'manifest.webmanifest'), 'w', encoding='utf-8').write(json.dumps(m, ensure_ascii=False, indent=2))
+        open(os.path.join(d, 'sw.js'), 'w', encoding='utf-8').write(f"/* 陪考小家教｜{s['name']} 離線備援 */\nconst SITE = '{s['key']}';\nimportScripts('../tutor/sw-base.js');\n")
+        print('ok', s['key'])
+
+if __name__ == '__main__': main()

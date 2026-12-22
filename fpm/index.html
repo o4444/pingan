@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 這頁由 tools/tutor/build.py 產生：站別設定改那支；功能在 tutor/site.js；題目在 tutor/pool/ -->
+<meta name="description" content="防火管理人（初訓、複訓測驗）免費陪考網頁：消防防護計畫・自衛編組・初期應變。觀念題、法規數字速記表、隨機計算題、模擬考、行車模式，答錯會告訴你錯在哪。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="防火管理人（初訓、複訓測驗） 陪考小家教">
+<meta property="og:description" content="防火管理人（初訓、複訓測驗）免費陪考網頁：消防防護計畫・自衛編組・初期應變。觀念題、法規數字速記表、隨機計算題、模擬考、行車模式，答錯會告訴你錯在哪。">
+<meta property="og:url" content="https://o4444.github.io/pingan/fpm/">
+<meta property="og:image" content="https://o4444.github.io/pingan/fpm/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>陪考小家教｜防火管理人（初訓、複訓測驗）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tutor/site.css?v=1">
+<style>:root{--ink:#5c1414;--hi:#ff9a6c;--hi2:#fff0ea}</style>
+</head>
+<body>
+<header><div class="hwrap"><div class="logo" onclick="go('home')">🚨 <b class="brand">陪考小家教</b> <span class="tag">防火管理人</span></div>
+<nav><button data-v="home" onclick="go('home')">練習</button><button data-v="mock" onclick="startMock()">模擬考</button><button data-v="drive" onclick="driveHome();dvGc('nav-drive','導覽列行車模式')">🚗 行車</button><button data-v="work" onclick="wkHome();dvGc('nav-work','導覽列認真工作')">💼 認真工作</button><button data-v="tools" onclick="go('tools')">📏 速記</button><button data-v="rec" onclick="go('rec')">紀錄</button></nav></div><div class="stripe"></div></header>
+<main id="app"></main>
+<div class="tutor" id="tutor"><div class="tbub" id="tbub"></div><div class="tcol"><img id="timg" alt="安安老師" title="點我收合／展開"><div class="tsw" role="group" aria-label="選擇老師"><button data-g="f" onclick="setTeacher('f')">女老師</button><button data-g="m" onclick="setTeacher('m')">男老師</button></div></div></div>
+<script src="../plan.js?v=1"></script>
+<script>window.PGT = window.PGT || function (k, d) { return d == null ? "" : d; };
+const SITE = {"key": "fpm", "name": "防火管理人（初訓、複訓測驗）", "intro": "", "units": [["fm", "🧯", "防火管理實務"], ["fl", "📜", "消防法規"], ["fe", "🚪", "避難與搶救設備"], ["fa", "🔔", "警報系統"], ["ff", "🔥", "火災學"]], "calc": [["k9", "🧮", "數量估算", ["ext", "det", "zone"]]], "tools": ["ext"], "common": 0, "mock": {"n": 30, "min": 30, "pass": 70, "w": {"fm": 14, "fl": 4, "fe": 4, "fa": 3, "ff": 4, "k9": 1}, "note": "初訓至少 12 小時、複訓至少 6 小時，結訓前要通過測驗；題數與及格標準以訓練機構公告為準，本站以 70 分當練習目標。"}, "links": [["內政部消防署", "https://www.nfa.gov.tw/", "消防法規、檢修基準、防火管理"], ["消防法施行細則", "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0120002", "消防防護計畫、訓練規定"], ["各類場所消防安全設備設置標準", "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0120029", "全文與附表"], ["全國法規資料庫", "https://law.moj.gov.tw/", "查現行條文"]], "foot": "題目為作者自編練習題，不是官方題庫；訓練與測驗規定請以<a href=\"https://www.nfa.gov.tw/\" target=\"_blank\" rel=\"noopener\">內政部消防署</a>及訓練機構公告為準。"};</script>
+<script src="../tutor/teacher.js?v=1"></script>
+<script src="../tutor/lib.js?v=1"></script>
+<script src="../tutor/pool/fire.js?v=1"></script>
+<script src="../tutor/pool/calc.js?v=1"></script>
+<script src="../tutor/law.js?v=1"></script>
+<script src="../tutor/site.js?v=1"></script>
+<script src="../tutor/stat.js?v=1"></script>
+<script src="../tutor/work.js?v=1"></script>
+<script src="../tutor/social.js?v=1"></script>
+<script src="../tutor/core.js?v=4"></script>
+<script>TT.init({
+  P: SITE.key, name: SITE.name, note: '作者自編練習題，不是官方題庫。',
+  bank: () => SITE.units.filter(([k]) => UNITS[k]).map(([k]) => [k, 'c_' + k, CB[k]]), src: (q) => (q.isCon ? q.stem : null),
+  work: {"sys": "大樓設備管理系統", "crumb": "設備管理 › 消防設備 › 巡檢紀錄", "form": "消防設備巡檢紀錄表", "no": "FM-R-0", "f": ["巡檢日期", "樓層區域", "巡檢人", "巡檢項目"], "res": ["正常", "待修繕"], "file": "設備巡檢統計", "tabs": ["巡檢紀錄", "修繕單", "廠商聯絡"], "meet": "大樓管理會議", "chair": "總務經理", "gantt": "年度維護進度表", "from": ["總務部", "管理中心", "機電組", "保全組", "清潔組", "維護廠商", "人資部", "各樓層窗口"], "area": ["地下停車場", "一樓大廳", "辦公樓層", "員工餐廳", "機房", "安全梯間", "屋頂", "倉庫"], "job": ["年度維護計畫", "設備清點", "廠商詢價", "外觀巡檢", "功能測試", "缺失修繕", "修繕複查", "檢修資料整理", "演練規劃", "演練通知", "演練檢討", "標示更新", "教育訓練"], "pool": [["滅火器外觀", "外觀良好", "一支標籤破損，已更換"], ["滅火器前方淨空", "無雜物", "紙箱擋住，已移除"], ["消防栓箱", "水帶整齊", "箱門卡住，已修復"], ["受信總機", "無異常顯示", "一區故障燈亮，報修中"], ["緊急照明", "測試正常", "兩盞不亮，已報修"], ["出口標示", "燈具正常", "一盞變暗，待更換"], ["安全梯間", "通道淨空", "有腳踏車停放，已勸離"], ["防火門", "可自動關閉", "門弓器漏油，待更換"], ["廣播測試", "聲音清楚", "一樓層音量偏小，調整中"], ["機房清潔", "已清潔", "有雜物，已清除"], ["幫浦室", "無漏水", "壓力表玻璃霧化，待換"], ["停車場管線", "無滲漏", "一處保溫脫落，修補中"], ["鑰匙管理", "借還紀錄完整", "一把未登記，已補"], ["廠商進出登記", "已登記", "漏簽離場時間，已補"], ["樓層平面圖", "張貼最新版", "一樓層隔間變更，更新中"], ["演練名單", "已更新", "兩人異動，修正中"], ["修繕單", "已結案", "一件待料"], ["前次巡檢缺失", "已改善", "一項改善中"]]},
+  social: {"pass": 70, "short": "防火管理人", "note": "作者自編練習題，不是官方題庫。"},
+  exam: () => ({"short": "防火管理人<br>測驗", "rule": "測驗題數與及格標準以訓練機構公告為準；本站以 70 分當練習目標，單元比重是估計。", "papers": [{"t": "測驗", "pass": 70, "secs": [{"u": "fm", "w": 50}, {"u": "fl", "w": 14}, {"u": "fe", "w": 13}, {"u": "fa", "w": 8}, {"u": "ff", "w": 12}, {"u": "k9", "w": 3}]}]}),
+});</script>
+<!-- pingan-fb-card start -->
+<style>
+#pinganFbCard{box-sizing:border-box;max-width:560px;margin:28px auto 24px;padding:16px 18px;border-radius:14px;background:#fff;border:1px solid #d8dee6;box-shadow:0 2px 10px rgba(0,0,0,.08);font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#1f2933;text-align:center;line-height:1.6;position:relative;z-index:1;clear:both}
+#pinganFbCard .pfb-t{font-size:17px;font-weight:800;margin:0 0 4px}
+#pinganFbCard .pfb-d{font-size:14px;color:#52606d;margin:0 0 12px}
+#pinganFbCard a{display:inline-block;min-height:44px;line-height:44px;padding:0 22px;border-radius:999px;background:#1877f2;color:#fff!important;font-weight:700;font-size:15px;text-decoration:none}
+#pinganFbCard a:hover{background:#166fe5}
+#pinganFbCard .pfb-row{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap}
+#pinganFbCard .pfb-qr{display:flex;flex-direction:column;align-items:center;font-size:12px;color:#52606d}
+#pinganFbCard .pfb-qr svg{width:132px;height:132px;display:block}
+@media (max-width:600px){#pinganFbCard{margin:20px 12px 170px}}
+</style>
+<div id="pinganFbCard" role="complementary" aria-label="追蹤職安衛粉專">
+<p class="pfb-t">👍 按讚追蹤「職安衛」粉專，才能搶先看</p>
+<p class="pfb-d">不定期推出新的免費工安工具，第一時間通知你。</p>
+<div class="pfb-row"><a href="https://www.facebook.com/share/1C5UNcLiEi/" target="_blank" rel="noopener">前往粉專按讚追蹤</a><div class="pfb-qr"><svg role="img" aria-label="職安衛粉專 QR Code" xmlns="http://www.w3.org/2000/svg" width="132" height="132" class="segno"><g transform="scale(4)"><path fill="#fff" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#111" d="M2 2.5h7m1 0h2m1 0h2m3 0h5m1 0h7m-29 1h1m5 0h1m1 0h1m3 0h3m3 0h1m3 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m2 0h2m2 0h3m2 0h1m3 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h5m1 0h1m2 0h1m4 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h1m2 0h3m1 0h1m2 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m3 0h2m1 0h2m3 0h2m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-21 1h3m3 0h1m1 0h4m-20 1h1m1 0h2m1 0h3m1 0h1m2 0h1m1 0h1m2 0h1m4 0h1m2 0h1m1 0h2m-24 1h1m1 0h4m2 0h1m1 0h5m1 0h4m3 0h1m-29 1h1m2 0h1m1 0h2m2 0h2m3 0h1m1 0h1m1 0h1m2 0h1m1 0h2m1 0h2m-28 1h4m4 0h1m4 0h2m3 0h1m4 0h2m3 0h1m-28 1h1m1 0h1m2 0h3m3 0h1m1 0h4m1 0h1m5 0h2m-27 1h1m1 0h1m2 0h1m1 0h1m2 0h3m1 0h2m1 0h3m2 0h2m2 0h3m-29 1h1m5 0h2m1 0h3m1 0h2m2 0h1m1 0h2m1 0h3m1 0h3m-28 1h1m3 0h1m4 0h1m1 0h1m1 0h1m4 0h2m2 0h2m2 0h1m-23 1h2m1 0h3m1 0h2m4 0h4m2 0h2m1 0h1m-27 1h1m2 0h1m6 0h2m4 0h1m2 0h1m2 0h1m1 0h3m-28 1h1m5 0h2m1 0h3m3 0h2m1 0h1m1 0h2m1 0h1m2 0h1m-24 1h1m1 0h1m2 0h2m7 0h1m1 0h1m1 0h2m3 0h1m-26 1h1m3 0h8m4 0h2m1 0h7m-19 1h6m4 0h1m1 0h1m3 0h5m-29 1h7m1 0h1m1 0h2m1 0h1m2 0h2m1 0h2m1 0h1m1 0h2m1 0h1m-28 1h1m5 0h1m1 0h8m2 0h1m1 0h1m3 0h2m-26 1h1m1 0h3m1 0h1m4 0h2m4 0h1m2 0h5m1 0h3m-29 1h1m1 0h3m1 0h1m1 0h4m2 0h2m1 0h2m2 0h1m2 0h2m2 0h1m-29 1h1m1 0h3m1 0h1m1 0h2m2 0h3m2 0h1m1 0h1m3 0h1m2 0h1m1 0h1m-29 1h1m5 0h1m5 0h1m2 0h2m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m-28 1h7m1 0h1m1 0h2m6 0h4m3 0h1m1 0h1"/></g></svg><span>手機掃碼追蹤</span></div></div>
+</div>
+<!-- pingan-fb-card end -->
+<script>/* pingan-gc：匿名流量統計（GoatCounter），只在 GitHub Pages 正式網址啟用；不使用 cookie、不收集個人資料 */
+(function(){try{if(!/(^|\.)github\.io$/.test(location.hostname))return;var s=document.createElement("script");s.async=true;s.src="https://gc.zgo.at/count.js";s.setAttribute("data-goatcounter","https://pingan.goatcounter.com/count");document.head.appendChild(s)}catch(e){}})();
+</script>
+<script>/* pingan-gc-fb：統計粉專卡片點擊 */
+(function(){try{var c=document.getElementById("pinganFbCard");if(!c)return;c.addEventListener("click",function(e){if(!e.target.closest("a"))return;try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:"fb-card"+location.pathname,title:"粉專卡片點擊",event:true})}catch(x){}})}catch(e){}})();
+</script>
+<script>/* 贊助點擊統計（與其他頁一致：sponsor + 路徑） */document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href*="portaly.cc"]');if(!a)return;try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:"sponsor"+location.pathname,title:"贊助點擊",event:true})}catch(x){}},true);</script>
+<script src="../fb.js" defer></script>
+<script src="../track.js" defer></script>
+<script src="../cmap.js" defer></script>
+<script src="../sync.js" defer></script>
+</body>
+</html>

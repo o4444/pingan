@@ -201,7 +201,7 @@ html.pg-pro .spon{display:block!important;text-align:center}html.pg-pro .spon>*{
       ['👋 歡迎來到陪考小家教', `作者自己也是考生，這套工具是為了自己準備考試做的。<b>主打陪伴</b>：讓你每天練一點、不枯燥、不放棄。<br><br>3 個步驟，馬上上手 👉`],
       ['① 先用 Google 登入（免費）', `學習紀錄、錯題、進度會跟著帳號走，換手機、電腦都接得上。之後贊助解鎖也會綁在帳號上，<b>不用再找編號</b>。<div id="gbtn" style="min-height:44px;margin-top:10px"></div><div id="syncmsg" style="font-size:13px;margin-top:6px"></div>${INAPP ? '<div style="font-size:12px;color:#c0392b">LINE、FB 裡開的網頁不能用 Google 登入，請改用 Chrome 或 Safari。</div>' : ''}`],
       ['② 先練 10 題，測測程度', oshb ? '從首頁的「📚 官方題庫」開始，練完 20 題，首頁就會出現<b>預估分數</b>和<b>最該補的科目</b>。也可以設定<b>考試日期</b>，每天幫你排好進度。' : essay ? '從首頁挑一題申論或數值題寫寫看，AI 會逐點批改、告訴你漏了哪些要點。設定<b>考試日期</b>後，每天幫你排好要寫哪一份考卷。' : '從首頁挑一個單元開始練，答錯的會自動進錯題本，下次優先出現。'],
-      ['③ 看自己哪裡要加強', `${oshb ? '首頁「我的備考狀態」可以看<b>弱點心智圖</b>、<b>今日該複習</b>、<b>我的錯題</b>。' : '「學習紀錄」可以看每週進度和錯題。'}通勤可以開<b>行車模式</b>用聽的練，睡前可以聽<b>法規小故事</b>。<br><br>有問題或想要的功能，頁面上都可以回報。加油，我們一起考上！`]
+      ['③ 看自己哪裡要加強', `${oshb ? '首頁「我的備考狀態」可以看<b>弱點心智圖</b>、<b>今日該複習</b>、<b>我的錯題</b>。' : '「學習紀錄」可以看每週進度和錯題。'}通勤可以開<b>行車模式</b>用聽的練${oshb || essay ? '，睡前可以聽<b>法規小故事</b>' : ''}。<br><br>有問題或想要的功能，頁面上都可以回報。加油，我們一起考上！`]
     ];
     let i = 0; const d = document.createElement('div'); d.id = 'pktour';
     d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(10,18,40,.6);display:flex;align-items:center;justify-content:center;padding:16px';
