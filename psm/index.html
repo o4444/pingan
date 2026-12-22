@@ -356,7 +356,7 @@ footer.ft{max-width:1080px;margin:0 auto;padding:6px 12px 10px;color:var(--mute)
 </section>
 </main>
 <div id="hzPrint"></div><div id="jhaPrint"></div><div id="chkPrint"></div><div id="tbmPrint"></div>
-<footer class="ft">化工製程安全圖解 v1.4（2026-12-01）・平安收工 製作</footer>
+<footer class="ft">化工製程安全圖解 v1.5（2026-12-01）・平安收工 製作</footer>
 <!-- pingan-tools start -->
 <style>
 #pinganTools{box-sizing:border-box;max-width:560px;margin:28px auto 0;padding:16px 18px;border-radius:14px;background:#fff;border:1px solid #d8dee6;box-shadow:0 2px 10px rgba(0,0,0,.08);font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#1f2933;line-height:1.5;position:relative;z-index:1;clear:both;text-align:left}
@@ -436,15 +436,16 @@ const stack=(x,y,h)=>`<rect class="eq" x="${x}" y="${y-h}" width="16" height="${
 const CATS=['儲存與裝卸','反應','分離與熱傳','粉體與乾燥','公用與高壓氣體','特定產業'];
 const HT={fire:'火災爆炸',tox:'中毒洩漏',burn:'灼燙',oxy:'缺氧',press:'破裂爆炸',dust:'粉塵爆炸',pin:'被夾被捲',fall:'墜落',ele:'感電',run:'失控反應'};
 const L={
-fac:'職業安全衛生設施規則（危險物、化學設備相關規定；條號待核）',
+fac:'職業安全衛生設施規則第 198 條（化學設備修理、清掃、拆卸：閥雙重關閉或設盲板、加鎖並標示或派人監視）；其他化學設備條文待核',
+cor:'職業安全衛生設施規則第 178 條（以軟管動力輸送腐蝕性液體：壓力表、動力遮斷、耐壓標示、超壓防止、接頭不致脫落、指定人員監視、管線標示）',
 f184:'職業安全衛生設施規則第 184 條（危險物製造、處置之預防措施）、第 184 條之 1（使用危險物前確認危險性）',
 psm:'職業安全衛生法第 15 條、製程安全評估定期實施辦法（甲類場所每 5 年評估、製程修改 30 日前報備）',
 dws:'危險性工作場所審查及檢查辦法第 2、4 條',
 hgas:'高壓氣體勞工安全規則（條號待核）',
 boil:'鍋爐及壓力容器安全規則、危險性機械及設備安全檢查規則（條號待核）',
-org:'有機溶劑中毒預防規則（條號待核）',
+org:'有機溶劑中毒預防規則第 6 條（設置密閉設備或局部排氣裝置）、第 17 條（換氣裝置由專業人員設計並維持有效性能）',
 spc:'特定化學物質危害預防標準（條號待核）',
-oxy:'缺氧症預防規則（條號待核）',
+oxy:'缺氧症預防規則第 4 條（置備測定儀器，隨時確認氧氣、硫化氫濃度）、第 5 條（換氣保持氧氣 18% 以上，不得用純氧）、第 18 條（公告注意事項、禁止擅自進入）、第 20 條（缺氧作業主管）、第 21 條（監視人員）；設施規則第 295 條',
 dust:'粉塵危害預防標準第 15 條（局部排氣導管）',
 hcs:'危害性化學品標示及通識規則（SDS、標示、清單）',
 fire:'消防法及公共危險物品及可燃性高壓氣體製造儲存處理場所設置標準暨安全管理辦法（管制量、儲存場所；條號待核）',
@@ -467,7 +468,7 @@ hz:[{t:'靜電火花點燃蒸氣',y:'fire',e:'接地夾具＋接地確認連鎖�
 {t:'裝卸臂、軟管破裂洩漏',y:'tox',e:'拉斷閥、緊急遮斷閥（ESD）',m:'軟管定期耐壓測試；全程有人監看不得離開',p:'化學防護手套、面罩'},
 {t:'槽車溜動、提早駛離拉斷管線',y:'fire',e:'防止駛離裝置：柵欄或車輛束縛器與裝卸臂、接地連鎖，鑰匙管制；重車不能只靠輪擋',m:'輪擋只防緩坡溜車，擋不住重車的慣性，更擋不住司機把車開走。熄火、拉手煞、鑰匙交管制人員；管線、接地全拆並確認後才放行',p:'反光背心'}],
 dev:[{g:'無',p:'接地',c:'接地夾未夾、夾具鏽蝕',q:'靜電火花引燃',sf:'接地連鎖',s:4},{g:'多',p:'流量',c:'泵選錯、閥開太大',q:'靜電大量累積、溢流',sf:'限流、液位監看',s:3},{g:'其他',p:'物料',c:'卸錯槽',q:'不相容物混合反應',sf:'管線標示、鎖頭配對',s:4},{g:'其他',p:'車輛移動',c:'司機以為已完成提早開走、重車在坡道溜動',q:'裝卸臂拉斷、大量洩漏起火',sf:'防止駛離裝置連鎖、鑰匙管制（不只輪擋）',s:4}],
-law:['fac','f184','hcs'],cs:''},
+law:['fac','f184','hcs','cor'],cs:''},
 {id:'perox',c:0,n:'有機過氧化物倉儲',i:'📦',k:'一般',d:'架橋劑、硬化劑等有機過氧化物怕熱。溫度一高就自己加速分解，會燃燒爆炸。',
 dvt:'倉庫無降溫＋堆放過多 → 溫度超過安全儲存溫度 → 蓄熱自加速分解 → 冒煙、爆燃、爆炸',
 v:'有機過氧化物 SADT 儲存',va:'明揚 爆炸',
@@ -593,7 +594,7 @@ hz:[{t:'酸與氰化物混合產生氰化氫',y:'tox',e:'酸、氰槽分區，�
 {t:'酸霧、局部排氣不足',y:'tox',e:'槽邊吸氣式局部排氣，定期測風速',m:'作業環境監測',p:'耐酸手套、護目鏡'},
 {t:'吊車撞擊、掉落',y:'pin',e:'吊車行程限制、區域圍籬',m:'人員不得進入行程範圍',p:'安全帽'}],
 dev:[{g:'其他',p:'物料',c:'加錯藥、工件未水洗',q:'氰化氫中毒',sf:'分區、標示',s:4},{g:'少',p:'排氣風量',c:'風機皮帶斷、導管堵塞',q:'酸霧、毒氣累積',sf:'風壓警報',s:3},{g:'多',p:'溫度',c:'加熱器失控',q:'酸霧大量逸散',sf:'溫度控制',s:2}],
-law:['spc','hcs'],cs:''},
+law:['spc','hcs','cor','oxy'],cs:''},
 {id:'paint',c:5,n:'塗裝噴漆',i:'🎨',k:'一般',d:'有機溶劑蒸氣易燃又傷身，噴漆房要排氣、防爆、防靜電。',
 dvt:'排風機停止 → 溶劑蒸氣濃度上升到爆炸範圍 → 非防爆電器或靜電火花 → 閃燃',
 v:'噴漆房 塗裝 安全',va:'噴漆 閃燃 火災',
@@ -773,7 +774,7 @@ $('#hPrint').onclick=()=>{const o=H.info;$('#hzPrint').innerHTML=`<h2 style="mar
 $('#clist').innerHTML=C.map(c=>`<div class="card case" id="${c.id}"><h3 style="margin-top:0">${esc(c.t)}</h3><p class="sm mute" style="margin:0">${c.d}｜${esc(c.x)}　<span class="st">${esc(c.st)}</span></p><p>${esc(c.s)}</p><div class="grid2"><div class="box"><b>直接原因</b><p class="sm" style="margin:4px 0 0">${esc(c.dc)}</p></div><div class="box"><b>根本原因（管理面）</b><p class="sm" style="margin:4px 0 0">${esc(c.rc)}</p></div></div><p class="sm" style="margin:10px 0 4px"><b>對應 PSM 要素：</b>${c.e.map(x=>`<span class="pill">${x}</span>`).join('')}</p><p class="sm" style="margin:4px 0">⚖️ ${esc(c.l)}</p><p class="sm" style="margin:4px 0">相關製程：${P.filter(p=>p.cs===c.id).map(p=>`<a href="#p-${p.id}">${p.i} ${p.n}</a>`).join('、')||'—'}</p><div class="row sm">${c.src.map(s=>`<a class="btn" href="${s[1]}" target="_blank" rel="noopener">📄 ${esc(s[0])}</a>`).join('')}<a class="btn" href="${yt(c.v)}" target="_blank" rel="noopener">🎥 新聞影片</a></div></div>`).join('');
 
 /* ===== 法規來源 ===== */
-const LAWS=[['職業安全衛生法','第 15 條：石油裂解石化工業、危害性化學品達規定量者，定期實施製程安全評估、製程修改時亦同，報請勞動檢查機構備查','https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060001'],['勞動檢查法','第 26 條：危險性工作場所非經審查或檢查合格，不得使勞工作業','https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0070001'],['危險性工作場所審查及檢查辦法（109.07.17）','第 2 條分類、第 4 條申請期限、第 5～8 條甲類、第 9～12 條乙類、第 13～15 條丙類','https://laws.mol.gov.tw/FLAW/FLAWDAT01.aspx?id=FL015049'],['製程安全評估定期實施辦法','第 2 條適用、第 3 條定義、第 4 條評估事項（附表一至十四）、第 5 條方法、第 7 條評估小組、第 8 條 30 日前報備、第 10 條事故後檢討','https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060071'],['職業安全衛生設施規則','第 184 條、第 184 條之 1（危險物）；其餘化學設備條文待核','https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060009'],['粉塵危害預防標準','第 15 條局部排氣導管','https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060011']];
+const LAWS=[['職業安全衛生法','第 15 條：石油裂解石化工業、危害性化學品達規定量者，定期實施製程安全評估、製程修改時亦同，報請勞動檢查機構備查','https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060001'],['勞動檢查法','第 26 條：危險性工作場所非經審查或檢查合格，不得使勞工作業','https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0070001'],['危險性工作場所審查及檢查辦法（109.07.17）','第 2 條分類、第 4 條申請期限、第 5～8 條甲類、第 9～12 條乙類、第 13～15 條丙類','https://laws.mol.gov.tw/FLAW/FLAWDAT01.aspx?id=FL015049'],['製程安全評估定期實施辦法','第 2 條適用、第 3 條定義、第 4 條評估事項（附表一至十四）、第 5 條方法、第 7 條評估小組、第 8 條 30 日前報備、第 10 條事故後檢討','https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060071'],['職業安全衛生設施規則','第 178 條（腐蝕性液體軟管輸送）、第 184 條、第 184 條之 1（危險物）、第 198 條（化學設備修理拆卸隔離）、第 295 條（自然換氣不充分場所）；其餘化學設備條文待核','https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060009'],['缺氧症預防規則','第 4 條測定、第 5 條換氣（氧氣 18% 以上、不得用純氧）、第 18 條公告禁止進入、第 20 條作業主管、第 21 條監視人員','https://laws.mol.gov.tw/FLAW/FLAWDAT0201.aspx?id=FL015032'],['有機溶劑中毒預防規則（114.05.14 修正）','第 6 條密閉設備或局部排氣、第 17 條換氣裝置設計與維持性能','https://laws.mol.gov.tw/FLAW/FLAWDAT0201.aspx?id=FL015029'],['粉塵危害預防標準','第 15 條局部排氣導管','https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060011']];
 $('#ltab').innerHTML='<tr><th>法規</th><th>本頁引用重點</th></tr>'+LAWS.map(l=>`<tr><td><a href="${l[2]}" target="_blank" rel="noopener">${l[0]}</a></td><td>${l[1]}</td></tr>`).join('');
 $('#olist').innerHTML=[['職安署 製程安全管理資訊應用與交流網站','https://psm.osha.gov.tw'],['職安署 小型企業製程安全管理實施指引（108.07.09）','https://www.laws.taipei.gov.tw/lawatt/Law/A040290071000700-20190709-1000-001.pdf'],['高雄市勞檢處 甲乙丙類危險性工作場所送審文件參考手冊','https://orgws.kcg.gov.tw/001/KcgOrgUploadFiles/405/relfile/73726/59964/386327b9-7c78-4f58-8ee4-49ce30f3aaa3.pdf'],['臺中市勞檢處 甲類工作場所製程修改之安全評估實務參考手冊','https://www.doli.taichung.gov.tw/media/768237/1051176a00_attch1.pdf']].map(x=>`<li><a href="${x[1]}" target="_blank" rel="noopener">${x[0]}</a></li>`).join('');
 
