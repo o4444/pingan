@@ -1,0 +1,25 @@
+{
+  "name": "陪考小家教｜iPAS 淨零碳規劃管理師",
+  "short_name": "陪考・淨零碳",
+  "description": "iPAS 淨零碳規劃管理師陪考：觀念題庫、今日該複習、口訣閃卡、模擬考、行車模式",
+  "start_url": "./?src=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f4ee",
+  "theme_color": "#123a2c",
+  "lang": "zh-Hant-TW",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
