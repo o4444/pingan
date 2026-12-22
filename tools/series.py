@@ -1,4 +1,4 @@
-"""陪考小家教全系列互連區塊：在每個家教頁底部插入「其他陪考小家教」小按鈕（並列、不放 QR code）。
+"""（原）陪考小家教全系列互連區塊。2026-12-22 起小家教互連改由頁尾職涯地圖 cmap.js 負責，這裡只留技師頁的「技師實務工具」一列。
 新增家教時，在 TUTORS 加一行，再執行：python3 tools/series.py
 重複執行會更新區塊，不會重複插入。"""
 import os, re
@@ -25,11 +25,11 @@ CSS = """<style>
 </style>"""
 
 def block(cur):
-    chips = ''.join(f'<a class="sc2" href="../{k}/" title="{sub}">{ic} {name}</a>' for k, ic, name, sub in TUTORS if k != cur)
-    extra = ''
-    if cur == 'pe':
-        extra = '<h2 style="margin-top:14px">🧰 技師實務工具・延伸學習</h2><div class="sg">' + ''.join(f'<a class="sc2" href="../{k}/" title="{sub}">{name}</a>' for k, name, sub in PE_TOOLS) + '</div>'
-    return f'{START}\n{CSS}\n<section class="series" aria-label="陪考小家教全系列"><h2>📚 陪考小家教・全系列　<small style="font-weight:400;color:#5b6675;font-size:13px">陪你一路考到證照</small></h2><div class="sg">{chips}</div>{extra}</section>\n{END}'
+    # 2026-12-22 使用者：「全系列」小家教清單跟頁尾職涯地圖（cmap.js）重複，拿掉；技師頁保留「技師實務工具・延伸學習」一列
+    if cur != 'pe':
+        return f'{START}\n{END}'
+    tools = ''.join(f'<a class="sc2" href="../{k}/" title="{sub}">{name}</a>' for k, name, sub in PE_TOOLS)
+    return f'{START}\n{CSS}\n<section class="series" aria-label="技師實務工具"><h2>🧰 技師實務工具・延伸學習</h2><div class="sg">{tools}</div></section>\n{END}'
 
 # pe（技師）另外加「技師實務工具」一列
 PE_TOOLS = [('sbia', '💬 工地溝通對戰', '現場溝通對話遊戲（SBIA）'), ('method', '🏗️ 營造施工工法圖解', '工法流程與危害重點'), ('psm', '⚗️ 化工製程安全圖解', '製程危害與 PSM 管理'), ('cases', '🎬 職災案例影片庫', '依災害類型、作業、法條查案例'), ('hazard', '🔍 全員找找看', '拍照 AI 危害辨識')]
