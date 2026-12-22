@@ -129,11 +129,14 @@ footer.ft{max-width:1080px;margin:0 auto;padding:6px 12px 10px;color:var(--mute)
 @keyframes rise{from{transform:scaleY(.6)}to{transform:scaleY(1.15)}}
 @media (prefers-reduced-motion:reduce){#stage *{animation:none!important}}
 /* print */
-#hzPrint,#jhaPrint{display:none}
+.ckr{border-bottom:1px dashed var(--line);padding:8px 0}.ckt{font-size:15px}.ckb{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.ckbtn{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;min-height:40px;padding:4px 12px;font:600 14px "Noto Sans TC",sans-serif;cursor:pointer}.ckbtn.ok.on{background:#2b8a3e;border-color:#2b8a3e;color:#fff}.ckbtn.ng.on{background:#c92a2a;border-color:#c92a2a;color:#fff}.ckbtn.na.on{background:#868e96;border-color:#868e96;color:#fff}
+#hzPrint,#jhaPrint,#chkPrint{display:none}
 @media print{
  header,nav,#pinganTools,#pinganFbCard,footer.ft,section.tab{display:none!important}
  body.ph #hzPrint{display:block}
  body.pj #jhaPrint{display:block}
+ body.pc #chkPrint{display:block}
+ #chkPrint{font-size:10pt;color:#000}#chkPrint table{font-size:9pt}#chkPrint th,#chkPrint td{border:1px solid #444;padding:3px 4px}
  #jhaPrint{font-size:10pt;color:#000}#jhaPrint table{font-size:9pt}#jhaPrint th,#jhaPrint td{border:1px solid #444;padding:3px 4px}
  #hzPrint{font-size:10pt;color:#000}
  #hzPrint table{font-size:9pt}#hzPrint th,#hzPrint td{border:1px solid #444;padding:3px 4px}
@@ -152,7 +155,7 @@ footer.ft{max-width:1080px;margin:0 auto;padding:6px 12px 10px;color:var(--mute)
 <button role="tab" data-t="judge">🧭 甲乙丙判定</button>
 <button role="tab" data-t="psa">🧪 評估流程與 PSM</button>
 <button role="tab" data-t="hazop">📝 HazOp 練習表</button>
-<button role="tab" data-t="jha">🧾 JHA 草稿</button>
+<button role="tab" data-t="jha">🧾 JHA／檢查表</button>
 <button role="tab" data-t="cases">⚠️ 台灣事故案例</button>
 <button role="tab" data-t="src">📚 法規與來源</button>
 </div></nav>
@@ -306,6 +309,21 @@ footer.ft{max-width:1080px;margin:0 auto;padding:6px 12px 10px;color:var(--mute)
 <p class="sm" id="jSum"></p>
 </div>
 <div id="jrows"></div>
+<div class="card" id="ckCard">
+<h2>✅ 作業前檢查表</h2>
+<p class="sm">依 JHA 草稿裡的製程自動產生：共通 8 項＋各製程的作業步驟對策與工程控制。每項點「合格／不合格／不適用」，不合格要寫改善方式。</p>
+<div class="grid2">
+<div><label class="sm mute">檢查時間</label><input id="ciT" type="datetime-local" style="width:100%"></div>
+<div><label class="sm mute">天候／通風</label><input id="ciW" style="width:100%" placeholder="例：晴、室內強制通風"></div>
+<div><label class="sm mute">檢查人</label><input id="ciI" style="width:100%"></div>
+<div><label class="sm mute">作業主管</label><input id="ciS" style="width:100%"></div>
+</div>
+<div class="row" style="margin-top:10px"><button class="btn" id="ckAll" type="button">未檢的全設合格</button><button class="btn" id="ckPrint" type="button">🖨 列印檢查表</button><button class="btn" id="ckClr" type="button">🗑 清除勾選</button></div>
+<div class="sm" id="ckSum" style="margin-top:8px"></div>
+<div id="ckBox"></div>
+<p class="sm mute">※ 教學與現場輔助紀錄，不取代法定自動檢查、作業檢點及作業許可。</p>
+</div>
+
 </section>
 
 <section class="tab" id="cases">
@@ -323,8 +341,8 @@ footer.ft{max-width:1080px;margin:0 auto;padding:6px 12px 10px;color:var(--mute)
 </div>
 </section>
 </main>
-<div id="hzPrint"></div><div id="jhaPrint"></div>
-<footer class="ft">化工製程安全圖解 v1.2（2026-12-01）・平安收工 製作</footer>
+<div id="hzPrint"></div><div id="jhaPrint"></div><div id="chkPrint"></div>
+<footer class="ft">化工製程安全圖解 v1.3（2026-12-01）・平安收工 製作</footer>
 <!-- pingan-tools start -->
 <style>
 #pinganTools{box-sizing:border-box;max-width:560px;margin:28px auto 0;padding:16px 18px;border-radius:14px;background:#fff;border:1px solid #d8dee6;box-shadow:0 2px 10px rgba(0,0,0,.08);font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#1f2933;line-height:1.5;position:relative;z-index:1;clear:both;text-align:left}
@@ -799,6 +817,26 @@ $('#jCsv').onclick=()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';cons
 $('#jCopy').onclick=async()=>{const tsv=[JC,...J.rows.map(jA)].map(r=>r.map(v=>String(v??'').replace(/[\t\n]/g,' ')).join('\t')).join('\n');try{await navigator.clipboard.writeText(tsv);$('#jCopy').textContent='✅ 已複製，可貼到 Excel';}catch(e){$('#jCopy').textContent='⚠ 無法複製';}setTimeout(()=>$('#jCopy').textContent='📋 複製表格',2500)};
 $('#jPrint').onclick=()=>{const o=J.info;$('#jhaPrint').innerHTML=`<h2 style="margin:0 0 4px">工作安全分析（JHA）表　草稿</h2><p style="margin:0 0 6px">作業名稱：${esc(o.n||'＿＿＿＿')}　地點：${esc(o.l||'＿＿＿＿')}　日期：${esc(o.d||'＿＿＿＿')}　分析人員：${esc(o.a||'＿＿＿＿')}　作業主管：${esc(o.s||'＿＿＿＿')}</p><table><tr>${JC.map(c=>`<th>${c}</th>`).join('')}</tr>${J.rows.map((r,i)=>'<tr>'+jA(r,i).map(v=>`<td>${esc(v)}</td>`).join('')+'</tr>').join('')}</table><p style="margin-top:8px">風險 R＝S×P（教學示範 4×4：1～2 低、3～4 中、6～8 高、9～16 極高）。殘餘風險仍為高風險以上者，改善完成並經確認前不得作業。本表為草稿，請依現場實際作業、公司風險矩陣與程序修訂。</p><p style="margin-top:14px">分析人員：＿＿＿＿＿　作業主管：＿＿＿＿＿　安衛人員：＿＿＿＿＿　作業人員確認：＿＿＿＿＿</p>`;document.body.classList.add('pj');setTimeout(()=>{try{window.print()}catch(e){}document.body.classList.remove('pj')},50)};
 $('#wjha').onclick=()=>{jAdd(cur);tab('jha')};
+/* ===== 作業前檢查表 ===== */
+const CK_G=['工具箱會議（TBM）已完成，作業人員知道今天的危害與對策','需要的作業許可已核發（動火、局限空間、高處、盲板等）','設備已隔離、洩壓排空，並上鎖掛牌','可燃性氣體、有毒氣體、氧氣濃度已測定且合格','個人防護具適合本作業，並已正確穿戴','SDS 在現場；洩漏處理器材、滅火器、洗眼沖淋設備可用','作業區已警戒，無關人員不得進入','緊急通報方式、逃生路線與集合點已告知'];
+J.chk=J.chk||{};J.cnote=J.cnote||{};J.cinfo=J.cinfo||{};
+function ckItems(){const ids=[...new Set(J.rows.map(r=>r.pid).filter(id=>GM[id]))];return ids.map(id=>{const p=GM[id],seen=new Set(),it=[];(JS[id]||[]).forEach(s=>{const t=s[0]+'：'+s[3];if(!seen.has(t)){seen.add(t);it.push([t,s[0]])}});p.hz.forEach(h=>h.e.split(/[；。]/).map(x=>x.trim()).filter(x=>x.length>3).forEach(x=>{if(!seen.has(x)&&it.length<12){seen.add(x);it.push([x,h.t])}}));return [p,it]})}
+function ckRow(k,t,sub){const v=J.chk[k]||'';return `<div class="ckr" data-k="${esc(k)}"><div class="ckt">${esc(t)}${sub?`<span class="sm mute">（${esc(sub)}）</span>`:''}</div><div class="ckb">${[['ok','合格'],['ng','不合格'],['na','不適用']].map(([x,l])=>`<button type="button" class="ckbtn ${x}${v===x?' on':''}" data-v="${x}" aria-pressed="${v===x}">${l}</button>`).join('')}</div>${v==='ng'?`<input class="cknote" placeholder="改善方式／負責人" value="${esc(J.cnote[k]||'')}" style="width:100%;margin-top:6px">`:''}</div>`}
+function drawCK(){const el=$('#ckBox');if(!el)return;const o=J.cinfo;$('#ciT').value=o.t||'';$('#ciW').value=o.w||'';$('#ciI').value=o.i||'';$('#ciS').value=o.s||'';
+const g=ckItems();let h=`<h3>共通項目</h3>`+CK_G.map((t,i)=>ckRow('g'+i,t)).join('');
+h+=g.length?g.map(([p,it])=>`<h3>${p.i} ${esc(p.n)}</h3>`+it.map((x,i)=>ckRow(p.id+'-'+i,x[0],x[1])).join('')).join(''):'<p class="sm mute">JHA 草稿加入製程後，這裡會自動列出該製程的檢查項目。</p>';
+el.innerHTML=h;const keys=[...CK_G.map((_,i)=>'g'+i),...g.flatMap(([p,it])=>it.map((_,i)=>p.id+'-'+i))];
+const c={ok:0,ng:0,na:0,no:0};keys.forEach(k=>c[J.chk[k]||'no']++);
+$('#ckSum').innerHTML=`共 ${keys.length} 項：合格 ${c.ok}、<b style="color:var(--r)">不合格 ${c.ng}</b>、不適用 ${c.na}、未檢 ${c.no}`+(c.ng?`<div class="res hit" style="margin-top:8px"><b>⛔ 有不合格項目：改善完成並經確認前，不得開始相關作業。</b></div>`:c.no?'':`<div class="res ok" style="margin-top:8px"><b>✅ 全部檢查完成，無不合格項目。</b></div>`)}
+$('#ckBox').addEventListener('click',e=>{const b=e.target.closest('.ckbtn');if(!b)return;const k=b.closest('.ckr').dataset.k;J.chk[k]=J.chk[k]===b.dataset.v?'':b.dataset.v;jSave();drawCK()});
+$('#ckBox').addEventListener('change',e=>{if(!e.target.classList.contains('cknote'))return;J.cnote[e.target.closest('.ckr').dataset.k]=e.target.value;jSave()});
+[['ciT','t'],['ciW','w'],['ciI','i'],['ciS','s']].forEach(([id,k])=>$('#'+id).addEventListener('change',e=>{J.cinfo[k]=e.target.value;jSave()}));
+$('#ckAll').onclick=()=>{$$('#ckBox .ckr').forEach(r=>{const k=r.dataset.k;if(!J.chk[k])J.chk[k]='ok'});jSave();drawCK()};
+let cc=0;$('#ckClr').onclick=()=>{if(!cc){cc=1;$('#ckClr').textContent='再按一次確認清除';setTimeout(()=>{cc=0;$('#ckClr').textContent='🗑 清除勾選'},3000);return}J.chk={};J.cnote={};jSave();drawCK();cc=0;$('#ckClr').textContent='🗑 清除勾選'};
+$('#ckPrint').onclick=()=>{const o=J.cinfo,L={ok:'合格',ng:'不合格',na:'不適用'};const tb=(t,rows)=>`<h3 style="margin:8px 0 4px">${esc(t)}</h3><table><tr><th style="width:4%">#</th><th>檢查項目</th><th style="width:9%">結果</th><th style="width:28%">改善方式</th></tr>${rows.map(([k,x],i)=>`<tr><td>${i+1}</td><td>${esc(x)}</td><td>${L[J.chk[k]]||'□合格 □不合格 □不適用'}</td><td>${esc(J.chk[k]==='ng'?J.cnote[k]||'':'')}</td></tr>`).join('')}</table>`;
+$('#chkPrint').innerHTML=`<h2 style="margin:0 0 4px">作業前安全檢查表</h2><p style="margin:0 0 6px">作業名稱：${esc(J.info.n||'＿＿＿＿')}　檢查時間：${esc(o.t||'＿＿＿＿')}　天候／通風：${esc(o.w||'＿＿＿＿')}　檢查人：${esc(o.i||'＿＿＿＿')}　作業主管：${esc(o.s||'＿＿＿＿')}</p>`+tb('共通項目',CK_G.map((t,i)=>['g'+i,t]))+ckItems().map(([p,it])=>tb(p.n,it.map((x,i)=>[p.id+'-'+i,x[0]]))).join('')+`<p style="margin-top:8px">有不合格項目時，改善完成並經確認前，不得開始相關作業。本表為教學與現場輔助紀錄，不取代法定自動檢查、作業檢點及作業許可。</p><p style="margin-top:14px">檢查人：＿＿＿＿＿　作業主管：＿＿＿＿＿　安衛人員：＿＿＿＿＿</p>`;document.body.classList.add('pc');setTimeout(()=>{try{window.print()}catch(e){}document.body.classList.remove('pc')},50)};
+{const _jR=jR;jR=function(){_jR();drawCK()}}
+
 const TABS=['proc','judge','psa','hazop','jha','cases','src'];
 function tab(t,go){if(!TABS.includes(t))t='proc';$$('section.tab').forEach(s=>s.classList.toggle('on',s.id===t));$$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));if(t==='hazop')hR();if(t==='jha')jR();const nb=$(`nav button[data-t="${t}"]`);nb&&nb.scrollIntoView({inline:'center',block:'nearest'});if(go){const el=$('#'+go);el&&setTimeout(()=>el.scrollIntoView({behavior:'smooth'}),30)}else window.scrollTo({top:0})}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tab(b.dataset.t);try{history.replaceState(null,'','#'+b.dataset.t)}catch(x){}}});
