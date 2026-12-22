@@ -114,6 +114,47 @@ th{background:#f1f2f6}
 .idxdef{border:0;padding:4px 0}.idxdef summary{font-size:14px;color:var(--blue)}
 .lawnote{background:var(--hi2);border:1px solid #f0d980;border-radius:10px;padding:10px 12px;font-size:14px}
 @media(max-width:420px){.pay3 b{font-size:14px;white-space:normal}}
+.hero{background:var(--ink);color:#fff;border-radius:18px;padding:24px 22px 20px;margin:4px 0 8px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:#ffffff0d}
+.htag{display:inline-block;background:var(--hi);color:var(--ink);font-weight:900;font-size:13px;padding:3px 10px;border-radius:6px}
+.hero h1{font-size:clamp(30px,7vw,46px);line-height:1.18;margin:12px 0 8px}.hero em{font-style:normal}.y{color:var(--hi)}.r{color:#ff6b5b}
+.hero p{color:#d6dbe7;margin:0 0 12px}.hero p b{color:var(--hi)}
+.stk{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px}
+.sk{background:#fff;color:var(--ink);font-weight:900;font-size:14px;padding:4px 12px;border-radius:999px;box-shadow:0 3px 0 var(--hi);text-decoration:none;white-space:nowrap}
+.sk:nth-child(odd){transform:rotate(-2deg)}.sk:nth-child(even){transform:rotate(2deg)}
+.btn.inv{color:#fff;border-color:#ffffff55}
+.badges{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px;font-size:13px;color:#c9d1e3}
+.rk{display:flex;flex-direction:column;gap:8px}
+.rr{display:grid;grid-template-columns:34px minmax(0,150px) minmax(0,1fr);gap:8px;align-items:center;cursor:pointer;font-weight:700}
+.rr .no{font-size:20px;text-align:center}.rr .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rr .tr{height:30px;background:#e9ecf3;border-radius:8px;overflow:hidden}
+.rr .tr>b{display:flex;align-items:center;justify-content:flex-end;height:100%;background:linear-gradient(90deg,#ffb38a,#ff6b5b);color:#3a0f08;font-style:normal;font-size:13px;font-weight:900;padding-right:8px;white-space:nowrap;border-radius:8px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin:6px 0}
+.tabs button{flex:none;border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;color:var(--ink)}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.dex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dx{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.dx b{display:block;font-size:17px}.dx i{display:block;font-style:normal;color:#b07d00;font-weight:700;margin:2px 0 4px}.dx small{color:var(--ink2);font-size:13px;line-height:1.5;display:block}
+.qn{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.qcard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;animation:slide .25s ease}
+.qe{font-size:40px;line-height:1}
+.opt{display:flex;gap:12px;align-items:flex-start;transition:transform .1s,border-color .1s}
+.opt:active{transform:scale(.98)}
+.ol{flex:none;width:30px;height:30px;border-radius:8px;background:#f1f2f6;font-weight:900;display:flex;align-items:center;justify-content:center}
+.opt.on .ol{background:var(--hi)}
+.ana{text-align:center;padding:60px 10px}.ana b{display:block;font-size:20px;margin:14px 0}
+.hel{font-size:64px;animation:spin 1s linear infinite;display:inline-block}
+.pop{animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+.pq{display:block;font-style:normal;color:var(--hi);font-weight:700;margin-top:2px}
+.pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 4px}
+.pd{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;text-decoration:none;color:var(--ink)}
+.pd span{font-size:24px;display:block}.pd b{display:block;font-size:14px;line-height:1.35}.pd em{font-style:normal;font-weight:900;color:var(--blue)}
+.pd.p0{border:2px solid var(--hi);background:var(--hi2)}
+@keyframes slide{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.qcard,.pop,.hel{animation:none}}
+@media(max-width:520px){.dex{grid-template-columns:1fr}.rr{grid-template-columns:30px minmax(0,118px) minmax(0,1fr);font-size:14px}}
 .verdict{font-size:20px;font-weight:900;color:var(--ink);background:var(--hi2);border-left:6px solid var(--hi);padding:8px 12px;border-radius:8px;margin:4px 0 8px}
 .idx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;font-size:14px}
 .idx div{display:flex;justify-content:space-between;gap:6px;border-bottom:1px dashed var(--line);padding:3px 0}
@@ -138,6 +179,7 @@ th{background:#f1f2f6}
 <nav>
 <button id="n-home" onclick="go('home')">首頁</button>
 <button id="n-quiz" onclick="go('quiz')">開始測驗</button>
+<button id="n-rank" onclick="go('rank')">🏆 排行榜</button>
 <button id="n-all" onclick="go('all')">八種工安總覽</button>
 <button id="n-path" onclick="go('path')">證照地圖</button>
 <a href="https://o4444.github.io/pingan/" style="background:var(--hi);color:var(--ink);font-weight:900" target="_blank" rel="noopener">🎮 遊戲：一日工安 ↗</a>
@@ -314,16 +356,25 @@ const $=s=>document.querySelector(s);
 function save(){try{localStorage.setItem('pa_career',JSON.stringify(A))}catch(e){}}
 function load(){try{const v=JSON.parse(localStorage.getItem('pa_career')||'null');if(Array.isArray(v)&&v.length===Q.length&&v.every((x,i)=>Number.isInteger(x)&&x>=0&&x<Q[i].o.length))return v}catch(e){}return null}
 
-function setNav(v){['home','quiz','all','path'].forEach(k=>{const b=$('#n-'+k);if(b)b.classList.toggle('on',k===v)})}
+function setNav(v){['home','quiz','rank','all','path'].forEach(k=>{const b=$('#n-'+k);if(b)b.classList.toggle('on',k===v)})}
 function go(v,arg){view=v;
- if(v==='home')home();else if(v==='quiz'){A=[];qi=0;quiz()}else if(v==='all')all(arg);else if(v==='path')path();else if(v==='res')result();
+ if(v==='home')home();else if(v==='quiz'){A=[];qi=0;quiz()}else if(v==='all')all(arg);else if(v==='path')path();else if(v==='rank')rank(arg);else if(v==='res')result();
  window.scrollTo(0,0)}
 
 function chips(g){return KEYS.filter(k=>T[k].g===g).map(k=>`<button class="chip" onclick="go('all','${k}')">${T[k].e} ${T[k].n}</button>`).join('')}
 function home(){setNav('home');const prev=load();
- $('#app').innerHTML=`<h1>你適合當哪一種工安？</h1>
- <p class="sub">回答 10 題，依照<a href="../">平安收工</a>的工地與廠區分類，找出最適合你的工安起點。每一種都附上網路上的真實說法、薪資參考、證照與入門步驟。</p>
- <div class="row noprint"><button class="btn yel big" onclick="go('quiz')">📝 開始 10 題測驗（約 2 分鐘）</button>${prev?`<button class="btn ghost" onclick="A=load();go('res')">看上次結果</button>`:''}</div>
+ $('#app').innerHTML=`<section class="hero"><span class="htag">免費工安職涯測驗・10 題・2 分鐘</span>
+ <h1>同樣叫工安，<br>薪水差 <em class="y">2 倍</em>，<br>半夜電話差 <em class="r">4 顆星</em></h1>
+ <p>10 題測出你的<b>工安人格</b>，再告訴你最適合哪一種工安、薪水多少、要考什麼證。</p>
+ <div class="stk">${PER.map(p=>`<a href="#dex" class="sk">${p.e} ${p.n}</a>`).join('')}</div>
+ <div class="row noprint"><button class="btn yel big" onclick="go('quiz')">📝 開始測我是哪一型</button>${prev?`<button class="btn ghost inv" onclick="A=load();go('res')">看上次結果</button>`:''}</div>
+ <div class="badges"><span>✅ 免費不用登入</span><span>💰 薪資三段</span><span>🔥 背鍋等 8 項指數</span><span>🔎 104 真實職缺</span></div></section>
+ <h2>🏆 半夜被電話叫醒排行榜</h2>
+ ${rankBars(3,'desc',5)}
+ <button class="btn ghost" onclick="go('rank')">看完整排行榜（背鍋、涼度、薪水…）→</button>
+ <h2 id="dex">🃏 工安人格圖鑑：每個工地都有這 10 種人</h2>
+ <div class="dex">${PER.map(p=>`<div class="dx"><b>${p.e} ${p.n}</b><i>「${QUIP[p.id]}」</i><small>${p.d}</small></div>`).join('')}</div>
+ <div class="row noprint" style="margin-top:12px"><button class="btn yel" onclick="go('quiz')">測我是哪一型 →</button></div>
  <h2>平安收工的八種工安</h2>
  <div class="map">
  <div class="grp site"><b>🏗️ 工地（營造）</b>${chips('site')}</div>
@@ -339,12 +390,32 @@ function home(){setNav('home');const prev=load();
  <li>證照報考資格以<a href="https://skill.tcte.edu.tw/" target="_blank" rel="noopener">技專校院入學測驗中心</a>的最新簡章為準。</li></ul></div>
  ${sponsor()}${foot()}`}
 
+/* ===== 排行榜 ===== */
+const sn=k=>T[k].n.replace(/（.*）/,'');
+let RK_=null;const RKS=()=>RK_||(RK_=[...IDX.map((d,i)=>({id:'i'+i,n:d[0]+' '+d[1],sub:d[2],v:k=>EXT[k].idx[i],lab:k=>'★'.repeat(EXT[k].idx[i]),max:5})),
+ {id:'pay',n:'💼 主管月薪',sub:'主管／資深月薪參考區間（不含年終與加班費）',v:k=>({mach:6.5,civ:8,pub:9,chem:9,semi:11,frn:12,fab:12,csl:7})[k],lab:k=>PAY3[k][2],max:12}]);
+let rkSel=3;
+function rankBars(ri,dir,limit){const r=RKS()[ri],ks=[...KEYS].sort((a,b)=>r.v(b)-r.v(a));const list=limit?ks.slice(0,limit):ks;
+ return `<div class="rk">${list.map((k,n)=>`<div class="rr" onclick="go('all','${k}')"><span class="no">${n<3?['🥇','🥈','🥉'][n]:n+1}</span><span class="nm">${T[k].e} ${sn(k)}</span><span class="tr"><b style="width:${Math.max(r.v(k)/r.max*100,24)}%">${r.lab(k)}</b></span></div>`).join('')}</div>`}
+function rank(arg){setNav('rank');if(arg!=null)rkSel=arg;const r=RKS()[rkSel];
+ $('#app').innerHTML=`<h1>🏆 工安排行榜</h1><p class="sub">同一份工作，換個角度排名就完全不同。點標籤切換，點產業看詳細。</p>
+ <div class="tabs">${RKS().map((x,i)=>`<button class="${i===rkSel?'on':''}" onclick="rank(${i})">${x.n}</button>`).join('')}</div>
+ <div class="card"><b>${r.n}</b><p class="note" style="margin:2px 0 8px">${r.sub}</p>${rankBars(rkSel)}
+ <p class="note" style="margin-top:8px">${rkSel<IDX.length?'指數為作者主觀評分（1–5 顆星），僅供參考；背鍋風險代表角色承受的壓力，不代表依法一定要負責。':'月薪參考區間，整理日期 '+PAYDATE+'，非官方統計。'}</p></div>
+ <div class="row noprint"><button class="btn yel big" onclick="go('quiz')">📝 測我最適合哪一種</button></div>
+ ${sponsor()}${foot()}`}
+
 function quiz(){setNav('quiz');const x=Q[qi],sel=A[qi];
- $('#app').innerHTML=`<div class="qn">第 ${qi+1} 題／共 ${Q.length} 題</div><div class="prog"><i style="width:${qi/Q.length*100}%"></i></div>
- <div class="q">${x.q}</div>${x.h?`<p class="qh">${x.h}</p>`:'<div style="height:8px"></div>'}
- ${x.o.map((o,i)=>`<button class="opt${sel===i?' on':''}" onclick="pick(${i})">${o[0]}${o[1]?`<small>${o[1]}</small>`:''}</button>`).join('')}
+ const left=Q.length-qi,cheer=qi===0?'放輕鬆，憑直覺選就好':left<=3?`最後 ${left} 題，快看到你的工安人格了！`:qi===4?'過一半了 💪':`還剩 ${left} 題`;
+ $('#app').innerHTML=`<div class="qn"><span>第 ${qi+1} 題／共 ${Q.length} 題</span><span>${cheer}</span></div><div class="prog"><i style="width:${(qi+1)/Q.length*100}%"></i></div>
+ <div class="qcard"><div class="qe">${QE[qi]||'❓'}</div><div class="q">${x.q}</div>${x.h?`<p class="qh">${x.h}</p>`:'<div style="height:8px"></div>'}
+ ${x.o.map((o,i)=>`<button class="opt${sel===i?' on':''}" onclick="pick(${i})"><span class="ol">${'ABCDE'[i]}</span><span>${o[0]}${o[1]?`<small>${o[1]}</small>`:''}</span></button>`).join('')}</div>
  <div class="row" style="margin-top:14px"><button class="btn ghost" ${qi?'':'disabled'} onclick="qi--;quiz()">← 上一題</button><span class="note">選了就會自動跳下一題</span></div>`}
-function pick(i){A[qi]=i;if(qi<Q.length-1){qi++;quiz();window.scrollTo(0,0)}else{save();go('res')}}
+function pick(i){A[qi]=i;document.querySelectorAll('.opt').forEach((b,n)=>b.classList.toggle('on',n===i));
+ setTimeout(()=>{if(qi<Q.length-1){qi++;quiz();window.scrollTo(0,0)}else{save();analyzing()}},180)}
+function analyzing(){const steps=['比對 8 種工安…','計算契合度…','判定你的工安人格…'];let n=0;
+ $('#app').innerHTML=`<div class="ana"><div class="hel">⛑️</div><b id="anat">${steps[0]}</b><div class="prog"><i id="anap" style="width:10%"></i></div></div>`;window.scrollTo(0,0);
+ const t=setInterval(()=>{n++;const a=document.getElementById('anat'),b=document.getElementById('anap');if(n<steps.length){if(a)a.textContent=steps[n];if(b)b.style.width=(n+1)*33+'%'}else{clearInterval(t);go('res')}},450)}
 
 function score(a){const s={},max={};KEYS.forEach(k=>{s[k]=0;max[k]=0});
  Q.forEach((x,qi)=>{KEYS.forEach(k=>{max[k]+=Math.max(...x.o.map(o=>o[2][k]||0))});const w=x.o[a[qi]][2];for(const k in w)s[k]+=w[k]});
@@ -363,6 +434,8 @@ const PER=[
  {id:'goat',n:'背鍋型',e:'🎒',d:'什麼都想顧好、不想跟人起衝突，最後常常是你在扛。先學會說「不」。',r:a=>a[7]===0},
  {id:'peace',n:'和事佬型',e:'🤝',d:'先溝通、找雙方都能接受的做法，是工地最需要的潤滑劑。',r:a=>true}];
 function persona(a){return PER.find(p=>p.r(a))}
+const QUIP={iron:'停！先停下來再說',teach:'這個下次上課要講',global:'Let’s stop work.',tech:'這份 SDS 我看三遍了',grind:'我昨天沒回家',field:'辦公室？那是哪裡',rule:'程序 4.2 寫得很清楚',civil:'表單有簽名嗎？',goat:'沒事，我來處理',peace:'師傅，我們一起想辦法'};
+const QE=['📜','🎓','📍','🌙','🔤','💰','🧰','🗣️','🌤️','🚀'];
 function reasons(k,a){const r=[];Q.forEach((x,qi)=>{const o=x.o[a[qi]];if((o[2][k]||0)>=2)r.push(o[0])});return r.slice(0,4)}
 
 const GAME='https://o4444.github.io/pingan/';
@@ -429,7 +502,8 @@ function card(k,p,rank,a){const t=T[k],w=a?warns(k,a):[],r=a?reasons(k,a):[];
 
 function result(){setNav('quiz');if(!A||A.length!==Q.length){go('quiz');return}
  const s=score(A),top=s.slice(0,3),rest=s.slice(3);
- const pe=persona(A);$('#app').innerHTML=`<div class="persona"><span>你的工安人格</span><b>${pe.e} ${pe.n}</b><p>${pe.d}</p></div>
+ const pe=persona(A);$('#app').innerHTML=`<div class="persona pop"><span>你的工安人格</span><b>${pe.e} ${pe.n}</b><i class="pq">「${QUIP[pe.id]}」</i><p>${pe.d}</p><a href="#shareh" class="btn yel" style="margin-top:10px">📷 分享我的人格圖卡</a></div>
+ <div class="pod">${top.map((x,i)=>`<a href="#c-${x.k}" class="pd p${i}"><span>${['🥇','🥈','🥉'][i]}</span><b>${T[x.k].e} ${sn(x.k)}</b><em>${x.p}%</em></a>`).join('')}</div>
  <h1>你的工安起點：${T[top[0].k].e} ${T[top[0].k].n}</h1>
  <p class="sub">下面是契合度最高的三種，點開每一項可以看難處、網路說法和入門步驟。</p>
  ${play(true,top[0].k)}
