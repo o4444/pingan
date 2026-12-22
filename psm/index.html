@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>化工製程安全圖解｜新人看懂製程危害與製程安全評估</title>
 <link rel="icon" href="../icon.png">
-<meta name="description" content="給新人的化工製程安全入門：22 種常見製程動畫、主要危害、台灣事故案例、甲乙丙類危險性工作場所判定、製程安全評估流程與 PSM 14 要素、HazOp／What-if／FMEA 練習表、LOPA 保護層互動圖解。">
+<meta name="description" content="給新人的化工製程安全入門：22 種常見製程動畫、主要危害、台灣事故案例、甲乙丙類危險性工作場所判定、製程安全評估流程與 PSM 14 要素、HazOp／What-if／FMEA 練習表、LOPA 保護層互動圖解、2027 新規定風險評估報告草稿。">
 <meta property="og:title" content="化工製程安全圖解｜新人看懂製程危害與製程安全評估">
 <meta property="og:description" content="22 種製程動畫＋偏離模擬、台灣事故案例、甲乙丙類判定、HazOp／What-if／FMEA 練習表、LOPA 保護層。">
 <meta property="og:type" content="website">
@@ -130,6 +130,8 @@ footer.ft{max-width:1080px;margin:0 auto;padding:6px 12px 10px;color:var(--mute)
 @keyframes rise{from{transform:scaleY(.6)}to{transform:scaleY(1.15)}}
 @media (prefers-reduced-motion:reduce){#stage *{animation:none!important}}
 /* v2.0 */
+.card{scroll-margin-top:62px}
+@media print{main{padding:0!important}#hzPrint{line-height:1.4}#hzPrint tr{break-inside:avoid}#hzPrint h3{break-after:avoid}#hzPrint thead{display:table-header-group}}
 [hidden]{display:none!important}
 .seg{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;scrollbar-width:none}.seg::-webkit-scrollbar{display:none}
 .seg button{flex:0 0 auto;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;min-height:44px;padding:6px 14px;font:600 15px "Noto Sans TC",sans-serif;cursor:pointer}
@@ -177,7 +179,7 @@ footer.ft{max-width:1080px;margin:0 auto;padding:6px 12px 10px;color:var(--mute)
 <main>
 
 <section class="tab on" id="proc">
-<a class="nvb" href="#judge" data-tab="judge" data-go="nvCard"><b>🆕 2027/1/1 上路：熱媒油、有機過氧化物、矽甲烷、硝酸銨新規定</b><br><span class="sm">設施規則第 185 條之 1～之 4。點這裡用檢核表看你的工廠還缺什麼 →</span></a>
+<a class="nvb" href="#judge" data-tab="judge" data-go="nvCard"><b>🆕 2027/1/1 新規定：先評估，才能作業</b><br><span class="sm">熱媒油、有機過氧化物、矽甲烷、硝酸銨要有風險評估報告；石化歲修、廢水槽局限空間要先評估再通報。點這裡檢核，還能產生報告草稿 →</span></a>
 <div class="card">
 <p style="margin:0 0 8px">點一個製程看動畫。按 <b>⚠ 模擬偏離</b> 看「出狀況」時會發生什麼；點畫面上的<b style="color:var(--hot)">紅色數字</b>對照下方危害。</p>
 <div id="plist"></div>
@@ -239,9 +241,16 @@ footer.ft{max-width:1080px;margin:0 auto;padding:6px 12px 10px;color:var(--mute)
 </div>
 <div class="card" id="nvCard">
 <h2>🆕 2027/1/1 新規定自我檢核</h2>
-<p class="sm">《職業安全衛生設施規則》115.06.30 修正，新增第 185 條之 1～之 4，<b>民國 116 年 1 月 1 日施行</b>。四類物質作業前都要先做風險評估。勾選已完成的項目（只存在這台裝置）。</p>
+<p class="sm">《職業安全衛生設施規則》115.06.30 修正：硝酸銨、有機過氧化物、熱媒油是<b>新條文</b>；矽甲烷是<b>舊條文加上風險評估</b>。都從<b>民國 116 年 1 月 1 日</b>施行。勾選已完成的項目（只存在這台裝置）。</p>
 <div id="nvBox"></div>
 <p class="sm mute">💡 是現場提醒，不是條文。條文以<a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060009" target="_blank" rel="noopener">全國法規資料庫</a>為準；高壓氣體、鍋爐、消防法規另有要求的也要符合。</p>
+</div>
+<div class="card" id="nv21">
+<h2>📣 危險作業：先評估，再通報</h2>
+<p class="sm">設施規則第 21 條之 3，2027/1/1 施行，勞動部已在 2026/12/22 公告內容與方式。跟工廠最有關的是這兩種：</p>
+<div class="grid2"><div class="box"><b>🔥 石化業廠場歲修</b><p class="sm" style="margin:4px 0 0">屬於火災、爆炸危險作業。</p></div><div class="box"><b>🚰 廢（污）水處理設施的局限空間</b><p class="sm" style="margin:4px 0 0">清理或維修，屬於缺氧、中毒危險作業。食品醃製或發酵槽、下水道、溫泉儲槽也算。</p></div></div>
+<ul class="sm" style="padding-left:20px"><li><b>作業前</b>：做風險評估、採取預防措施，並通報勞動檢查機構</li><li><b>作業有變更</b>：重新評估、重新通報</li><li><b>交給承攬商做</b>：共同作業時，交付承攬的雇主也要負責</li><li><b>紀錄</b>：留存 3 年</li><li><b>剛上路</b>：有 3 個月宣導及輔導期</li></ul>
+<p class="sm">屋頂、施工架、開挖等營造作業也在範圍內，完整清單看<a href="https://laws.mol.gov.tw/flaw/FLAWDOC01.aspx?id=FL015021&amp;flno=21-3" target="_blank" rel="noopener">第 21 條之 3 條文</a>。通報請到職安署網站「勞動檢查」下的「危險作業風險評估及通報平台」。<a href="https://www.mol.gov.tw/1607/1632/1633/102772/" target="_blank" rel="noopener">勞動部新聞稿</a></p>
 </div>
 </section>
 
@@ -286,7 +295,7 @@ footer.ft{max-width:1080px;margin:0 auto;padding:6px 12px 10px;color:var(--mute)
 </section>
 
 <section class="tab" id="hazop">
-<div class="seg" id="evSeg" role="group" aria-label="選擇評估方法"><button type="button" data-v="hz" aria-pressed="true">📝 HazOp</button><button type="button" data-v="wi" aria-pressed="false">❓ What-if</button><button type="button" data-v="fm" aria-pressed="false">🔩 FMEA</button><button type="button" data-v="lo" aria-pressed="false">🧅 LOPA 保護層</button></div>
+<div class="seg" id="evSeg" role="group" aria-label="選擇評估方法"><button type="button" data-v="hz" aria-pressed="true">📝 HazOp</button><button type="button" data-v="wi" aria-pressed="false">❓ What-if</button><button type="button" data-v="fm" aria-pressed="false">🔩 FMEA</button><button type="button" data-v="lo" aria-pressed="false">🧅 LOPA 保護層</button><button type="button" data-v="ra" aria-pressed="false">📄 風險評估報告</button></div>
 <div id="ev-hz">
 <div class="card">
 <h2>📝 HazOp 練習表</h2>
@@ -323,6 +332,22 @@ footer.ft{max-width:1080px;margin:0 auto;padding:6px 12px 10px;color:var(--mute)
 </div>
 <div id="ev-wi" hidden></div>
 <div id="ev-fm" hidden></div>
+<div id="ev-ra" hidden>
+<div class="card">
+<h2>📄 風險評估報告草稿</h2>
+<p class="sm">給<b>熱媒油、有機過氧化物、矽甲烷、硝酸銨</b>用。條文要求報告寫四件事：可能的危害、防止設備及措施、維護方法、緊急應變。這裡先給範例，改成你們廠的實際狀況就能列印。資料只存在這台裝置。</p>
+<div id="raBox"></div>
+</div>
+<details class="card"><summary>📐 S、P 怎麼打（職安署風險評估指引，115.09.18 修正）</summary>
+<p class="sm"><b>S 嚴重度：</b>5 有人死亡或 3 人以上受傷、洩漏擴及廠外　4 永久失能、大量洩漏影響廠內外　3 要送醫且損失工時　2 急救或送醫但沒損失工時　1 沒有明顯危害</p>
+<p class="sm"><b>P 可能性（看防護做到哪）：</b>5 沒有必要防護或已失效　4 只有部分防護，或沒定期維護　3 有必要防護，但沒定期維護或查核　2 有必要防護且定期維護查核　1 再加上額外的工程防護</p>
+<div class="tw"><table class="mx" id="raMx"></table></div>
+<p class="sm">5 重大、4 高度：要採取降低風險的設施，來不及就先做臨時控制。3 中度：致力降低。2 低度、1 輕度：確保現有防護有效。指引允許依公司需要調整分級方式。</p></details>
+<div class="card"><h2>📚 官方指引查到哪裡</h2>
+<p class="sm">條文說要「依中央主管機關公告之相關指引」評估。截至 2026/12/23 查到：</p>
+<ul class="sm" style="padding-left:20px;margin:0"><li><a href="https://www.osha.gov.tw/48110/48713/48735/212505/post" target="_blank" rel="noopener">風險評估指引</a>（115.09.18 修正）：評估步驟、表格、分級。附錄列出這四類物質的法規要求，沒有個別範例。</li><li><a href="https://www.osha.gov.tw/48110/48713/48735/211541/post" target="_blank" rel="noopener">高風險工廠熱媒油鍋爐及附屬設備管線檢查指引</a>（115.08.19 訂定）：化驗、測厚、裂紋檢查。</li><li><a href="https://www.osha.gov.tw/media/pexnagjz/%E9%AB%98%E9%A2%A8%E9%9A%AA%E5%B7%A5%E5%BB%A0%E7%81%AB%E7%81%BD%E7%88%86%E7%82%B8%E5%8D%B1%E5%AE%B3%E9%A0%90%E9%98%B2%E6%8C%87%E5%BC%95.pdf?mediaDL=true" target="_blank" rel="noopener">高風險工廠火災爆炸危害預防指引</a>（114.02.12 訂定）：檢核表含矽甲烷、過氧化物等項目。</li></ul>
+<p class="sm mute">有機過氧化物、矽甲烷、硝酸銨的專屬評估指引，目前沒有查到。正式送件或受檢前，請到<a href="https://www.osha.gov.tw/48110/48713/48735/lpsimplelist" target="_blank" rel="noopener">職安署指引專區</a>再確認一次。</p></div>
+</div>
 <div id="ev-lo" hidden>
 <div class="card">
 <h2>🧅 LOPA：保護層夠不夠？</h2>
@@ -429,7 +454,7 @@ footer.ft{max-width:1080px;margin:0 auto;padding:6px 12px 10px;color:var(--mute)
 </section>
 </main>
 <div id="hzPrint"></div><div id="jhaPrint"></div><div id="chkPrint"></div><div id="tbmPrint"></div>
-<footer class="ft">化工製程安全圖解 v2.0（2026-12-23）・平安收工 製作</footer>
+<footer class="ft">化工製程安全圖解 v2.1（2026-12-23）・平安收工 製作</footer>
 <!-- pingan-tools start -->
 <style>
 #pinganTools{box-sizing:border-box;max-width:560px;margin:28px auto 0;padding:16px 18px;border-radius:14px;background:#fff;border:1px solid #d8dee6;box-shadow:0 2px 10px rgba(0,0,0,.08);font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#1f2933;line-height:1.5;position:relative;z-index:1;clear:both;text-align:left}
@@ -526,7 +551,8 @@ lpgas:'高壓氣體勞工安全規則第 71、93 條（灌裝：不超過內容�
 cyl:'職業安全衛生設施規則第 107、108 條（高壓氣體容器搬運與儲存：40°C 以下、直立固定、可燃性與毒性及氧氣鋼瓶分開、周圍 2 公尺內禁煙火）',
 truck:'高壓氣體勞工安全規則第 71、92、93 條（高壓氣體槽車灌裝：5,000 公升以上車載容器要放輪擋固定）。這是防溜動的最低要求，防止司機提早開走仍要靠防駛離連鎖',
 air:'職業安全衛生設施規則第 188 條（易燃蒸氣、可燃性氣體或粉塵場所：通風、換氣、除塵、去除靜電，不得使用會產生火花的設備）',
-n1:'🆕 設施規則第 185 條之 1（矽甲烷，2027/1/1 施行）：風險評估報告、氣密與洩漏警報、流率限制孔、氣瓶櫃、避免單獨作業、灑水冷卻',
+n1:'設施規則第 185 條之 1（矽甲烷）：氣密與洩漏警報、流率限制孔、氣瓶櫃、避免單獨作業、灑水冷卻；🆕 2027/1/1 起再加風險評估報告、紀錄留存 3 年',
+n21:'🆕 設施規則第 21 條之 3（2027/1/1 施行）：石化業廠場歲修、廢水處理設施局限空間清理或維修，作業前要風險評估並通報勞動檢查機構，紀錄留存 3 年',
 n3:'🆕 設施規則第 185 條之 3（有機過氧化物，2027/1/1 施行）：風險評估報告、溫濕度控制、獨立溫度警報、去除靜電、避雷、灑水冷卻',
 n4:'🆕 設施規則第 185 條之 4（熱媒油操作溫度在閃火點以上，2027/1/1 施行）：風險評估報告、防洩漏構造、溫度壓力異常警報、冷卻或滅火設備'};
 const P=[
@@ -574,7 +600,7 @@ hz:[{t:'燃燒器回火、點火爆炸',y:'fire',e:'火焰偵測器、燃料自�
 {t:'爐管結焦過熱破裂',y:'fire',e:'管壁溫度監測、蒸汽稀釋',m:'定期除焦；機械完整性檢查',p:'—'},
 {t:'急冷器、出口高溫洩漏',y:'burn',e:'高溫法蘭保護罩',m:'熱栓緊作業許可',p:'耐熱手套'}],
 dev:[{g:'多',p:'溫度',c:'結焦、燃料過量',q:'爐管破裂起火',sf:'管壁溫度警報',s:4},{g:'無',p:'進料',c:'進料泵跳脫',q:'爐管乾燒',sf:'低流量切斷燃料',s:4},{g:'無',p:'火焰',c:'燃料中斷後復供',q:'爐膛爆炸',sf:'火焰偵測、吹驅連鎖',s:4}],
-law:['psm','dws','fac'],cs:'c7'},
+law:['n21','psm','dws','fac'],cs:'c7'},
 {id:'pest',c:1,n:'農藥原體合成',i:'🧫',k:'乙',d:'使用氨、氯化氫、甲醛等合成農藥原體。指定物質用於此用途即屬乙類，要先送審並檢查合格。',
 dvt:'鋼瓶接頭洩漏 → 毒性氣體擴散 → 洗滌塔未運轉 → 人員中毒',
 v:'農藥 合成 反應 安全',va:'化學工廠 毒氣外洩',
@@ -592,7 +618,7 @@ hz:[{t:'再沸器過熱、管束洩漏',y:'fire',e:'加熱介質溫度控制',m:
 {t:'冷凝器失效、塔壓上升',y:'press',e:'塔壓高警報與再沸器熱源切斷',m:'冷卻水系統可靠度管理',p:'—'},
 {t:'釋壓排放可燃蒸氣',y:'fire',e:'排放接至火炬或處理系統',m:'釋壓閥定期校驗、出口不得盲斷',p:'—'}],
 dev:[{g:'無',p:'冷卻水',c:'冷卻水泵跳脫、停電',q:'塔壓上升、釋壓排放',sf:'高壓警報、切斷熱源',s:3},{g:'多',p:'熱量',c:'蒸汽調節閥故障全開',q:'塔壓上升、溢流',sf:'高溫高壓連鎖',s:3},{g:'少',p:'回流液位',c:'回流泵故障',q:'泵空轉、塔頂溫度失控',sf:'低液位停泵',s:2}],
-law:['psm','fac'],cs:''},
+law:['n21','psm','fac'],cs:''},
 {id:'htf',c:2,n:'熱媒油加熱系統',i:'♨️',k:'一般',d:'用加熱爐把熱媒油（如道生油）加熱到 300°C 左右，循環供應製程。熱媒油高溫洩漏會汽化、遇火爆炸。',
 dvt:'保溫層下管線腐蝕／法蘭洩漏 → 高溫熱媒油汽化成油霧 → 廠房內累積 → 遇熱源或開門進氣 → 氣爆',
 v:'熱媒油 系統 原理',va:'熱媒油 管線 氣爆',
@@ -610,7 +636,7 @@ hz:[{t:'注入點、混合點腐蝕',y:'fire',e:'注入點加強測厚與材質�
 {t:'保溫層下腐蝕（CUI）',y:'fire',e:'保溫層防水、檢查窗',m:'依風險排定拆保溫檢查',p:'—'},
 {t:'盲管段積水、凍裂、腐蝕',y:'fire',e:'消除不必要盲管段',m:'盲管清單列管',p:'—'}],
 dev:[{g:'其他',p:'操作方式',c:'未經評估改為注水',q:'鹽酸腐蝕、洩漏氣爆',sf:'變更管理',s:4},{g:'伴隨',p:'水',c:'保溫層進水',q:'保溫層下腐蝕',sf:'定期檢查',s:3},{g:'無',p:'檢查',c:'管線未列入自動檢查計畫',q:'長期無檢、突發破裂',sf:'機械完整性計畫',s:4}],
-law:['psm','fac'],cs:'c2'},
+law:['n21','psm','fac'],cs:'c2'},
 {id:'dust',c:3,n:'粉體輸送與集塵',i:'🌫️',k:'一般',d:'可燃性粉塵（鋁粉、麵粉、塑膠粉）飄在空中達一定濃度，遇火花就會粉塵爆炸，集塵機最常出事。',
 dvt:'研磨火花被吸入集塵機 → 袋內粉塵雲被點燃 → 爆炸 → 防爆門／洩爆片開啟（沒有就炸毀設備）',
 v:'粉塵爆炸 原理 實驗',va:'粉塵爆炸 事故',
@@ -655,7 +681,7 @@ hz:[{t:'分離罐液位過高、液體帶出',y:'fire',e:'高液位警報、排�
 {t:'引火火焰熄滅、未燃排放',y:'tox',e:'引火火焰監測',m:'火炬操作程序',p:'—'},
 {t:'釋壓閥出口被盲斷',y:'press',e:'出口閥上鎖於開',m:'盲板管理、啟動前安全檢查',p:'—'}],
 dev:[{g:'多',p:'液位',c:'排液失效、大量釋放',q:'下火雨',sf:'高液位警報',s:4},{g:'無',p:'引火',c:'燃料中斷',q:'可燃、毒性氣體未燃排放',sf:'火焰監測',s:3},{g:'無',p:'釋壓路徑',c:'檢修後盲板未拆',q:'設備超壓破裂',sf:'啟動前安全檢查',s:4}],
-law:['psm','fac'],cs:''},
+law:['n21','psm','fac'],cs:''},
 {id:'semi',c:5,n:'特殊氣體供應（半導體）',i:'💽',k:'甲',d:'矽甲烷等特殊氣體會在空氣中自燃，砷化氫、磷化氫劇毒。存量達規定即可能屬甲類。',
 dvt:'更換鋼瓶時吹驅不完全 → 矽甲烷洩漏 → 接觸空氣自燃 → 氣瓶櫃內起火',
 v:'特殊氣體 氣瓶櫃 VMB',va:'矽甲烷 外洩 火災',
@@ -700,7 +726,7 @@ hz:[{t:'硫化氫中毒、缺氧',y:'oxy',e:'作業前及作業中連續測定�
 {t:'貿然進入救援',y:'oxy',e:'三腳架、救援索',m:'禁止未配戴呼吸防護入槽救人；先通報',p:'安全帶'},
 {t:'通風不足',y:'oxy',e:'強制通風',m:'通風後再測定才進入',p:'—'}],
 dev:[{g:'少',p:'氧氣',c:'有機物分解耗氧',q:'缺氧窒息',sf:'測定、通風',s:4},{g:'伴隨',p:'硫化氫',c:'污泥攪動釋出',q:'急性中毒',sf:'連續偵測',s:4},{g:'其他',p:'救援方式',c:'同事直接下槽',q:'多人死亡',sf:'救援計畫與器材',s:4}],
-law:['oxy','fac'],cs:''},
+law:['n21','oxy','fac'],cs:''},
 {id:'lng',c:0,n:'LNG 低溫儲槽與氣化',i:'🧊',k:'甲',d:'液化天然氣在約 −162°C 儲存，再用海水氣化送出。危險在低溫、蒸發氣（BOG）超壓，以及新舊 LNG 分層造成的「翻滾」。',
 dvt:'新舊 LNG 密度不同分層 → 下層吸熱變輕突然翻上來（翻滾）→ 瞬間大量蒸發 BOG → 槽壓暴增、釋壓閥排放',
 v:'LNG 接收站 儲槽 原理',va:'LNG rollover 翻滾 事故',
@@ -869,7 +895,7 @@ const RA='作業前依主管機關指引完成風險評估並作成報告（製�
 const N185=[
 {id:'htf',i:'♨️',n:'熱媒油',a:'第 185 條之 4',w:'熱媒油鍋爐與輸送系統，操作溫度在閃火點以上',q:[[RA,'熱媒油用久會裂解，閃火點會往下掉。要用「現在化驗的」閃火點判斷適不適用。'],['加熱系統的管線、閥件、泵浦有防洩漏構造','小口徑的壓力表導管、保溫層下的法蘭也要算進來。'],['溫度或壓力異常上升有監控與警報，不超過熱媒油最高使用溫度與系統設計壓力',''],['設有冷卻或滅火用的必要設備',''],['紀錄或文件留存 3 年','']]},
 {id:'perox',i:'📦',n:'有機過氧化物',a:'第 185 條之 3',w:'有機過氧化物的作業與儲存',q:[[RA,'先查 SDS 的控制溫度與自加速分解溫度，再對照夏天倉庫的實際溫度。'],['儲存時與外界隔離，並控制溫度、濕度',''],['儲存場所有 1 個以上獨立的溫度或升溫速率偵測警報','「獨立」就是不要跟冷氣控制共用同一支感測器。'],['操作設備採取去除靜電的措施',''],['戶外容器裝設避雷裝置',''],['設有冷卻用灑水設備',''],['紀錄或文件留存 3 年','']]},
-{id:'semi',i:'💽',n:'矽甲烷',a:'第 185 條之 1',w:'四氫化矽（矽甲烷）等常溫下會自燃的氣體',q:[[RA,''],['氣體設備氣密、防漏，並設洩漏檢知警報系統',''],['容器閥門裝有流率限制孔（RFO）','換瓶時核對孔徑標示。'],['存放在室外安全處所；一定要放室內時要有效通風，使用時放在氣瓶櫃內',''],['未使用的容器與供氣中的容器分隔放置',''],['提供必要的防護具並確實使用',''],['避免勞工單獨操作','換瓶固定雙人作業。'],['設有冷卻用灑水設備',''],['紀錄或文件留存 3 年','']]},
+{id:'semi',i:'💽',n:'矽甲烷',a:'第 185 條之 1',w:'四氫化矽（矽甲烷）等常溫下會自燃的氣體',q:[[RA,'🆕 2027/1/1 起新增。'],['氣體設備氣密、防漏，並設洩漏檢知警報系統',''],['容器閥門裝有流率限制孔（RFO）','換瓶時核對孔徑標示。'],['存放在室外安全處所；一定要放室內時要有效通風，使用時放在氣瓶櫃內',''],['未使用的容器與供氣中的容器分隔放置',''],['提供必要的防護具並確實使用',''],['避免勞工單獨操作','換瓶固定雙人作業。'],['設有冷卻用灑水設備',''],['紀錄或文件留存 3 年','🆕 2027/1/1 起新增。上面其他項目是原本就有的規定，現在就要做到。']]},
 {id:'an',i:'🌾',n:'硝酸銨',a:'第 185 條之 2',w:'硝酸銨的作業與儲存',q:[[RA,''],['儲存在有效通風換氣的場所',''],['儲存場所用不可燃材料，或有防止硝酸銨滲入的塗覆、包覆',''],['與易燃物、還原劑、燃油、金屬粉末等不相容物分隔放置','堆高機加油、維修用油也要遠離。'],['避免堆疊存放，防止搬運時破損溢出',''],['設有冷卻用灑水設備',''],['紀錄或文件留存 3 年','']]}
 ];
 /* ===== 自動檢查（職業安全衛生管理辦法 115.06.29 修正） ===== */
@@ -905,7 +931,7 @@ $('#dvbar').textContent='⚠ 偏離情境：'+p.dvt;
 $('#wvid').href=yt(p.v);$('#wacc').href=yt(p.va);
 $('#whzs').innerHTML=p.hz.map((h,i)=>`<div class="hzc" data-i="${i}" tabindex="0"><div><b class="n">${i+1}</b><b>${esc(h.t)}</b><span class="ty">${HT[h.y]}</span></div><ul><li>🔧 工程：${esc(h.e)}</li><li>📋 管理：${esc(h.m)}</li><li>🦺 防護：${esc(h.p)}</li></ul></div>`).join('');
 $('#wdev').innerHTML='<tr><th>偏離</th><th>可能原因</th><th>後果</th><th>防護措施</th></tr>'+p.dev.map(d=>`<tr><td><b>${esc(d.g)}</b> ${esc(d.p)}</td><td>${esc(d.c)}</td><td>${esc(d.q)}</td><td>${esc(d.sf)}</td></tr>`).join('');
-$('#wlaw').innerHTML=p.law.map(k=>`<li>${esc(L[k])}${/^n\d$/.test(k)?` <a href="#judge" data-tab="judge" data-go="nvCard">做檢核表 →</a>`:''}</li>`).join('');
+$('#wlaw').innerHTML=p.law.map(k=>`<li>${esc(L[k])}${k==='n21'?' <a href="#judge" data-tab="judge" data-go="nv21">看重點 →</a>':/^n\d$/.test(k)?` <a href="#judge" data-tab="judge" data-go="nvCard">做檢核表 →</a>`:''}</li>`).join('');
 $('#wauto').innerHTML=(AU[id]||[]).map(k=>`<li>${AT[k][0]}：<b>${AT[k][1]}</b>（職業安全衛生管理辦法${AT[k][2]}）</li>`).join('');
 $('#wpe').innerHTML=peBox(p);const c=GC[p.cs];$('#wcase').innerHTML=c?`<div class="box case" style="margin-top:10px"><b>📰 相關事故：${esc(c.t)}</b><p class="sm" style="margin:4px 0">${esc(c.dc)}</p><a href="#cases" data-go="${c.id}" class="btn">看案例分析 →</a></div>`:'';
 bindHs();try{history.replaceState(null,'','#p-'+id)}catch(e){}}
@@ -1050,25 +1076,107 @@ $('#loBox').addEventListener('click',e=>{const b=e.target.closest('[data-lo]');i
 $('#loBox').addEventListener('change',e=>{const k=e.target.dataset.ly;if(k===undefined)return;const a=loS[LO[loI].id],i=+k,x=a.indexOf(i);x<0?a.push(i):a.splice(x,1);loR()});
 (()=>{const n=['本質較安全的製程設計','基本製程控制系統（BPCS）','警報與人員應變','安全儀表系統（SIS）','釋壓裝置','防溢堤、防爆牆','廠內緊急應變','社區緊急應變'],C=['#2b8a3e','#1c7ed6','#0b7285','#7048e8','#e8590c','#a15c00','#c92a2a','#862e9c'];let g='';const W0=340;for(let i=7;i>=0;i--){const d=(7-i);g+=`<rect x="${4+d*7}" y="${4+d*30}" width="${W0-8-d*14}" height="${272-d*34}" rx="12" fill="${C[i]}" stroke="#fff" stroke-width="1.5"/><text x="170" y="${24+d*30}" text-anchor="middle" fill="#fff" font-size="14" font-weight="700" font-family="Noto Sans TC,sans-serif">${i+1}. ${n[i]}</text>`}
  $('#loOn').innerHTML=`<svg viewBox="0 0 340 280" role="img" aria-label="八層保護層，由內而外" style="width:100%;max-width:420px;display:block;margin:auto">${g}</svg>`})();
-const EV=['hz','wi','fm','lo'];let evC='hz';
-function ev(v){evC=EV.includes(v)?v:'hz';EV.forEach(x=>{$('#ev-'+x).hidden=x!==evC});$$('#evSeg button').forEach(b=>{const o=b.dataset.v===evC;b.setAttribute('aria-pressed',o);if(o)$('#evSeg').scrollLeft=b.offsetLeft-60});({hz:hR,wi:SW.draw,fm:SF.draw,lo:loR})[evC]()}
-$('#evSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ev(b.dataset.v);try{history.replaceState(null,'','#'+{hz:'hazop',wi:'whatif',fm:'fmea',lo:'lopa'}[evC])}catch(x){}}});
+const EV=['hz','wi','fm','lo','ra'];let evC='hz';
+function ev(v){evC=EV.includes(v)?v:'hz';EV.forEach(x=>{$('#ev-'+x).hidden=x!==evC});$$('#evSeg button').forEach(b=>{const o=b.dataset.v===evC;b.setAttribute('aria-pressed',o);if(o)$('#evSeg').scrollLeft=b.offsetLeft-60});({hz:hR,wi:SW.draw,fm:SF.draw,lo:loR,ra:raR})[evC]()}
+$('#evSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ev(b.dataset.v);try{history.replaceState(null,'','#'+{hz:'hazop',wi:'whatif',fm:'fmea',lo:'lopa',ra:'rareport'}[evC])}catch(x){}}});
 $('#wwi').onclick=()=>{SW.imp(cur);tab('whatif')};
 $('#wfm').onclick=()=>{SF.imp(cur);tab('fmea')};
 
 /* ===== 116.01.01 新規定自我檢核 ===== */
 let NV=LS('pingan-psm-n185')||{},nvC='htf';
-function nvR(){const g=N185.find(x=>x.id===nvC);let k=0;$('#nvBox').innerHTML=`<div class="chips">${N185.map(x=>`<button class="chip" type="button" data-nv="${x.id}" aria-pressed="${x.id===nvC}">${x.i} ${x.n}</button>`).join('')}</div><p style="margin:10px 0 4px"><b>${g.a}</b>：${g.w}</p>`+g.q.map((q,i)=>{const id=g.id+i;if(NV[id])k++;return `<label class="q"><input type="checkbox" data-nk="${id}" ${NV[id]?'checked':''}><span>${q[0]}${q[1]?`<br><span class="sm mute">💡 ${q[1]}</span>`:''}</span></label>`}).join('')+`<div class="prog" style="margin-top:10px"><i style="width:${k/g.q.length*100}%"></i></div><p class="sm">${g.n}：已完成 ${k} / ${g.q.length} 項</p><button class="btn" id="nvCp" type="button">📋 複製還沒完成的項目</button>`}
+function nvR(){const g=N185.find(x=>x.id===nvC);let k=0;$('#nvBox').innerHTML=`<div class="chips">${N185.map(x=>`<button class="chip" type="button" data-nv="${x.id}" aria-pressed="${x.id===nvC}">${x.i} ${x.n}</button>`).join('')}</div><p style="margin:10px 0 4px"><b>${g.a}</b>：${g.w}</p>`+g.q.map((q,i)=>{const id=g.id+i;if(NV[id])k++;return `<label class="q"><input type="checkbox" data-nk="${id}" ${NV[id]?'checked':''}><span>${q[0]}${q[1]?`<br><span class="sm mute">💡 ${q[1]}</span>`:''}</span></label>`}).join('')+`<div class="prog" style="margin-top:10px"><i style="width:${k/g.q.length*100}%"></i></div><p class="sm">${g.n}：已完成 ${k} / ${g.q.length} 項</p><div class="row"><button class="btn p" id="nvRa" type="button">📄 產生${g.n}風險評估報告草稿</button><button class="btn" id="nvCp" type="button">📋 複製還沒完成的項目</button></div>`}
 $('#nvBox').addEventListener('change',e=>{const k=e.target.dataset.nk;if(!k)return;NV[k]=e.target.checked;LS('pingan-psm-n185',NV);nvR()});
-$('#nvBox').addEventListener('click',e=>{const c=e.target.closest('[data-nv]');if(c){nvC=c.dataset.nv;nvR();return}if(e.target.id==='nvCp'){const g=N185.find(x=>x.id===nvC),m=g.q.filter((q,i)=>!NV[g.id+i]).map((q,i)=>`${i+1}. ${q[0]}`);cpy(`【${g.n}新規定待辦】職業安全衛生設施規則${g.a}，2027/1/1 施行\n${m.length?m.join('\n'):'全部完成'}`,e.target)}});
+$('#nvBox').addEventListener('click',e=>{const c=e.target.closest('[data-nv]');if(c){nvC=c.dataset.nv;nvR();return}if(e.target.id==='nvRa'){raC=nvC;tab('rareport');try{history.replaceState(null,'','#rareport')}catch(x){}return}if(e.target.id==='nvCp'){const g=N185.find(x=>x.id===nvC),m=g.q.filter((q,i)=>!NV[g.id+i]).map((q,i)=>`${i+1}. ${q[0]}`);cpy(`【${g.n}新規定待辦】職業安全衛生設施規則${g.a}，2027/1/1 施行\n${m.length?m.join('\n'):'全部完成'}`,e.target)}});
 function cpy(t,b){const o=b.textContent,d=()=>{b.textContent='✅ 已複製';setTimeout(()=>b.textContent=o,1800)};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(d,()=>prompt('請長按複製：',t));else prompt('請長按複製：',t)}
+/* ===== 2027 風險評估報告草稿（設施規則第 185 條之 1～之 4；格式參考職安署「風險評估指引」115.09.18 修正） ===== */
+const RM={5:[2,3,4,4,5],4:[2,3,3,4,4],3:[1,2,3,3,4],2:[1,2,2,3,3],1:[1,1,1,2,2]},RN=['','輕度','低度','中度','高度','重大'],RC=['','r1','r1','r2','r3','r4'];
+const rl=(s,p)=>RM[s][p-1];
+const G1='熱媒油檢查指引',G0='自訂（建議值）';
+/* rows：[作業, 危害情境與後果, 工程控制, 管理控制, 個人防護, S, P, 處理措施, S2, P2]；mt：[對象, 方法, 頻率, 依據] */
+const RAD={
+htf:{f:[['name','熱媒油品名','t'],['qty','系統總油量（公升）','n'],['op','操作溫度（°C）','n'],['fl','最近一次化驗的閃火點（°C）','n'],['fd','化驗日期','d'],['mx','熱媒油最高使用溫度（°C）','n'],['dp','系統設計壓力','t']],
+ r:[['升溫啟動','系統含水，升溫時水急速汽化，熱油從膨脹槽噴出起火','膨脹槽排氣、低點洩水閥','依程序緩慢升溫脫水','耐熱手套、面罩',4,3,'分段升溫並設停留溫度，水分化驗合格才繼續升溫；膨脹槽加高液位警報',4,2],
+  ['正常運轉','泵出口壓力表導管、小口徑支管振動疲勞斷裂，高溫油噴出汽化後氣爆','管線支撐、根部閥','巡檢','防靜電服',5,3,'做 PT／MT 裂紋檢查並加強支撐；裝油霧或可燃氣體偵測，連動停泵與切斷燃燒器',5,2],
+  ['正常運轉','熱媒油劣化、閃火點下降，一洩漏就著火','過濾器、膨脹槽氮封','定期化驗','—',4,3,'訂化驗週期與換油標準，閃火點低於標準就換油或降溫運轉',4,2],
+  ['正常運轉','循環泵跳脫或燃燒控制失效，爐管過熱破裂','高溫與低流量切斷燃燒器','連鎖測試','—',5,2,'切斷裝置獨立於一般溫控，每年實際測試並留紀錄',5,1],
+  ['檢修、洩漏處理','單獨進入油霧區，或拆法蘭時熱油噴出','遠端停泵、隔離閥','開管與動火許可','耐熱防護具、面罩',4,3,'規定先停熱源、遠端隔離、偵測合格才進入，禁止單獨作業',4,2]],
+ m:[['熱媒油品質','化驗閃火點、酸值、水分、低沸物','定期（自訂週期）；過熱、泵跳脫、進水、異常補油後立即取樣',G1],['管線外觀','外部目視檢查','操作溫度高於閃火點：每 5 年；低於：每 10 年',G1],['管線厚度','測厚，直管與彎頭都要量','每 10 年，且不超過剩餘壽命的一半',G1],['保溫層下腐蝕','拆保溫抽檢','高於閃火點：受損區約 50%、未受損區約 33%',G1],['泵出口、壓力表導管、小口徑支管','PT／MT 或等效裂紋檢查','定期（自訂週期）；發現晃動、支撐鬆脫立即檢查',G1],['鍋爐本體與附屬品','自動檢查','每月 1 次','職安衛管理辦法第 32 條'],['溫度、壓力警報與連鎖','模擬觸發測試','每年 1 次以上',G0],['滅火與冷卻設備','檢查、放水或放射測試','依消防法規','消防法規']],
+ e:['看到油霧、聞到異味：不開門、不單獨查看，馬上通報','從遠端停燃燒器、停循環泵、關隔離閥','疏散全區，切斷火源','通報 119，說明油品、油量、操作溫度與洩漏位置','滅火用泡沫、乾粉或二氧化碳，不要對高溫油直接灑水','偵測確認安全後才進入，保留現場並調查原因'],
+ j:v=>{const o=[],a=+v.op,b=+v.fl,m=+v.mx;if(v.op&&v.fl)o.push(a>=b?['ng',`操作溫度 ${a}°C ≥ 閃火點 ${b}°C：<b>適用第 185 條之 4</b>，2027/1/1 起作業前要完成風險評估報告。`]:['ok',`操作溫度 ${a}°C 低於閃火點 ${b}°C：目前不在第 185 條之 4 範圍。但油劣化後閃火點會下降，要持續化驗。`]);else o.push(['','填入操作溫度和閃火點，就會判斷適不適用。閃火點請用化驗值，不要用新油的型錄值。']);if(v.op&&v.mx&&a>m)o.push(['ng',`操作溫度超過熱媒油最高使用溫度 ${m}°C，應立即降溫檢討。`]);if(v.fd&&(Date.now()-new Date(v.fd))/864e5>365)o.push(['ng','化驗日期已超過 1 年，建議重新化驗再評估。']);return o}},
+perox:{f:[['name','品名與型別（SDS）','t'],['qty','最大存量（公斤）','n'],['sadt','自加速分解溫度 SADT（°C）','n'],['ct','控制溫度（°C）','n'],['wh','倉庫夏天最高溫（°C）','n'],['loc','儲存位置','t']],
+ r:[['進貨入庫','存量超過上限，或包裝破損洩漏','獨立倉庫、與製程隔離','驗收核對數量、登記存量','手套、護目鏡',4,3,'訂存量上限，超量拒收；驗收不合格品移到指定隔離區',4,2],
+  ['儲存','冷氣故障或夏季高溫，超過控制溫度後自加速分解，燃燒爆炸','冷氣、隔熱','每日記錄溫度','—',5,3,'裝獨立溫度或升溫速率警報並通知值班手機；備援冷源；灑水冷卻設備',5,2],
+  ['領用、分裝','混入促進劑、金屬粉、鐵鏽，急速分解','專用器具、分區存放','只領當班用量','面罩、手套',4,3,'促進劑分庫存放，容器與器具用顏色區分，剩料不倒回原桶',4,2],
+  ['操作設備投料','靜電、摩擦或撞擊引燃','設備接地','投料程序','防靜電服與鞋',4,3,'設備與容器跨接接地並定期量測，地板與人員同步導電',4,2],
+  ['洩漏、廢棄處理','用木屑、抹布吸附後放熱起火','洩漏處理包','教育訓練','面罩、手套',4,3,'只用 SDS 指定的惰性吸附材，廢棄物當天移出並降溫存放',4,2],
+  ['火災應變','救災人員不清楚品項與存量，靠近時爆炸','—','SDS 清單','—',5,3,'入口放配置圖與每日存量表，火警時立即交給消防指揮官',5,2]],
+ m:[['溫度計與警報','比對校正、模擬觸發','每年校正、每月測試',G0],['冷氣與備援冷源','試運轉','每月 1 次',G0],['接地與靜電設施','量測接地電阻','每年 1 次',G0],['避雷裝置（戶外容器）','外觀與電阻檢查','每年 1 次',G0],['存量表與配置圖','盤點、更新','每日',G0],['灑水設備','放水測試','依消防法規','消防法規']],
+ e:['桶身發熱、膨脹、冒煙或有刺鼻味：不要搬動、不要靠近，立刻疏散','通報 119，說明有機過氧化物的品名、型別、數量、位置','把配置圖、存量表、SDS 交給消防指揮官','人員撤到上風處並清點人數','灑水冷卻從遠端啟動，由消防人員判斷能不能接近','降溫並觀察一段時間，確認沒有再升溫才可進入'],
+ j:v=>{const o=[],w=+v.wh,c=+v.ct,s=+v.sadt;if(v.wh&&v.ct)o.push(w>=c?['ng',`倉庫最高溫 ${w}°C 已達到控制溫度 ${c}°C，<b>一定要有降溫設備與備援</b>。`]:['ok',`倉庫最高溫 ${w}°C 低於控制溫度 ${c}°C。冷氣停擺時多久會超溫，也要評估。`]);else o.push(['','填入控制溫度和倉庫夏天最高溫，會提醒你降溫夠不夠。數值查 SDS 第 7、9、10、14 項。']);if(v.sadt&&v.ct&&c>=s)o.push(['ng','控制溫度不應高於或等於 SADT，請回頭核對 SDS。']);return o}},
+semi:{f:[['name','氣體與濃度','t'],['cnt','鋼瓶數量（支）','n'],['kg','每瓶重量（公斤）','n'],['loc','存放位置（室外／室內氣瓶櫃）','t'],['rfo','流率限制孔孔徑','t'],['alm','洩漏警報設定值','t']],
+ r:[['鋼瓶進場、搬運','碰撞或倒塌使閥件受損，洩漏後自燃','鋼瓶推車、固定鏈、護蓋','搬運路線管制','安全鞋、手套',4,3,'專用推車直立搬運並固定，路線淨空，進場檢查閥件與流率限制孔',4,2],
+  ['更換鋼瓶','吹驅不完全或接頭洩漏，接觸空氣自燃；延遲著火時會爆炸','自動吹驅盤、氣瓶櫃負壓、流率限制孔','雙人作業、檢查表','面罩、防火服，空氣呼吸器待命',5,3,'換瓶前後都做洩漏測試；櫃門開啟、負壓不足時連鎖禁止供氣',5,2],
+  ['供氣中','管線、閥件洩漏累積後爆炸','洩漏檢知警報、緊急遮斷閥','每日巡檢','—',5,2,'警報連動遮斷閥並定期實測，室外或通風良好處配置',5,1],
+  ['排氣系統','排氣中斷，或反應粉末堆積悶燒','風壓開關','定期清潔','防塵口罩、手套',4,3,'風壓不足連鎖停氣；訂粉末清理週期與濕式清理方式',4,2],
+  ['洩漏、火災應變','氣源沒關就把火撲滅，氣體累積後爆炸','遠端緊急遮斷、灑水冷卻','應變計畫','空氣呼吸器、防火服',5,3,'演練「先斷氣源，不急著滅火」，灑水只用來冷卻鄰近鋼瓶',5,2]],
+ m:[['洩漏檢知警報','標準氣測試','每月 1 次',G0],['緊急遮斷閥','關閉測試','每半年 1 次',G0],['氣瓶櫃局部排氣','自動檢查','每年 1 次','職安衛管理辦法第 40 條'],['高壓氣體容器、特定設備','自動檢查','每月 1 次','職安衛管理辦法第 33 條'],['接頭與吹驅盤','洩漏測試','每次換瓶',G0],['冷卻用灑水設備','放水測試','依消防法規','消防法規']],
+ e:['警報響：人員立刻撤離，不進氣瓶室查看','從遠端關閉緊急遮斷閥','還有火焰、氣源沒斷時，不要把火撲滅','啟動灑水冷卻鄰近鋼瓶','通報 119，說明矽甲烷鋼瓶數量與位置','穿戴空氣呼吸器的應變人員確認濃度後才能進入'],
+ j:v=>[['','第 185 條之 1 原本就要求氣密、警報、流率限制孔、氣瓶櫃、灑水等措施。2027/1/1 起，<b>再加上作業前風險評估報告與紀錄留存 3 年</b>。']]},
+an:{f:[['name','品名與型態（肥料級、工業級等）','t'],['qty','最大存量（公斤）','n'],['loc','儲存位置與建築構造','t'],['near','附近的可燃物、熱源','t']],
+ r:[['進貨卸料','包裝破損，混入柴油、有機物或金屬粉','乾淨的不燃地面','驗收、清掃','手套、口罩',4,3,'破損品隔離重新包裝，灑落物不倒回，專用掃具',4,2],
+  ['儲存','旁邊的可燃物起火，硝酸銨受熱分解、爆炸','不燃材料倉庫、通風','禁火管制','—',5,3,'與易燃物、還原劑、燃油、金屬粉末分隔；加裝灑水冷卻與火警偵測',5,2],
+  ['堆疊存放','堆太高使包裝破裂、受潮結塊','棧板、分堆','限高標示','安全帽、安全鞋',3,3,'避免堆疊，保留走道與檢查空間，先進先出',3,2],
+  ['堆高機作業','漏油、排氣高溫接觸硝酸銨','—','車輛點檢','安全帽、安全鞋',4,3,'改用電動堆高機，加油與充電在倉庫外進行',4,2],
+  ['結塊處理','用火烤、敲擊或爆破方式打散，引發爆炸','—','—','—',5,2,'明文禁止加熱、爆破；結塊品隔離並請供應商處理',5,1],
+  ['火災應變','封閉窒息滅火無效，悶燒後爆炸，並產生有毒氣體','灑水設備','應變計畫','空氣呼吸器',5,3,'訂明大量灑水、保持通風、控制不住就全面撤離的程序',5,2]],
+ m:[['灑水與火警偵測','功能測試','依消防法規','消防法規'],['倉庫電氣設備','絕緣與溫度檢查','每年 1 次',G0],['通風開口','確認沒有堵塞','每月 1 次',G0],['隔離距離與可燃物','巡檢','每日',G0],['堆高機','自動檢查與作業檢點','依職安衛管理辦法','職安衛管理辦法']],
+ e:['發現冒煙或有刺鼻味：立即撤離並警告周邊','通報 119，說明硝酸銨數量、位置與混入的物質','火還小且沒燒到硝酸銨時，用大量水撲滅','不要關門窗悶熄：它本身會供氧，悶住更危險','火已延燒到硝酸銨：放棄搶救，人員全部撤到安全距離外','人員留在上風處，避免吸入棕色煙'],
+ j:v=>[['','第 185 條之 2 是全新條文。先確認倉庫是不是不燃材料，並列出旁邊所有可燃物和熱源。']]}
+};
+let RS=LS('pingan-psm-ra')||{},raC='htf';
+const raSv=()=>LS('pingan-psm-ra',RS);
+const raNew=id=>({i:{},f:{},r:RAD[id].r.map(x=>x.slice().concat('')),m:RAD[id].m.map(x=>x.slice()),e:RAD[id].e.slice()});
+const raG=()=>RS[raC]||(RS[raC]=raNew(raC));
+const RI=[['co','公司名稱','t'],['dp','部門／場所','t'],['d','評估日期','d'],['by','評估人員（含作業勞工）','t'],['ck','審核者','t'],['why','評估原因','s']],RWHY=['第一次評估','定期重新評估','設備、物料或作業方法變更','事故或虛驚後檢討','法規修正'];
+const RH=[['作業','i'],['危害情境與後果'],['現有：工程控制'],['現有：管理控制'],['現有：個人防護'],null,null,['處理措施（要加做什麼）'],null,null,['負責人／期限','i']];
+function raJ(){const v=raG().f;$('#raJ').innerHTML=RAD[raC].j(v).map(x=>`<p class="sm" style="margin:6px 0;color:${x[0]==='ng'?'var(--r)':x[0]==='ok'?'var(--g)':'inherit'}">${x[0]==='ng'?'⚠️ ':x[0]==='ok'?'✅ ':'ℹ️ '}${x[1]}</p>`).join('')}
+function raS(){const r=raG().r,h=r.filter(x=>rl(x[5],x[6])>=4).length,h2=r.filter(x=>rl(x[8],x[9])>=4).length;$('#raS').innerHTML=`共 ${r.length} 項，現況<b style="color:var(--r)">高度以上 ${h} 項</b>；加做處理措施後剩 ${h2} 項。`}
+function raR(){const D=raG(),g=N185.find(x=>x.id===raC),inp=(a,k,l,t,v)=>`<div><label class="sm mute">${l}</label>${t==='s'?`<select data-${a}="${k}" aria-label="${l}" style="width:100%">${RWHY.map(w=>`<option ${w===v?'selected':''}>${w}</option>`).join('')}</select>`:`<input data-${a}="${k}" type="${t==='d'?'date':'text'}" ${t==='n'?'inputmode="decimal"':''} value="${esc(v||'')}" aria-label="${l}" style="width:100%">`}</div>`;
+const sp=(i,a,b,s,p)=>`<div class="sp">S<select data-rc="${i}.${a}" aria-label="嚴重度">${[1,2,3,4,5].map(n=>`<option ${n==s?'selected':''}>${n}</option>`).join('')}</select>P<select data-rc="${i}.${b}" aria-label="可能性">${[1,2,3,4,5].map(n=>`<option ${n==p?'selected':''}>${n}</option>`).join('')}</select><span class="rk ${RC[rl(s,p)]}">${rl(s,p)} ${RN[rl(s,p)]}</span></div>`;
+const n0=g.q.filter((q,i)=>NV[g.id+i]).length;
+$('#raBox').innerHTML=`<div class="chips">${N185.map(x=>`<button class="chip" type="button" data-ra="${x.id}" aria-pressed="${x.id===raC}">${x.i} ${x.n}</button>`).join('')}</div>
+<h3>1. 基本資料</h3><div class="grid2">${RI.map(x=>inp('ri',x[0],x[1],x[2],D.i[x[0]])).join('')}</div>
+<h3>2. 物質與系統資料</h3><div class="grid2">${RAD[raC].f.map(x=>inp('rf',x[0],x[1],x[2],D.f[x[0]])).join('')}</div><div id="raJ"></div>
+<h3>3. 危害評估與防止措施</h3><p class="sm" id="raS"></p>${D.r.map((r,i)=>`<div class="hzrow"><div class="row" style="justify-content:space-between"><b>#${i+1} ${esc(r[0]||'新項目')}</b><button class="btn" data-rd="${i}" type="button" style="min-height:36px">刪除</button></div><div class="g">${RH.map((h,k)=>h?`<div><label>${h[0]}</label>${h[1]?`<input data-rc="${i}.${k}" value="${esc(r[k])}" aria-label="${h[0]}" style="width:100%">`:`<textarea data-rc="${i}.${k}" aria-label="${h[0]}">${esc(r[k])}</textarea>`}</div>`+(k===4?`<div><label>現況風險</label>${sp(i,5,6,r[5],r[6])}</div>`:k===7?`<div><label>處理後風險</label>${sp(i,8,9,r[8],r[9])}</div>`:''):'').join('')}</div></div>`).join('')}<button class="btn" data-ax="add" type="button">＋ 新增一項</button>
+<h3>4. 防止設備的維護方法</h3>${D.m.map((r,i)=>`<div class="hzrow"><div class="g">${['設備／對象','方法','頻率','依據'].map((l,k)=>`<div><label>${l}</label><input data-rm="${i}.${k}" value="${esc(r[k])}" aria-label="${l}" style="width:100%"></div>`).join('')}</div><button class="btn" data-md="${i}" type="button" style="min-height:36px;margin-top:8px">刪除</button></div>`).join('')}<button class="btn" data-ax="addm" type="button">＋ 新增一項</button>
+<h3>5. 緊急應變措施</h3><p class="sm mute">一行一個步驟，請改成你們廠的分機、集合點、關斷位置。</p><textarea data-re="1" aria-label="緊急應變步驟" style="min-height:190px">${esc(D.e.join('\n'))}</textarea>
+<h3>6. 條文其他必要措施</h3><p class="sm">檢核表已勾 ${n0} / ${g.q.length} 項，報告會一起列出。<a href="#judge" data-tab="judge" data-go="nvCard">去勾選 →</a></p>
+<div class="row" style="margin-top:14px"><button class="btn p" data-ax="print" type="button">🖨 列印／存 PDF</button><button class="btn p" data-ax="doc" type="button">⬇ 下載 Word 檔</button><button class="btn" data-ax="copy" type="button">📋 複製整份（可貼到 Word）</button><button class="btn" data-ax="reset" type="button">↺ 還原成範例</button></div>`;raJ();raS()}
+function raHtml(){const D=raG(),g=N185.find(x=>x.id===raC),tb=(h,rows)=>`<table border="1" cellspacing="0" cellpadding="4" style="border-collapse:collapse;width:100%"><thead><tr>${h.map(x=>`<th style="background:#eef3f5">${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)||'&nbsp;'}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+return `<h2 style="margin:0 0 6px">${g.n}作業風險評估報告（草稿）</h2><p style="margin:0 0 6px">依據：職業安全衛生設施規則${g.a} 第 1 款　紀錄或文件留存 3 年</p>
+${tb(RI.map(x=>x[1]),[RI.map(x=>D.i[x[0]]||(x[0]==='why'?RWHY[0]:''))])}
+<h3 style="margin:12px 0 4px">一、物質與系統資料</h3>${tb(RAD[raC].f.map(x=>x[1]),[RAD[raC].f.map(x=>D.f[x[0]]||'')])}
+<h3 style="margin:12px 0 4px">二、製程或作業可能之危害，及防止設備與措施</h3>${tb(['編號','作業','危害情境與後果','工程控制','管理控制','個人防護具','S','P','等級','處理措施','S','P','等級','負責人／期限'],D.r.filter(r=>r[0]||r[1]).map((r,i)=>[i+1,r[0],r[1],r[2],r[3],r[4],r[5],r[6],rl(r[5],r[6])+' '+RN[rl(r[5],r[6])],r[7],r[8],r[9],rl(r[8],r[9])+' '+RN[rl(r[8],r[9])],r[10]]))}
+<p style="margin:4px 0">S 嚴重度、P 可能性各 1～5 級，風險等級 5 重大、4 高度、3 中度、2 低度、1 輕度。4 以上須採取風險降低設施，3 應致力降低。（參考職安署風險評估指引，115.09.18 修正）</p>
+<h3 style="margin:12px 0 4px">三、危害防止設備及措施之維護方法</h3>${tb(['設備／對象','方法','頻率','依據'],D.m)}
+<h3 style="margin:12px 0 4px">四、緊急應變措施</h3><ol style="margin:0;padding-left:22px">${D.e.filter(x=>x.trim()).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+<h3 style="margin:12px 0 4px">五、${g.a} 其他措施檢核</h3>${tb(['項目','現況'],g.q.slice(1).map((q,i)=>[q[0],NV[g.id+(i+1)]?'已完成':'未完成']))}
+<h3 style="margin:12px 0 4px">六、重新評估時機</h3><p style="margin:0">每年或依作業複雜度定期檢討；導入新物質、設備或作業前；設備、物料、作業方法或環境變更前；事故後；法規修正時；監督量測顯示措施無效時。</p>
+<p style="margin:8px 0 0;font-size:9pt">本草稿由「化工製程安全圖解」產生，內容為一般範例，須依現場實際狀況修正，並以主管機關公告之指引為準。</p><p style="margin:16px 0 0">評估人員：＿＿＿＿＿＿　作業勞工代表：＿＿＿＿＿＿　安衛人員：＿＿＿＿＿＿　審核者：＿＿＿＿＿＿</p>`}
+$('#ev-ra').addEventListener('change',e=>{const t=e.target,d=t.dataset,D=raG();if(d.ri!==undefined)D.i[d.ri]=t.value;else if(d.rf!==undefined){D.f[d.rf]=t.value;raJ()}else if(d.rc){const [i,k]=d.rc.split('.').map(Number);D.r[i][k]=[5,6,8,9].includes(k)?+t.value:t.value;if([0,5,6,8,9].includes(k)){raSv();const y=scrollY;raR();scrollTo(0,y);return}}else if(d.rm){const [i,k]=d.rm.split('.').map(Number);D.m[i][k]=t.value}else if(d.re)D.e=t.value.split('\n');raSv()});
+let ra0=0;$('#ev-ra').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,D=raG(),y=scrollY,re=()=>{raSv();raR();scrollTo(0,y)};if(d.ra){raC=d.ra;raR()}else if(d.rd!==undefined){D.r.splice(+d.rd,1);re()}else if(d.md!==undefined){D.m.splice(+d.md,1);re()}else if(d.ax==='add'){D.r.push(['','','','','',3,3,'',3,2,'']);re()}else if(d.ax==='addm'){D.m.push(['','','','']);re()}
+else if(d.ax==='print'){$('#hzPrint').innerHTML=raHtml();document.body.classList.add('ph');setTimeout(()=>{try{window.print()}catch(x){}document.body.classList.remove('ph')},50)}
+else if(d.ax==='doc'){const g=N185.find(x=>x.id===raC),h='<html xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>@page S{size:29.7cm 21cm;mso-page-orientation:landscape;margin:1.2cm}div.S{page:S}body,td,th{font-family:"Microsoft JhengHei",sans-serif;font-size:10pt}</style></head><body><div class="S">'+raHtml()+'</div></body></html>',a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+h],{type:'application/msword'}));a.download=g.n+'風險評估報告草稿.doc';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+else if(d.ax==='copy'){const h=raHtml(),x=document.createElement('div');x.innerHTML=h.replace(/<\/(tr|p|h2|h3|li)>/g,'\n').replace(/<\/t[dh]>/g,'\t');const t=x.textContent,ok=()=>{b.textContent='✅ 已複製';setTimeout(()=>b.textContent='📋 複製整份（可貼到 Word）',1800)};try{navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([h],{type:'text/html'}),'text/plain':new Blob([t],{type:'text/plain'})})]).then(ok,()=>cpy(t,b))}catch(z){cpy(t,b)}}
+else if(d.ax==='reset'){if(!ra0){ra0=1;b.textContent='再按一次確認還原';setTimeout(()=>{ra0=0;b.textContent='↺ 還原成範例'},3000);return}ra0=0;RS[raC]=raNew(raC);re()}});
+$('#raMx').innerHTML='<tr><th>S＼P</th><th>5</th><th>4</th><th>3</th><th>2</th><th>1</th></tr>'+[5,4,3,2,1].map(a=>`<tr><th>${a}</th>${[5,4,3,2,1].map(p=>`<td class="${RC[rl(a,p)]}">${rl(a,p)}</td>`).join('')}</tr>`).join('');
 nvR();
 
 /* ===== 事故案例 ===== */
 $('#clist').innerHTML=C.map(c=>`<div class="card case" id="${c.id}"><h3 style="margin-top:0">${esc(c.t)}</h3><p class="sm mute" style="margin:0">${c.d}｜${esc(c.x)}　<span class="st">${esc(c.st)}</span></p><p>${esc(c.s)}</p><div class="grid2"><div class="box"><b>直接原因</b><p class="sm" style="margin:4px 0 0">${esc(c.dc)}</p></div><div class="box"><b>根本原因（管理面）</b><p class="sm" style="margin:4px 0 0">${esc(c.rc)}</p></div></div><p class="sm" style="margin:10px 0 4px"><b>對應 PSM 要素：</b>${c.e.map(x=>`<span class="pill">${x}</span>`).join('')}</p><p class="sm" style="margin:4px 0">${c.li||'⚖️'} ${esc(c.l)}</p><p class="sm" style="margin:4px 0">相關製程：${P.filter(p=>p.cs===c.id).map(p=>`<a href="#p-${p.id}">${p.i} ${p.n}</a>`).join('、')||'—'}</p><div class="row sm">${c.src.map(s=>`<a class="btn" href="${s[1]}" target="_blank" rel="noopener">📄 ${esc(s[0])}</a>`).join('')}<a class="btn" href="${yt(c.v)}" target="_blank" rel="noopener">🎥 新聞影片</a></div></div>`).join('');
 
 /* ===== 法規來源 ===== */
-const LAWS=[['職業安全衛生法','第 15 條：石油裂解石化工業、危害性化學品達規定量者，定期實施製程安全評估、製程修改時亦同，報請勞動檢查機構備查','https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060001'],['勞動檢查法','第 26 條：危險性工作場所非經審查或檢查合格，不得使勞工作業','https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0070001'],['危險性工作場所審查及檢查辦法（109.07.17）','第 2 條分類、第 4 條申請期限、第 5～8 條甲類、第 9～12 條乙類、第 13～15 條丙類','https://laws.mol.gov.tw/FLAW/FLAWDAT01.aspx?id=FL015049'],['製程安全評估定期實施辦法','第 2 條適用、第 3 條定義、第 4 條評估事項（附表一至十四）、第 5 條方法、第 7 條評估小組、第 8 條 30 日前報備、第 10 條事故後檢討','https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060071'],['職業安全衛生設施規則','115.06.30 修正。第 107、108 條（高壓氣體容器）、第 178 條（腐蝕性液體軟管輸送）、第 184 條、第 184 條之 1（危險物）、第 185 條之 1～之 4（矽甲烷、硝酸銨、有機過氧化物、熱媒油，116.01.01 施行）、第 188 條（防爆通風）、第 195～198 條（化學設備）、第 295 條（自然換氣不充分場所）','https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060009'],['缺氧症預防規則','第 4 條測定、第 5 條換氣（氧氣 18% 以上、不得用純氧）、第 18 條公告禁止進入、第 20 條作業主管、第 21 條監視人員','https://laws.mol.gov.tw/FLAW/FLAWDAT0201.aspx?id=FL015032'],['有機溶劑中毒預防規則（114.05.14 修正）','第 6 條密閉設備或局部排氣、第 17 條換氣裝置設計與維持性能','https://laws.mol.gov.tw/FLAW/FLAWDAT0201.aspx?id=FL015029'],['粉塵危害預防標準','第 15 條局部排氣導管','https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060021'],
+const LAWS=[['職業安全衛生法','第 15 條：石油裂解石化工業、危害性化學品達規定量者，定期實施製程安全評估、製程修改時亦同，報請勞動檢查機構備查','https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060001'],['勞動檢查法','第 26 條：危險性工作場所非經審查或檢查合格，不得使勞工作業','https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0070001'],['危險性工作場所審查及檢查辦法（109.07.17）','第 2 條分類、第 4 條申請期限、第 5～8 條甲類、第 9～12 條乙類、第 13～15 條丙類','https://laws.mol.gov.tw/FLAW/FLAWDAT01.aspx?id=FL015049'],['製程安全評估定期實施辦法','第 2 條適用、第 3 條定義、第 4 條評估事項（附表一至十四）、第 5 條方法、第 7 條評估小組、第 8 條 30 日前報備、第 10 條事故後檢討','https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060071'],['職業安全衛生設施規則','115.06.30 修正。第 21 條之 3（危險作業評估與通報，116.01.01 施行）、第 107、108 條（高壓氣體容器）、第 178 條（腐蝕性液體軟管輸送）、第 184 條、第 184 條之 1（危險物）、第 185 條之 1～之 4（矽甲烷、硝酸銨、有機過氧化物、熱媒油，116.01.01 施行）、第 188 條（防爆通風）、第 195～198 條（化學設備）、第 295 條（自然換氣不充分場所）','https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060009'],['缺氧症預防規則','第 4 條測定、第 5 條換氣（氧氣 18% 以上、不得用純氧）、第 18 條公告禁止進入、第 20 條作業主管、第 21 條監視人員','https://laws.mol.gov.tw/FLAW/FLAWDAT0201.aspx?id=FL015032'],['有機溶劑中毒預防規則（114.05.14 修正）','第 6 條密閉設備或局部排氣、第 17 條換氣裝置設計與維持性能','https://laws.mol.gov.tw/FLAW/FLAWDAT0201.aspx?id=FL015029'],['粉塵危害預防標準','第 15 條局部排氣導管','https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060021'],
 ['高壓氣體勞工安全規則（111.09.14 修正）','第 33、37、48、53、54、60、61、66、75 條（製造設備）、第 71、74、92、93 條（灌裝）、第 191 條之 1（廠場串接鋼瓶）','https://law.moj.gov.tw/LawClass/LawAll.aspx?PCODE=N0060030'],
 ['鍋爐及壓力容器安全規則（103.07.01 修正）','第 14～17 條（操作人員、作業主管、水位與安全閥）、第 23 條（入爐清掃）、第 26、28 條（第一種壓力容器）','https://law.moj.gov.tw/LawClass/LawAll.aspx?PCode=N0060011'],
 ['特定化學物質危害預防標準（110.09.16 修正）','第 16、20、21、23、28、30、31、34、36、37 條','https://law.moj.gov.tw/LawClass/LawAll.aspx?PCODE=N0060015'],
@@ -1076,7 +1184,7 @@ const LAWS=[['職業安全衛生法','第 15 條：石油裂解石化工業、�
 ['公共危險物品及可燃性高壓氣體製造儲存處理場所設置標準暨安全管理辦法（113.07.16 修正）','第 3、38、45、46 條之 2（公共危險物品）、第 71、72、77、78 條（液化石油氣）','https://law.moj.gov.tw/LawClass/LawAll.aspx?PCode=D0120025']];
 $('#atab').innerHTML='<tr><th>對象</th><th>週期</th><th>條號</th></tr>'+Object.values(AT).map(a=>`<tr><td>${a[0]}</td><td>${a[1]}</td><td style="white-space:nowrap">${a[2]}</td></tr>`).join('');
 $('#ltab').innerHTML='<tr><th>法規</th><th>本頁引用重點</th></tr>'+LAWS.map(l=>`<tr><td><a href="${l[2]}" target="_blank" rel="noopener">${l[0]}</a></td><td>${l[1]}</td></tr>`).join('');
-$('#olist').innerHTML=[['職安署 製程安全管理資訊應用與交流網站','https://psm.osha.gov.tw'],['職安署 小型企業製程安全管理實施指引（108.07.09）','https://www.laws.taipei.gov.tw/lawatt/Law/A040290071000700-20190709-1000-001.pdf'],['高雄市勞檢處 甲乙丙類危險性工作場所送審文件參考手冊','https://orgws.kcg.gov.tw/001/KcgOrgUploadFiles/405/relfile/73726/59964/386327b9-7c78-4f58-8ee4-49ce30f3aaa3.pdf'],['臺中市勞檢處 甲類工作場所製程修改之安全評估實務參考手冊','https://www.doli.taichung.gov.tw/media/768237/1051176a00_attch1.pdf']].map(x=>`<li><a href="${x[1]}" target="_blank" rel="noopener">${x[0]}</a></li>`).join('');
+$('#olist').innerHTML=[['職安署 風險評估指引（115.09.18 修正）','https://www.osha.gov.tw/48110/48713/48735/212505/post'],['職安署 高風險工廠熱媒油鍋爐及附屬設備管線檢查指引（115.08.19）','https://www.osha.gov.tw/48110/48713/48735/211541/post'],['勞動部 危險作業風險評估及通報新制（2026/12/22）','https://www.mol.gov.tw/1607/1632/1633/102772/'],['職安署 製程安全管理資訊應用與交流網站','https://psm.osha.gov.tw'],['職安署 小型企業製程安全管理實施指引（108.07.09）','https://www.laws.taipei.gov.tw/lawatt/Law/A040290071000700-20190709-1000-001.pdf'],['高雄市勞檢處 甲乙丙類危險性工作場所送審文件參考手冊','https://orgws.kcg.gov.tw/001/KcgOrgUploadFiles/405/relfile/73726/59964/386327b9-7c78-4f58-8ee4-49ce30f3aaa3.pdf'],['臺中市勞檢處 甲類工作場所製程修改之安全評估實務參考手冊','https://www.doli.taichung.gov.tw/media/768237/1051176a00_attch1.pdf']].map(x=>`<li><a href="${x[1]}" target="_blank" rel="noopener">${x[0]}</a></li>`).join('');
 
 /* ===== 分頁 ===== */
 /* ===== JHA 草稿（作業步驟資料）===== */
@@ -1223,7 +1331,7 @@ const old=$('#qzDlg');if(old)old.remove();const d=document.createElement('div');
 d.innerHTML=`<div class="dlg"><img src="${c.toDataURL('image/png')}" alt="題目圖卡：${esc(x.q)}"><p class="sm" style="margin:8px 0">${can?'':'長按圖片可以儲存或傳送。'}圖上沒有答案，朋友掃碼就能作答、看解析。</p><div class="row">${can?'<button class="btn p" data-s="send" type="button">📤 傳給朋友</button>':''}<button class="btn" data-s="save" type="button">⬇ 存圖片</button><button class="btn" data-s="link" type="button">📋 複製題目連結</button><button class="btn" data-s="x" type="button">關閉</button></div></div>`;
 d.onclick=e=>{const b=e.target.closest('[data-s]'),k=b&&b.dataset.s;if(e.target===d||k==='x')d.remove();else if(k==='send')navigator.share({files:[f],text:tx+u}).then(()=>{qzEv('share-q-send','考考朋友圖卡送出');d.remove()},()=>{});else if(k==='save'){qzEv('share-q-save','考考朋友圖卡存圖');const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}else if(k==='link'){qzEv('share-q-link','考考朋友題目連結');cpy(tx+u,b)}};
 document.body.appendChild(d);const b=d.querySelector('button');if(b)b.focus()}
-const TABS=['proc','judge','psa','hazop','jha','quiz','cases','src'],SUB={hazop:'hz',whatif:'wi',fmea:'fm',lopa:'lo'};
+const TABS=['proc','judge','psa','hazop','jha','quiz','cases','src'],SUB={hazop:'hz',whatif:'wi',fmea:'fm',lopa:'lo',rareport:'ra'};
 function tab(t,go){const sb=SUB[t];if(sb)t='hazop';if(!TABS.includes(t))t='proc';$$('section.tab').forEach(s=>s.classList.toggle('on',s.id===t));$$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));if(t==='hazop')ev(sb);if(t==='jha')jR();const nb=$(`nav button[data-t="${t}"]`);nb&&nb.scrollIntoView({inline:'center',block:'nearest'});if(go){const el=$('#'+go);el&&setTimeout(()=>el.scrollIntoView({behavior:'smooth'}),30)}else window.scrollTo({top:0})}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tab(b.dataset.t==='hazop'?Object.keys(SUB).find(k=>SUB[k]===evC):b.dataset.t);try{history.replaceState(null,'','#'+b.dataset.t)}catch(x){}}});
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const h=a.getAttribute('href').slice(1);if(a.dataset.go){e.preventDefault();tab(a.dataset.tab||'cases',a.dataset.go)}else if(h.startsWith('p-')){e.preventDefault();tab('proc');sel(h.slice(2))}else if(TABS.includes(h)||SUB[h]){e.preventDefault();tab(h);try{history.replaceState(null,'','#'+h)}catch(x){}}});
@@ -1231,7 +1339,7 @@ $('#theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme==='d
 {const t=LS('pingan-theme');if(t)document.documentElement.dataset.theme=t}
 list();psiR();judge();
 const h0=location.hash.slice(1);if(h0.startsWith('p-')){sel(h0.slice(2))}else if(h0.startsWith('q=')&&qzQ(h0.slice(2))){sel('batch');tab('quiz');try{history.replaceState(null,'','#'+h0)}catch(e){}QZ={q:[qzQ(h0.slice(2))],i:0,s:0,w:[],done:false,one:true};qzDraw();qzEv('q-in','朋友分享題目進站')}else{sel('batch');tab(h0||'proc');if(TABS.includes(h0)||SUB[h0])try{history.replaceState(null,'','#'+h0)}catch(e){}}
-window.__T={qzQ,qzCode,qzCard,LO,WI,FM,L,AU,sel,GM,P,setDev:v=>{dev=v;setDev()},tab};
+window.__T={rl,RAD,raHtml,setRa:x=>{raC=x;raR()},qzQ,qzCode,qzCard,LO,WI,FM,L,AU,sel,GM,P,setDev:v=>{dev=v;setDev()},tab};
 }
 </script>
 <!-- pingan-goatcounter start -->
