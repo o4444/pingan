@@ -84,6 +84,13 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .qcc label{display:flex;gap:8px;align-items:flex-start;padding:6px 0;line-height:1.5;cursor:pointer}.qcc input[type=checkbox]{width:22px;height:22px;flex:none;margin-top:1px}
 .qcc .bad{color:#c92a2a}.qcc .lw{font-size:13px;color:var(--mute);margin-top:4px}
 @media(max-width:600px){.qcc dl{grid-template-columns:minmax(0,1fr)}.qcc dt{padding-top:6px}}
+.guide,.htools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.guide{background:rgba(255,196,0,.14);border:2px solid #ffc400;border-radius:14px;padding:10px 12px}
+.gd,.gx{min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 15px "Noto Sans TC",sans-serif;cursor:pointer}
+.gx{min-width:44px;padding:6px;margin-left:auto}.gd[aria-pressed=true]{background:#1b1f24;color:#ffc400;border-color:#1b1f24}
+.khint{font-size:13px;color:var(--mute)}@media(max-width:700px){.khint{display:none}}
+.recp{margin-top:10px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px}.recp ul{margin:6px 0 10px;padding-left:20px;line-height:1.8}
+html.proj body{zoom:1.22}html.proj .guide,html.proj .htools .khint{display:none}
 .vidbar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}.vidbar .btn{flex:1 1 220px;justify-content:center}
 .stepbar{display:flex;align-items:center;gap:8px;margin:8px 0 2px;flex-wrap:wrap}.slab{flex:1 1 180px;min-width:0;font-weight:800;background:#1b1f24;color:#ffc400;border-radius:10px;padding:8px 12px;font-size:15px}.slab small{color:#adb5bd;font-weight:700;margin-inline-end:6px}@media(max-width:600px){.stepbar .slab{order:-1;flex-basis:100%}.stepbar .btn{flex:1}}.steps li.on{background:#fff4e6;border-left-color:#f08c00;font-weight:800}.steps li{cursor:pointer}.steps{list-style:none;padding:0;margin:0;counter-reset:s}
 .steps li{counter-increment:s;position:relative;padding:6px 0 6px 40px;border-left:3px solid var(--line);margin-left:14px}
@@ -248,6 +255,9 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
 <h1>營造施工工法圖解</h1>
 <p>新人 3 分鐘看懂工法與危害。點下面圖上的構造，或往下選一個工法：會動的圖告訴你怎麼施工，紅色數字告訴你哪裡危險、該怎麼防。</p>
 <div class="stats" id="stats"></div>
+<div class="guide" id="guide"><b>🧭 第一次來？從這裡開始：</b><button class="gd" data-go="methods" type="button">🏗️ 看工法動畫</button><button class="gd" data-go="hunt" type="button">🎯 玩找危害</button><button class="gd" data-go="cases" type="button">⚠️ 讀事故案例</button><button class="gd" data-go="jha" type="button">🧾 做 JHA／檢查表／TBM</button><button class="gd" data-go="d4" type="button">📋 丁類判定與送審</button><button class="gx" id="gdx" type="button" aria-label="收起導覽">✕</button></div>
+<div class="htools"><button class="gd" id="projBtn" type="button" aria-pressed="false">📽️ 投影模式</button><button class="gd" id="recBtn" type="button" aria-expanded="false">📊 我的學習紀錄</button><button class="gd" id="gdShow" type="button" hidden>🧭 顯示導覽</button><span class="khint">鍵盤：← → 換工法、1～9 看危害</span></div>
+<div class="recp hidden" id="recP"></div>
 </header>
 
 <div class="fig" id="fig">
@@ -526,7 +536,7 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
 <h3>其他參考資料</h3>
 <ul id="srcs"></ul>
 </section>
-<p class="note" style="text-align:center;margin:18px 0 0">版本 v7.12（2026-12-23 更新）｜法規最後核對 2026-12-01｜教學示意，非法規符合性判定</p>
+<p class="note" style="text-align:center;margin:18px 0 0">版本 v7.13（2026-12-23 更新）｜法規最後核對 2026-12-01｜教學示意，非法規符合性判定</p>
 </main>
 
 
@@ -3805,6 +3815,27 @@ function hcEnd(){const sec=Math.round((Date.now()-HC.t0)/1000),pct=HC.total?HC.f
 $('#hcEnd').addEventListener('click',e=>{const a=e.target.closest('[data-om]');if(a){e.preventDefault();openM(a.dataset.om)}});
 $('#hcGo').onclick=hcStart;
 $('#hcInfo').textContent=HB.chal?`最佳紀錄：${HB.chal.score} 分 ${star(HB.chal.s)}`:'';
+/* ===== 第三階段：導覽、手機分頁提示、學習紀錄、投影模式、鍵盤 ===== */
+{const GK='pingan-method-ui';let U={};try{U=JSON.parse(localStorage.getItem(GK)||'{}')||{}}catch(e){}const uSave=()=>{try{localStorage.setItem(GK,JSON.stringify(U))}catch(e){}};
+ const gd=$('#guide'),gs=$('#gdShow');const gShow=v=>{gd.hidden=!v;gs.hidden=v};gShow(!U.hideGuide);
+ $('#gdx').onclick=()=>{U.hideGuide=1;uSave();gShow(false)};gs.onclick=()=>{U.hideGuide=0;uSave();gShow(true)};
+ gd.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;tab(b.dataset.go);const sec=$('#p-'+b.dataset.go);if(sec)sec.scrollIntoView({behavior:'smooth'})});
+ const pj=v=>{document.documentElement.classList.toggle('proj',v);$('#projBtn').setAttribute('aria-pressed',v);$('#projBtn').textContent=v?'📽️ 結束投影':'📽️ 投影模式';setTimeout(()=>{try{drawStage()}catch(e){}},50)};
+ pj(!!U.proj);$('#projBtn').onclick=()=>{U.proj=!U.proj;uSave();pj(U.proj);if(U.proj){try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}else{try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}};
+ const recTxt=()=>{let hb={};try{hb=JSON.parse(localStorage.getItem('pingan-method-hunt')||'{}')||{}}catch(e){}const st=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+  return [`看過的工法：${visited.size}／${M.length}`,`工法小測驗通過：${passed.size} 個`,`找危害（7 點）最佳：${hb.main?st(hb.main.s)+' '+hb.main.t+' 秒':'還沒完成'}`,`工法隨機挑戰最佳：${hb.chal?hb.chal.score+' 分 '+st(hb.chal.s):'還沒玩'}`,`JHA 表目前加入：${(J.ids||[]).length} 個工法`]};
+ const drawRec=()=>{const L=recTxt();$('#recP').innerHTML=`<b>📊 我的學習紀錄</b><span class="note">（只存在這台裝置的瀏覽器）</span><ul>${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="row"><button class="btn l" id="recCopy" type="button">📋 複製紀錄</button><button class="btn l" id="recClr" type="button">清除學習紀錄</button></div><p class="note" style="margin:6px 0 0">清除只會刪掉看過的工法、測驗與找危害成績；JHA、檢查表、TBM 的內容不會刪。</p>`};
+ $('#recBtn').onclick=()=>{const o=$('#recP').classList.toggle('hidden');$('#recBtn').setAttribute('aria-expanded',!o);if(!o)drawRec()};
+ $('#recP').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='recCopy'){try{await navigator.clipboard.writeText('營造施工工法圖解 學習紀錄（'+new Date().toLocaleDateString('zh-TW')+'）\n'+recTxt().join('\n'));b.textContent='✅ 已複製'}catch(x){b.textContent='⚠ 無法複製'}setTimeout(()=>{if(b.isConnected)b.textContent='📋 複製紀錄'},2500)}
+  if(b.id==='recClr'){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='再按一次確認清除';setTimeout(()=>{if(b.isConnected){b.dataset.ok='';b.textContent='清除學習紀錄'}},3000);return}
+   visited.clear();passed.clear();try{localStorage.removeItem('pingan-method-hunt')}catch(x){}HB={};saveP();drawRec();$('#hcInfo').textContent='';try{drawH()}catch(x){}}});
+ {const _t=tab;tab=function(t){_t(t);const b=document.querySelector('nav button[aria-selected="true"]');if(b&&b.parentElement.scrollWidth>b.parentElement.clientWidth){const n=b.parentElement;n.scrollTo({left:b.offsetLeft-(n.clientWidth-b.offsetWidth)/2,behavior:'smooth'})}}}
+ document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(t.tagName)&&t.tagName!=='BUTTON'))return;
+  if($('#p-methods').classList.contains('hidden'))return;
+  if(e.key==='ArrowRight'){$('#wnext').click();e.preventDefault()}else if(e.key==='ArrowLeft'){$('#wprev').click();e.preventDefault()}
+  else if(/^[1-9]$/.test(e.key)){const g=GM[(byId[cur]||{}).g];const i=+e.key-1;if(g&&g.hazards[i]){pickHz(i);e.preventDefault()}}});
+}
 const TABS=['methods','cases','hunt','d4','report','jha','src'];
 function tab(t){if(!TABS.includes(t))t='methods';$$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));TABS.forEach(x=>$('#p-'+x).classList.toggle('hidden',x!==t));hunting=t==='hunt';$('#hzLayer').classList.toggle('hidden',!hunting);fig.classList.toggle('hunt',hunting);$('#tip').textContent=hunting?'🎯 點出圖中的危害':'👆 點圖上的構造看工法';if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);if(t==='methods'&&cur)setTimeout(drawStage)}
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b){tab(b.dataset.t);if(b.dataset.t==='hunt')fig.scrollIntoView({behavior:'smooth'})}};
