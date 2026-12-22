@@ -67,6 +67,14 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .dh{background:var(--y);color:#1b1f24;padding:16px 18px;position:sticky;top:0}
 .dh h2{margin:0}.dh .x{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;border:0;background:#1b1f24;color:#ffc400;font-size:22px;cursor:pointer}
 .db{padding:6px 18px 20px}
+.qc summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.qcc{border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;background:var(--card)}
+.qcc h4{margin:0 0 6px;font-size:16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.qcc h4 .n{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:50%;background:#e03131;color:#fff;font-size:14px}
+.qcc .lv{font-size:12px;padding:2px 8px;border-radius:8px;background:#ffc9c9;color:#8a0f0f;font-weight:800}
+.qcc dl{margin:0;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 10px}.qcc dt{font-weight:800;font-size:14px;color:var(--mute);padding-top:9px}.qcc dd{margin:0}
+.qcc label{display:flex;gap:8px;align-items:flex-start;padding:6px 0;line-height:1.5;cursor:pointer}.qcc input[type=checkbox]{width:22px;height:22px;flex:none;margin-top:1px}
+.qcc .bad{color:#c92a2a}.qcc .lw{font-size:13px;color:var(--mute);margin-top:4px}
+@media(max-width:600px){.qcc dl{grid-template-columns:minmax(0,1fr)}.qcc dt{padding-top:6px}}
 .vidbar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}.vidbar .btn{flex:1 1 220px;justify-content:center}
 .stepbar{display:flex;align-items:center;gap:8px;margin:8px 0 2px;flex-wrap:wrap}.slab{flex:1 1 180px;min-width:0;font-weight:800;background:#1b1f24;color:#ffc400;border-radius:10px;padding:8px 12px;font-size:15px}.slab small{color:#adb5bd;font-weight:700;margin-inline-end:6px}@media(max-width:600px){.stepbar .slab{order:-1;flex-basis:100%}.stepbar .btn{flex:1}}.steps li.on{background:#fff4e6;border-left-color:#f08c00;font-weight:800}.steps li{cursor:pointer}.steps{list-style:none;padding:0;margin:0;counter-reset:s}
 .steps li{counter-increment:s;position:relative;padding:6px 0 6px 40px;border-left:3px solid var(--line);margin-left:14px}
@@ -341,6 +349,11 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
 <div class="stage" id="stage"><div class="s3" id="s3"><canvas id="iso-3d-canvas" aria-label="施工工法立體示意動畫"></canvas><div id="hot3"></div><span class="hint">↔ 可左右拖曳旋轉</span><span class="schem">施工工法立體示意</span></div><div class="s2 hidden" id="s2"></div><div class="snone hidden" id="snone">這個工法還沒有專屬圖解，危害與對策請看右側與下方。</div></div>
 <div class="stepbar" id="stepbar"><button class="btn l" id="sprev" aria-label="上一個施工步驟">‹ 上一步</button><div class="slab" id="slab" aria-live="polite"></div><button class="btn l" id="snext" aria-label="下一個施工步驟">下一步 ›</button><button class="chip" id="sall" aria-pressed="true">🔁 連續播放</button></div>
 <div class="vidbar"><a class="btn o" id="wvid" href="#" target="_blank" rel="noopener">▶ 看這個工法的施工影片（YouTube）</a><a class="btn l" id="wvacc" href="#" target="_blank" rel="noopener">🎬 搜尋事故影片</a></div>
+<details class="panel qc" id="wqc" open data-mclose><summary><b>🔍 現場查核重點</b> <span class="note" id="qcCnt"></span></summary>
+<p class="note" style="margin:6px 0">巡檢時照這張看：每個危害列出「現場要看到什麼、要查哪些人員與紀錄、防護具、常見缺失」。勾選只留在這次畫面，換工法會重來。</p>
+<div id="qcLaw" class="note"></div><div id="qcBody"></div>
+<div class="row" style="margin-top:8px"><button class="btn" id="qcCopy" type="button">📋 複製查核清單</button><button class="btn l" id="qcJha" type="button">🧾 帶入施工前檢查表</button></div>
+</details>
 <p class="note">點紅色數字熱點，右側會顯示該危害的情境與三級對策；立體與剖面共用同一組熱點，選取或滑過任一處，兩種檢視與右側清單會同步標亮（立體熱點位置由剖面換算，屬示意）。用「上一步／下一步」可停在單一施工步驟反覆觀看（步驟與動畫時間軸等分對應，屬示意）。</p>
 <p class="note schemnote">ⓘ 本圖為<b>施工工法立體示意</b>，用來說明施工順序與危害位置，不是依設計圖繪製的工程模型；尺寸、比例、構件數量與間距不代表實際設計或法規數值，請以施工計畫、設計圖說及法規為準。</p></div>
 <div class="spot" id="spot"></div>
@@ -490,7 +503,7 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
 <h3>其他參考資料</h3>
 <ul id="srcs"></ul>
 </section>
-<p class="note" style="text-align:center;margin:18px 0 0">版本 v7.10（2026-12-23 更新）｜法規最後核對 2026-12-01｜教學示意，非法規符合性判定</p>
+<p class="note" style="text-align:center;margin:18px 0 0">版本 v7.11（2026-12-23 更新）｜法規最後核對 2026-12-01｜教學示意，非法規符合性判定</p>
 </main>
 
 
@@ -3496,7 +3509,7 @@ function sel(id){const m=byId[id];if(!m)return;cur=id;hzi=0;const g=GM[m.g];acti
 $('#wtags').innerHTML=tags(m);$('#wtitle').textContent=m.n;$('#wsub').textContent=g?g.title+'｜'+g.subtitle:m.s;
 stepNames=(g?g.sop.map(x=>x.replace(/^\d+\.\s*/,'')):m.st);stepN=stepNames.length;stepI=-1;stepShown=-2;$('#sall').setAttribute('aria-pressed','true');$('#stepbar').classList.toggle('hidden',!g||!stepN);$('#wsteps').innerHTML=`<ol class="steps">${stepNames.map((s,i)=>`<li data-si="${i}" tabindex="0">${s}</li>`).join('')}</ol>`;
 const cs=m.cs.map(c=>C.find(x=>x.id===c)).filter(Boolean);
-$('#wvid').href=yt(m.v||m.n+' 施工');$('#wvacc').href=yt(m.n+' 事故');$('#wmore').innerHTML=`<p>${m.s}</p>${m.d?`<p class="note">📋 丁類門檻參考：${m.d}</p>`:''}<b>危害類型速覽</b><ul class="haz" style="margin:6px 0 10px">${m.h.map(x=>x[0]==='_'?`<li><em>${x[1]}</em></li>`:`<li><em>${hn(x)}</em>${x[1]}</li>`).join('')}</ul>${m.k.length?`<b>重點對策</b><ul class="ctrl">${m.k.map(k=>`<li>${k}</li>`).join('')}</ul>`:''}<b>相關法規</b><ul class="ctrl">${m.law.map(k=>`<li>${k}</li>`).join('')}</ul>${cs.length?`<b>台灣事故案例</b><ul class="ctrl">${cs.map(c=>`<li><b>${c.d}</b> ${c.t}<br><small class="note">💡 ${c.l}</small></li>`).join('')}</ul>`:'<p class="note">目前未收錄此工法的台灣特定案例。</p>'}<div class="row"><a class="btn o" href="${yt(m.v)}" target="_blank" rel="noopener">▶ 看施工影片</a><a class="btn l" href="${yt(m.n+' 事故')}" target="_blank" rel="noopener">搜尋事故影片</a>${cs.length?'<button class="btn" data-go="cases">看事故時間軸</button>':''}</div>`;
+$('#wvid').href=yt(m.v||m.n+' 施工');try{drawQC(m)}catch(e){}$('#wvacc').href=yt(m.n+' 事故');$('#wmore').innerHTML=`<p>${m.s}</p>${m.d?`<p class="note">📋 丁類門檻參考：${m.d}</p>`:''}<b>危害類型速覽</b><ul class="haz" style="margin:6px 0 10px">${m.h.map(x=>x[0]==='_'?`<li><em>${x[1]}</em></li>`:`<li><em>${hn(x)}</em>${x[1]}</li>`).join('')}</ul>${m.k.length?`<b>重點對策</b><ul class="ctrl">${m.k.map(k=>`<li>${k}</li>`).join('')}</ul>`:''}<b>相關法規</b><ul class="ctrl">${m.law.map(k=>`<li>${k}</li>`).join('')}</ul>${cs.length?`<b>台灣事故案例</b><ul class="ctrl">${cs.map(c=>`<li><b>${c.d}</b> ${c.t}<br><small class="note">💡 ${c.l}</small></li>`).join('')}</ul>`:'<p class="note">目前未收錄此工法的台灣特定案例。</p>'}<div class="row"><a class="btn o" href="${yt(m.v)}" target="_blank" rel="noopener">▶ 看施工影片</a><a class="btn l" href="${yt(m.n+' 事故')}" target="_blank" rel="noopener">搜尋事故影片</a>${cs.length?'<button class="btn" data-go="cases">看事故時間軸</button>':''}</div>`;
 $('#wpe').innerHTML=peBox(m);drawQuizW(m);drawStage();drawSpot();drawM();drawTL()}
 function drawStage(){const g=GM[byId[cur].g];$('#snone').classList.toggle('hidden',!!g);$('#s3').classList.toggle('hidden',!g||viewMode!=='3d');$('#s2').classList.toggle('hidden',!g||viewMode!=='2d');
 ['v3d','v2d','vanim','vhot'].forEach(i=>$('#'+i).disabled=!g);
@@ -3708,6 +3721,24 @@ $('#tbPrint').onclick=()=>{const o=J.info,t=J.tbm||{};let sg='';for(let i=1;i<=1
  document.body.classList.add('pt');setTimeout(()=>{try{window.print()}catch(e){$('#jmsg').textContent='這個畫面不允許列印，請在 pingan 網站上列印。'}document.body.classList.remove('pt')},50)};
 {const _dc=drawCK;drawCK=function(){_dc();drawTBM()}}
 drawTBM();
+/* ===== 現場查核重點 ===== */
+const QCLAW=/(?:營造(?:安全衛生設施)?標準|設施規則|職安法|職業安全衛生法)?第\s*[\d-]+\s*條(?:之\s*\d+)?/g;
+function qcSplit(t){return String(t||'').replace(/（[^）]*第\s*[\d-]+\s*條[^）]*）/g,'').split(/[；;。\n]/).map(x=>x.trim().replace(/^[、，,]+/,'')).filter(x=>x.length>=4)}
+let qcM=null;
+function drawQC(m){qcM=m;const hz=jHz(m);
+ $('#qcLaw').innerHTML=(m.law&&m.law.length)?'本工法主要依據：'+m.law.map(esc).join('；'):'';
+ $('#qcBody').innerHTML=hz.map((z,i)=>{const laws=[...new Set((String(z.e)+z.mg+z.pp).match(QCLAW)||[])];const it=(a,cls)=>a.map(x=>`<label${cls?` class="${cls}"`:''}><input type="checkbox" data-qc>${esc(x)}</label>`).join('');
+  const E=qcSplit(z.e),G=qcSplit(z.mg),P=qcSplit(z.pp);
+  return `<div class="qcc"><h4><span class="n">${i+1}</span>${esc(z.type)}${/極高/.test(z.sev)?'<span class="lv">極高風險</span>':''}</h4><dl>`+
+  (E.length?`<dt>現場要看到</dt><dd>${it(E)}</dd>`:'')+(G.length?`<dt>人員與紀錄</dt><dd>${it(G)}</dd>`:'')+(P.length?`<dt>防護具</dt><dd>${it(P)}</dd>`:'')+
+  `<dt>常見缺失</dt><dd class="bad" style="padding-top:6px">✘ ${esc(z.sc)}</dd></dl>${laws.length?`<div class="lw">依據：${laws.map(esc).join('、')}</div>`:''}</div>`}).join('');
+ qcCount()}
+function qcCount(){const a=$$('#qcBody [data-qc]'),c=a.filter(x=>x.checked).length;$('#qcCnt').textContent=a.length?`已查 ${c}／${a.length} 項`:''}
+$('#qcBody').addEventListener('change',e=>{if(e.target.matches('[data-qc]'))qcCount()});
+$('#qcCopy').onclick=async()=>{if(!qcM)return;const L=[`【${qcM.n}】現場查核重點`];jHz(qcM).forEach((z,i)=>{L.push('',`${i+1}. ${z.type}`);qcSplit(z.e).forEach(x=>L.push('□ '+x));qcSplit(z.mg).forEach(x=>L.push('□ '+x));qcSplit(z.pp).forEach(x=>L.push('□ '+x));L.push('✘ 常見缺失：'+z.sc)});
+ if(qcM.law&&qcM.law.length)L.push('','依據：'+qcM.law.join('；'));L.push('','（營造施工工法圖解 https://o4444.github.io/pingan/method/）');
+ try{await navigator.clipboard.writeText(L.join('\n'));$('#qcCopy').textContent='✅ 已複製'}catch(e){$('#qcCopy').textContent='⚠ 無法複製'}setTimeout(()=>$('#qcCopy').textContent='📋 複製查核清單',2500)};
+$('#qcJha').onclick=()=>{if(!qcM)return;jAdd(qcM.id);tab('jha');setTimeout(()=>{const c=$('#cklist');if(c)c.scrollIntoView({behavior:'smooth'})},60)};
 const TABS=['methods','cases','hunt','d4','report','jha','src'];
 function tab(t){if(!TABS.includes(t))t='methods';$$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));TABS.forEach(x=>$('#p-'+x).classList.toggle('hidden',x!==t));hunting=t==='hunt';$('#hzLayer').classList.toggle('hidden',!hunting);fig.classList.toggle('hunt',hunting);$('#tip').textContent=hunting?'🎯 點出圖中的危害':'👆 點圖上的構造看工法';if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);if(t==='methods'&&cur)setTimeout(drawStage)}
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b){tab(b.dataset.t);if(b.dataset.t==='hunt')fig.scrollIntoView({behavior:'smooth'})}};
