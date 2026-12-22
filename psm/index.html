@@ -158,6 +158,7 @@ footer.ft{max-width:1080px;margin:0 auto;padding:6px 12px 10px;color:var(--mute)
 <button role="tab" data-t="psa">🧪 評估流程與 PSM</button>
 <button role="tab" data-t="hazop">📝 HazOp 練習表</button>
 <button role="tab" data-t="jha">🧾 JHA／檢查表／TBM</button>
+<button role="tab" data-t="quiz">🎯 小測驗</button>
 <button role="tab" data-t="cases">⚠️ 台灣事故案例</button>
 <button role="tab" data-t="src">📚 法規與來源</button>
 </div></nav>
@@ -347,6 +348,14 @@ footer.ft{max-width:1080px;margin:0 auto;padding:6px 12px 10px;color:var(--mute)
 
 </section>
 
+<section class="tab" id="quiz">
+<div class="card">
+<h2>🎯 新人小測驗</h2>
+<p class="sm">從 22 種製程隨機出 10 題：看偏離情境猜製程、找出主要危害、選對的 HazOp 防護措施。答完會告訴你為什麼。</p>
+<div class="row"><button class="btn p" id="qzGo" type="button">開始 10 題</button><span class="sm" id="qzBest"></span></div>
+<div id="qzBox" style="margin-top:12px"></div>
+</div>
+</section>
 <section class="tab" id="cases">
 <div class="card"><h2>⚠️ 台灣製程事故案例</h2><p class="sm mute">每件都對照「如果 PSM 哪一個要素做好，可能就不會發生」。資料狀態標示來源層級；原因以已公開的判決、監察院調查或主管機關說明為準，調查未完的以「初判」標示。</p></div>
 <div id="clist"></div>
@@ -363,7 +372,7 @@ footer.ft{max-width:1080px;margin:0 auto;padding:6px 12px 10px;color:var(--mute)
 </section>
 </main>
 <div id="hzPrint"></div><div id="jhaPrint"></div><div id="chkPrint"></div><div id="tbmPrint"></div>
-<footer class="ft">化工製程安全圖解 v1.7（2026-12-01）・平安收工 製作</footer>
+<footer class="ft">化工製程安全圖解 v1.8（2026-12-22）・平安收工 製作</footer>
 <!-- pingan-tools start -->
 <style>
 #pinganTools{box-sizing:border-box;max-width:560px;margin:28px auto 0;padding:16px 18px;border-radius:14px;background:#fff;border:1px solid #d8dee6;box-shadow:0 2px 10px rgba(0,0,0,.08);font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#1f2933;line-height:1.5;position:relative;z-index:1;clear:both;text-align:left}
@@ -923,7 +932,23 @@ document.body.classList.add('pt');setTimeout(()=>{try{window.print()}catch(e){}d
 {const _jR2=jR;jR=function(){_jR2();drawTBM()}}
 
 
-const TABS=['proc','judge','psa','hazop','jha','cases','src'];
+/* ===== 新人小測驗 ===== */
+let QZ=null;
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function qzMake(){const qs=[];const ps=shuf(P);for(let k=0;k<10;k++){const p=ps[k%ps.length],o=shuf(P.filter(x=>x.id!==p.id)).slice(0,3),t=k%3;
+if(t===0)qs.push({q:`這個情境最可能發生在哪個製程？「${p.dvt}」`,a:shuf([p.n,...o.map(x=>x.n)]),c:p.n,ex:`這是「${p.n}」的典型偏離。${p.d}`,id:p.id});
+else if(t===1){const h=p.hz[Math.floor(Math.random()*p.hz.length)],w=shuf(o.map(x=>x.hz[0].t).filter(x=>!p.hz.some(y=>y.t===x))).slice(0,3);qs.push({q:`下列哪一個是「${p.n}」的主要危害？`,a:shuf([h.t,...w]),c:h.t,ex:`${h.t}：工程上要${h.e}；管理上要${h.m}。`,id:p.id})}
+else{const d=p.dev[Math.floor(Math.random()*p.dev.length)],w=shuf(o.map(x=>x.dev[0].sf)).slice(0,3);qs.push({q:`「${p.n}」發生偏離「${d.g}${d.p}」（原因：${d.c}），哪一個防護措施最對症？`,a:shuf([d.sf,...w]),c:d.sf,ex:`後果是${d.q}，對症的防護是：${d.sf}。`,id:p.id})}}return qs}
+function qzDraw(){const b=$('#qzBox');if(!QZ){b.innerHTML='';return}if(QZ.i>=QZ.q.length){const best=Math.max(+(LS('pingan-psm-quiz')||0),QZ.s);LS('pingan-psm-quiz',best);$('#qzBest').textContent=`最佳成績 ${best}/10`;
+b.innerHTML=`<div class="res ${QZ.s>=8?'ok':'hit'}"><b style="font-size:18px">得分 ${QZ.s} / 10</b><p class="sm" style="margin:4px 0 0">${QZ.s>=8?'很好！可以挑戰 HazOp 練習表了。':'回製程圖鑑把答錯的製程再看一次，按「模擬偏離」最好記。'}</p></div>`+(QZ.w.length?'<h3>答錯的製程</h3><div class="chips">'+[...new Set(QZ.w)].map(id=>`<a class="chip" href="#p-${id}">${GM[id].i} ${esc(GM[id].n)}</a>`).join('')+'</div>':'');return}
+const x=QZ.q[QZ.i];b.innerHTML=`<p class="sm mute">第 ${QZ.i+1} / 10 題　目前 ${QZ.s} 分</p><p style="font-weight:700">${esc(x.q)}</p><div style="display:grid;gap:8px">${x.a.map((t,i)=>`<button class="btn qza" data-i="${i}" type="button" style="justify-content:flex-start;text-align:left;font-weight:500">${esc(t)}</button>`).join('')}</div><div id="qzEx"></div>`}
+$('#qzGo').onclick=()=>{QZ={q:qzMake(),i:0,s:0,w:[],done:false};qzDraw()};
+$('#qzBox').addEventListener('click',e=>{const bt=e.target.closest('.qza');if(!bt||!QZ||QZ.done)return;const x=QZ.q[QZ.i],ok=x.a[+bt.dataset.i]===x.c;QZ.done=true;if(ok)QZ.s++;else QZ.w.push(x.id);
+$$('#qzBox .qza').forEach(b=>{const t=x.a[+b.dataset.i];if(t===x.c){b.style.background='#2b8a3e';b.style.color='#fff';b.style.borderColor='#2b8a3e'}else if(b===bt){b.style.background='#c92a2a';b.style.color='#fff';b.style.borderColor='#c92a2a'}});
+$('#qzEx').innerHTML=`<div class="box" style="margin-top:10px"><b>${ok?'✅ 答對了':'❌ 再想想'}</b><p class="sm" style="margin:4px 0 8px">${esc(x.ex)}</p><button class="btn p" id="qzNext" type="button">${QZ.i<9?'下一題':'看成績'}</button></div>`;
+$('#qzNext').onclick=()=>{QZ.i++;QZ.done=false;qzDraw()}});
+{const b=+(LS('pingan-psm-quiz')||0);if(b)$('#qzBest').textContent=`最佳成績 ${b}/10`}
+const TABS=['proc','judge','psa','hazop','jha','quiz','cases','src'];
 function tab(t,go){if(!TABS.includes(t))t='proc';$$('section.tab').forEach(s=>s.classList.toggle('on',s.id===t));$$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));if(t==='hazop')hR();if(t==='jha')jR();const nb=$(`nav button[data-t="${t}"]`);nb&&nb.scrollIntoView({inline:'center',block:'nearest'});if(go){const el=$('#'+go);el&&setTimeout(()=>el.scrollIntoView({behavior:'smooth'}),30)}else window.scrollTo({top:0})}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tab(b.dataset.t);try{history.replaceState(null,'','#'+b.dataset.t)}catch(x){}}});
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const h=a.getAttribute('href').slice(1);if(a.dataset.go){e.preventDefault();tab('cases',a.dataset.go)}else if(h.startsWith('p-')){e.preventDefault();tab('proc');sel(h.slice(2))}else if(TABS.includes(h)){e.preventDefault();tab(h)}});
