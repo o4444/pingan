@@ -26,9 +26,9 @@
 <title>陪考小家教｜工安・職衛技師、甲安・甲衛</title>
 <script src="../plan.js?v=1"></script>
 <script>window.PGT = window.PGT || function (k, d) { return d == null ? "" : d; };</script>
-<script>/* 上次選甲安／甲衛的人，直接回到甲級術科 */try{if(localStorage.pe_site==='ja'&&!location.hash&&!/\/ja\//.test(document.referrer))location.replace('../ja/'+location.search)}catch(e){}</script>
+<script>/* 上次選甲安／甲衛的人，直接打開網址或主畫面圖示時回到甲級術科；從站內卡片點進來的以卡片為準 */try{if(localStorage.pe_site==='ja'&&!location.hash&&document.referrer.indexOf(location.origin+'/')!==0)location.replace('../ja/'+location.search)}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{--ink:#0e3a4a;--ink2:#3d4a66;--mute:#6b7690;--line:#e3e6ee;--bg:#f6f4ee;--card:#fff;--hi:#4cc9b0;--hi2:#e3f7f2;--ok:#1f8a4c;--okbg:#e6f5ec;--ng:#c0392b;--ngbg:#fdecea;--blue:#2459c7;--bluebg:#eaf0fc}
 *{box-sizing:border-box}

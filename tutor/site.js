@@ -255,7 +255,7 @@ function mockRun(list, lim, name) {
 }
 function mockQ() {
   const l = mock.list, q = l[mock.i], done = l.filter(x => x.chosen != null).length; cur = q;
-  $('#app').innerHTML = `<div class="prog"><i style="width:${done / l.length * 100}%"></i></div><div class="panel"><div class="badges"><span class="bd lv">第 ${mock.i + 1} / ${l.length} 題</span>${q.no ? `<span class="bd">原卷第 ${q.no} 題</span>` : ''}<span class="bd">已答 ${done}</span><span class="bd" id="mkT">⏱</span></div><div class="stem">${q.stem}</div>${optsHtml(q, 'mockAns')}${!q.isCon ? calcBox() : ''}
+  $('#app').innerHTML = `<div class="prog"><i style="width:${done / l.length * 100}%"></i></div><div class="panel"><div class="badges"><span class="bd lv">第 ${mock.i + 1} / ${l.length} 題</span>${q.no ? `<span class="bd">原卷第 ${q.no} 題</span>` : ''}<span class="bd">已答 ${done}</span><span class="bd" id="mkT">⏱ ${mmss(mock.lim ? Math.max(0, mock.lim - (Date.now() - mock.t0) / 1000) : (Date.now() - mock.t0) / 1000)}</span></div><div class="stem">${q.stem}</div>${optsHtml(q, 'mockAns')}${!q.isCon ? calcBox() : ''}
   <div class="row">${mock.i ? '<button class="btn" onclick="mockGo(-1)">◀ 上一題</button>' : ''}${mock.i < l.length - 1 ? `<button class="btn pri" id="mkNext" onclick="mockGo(1)">${q.chosen == null ? '先跳過 ▶' : '下一題 ▶'}</button>` : ''}<button class="btn yel" onclick="mockSubmit()">交卷</button></div>
   <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">題號總覽</summary><div class="mkno">${l.map((x, i) => `<button class="${x.chosen != null ? 'on' : ''}${i === mock.i ? ' cur' : ''}" onclick="mock.i=${i};mockQ()">${i + 1}</button>`).join('')}</div></details>
   <div class="row"><button class="btn ghost" onclick="go('home')">放棄模擬考</button></div></div>`;

@@ -799,6 +799,7 @@ drTxtN:(n,ok,f)=>["照片："+n+" 張（已分析 "+ok+"、失敗 "+f+"）","Pho
 drTxtC:(a,b,c)=>["危害：高 "+a+"、中 "+b+"、低 "+c,"Hazards: high "+a+", medium "+b+", low "+c],
 drTxtFix:["改善：","Fix: "],drTxtAlt:["高度 ","height "]
 });
+document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));document.querySelectorAll("[data-ip]").forEach(e=>e.placeholder=t(e.dataset.ip)); // 空拍巡檢的文字比 applyLang() 晚載入，補填一次
 /* 送給 AI 的空拍說明（只用中文，與主要提示詞一致） */
 function aerText(m){if(!m)return"";let s="\n【空拍照片】這是無人機空拍"+(m.vid?"影片的畫面":"照片");
  if(m.alt!=null)s+="，相對起飛點高度約 "+Math.round(m.alt)+" 公尺";if(m.pitch!=null)s+="，鏡頭俯角約 "+Math.round(Math.abs(m.pitch))+" 度（90 度為正下方）";

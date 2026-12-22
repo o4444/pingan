@@ -163,7 +163,7 @@ def page(s, tail):
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>陪考小家教｜{s['name']}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="../tutor/site.css?v={V}">
 <style>:root{{--ink:{c['ink']};--hi:{c['hi']};--hi2:{c['hi2']}}}</style>
 </head>

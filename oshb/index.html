@@ -14,7 +14,7 @@
 <link rel="icon" href="../icon.png">
 <title>陪考小家教｜職安乙級（學科＋術科）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{--ink:#14213d;--ink2:#3d4a66;--mute:#6b7690;--line:#e3e6ee;--bg:#f6f4ee;--card:#fff;--hi:#f2b705;--hi2:#fff4cc;--ok:#1f8a4c;--okbg:#e6f5ec;--ng:#c0392b;--ngbg:#fdecea;--blue:#2459c7;--bluebg:#eaf0fc}
 *{box-sizing:border-box}
@@ -1947,7 +1947,7 @@ function bkPdf() {
   });
 }
 /* 🎯 及格預測＋🧠 弱點心智圖（學習紀錄頁） */
-const SEC_W = { s1: 0.8 / 3, s2: 0.8 / 3, s3: 0.8 / 3, c1: 0.05, c2: 0.05, c3: 0.05, c4: 0.05 };
+const SEC_W = { s1: 0.28, s2: 0.28, s3: 0.28, c1: 0.04, c2: 0.04, c3: 0.04, c4: 0.04 }; // 學科 100 分：共同科目 16 題單選各 1 分（四科各 4 分），專業 84 分
 function passStats() {
   const B = window.BANK116; if (!B) return null;
   const st = bkStat(), by = {}; bkAll().forEach(q => { const e = st[q.id]; const o = (by[q.sec] = by[q.sec] || { n: 0, d: 0, r: 0 }); o.n++; if (e) { o.d++; if (e[2] === 0) o.r++; } });
@@ -1981,7 +1981,7 @@ function passPanel() {
   const units = Object.entries(UNITS).filter(([k]) => S.units[k] && S.units[k].n >= 3).map(([k, u]) => [k, u, S.units[k].c / S.units[k].n]).sort((a, b) => a[2] - b[2]);
   if (!ps.done) return `<div class="panel" id="passpanel"><h2>🎯 及格預測（學科）</h2><p>先到「📚 學科官方題庫」練幾題，這裡就會估算你目前大約幾分、哪裡最該補${isPro() ? '，並畫出你的弱點心智圖' : ''}。</p><button class="btn pri" onclick="bankHome()">去練官方題庫</button></div>`;
   let h = `<div class="panel" id="passpanel"><h2>🎯 及格預測（學科）</h2><div style="display:flex;align-items:baseline;gap:10px"><b style="font-size:40px;color:${ps.score >= 60 ? '#1e9e54' : '#d64545'}">${ps.score}</b><span>分／及格 60</span></div>
-  <p style="font-size:13px;color:var(--mute);margin:4px 0">依官方題庫各工作項目的答對率與配分估算（共同科目各 5%）。已做 ${ps.done} 題，${ps.done < 200 ? '做越多越準。' : '參考價值已不錯。'}</p>
+  <p style="font-size:13px;color:var(--mute);margin:4px 0">依官方題庫各工作項目的答對率與配分估算（共同科目各 4%）。已做 ${ps.done} 題，${ps.done < 200 ? '做越多越準。' : '參考價值已不錯。'}</p>
   ${weak.length ? `<p style="margin:6px 0">最該補：${weak.map(s => `<b>${s.name}</b>（${Math.round(s.acc * 100)}%）`).join('、')}</p>` : ''}`;
   if (pro) {
     h += `<h2 style="margin-top:14px">🧠 我的弱點心智圖</h2><p style="font-size:13px;color:var(--mute);margin:0 0 6px">🔴 未滿 60%　🟡 60–79%　🟢 80% 以上　⚪ 還沒練。點大圓直接練那一塊。</p>${mindMap(ps)}
@@ -3042,7 +3042,7 @@ async function bankHome() { if (typeof examEnd === 'function') examEnd();
   ${typeof bankPlus === 'function' ? bankPlus(all, st) : ''}
   <div class="row"><input id="bkkw" placeholder="🔍 關鍵字找題，例如：護欄、缺氧" style="flex:1;min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit" onkeydown="if(event.key==='Enter')bkSearch()"><button class="btn" onclick="bkSearch()">搜尋</button></div>
   <h2>依工作項目練習</h2>${BK_SEC_ORDER.map(row).join('')}
-  <p style="font-size:13px;color:var(--mute)">版本：${M.ver}。共同科目 4 項各占學科 5%。🚗 行車模式也可以選「官方題庫單選題」用聽的練。</p></div>` + sponsor() + foot();
+  <p style="font-size:13px;color:var(--mute)">版本：${M.ver}。共同科目 4 項各占學科 4%（16 題單選、每題 1 分）。🚗 行車模式也可以選「官方題庫單選題」用聽的練。</p></div>` + sponsor() + foot();
   window.scrollTo(0, 0); gcEv('bank-open', '學科官方題庫首頁');
 }
 function bkSearch() {
