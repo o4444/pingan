@@ -69,7 +69,7 @@
  *                   拍照批改：辨識手寫申論答案照片為文字（提示詞固定在這裡，照片不儲存）
  */
 
-import { PeQuota, FREE_STOP, FREE_USES, isAuthorCode, ipKey, EXAM_DAY_MAX, planGrant, planLive } from "./quota.js";
+import { PeQuota, FREE_STOP, FREE_USES, isAuthorCode, ipKey, EXAM_DAY_MAX, BOARD_FREE_DAY, planGrant, planLive } from "./quota.js";
 export { PeQuota };
 
 const DEFAULT_ORIGINS = "https://o4444.github.io";
@@ -318,7 +318,10 @@ async function handle(req, env) {
       if (route === "exam") {
         const v = examCheck(body);
         if (v.err) return json({ ok: false, why: v.err }, 400);
-        const r = await q.examAdd({ ...v, ip });
+        let pro = false; try { pro = !!(v.board && body.tok && (await q.verify(String(body.tok)))); } catch { }
+        const dv = v.board && body.dev ? await sha("exdev:" + String(body.dev).slice(0, 60)) : "";
+        const r = await q.examAdd({ ...v, ip, pro, dv });
+        if (r && r.limit) return json({ ok: false, limit: "board", why: `免費每天可以出 ${BOARD_FREE_DAY} 份同學挑戰卷，今天已經出過了。方案會員不限份數；老師隨堂測驗不受限制。` }, 429);
         return r ? json({ ok: true, ...r }) : json({ ok: false, why: `今天出卷次數已達上限（每天 ${EXAM_DAY_MAX} 份）` }, 429);
       }
       const id = String(body.id || ""), name = examStr(body.name, 20);

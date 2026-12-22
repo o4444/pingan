@@ -28,6 +28,7 @@ export function devPick(devsS, rsS, dev, max, swapMax, now) {
 }
 
 /* 老師出卷：每個網路每天最多出 30 份；每份最多 500 人交卷；同一網路每份每天最多 150 次（教室共用 Wi-Fi）；保存 180 天 */
+export const BOARD_FREE_DAY = 1, BOARD_IP_FREE = 10; // 同學挑戰卷：免費每台裝置每天 1 份（同一網路最多 10 份）；方案／贊助會員不限；老師隨堂卷不限
 export const EXAM_DAY_MAX = 30, EXAM_SUB_MAX = 500, EXAM_IP_MAX = 150, EXAM_KEEP = 180 * 864e5;
 /** 交卷計分：單選 1 分、複選 2 分（全對才給分），換算 100 分；picks＝{題號: "13"} */
 export function examScore(ids, ans, picks) {
@@ -121,7 +122,7 @@ export class PeQuota extends DurableObject {
   bugSet(id, st) { this.sql.exec("UPDATE bug SET st=? WHERE id=?", st, id); return true; }
   /* 👩‍🏫 老師出卷：考卷（含答案，只在伺服器）＋學生交卷紀錄；保存 180 天 */
   /** 同學互考（2026-12-22）：考卷加 board（公開排行榜）、交卷加 sec（作答秒數，同分比快） */
-  examCols() { if (this._exc) return; this._exc = 1; for (const q of ["ALTER TABLE exam ADD COLUMN board INTEGER DEFAULT 0", "ALTER TABLE exsub ADD COLUMN sec INTEGER"]) { try { this.sql.exec(q); } catch { } } }
+  examCols() { if (this._exc) return; this._exc = 1; for (const q of ["ALTER TABLE exam ADD COLUMN board INTEGER DEFAULT 0", "ALTER TABLE exsub ADD COLUMN sec INTEGER", "ALTER TABLE exam ADD COLUMN dv TEXT", "ALTER TABLE exam ADD COLUMN fr INTEGER DEFAULT 0"]) { try { this.sql.exec(q); } catch { } } }
   /** 排行榜：每個名字取最好的一次，分數高、用時短、先交的排前面 */
   examRank(id) {
     const rows = this.sql.exec("SELECT name, score, sec, at FROM exsub WHERE eid=? ORDER BY score DESC, COALESCE(sec, 999999) ASC, at ASC LIMIT ?", id, EXAM_SUB_MAX).toArray(), seen = new Set(), top = [];
@@ -135,11 +136,14 @@ export class PeQuota extends DurableObject {
   examAdd(e) {
     this.examCols(); const now = Date.now();
     if (this.one("SELECT COUNT(*) AS c FROM exam WHERE ip=? AND t>?", e.ip, now - DAY).c >= EXAM_DAY_MAX) return null;
+    const fr = e.board && !e.pro ? 1 : 0;
+    if (fr && ((e.dv && this.one("SELECT COUNT(*) AS c FROM exam WHERE fr=1 AND dv=? AND t>?", e.dv, now - DAY).c >= BOARD_FREE_DAY)
+      || this.one("SELECT COUNT(*) AS c FROM exam WHERE fr=1 AND ip=? AND t>?", e.ip, now - DAY).c >= (e.dv ? BOARD_IP_FREE : BOARD_FREE_DAY))) return { limit: "board" };
     this.sql.exec("DELETE FROM exam WHERE t<?", now - EXAM_KEEP); this.sql.exec("DELETE FROM exsub WHERE at<?", now - EXAM_KEEP);
     const abc = "abcdefghjkmnpqrstuvwxyz23456789", rnd = (n) => { const b = crypto.getRandomValues(new Uint8Array(n)); return [...b].map((x) => abc[x % abc.length]).join(""); };
     let id = rnd(8); while (this.one("SELECT id FROM exam WHERE id=?", id)) id = rnd(8);
     const k = hex(crypto.getRandomValues(new Uint8Array(8)));
-    this.sql.exec("INSERT INTO exam (id, k, title, ids, ans, show, site, t, ip, board) VALUES (?,?,?,?,?,?,?,?,?,?)", id, k, e.title, JSON.stringify(e.ids), JSON.stringify(e.ans), e.show ? 1 : 0, e.site, now, e.ip, e.board ? 1 : 0);
+    this.sql.exec("INSERT INTO exam (id, k, title, ids, ans, show, site, t, ip, board, dv, fr) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", id, k, e.title, JSON.stringify(e.ids), JSON.stringify(e.ans), e.show ? 1 : 0, e.site, now, e.ip, e.board ? 1 : 0, e.dv || "", fr);
     return { id, key: k };
   }
   examGet(id) {
