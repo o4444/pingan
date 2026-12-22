@@ -91,7 +91,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .khint{font-size:13px;color:var(--mute)}@media(max-width:700px){.khint{display:none}}
 .recp{margin-top:10px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px}.recp ul{margin:6px 0 10px;padding-left:20px;line-height:1.8}
 html.proj body{zoom:1.22}html.proj .guide,html.proj .htools .khint{display:none}
-.vidbar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}.vidbar .btn{flex:1 1 220px;justify-content:center}
+.n21b{border:2px solid var(--o);border-radius:12px;padding:10px 14px;margin:8px 0;font-size:14.5px;background:rgba(232,89,12,.07)}.n21c label{display:flex;gap:8px;align-items:flex-start;min-height:40px;padding:4px 0}.n21c input[type=checkbox]{width:22px;height:22px;flex:0 0 auto}.vidbar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}.vidbar .btn{flex:1 1 220px;justify-content:center}
 .stepbar{display:flex;align-items:center;gap:8px;margin:8px 0 2px;flex-wrap:wrap}.slab{flex:1 1 180px;min-width:0;font-weight:800;background:#1b1f24;color:#ffc400;border-radius:10px;padding:8px 12px;font-size:15px}.slab small{color:#adb5bd;font-weight:700;margin-inline-end:6px}@media(max-width:600px){.stepbar .slab{order:-1;flex-basis:100%}.stepbar .btn{flex:1}}.steps li.on{background:#fff4e6;border-left-color:#f08c00;font-weight:800}.steps li{cursor:pointer}.steps{list-style:none;padding:0;margin:0;counter-reset:s}
 .steps li{counter-increment:s;position:relative;padding:6px 0 6px 40px;border-left:3px solid var(--line);margin-left:14px}
 .steps li::before{content:counter(s);position:absolute;left:-15px;top:6px;width:27px;height:27px;border-radius:50%;background:#1b1f24;color:#ffc400;font-weight:900;font-size:14px;display:grid;place-items:center}
@@ -226,7 +226,19 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
 .jsel select{flex:1 1 240px}
 .jb{min-height:34px;min-width:34px;padding:2px 8px;margin:2px 4px 0 0;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:700 13px "Noto Sans TC",sans-serif;cursor:pointer}.jb:disabled{opacity:.35;cursor:default}.mt .jb{background:#2a3038;color:#ffc400;border-color:#ffc400}.jops{display:flex;flex-wrap:wrap;margin-top:4px}
 .jchips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
-#jhaPrint,#chkPrint,#tbmPrint{display:none}
+#jhaPrint,#chkPrint,#tbmPrint,#hoPrint{display:none}
+@media print{
+ body.ph>*:not(#hoPrint){display:none!important}
+ @page ho{size:A4 portrait;margin:10mm}
+ body.ph #hoPrint{page:ho;display:block!important;color:#000;font:10pt/1.5 "Noto Sans TC",sans-serif}
+ #hoPrint h1{font-size:18pt;margin:0}#hoPrint h2{font-size:12pt;margin:10px 0 4px;border-left:5px solid #f59f00;padding-left:6px}
+ #hoPrint .hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #1b1f24;padding-bottom:4px;margin-bottom:6px}
+ #hoPrint .tag{display:inline-block;border:1px solid #444;border-radius:4px;padding:0 5px;margin-right:4px;font-size:9pt}
+ #hoPrint .fg{border:1px solid #888;border-radius:6px;overflow:hidden;margin:6px 0}#hoPrint .fg svg{display:block;width:100%;height:auto;max-height:78mm}
+ #hoPrint table{border-collapse:collapse;width:100%;table-layout:fixed}#hoPrint th,#hoPrint td{border:1px solid #555;padding:3px 4px;vertical-align:top;text-align:left;font-size:9pt}#hoPrint th{background:#eee}
+ #hoPrint tr{break-inside:avoid}#hoPrint ol,#hoPrint ul{margin:2px 0;padding-left:18px}
+ #hoPrint .ft{margin-top:8px;border-top:1px solid #888;padding-top:4px;font-size:8.5pt;color:#333;display:flex;justify-content:space-between;gap:8px}
+}
 .ck{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .ck .seg{display:flex;gap:4px}.ck .seg button{min-width:52px;min-height:40px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;font:700 14px "Noto Sans TC",sans-serif;cursor:pointer}
 .ck .seg button[aria-pressed=true][data-v=ok]{background:#2f9e44;border-color:#2f9e44;color:#fff}.ck .seg button[aria-pressed=true][data-v=ng]{background:#e03131;border-color:#e03131;color:#fff}.ck .seg button[aria-pressed=true][data-v=na]{background:#868e96;border-color:#868e96;color:#fff}
@@ -255,7 +267,7 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
 <h1>營造施工工法圖解</h1>
 <p>新人 3 分鐘看懂工法與危害。點下面圖上的構造，或往下選一個工法：會動的圖告訴你怎麼施工，紅色數字告訴你哪裡危險、該怎麼防。</p>
 <div class="stats" id="stats"></div>
-<div class="guide" id="guide"><b>🧭 第一次來？從這裡開始：</b><button class="gd" data-go="methods" type="button">🏗️ 看工法動畫</button><button class="gd" data-go="hunt" type="button">🎯 玩找危害</button><button class="gd" data-go="cases" type="button">⚠️ 讀事故案例</button><button class="gd" data-go="jha" type="button">🧾 做 JHA／檢查表／TBM</button><button class="gd" data-go="d4" type="button">📋 丁類判定與送審</button><button class="gx" id="gdx" type="button" aria-label="收起導覽">✕</button></div>
+<div class="guide" id="guide"><b>🧭 第一次來？從這裡開始：</b><button class="gd" data-go="methods" type="button">🏗️ 看工法動畫</button><button class="gd" data-go="hunt" type="button">🎯 玩找危害</button><button class="gd" data-go="cases" type="button">⚠️ 讀事故案例</button><button class="gd" data-go="jha" type="button">🧾 做 JHA／檢查表／TBM</button><button class="gd" data-go="d4" type="button">📋 丁類判定與通報</button><button class="gx" id="gdx" type="button" aria-label="收起導覽">✕</button></div>
 <div class="htools"><button class="gd" id="projBtn" type="button" aria-pressed="false">📽️ 投影模式</button><button class="gd" id="recBtn" type="button" aria-expanded="false">📊 我的學習紀錄</button><button class="gd" id="gdShow" type="button" hidden>🧭 顯示導覽</button><span class="khint">鍵盤：← → 換工法、1～9 看危害</span></div>
 <div class="recp hidden" id="recP"></div>
 </header>
@@ -348,7 +360,7 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
 <button role="tab" data-t="methods" aria-selected="true">🏗️ 工法圖鑑</button>
 <button role="tab" data-t="cases">⚠️ 台灣事故案例</button>
 <button role="tab" data-t="hunt">🎯 找危害</button>
-<button role="tab" data-t="d4">📋 丁類判定與送審</button>
+<button role="tab" data-t="d4">📋 丁類判定與通報</button>
 <button role="tab" data-t="report">📝 評估報告書</button>
 <button role="tab" data-t="jha">🧾 JHA／檢查表／TBM</button>
 <button role="tab" data-t="src">📚 來源</button>
@@ -362,12 +374,13 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
 <div class="bar"><input type="search" id="q" placeholder="搜尋工法或危害，例如：湧水、墜落、吊籠" aria-label="搜尋工法"></div>
 <div class="tline" id="tline"></div>
 <div class="wb" id="wb">
-<div class="wbh"><div><div class="tags" id="wtags"></div><h3 id="wtitle"></h3><p id="wsub"></p></div><div class="row" style="margin:0"><button class="btn l" id="wprev">‹ 上一個</button><button class="btn l" id="wnext">下一個 ›</button><button class="btn" id="wjha" title="把這個工法的危害帶入 JHA 風險評估表">🧾 加入 JHA</button></div></div>
+<div class="wbh"><div><div class="tags" id="wtags"></div><h3 id="wtitle"></h3><p id="wsub"></p></div><div class="row" style="margin:0"><button class="btn l" id="wprev">‹ 上一個</button><button class="btn l" id="wnext">下一個 ›</button><button class="btn" id="wjha" title="把這個工法的危害帶入 JHA 風險評估表">🧾 加入 JHA</button><button class="btn l" id="wprint" title="把這個工法印成 A4 講義或存 PDF">🖨️ 列印講義</button></div></div>
 <div class="wbg">
 <div><div class="stbar"><button class="chip" id="v3d" aria-pressed="true">立體示意</button><button class="chip" id="v2d" aria-pressed="false">剖面示意</button><span style="flex:1"></span><button class="chip" id="vanim" aria-pressed="false">⏸ 暫停</button><button class="chip" id="vhot" aria-pressed="false">隱藏熱點</button></div>
 <div class="stage" id="stage"><div class="s3" id="s3"><canvas id="iso-3d-canvas" aria-label="施工工法立體示意動畫"></canvas><div id="hot3"></div><span class="hint">↔ 可左右拖曳旋轉</span><span class="schem">施工工法立體示意</span></div><div class="s2 hidden" id="s2"></div><div class="snone hidden" id="snone">這個工法還沒有專屬圖解，危害與對策請看右側與下方。</div></div>
 <div class="stepbar" id="stepbar"><button class="btn l" id="sprev" aria-label="上一個施工步驟">‹ 上一步</button><div class="slab" id="slab" aria-live="polite"></div><button class="btn l" id="snext" aria-label="下一個施工步驟">下一步 ›</button><button class="chip" id="sall" aria-pressed="true">🔁 連續播放</button></div>
 <div class="vidbar"><a class="btn o" id="wvid" href="#" target="_blank" rel="noopener">▶ 看這個工法的施工影片（YouTube）</a><a class="btn l" id="wvacc" href="#" target="_blank" rel="noopener">🎬 搜尋事故影片</a></div>
+<div id="w213" class="n21b hidden"></div>
 <details class="panel qc" id="wqc" open data-mclose><summary><b>🔍 現場查核重點</b> <span class="note" id="qcCnt"></span></summary>
 <p class="note" style="margin:6px 0">巡檢時照這張看：每個危害列出「現場要看到什麼、要查哪些人員與紀錄、防護具、常見缺失」。勾選只留在這次畫面，換工法會重來。</p>
 <div id="qcLaw" class="note"></div><div id="qcBody"></div>
@@ -422,6 +435,7 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
 
 <section class="band hidden" id="p-d4">
 <h2>我的工程要不要送丁類審查？</h2>
+<div class="n21b"><b>🆕 2027/1/1 起多一道：危險作業要評估、通報。</b>不是丁類也可能要報。<a href="#d4" data-n21>跳到通報判定 ↓</a></div>
 <p class="lead">依《危險性工作場所審查及檢查辦法》第 2 條第 4 款判定（現行條文為 109.07.17 修正版；丁類六目門檻自 105.08.11 修正後未再變動，最後核對 2026-12-01）。符合任一款就是丁類危險性工作場所，非經勞動檢查機構審查合格，不得使勞工在該場所作業（勞動檢查法第 26 條）。</p>
 <div class="two">
 <form class="panel" id="dform" autocomplete="off">
@@ -460,6 +474,40 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
 </div>
 <details class="fold" open data-mclose><summary>送審全流程（11 步）</summary>
 <ol class="flow" id="flow"></ol></details>
+<div id="n21" style="scroll-margin-top:70px">
+<h2>📣 另一道關卡：危險作業要先評估、再通報</h2>
+<p class="lead">2027/1/1 起，下列作業開工前要先做風險評估、採取預防措施，再到職安署平台填報。這跟丁類審查是兩件事，<b>不是丁類也可能要通報</b>。依據：設施規則第 21 條之 3、勞動部勞職授字第 1150254327 號公告。</p>
+<div class="two"><div class="panel n21c"><b>① 有沒有這些作業？</b>
+<label><input type="checkbox" id="n_roof"><span>在石綿板、鐵皮板、瓦、塑膠等<b>易踏穿的屋頂</b>作業（不限高度）</span></label>
+<label><input type="checkbox" id="n_tower"><span>塔式起重機<b>升高、拆卸</b></span></label>
+<label><input type="checkbox" id="n_derrick"><span>人字臂起重桿組拆</span></label>
+<label><input type="checkbox" id="n_lift"><span>營建用升降機<b>組裝、維修</b></span></label>
+<label><input type="checkbox" id="n_cage"><span>吊籠作業</span></label>
+<label><input type="checkbox" id="n_rope"><span>繩索作業（第 225 條第 2 項）</span></label>
+<label><input type="checkbox" id="n_conf"><span>下水道、廢（污）水處理設施、食品醃製或發酵槽、溫泉儲槽的<b>清理或維修</b></span></label>
+<label><input type="checkbox" id="n_petro"><span>石化業廠場歲修</span></label>
+<b>② 規模多大？</b><p class="note" style="margin:2px 0">沒填的欄位，會沿用上面丁類判定填過的數字。</p>
+<div class="f"><label for="n_fh" style="display:block;min-height:0">模板支撐高度（m）</label><input type="number" id="n_fh" min="0" step="0.1" inputmode="decimal"></div>
+<div class="f"><label for="n_fa" style="display:block;min-height:0">模板支撐面積（m²）</label><input type="number" id="n_fa" min="0" step="1" inputmode="decimal"></div>
+<div class="f"><label for="n_sh" style="display:block;min-height:0">施工架高度（m）</label><input type="number" id="n_sh" min="0" step="0.1" inputmode="decimal"></div>
+<div class="f"><label for="n_ed" style="display:block;min-height:0">開挖深度（m）</label><input type="number" id="n_ed" min="0" step="0.1" inputmode="decimal"></div>
+<div class="f"><label for="n_ea" style="display:block;min-height:0">開挖面積（m²）</label><input type="number" id="n_ea" min="0" step="1" inputmode="decimal"></div></div>
+<div><div class="panel"><b>判定結果</b><div id="n21R" class="res mid">勾選作業或填數字，就會自動判定。</div><ul id="n21W" class="ctrl"></ul><button type="button" class="btn hidden" id="n21C">📋 複製通報準備清單</button></div>
+<div class="panel" style="margin-top:12px"><b>⚠️ 最容易記混：跟丁類審查比一比</b><table class="stack"><thead><tr><th>項目</th><th>丁類審查</th><th>危險作業通報</th></tr></thead><tbody>
+<tr><td data-l="項目">模板支撐</td><td data-l="丁類審查">7 m 且 <b>330</b> m²</td><td data-l="危險作業通報">7 m 且 <b>100</b> m²（灌漿）</td></tr>
+<tr><td data-l="項目">開挖</td><td data-l="丁類審查">18 m 且 500 m²</td><td data-l="危險作業通報">18 m 且 500 m²</td></tr>
+<tr><td data-l="項目">施工架</td><td data-l="丁類審查">沒有列</td><td data-l="危險作業通報">50 m 以上組拆</td></tr>
+<tr><td data-l="項目">什麼時候</td><td data-l="丁類審查">作業 30 日前申請</td><td data-l="危險作業通報">作業前填報</td></tr>
+<tr><td data-l="項目">做什麼</td><td data-l="丁類審查">審查合格才能作業</td><td data-l="危險作業通報">評估、預防、上平台填報</td></tr></tbody></table></div></div></div>
+<details class="fold" open data-mclose><summary>常見問題</summary><ul class="ctrl">
+<li><b>要提前幾天？</b>公告只寫「作業前」，沒有訂天數。但地方政府可能更早，例如<a href="http://www.tsda.org.tw/m/404-1809-9089.php" target="_blank" rel="noopener">臺北市自治條例</a>對輕質屋頂、施工架、吊籠要求 3 日前通報。開工前先問當地勞檢機構。</li>
+<li><b>誰要報？</b>雇主。交付承攬又共同作業時，由交付承攬的雇主負責，職安署的說法是「最大那一包」。</li>
+<li><b>已經送過丁類還要報嗎？</b>公告沒有寫可以免報。同一工程兩邊都符合時，先當作要報，並向勞檢機構確認。</li>
+<li><b>作業有變更？</b>重新評估，也要重新通報。</li>
+<li><b>紀錄留多久？</b>3 年。</li>
+<li><b>不會做風險評估？</b>公告列了三個參考：<a href="https://www.osha.gov.tw/48110/48713/48735/212505/post" target="_blank" rel="noopener">風險評估指引</a>、營造工程風險評估技術指引、T-OiRA 線上工具。也可以用本站的 <a href="#jha">JHA 表</a>先打草稿。</li>
+<li><b>不報會怎樣？</b>媒體引述職安署：可罰 5 萬到 300 萬元。上路前 3 個月以宣導輔導為主。</li></ul>
+<p class="note"><a href="https://gazette.nat.gov.tw/EG_FileManager/eguploadpub/eg032237/ch08/type3/gov82/num31/Eg.pdf" target="_blank" rel="noopener">📄 公告原文（行政院公報）</a>　<a href="https://laws.mol.gov.tw/flaw/FLAWDOC01.aspx?id=FL015021&amp;flno=21-3" target="_blank" rel="noopener">📄 第 21 條之 3 條文</a>　最後核對 2026-12-23。影視拍攝也有列管項目，請看條文。</p></details></div>
 </section>
 
 <section class="band hidden" id="p-report">
@@ -536,7 +584,7 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
 <h3>其他參考資料</h3>
 <ul id="srcs"></ul>
 </section>
-<p class="note" style="text-align:center;margin:18px 0 0">版本 v7.13（2026-12-23 更新）｜法規最後核對 2026-12-01｜教學示意，非法規符合性判定</p>
+<p class="note" style="text-align:center;margin:18px 0 0">版本 v7.15（2026-12-23 更新）｜法規最後核對 2026-12-01（第 21 條之 3：2026-12-23）｜教學示意，非法規符合性判定</p>
 </main>
 
 
@@ -3542,7 +3590,7 @@ function sel(id){const m=byId[id];if(!m)return;cur=id;hzi=0;const g=GM[m.g];acti
 $('#wtags').innerHTML=tags(m);$('#wtitle').textContent=m.n;$('#wsub').textContent=g?g.title+'｜'+g.subtitle:m.s;
 stepNames=(g?g.sop.map(x=>x.replace(/^\d+\.\s*/,'')):m.st);stepN=stepNames.length;stepI=-1;stepShown=-2;$('#sall').setAttribute('aria-pressed','true');$('#stepbar').classList.toggle('hidden',!g||!stepN);$('#wsteps').innerHTML=`<ol class="steps">${stepNames.map((s,i)=>`<li data-si="${i}" tabindex="0">${s}</li>`).join('')}</ol>`;
 const cs=m.cs.map(c=>C.find(x=>x.id===c)).filter(Boolean);
-$('#wvid').href=yt(m.v||m.n+' 施工');try{drawQC(m)}catch(e){}$('#wvacc').href=yt(m.n+' 事故');$('#wmore').innerHTML=`<p>${m.s}</p>${m.d?`<p class="note">📋 丁類門檻參考：${m.d}</p>`:''}<b>危害類型速覽</b><ul class="haz" style="margin:6px 0 10px">${m.h.map(x=>x[0]==='_'?`<li><em>${x[1]}</em></li>`:`<li><em>${hn(x)}</em>${x[1]}</li>`).join('')}</ul>${m.k.length?`<b>重點對策</b><ul class="ctrl">${m.k.map(k=>`<li>${k}</li>`).join('')}</ul>`:''}<b>相關法規</b><ul class="ctrl">${m.law.map(k=>`<li>${k}</li>`).join('')}</ul>${cs.length?`<b>台灣事故案例</b><ul class="ctrl">${cs.map(c=>`<li><b>${c.d}</b> ${c.t}<br><small class="note">💡 ${c.l}</small></li>`).join('')}</ul>`:'<p class="note">目前未收錄此工法的台灣特定案例。</p>'}<div class="row"><a class="btn o" href="${yt(m.v)}" target="_blank" rel="noopener">▶ 看施工影片</a><a class="btn l" href="${yt(m.n+' 事故')}" target="_blank" rel="noopener">搜尋事故影片</a>${cs.length?'<button class="btn" data-go="cases">看事故時間軸</button>':''}</div>`;
+$('#wvid').href=yt(m.v||m.n+' 施工');try{drawQC(m)}catch(e){}try{drawN21(m)}catch(e){}$('#wvacc').href=yt(m.n+' 事故');$('#wmore').innerHTML=`<p>${m.s}</p>${m.d?`<p class="note">📋 丁類門檻參考：${m.d}</p>`:''}<b>危害類型速覽</b><ul class="haz" style="margin:6px 0 10px">${m.h.map(x=>x[0]==='_'?`<li><em>${x[1]}</em></li>`:`<li><em>${hn(x)}</em>${x[1]}</li>`).join('')}</ul>${m.k.length?`<b>重點對策</b><ul class="ctrl">${m.k.map(k=>`<li>${k}</li>`).join('')}</ul>`:''}<b>相關法規</b><ul class="ctrl">${m.law.map(k=>`<li>${k}</li>`).join('')}</ul>${cs.length?`<b>台灣事故案例</b><ul class="ctrl">${cs.map(c=>`<li><b>${c.d}</b> ${c.t}<br><small class="note">💡 ${c.l}</small></li>`).join('')}</ul>`:'<p class="note">目前未收錄此工法的台灣特定案例。</p>'}<div class="row"><a class="btn o" href="${yt(m.v)}" target="_blank" rel="noopener">▶ 看施工影片</a><a class="btn l" href="${yt(m.n+' 事故')}" target="_blank" rel="noopener">搜尋事故影片</a>${cs.length?'<button class="btn" data-go="cases">看事故時間軸</button>':''}</div>`;
 $('#wpe').innerHTML=peBox(m);drawQuizW(m);drawStage();drawSpot();drawM();drawTL()}
 function drawStage(){const g=GM[byId[cur].g];$('#snone').classList.toggle('hidden',!!g);$('#s3').classList.toggle('hidden',!g||viewMode!=='3d');$('#s2').classList.toggle('hidden',!g||viewMode!=='2d');
 ['v3d','v2d','vanim','vhot'].forEach(i=>$('#'+i).disabled=!g);
@@ -3636,7 +3684,7 @@ $('#p-report').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)re
 $('#team').innerHTML=TEAM.map(t=>`<div class="panel"><b>${t[0]}</b><br><small class="note">${t[1]}</small></div>`).join('');
 $('#spec').innerHTML=SPEC.map(s=>`<span class="tag t-acc" style="font-size:15px;padding:4px 12px">${s}</span>`).join('');
 $('#copyOutline').onclick=async()=>{const t='一、施工計畫書\n'+C1.map((x,i)=>`  ${i+1}. ${x}`).join('\n')+'\n二、施工安全評估報告書\n'+C2.map((x,i)=>`  ${i+1}. ${x}`).join('\n');try{await navigator.clipboard.writeText(t);$('#copied').textContent='已複製'}catch(e){$('#copied').textContent='無法自動複製，請手動選取'}};
-const LAWS=[["危險性工作場所審查及檢查辦法", "https://laws.mol.gov.tw/FLAW/FLAWDAT01.aspx?id=FL015049", "第 2 條第 4 款、第 4、17、18、19、20 條", "109.07.17", "丁類六目門檻（105.08.11 修正後未變）；作業 30 日前申請（第 4 條）；申請書格式四、附件十四施工計畫書、附件十五評估報告書（第 17 條）；評估小組與人員資格（第 18 條）；受理後 30 日內書面通知（第 19 條）；施工方法變更重新評估（第 20 條、附件十六）", "2026-12-01"], ["勞動檢查法", "https://law.moj.gov.tw/Law/LawSearchResult.aspx?ty=ONEBAR&kw=勞動檢查法", "第 26 條", "109.06.10", "危險性工作場所非經審查或檢查合格，不得使勞工在該場所作業", "2026-12-01"], ["營造安全衛生設施標準", "https://law.moj.gov.tw/Law/LawSearchResult.aspx?ty=ONEBAR&kw=營造安全衛生設施標準", "第 5、8-1、9、11-1、11-2、18～20、45、48、66、71、74、131、133、135、149、155～157 條等", "115.06.30", "115 年修正：新增第 11-2 條營造作業安全訓練（俗稱臺灣職安卡），勞動檢查自 116.07.01 起查核進場勞工是否完成訓練；第 3、6 條亦有修正", "2026-12-01"], ["職業安全衛生法", "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060001", "第 5 條第 2 項、第 26 條第 1 項", "114.12.19 修正公布，115.07.01 施行", "第 5 條第 2 項：工程之設計或施工者應於設計或施工規劃階段實施風險評估（修正後條文未變）；第 26 條第 1 項：交付承攬前應實施風險評估並告知承攬人、使其依評估結果執行", "2026-12-01"], ["職業安全衛生教育訓練規則", "https://law.moj.gov.tw/Law/LawSearchResult.aspx?ty=ONEBAR&kw=職業安全衛生教育訓練規則", "第 17 條", "115.06.25", "進入營繕工程工作場所前經營造標準第 11-2 條營造作業安全訓練合格者，得免一般安全衛生教育訓練", "2026-12-01"], ["事業單位製作丁類危險性工作場所送審文件參考手冊", "https://www-ws.wra.gov.tw/001/Upload/433/relfile/9995/11570/47c11081-809c-4a0f-b26e-773e90d8bf5f.pdf", "—（行政參考）", "113 年 1 月版", "評估報告書架構、甲表乙表、BIM 輔助說明；非法規", "2026-11-30"]];
+const LAWS=[["職業安全衛生設施規則", "https://laws.mol.gov.tw/flaw/FLAWDOC01.aspx?id=FL015021&flno=21-3", "第 21 條之 3", "115.06.30（本條 116.01.01 施行）", "危險作業前實施風險評估、採取預防措施並通報勞動檢查機構，紀錄留存 3 年；公告為勞職授字第 1150254327 號（115.12.21）", "2026-12-23"], ["危險性工作場所審查及檢查辦法", "https://laws.mol.gov.tw/FLAW/FLAWDAT01.aspx?id=FL015049", "第 2 條第 4 款、第 4、17、18、19、20 條", "109.07.17", "丁類六目門檻（105.08.11 修正後未變）；作業 30 日前申請（第 4 條）；申請書格式四、附件十四施工計畫書、附件十五評估報告書（第 17 條）；評估小組與人員資格（第 18 條）；受理後 30 日內書面通知（第 19 條）；施工方法變更重新評估（第 20 條、附件十六）", "2026-12-01"], ["勞動檢查法", "https://law.moj.gov.tw/Law/LawSearchResult.aspx?ty=ONEBAR&kw=勞動檢查法", "第 26 條", "109.06.10", "危險性工作場所非經審查或檢查合格，不得使勞工在該場所作業", "2026-12-01"], ["營造安全衛生設施標準", "https://law.moj.gov.tw/Law/LawSearchResult.aspx?ty=ONEBAR&kw=營造安全衛生設施標準", "第 5、8-1、9、11-1、11-2、18～20、45、48、66、71、74、131、133、135、149、155～157 條等", "115.06.30", "115 年修正：新增第 11-2 條營造作業安全訓練（俗稱臺灣職安卡），勞動檢查自 116.07.01 起查核進場勞工是否完成訓練；第 3、6 條亦有修正", "2026-12-01"], ["職業安全衛生法", "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060001", "第 5 條第 2 項、第 26 條第 1 項", "114.12.19 修正公布，115.07.01 施行", "第 5 條第 2 項：工程之設計或施工者應於設計或施工規劃階段實施風險評估（修正後條文未變）；第 26 條第 1 項：交付承攬前應實施風險評估並告知承攬人、使其依評估結果執行", "2026-12-01"], ["職業安全衛生教育訓練規則", "https://law.moj.gov.tw/Law/LawSearchResult.aspx?ty=ONEBAR&kw=職業安全衛生教育訓練規則", "第 17 條", "115.06.25", "進入營繕工程工作場所前經營造標準第 11-2 條營造作業安全訓練合格者，得免一般安全衛生教育訓練", "2026-12-01"], ["事業單位製作丁類危險性工作場所送審文件參考手冊", "https://www-ws.wra.gov.tw/001/Upload/433/relfile/9995/11570/47c11081-809c-4a0f-b26e-773e90d8bf5f.pdf", "—（行政參考）", "113 年 1 月版", "評估報告書架構、甲表乙表、BIM 輔助說明；非法規", "2026-11-30"]];
 $('#lawtab').innerHTML=LAWS.map(r=>`<tr><td data-l="法規"><a href="${r[1]}" target="_blank" rel="noopener">${r[0]}</a></td><td data-l="條號">${r[2]}</td><td data-l="修正日期">${r[3]}</td><td data-l="重點">${r[4]}</td><td data-l="最後核對">${r[5]}</td></tr>`).join('');
 $('#srcs').innerHTML=SRC.map(s=>`<li><a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a></li>`).join('')+'<li>事故案例各自的來源列在案例卡片內。</li>';
 /* 分頁 */
@@ -3704,7 +3752,7 @@ $('#wjha').onclick=()=>{if(!cur)return;jAdd(cur);tab('jha');$('#p-jha').scrollIn
 if(!J.info.date)J.info.date=new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
 drawJHA();
 /* ===== 施工前檢查表（沿用 JHA 已加入的工法） ===== */
-const CK_G=['已辦理危害告知與工具箱會議（TBM），作業人員簽到','依法需設置的作業主管已到場指揮監督','人員安全帽（扣頤帶）、安全鞋、反光背心等防護具配戴正確','使用的機具、吊掛用具已檢點合格並有紀錄','作業區已設警戒或管制，非作業人員不得進入','天候（強風、豪雨、雷電）符合作業條件','急救箱、滅火器、緊急聯絡電話與逃生路線已確認','臨時用電有漏電斷路器保護，電線無破損'];
+const CK_G=['已辦理危害告知與工具箱會議（TBM），作業人員簽到','依法需設置的作業主管已到場指揮監督','人員安全帽（扣頤帶）、安全鞋、反光背心等防護具配戴正確','使用的機具、吊掛用具已檢點合格並有紀錄','作業區已設警戒或管制，非作業人員不得進入','天候（強風、豪雨、雷電）符合作業條件','急救箱、滅火器、緊急聯絡電話與逃生路線已確認','臨時用電有漏電斷路器保護，電線無破損','屬於 2027/1/1 起要通報的危險作業時，已完成風險評估並上平台通報，紀錄已留存'];
 function ckItems(m){const g=GM[m.g],seen=new Set(),out=[];
  if(g&&g.hazards)g.hazards.forEach(h=>[h.engineering,h.management].forEach(t=>String(t||'').split(/[；;。]/).forEach(x=>{x=x.trim().replace(/^[、，,]+/,'');if(x.length>=6&&!seen.has(x)){seen.add(x);out.push([x,h.type])}})));
  if(!out.length)(m.k||[]).forEach(x=>out.push([x,'']));return out.slice(0,14)}
@@ -3836,6 +3884,39 @@ $('#hcInfo').textContent=HB.chal?`最佳紀錄：${HB.chal.score} 分 ${star(HB.
   if(e.key==='ArrowRight'){$('#wnext').click();e.preventDefault()}else if(e.key==='ArrowLeft'){$('#wprev').click();e.preventDefault()}
   else if(/^[1-9]$/.test(e.key)){const g=GM[(byId[cur]||{}).g];const i=+e.key-1;if(g&&g.hazards[i]){pickHz(i);e.preventDefault()}}});
 }
+/* ===== 工法單頁講義（列印／存 PDF） ===== */
+function hoHTML(m){const g=GM[m.g];let fig='';
+ if(g){fig=(generateMethodSVG(g.id)||extraSVG(g.id)||newSVG(g.id)||'');const hs=g.hazards.map(h=>`<g><circle cx="${h.x}" cy="${h.y}" r="14" fill="#e03131" stroke="#fff" stroke-width="2.5"/><text x="${h.x}" y="${h.y+5}" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">${h.id}</text></g>`).join('');fig=fig.replace('</svg>',hs+'</svg>')}
+ const hz=g?g.hazards:[],cs=C.filter(c=>c.m.includes(m.id)),d=new Date().toLocaleDateString('zh-TW');
+ return `<div class="hd"><div><div style="font-size:9pt">營造施工工法圖解｜工法講義</div><h1>${esc(m.n)}</h1></div><div style="text-align:right;font-size:9pt"><span class="tag">${esc(PH[m.ph]||'')}</span>${+m.tw?'<span class="tag">台灣常用</span>':''}${cs.length?'<span class="tag">有台灣事故案例</span>':''}</div></div>
+ <p style="margin:0 0 4px">${esc(m.s||'')}</p>
+ ${fig?`<div class="fg">${fig}</div><p style="margin:0;font-size:8.5pt;color:#333">圖為施工工法立體／剖面示意，非精確工程模型；紅色數字對應下表危害。</p>`:''}
+ <h2>施工步驟</h2><ol>${(m.st||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+ ${hz.length?`<h2>主要危害與對策</h2><table><colgroup><col style="width:4%"><col style="width:15%"><col style="width:23%"><col style="width:22%"><col style="width:20%"><col style="width:16%"></colgroup><tr><th>#</th><th>危害（風險）</th><th>可能發生</th><th>工程控制</th><th>管理控制</th><th>個人防護</th></tr>${hz.map(h=>`<tr><td><b>${h.id}</b></td><td><b>${esc(h.type)}</b><br>（${esc(h.severity)}）</td><td>${esc(h.scenario)}</td><td>${esc(h.engineering)}</td><td>${esc(h.management)}</td><td>${esc(h.ppe)}</td></tr>`).join('')}</table>`:''}
+ ${(m.k&&m.k.length)?`<h2>重點對策</h2><ul>${m.k.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+ ${(m.law&&m.law.length)?`<h2>法規依據</h2><ul>${m.law.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+ ${cs.length?`<h2>相關台灣事故案例</h2><ul>${cs.map(c=>`<li><b>${esc(c.d)} ${esc(c.t)}</b>：${esc(c.l)}</li>`).join('')}</ul>`:''}
+ <div class="ft"><span>教學示意，非法規符合性判定；條文以全國法規資料庫現行版本為準。</span><span>https://o4444.github.io/pingan/method/　列印日期 ${d}</span></div>`}
+$('#wprint').onclick=()=>{const m=byId[cur];if(!m)return;let el=$('#hoPrint');if(!el){el=document.createElement('div');el.id='hoPrint';document.body.appendChild(el)}el.innerHTML=hoHTML(m);document.body.classList.add('ph');
+ setTimeout(()=>{try{window.print()}catch(e){}document.body.classList.remove('ph')},60)};
+/* ===== 危險作業評估與通報（設施規則第 21 條之 3，116.01.01 施行；勞職授字第 1150254327 號公告） ===== */
+const N21R={roof:'在易踏穿的屋頂（石綿板、鐵皮板、瓦、塑膠等）上作業，不限高度',rope:'第 225 條第 2 項的繩索作業',tower:'塔式起重機升高、拆卸',derrick:'人字臂起重桿組拆',lift:'營建用升降機組裝、維修',cage:'吊籠作業',form:'模板支撐高 7 m 以上，且面積 100 m² 以上的灌漿',scaf:'高 50 m 以上的施工架組立、拆除',exc:'開挖深 18 m 以上且面積 500 m² 以上：開挖、擋土支撐組立與拆除',conf:'下水道、廢（污）水處理設施等局限空間的清理或維修',petro:'石化業廠場歲修'};
+const N21M={roof:['roof'],solar:['roof'],tower:['tower','derrick'],hoist:['lift'],gondola:['cage'],facade:['cage','rope','scaf'],curtain:['cage','rope'],scaf:['scaf'],form:['form'],falsework:['form'],sysform:['form'],pour:['form'],bldg:['form','scaf'],strut:['exc'],topdown:['exc'],exc:['exc'],dwall:['exc'],sheet:['exc'],cutcover:['exc'],shaft:['exc'],anchor:['exc'],slope:['rope'],jack:['conf']};
+function drawN21(m){const L=N21M[m.id],el=$('#w213');el.classList.toggle('hidden',!L);if(L)el.innerHTML=`<b>📣 2027/1/1 起，下列情形要先評估、上網通報才能開工</b><ul class="ctrl" style="margin:4px 0">${L.map(k=>`<li>${N21R[k]}</li>`).join('')}</ul><a href="#d4" data-n21>用判定表確認要不要報 →</a>`}
+document.addEventListener('click',e=>{if(e.target.closest('[data-n21]')){e.preventDefault();tab('d4');try{history.replaceState(null,'','#d4')}catch(x){}setTimeout(()=>$('#n21').scrollIntoView({behavior:'smooth',block:'start'}),40)}});
+function n21J(){const ck=k=>$('#n_'+k).checked,own=(a,b)=>{const v=$(a).value;return v!==''?+v:($(b)&&$(b).value!==''?+$(b).value:null)};const hit=[],miss=[];
+ ['roof','rope','tower','derrick','lift','cage','conf','petro'].forEach(k=>{if(ck(k))hit.push(N21R[k])});
+ const fh=own('#n_fh','#d_fh'),fa=own('#n_fa','#d_fa'),sh=$('#n_sh').value===''?null:+$('#n_sh').value,ed=own('#n_ed','#d_ed'),ea=own('#n_ea','#d_ea');
+ if(fh!==null&&fa!==null&&fh>=7&&fa>=100)hit.push(`灌漿作業：模板支撐高 ${fh} m、面積 ${fa} m²（門檻 7 m 且 100 m²）`);else if((fh!==null)!==(fa!==null))miss.push('模板支撐的高度和面積要一起填');
+ if(sh!==null&&sh>=50)hit.push(`施工架組立、拆除：高 ${sh} m（門檻 50 m）`);
+ if(ed!==null&&ea!==null&&ed>=18&&ea>=500)hit.push(`開挖、擋土支撐組立與拆除：深 ${ed} m、面積 ${ea} m²（門檻 18 m 且 500 m²）`);else if((ed!==null)!==(ea!==null))miss.push('開挖的深度和面積要一起填');
+ const any=hit.length||miss.length||[fh,fa,sh,ed,ea].some(v=>v!==null),r=$('#n21R');N21H=hit;
+ r.className='res '+(hit.length?'yes':any?(miss.length?'mid':'no'):'mid');r.textContent=hit.length?`🔴 有 ${hit.length} 項要在作業前評估並通報`:!any?'勾選作業或填數字，就會自動判定。':miss.length?'🟡 還缺資料：'+miss.join('；'):'🟢 填的數字都沒到門檻。但一般風險評估還是要做。';
+ $('#n21W').innerHTML=hit.map(x=>`<li>📣 ${esc(x)}</li>`).join('')+(hit.length?miss.map(x=>`<li>❓ ${x}</li>`).join(''):'');$('#n21C').classList.toggle('hidden',!hit.length)}
+let N21H=[];
+$('#n21').addEventListener('input',n21J);$('#n21').addEventListener('change',n21J);$('#dform').addEventListener('input',n21J);$('#dform').addEventListener('change',n21J);$('#dform').addEventListener('reset',()=>setTimeout(n21J));$('#dex').addEventListener('click',()=>setTimeout(n21J));
+$('#n21C').onclick=()=>{const b=$('#n21C'),t='【危險作業評估與通報準備清單】設施規則第 21 條之 3，2027/1/1 施行\n一、本工程要通報的作業\n'+N21H.map((x,i)=>`${i+1}. ${x}`).join('\n')+'\n二、開工前要做完\n□ 依現場環境和工作內容做風險評估\n□ 採取必要的預防措施\n□ 到職安署「危險作業風險評估及通報平台」填報\n□ 存下評估與通報紀錄，保存 3 年\n□ 確認由誰通報：共同作業時，由交付承攬的雇主負責\n三、作業有變更：重新評估、重新通報\n四、查地方政府有沒有更早的通報期限\n整理：https://o4444.github.io/pingan/method/#d4';
+ const ok=()=>{b.textContent='✅ 已複製';setTimeout(()=>b.textContent='📋 複製通報準備清單',1800)};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,()=>prompt('請長按複製：',t));else prompt('請長按複製：',t)};
 const TABS=['methods','cases','hunt','d4','report','jha','src'];
 function tab(t){if(!TABS.includes(t))t='methods';$$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));TABS.forEach(x=>$('#p-'+x).classList.toggle('hidden',x!==t));hunting=t==='hunt';$('#hzLayer').classList.toggle('hidden',!hunting);fig.classList.toggle('hunt',hunting);$('#tip').textContent=hunting?'🎯 點出圖中的危害':'👆 點圖上的構造看工法';if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);if(t==='methods'&&cur)setTimeout(drawStage)}
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b){tab(b.dataset.t);if(b.dataset.t==='hunt')fig.scrollIntoView({behavior:'smooth'})}};
