@@ -1,5 +1,5 @@
 /* 💳 陪考小家教・方案制（2026-12-25 00:00 起；使用者 12/22 決定）
- * - 單項：各 100 元／月、249 元／3 個月（乙員、甲安衛、技師、作業環境監測、就服、空水廢毒、淨零碳，任選一個）
+ * - 單項：各 100 元／月、249 元／3 個月（乙員、甲安衛、技師、作業環境監測、就服、空水廢毒、淨零碳、營造、品管、消防、稽核各站，任選一個）
  * - 全包：200 元／月、499 元／3 個月、1,990 元／年（全部小家教＋甲級、技師 AI 批改）
  * - 12/25 前贊助解鎖＝創始會員，永久不用付費（sync_life）；職涯工具（工安做什麼、工法、製程圖解）免費
  * 這支要在各小家教「主程式之前」同步載入：各頁原本只看 pe_pro／pe_tok，所以每次開頁依「這一站」有沒有有效方案設定這兩個值。
@@ -13,8 +13,9 @@
     del: (k) => { try { localStorage.removeItem(k); } catch (e) { } },
   };
   const AT = Date.parse('2026-12-25T00:00:00+08:00');
-  const NAME = { all: '全包（全部小家教）', oshb: '職安乙級（乙員）', ja: '甲安・甲衛', pe: '工安／職衛技師', wem: '作業環境監測乙級', esb: '就業服務乙級', env: '空水廢毒（環保專責）', netzero: '淨零碳規劃管理師' };
-  const SINGLE = ['oshb', 'ja', 'pe', 'wem', 'esb', 'env', 'netzero'];
+  const NAME = { all: '全包（全部小家教）', oshb: '職安乙級（乙員）', ja: '甲安・甲衛', pe: '工安／職衛技師', wem: '作業環境監測乙級', esb: '就業服務乙級', env: '空水廢毒（環保專責）', netzero: '淨零碳規劃管理師',
+    bcm: '建築工程管理（甲乙）', ccm: '營造工程管理（甲乙）', idm: '室內裝修工程管理乙級', smr: '營造業工地主任', qcc: '品管人員（土木）', qcm: '品管人員（機電）', fse: '消防設備士', fsp: '消防設備師', fpm: '防火管理人', isoh: 'ISO 45001 稽核員', isoe: 'ISO 14001 稽核員' };
+  const SINGLE = ['oshb', 'ja', 'pe', 'wem', 'esb', 'env', 'netzero', 'bcm', 'ccm', 'idm', 'smr', 'qcc', 'qcm', 'fse', 'fsp', 'fpm', 'isoh', 'isoe']; // 新增小家教：這裡、NAME、hazard-worker/src/quota.js 的 PLAN_KEYS 都要加
   const seg = location.pathname.replace(/index\.html$/, '').split('/').filter(Boolean), HERE = SINGLE.includes(seg[seg.length - 1]) ? seg[seg.length - 1] : '';
   const esc = (s) => String(s == null ? '' : s).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]);
   const day = (t) => new Date(t).toLocaleDateString('zh-TW');

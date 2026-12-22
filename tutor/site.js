@@ -1,0 +1,671 @@
+/* 陪考小家教・新站共用主程式（練習、錯題特訓、模擬考、行車模式、速記表、計算工具、學習紀錄）
+ * 各站只有 SITE 設定（index.html）＋ tutor/pool/ 的題庫；改這支，全部新站一起更新。
+ * 載入順序：plan.js → teacher.js → SITE → lib.js → pool/*.js → site.js → law.js → stat.js → core.js → TT.init（見 tools/tutor/build.py）
+ */
+// 官方題庫：[編號, 答案, 題目, 選項1～4]（格式同 oshb/bank116.js）。只收單選；「以上皆…」的題目選項不能打亂，先不收
+const offQ = (L, src) => L.filter(x => x[1].length === 1 && !x.slice(3, 7).some(o => /以上|皆/.test(o)))
+    .map(x => { const a = +x[1] - 1, o = x.slice(3, 7); return { q: x[2], a: o[a], d: o.filter((_, i) => i !== a).map(t => [t, ERR.concept, `正確是「${o[a]}」。`]), ex: `答案：<b>${o[a]}</b>。（${src}，官方未附解析）`, off: 1 }; });
+if (SITE.common && window.BANK116) CB.com = offQ(window.BANK116.q.filter(x => /^c/.test(x[0])), '技能檢定中心公告共同科目題庫'); // 90006～90009，與職安乙級共用同一份
+if (window.SITE_BANK) { // <站>/bank.js：SITE_BANK = { src:'題庫版本', units:[[代號, 圖示, 名稱]], q:[['代號-1', '2', 題目, 選項1, 選項2, 選項3, 選項4]] }
+  const B = window.SITE_BANK; B.units.slice().reverse().forEach(u => { CB[u[0]] = offQ(B.q.filter(x => x[0].startsWith(u[0] + '-')), B.src).map(x => { delete x.off; return x; }); SITE.units.unshift(u); });
+}
+const UNITS = {};
+SITE.units.forEach(([k, icon, name]) => { if (!CB[k]) return console.error('沒有這個單元的題庫', k); UNITS[k] = { name, icon, gens: ['c_' + k], con: CB[k].length }; });
+(SITE.calc || []).forEach(([k, icon, name, gens]) => { UNITS[k] = { name, icon, gens }; gens.forEach(g => { CALC_UNIT[g] = k; if (!G[g]) console.error('沒有這個計算題', g); }); });
+const CONCEPTS = Object.keys(UNITS).filter(k => UNITS[k].con).flatMap(k => CB[k]);
+function conceptQ(k, i) {
+  const c = CB[k][i];
+  return { unit: k, level: 0, title: UNITS[k].name, stem: c.q, isCon: true, memo: c.memo, row: c.row, known: [], formula: { expr: '—', vars: '—', cond: '—', plain: c.ex, mnemonic: c.memo ? '這題考數字：想想速記表裡同一組的其他數字' : '先刪掉說得太絕對的選項，再比較剩下的' },
+    steps: [], check: '', answer: null, opts: textOptions(c.a, c.d.map(x => ({ text: x[0], type: x[1], why: x[2] }))), card: {} };
+}
+const RECENT = {};
+Object.keys(UNITS).filter(k => UNITS[k].con).forEach(k => { G['c_' + k] = () => { const n = CB[k].length, r = RECENT[k] = RECENT[k] || []; let i = 0; for (let t = 0; t < 40; t++) { i = Math.floor(Math.random() * n); if (!r.includes(i)) break; } r.push(i); if (r.length > Math.min(30, n - 1)) r.shift(); return conceptQ(k, i); }; });
+function makeQuestion(genKey) { const q = G[genKey](); q.gen = genKey; return q; }
+
+let tGender = (() => { try { return localStorage.getItem('tt_teacher') || 'f'; } catch (e) { return 'f'; } })();
+let IMG = tGender === 'm' ? IMG_M : IMG_F;
+// ================= UI =================
+const KEY = SITE.key + '_tutor_v1';
+const SPONSOR = 'https://portaly.cc/o4444/support';
+let S = load();
+function blank() { return { units: {}, gens: {}, errs: {}, variant: { n: 0, c: 0 }, total: { n: 0, c: 0 }, drill: { n: 0, c: 0 } }; }
+function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.units) { s.drill = s.drill || { n: 0, c: 0 }; return s; } } catch (e) { } return blank(); }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+function rec(q, ok, type, flags) {
+  flags = flags || {};
+  const u = S.units[q.unit] = S.units[q.unit] || { n: 0, c: 0 }; u.n++; if (ok) u.c++;
+  const g = S.gens[q.gen] = S.gens[q.gen] || { n: 0, c: 0, w: 0, st: 0, t: q.title, et: {} };
+  g.n++; g.t = q.title; g.et = g.et || {};
+  if (ok) { g.c++; g.st = (g.st || 0) + 1; } else { g.w = (g.w || 0) + 1; g.st = 0; if (type) g.et[type] = (g.et[type] || 0) + 1; }
+  S.total.n++; if (ok) S.total.c++;
+  if (!ok && type) S.errs[type] = (S.errs[type] || 0) + 1;
+  if (flags.variant) { S.variant.n++; if (ok) S.variant.c++; }
+  if (flags.drill) { S.drill.n++; if (ok) S.drill.c++; }
+  save();
+}
+const $ = s => document.querySelector(s);
+const L = 'ABCD';
+let cur = null, curUnit = null, isVariant = false, mock = null, drill = null;
+
+// 每個考點會出現的錯誤類型（抽樣建立）
+const TYPEMAP = {};
+for (const g of Object.values(UNITS).flatMap(u => u.gens)) { const set = new Set(); for (let i = 0; i < 12; i++) G[g]().opts.forEach(o => o.type && set.add(o.type)); TYPEMAP[g] = set; }
+const ALLGENS = Object.values(UNITS).flatMap(u => u.gens);
+const genTitle = g => (S.gens[g] && S.gens[g].t) || G[g]().title;
+
+// ---------- 安安老師 ----------
+let tutorMin = true; // v4：預設收合，只在使用者點頭像時展開
+// v3.1：每次進站都顯示安安老師與對話框（不沿用上次收合狀態）
+function say(pose, html, acts) {
+  const t = $('#tutor'), img = $('#timg'); t.classList.remove('cxon');
+  if (IMG[pose] && img.dataset.p !== pose) { img.src = IMG[pose]; img.dataset.p = pose; }
+  $('#tbub').innerHTML = `<button class="x" onclick="tutorToggle()" aria-label="收合">×</button><b class="nm">安安老師</b>${html}${acts && acts.length ? `<div class="act">${acts.map(a => `<button onclick="${a[1]}">${a[0]}</button>`).join('')}</div>` : ''}`;
+  $('#tbub').style.animation = 'none'; void $('#tbub').offsetWidth; $('#tbub').style.animation = '';
+  tutorMin = true; t.classList.add('min'); t.classList.add('new');
+  clearTimeout(say._t);
+  if (!tutorMin && window.innerWidth < 700) say._t = setTimeout(() => t.classList.add('min'), 12000);
+}
+function setTeacher(g) {
+  tGender = g === 'm' ? 'm' : 'f'; IMG = tGender === 'm' ? IMG_M : IMG_F;
+  try { localStorage.setItem('tt_teacher', tGender); } catch (e) { }
+  const img = $('#timg'); if (img) { const p = img.dataset.p || 'stand'; img.src = IMG[p] || IMG.stand; img.dataset.p = p; }
+  document.querySelectorAll('.tsw button').forEach(b => b.classList.toggle('on', b.dataset.g === tGender));
+}
+setTimeout(() => document.querySelectorAll('.tsw button').forEach(b => b.classList.toggle('on', b.dataset.g === tGender)), 0);
+function tutorToggle() { clearTimeout(say._t); $('#tutor').classList.remove('new'); tutorMin = !$('#tutor').classList.contains('min'); $('#tutor').classList.toggle('min', tutorMin); }
+document.addEventListener('DOMContentLoaded', () => { }); // placeholder
+setTimeout(() => { const im = $('#timg'); if (im) im.onclick = tutorToggle; }, 0);
+setTimeout(() => { const a = $('#app'), t = $('#tutor'); if (!a || !t) return; const io = window.IntersectionObserver ? new IntersectionObserver(es => t.classList.toggle('hidec', es.some(e => e.isIntersecting))) : null; const f = () => { t.classList.toggle('hide', !!a.querySelector('.unlock')); t.classList.remove('hidec'); if (!io) return; io.disconnect(); const c = a.querySelector('#calcOut'); if (c) io.observe(c.parentElement || c); }; new MutationObserver(f).observe(a, { childList: true }); f(); }, 0);
+
+function setNav(v) { document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
+function go(v) { if (typeof dvStop === 'function' && DV) { dvStop(); DV = null; } mock = null; drill = null; if (v === 'home') home(); else if (v === 'rec') records(); else if (v === 'tools') { toolsView(); return; } window.scrollTo(0, 0); }
+function pct(o) { return o && o.n ? Math.round(o.c / o.n * 100) : null; }
+
+function weakGens() {
+  return Object.entries(S.gens).filter(([k, g]) => G[k] && g.w > 0 && (g.st || 0) < 2)
+    .sort((a, b) => (b[1].w - (b[1].st || 0)) - (a[1].w - (a[1].st || 0)) || a[1].c / a[1].n - b[1].c / b[1].n).map(x => x[0]);
+}
+function topErr() { const es = Object.entries(S.errs).sort((a, b) => b[1] - a[1]); return es.length ? es[0] : null; }
+function sponsor() { const pro = (() => { try { return localStorage.getItem('pe_pro') === '1'; } catch (e) { return false; } })(); return `<div class="spon"><p>☕ <b>${pro ? '已贊助解鎖，感謝支持！' : '贊助解鎖・支持新增功能與考題'}</b><br><small style="color:var(--mute)">${pro ? '這台裝置已解鎖；換手機或清除資料後，再輸入一次解鎖碼即可。' : PGT('spon', '200 元起一次贊助，用來新增功能與考題；沒有使用期限，已贊助請按「輸入解鎖碼」。')}</small></p><a class="spu" href="../oshb/#unlock-${SITE.key}">🔓 ${pro ? '解鎖碼' : '上傳截圖・輸入解鎖碼'}</a><a href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored">贊助支持</a></div>`; }
+
+function home() {
+  setNav('home');
+  const wk = weakGens(), nCalc = ALLGENS.filter(g => !/^c_/.test(g)).length, nCon = CONCEPTS.length;
+  let h = `<h1>今天想練哪一單元？</h1><p class="sub">${SITE.intro}觀念與法規數字 ${nCon} 題${nCalc ? `、計算題 ${nCalc} 種（數字每次隨機）` : ''}。答錯會告訴你錯在哪，再出同考點的題目讓你驗證。</p><div class="grid">`;
+  if (wk.length) h += `<button class="ucard" style="border:2px solid #7a3cd6" onclick="startDrill()"><span class="ic">🎯</span><b>錯題特訓</b><small>${wk.length} 個考點待加強 · 連續答對 2 次才算精熟</small></button>`;
+  for (const [k, u] of Object.entries(UNITS)) {
+    const p = pct(S.units[k]);
+    h += `<button class="ucard" onclick="startUnit('${k}')"><span class="ic">${u.icon}</span><b>${u.name}</b><small>${u.con ? u.con + ' 題' : u.gens.length + ' 種計算題'}${p !== null ? ` · 正確率 ${p}%（${S.units[k].n} 題）` : ' · 尚未練習'}</small><div class="bar"><i style="width:${p || 0}%"></i></div></button>`;
+  }
+  h += `<button class="ucard yel" onclick="startUnit('all')"><span class="ic">🎲</span><b>綜合隨機</b><small>所有考點混著出</small></button>
+  <button class="ucard dark" onclick="startMock()"><span class="ic">📝</span><b>模擬考</b><small>快速 10 題，或完整 ${SITE.mock.n} 題計時</small></button>${memoN() ? `<button class="ucard" onclick="go('tools')"><span class="ic">📏</span><b>數字速記表</b><small>${memoN()} 個必背數字，考前一次看完</small></button>` : ''}
+  <button class="ucard" onclick="driveHome()" style="border:2px solid #f5b700"><span class="ic">🚗</span><b>行車模式</b><small>用聽的練觀念題，開口作答・每天免費 40 題</small></button></div>`;
+  const w = weakHtml(); if (w) h += `<div class="panel" style="margin-top:16px"><h2>📌 下次建議複習</h2>${w}</div>`;
+  h += toolsHtml() + sponsor() + foot(); $('#app').innerHTML = h; calcRun();
+  if (wk.length) { const te = topErr(); say('wave', `歡迎回來！你有 <b>${wk.length}</b> 個考點還沒練熟${te ? `，最常犯的是「${te[0]}」` : ''}。先來錯題特訓吧！`, [['🎯 開始錯題特訓', 'startDrill()']]); }
+  else if (S.total.n) say('face', `目前沒有待加強的考點，表現不錯！來一回模擬考檢驗看看？`, [['📝 模擬考', 'startMock()']]);
+  else say('wave', `嗨！我是<b>安安老師</b>，陪你準備${SITE.name}。<br>先挑一個單元開始；答錯時我會告訴你錯在哪，再出變形題讓你練。`);
+}
+function weakHtml() {
+  const gs = Object.entries(S.gens).filter(([k, g]) => G[k] && g.n >= 1).sort((a, b) => a[1].c / a[1].n - b[1].c / b[1].n);
+  if (!gs.length) return '';
+  const te = topErr(); let h = '';
+  const worst = gs.filter(([k, g]) => g.c / g.n < 0.8).slice(0, 3);
+  if (worst.length) h += `<p>正確率較低的考點：</p><div class="row" style="margin-top:0">${worst.map(([k, g]) => `<button class="btn ghost" onclick="startGen('${k}')">${g.t}（${Math.round(g.c / g.n * 100)}%）</button>`).join('')}</div>`;
+  if (te) h += `<p style="margin-bottom:0">最常犯的錯：<b>${te[0]}</b>（${te[1]} 次）　<button class="btn ghost" style="padding:4px 10px" onclick="startDrillType('${te[0]}')">針對這類錯誤特訓</button></p>`;
+  return h || '<p>目前各考點表現都不錯，試試模擬考！</p>';
+}
+function startUnit(k) { curUnit = k; isVariant = false; drill = null; next(); }
+function startGen(g) { curUnit = Object.keys(UNITS).find(k => UNITS[k].gens.includes(g)); isVariant = false; drill = null; mock = null; ask(makeQuestion(g)); }
+function next() { const pool = curUnit === 'all' ? ALLGENS : UNITS[curUnit].gens; ask(makeQuestion(pick(pool))); }
+function variant() { isVariant = true; ask(makeQuestion(cur.gen)); }
+
+// ---------- 錯題特訓 ----------
+function buildDrill(gens, label) {
+  const q = []; const base = gens.slice(0, 6);
+  for (let r = 0; r < 2; r++) for (const g of base) q.push(g);
+  if (q.length < 6) while (q.length < 6 && base.length) q.push(pick(base));
+  return { queue: q, i: 0, ok: 0, n: 0, label, start: {} };
+}
+function startDrill(gens) {
+  gens = gens && gens.length ? gens : weakGens();
+  if (!gens.length) { say('stand', '目前沒有答錯過的考點！先去練習或考一次模擬考，我再幫你挑弱點。'); return; }
+  mock = null; drill = buildDrill(gens, '錯題特訓'); drillQ();
+}
+function startDrillType(type) {
+  const cand = ALLGENS.filter(g => TYPEMAP[g].has(type));
+  const sc = g => { const s = S.gens[g]; return s ? ((s.et && s.et[type]) || 0) * 3 + s.w - (s.st || 0) : 0; };
+  const gens = shuffle(cand.slice()).sort((a, b) => sc(b) - sc(a)).slice(0, 5);
+  mock = null; drill = buildDrill(gens, `「${type}」特訓`); drill.type = type; drillQ();
+}
+function drillQ() {
+  if (drill.i >= drill.queue.length) return drillEnd();
+  isVariant = true; ask(makeQuestion(drill.queue[drill.i]));
+}
+function drillNext() { drill.i++; drillQ(); }
+function drillEnd() {
+  const d = drill; const gs = [...new Set(d.queue)];
+  const mastered = gs.filter(g => S.gens[g] && (S.gens[g].st || 0) >= 2), still = gs.filter(g => !mastered.includes(g));
+  let h = `<h1>${d.label}結束</h1><p class="sub">本回合答對 ${d.ok} / ${d.n} 題。</p><div class="stat"><div><b>${d.n ? Math.round(d.ok / d.n * 100) : 0}%</b><small>本回合正確率</small></div><div><b>${mastered.length}</b><small>已精熟考點</small></div><div><b>${still.length}</b><small>仍需加強</small></div></div>`;
+  if (mastered.length) h += `<div class="panel"><h2>✔ 已精熟</h2>${mastered.map(g => `<span class="bd" style="margin:3px;display:inline-block;background:var(--okbg);color:var(--ok)">${genTitle(g)}</span>`).join('')}</div>`;
+  if (still.length) h += `<div class="panel"><h2>⏳ 仍需加強</h2>${still.map(g => `<button class="btn ghost" style="margin:3px" onclick="startGen('${g}')">${genTitle(g)}</button>`).join('')}</div>`;
+  h += `<div class="row">${weakGens().length ? `<button class="btn pri" onclick="startDrill()">再來一回特訓</button>` : ''}<button class="btn" onclick="startMock()">模擬考</button><button class="btn ghost" onclick="go('home')">回首頁</button></div>` + sponsor() + foot();
+  drill = null; $('#app').innerHTML = h; window.scrollTo(0, 0);
+  say(still.length ? 'desk' : 'clap', still.length ? `還有 <b>${still.length}</b> 個考點沒穩定，再來一回就會更熟！` : `全部精熟了，很棒！可以用模擬考驗收。`, still.length ? [['🎯 再一回', 'startDrill()']] : [['📝 模擬考', 'startMock()']]);
+}
+
+function qHead(q, extra = '') { return `<div class="badges"><span class="bd lv">${q.isCon ? (q.memo ? '📏 數字題' : '觀念題') : 'Level ' + q.level}</span><span class="bd">${UNITS[q.unit].icon} ${UNITS[q.unit].name}</span>${q.isCon ? '' : `<span class="bd">${q.title}</span>`}${extra}</div><div class="stem">${q.stem}</div>`; }
+function optsHtml(q, fn) { return `<div class="opts">${q.opts.map((o, i) => `<button class="opt" data-i="${i}" onclick="${fn}(${i})"><span class="k">${L[i]}</span><span class="num">${o.text}</span></button>`).join('')}</div>`; }
+
+const ASK_TIPS = {
+  0: '先圈出題目在問什麼：是「正確」還是「錯誤」、問的是哪一個規定。',
+  1: '這題是基本題，先確認單位，再套公式。',
+  2: '先圈出「求什麼、單位是什麼」，再選答案。',
+  3: '多步驟題：把已知條件一條一條列出來，單位要先統一。',
+  4: '綜合題：注意隱藏條件，例如最低量、加成、上限。'
+};
+function ask(q) {
+  setNav(drill ? '' : 'home'); clearInterval(startMock._t); cur = q; cur.chosen = null;
+  const extra = (drill ? `<span class="bd dr">${drill.label} ${drill.i + 1}/${drill.queue.length}</span>` : '') + (isVariant && !drill ? '<span class="bd var">變形題</span>' : '');
+  $('#app').innerHTML = `<div class="panel">${qHead(q, extra)}${optsHtml(q, 'answer')}${!q.isCon ? calcBox() : ''}
+  <div class="row"><button class="btn ghost" onclick="showHint(this)">💡 給我一點提示</button><button class="btn ghost" onclick="go('home')">${drill ? '結束特訓' : '回單元選單'}</button></div></div><div id="fb"></div>` + sponsor();
+  window.scrollTo(0, 0);
+  const g = S.gens[q.gen];
+  let tip = ASK_TIPS[q.level] || ASK_TIPS[2];
+  if (g && g.et) { const e = Object.entries(g.et).sort((a, b) => b[1] - a[1])[0]; if (e && (g.st || 0) < 2) tip = `這個考點你之前犯過「<b>${e[0]}</b>」，這次特別注意！`; }
+  if (drill && drill.type) tip = `專練「<b>${drill.type}</b>」：作答前先檢查這一類的陷阱。`;
+  say(drill ? 'tablet' : 'think', tip);
+}
+function showHint(btn) { btn.outerHTML = `<div class="hint">💡 提示：${cur.formula.mnemonic}</div>`; say('pointup', `口訣：<b>${cur.formula.mnemonic}</b>`); }
+function answer(i) {
+  if (cur.chosen !== null) return; cur.chosen = i; const o = cur.opts[i];
+  rec(cur, o.correct, o.type, { variant: isVariant, drill: !!drill });
+  if (drill) { drill.n++; if (o.correct) drill.ok++; else if (drill.queue.length < 20) drill.queue.push(cur.gen); }
+  markOpts(cur, i);
+  const st4 = drill
+    ? `<div class="panel"><div class="stage" style="margin:0"><h3><span>階段四</span>${o.correct ? '繼續特訓' : '已加入稍後重考'}</h3><p style="margin:0 0 6px">${o.correct ? '答對了，下一題繼續。' : '這個考點會換一組數據，排在後面再考一次。'}</p><div class="row"><button class="btn yel" onclick="drillNext()">▶ 下一題（${drill.i + 2 > drill.queue.length ? '看結果' : (drill.i + 2) + '/' + drill.queue.length}）</button><button class="btn ghost" onclick="go('home')">結束特訓</button></div></div></div>`
+    : `<div class="panel"><div class="stage" style="margin:0"><h3><span>${cur.isCon ? '接下來' : '階段四'}</span>${cur.isCon ? '同單元再練' : '變形題刻意練習'}</h3><p style="margin:0 0 6px">${cur.isCon ? '答錯的題目明天會自動排進「今日該複習」。' : '同一個考點、換一組數據再做一次，確認是真的學會。'}</p><div class="row"><button class="btn yel" onclick="${cur.isCon ? 'isVariant=false;next()' : 'variant()'}">▶ ${cur.isCon ? '下一題' : '來一題變形題'}</button>${cur.isCon ? '' : '<button class="btn" onclick="isVariant=false;next()">換一個考點</button>'}${!o.correct ? `<button class="btn" style="border-color:#7a3cd6;color:#7a3cd6" onclick="startDrillType('${o.type}')">🎯 針對「${o.type}」特訓</button>` : ''}<button class="btn ghost" onclick="go('home')">回首頁</button></div></div></div>`;
+  $('#fb').innerHTML = feedback(cur, i) + st4;
+  $('#fb').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (o.correct) say(isVariant ? 'clap' : 'thumb', cur.isCon ? '答對了，繼續下一題！' : isVariant ? '變形題也答對了，這個考點越來越穩！' : '答對了！先別急著認定學會，<b>變形題</b>也對才算數。', drill ? [['▶ 下一題', 'drillNext()']] : cur.isCon ? [['▶ 下一題', 'isVariant=false;next()']] : [['▶ 變形題', 'variant()']]);
+  else say('pointup', `這題是「<b>${o.type}</b>」。${o.why}<br>往下看解析。`, drill ? [['▶ 下一題', 'drillNext()']] : [['▶ 變形題', 'variant()'], ['🎯 同類錯誤特訓', `startDrillType('${o.type}')`]]);
+}
+function markOpts(q, i) { document.querySelectorAll('.opt').forEach((b, j) => { b.disabled = true; if (q.opts[j].correct) b.classList.add('ok'); else if (j === i) b.classList.add('ng'); }); }
+
+function feedback(q, i) {
+  const o = q.opts[i], ci = q.opts.findIndex(x => x.correct), c = q.opts[ci];
+  let h = `<div class="panel"><div class="verdict ${o.correct ? 'ok' : 'ng'}">${o.correct ? '✔ 答對了！' : '✘ 答錯了'}　正確答案：(${L[ci]}) ${c.text}</div>`;
+  h += `<div class="stage"><h3><span>階段一</span>錯誤診斷</h3>`;
+  h += o.correct ? `<span class="etype okt">觀念正確</span><p style="margin:4px 0 0">先別急著認定學會，變形題做對了才算數。其他選項各代表一種錯法：</p><ul>${q.opts.filter(x => !x.correct).map(x => `<li><b>${x.text}</b>：${/^正確是/.test(x.why) ? '不符合規定或定義' : x.why}</li>`).join('')}</ul>`
+    : `<span class="etype">${o.type}</span><p style="margin:4px 0 0">你選了 <b>${o.text}</b>：${o.why}</p>`;
+  if (q.isCon) {
+    h += `</div><div class="stage"><h3><span>階段二</span>解析</h3><div class="sc">${q.formula.plain}</div>${q.memo ? memoTable(q.memo, q.row) : ''}${window.TTLaw ? TTLaw.html(q.stem + '。' + c.text + '。' + q.formula.plain) : ''}</div></div>`;
+    return h;
+  }
+  h += `</div><div class="stage"><h3><span>階段二</span>三段式鷹架解析</h3>
+  <div class="sc"><b class="t">步驟 1｜萃取已知條件</b><ul>${q.known.map(k => `<li>${k}</li>`).join('')}</ul></div>`;
+  h += `<div class="sc"><b class="t">步驟 2｜核心公式與口訣</b><div class="formula">${q.formula.expr}</div><dl class="kv"><dt>變數</dt><dd>${q.formula.vars}</dd><dt>適用條件</dt><dd>${q.formula.cond}</dd><dt>白話</dt><dd>${q.formula.plain}</dd><dt>口訣</dt><dd><b>${q.formula.mnemonic}</b></dd></dl></div>`;
+  h += `<div class="sc"><b class="t">步驟 3｜代入與單位檢核</b><ol class="steps">${q.steps.map(s => `<li>${s}</li>`).join('')}</ol><p style="margin:8px 0 0">🔎 合理性檢查：${q.check}</p></div></div>`;
+  h += `<div class="stage"><h3><span>階段三</span>30 秒精華觀念卡</h3><div class="card30">${card(q, o)}</div></div></div>`;
+  return h;
+}
+function card(q, o) {
+  if (o.correct) return `<h4>🧠 記住這句</h4><p style="margin:0">${q.formula.plain}<br><b>${q.formula.mnemonic}</b></p>`;
+  const t = o.type; const txt = (q.card && q.card[t]) || GENERIC_CARD[t] || q.formula.plain;
+  let h = `<h4>🎯 針對「${t}」</h4><p style="margin:0">${txt}</p>`;
+  if (t === ERR.unit) h += `<table class="ut">${UNIT_TABLE.map(r => `<tr><td>${r[0]}</td><td><b>${r[1]}</b></td></tr>`).join('')}</table>`;
+  return h;
+}
+
+// ---------- 模擬考 ----------
+const mmss = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+function mockList(n) { // 依配題比例分配題數（最大餘數法），觀念題不重複
+  const w = Object.entries(SITE.mock.w).filter(([u]) => UNITS[u]), sum = w.reduce((a, x) => a + x[1], 0);
+  const c = w.map(([u, v]) => ({ u, x: v / sum * n })); c.forEach(o => { o.n = Math.floor(o.x); }); let left = n - c.reduce((a, o) => a + o.n, 0);
+  c.slice().sort((a, b) => (b.x - b.n) - (a.x - a.n)).forEach(o => { if (left > 0) { o.n++; left--; } });
+  const out = []; c.forEach(({ u, n: k }) => {
+    if (UNITS[u].con) shuffle([...CB[u].keys()]).slice(0, k).forEach(i => { const q = conceptQ(u, i); q.gen = 'c_' + u; out.push(q); });
+    else { const g = shuffle(UNITS[u].gens.slice()); for (let i = 0; i < k; i++) out.push(makeQuestion(g[i % g.length])); }
+  });
+  return shuffle(out);
+}
+function startMock(n) {
+  setNav('mock'); drill = null; dvStop(); DV = null; mock = null; clearInterval(startMock._t); const M = SITE.mock;
+  if (!n) {
+    $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">📝 模擬考</h1><p class="sub">作答中不會顯示對錯，可以回上一題；交卷才公布成績與解析。免費，不限次數。</p>
+    <div class="grid"><button class="ucard yel" onclick="startMock(10)"><span class="ic">⚡</span><b>快速 10 題</b><small>約 8 分鐘，隨時測一下</small></button><button class="ucard dark" onclick="startMock(${M.n})"><span class="ic">📝</span><b>完整 ${M.n} 題</b><small>限時 ${M.min} 分鐘，${M.pass} 分及格</small></button></div>
+    <p style="font-size:14px;color:var(--mute);margin-bottom:0">${M.note}</p></div>` + sponsor() + foot(); window.scrollTo(0, 0); return;
+  }
+  mock = { list: mockList(n), i: 0, t0: Date.now(), lim: n === 10 ? 0 : M.min * 60 };
+  startMock._t = setInterval(() => { if (!mock) return clearInterval(startMock._t); const s = (Date.now() - mock.t0) / 1000, e = $('#mkT'); if (mock.lim && s >= mock.lim) { alert('時間到，自動交卷。'); return mockEnd(); } if (e) e.textContent = '⏱ ' + mmss(mock.lim ? mock.lim - s : s); }, 1000);
+  mockQ(); say('cross', `模擬考開始！一共 ${mock.list.length} 題，<b>全部作答完才公布答案</b>。不會的先跳過，最後再回來。`);
+}
+function mockQ() {
+  const l = mock.list, q = l[mock.i], done = l.filter(x => x.chosen != null).length; cur = q;
+  $('#app').innerHTML = `<div class="prog"><i style="width:${done / l.length * 100}%"></i></div><div class="panel"><div class="badges"><span class="bd lv">第 ${mock.i + 1} / ${l.length} 題</span><span class="bd">已答 ${done}</span><span class="bd" id="mkT">⏱</span></div><div class="stem">${q.stem}</div>${optsHtml(q, 'mockAns')}${!q.isCon ? calcBox() : ''}
+  <div class="row">${mock.i ? '<button class="btn" onclick="mockGo(-1)">◀ 上一題</button>' : ''}${mock.i < l.length - 1 ? `<button class="btn pri" id="mkNext" onclick="mockGo(1)">${q.chosen == null ? '先跳過 ▶' : '下一題 ▶'}</button>` : ''}<button class="btn yel" onclick="mockSubmit()">交卷</button></div>
+  <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">題號總覽</summary><div class="mkno">${l.map((x, i) => `<button class="${x.chosen != null ? 'on' : ''}${i === mock.i ? ' cur' : ''}" onclick="mock.i=${i};mockQ()">${i + 1}</button>`).join('')}</div></details>
+  <div class="row"><button class="btn ghost" onclick="go('home')">放棄模擬考</button></div></div>`;
+  mockMark(); window.scrollTo(0, 0);
+}
+function mockMark() { const q = mock.list[mock.i]; document.querySelectorAll('#app .opt').forEach((b, j) => b.classList.toggle('sel', j === q.chosen)); const n = $('#mkNext'); if (n) n.textContent = q.chosen == null ? '先跳過 ▶' : '下一題 ▶'; }
+function mockAns(i) { mock.list[mock.i].chosen = i; mockMark(); }
+function mockGo(d) { mock.i = Math.max(0, Math.min(mock.list.length - 1, mock.i + d)); mockQ(); }
+function mockSubmit() { const n = mock.list.filter(x => x.chosen == null).length; if (n && !confirm(`還有 ${n} 題沒作答，確定要交卷嗎？`)) return; mockEnd(); }
+function mockEnd() {
+  if (!mock) return; clearInterval(startMock._t);
+  const l = mock.list, N = l.length, used = (Date.now() - mock.t0) / 1000, hit = q => q.chosen != null && q.opts[q.chosen].correct;
+  l.forEach(q => { if (q.chosen != null) rec(q, hit(q), q.opts[q.chosen].type); });
+  const sc = l.filter(hit).length, pt = Math.round(sc / N * 100), bad = l.filter(q => !hit(q)), by = {};
+  l.forEach(q => { const u = by[q.unit] = by[q.unit] || { n: 0, c: 0 }; u.n++; if (hit(q)) u.c++; });
+  const us = Object.entries(by).sort((a, b) => a[1].c / a[1].n - b[1].c / b[1].n), gens = [...new Set(bad.filter(q => !q.isCon).map(q => q.gen))];
+  let h = `<h1>模擬考成績：${pt} 分</h1><p class="sub">${pt >= SITE.mock.pass ? '🎉 達到及格標準！' : `離 ${SITE.mock.pass} 分還差一點，`}答錯的題目點開可以看解析，觀念題錯題已排進「今日該複習」。</p>`;
+  h += `<div class="stat"><div><b>${sc}/${N}</b><small>答對題數</small></div><div><b>${mmss(used)}</b><small>作答時間</small></div><div><b>${l.filter(q => q.chosen == null).length}</b><small>沒作答</small></div></div>`;
+  h += `<div class="panel"><h2>各單元表現（最弱的在最上面）</h2>${us.map(([u, o]) => `<div class="lrow"><span>${UNITS[u].icon} ${UNITS[u].name}</span><div class="bar"><i style="width:${o.c / o.n * 100}%;background:${o.c / o.n >= .8 ? 'var(--ok)' : o.c / o.n >= .6 ? 'var(--hi)' : 'var(--ng)'}"></i></div><span>${o.c}/${o.n}</span></div>`).join('')}<div class="row"><button class="btn pri" onclick="startUnit('${us[0][0]}')">先補「${UNITS[us[0][0]].name}」</button>${gens.length ? `<button class="btn" onclick="startDrill(${JSON.stringify(gens).replace(/"/g, '&quot;')})">🎯 計算題特訓</button>` : ''}</div></div>`;
+  h += `<div class="panel">${l.map((q, n) => ({ q, n })).sort((a, b) => hit(a.q) - hit(b.q) || a.n - b.n).map(({ q, n }) => { const ok = hit(q); return `<details class="rv"><summary>${ok ? '✔' : q.chosen == null ? '—' : '✘'} 第 ${n + 1} 題｜${dvStrip(q.stem).slice(0, 34)}…</summary><div style="margin-top:10px"><div class="stem">${q.stem}</div>${feedback(q, q.chosen == null ? q.opts.findIndex(x => x.correct) : q.chosen).replace(q.chosen == null ? '✔ 答對了！' : '\u0000', '沒作答')}</div></details>`; }).join('')}</div>`;
+  h += `<div class="row"><button class="btn" onclick="startMock()">再考一次</button><button class="btn ghost" onclick="go('rec')">看學習紀錄</button><button class="btn ghost" onclick="go('home')">回首頁</button></div>` + sponsor() + foot();
+  $('#app').innerHTML = h; mock = null; window.scrollTo(0, 0);
+  say(pt >= SITE.mock.pass ? 'clap' : 'desk', `${pt} 分！最該補的是<b>${UNITS[us[0][0]].name}</b>。`, [['先補這一單元', `startUnit('${us[0][0]}')`]]);
+}
+
+// ---------- 考試用計算機（v6，計算題下方） ----------
+function cxAway() { const t = document.getElementById('tutor'); if (t) { t.classList.add('min', 'cxon'); clearTimeout(say._t); } }
+let CX = { ans: 0, deg: true, hist: '' };
+const CX_TOUCH = (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches) || ('ontouchstart' in window);
+function cxEval(src) {
+  const s = src.replace(/÷/g, '/').replace(/×/g, '*').replace(/−/g, '-').replace(/√/g, 'sqrt').replace(/π/g, 'pi').replace(/\s+/g, '');
+  const toks = []; let i = 0;
+  while (i < s.length) {
+    const c = s[i];
+    const m = /^(\d+\.?\d*|\.\d+)(E[+-]?\d+)?/.exec(s.slice(i));
+    if (m) { toks.push({ t: 'n', v: parseFloat(m[0].replace('E', 'e')) }); i += m[0].length; continue; }
+    const w = /^(sqrt|sin|cos|tan|log|ln|pi|Ans)/.exec(s.slice(i));
+    if (w) { const n = w[0]; if (n === 'pi') toks.push({ t: 'n', v: Math.PI }); else if (n === 'Ans') toks.push({ t: 'n', v: CX.ans }); else toks.push({ t: 'f', v: n }); i += n.length; continue; }
+    if ('+-*/^()'.includes(c)) { toks.push({ t: c }); i++; continue; }
+    throw new Error('bad');
+  }
+  // 隱含乘法：2π、2(3)、)(、3sin(
+  const T = [];
+  toks.forEach((k, j) => { const p = T[T.length - 1]; if (p && (p.t === 'n' || p.t === ')') && (k.t === 'n' || k.t === '(' || k.t === 'f')) T.push({ t: '*' }); T.push(k); });
+  let depth = 0; T.forEach(k => { if (k.t === '(') depth++; if (k.t === ')') depth--; }); while (depth-- > 0) T.push({ t: ')' });
+  let p = 0; const peek = () => T[p], eat = t => { if (!T[p] || T[p].t !== t) throw new Error('bad'); p++; };
+  const rad = x => CX.deg ? x * Math.PI / 180 : x;
+  const F = { sqrt: Math.sqrt, sin: x => Math.sin(rad(x)), cos: x => Math.cos(rad(x)), tan: x => Math.tan(rad(x)), log: Math.log10, ln: Math.log };
+  function expr() { let v = term(); while (peek() && (peek().t === '+' || peek().t === '-')) { const o = T[p++].t; const r = term(); v = o === '+' ? v + r : v - r; } return v; }
+  function term() { let v = unary(); while (peek() && (peek().t === '*' || peek().t === '/')) { const o = T[p++].t; const r = unary(); v = o === '*' ? v * r : v / r; } return v; }
+  function unary() { if (peek() && peek().t === '-') { p++; return -unary(); } if (peek() && peek().t === '+') { p++; return unary(); } return power(); }
+  function power() { const b = primary(); if (peek() && peek().t === '^') { p++; return Math.pow(b, unary()); } return b; }
+  function primary() { const k = peek(); if (!k) throw new Error('bad'); if (k.t === 'n') { p++; return k.v; } if (k.t === 'f') { p++; eat('('); const v = expr(); eat(')'); return F[k.v](v); } if (k.t === '(') { p++; const v = expr(); eat(')'); return v; } throw new Error('bad'); }
+  const v = expr(); if (p !== T.length) throw new Error('bad'); return v;
+}
+function cxFmt(v) { if (!isFinite(v)) return '錯誤'; if (v === 0) return '0'; const a = Math.abs(v); if (a >= 1e10 || a < 1e-6) return v.toExponential(6).replace('e', ' × 10^'); return String(parseFloat(v.toPrecision(10))); }
+function calcBox() {
+  const K = [['sin(', 'cos(', 'tan(', 'log(', 'ln('], ['√(', '^', '(', ')', 'π'], ['7', '8', '9', '÷', '⌫'], ['4', '5', '6', '×', 'AC'], ['1', '2', '3', '−', 'Ans'], ['0', '.', 'E', '+', '=']];
+  const lab = { 'sin(': 'sin', 'cos(': 'cos', 'tan(': 'tan', 'log(': 'log', 'ln(': 'ln', '√(': '√', '^': 'xʸ', 'E': '×10ⁿ' };
+  return `<details class="cxbox" open><summary>🧮 考試用計算機 <small>（${CX.deg ? 'DEG 度' : 'RAD 弧度'}）</small></summary>
+  <div class="cxwrap"><div class="cxhist" id="cxh">${CX.hist || '&nbsp;'}</div>
+  <input id="cx" class="cxin" type="text" autocomplete="off" spellcheck="false" ${CX_TOUCH ? 'inputmode="none" readonly' : ''} placeholder="例：3550*0.466 或 1000*0.7*44/12" onfocus="cxAway()" onkeydown="if(event.key==='Enter'){event.preventDefault();cxKey('=')}">
+  <div class="cxout" id="cxo">= 0</div>
+  <div class="cxkeys">${K.flat().map(k => `<button type="button" class="cxk${'=AC⌫'.includes(k) ? ' cxs' : /[\d.]/.test(k) ? ' cxn' : ''}" onclick="cxKey('${k}')">${lab[k] || k}</button>`).join('')}</div>
+  <div class="cxfoot"><button type="button" class="cxk" style="width:auto;padding:4px 10px" onclick="CX.deg=!CX.deg;this.closest('details').querySelector('summary small').textContent='（'+(CX.deg?'DEG 度':'RAD 弧度')+'）';this.textContent=CX.deg?'切換成 RAD':'切換成 DEG'">${CX.deg ? '切換成 RAD' : '切換成 DEG'}</button><small>${CX_TOUCH ? '用上方按鍵輸入（不會跳出手機鍵盤）' : '可直接用鍵盤輸入，Enter 計算'}；log＝常用對數、ln＝自然對數</small></div></div></details>`;
+}
+function cxKey(k) {
+  const el = document.getElementById('cx'); if (!el) return;
+  cxAway();
+  if (k === 'AC') { el.value = ''; document.getElementById('cxo').textContent = '= 0'; return; }
+  if (k === '⌫') { el.value = el.value.slice(0, -1); return; }
+  if (k === '=') {
+    if (!el.value.trim()) return;
+    try { const v = cxEval(el.value); CX.ans = v; CX.hist = el.value + ' ='; document.getElementById('cxh').textContent = CX.hist; document.getElementById('cxo').textContent = '= ' + cxFmt(v); el.value = ''; el.placeholder = 'Ans = ' + cxFmt(v); }
+    catch (e) { document.getElementById('cxo').textContent = '算式有誤，請檢查括號或運算符號'; }
+    return;
+  }
+  el.value += k;
+  if (!CX_TOUCH) el.focus({ preventScroll: true });
+}
+
+const num = (id, d) => { const el = document.getElementById(id); const v = el ? parseFloat(el.value) : NaN; return isFinite(v) ? v : d; };
+const sel = id => { const el = document.getElementById(id); return el ? el.value : ''; };
+const R2 = (v, d = 2) => isFinite(v) ? (Math.round(v * Math.pow(10, d)) / Math.pow(10, d)).toLocaleString('zh-TW', { minimumFractionDigits: d, maximumFractionDigits: d }) : '—';
+const ok = (b, y, n) => `<b style="color:${b ? 'var(--ok)' : 'var(--ng)'}">${b ? y : n}</b>`;
+// ---------- 📏 數字速記表 ----------
+const memoOf = () => Object.keys(UNITS).filter(u => MEMO[u]).map(u => [u, MEMO[u]]);
+const memoN = () => memoOf().reduce((a, x) => a + x[1].reduce((b, t) => b + t.rows.length, 0), 0);
+function memoTable(T, hl) { return `<div class="mmw"><b>📏 ${T.t}</b><small>${T.src}</small><table class="mm">${T.rows.map((r, i) => `<tr class="${i === hl ? 'hl' : ''}"><td>${r[0]}</td><td><b>${r[1]}</b></td><td><small>${r[2]}</small></td></tr>`).join('')}</table></div>`; }
+function memoHtml() {
+  if (!memoN()) return '';
+  return `<div class="panel"><h2>📏 數字速記表</h2><label class="ttrc" style="margin:0 0 10px"><input type="checkbox" onchange="document.querySelectorAll('.mmw').forEach(e=>e.classList.toggle('hide',this.checked));dvGc('memo-hide','速記表遮答案')"> 遮住答案，點一下數字才顯示（自我測驗）</label>${memoOf().map(([u, L]) => `<details class="mmd" ontoggle="if(this.open)dvGc('memo-open','打開速記表')"><summary>${UNITS[u].icon} ${UNITS[u].name}（${L.reduce((a, t) => a + t.rows.length, 0)}）</summary>${L.map(t => memoTable(t, -1)).join('')}<div class="row"><button class="btn" onclick="startUnit('${u}')">練這個單元</button></div></details>`).join('')}</div>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.mmw.hide td:nth-child(2)'); if (b) b.classList.toggle('show'); });
+const LINKS = SITE.links || [];
+const TOOLS = {}; (SITE.tools || []).forEach(k => { if (TOOL[k]) TOOLS[k] = TOOL[k]; });
+let curTool = Object.keys(TOOLS)[0];
+function linksHtml() { return LINKS.length ? `<div class="panel"><h2>📎 官方資料</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px">${LINKS.map(l => `<a href="${l[1]}" target="_blank" rel="noopener" style="display:block;text-decoration:none;color:var(--ink);background:#fafbfd;border:1px solid var(--line);border-radius:10px;padding:10px 12px"><b>${l[0]}</b><br><small style="color:var(--mute)">${l[2]}</small></a>`).join('')}</div></div>` : ''; }
+function toolsHtml() {
+  const t = TOOLS[curTool]; if (!t) return linksHtml();
+  const fields = t.f.map(([id, lab, u, d, opts]) => opts
+    ? `<label style="display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--ink2)">${lab}<select id="${id}" onchange="calcRun()" style="font:inherit;padding:8px;border:2px solid var(--line);border-radius:8px;background:#fff">${opts.map(o => `<option value="${o[0]}"${o[0] === d ? ' selected' : ''}>${o[1]}</option>`).join('')}</select></label>`
+    : `<label style="display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--ink2)">${lab}${u ? `（${u}）` : ''}<input id="${id}" type="number" step="any" inputmode="decimal" value="${d}" oninput="calcRun()" style="font:inherit;padding:8px;border:2px solid var(--line);border-radius:8px"></label>`).join('');
+  return `<div class="panel" id="tools"><h2>🧮 計算工具</h2><p style="margin:0 0 10px;color:var(--mute);font-size:14px">輸入現場或題目的數字，馬上算出結果。結果僅供學習與初步評估，正式判定請以法規及專業評估為準。</p>
+  <label style="display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--ink2);margin-bottom:12px">選擇工具<select onchange="curTool=this.value;$('#tools').outerHTML=toolsHtml();calcRun()" style="font:inherit;font-weight:700;padding:10px;border:2px solid var(--ink);border-radius:10px;background:#fff">${Object.entries(TOOLS).map(([k, v]) => `<option value="${k}"${k === curTool ? ' selected' : ''}>${v.name}</option>`).join('')}</select></label>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px">${fields}</div>
+  <div id="calcOut" class="card30" style="margin-top:12px;line-height:1.8"></div></div>` + linksHtml();
+}
+function calcRun() { const o = document.getElementById('calcOut'); if (!o) return; try { o.innerHTML = TOOLS[curTool].run(); } catch (e) { o.innerHTML = '請確認輸入的數字。'; } }
+function toolsView() { mock = null; drill = null; setNav('tools'); $('#app').innerHTML = `<h1>${memoN() ? '速記表' : '工具'}${Object.keys(TOOLS).length ? '・計算工具' : ''}</h1><p class="sub">考前把數字看一輪；工作上想快速估算，也可以用下面的計算工具。</p>` + memoHtml() + toolsHtml() + sponsor() + foot(); calcRun(); window.scrollTo(0, 0); say('present', '勾「遮住答案」就能自己考自己。法規數字以全國法規資料庫現行條文為準。'); }
+
+// ---------- 學習紀錄 ----------
+let confirmReset = false;
+function records() {
+  setNav('rec'); const t = S.total, v = S.variant, d = S.drill;
+  let h = `<h1>學習紀錄</h1><p class="sub">紀錄存在這台裝置；要換手機或多台裝置一起用，往下用 ☁️ Google 登入同步或 💾 備份。</p>
+  <div class="stat"><div><b>${t.n}</b><small>總作答題數</small></div><div><b>${pct(t) ?? '—'}${t.n ? '%' : ''}</b><small>整體正確率</small></div><div><b>${pct(v) ?? '—'}${v.n ? '%' : ''}</b><small>變形題正確率（${v.n} 題）</small></div><div><b>${pct(d) ?? '—'}${d.n ? '%' : ''}</b><small>特訓正確率（${d.n} 題）</small></div></div>`;
+  h += `<div class="panel"><h2>各單元掌握度</h2>${Object.entries(UNITS).map(([k, u]) => { const p = pct(S.units[k]); return `<div class="lrow"><span>${u.icon} ${u.name}</span><div class="bar"><i style="width:${p || 0}%;background:${p === null ? '#ccc' : p >= 80 ? 'var(--ok)' : p >= 60 ? 'var(--hi)' : 'var(--ng)'}"></i></div><span>${p === null ? '未練習' : p + '%'}</span></div>`; }).join('')}</div>`;
+  const es = Object.entries(S.errs).sort((a, b) => b[1] - a[1]);
+  h += `<div class="panel"><h2>常犯錯誤類型</h2>${es.length ? es.map(([k, n]) => `<div class="lrow" style="grid-template-columns:130px 1fr 56px 74px"><span>${k}</span><div class="bar"><i style="width:${n / es[0][1] * 100}%;background:var(--ng)"></i></div><span>${n} 次</span><button class="btn ghost" style="padding:3px 8px;font-size:13px" onclick="startDrillType('${k}')">特訓</button></div>`).join('') : '<p>還沒有錯誤紀錄。</p>'}</div>`;
+  const gs = Object.entries(S.gens).filter(([k]) => G[k]).sort((a, b) => a[1].c / a[1].n - b[1].c / b[1].n);
+  if (gs.length) h += `<div class="panel"><h2>各考點明細</h2>${gs.map(([k, g]) => `<div class="lrow"><span style="font-size:13px">${(g.st || 0) >= 2 ? '✔ ' : g.w ? '⏳ ' : ''}${g.t}</span><div class="bar"><i style="width:${g.c / g.n * 100}%"></i></div><span>${g.c}/${g.n}</span></div>`).join('')}<p style="font-size:13px;color:var(--mute)">✔ 連續答對 2 次（精熟）　⏳ 有錯誤紀錄、尚未精熟</p><div class="row">${weakGens().length ? `<button class="btn yel" onclick="startDrill()">🎯 錯題特訓（${weakGens().length} 個考點）</button>` : ''}</div></div>`;
+  if (window.PinganSync) h += PinganSync.recCard();
+  h += `<div class="panel"><button class="btn ghost" onclick="confirmReset=true;records()">清除所有紀錄</button>${confirmReset ? `<div class="confirm">確定要清除嗎？清除後無法復原。<div class="row"><button class="btn" style="border-color:var(--ng);color:var(--ng)" onclick="S=blank();save();confirmReset=false;records()">確定清除</button><button class="btn ghost" onclick="confirmReset=false;records()">取消</button></div></div>` : ''}</div>` + sponsor() + foot();
+  $('#app').innerHTML = h;
+  const te = topErr();
+  say('present', t.n ? `你已經練了 <b>${t.n}</b> 題，正確率 ${pct(t)}%。${te ? `最該加強的是「<b>${te[0]}</b>」。` : ''}` : '還沒有紀錄喔，先去練幾題吧！', te ? [['🎯 針對特訓', `startDrillType('${te[0]}')`]] : []);
+}
+function foot() { return `<div class="foot">${SITE.foot}　快捷鍵：作答時可按 1–4 或 A–D。　<a href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored">☕ 贊助作者</a></div>`; }
+
+// ---------- 🚗 行車模式（共用版）：手機比對答案，不連 AI，免費不限 ----------
+const DV_P = SITE.key;
+function dvGc(k, t) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: DV_P + '-' + k, title: t, event: true }); } catch (e) { } }
+const DV_FREE = 40, VSR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let DV = null;
+const dvStrip = t => String(t || '').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/[≤≦]/g, '小於等於').replace(/[≥≧]/g, '大於等於').replace(/m³/g, '立方公尺').replace(/℃/g, '度C').replace(/%/g, '%').replace(/\s+/g, ' ').trim();
+function dvCnNum(t) {
+  const D = { 零: 0, 〇: 0, 一: 1, 二: 2, 兩: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 }, U = { 十: 10, 百: 100, 千: 1000, 萬: 10000 };
+  return String(t).replace(/[零〇一二兩三四五六七八九十百千萬]+(點[零〇一二三四五六七八九]+)?/g, m => {
+    const [ip, fp] = m.split('點'); let tot = 0, sec = 0, n = 0;
+    for (const ch of ip) { if (ch in D) n = D[ch]; else { const u = U[ch]; if (u === 10000) { tot += (sec + n) * u; sec = 0; } else sec += (n || 1) * u; n = 0; } }
+    return String(tot + sec + n) + (fp ? '.' + [...fp].map(c => D[c]).join('') : '');
+  });
+}
+const dvNums = t => (dvCnNum(String(t).replace(/,/g, '')).match(/\d+(?:\.\d+)?/g) || []).map(Number);
+function dvPrefs() { try { return Object.assign({ set: 'mix', how: 'ans', r: 1.05, w: 15 }, JSON.parse(localStorage.getItem(DV_P + '_dvp') || '{}')); } catch (e) { return { set: 'mix', how: 'ans', r: 1.05, w: 15 }; } }
+function dvVoice() { const vs = speechSynthesis.getVoices(); return vs.find(v => /zh[-_]TW/i.test(v.lang)) || vs.find(v => /zh[-_](Hant|HK)/i.test(v.lang)) || vs.find(v => /^zh/i.test(v.lang)) || null; }
+function dvUnlockTts() { try { if (speechSynthesis.speaking) speechSynthesis.cancel(); speechSynthesis.resume(); const u = new SpeechSynthesisUtterance('。'); u.lang = 'zh-TW'; u.volume = 0.01; speechSynthesis.speak(u); speechSynthesis.getVoices(); } catch (e) { } }
+function dvBeep(f = 880) { try { const a = DV.ac || (DV.ac = new (window.AudioContext || window.webkitAudioContext)()); const o = a.createOscillator(), g = a.createGain(); o.frequency.value = f; g.gain.value = 0.15; o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + 0.18); } catch (e) { } }
+const dvPro = () => { try { return localStorage.getItem('pe_pro') === '1'; } catch (e) { return false; } };
+const dvToday = () => new Date().toLocaleDateString('sv');
+function dvUsed() { try { const o = JSON.parse(localStorage.getItem(DV_P + '_dv') || '{}'); return o.d === dvToday() ? o.n || 0 : 0; } catch (e) { return 0; } }
+function dvAddUse() { try { localStorage.setItem(DV_P + '_dv', JSON.stringify({ d: dvToday(), n: dvUsed() + 1 })); } catch (e) { } }
+const dvLeft = () => dvPro() ? Infinity : Math.max(0, DV_FREE - dvUsed());
+function dvUnlock() { dvGc('drive-unlock', '行車模式點贊助'); location.href = '../oshb/#unlock-' + DV_P; }
+const dvSleep = ms => new Promise(r => setTimeout(r, ms));
+const dvOff = id => !DV || DV.stop || DV.id !== id;
+function dvSay(text) {
+  return new Promise(ok => {
+    if (!DV || DV.stop) return ok();
+    const busy = speechSynthesis.speaking || speechSynthesis.pending; if (busy) speechSynthesis.cancel();
+    const parts = dvStrip(text).split(/(?<=[。！？；\n])/).reduce((a, x) => { const l = a[a.length - 1]; if (l && (l + x).length < 90) a[a.length - 1] = l + x; else if (x.trim()) a.push(x); return a; }, []);
+    let i = 0; const v = dvVoice(), id = DV.id; DV.sayOk = ok;
+    const next = () => {
+      clearTimeout(DV && DV.dog);
+      if (dvOff(id) || i >= parts.length) return ok();
+      const t = parts[i++], u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; if (v) u.voice = v; u.rate = DV.rate;
+      let done = false; const fin = () => { if (done) return; done = true; next(); };
+      u.onend = fin; u.onerror = fin; DV.dog = setTimeout(fin, Math.max(4000, t.length * 380 / DV.rate + 1500));
+      speechSynthesis.resume(); speechSynthesis.speak(u);
+    };
+    setTimeout(next, busy ? 200 : 30);
+  });
+}
+// 收音一次：回傳辨識文字（沒聽到回傳 ''）
+function dvHear(ms) {
+  // 作答等待時間可設定；手機語音辨識安靜幾秒就會自己停，所以在時間內沒聽到聲音就自動重開，直到時間到
+  return new Promise(ok => {
+    if (!DV || DV.stop || !VSR) return ok('');
+    const id = DV.id, t0 = Date.now(); let txt = '', done = false, heard = false, to = 0, dl = 0, r = null;
+    const end = () => { if (done) return; done = true; clearTimeout(to); clearTimeout(dl); if (r) { r.onresult = r.onend = r.onerror = null; try { r.abort(); } catch (e) { } } if (DV) DV.rec = null; ok(txt.trim()); };
+    const go = () => {
+      if (done) return; if (!DV || DV.stop || DV.id !== id) return end();
+      r = new VSR(); r.lang = 'zh-TW'; r.continuous = false; r.interimResults = true;
+      r.onresult = e => { txt = [...e.results].map(x => x[0].transcript).join(''); heard = !!txt.trim(); const a = $('#dvans'); if (a) a.textContent = '🎙 ' + txt; if ([...e.results].some(x => x.isFinal)) setTimeout(end, 150); else { clearTimeout(to); to = setTimeout(end, 2500); } };
+      r.onend = () => { if (done) return; if (heard || Date.now() - t0 > ms - 800) return end(); setTimeout(go, 300); };
+      r.onerror = ev => { if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') { DV.noMic = 1; end(); } else if (ev.error === 'network' || ev.error === 'audio-capture') end(); };
+      try { r.start(); } catch (e) { end(); }
+    };
+    DV.rec = { end }; dvBeep(); dvUi(`🎙 請說答案…（${Math.round(ms / 1000)} 秒內）`);
+    go(); dl = setTimeout(end, ms);
+  });
+}
+function dvCmd(t) {
+  if (/結束練習|停止練習/.test(t)) return 'end';
+  if (/再[唸念講說聽]一?[次遍下]|重[唸念講說播複聽]|重新[唸念講說]|再一[次遍]|再[唸念講]|題目是什麼|聽不清楚|沒聽清楚/.test(t)) return 'repeat';
+  if (/等一下|等等|等我|讓我想|想一下|想一想|稍等/.test(t)) return 'wait';
+  if (/不知道|跳過|不會|忘了/.test(t)) return 'skip';
+  return '';
+}
+const DV_HOMO = [['Aa欸誒ㄟ唉哎愛', 0], ['Bb逼比必畢筆碧鼻嗶幣閉壁避彼庇貝被背杯悲碑卑備倍輩', 1], ['Cc西希吸溪夕喜息細洗戲係系習席惜悉昔析稀錫嘻熙', 2], ['Dd低滴弟迪帝地底第敵笛抵遞蒂締', 3], ['Ee', 4], ['Ff', 5]];
+const DV_NUMH = [['一1１壹', 0], ['二2２貳兩兒爾而耳', 1], ['三3３參叁山杉衫傘散', 2], ['四4４肆是事試市世式室勢逝寺似思絲斯死私司', 3], ['五5５伍', 4], ['六6６陸', 5]];
+const DV_EN = [[/^(a|ay|eh|ei|hey)$/, 0], [/^(b|bee|be|bi|bb|p|pee)$/, 1], [/^(c|see|sea|si|she|cee)$/, 2], [/^(d|dee|di|the|dd|t|tee)$/, 3], [/^e$/, 4], [/^(f|ef|eff)$/, 5]];
+// 直接說選項內容也算（例如「3 小時」）：先比對選項文字；四個選項都是數字開頭時，說數字＝說那個數值（說「第三個」「三號」才算第幾個選項）
+function dvOptHit(t, opts) {
+  if (!opts || !opts.length) return -1;
+  const nz = x => dvCnNum(dvStrip(x)).replace(/[\s，。、！？；：,.!?;:「」『』（）()]/g, '').toLowerCase();
+  const s = nz(t); if (!s) return -1;
+  const O = opts.map(nz); let best = -1, bl = 0;
+  O.forEach((o, j) => { if (o.length >= 2 && s.includes(o) && o.length > bl) { best = j; bl = o.length; } });
+  if (best >= 0) return best;
+  if (s.length >= 2 && !/^[a-z0-9.]+$/.test(s)) { const k = O.map((o, j) => o.includes(s) ? j : -1).filter(j => j >= 0); if (k.length === 1) return k[0]; }
+  if (/第|號|個|选项|選項/.test(t)) return -1;
+  const on = O.map(o => { const m = o.match(/^\d+(?:\.\d+)?/); return m ? +m[0] : null; });
+  if (on.every(v => v !== null)) { const h = dvNums(dvHearNum(t)); if (h.length === 1) { const k = on.map((v, j) => v === h[0] ? j : -1).filter(j => j >= 0); if (k.length === 1) return k[0]; } }
+  return -1;
+}
+function dvChoice(t, n, opts) {
+  // 選擇題說 A、B、C、D（語音較不會聽錯）；也接受一二三四。語音常把 D 聽成「低／弟」、B 聽成「逼」、「四」聽成「是」
+  n = n || 4;
+  const hit = dvOptHit(t, opts); if (hit >= 0 && hit < n) return hit;
+  let s = String(t).replace(/[\s，。、！？,.!?]/g, '').replace(/^(我選|我覺得是|我覺得|答案是|答案|選|應該是)/, '').replace(/(個|項|號|吧|啦|喔|囉|選項)+$/, '');
+  if (/^(第|弟|帝|地)$/.test(s)) return n > 3 ? 3 : -1;
+  s = s.replace(/^第/, '');
+  const ok = k => k >= 0 && k < n ? k : -1;
+  const w = s.toLowerCase().match(/[a-z]+/g) || []; if (w.length === 1) { const e = DV_EN.find(x => x[0].test(w[0])); if (e) return ok(e[1]); }
+  const L = s.match(/[A-Fa-fＡ-Ｄａ-ｄ]/); if (L) return ok('AaＡａ'.includes(L[0]) ? 0 : 'BbＢｂ'.includes(L[0]) ? 1 : 'CcＣｃ'.includes(L[0]) ? 2 : 'DdＤｄ'.includes(L[0]) ? 3 : 'Ee'.includes(L[0]) ? 4 : 5);
+  const d = s.match(/[一二三四五六1-6１-６壹貳參肆伍陸]/); if (d) return ok(DV_NUMH.findIndex(h => h[0].includes(d[0])));
+  if (s.length > 2) s = s.replace(/^是/, '');
+  if (!s || s.length > 2) return -1;
+  const c = s[0];
+  if ('依伊衣醫揖'.includes(c)) return n > 4 ? 4 : 0;
+  let k = DV_HOMO.findIndex(h => h[0].includes(c)); if (k < 0) k = DV_NUMH.findIndex(h => h[0].includes(c));
+  return ok(k);
+}
+const dvHearNum = t => String(t).replace(/([零〇一二兩三四五六七八九十百千萬點\d])[是事試市世]/g, (m, a) => a + '四').replace(/^[是事試市世]([十百千萬點])/, '四$1');
+const DV_N = ['A', 'B', 'C', 'D', 'E', 'F'];
+function dvUnits() { const c = typeof curCert !== 'undefined' ? curCert : null; return Object.entries(UNITS).filter(([k, u]) => !c || c === 'all' || !u.cert || u.cert === c || u.cert === 'com'); }
+const dvConGen = g => /^(c_|con)/.test(g);
+const dvIsCon = u => !!u.con || u.gens.some(dvConGen);
+function dvMk(q, seen, out) {
+  const s = dvStrip(q.stem); if (!q.opts || q.multi || seen.has(s)) return false; seen.add(s);
+  const o = q.opts.map(x => x.text), c = q.opts.findIndex(x => x.correct); if (c < 0 || o.length > 6) return true;
+  const a = o[c], ex = dvStrip((q.formula && q.formula.plain && q.formula.plain !== '—') ? q.formula.plain : (q.answer || ''));
+  const allNum = o.every(t => /^\s*\d/.test(dvStrip(t)));
+  if (allNum && dvNums(a).length) out.push({ kind: 'num', q: q.stem, a, nums: dvNums(String(a).replace(/（[^）]*）|\([^)]*\)/g, '')), or: /或/.test(a), ex });
+  else out.push({ kind: 'mc', q: q.stem, opts: o, c, a, ex });
+  return true;
+}
+function dvConItems(keys) {
+  const out = [], seen = new Set();
+  dvUnits().filter(([k, u]) => dvIsCon(u) && (!keys || keys.includes(k))).forEach(([k, u]) => u.gens.filter(g => u.con || dvConGen(g)).forEach(g => {
+    const ck = g.replace(/^c_/, '');
+    if (typeof CB === 'object' && CB && CB[ck] && typeof conceptQ === 'function') { CB[ck].forEach((x, i) => { try { dvMk(conceptQ(ck, i), seen, out); } catch (e) { } }); return; }
+    const target = u.con || 400; let got = 0, miss = 0;
+    while (got < target && miss < 60) { let q; try { q = makeQuestion(g); } catch (e) { break; } if (dvMk(q, seen, out)) { got++; miss = 0; } else miss++; }
+  }));
+  return out;
+}
+function dvCalcItems() {
+  const out = [], seen = new Set();
+  dvUnits().filter(([k, u]) => !u.con).forEach(([k, u]) => u.gens.forEach(g => { if (dvConGen(g) || seen.has(g)) return; seen.add(g); try { const q = makeQuestion(g); if (q.formula && q.formula.mnemonic && q.formula.expr && q.formula.expr !== '—') out.push({ kind: 'calc', q: dvStrip(q.title), expr: dvStrip(q.formula.expr), a: dvStrip(q.formula.mnemonic) }); } catch (e) { } }));
+  return out;
+}
+function dvItems(set) {
+  if (set !== 'con' || !CB.com) return shuffle(set === 'calc' ? dvCalcItems() : dvConItems(set === 'con' ? null : [set]));
+  const ks = Object.keys(UNITS).filter(k => UNITS[k].con && k !== 'com'), a = dvConItems(ks); // 全部觀念題：共同科目約占兩成，不要蓋過專業科目
+  return shuffle(a.concat(shuffle(dvConItems(['com'])).slice(0, Math.ceil(a.length / 4))));
+}
+function dvUi(st) { const e = $('#dvst'); if (e) e.textContent = st; }
+function driveHome() {
+  setNav('drive'); dvStop(); DV = null; mock = null; if (typeof drill !== 'undefined') drill = null; const p = dvPrefs(), left = dvLeft();
+  const us = dvUnits(), cons = us.filter(([k, u]) => dvIsCon(u)), hasCalc = us.some(([k, u]) => !u.con && u.gens.some(g => !dvConGen(g)));
+  if (p.set !== 'con' && p.set !== 'calc' && !cons.some(([k]) => k === p.set)) p.set = 'con';
+  const opt = (n, v, cur, t) => `<label class="dvopt"><input type="radio" name="${n}" value="${v}" ${cur === v ? 'checked' : ''}> ${t}</label>`;
+  const tot = cons.reduce((s, [k, u]) => s + (u.con || 0), 0);
+  $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">🚗 行車模式</h1><p class="sub">題目念給你聽，聽到「嗶」直接說答案，手機自動判對錯、念解析。<b>開車時請把手機固定好，不要看或操作螢幕。</b></p>
+  <h3>練哪些題目</h3><div class="dvopts">${opt('set', 'con', p.set, `🔀 全部觀念題${tot ? `（${tot} 題）` : ''}`)}${cons.length > 1 ? cons.map(([k, u]) => opt('set', k, p.set, `${u.icon || ''} ${u.name}${u.con ? `（${u.con} 題）` : ''}`)).join('') : ''}${hasCalc ? opt('set', 'calc', p.set, '🧮 計算題口訣（只念不考）') : ''}${dvWrongOpt(p)}</div>
+  <h3>作答方式</h3><div class="dvopts">${opt('how', 'ans', p.how, '🎙 開口作答：數字題說數字，選擇題說「A、B、C、D」，或直接說答案內容（例如「3 小時」）')}${opt('how', 'listen', p.how, '👂 只聽不答：念題目、停 3 秒、念答案（搭車、不方便說話時）')}</div>
+  <h3>語速</h3><input type="range" id="dvR" min="0.8" max="1.5" step="0.05" value="${p.r}" style="width:100%">
+  <h3>每題作答時間（聽到嗶聲後）</h3><select id="dvW" style="font-size:16px;padding:8px;border-radius:8px">${[8, 15, 25, 40].map(x => `<option value="${x}" ${+p.w === x ? 'selected' : ''}>${x} 秒${x === 15 ? '（建議）' : x === 40 ? '（慢慢想）' : ''}</option>`).join('')}</select>
+  <p style="font-size:14px;color:var(--mute)">每題約 20～35 秒。${dvPro() ? '已解鎖：不限題數。' : `免費版每天 ${DV_FREE} 題（約 20 分鐘），今天還剩 <b>${left}</b> 題；${PGT('dv', '贊助 200 元起解鎖後不限，全系列小家教共用')}。<a href="../oshb/#unlock-${DV_P}">已贊助？上傳截圖或輸入解鎖碼 ›</a>`}${VSR ? '' : '<br>⚠️ 這個瀏覽器不支援語音辨識，會自動用「只聽不答」。建議用 Chrome（Android）或 Safari（iPhone）。'}</p>
+  <div class="row"><button class="btn pri" onclick="driveStart()" ${left ? '' : 'disabled'}>▶ 開始</button><button class="btn" onclick="dvTest()">🔊 測試聲音</button>${left ? '' : '<button class="btn yel" onclick="dvUnlock()">今天額度用完：贊助解鎖</button>'}</div>
+  <p id="dvtest" style="font-size:14px"></p><div class="row"><button class="btn" onclick="stuReport('drive')">📊 本週學習報告</button></div>
+  <p style="font-size:13px;color:var(--mute)">語音指令：「再念一次」（重聽題目）「等一下」（多給時間想）「不知道」「結束練習」。車用藍牙建議設為媒體音訊；第一次使用請允許麥克風。</p></div>` + foot();
+  window.scrollTo(0, 0); dvGc('drive-open', '行車模式頁');
+}
+function dvTest() { dvUnlockTts(); const u = new SpeechSynthesisUtterance('聲音測試，聽得到就可以開始練習。'); u.lang = 'zh-TW'; const v = dvVoice(); if (v) u.voice = v; u.rate = +$('#dvR').value; setTimeout(() => speechSynthesis.speak(u), 150); $('#dvtest').textContent = v ? '🔊 播放中…聽不到請調高媒體音量。' : '⚠️ 找不到中文語音：請到手機設定的「文字轉語音」下載中文（台灣）。'; dvGc('drive-tts-test', '行車模式測試聲音'); }
+// —— 行車模式：我的錯題重聽（答錯自動記下，連續答對 2 次移除；重聽為贊助者專屬）——
+const dvIsPro = () => typeof dvPro === 'function' ? dvPro() : isPro();
+const dvWK = () => (typeof DV_P !== 'undefined' ? DV_P : 'oshb') + '_dvwrong';
+const dvH = s => { let h = 0; s = String(s); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+function dvWGet() { try { return JSON.parse(localStorage.getItem(dvWK()) || '{}'); } catch (e) { return {}; } }
+function dvWSave(o) { try { localStorage.setItem(dvWK(), JSON.stringify(o)); } catch (e) { } }
+function dvWRec(it, ok) { if (!it || it.kind === 'calc' || ok === null) return; const o = dvWGet(), k = dvH(it.q); if (!ok) o[k] = { s: 0, t: Date.now() }; else if (o[k]) { if (++o[k].s >= 2) delete o[k]; } dvWSave(o); }
+const dvWN = () => Object.keys(dvWGet()).length;
+function dvWrongItems() {
+  const W = dvWGet(), seen = new Set(); let pool = dvItems(typeof DV_P !== 'undefined' ? 'con' : 'mix');
+  if (typeof DV_P === 'undefined' && typeof BANK116 !== 'undefined') pool = pool.concat(dvItems('bank'));
+  return shuffle(pool.filter(it => { const k = dvH(it.q); if (!W[k] || seen.has(k)) return false; seen.add(k); return true; }));
+}
+function dvGoUnlock() { if (typeof dvUnlock === 'function') return dvUnlock(); gcEv('drive-unlock-wrong', '行車錯題重聽解鎖'); unlockView('贊助解鎖後，行車模式不限次數，還能用「我的錯題重聽」只練答錯過的題目。'); }
+function dvWrongOpt(p) {
+  const n = dvWN(), pro = dvIsPro();
+  return `<label class="dvopt" ${pro ? '' : 'style="opacity:.75"'}><input type="radio" name="set" value="wrong" ${pro && p.set === 'wrong' ? 'checked' : ''} ${pro ? '' : 'disabled'}> ❌ 我的錯題重聽（${n} 題）${pro ? '：只練答錯過的，連續答對 2 次自動移出' : '・<b>贊助者專屬</b>'}</label>${pro ? '' : `<p style="font-size:13px;margin:2px 0 6px">答錯的題目會自動記下${n ? `，你目前有 <b>${n}</b> 題` : ''}。<a href="javascript:void 0" onclick="dvGoUnlock()">🔓 贊助解鎖</a>後就能只重聽錯題。</p>`}`;
+}
+// —— 📊 每週學習報告（記錄行車模式與認真工作模式的作答；完整報告為贊助者專屬）——
+const stuSite = () => (location.pathname.match(/\/([a-z]+)\/?(index\.html)?$/) || [, 'x'])[1];
+const stuDay = (d = new Date()) => d.toLocaleDateString('sv');
+function stuGet() { try { return JSON.parse(localStorage.getItem('stu_log_' + stuSite()) || '{}'); } catch (e) { return {}; } }
+function stuLog(kind, ok) {
+  if (ok == null) return; const L = stuGet(), d = stuDay(), r = L[d] || (L[d] = { w: 0, wo: 0, d: 0, do: 0 });
+  r[kind]++; if (ok) r[kind + 'o']++;
+  const keys = Object.keys(L).sort(); while (keys.length > 60) delete L[keys.shift()];
+  try { localStorage.setItem('stu_log_' + stuSite(), JSON.stringify(L)); } catch (e) { }
+}
+const stuPro = () => typeof dvIsPro === 'function' ? dvIsPro() : isPro();
+function stuWeek(off) { const L = stuGet(), out = []; for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i - off * 7); const k = stuDay(d), r = L[k] || { w: 0, wo: 0, d: 0, do: 0 }; out.push({ k, wd: '日一二三四五六'[d.getDay()], n: r.w + r.d, o: r.wo + r.do, w: r.w, d: r.d }); } return out; }
+function stuWrongN() {
+  let n = 0;
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('wk_wrong_' + stuSite() + '_') || k === stuSite() + '_dvwrong') n += Object.keys(JSON.parse(localStorage.getItem(k) || '{}')).length; } } catch (e) { }
+  return n;
+}
+function stuStreak() { const L = stuGet(); let s = 0; for (let i = 0; i < 60; i++) { const d = new Date(); d.setDate(d.getDate() - i); const r = L[stuDay(d)]; if (r && r.w + r.d > 0) s++; else if (i > 0) break; } return s; }
+function stuReport(back) {
+  if (typeof setNav === 'function') setNav(back === 'drive' ? 'drive' : 'work');
+  const W = stuWeek(0), P = stuWeek(1), n = W.reduce((a, x) => a + x.n, 0), o = W.reduce((a, x) => a + x.o, 0), pn = P.reduce((a, x) => a + x.n, 0);
+  const mx = Math.max(1, ...W.map(x => x.n)), pro = stuPro(), wn = stuWrongN(), st = stuStreak();
+  const bars = W.map(x => `<div class="stub"><div class="stubb" style="height:${Math.round(x.n / mx * 120)}px" title="${x.k}"><i style="height:${x.n ? Math.round(x.o / x.n * 100) : 0}%"></i></div><b>${x.n}</b><small>${x.wd}</small></div>`).join('');
+  const diff = n - pn, best = W.reduce((a, x) => x.n > a.n ? x : a, W[0]);
+  const full = `<div class="stucards"><div><b>${n}</b><small>本週練習題數</small></div><div><b>${n ? Math.round(o / n * 100) : 0}%</b><small>答對率</small></div><div><b>${st}</b><small>連續學習天數</small></div><div><b>${wn}</b><small>目前錯題</small></div></div>
+  <h3>每天練習量</h3><div class="stubars">${bars}</div><p style="font-size:13px;color:#666">深色部分是答對的比例。</p>
+  <ul class="stuli"><li>和上週比：${pn ? (diff >= 0 ? `多練了 <b>${diff}</b> 題 👍` : `少了 <b>${-diff}</b> 題，這週加把勁`) : '上週沒有紀錄，這週是新的開始'}</li>
+  <li>練最多的一天：${best.n ? `星期${best.wd}（${best.n} 題）` : '還沒有'}</li>
+  <li>行車模式 ${W.reduce((a, x) => a + x.d, 0)} 題、認真工作模式 ${W.reduce((a, x) => a + x.w, 0)} 題</li>
+  <li>${wn ? `還有 <b>${wn}</b> 題錯題，建議用「錯題優先」或「我的錯題重聽」清掉` : '目前沒有錯題，繼續保持'}</li></ul>`;
+  $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">📊 本週學習報告</h1><p class="sub">統計最近 7 天在行車模式、認真工作模式的作答（只存在這支手機的瀏覽器）。</p>
+  ${pro ? full : `<div class="stucards"><div><b>${n}</b><small>本週練習題數</small></div></div><div class="stulock"><div class="stublur">${full}</div><div class="stulockm"><b>🔒 完整報告是贊助者專屬</b><p>每天練習量、答對率、連續學習天數、和上週比較、錯題數。</p><button class="btn primary" onclick="stuUnlock()">🔓 贊助解鎖</button></div></div>`}
+  <div class="row" style="margin-top:14px"><button class="btn" onclick="${back === 'drive' ? 'driveHome()' : 'wkHome()'}">‹ 返回</button></div></div>`;
+  try { (typeof dvGc === 'function' ? dvGc : gcEv)('report-open', '每週學習報告'); } catch (e) { }
+  window.scrollTo(0, 0);
+}
+function stuUnlock() { if (typeof dvGoUnlock === 'function') return dvGoUnlock(); unlockView('贊助解鎖後可看完整每週學習報告，認真工作模式不限題數、錯題優先、更多偽裝樣式。'); }
+async function driveStart() {
+  const set = (document.querySelector('input[name=set]:checked') || {}).value || 'con', how = (document.querySelector('input[name=how]:checked') || {}).value || 'ans', r = +$('#dvR').value, w = +($('#dvW') || {}).value || 15;
+  if (set === 'wrong' && !dvIsPro()) return dvGoUnlock();
+  if (set === 'wrong' && !dvWN()) { alert('目前沒有錯題。先用其他題目練習，答錯的題目會自動記下。'); return; }
+  try { localStorage.setItem(DV_P + '_dvp', JSON.stringify({ set, how, r, w })); } catch (e) { }
+  dvUnlockTts();
+  DV = { id: Date.now(), set, how: VSR && set !== 'calc' ? how : 'listen', rate: r, wait: w, list: set === 'wrong' ? dvWrongItems() : dvItems(set), i: 0, ok: 0, n: 0, wrong: [], stop: false };
+  try { const D0 = DV; navigator.wakeLock.request('screen').then(l => { if (DV === D0) D0.lock = l; else l.release(); }).catch(() => { }); } catch (e) { }
+  const tu = $('#tutor'); if (tu) tu.style.display = 'none';
+  $('#app').innerHTML = `<div class="panel dvbox"><div class="badges"><span class="bd lv" id="dvno">準備中</span><span class="bd" id="dvsc"></span></div><div class="dvst" id="dvst">準備中…</div><div class="stem" id="dvq"></div><div id="dvopt"></div><div class="dvans" id="dvans"></div><div id="dvex"></div>
+  <div class="row"><button class="btn" onclick="dvSkip()">⏭ 下一題</button><button class="btn" onclick="dvPause()" id="dvpz">⏸ 暫停</button><button class="btn ghost" onclick="driveEnd(true)">⏹ 結束</button></div></div>`;
+  window.scrollTo(0, 0);
+  dvGc('drive-start', '行車模式開始 ' + set + '-' + DV.how);
+  await dvSay(set === 'calc' ? '計算題口訣，開始。' : DV.how === 'ans' ? '行車模式開始。聽到嗶聲後說答案，選擇題說 A、B、C、D。' : '只聽不答模式開始。');
+  dvLoop(DV.id);
+}
+async function dvLoop(id) {
+  while (!dvOff(id)) {
+    while (DV.pause && !dvOff(id)) await dvSleep(300);
+    if (dvOff(id)) return;
+    if (DV.i >= DV.list.length) return driveEnd();
+    if (!dvLeft()) { dvGc('drive-quota', '行車模式免費額度用完'); await dvSay(`今天的免費額度 ${DV_FREE} 題用完了，明天可以再聽。贊助後不限次數。`); return driveEnd(false, true); }
+    const it = DV.list[DV.i]; DV.skip = false; it.pick = null; await dvAsk(it, id);
+    if (dvOff(id)) return;
+    if (DV.pause) continue;
+    DV.i++; dvAddUse(); await dvSleep(500);
+  }
+}
+async function dvAsk(it, id) {
+  const opts = it.kind === 'mc' ? it.opts.map((o, j) => `${DV_N[j]}、${dvStrip(o)}。`).join('') : '';
+  $('#dvno').textContent = `第 ${DV.i + 1} 題`; $('#dvsc').textContent = DV.n ? `答對 ${DV.ok} / ${DV.n}` : (dvPro() ? '' : `今天剩 ${dvLeft()} 題`);
+  $('#dvq').textContent = dvStrip(it.q); $('#dvans').textContent = ''; $('#dvex').innerHTML = '';
+  $('#dvopt').innerHTML = it.kind === 'mc' ? `<div class="opts">${it.opts.map((o, j) => `<div class="opt" data-i="${j}"><span class="k">${DV_N[j]}</span><span>${o}</span></div>`).join('')}</div>` : '';
+  if (it.kind === 'calc') { dvUi('🔊 念口訣'); $('#dvex').innerHTML = `<div class="formula">${esc0(it.expr)}</div><p><b>口訣：</b>${it.a}</p>`; await dvSay(`${it.q}。口訣：${it.a}`); return; }
+  let tries = 0, said = false;
+  for (; ;) {
+    if (!said) { dvUi('🔊 念題目'); await dvSay(dvStrip(it.q) + (opts ? '。' + opts : '')); said = true; }
+    if (dvOff(id) || DV.skip) return;
+    if (DV.how === 'listen') { dvUi('🤔 想一想…'); await dvSleep(3000); if (dvOff(id) || DV.skip) return; return dvReveal(it, null, id); }
+    const t = await dvHear((DV.wait || 15) * 1000); if (dvOff(id) || DV.skip) return;
+    if (DV.noMic) { DV.how = 'listen'; await dvSay('沒有麥克風權限，改成只聽不答。'); return dvReveal(it, null, id); }
+    const c = dvCmd(t);
+    if (c === 'end') return driveEnd(true);
+    if (c === 'repeat') { said = false; continue; }
+    if (c === 'wait') { await dvSay('好，慢慢想，想好直接說答案。'); if (dvOff(id)) return; continue; }
+    if (c === 'skip') return dvReveal(it, false, id);
+    let ok = null;
+    if (it.kind === 'num') { const h = dvNums(dvHearNum(t)); if (h.length) ok = it.nums.every(n => h.some(x => Math.abs(x - n) < 1e-9)); }
+    else { const j = dvChoice(t, it.opts.length, it.opts); if (j >= 0) { ok = j === it.c; it.pick = j; } }
+    if (ok === null) { if (++tries >= 3) return dvReveal(it, null, id); if (t && it.kind === 'mc') dvGc('drive-miss', '行車沒聽懂：' + t.slice(0, 12)); await dvSay(t ? (it.kind === 'mc' ? '沒聽清楚，請再說一次，可以說 A、B、C、D，或直接說選項內容。' : '沒聽清楚，請再說一次答案。') : '還沒聽到答案，想好直接說；要重聽題目，請說「再念一次」。'); if (dvOff(id)) return; continue; }
+    return dvReveal(it, ok, id);
+  }
+}
+async function dvReveal(it, ok, id) {
+  if (ok !== null) { DV.n++; if (ok) DV.ok++; else DV.wrong.push(it); } dvWRec(it, ok); stuLog('d', ok);
+  if (it.kind === 'mc') document.querySelectorAll('#dvopt .opt').forEach((b, j) => { if (j === it.c) b.classList.add('ok'); else if (j === it.pick) b.classList.add('ng'); });
+  $('#dvex').innerHTML = `<p><b>答案：${it.a}</b></p><p>${it.ex || ''}</p>${it.src ? `<p style="font-size:13px;color:var(--mute)">${it.src}</p>` : ''}`;
+  $('#dvsc').textContent = DV.n ? `答對 ${DV.ok} / ${DV.n}` : '';
+  dvBeep(ok ? 1200 : ok === false ? 440 : 880); dvUi('🔊 念答案與解析');
+  const ans = it.kind === 'mc' ? `${DV_N[it.c]}，${dvStrip(it.a)}` : dvStrip(it.a);
+  await dvSay((ok ? '答對了。' : ok === false ? '答錯了，答案是' + ans + '。' : '答案是' + ans + '。') + (it.ex ? dvStrip(it.ex) : ''));
+}
+function esc0(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+function dvSkip() { if (!DV) return; DV.skip = true; try { speechSynthesis.cancel(); } catch (e) { } if (DV.rec) DV.rec.end(); if (DV.sayOk) DV.sayOk(); }
+function dvPause() { if (!DV) return; DV.pause = !DV.pause; $('#dvpz').textContent = DV.pause ? '▶ 繼續' : '⏸ 暫停'; if (DV.pause) { dvSkip(); DV.i--; dvUi('⏸ 已暫停'); } }
+function dvStop() { if (!DV) return; DV.stop = true; try { speechSynthesis.cancel(); } catch (e) { } if (DV.rec) DV.rec.end(); try { DV.lock && DV.lock.release(); } catch (e) { } const tu = $('#tutor'); if (tu) tu.style.display = ''; }
+function driveEnd(early, quota) {
+  if (!DV) return; const D = DV; dvStop(); DV = null;
+  dvGc('drive-end', '行車模式結束');
+  let h = `<div class="panel"><h1 style="margin-top:0">🚗 行車模式${quota ? '：今天的免費額度用完了' : '結束'}</h1>${D.n ? `<div class="stat"><div><b>${D.ok}/${D.n}</b><small>答對題數</small></div><div><b>${D.i}</b><small>聽完題數</small></div></div>` : `<p>這次聽了 ${D.i} 題。</p>`}`;
+  if (D.wrong.length) h += `<h2>答錯的題目</h2>${dvIsPro() ? '<p style="font-size:14px">已記進「❌ 我的錯題重聽」，下次可以只練這些。</p>' : `<p style="font-size:14px">這些題目已自動記下（目前共 ${dvWN()} 題）。<a href="javascript:void 0" onclick="dvGoUnlock()">🔓 贊助解鎖</a>後可用「我的錯題重聽」只練錯題。</p>`}` + D.wrong.map(w => `<details class="rv"><summary>✘ ${dvStrip(w.q)}</summary><p><b>答案：${w.a}</b></p><p>${w.ex || ''}</p></details>`).join('');
+  if (quota) h += `<p>免費版每天 ${DV_FREE} 題（約 20 分鐘），明天會重新計算。${PGT('dvq', '贊助 200 元起解鎖後不限次數，全系列小家教共用同一組解鎖')}。</p><div class="row"><button class="btn yel" onclick="dvUnlock()">💛 贊助解鎖</button></div>`;
+  h += `<div class="row"><button class="btn pri" onclick="driveHome()">再練一回</button><button class="btn ghost" onclick="go('home')">回首頁</button></div></div>` + sponsor() + foot();
+  $('#app').innerHTML = h; window.scrollTo(0, 0);
+}
+
+document.addEventListener('keydown', e => {
+  if (DV) return;
+  if (e.target && e.target.closest && e.target.closest('input,select,textarea')) return;
+  const m = { '1': 0, '2': 1, '3': 2, '4': 3, a: 0, b: 1, c: 2, d: 3 }[e.key.toLowerCase()]; if (m === undefined || !cur) return;
+  if (mock) mockAns(m); else if (!mock && document.querySelector('.opt:not(:disabled)')) answer(m);
+});
+home();

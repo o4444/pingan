@@ -6,6 +6,7 @@
  *   work   認真工作模式的偽裝內容（說明見 work.js；沒給就不啟用）
  *   social 考考朋友圖卡、出考卷・同學挑戰的設定（說明見 social.js；沒給就不啟用）
  *   exam、grp  及格預測、弱點心智圖、考前衝刺計畫的設定（說明見 stat.js；沒給 exam 就不啟用）
+ *   note   題庫頁的來源說明（沒給就寫「作者自編練習題，不是官方題庫」）
  *   tr     (單元, 第幾題) => 翻譯（就服多語系）    src  (q) => 這一題的中文題目（用來對題號）    miss  複選漏選的錯因代號
  * 功能：觀念題庫（依序／隨機／背誦／搜尋）、今日該複習、我的錯題、收藏、筆記、熟悉度、口訣閃卡、先答一題、法規依據卡、加到主畫面、每天提醒
  * 紀錄：<P>_bk {題號:[次數,答對,最近答錯]}、<P>_srs、<P>_fav、<P>_note、<P>_fc、<P>_srsq、<P>_recite（sync.js 會自動同步）
@@ -101,7 +102,7 @@
     const L = here(), s = get('bk', {}), f = get('fav', {}), n = get('note', {}), W = wrongs().length, D = due().length, by = {}, F = {};
     L.forEach((x) => { (by[x.unit] = by[x.unit] || []).push(x); const k = fam(s[x.id])[0]; F[k] = (F[k] || 0) + 1; });
     const nf = ITEMS.filter((x) => f[x.id]).length, nn = ITEMS.filter((x) => n[x.id]).length, rc = get('recite', 0);
-    app().innerHTML = `<div class="panel"><h1 style="margin-top:0">📚 ${T('bank')}</h1><p class="sub">${esc(C.name)}觀念題 <b>${L.length}</b> 題，作者自編練習題，不是官方題庫。</p>
+    app().innerHTML = `<div class="panel"><h1 style="margin-top:0">📚 ${T('bank')}</h1><p class="sub">${esc(C.name)}觀念題 <b>${L.length}</b> 題，${C.note || '作者自編練習題，不是官方題庫。'}</p>
     <div class="ttfam">${['新題', '不熟', '普通', '熟悉'].map((k, i) => `<span style="background:${['#eef1f6', '#fdecec', '#fff3c4', '#e3f6ea'][i]}">${k} <b>${F[k] || 0}</b></span>`).join('')}</div>
     <div class="row"><button class="btn pri" onclick="TT.start('all','rand')">🎲 隨機 20 題</button><button class="btn" onclick="TT.start('unseen','rand')">🌱 沒做過的</button></div>
     <div class="row"><button class="btn" onclick="TT.srs()" ${D ? '' : 'disabled'}>📌 ${T('review')}（${D}）</button><button class="btn" onclick="TT.start('wrong')" ${W ? '' : 'disabled'}>❌ ${T('wrong')}（${W}）</button></div>
@@ -119,7 +120,7 @@
     const s = get('bk', {}), f = get('fav', {}), n = get('note', {}); let L, t;
     if (k === 'wrong') { L = wrongs(); t = '❌ ' + T('wrong'); } else if (k === 'fav') { L = ITEMS.filter((x) => f[x.id]); t = '⭐ 收藏'; } else if (k === 'note') { L = ITEMS.filter((x) => n[x.id]); t = '📝 有筆記'; }
     else if (k === 'all') { L = here(); t = '🎲 隨機'; } else if (k === 'unseen') { L = here().filter((x) => !s[x.id]); t = '🌱 沒做過的'; } else { L = ITEMS.filter((x) => x.unit === k); t = uname(k); }
-    if (how === 'rand') L = shuf(L).slice(0, 20);
+    if (how === 'rand') { const a = shuf(L.filter((x) => !x.c.off)), b = shuf(L.filter((x) => x.c.off)); L = shuf(a.length && b.length ? a.slice(0, 16).concat(b.slice(0, 4)) : L).slice(0, 20); } // off＝共同科目：混合練習最多占 4 題
     else if (how === 'seq') { const a = L.findIndex((x) => !s[x.id]); if (a > 0) L = L.slice(a).concat(L.slice(0, a)); } // 從還沒做過的第一題接著做
     if (!L.length) return alert('目前沒有符合的題目');
     ev('bank-start-' + k, '觀念題庫練習'); open(L, t, k === 'wrong' ? { recite: false } : {});
@@ -203,7 +204,7 @@
   function rate(ok) { const x = FC.L[FC.i], lv = get('fc', {}); lv[x.k] = ok ? Math.min(5, (lv[x.k] || 0) + 1) : 0; put('fc', lv); if (ok) FC.ok++; FC.i++; FC.flip = false; card(); scrollTo(0, 0); }
 
   /* ---------- 👋 首頁先答一題（還沒做過題目的人） ---------- */
-  function tryNew() { const L = here().filter((x) => !x.multi && txt(x.c.q).length <= 50), it = L[Math.floor(Math.random() * L.length)]; TRY = it && { it, v: view(it), p: -1 }; }
+  function tryNew() { const L = here().filter((x) => !x.multi && !x.c.off && txt(x.c.q).length <= 50), it = L[Math.floor(Math.random() * L.length)]; TRY = it && { it, v: view(it), p: -1 }; }
   function tryIn() {
     const { it, v, p } = TRY, rev = p >= 0, ok = rev && v.o[p].ok;
     return `<b>${T('try1')}</b><div class="stem" style="margin-top:8px">${v.q}</div><div class="opts">${v.o.map((x, j) => `<button class="opt${rev ? (x.ok ? ' ok' : j === p ? ' ng' : '') : ''}" ${rev ? 'disabled' : ''} onclick="TT.tryAns(${j})"><span class="k">${NUM[j]}</span><span>${x.t}</span></button>`).join('')}</div>${rev ? `<div class="ttres ${ok ? 'ok' : 'ng'}">${T(ok ? 'ok' : 'ng')}</div><p>${v.ex}</p>${law(it)}<div class="row"><button class="btn" onclick="TT.tryNext()">${T('again')}</button><button class="btn pri" onclick="TT.bank()">📚 ${T('bank')}</button></div>` : ''}`;

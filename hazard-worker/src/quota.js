@@ -41,7 +41,7 @@ export function examScore(ids, ans, picks) {
   return { score: max ? Math.round((got * 100) / max) : 0, right, n: ids.length, res, wrong, ansMap };
 }
 /* 方案制（2026-12-25 起）：單項各站代號、全包 all */
-export const PLAN_KEYS = ["all", "oshb", "ja", "pe", "wem", "esb", "env", "netzero"];
+export const PLAN_KEYS = ["all", "oshb", "ja", "pe", "wem", "esb", "env", "netzero", "bcm", "ccm", "idm", "smr", "qcc", "qcm", "fse", "fsp", "fpm", "isoh", "isoe"];
 export function planParse(s) { let o = {}; try { o = JSON.parse(s || "{}") || {}; } catch { } const r = {}; for (const k of PLAN_KEYS) if (+o[k] > 0) r[k] = +o[k]; return r; }
 /** 方案中最晚的有效到期日（0＝沒有有效方案） */
 export function planLive(p, now = Date.now()) { return Math.max(0, ...Object.values(p || {}).filter((t) => t > now)); }
