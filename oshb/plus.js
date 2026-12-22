@@ -1,0 +1,582 @@
+/* 陪考小家教・職安乙級：參考同類 App 後補強的功能（2026-12-22）
+ * 這個檔案在主程式之前載入，只定義函式與資料；主程式在需要的地方呼叫（都有 typeof 保護）。
+ *  1. 📜 法規依據卡片 lawCards()：AI 解析、法規數據題下方，連到條文全文並標示現行版本日期
+ *  2. ⭐ 收藏、📝 筆記、熟悉度、📖 背誦模式（官方題庫，bankHome／bkShow 呼叫）
+ *  3. 👋 首頁「先答一題看看」tryCard()（第一次來、還沒做過題目的人）
+ *  4. 📅 116 年報名梯次與報檢資格 examInfoHtml()
+ *  5. ✍️ 術科電腦化模擬考：是非、單選、複選、配合、填空、排序、連連看、計算＋計算機、小畫家、標記
+ *  6. 👩‍🏫 老師出卷、學生掃碼作答、成績回收（Worker /exam、/exam-submit、/exam-result）
+ */
+const PL = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } },
+};
+const plE = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const plShuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const plPick = a => a[Math.floor(Math.random() * a.length)];
+const plEv = (k, t) => { if (typeof gcEv === 'function') gcEv(k, t); };
+
+(function () {
+  const css = `
+.lawc{margin:10px 0;padding:10px 12px;border:1px solid #c9d6ef;border-radius:10px;background:#f4f7fd}
+.lawc>b{display:block;margin-bottom:4px}
+.lawa{display:block;padding:8px 10px;margin:4px 0;border-radius:8px;background:#fff;border:1px solid #dbe3f1;text-decoration:none;color:#14213d}
+.lawa small{display:block;color:#5b6b85;font-size:12px}
+.lawm{display:block;font-size:12px;color:var(--mute,#667);margin-top:4px}
+.bknote{margin:8px 0}.bknote summary{cursor:pointer;font-weight:700}
+.bknote textarea{width:100%;box-sizing:border-box;margin-top:6px;padding:8px;border:1px solid var(--line,#ccd);border-radius:8px;font:inherit}
+.trycard{border:2px solid #f2b705;margin:6px 0}
+.tryh{display:flex;flex-direction:column;gap:2px;margin-bottom:4px}.tryh small{color:var(--mute,#667)}
+.exinfo{margin:0 0 6px;padding:8px 12px;border:1px solid var(--line,#dde);border-radius:10px;background:#fff}
+.exinfo summary{cursor:pointer;font-weight:700}.exinfo p{font-size:14px;margin:8px 0}
+.exinfo table{border-collapse:collapse;font-size:14px;margin-top:8px}.exinfo td,.exinfo th{border:1px solid #e3e6ec;padding:4px 10px;text-align:left}
+.tshint{font-size:13px;color:var(--mute,#667);margin:2px 0 6px}
+.tstf{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed #e3e6ec}
+.tsb{display:flex;gap:6px;flex:0 0 auto}
+.tsb button{width:44px;height:44px;border-radius:50%;border:2px solid #cfd6e2;background:#fff;font-size:17px;cursor:pointer}
+.tsb button.on{border-color:#2f6fd6;background:#e6efff;box-shadow:0 0 0 2px #2f6fd6}
+.tsopt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:10px;margin:6px 0;border:1px solid #d6dbe4;border-radius:10px;background:#fff;font:inherit;color:inherit;cursor:pointer}
+.tsopt i{flex:0 0 18px;height:18px;border:2px solid #8a94a6;margin-top:2px;box-sizing:border-box}
+.tsopt .rd{border-radius:50%}.tsopt .ck{border-radius:3px}
+.tsopt.on{border-color:#2f6fd6;background:#eef4ff}
+.tsopt.on .rd{background:radial-gradient(#2f6fd6 40%,#fff 46%)}.tsopt.on .ck{background:#2f6fd6;box-shadow:inset 0 0 0 2px #fff}
+.slot{min-width:72px;min-height:38px;padding:4px 10px;margin:2px 4px;border:2px dashed #9aa5b8;border-radius:8px;background:#f8fafc;font:inherit;color:inherit;cursor:pointer;vertical-align:middle}
+.slot.full{border-style:solid;border-color:#2f6fd6;background:#eef4ff}
+.pool{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px;padding:8px;border-radius:10px;background:#f2f4f8}
+.chip{padding:8px 12px;border-radius:999px;border:1px solid #c5ccd8;background:#fff;font:inherit;color:inherit;cursor:grab}
+.chip.on{border-color:#f2b705;background:#fff6d6;box-shadow:0 0 0 2px #f2b705}
+.tsm{margin:6px 0;line-height:2.3}
+.tsord{padding-left:26px;margin:6px 0}.tsord li{margin:4px 0}.tsord .slot{width:100%;text-align:left;margin:0}
+.tslk{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tslk>div{display:flex;flex-direction:column;gap:6px}
+.lk{text-align:left;padding:8px;border:1px solid #c5ccd8;border-radius:8px;background:#fff;font:inherit;color:inherit;min-height:44px;cursor:pointer}
+.lk.on{box-shadow:0 0 0 2px #f2b705;border-color:#f2b705}.lk.full{background:#eef4ff;border-color:#2f6fd6}
+.lk b{display:inline-block;min-width:22px;color:#2f6fd6}.lk b.o{color:#aab}
+.tstools{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.tsdraw canvas{width:100%;max-width:640px;aspect-ratio:2/1;border:1px solid #c5ccd8;border-radius:8px;background:#fff;touch-action:none;display:block}
+.tsdraw .on{box-shadow:0 0 0 2px #2f6fd6}
+.tsr{padding:8px;margin:6px 0;border-radius:8px;font-size:14px}.tsr.g{background:#eafaf0}.tsr.b{background:#fdecec}
+.rk{color:#1e9e54;font-weight:700}.rx{color:#d33;font-weight:700}
+.tsov{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.fld{display:block;margin:12px 0}.fld>input,.fld>select{display:block;width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line,#ccd);border-radius:10px;font:inherit;margin-top:4px}
+.chips2{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:6px}.chips2 label{display:flex;gap:6px;align-items:center}
+.qrbox{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px;background:#fff;border-radius:12px;border:1px solid #dde;text-align:center}
+.qrbox svg{width:min(78vw,320px);height:auto}.qrbox:fullscreen{justify-content:center}.qrbox:fullscreen svg{width:min(78vh,78vw)}
+.txt{width:100%;border-collapse:collapse;font-size:14px}.txt td,.txt th{border-bottom:1px solid #e3e6ec;padding:6px;text-align:left}
+.txq{font-size:14px;padding:8px 0;border-bottom:1px dashed #e3e6ec;display:flex;gap:8px;align-items:flex-start}.txq>span{flex:1}
+.mkpick{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.mkpick label{display:flex;gap:6px;align-items:center;padding:8px 12px;border:1px solid var(--line,#ccd);border-radius:999px;cursor:pointer}
+.mkpick input:checked+span{font-weight:700;color:#2f6fd6}
+@media (max-width:520px){.tslk{gap:6px}.lk{font-size:13px;padding:6px}}`;
+  const st = document.createElement('style'); st.textContent = css; (document.head || document.documentElement).appendChild(st);
+})();
+
+/* ===================== 1. 📜 法規依據卡片 ===================== */
+/* [正式名稱, 別名, 連結（pc＝全國法規資料庫 pcode、mol＝勞動法令查詢系統 id；都沒有就用搜尋）, 現行版本修正日（作者 115/12 查詢）] */
+const PL_LAWS = [
+  ['職業安全衛生法施行細則', ['職安法施行細則'], { pc: 'N0060002' }, '115/6/26'],
+  ['職業安全衛生設施規則', ['設施規則'], { pc: 'N0060009' }, '115/6/30'],
+  ['職業安全衛生教育訓練規則', ['教育訓練規則'], { pc: 'N0060010' }, '115/6/25'],
+  ['職業安全衛生管理辦法', ['管理辦法'], {}, '115/6/29'],
+  ['營造安全衛生設施標準', ['營造標準'], { mol: 'FL015026' }, '115/6/30'],
+  ['勞工健康保護規則', ['健康保護規則'], {}, '115/6/26'],
+  ['勞工作業環境監測實施辦法', ['作業環境監測實施辦法'], {}, '115/6/12'],
+  ['危險性機械及設備安全檢查規則', [], {}, '114/12/23'],
+  ['職場霸凌防治措施準則', [], {}, '115/6/23'],
+  ['勞動檢查法', [], {}, '109/6/10'],
+  ['特定化學物質危害預防標準', ['特化標準'], {}, '110/9/16'],
+  ['職業安全衛生法', ['職安法'], { pc: 'N0060001' }, '114/12/19'],
+  ['缺氧症預防規則', [], {}, ''], ['有機溶劑中毒預防規則', [], {}, ''], ['四烷基鉛中毒預防規則', [], {}, ''], ['鉛中毒預防規則', [], {}, ''],
+  ['粉塵危害預防標準', [], {}, ''], ['高溫作業勞工作息時間標準', [], {}, ''], ['起重升降機具安全規則', [], {}, ''],
+  ['危害性化學品標示及通識規則', [], {}, ''], ['勞工作業場所容許暴露標準', ['容許暴露標準'], {}, ''], ['職業安全衛生標示設置準則', [], {}, ''],
+  ['機械設備器具安全標準', [], {}, ''], ['高架作業勞工保護措施標準', [], {}, ''], ['異常氣壓危害預防標準', [], {}, ''],
+  ['重體力勞動作業勞工保護措施標準', [], {}, ''], ['精密作業勞工視機能保護設施標準', [], {}, ''], ['勞工職業災害保險及保護法', [], {}, ''],
+];
+let plLawIx = null;
+function plLawIdx() {
+  if (plLawIx) return plLawIx;
+  const all = [];
+  PL_LAWS.forEach((L, i) => { all.push([L[0], i, 0]); L[1].forEach(a => all.push([a, i, 1])); });
+  all.sort((a, b) => b[0].length - a[0].length);
+  const map = {}; all.forEach(x => { map[x[0]] = x; });
+  plLawIx = { re: new RegExp('(' + all.map(x => x[0]).join('|') + ')\\s*(?:（[^）]{0,12}）)?\\s*第\\s*([0-9０-９一二三四五六七八九十百零〇]+)\\s*(?:[-－]\\s*([0-9０-９]+)\\s*)?條(?:\\s*之\\s*([0-9０-９一二三四五六七八九十]+))?', 'g'), map };
+  return plLawIx;
+}
+function plCn(s) {
+  s = String(s).replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248));
+  if (/^\d+$/.test(s)) return +s;
+  const D = { 零: 0, 〇: 0, 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 }; let n = 0, cur = 0;
+  for (const ch of s) { if (ch in D) cur = D[ch]; else if (ch === '十') { n += (cur || 1) * 10; cur = 0; } else if (ch === '百') { n += (cur || 1) * 100; cur = 0; } else return NaN; }
+  return n + cur;
+}
+function lawRefs(text) {
+  const out = [], seen = {}; if (!text) return out;
+  const { re, map } = plLawIdx(), s = String(text).replace(/<[^>]+>/g, ''); re.lastIndex = 0; let m;
+  while ((m = re.exec(s)) && out.length < 4) {
+    const hit = map[m[1]]; if (!hit) continue;
+    if (hit[2] && m.index > 0 && /[\u4e00-\u9fff]/.test(s[m.index - 1]) && !'依據照按與及和或並見參'.includes(s[m.index - 1])) continue; // 簡稱前面還有別的字，可能是別的法規（如「…機構管理辦法」）
+    const L = PL_LAWS[hit[1]], a = plCn(m[2]), b = m[3] ? plCn(m[3]) : m[4] ? plCn(m[4]) : 0;
+    if (!a || isNaN(a) || isNaN(b)) continue;
+    const fl = b ? `${a}-${b}` : `${a}`; if (seen[L[0] + fl]) continue; seen[L[0] + fl] = 1;
+    const url = L[2].pc ? `https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=${L[2].pc}&flno=${fl}`
+      : L[2].mol ? `https://laws.mol.gov.tw/FLAW/FLAWDOC01.aspx?id=${L[2].mol}&flno=${fl}`
+        : 'https://www.google.com/search?q=' + encodeURIComponent(`${L[0]} 第 ${fl} 條 全國法規資料庫`);
+    out.push({ name: L[0], fl, url, ver: L[3] });
+  }
+  return out;
+}
+function lawCards(text) {
+  const R = lawRefs(text); if (!R.length) return '';
+  return `<div class="lawc"><b>📜 法規依據</b>${R.map(r => `<a class="lawa" href="${r.url}" target="_blank" rel="noopener" onclick="plEv('law-card','法規依據卡片')"><b>${r.name}</b> 第 ${r.fl} 條 ↗${r.ver ? `<small>現行版本：民國 ${r.ver} 修正</small>` : ''}</a>`).join('')}<small class="lawm">點開看條文全文。版本日期是作者 115 年 12 月查詢全國法規資料庫的結果，之後若再修正以官網為準。</small></div>`;
+}
+
+/* ===================== 2. ⭐ 收藏、📝 筆記、熟悉度、📖 背誦模式 ===================== */
+const plFav = () => PL.get('oshb_fav', {});
+const plNotes = () => PL.get('oshb_note', {});
+const plRecite = () => { try { return localStorage.getItem('oshb_recite') === '1'; } catch (e) { return false; } };
+function plReciteSet(on) { try { localStorage.setItem('oshb_recite', on ? '1' : '0'); } catch (e) { } plEv('recite-' + (on ? 'on' : 'off'), '背誦模式切換'); }
+function bkFavBtn(id) { const on = !!plFav()[id]; return `<button id="bkfav" class="btn ghost" onclick="bkFav('${id}')" aria-pressed="${on}">${on ? '⭐ 已收藏' : '☆ 收藏這題'}</button>`; }
+function bkFav(id) {
+  const f = plFav(); if (f[id]) delete f[id]; else { f[id] = Date.now(); plEv('bank-fav', '收藏題目'); }
+  PL.set('oshb_fav', f); const b = document.getElementById('bkfav'); if (b) b.outerHTML = bkFavBtn(id);
+}
+function bkNoteBox(id) {
+  const t = plNotes()[id] || '';
+  return `<details class="bknote" ${t ? 'open' : ''}><summary>📝 我的筆記${t ? '' : '（記口訣、容易搞混的地方）'}</summary><textarea id="bknt" rows="3" maxlength="500" placeholder="例如：容易和哪一題搞混、自己的記法" oninput="bkNoteSave('${id}',this.value)">${plE(t)}</textarea><small style="color:var(--mute)">自動儲存；登入 Google 後換手機也看得到。</small></details>`;
+}
+function bkNoteSave(id, v) {
+  const n = plNotes(); v = String(v).slice(0, 500);
+  if (v.trim()) n[id] = v; else delete n[id]; PL.set('oshb_note', n);
+  if (!bkNoteSave.ev) { bkNoteSave.ev = 1; plEv('bank-note', '寫題目筆記'); }
+}
+/* 熟悉度：依作答紀錄自動判斷（[次數, 答對, 最近一次答錯]） */
+function bkFam(st) {
+  if (!st) return ['新題', '#eef1f6'];
+  if (st[2]) return ['不熟', '#fdecec'];
+  if (st[0] >= 2 && st[1] / st[0] >= 0.8) return ['熟悉', '#e3f6ea'];
+  return ['普通', '#fff3c4'];
+}
+
+/* ===================== 3. 👋 首頁「先答一題看看」 ===================== */
+function plNew() {
+  try { const b = localStorage.getItem('oshb_bk'); if (b && b !== '{}') return false; } catch (e) { }
+  try { if (typeof S !== 'undefined' && S && S.total && S.total.n) return false; } catch (e) { }
+  return true;
+}
+let TRY = null;
+function tryPick() {
+  const L = MEMO.filter(m => m.d && m.d.length >= 3 && m.q.length <= 60), m = plPick(L), o = plShuf([m.a].concat(m.d.slice(0, 3)));
+  TRY = { m, o, a: o.indexOf(m.a), pick: -1 };
+}
+function tryCard() { if (!TRY) tryPick(); return `<div class="panel trycard" id="try1">${tryInner()}</div>`; }
+function tryInner() {
+  const T = TRY, rev = T.pick >= 0;
+  return `<div class="tryh"><b>👋 先答一題看看</b><small>免註冊、免下載，點選項就對答案</small></div>
+  <div class="stem">${plE(T.m.q)}</div><div class="opts">${T.o.map((o, j) => `<button class="opt${rev ? (j === T.a ? ' ok' : j === T.pick ? ' ng' : '') : ''}" ${rev ? 'disabled' : ''} onclick="tryAns(${j})"><span class="k">${'①②③④'[j]}</span><span>${plE(o)}</span></button>`).join('')}</div>
+  ${rev ? `<div class="bkres ${T.pick === T.a ? 'ok' : 'ng'}">${T.pick === T.a ? '✅ 答對了！' : '❌ 答錯了'}，答案是 <b>${plE(T.m.a)}</b></div><p style="margin:6px 0">${plE(T.m.ex)}</p>${lawCards(T.m.src)}
+  <div class="row"><button class="btn" onclick="tryNext()">🔁 再一題</button><button class="btn pri" onclick="plEv('try1-bank','試答後進題庫');bankHome()">📚 練官方題庫 1,350 題</button></div>` : ''}`;
+}
+function tryAns(j) { if (!TRY || TRY.pick >= 0) return; TRY.pick = j; plEv('try1-answer', '首頁先答一題'); const el = document.getElementById('try1'); if (el) el.innerHTML = tryInner(); }
+function tryNext() { tryPick(); const el = document.getElementById('try1'); if (el) el.innerHTML = tryInner(); plEv('try1-next', '首頁再一題'); }
+
+/* ===================== 4. 📅 報名梯次與報檢資格 ===================== */
+/* 116 年度全國技術士技能檢定（勞動部 115 年公告）；職安乙級學術科同日電腦測試，日期由辦理單位測試 14 日前掛號通知 */
+const PL_ROUNDS = [['第一梯次', '1/4（一）～1/13（三）'], ['第二梯次', '4/26（一）～5/6（四）'], ['第三梯次', '8/27（五）～9/7（二）']];
+function examInfoHtml() {
+  return `<details class="exinfo" ontoggle="if(this.open)plEv('exinfo-open','報名梯次與報檢資格')"><summary>📅 116 年報名時間與報檢資格</summary>
+  <table><tr><th>梯次</th><th>報名期間</th></tr>${PL_ROUNDS.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>
+  <p>職安乙級<b>學科、術科同一天</b>在電腦上考，考試日期由辦理單位在測試 14 天前寄掛號通知（不是簡章上的全國學科日期）。收到通知後按「設定考試日期」，每天幫你排好進度。</p>
+  <p><b>報檢資格</b>（符合一項即可，同一項的條件要同時具備）：工業安全衛生相關科系畢業、修畢規定的相關學分，或具相關工作經驗並完成規定的訓練等。<b>職業安全衛生管理員的資格證明是「從業資格」，不能當報考資格文件。</b>詳細條件以技檢中心簡章為準。</p>
+  <p><a href="https://skill.tcte.edu.tw/doc/YR115/115F3_Promote_4.pdf" target="_blank" rel="noopener">技檢中心報名說明（含職安乙級報檢資格）↗</a>　<a href="https://skill.tcte.edu.tw/" target="_blank" rel="noopener">技檢中心網站 ↗</a></p>
+  <p style="font-size:12px;color:var(--mute)">116 年起學科測試費調為 220 元。日期如因天災等因素異動，以技檢中心公告為準。</p></details>`;
+}
+
+/* ===================== 5. ✍️ 術科電腦化模擬考 =====================
+ * 比照技檢中心職安乙級術科電腦測試：10 題組、每題組 10 分、100 分鐘、60 分及格。
+ * 題型依應檢人參考資料：是非、選擇（單選／複選）、配合、填空、排序、連連看、計算；複選、排序全對才給分。
+ * 本站題組：計算 4、填空 1、是非 1、選擇 1、配合 1、排序 1、連連看 1。
+ * 是非／複選／配合由站內已查核的「法規數據題」自動組成（把「多少」換成正確或錯誤數值），單選用觀念題；
+ * 排序、連連看是作者整理的通用考點（TS_ORDER、TS_LINK）。 */
+let TS = null, tsTick = null;
+const tsNum = t => { const m = String(t).replace(/<[^>]+>/g, '').replace(/,/g, '').match(/-?\d+(?:\.\d+)?/); return m ? +m[0] : null; };
+const tsUnit = t => String(t).replace(/<[^>]+>/g, '').replace(/,/g, '').replace(/^[^\d-]*-?\d+(?:\.\d+)?\s*/, '').trim().slice(0, 12);
+function tsItem(gen) {
+  for (let k = 0; k < 12; k++) {
+    const q = makeQuestion(gen), c = q.opts.find(o => o.correct), v = c && tsNum(c.text);
+    if (v === null || v === undefined || q.opts.filter(o => tsNum(o.text) === v).length > 1) { if (gen === 'memo') continue; else return null; }
+    return { ty: 'num', q, v, unit: tsUnit(c.text), ans: '', pts: 5 };
+  }
+  return null;
+}
+const TS_ORDER = [
+  { t: '依「風險評估技術指引」，請將風險評估的實施步驟依序排列。', a: ['辨識出所有之作業或工程', '辨識危害及後果', '確認現有防護設施', '評估危害的風險', '採取降低風險的控制措施', '確認採取控制措施後的殘餘風險'] },
+  { t: '決定降低風險的控制措施時，請依優先順序排列。', a: ['消除危害', '以低危害的物質或方法取代', '工程控制', '管理控制', '使用個人防護具'] },
+  { t: '依營造安全衛生設施標準，訂定墜落災害防止計畫時，請依風險控制的先後順序排列。', a: ['經由設計或工法之選擇，儘量使勞工於地面完成作業', '經由施工程序之變更，優先施作永久構造物之上下設備或防墜設施', '設置護欄、護蓋', '張掛安全網', '使勞工佩掛安全帶'], src: '營造安全衛生設施標準第 17 條' },
+  { t: '請將工作安全分析（JSA）的步驟依序排列。', a: ['決定要分析的工作', '將工作分解成若干步驟', '找出每個步驟潛在的危害及可能的危險', '決定安全的工作方法'] },
+  { t: '職業安全衛生管理系統以 PDCA 循環持續改善，請依序排列。', a: ['規劃（Plan）', '實施（Do）', '查核（Check）', '改進（Act）'] },
+  { t: '工業衛生處理作業環境危害的步驟，請依序排列。', a: ['預期', '認知（辨識）', '評估', '控制'] },
+  { t: '噪音危害的控制，請依優先順序排列。', a: ['音源對策（降低噪音源）', '傳播路徑對策（隔音、吸音）', '受音者對策（耳塞、耳罩等防護具）'] },
+  { t: '成人心肺復甦術「叫叫 CABD」，請依步驟排列。', a: ['叫：確認意識', '叫：求救並取得 AED', 'C：胸部按壓', 'A：打開呼吸道', 'B：人工呼吸', 'D：使用 AED 電擊'] },
+];
+const TS_LINK = [
+  { t: '請將火災分類與燃燒物質正確配對。', p: [['A 類火災', '普通可燃物（木材、紙張、纖維）'], ['B 類火災', '可燃性液體（汽油、溶劑、油脂）'], ['C 類火災', '通電中的電氣設備'], ['D 類火災', '可燃性金屬（鉀、鈉、鎂）']] },
+  { t: '請將個人防護具與主要防護的危害正確配對。', p: [['全身背負式安全帶', '墜落'], ['耳塞、耳罩', '噪音'], ['防塵口罩', '粉塵'], ['絕緣手套', '感電']] },
+  { t: '請將職業病與主要原因正確配對。', p: [['塵肺症', '吸入粉塵（如游離二氧化矽）'], ['白指症（雷諾氏現象）', '手持工具的局部振動'], ['噪音引起的聽力損失', '長期暴露於噪音'], ['減壓症', '潛水或高壓室作業後減壓不當']] },
+  { t: '請將作業環境危害的分類與例子正確配對。', p: [['物理性危害', '噪音、振動、高溫'], ['化學性危害', '有機溶劑、粉塵'], ['生物性危害', '細菌、病毒'], ['人因性危害', '重複性動作、不良姿勢']] },
+  { t: '請將 PDCA 各階段與工作內容正確配對。', p: [['P 規劃', '訂定政策、目標與執行計畫'], ['D 實施', '依計畫執行各項管理措施'], ['C 查核', '績效量測、稽核與檢討'], ['A 改進', '採取矯正措施、持續改善']] },
+  { t: '請將安全色與代表意義正確配對。', p: [['紅色', '禁止、停止、防火'], ['黃色', '注意、警告'], ['綠色', '安全、急救、避難'], ['藍色', '指示、須遵守']] },
+];
+const tsMemoPool = () => MEMO.filter(m => m.d && m.d.length >= 2 && (m.q.match(/多少/g) || []).length === 1);
+const tsUnitOf = v => { const m = String(v).match(/^.*?\d[\d.,]*\s*(\S.*)$/); return m ? m[1] : ''; };
+function tsFill(q, v, blank) {
+  const i = q.indexOf('多少'); let after = q.slice(i + 2), put = v; const u = tsUnitOf(v);
+  if (u && after.startsWith(u)) { if (blank) after = after.slice(u.length); else put = String(v).slice(0, String(v).length - u.length).trim(); }
+  return (q.slice(0, i) + (blank ? '＿＿＿' : put) + after).replace(/[？?]\s*$/, '');
+}
+function tsStmt(m, truth) { const v = truth ? m.a : plPick(m.d); return { s: tsFill(m.q, v) + '。', ok: !!truth, m }; }
+function tsGTf() {
+  const P = plShuf(tsMemoPool()).slice(0, 5), tr = plShuf([1, 1, 0, 0, Math.random() < .5 ? 1 : 0]);
+  return { t: '⭕ 是非題', items: [{ ty: 'tf', st: P.map((m, k) => tsStmt(m, tr[k])), ans: [], pts: 2 }] };
+}
+function tsGChoice() {
+  const C = plShuf(CONCEPTS.filter(c => c.d && c.d.length >= 3)).slice(0, 2);
+  const sc = C.map(c => { const o = plShuf([c.a].concat(c.d.slice(0, 3).map(d => Array.isArray(d) ? d[0] : d))); return { ty: 'sc', stem: c.q, opts: o, a: o.indexOf(c.a), ans: -1, pts: 3, ex: c.ex }; });
+  const P = plShuf(tsMemoPool()).slice(0, 4), nT = Math.random() < .5 ? 2 : 3, tr = plShuf(P.map((m, k) => k < nT)), st = P.map((m, k) => tsStmt(m, tr[k]));
+  return { t: '🔘 選擇題（單選＋複選）', items: sc.concat({ ty: 'mc', stem: '下列敘述何者正確？', opts: st.map(x => x.s), a: st.map((x, k) => x.ok ? k : -1).filter(k => k >= 0), ans: [], pts: 4, st }) };
+}
+function tsGMatch() {
+  for (let n = 0; n < 30; n++) {
+    const P = plShuf(tsMemoPool()).slice(0, 4), ans = P.map(m => m.a); if (new Set(ans).size < 4) continue;
+    const ext = plShuf([].concat(...P.map(m => m.d)).filter(d => !ans.includes(d))).filter((d, i, a) => a.indexOf(d) === i).slice(0, 2), opts = plShuf(ans.concat(ext));
+    return { t: '🔗 配合題', items: [{ ty: 'match', stems: P.map(m => tsFill(m.q, m.a, true)), opts, a: ans.map(x => opts.indexOf(x)), ans: [], pts: 2.5, P }] };
+  }
+  return tsGTf();
+}
+function tsGOrder() {
+  const O = plPick(TS_ORDER); let show; do { show = plShuf(O.a.map((_, i) => i)); } while (show.every((x, i) => x === i));
+  return { t: '🔢 排序題', items: [{ ty: 'order', stem: O.t, its: O.a, show, ans: [], pts: 10, src: O.src }] };
+}
+function tsGLink() {
+  const L = plPick(TS_LINK); let r; do { r = plShuf([0, 1, 2, 3]); } while (r.every((x, i) => x === i));
+  return { t: '🔀 連連看', items: [{ ty: 'link', stem: L.t, left: L.p.map(p => p[0]), right: r.map(i => L.p[i][1]), a: [0, 1, 2, 3].map(i => r.indexOf(i)), ans: [], pts: 2.5 }] };
+}
+function sMock() {
+  setNav('mock'); drill = null; mock = null;
+  const calcUnits = Object.entries(UNITS).filter(([k]) => !['concept', 'memo'].includes(k)), groups = [];
+  for (const [, u] of plShuf(calcUnits)) {
+    if (groups.length === 4) break;
+    const gs = plShuf(u.gens), it = []; for (const g of gs.concat(gs)) { const x = tsItem(g); if (x) it.push(x); if (it.length === 2) break; }
+    if (it.length === 2) groups.push({ t: `🧮 計算題｜${u.icon} ${u.name}`, calc: true, items: it });
+  }
+  const fill = () => { const it = []; while (it.length < 2) { const x = tsItem('memo'); if (x) it.push(x); } return { t: '✏️ 填空題（法規數值）', items: it }; };
+  while (groups.length < 4) groups.push(fill());
+  groups.push(fill(), tsGTf(), tsGChoice(), tsGMatch(), tsGOrder(), tsGLink());
+  TS = { g: plShuf(groups), i: 0, t0: Date.now(), end: Date.now() + 100 * 60000, sel: null, lk: null, tool: null, draw: null, er: false };
+  clearInterval(tsTick); tsTick = setInterval(() => { if (!TS) return clearInterval(tsTick); const e = document.getElementById('tsT'), left = TS.end - Date.now(); if (left <= 0) { tsEnd(true); return; } if (e) e.textContent = '⏱ 剩 ' + mmss(left); }, 1000);
+  examStart('術科', () => TS ? { left: TS.end - Date.now(), pos: `第 ${TS.i + 1} / 10 題組` } : null); tsShow(); plEv('smock-start', '術科模擬考開始');
+  say('cross', '術科模擬考開始！比照電腦測試：<b>10 題組、每題組 10 分、100 分鐘</b>，有是非、選擇、配合、填空、排序、連連看、計算 7 種題型。右下方有計算機和小畫家，不確定的題組可以先標記。');
+}
+function tsSave() { if (!TS) return; document.querySelectorAll('.tsin').forEach(el => { const x = TS.g[TS.i].items[+el.dataset.j]; if (x) x.ans = el.value.trim(); }); }
+function tsItDone(x) {
+  switch (x.ty) {
+    case 'num': return x.ans !== '';
+    case 'tf': return x.st.every((_, k) => x.ans[k]);
+    case 'sc': return x.ans >= 0;
+    case 'mc': return x.ans.length > 0;
+    case 'match': return x.stems.every((_, k) => x.ans[k] != null);
+    case 'order': return x.its.every((_, k) => x.ans[k] != null);
+    case 'link': return x.left.every((_, k) => x.ans[k] != null);
+  }
+  return false;
+}
+const tsGDone = g => g.items.every(tsItDone);
+const tsLeft = () => TS.g.reduce((n, g) => n + g.items.filter(x => !tsItDone(x)).length, 0);
+function tsOvHtml() { return TS.g.map((g, k) => `<button class="btn ${k === TS.i ? 'pri' : 'ghost'}" style="min-width:48px;padding:6px 10px" onclick="tsJump(${k})">${k + 1}${tsGDone(g) ? '✓' : ''}${g.flag ? '🚩' : ''}</button>`).join(''); }
+const TS_R = {
+  num: (x, j) => `<h3><span>(${j + 1})</span>${x.pts} 分</h3><div class="stem">${x.q.stem}</div><label style="display:flex;gap:8px;align-items:center;margin-top:8px">答：<input class="tsin" data-j="${j}" inputmode="decimal" autocomplete="off" value="${plE(x.ans)}" oninput="tsNumIn(${j},this.value)" placeholder="輸入數值" style="flex:1;min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit">${x.unit ? `<span>${plE(x.unit)}</span>` : ''}</label>`,
+  tf: (x, j) => `<h3><span>(${j + 1})</span>每小題 ${x.pts} 分</h3><p class="tshint">判斷下列敘述是否正確：⭕ 正確、❌ 錯誤</p>${x.st.map((s, k) => `<div class="tstf"><span>${k + 1}. ${plE(s.s)}</span><span class="tsb"><button class="${x.ans[k] === 'O' ? 'on' : ''}" onclick="tsTF(${j},${k},'O')" aria-label="正確">⭕</button><button class="${x.ans[k] === 'X' ? 'on' : ''}" onclick="tsTF(${j},${k},'X')" aria-label="錯誤">❌</button></span></div>`).join('')}`,
+  sc: (x, j) => `<h3><span>(${j + 1})</span>單選・${x.pts} 分</h3><div class="stem">${plE(x.stem)}</div>${x.opts.map((o, k) => `<button class="tsopt${x.ans === k ? ' on' : ''}" onclick="tsSC(${j},${k})"><i class="rd"></i><span>${plE(o)}</span></button>`).join('')}`,
+  mc: (x, j) => `<h3><span>(${j + 1})</span>複選・${x.pts} 分（全對才給分）</h3><div class="stem">${plE(x.stem)}</div>${x.opts.map((o, k) => `<button class="tsopt${x.ans.includes(k) ? ' on' : ''}" onclick="tsMC(${j},${k})"><i class="ck"></i><span>${plE(o)}</span></button>`).join('')}`,
+  match: (x, j) => `<h3><span>(${j + 1})</span>每格 ${x.pts} 分</h3><p class="tshint">先點下方選項、再點空格填入（電腦上也可以直接拖曳）；選項可以重複使用，點已填的空格可清除。</p>${x.stems.map((s, k) => `<div class="tsm">${k + 1}. ${plE(s).replace('＿＿＿', `<button class="slot${x.ans[k] != null ? ' full' : ''}" ondragover="event.preventDefault()" ondrop="tsDrop(event,${j},${k})" onclick="tsSlot(${j},${k})">${x.ans[k] != null ? plE(x.opts[x.ans[k]]) : '　？　'}</button>`)}</div>`).join('')}<div class="pool">${x.opts.map((o, k) => `<button class="chip${TS.sel && TS.sel.j === j && TS.sel.k === k ? ' on' : ''}" draggable="true" ondragstart="event.dataTransfer.setData('text','${k}')" onclick="tsChip(${j},${k})">${plE(o)}</button>`).join('')}</div>`,
+  order: (x, j) => { const used = new Set(x.ans.filter(v => v != null)); return `<h3><span>(${j + 1})</span>${x.pts} 分（全對才給分）</h3><div class="stem">${plE(x.stem)}</div><p class="tshint">依序點選下方項目放進 1、2、3…（電腦上也可以拖曳到格子）；點格子可以取出。</p><ol class="tsord">${x.its.map((_, k) => `<li><button class="slot${x.ans[k] != null ? ' full' : ''}" ondragover="event.preventDefault()" ondrop="tsDrop(event,${j},${k})" onclick="tsOrdSlot(${j},${k})">${x.ans[k] != null ? plE(x.its[x.ans[k]]) : '　'}</button></li>`).join('')}</ol><div class="pool">${x.show.filter(i => !used.has(i)).map(i => `<button class="chip" draggable="true" ondragstart="event.dataTransfer.setData('text','${i}')" onclick="tsOrdPick(${j},${i})">${plE(x.its[i])}</button>`).join('') || '<small>都排好了，可以再檢查一次。</small>'}</div>`; },
+  link: (x, j) => `<h3><span>(${j + 1})</span>每組 ${x.pts} 分</h3><div class="stem">${plE(x.stem)}</div><p class="tshint">先點左邊、再點右邊連成一對；點已連好的左邊可以取消。</p><div class="tslk"><div>${x.left.map((l, k) => `<button class="lk${TS.lk && TS.lk.j === j && TS.lk.k === k ? ' on' : ''}${x.ans[k] != null ? ' full' : ''}" onclick="tsLinkL(${j},${k})"><b>${'ABCD'[k]}</b>${plE(l)}</button>`).join('')}</div><div>${x.right.map((r, k) => { const who = x.ans.indexOf(k); return `<button class="lk${who >= 0 ? ' full' : ''}" onclick="tsLinkR(${j},${k})">${who >= 0 ? `<b>${'ABCD'[who]}</b>` : '<b class="o">○</b>'}${plE(r)}</button>`; }).join('')}</div></div>`,
+};
+const tsRender = (x, j) => `<div class="stage tsit" id="tsit${j}">${TS_R[x.ty](x, j)}</div>`;
+function tsToolHtml(G0) {
+  const t = TS.tool || (G0.calc ? 'calc' : '');
+  return t === 'calc' ? calcBox() : t === 'draw' ? `<div class="tsdraw"><canvas id="tsCv" width="640" height="320"></canvas><div class="row" style="margin-top:6px"><button class="btn ghost" id="tsPen0" onclick="tsPen(0)">✏️ 筆</button><button class="btn ghost" id="tsPen1" onclick="tsPen(1)">🧽 橡皮擦</button><button class="btn ghost" onclick="tsDrawClear()">🗑 清除</button></div><small style="color:var(--mute)">小畫家只當計算草稿，不計分；換題組會保留。</small></div>` : '';
+}
+function tsShow() {
+  const G0 = TS.g[TS.i], done = TS.g.filter(tsGDone).length;
+  $('#app').innerHTML = `<div class="prog"><i style="width:${done * 10}%"></i></div><div class="panel"><div class="badges"><span class="bd lv">第 ${TS.i + 1} / 10 題組（10 分）</span><span class="bd" id="tsT">⏱ 剩 ${mmss(TS.end - Date.now())}</span><span class="bd" id="tsdone">已完成 ${done} / 10</span>${G0.flag ? '<span class="bd" style="background:#ffe3e3">🚩 已標記</span>' : ''}</div>
+  <h2 style="margin:6px 0">${G0.t}</h2>${G0.items.map(tsRender).join('')}
+  <div class="tstools"><button class="btn ghost" onclick="tsTool('calc')">🧮 計算機</button><button class="btn ghost" onclick="tsTool('draw')">🖍 小畫家</button><button class="btn ghost" onclick="tsFlag()">${G0.flag ? '取消標記' : '🚩 標記這題組'}</button></div><div id="tstool">${tsToolHtml(G0)}</div>
+  <div class="row"><button class="btn" onclick="tsGo(-1)" ${TS.i ? '' : 'disabled'}>◀ 上一題組</button><button class="btn pri" onclick="tsGo(1)">${TS.i === 9 ? '交卷 ✔' : '下一題組 ▶'}</button></div>
+  <div style="font-size:13px;color:var(--mute)">作答總覽（✓＝已作答完、🚩＝標記）</div><div class="tsov" id="tsov">${tsOvHtml()}</div>
+  <div class="row"><button class="btn ghost" onclick="tsEnd()">交卷</button><button class="btn ghost" onclick="if(confirm('放棄這次模擬考？')){TS=null;clearInterval(tsTick);examEnd();go('home')}">放棄</button></div></div>`;
+  if ((TS.tool || '') === 'draw') tsDrawInit();
+  window.scrollTo(0, 0);
+}
+function tsIt(j) { return TS.g[TS.i].items[j]; }
+function tsMeta() { const d = document.getElementById('tsdone'), ov = document.getElementById('tsov'); if (d) d.textContent = `已完成 ${TS.g.filter(tsGDone).length} / 10`; if (ov) ov.innerHTML = tsOvHtml(); }
+function tsUpd(j) { const el = document.getElementById('tsit' + j); if (el) el.outerHTML = tsRender(tsIt(j), j); tsMeta(); }
+function tsNumIn(j, v) { const x = tsIt(j); if (x) x.ans = String(v).trim(); tsMeta(); }
+function tsTF(j, k, v) { const x = tsIt(j); x.ans[k] = x.ans[k] === v ? undefined : v; tsUpd(j); }
+function tsSC(j, k) { tsIt(j).ans = k; tsUpd(j); }
+function tsMC(j, k) { const x = tsIt(j), i = x.ans.indexOf(k); if (i >= 0) x.ans.splice(i, 1); else x.ans.push(k); tsUpd(j); }
+function tsChip(j, k) { TS.sel = TS.sel && TS.sel.j === j && TS.sel.k === k ? null : { j, k }; tsUpd(j); }
+function tsSlot(j, k) { const x = tsIt(j); if (TS.sel && TS.sel.j === j) x.ans[k] = TS.sel.k; else if (x.ans[k] != null) x.ans[k] = null; tsUpd(j); }
+function tsDrop(e, j, k) {
+  e.preventDefault(); const v = parseInt(e.dataTransfer.getData('text'), 10), x = tsIt(j); if (isNaN(v)) return;
+  if (x.ty === 'order') { const p = x.ans.indexOf(v); if (p >= 0) x.ans[p] = null; } x.ans[k] = v; tsUpd(j);
+}
+function tsOrdPick(j, i) { const x = tsIt(j); let k = 0; while (x.ans[k] != null) k++; if (k < x.its.length) x.ans[k] = i; tsUpd(j); }
+function tsOrdSlot(j, k) { tsIt(j).ans[k] = null; tsUpd(j); }
+function tsLinkL(j, k) {
+  const x = tsIt(j), me = TS.lk && TS.lk.j === j && TS.lk.k === k;
+  if (x.ans[k] != null && !me) { x.ans[k] = null; TS.lk = null; } else TS.lk = me ? null : { j, k };
+  tsUpd(j);
+}
+function tsLinkR(j, r) {
+  const x = tsIt(j), p = x.ans.indexOf(r);
+  if (!TS.lk || TS.lk.j !== j) { if (p >= 0) { x.ans[p] = null; tsUpd(j); } return; }
+  if (p >= 0) x.ans[p] = null; x.ans[TS.lk.k] = r; TS.lk = null; tsUpd(j);
+}
+function tsTool(t) {
+  const G0 = TS.g[TS.i], cur = TS.tool || (G0.calc ? 'calc' : '');
+  TS.tool = cur === t ? 'none' : t; const el = document.getElementById('tstool'); if (el) el.innerHTML = tsToolHtml(G0);
+  if (TS.tool === 'draw') tsDrawInit(); plEv('smock-tool-' + t, '術科模擬考工具');
+}
+function tsFlag() { const G0 = TS.g[TS.i]; G0.flag = !G0.flag; tsShow(); }
+function tsGo(d) { tsSave(); if (d > 0 && TS.i === 9) return tsEnd(); tsJump(Math.max(0, Math.min(9, TS.i + d))); }
+function tsJump(k) { tsSave(); TS.i = k; TS.sel = null; TS.lk = null; if (TS.tool !== 'draw') TS.tool = null; tsShow(); }
+function tsPen(er) { TS.er = !!er; tsPenUi(); }
+function tsPenUi() { const a = document.getElementById('tsPen0'), b = document.getElementById('tsPen1'); if (a) a.classList.toggle('on', !TS.er); if (b) b.classList.toggle('on', !!TS.er); }
+function tsDrawClear() { TS.draw = null; tsDrawInit(); }
+function tsDrawInit() {
+  const c = document.getElementById('tsCv'); if (!c) return; const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+  if (TS.draw) { const im = new Image(); im.onload = () => g.drawImage(im, 0, 0); im.src = TS.draw; }
+  let on = false, lx = 0, ly = 0;
+  const pos = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height]; };
+  c.onpointerdown = e => { on = true; [lx, ly] = pos(e); try { c.setPointerCapture(e.pointerId); } catch (er) { } };
+  c.onpointermove = e => { if (!on) return; const [x, y] = pos(e); g.strokeStyle = TS.er ? '#fff' : '#14213d'; g.lineWidth = TS.er ? 18 : 2.5; g.lineCap = 'round'; g.beginPath(); g.moveTo(lx, ly); g.lineTo(x, y); g.stroke(); lx = x; ly = y; };
+  c.onpointerup = c.onpointercancel = () => { if (on) { on = false; try { TS.draw = c.toDataURL('image/png'); } catch (er) { } } };
+  tsPenUi();
+}
+function tsOk(x) { const a = tsNum(x.ans); if (a === null) return false; const v = x.v; return Math.abs(a - v) <= Math.max(Math.abs(v) * 0.02, 0.011); }
+function tsPts(x) {
+  switch (x.ty) {
+    case 'num': return tsOk(x) ? x.pts : 0;
+    case 'tf': return x.st.reduce((s, y, k) => s + (x.ans[k] === (y.ok ? 'O' : 'X') ? x.pts : 0), 0);
+    case 'sc': return x.ans === x.a ? x.pts : 0;
+    case 'mc': return x.ans.length === x.a.length && x.a.every(k => x.ans.includes(k)) ? x.pts : 0;
+    case 'match': case 'link': return x.a.reduce((s, y, k) => s + (x.ans[k] === y ? x.pts : 0), 0);
+    case 'order': return x.its.every((_, k) => x.ans[k] === k) ? x.pts : 0;
+  }
+  return 0;
+}
+const tsMax = x => x.ty === 'tf' ? x.st.length * x.pts : x.ty === 'match' ? x.stems.length * x.pts : x.ty === 'link' ? x.left.length * x.pts : x.pts;
+const tsFmt = n => (Math.round(n * 10) / 10).toString();
+function tsRev(x) {
+  const mk = c => `<span class="${c ? 'rk' : 'rx'}">${c ? '✔' : '✘'}</span>`, your = v => v == null || v === '' ? '未作答' : v;
+  switch (x.ty) {
+    case 'num': { const c = tsOk(x), cor = x.q.opts.find(o => o.correct); return `<div class="tsr ${c ? 'g' : 'b'}">${mk(c)} <span>${x.q.stem}</span><div>你的答案：<b>${plE(your(x.ans))}</b>　正確答案：<b>${cor ? cor.text : x.v}</b></div>${x.q.src ? lawCards(x.q.src) : ''}</div>`; }
+    case 'tf': return x.st.map((s, k) => { const c = x.ans[k] === (s.ok ? 'O' : 'X'); return `<div class="tsr ${c ? 'g' : 'b'}">${mk(c)} ${plE(s.s)}<br><small>正確：${s.ok ? '⭕ 正確' : `❌ 錯誤（應為「${plE(s.m.a)}」）`}｜你答：${x.ans[k] === 'O' ? '⭕' : x.ans[k] === 'X' ? '❌' : '未作答'}｜依據：${plE(s.m.src || '')}</small></div>`; }).join('');
+    case 'sc': { const c = x.ans === x.a; return `<div class="tsr ${c ? 'g' : 'b'}">${mk(c)} ${plE(x.stem)}<div>你的答案：<b>${x.ans >= 0 ? plE(x.opts[x.ans]) : '未作答'}</b>　正確答案：<b>${plE(x.opts[x.a])}</b></div>${x.ex ? `<small>${plE(x.ex)}</small>${lawCards(x.ex)}` : ''}</div>`; }
+    case 'mc': { const c = tsPts(x) > 0; return `<div class="tsr ${c ? 'g' : 'b'}">${mk(c)} ${plE(x.stem)}（複選）${x.st.map((s, k) => `<div style="margin:4px 0">${x.ans.includes(k) ? '☑' : '☐'} ${plE(s.s)} — ${s.ok ? '<b class="rk">正確敘述</b>' : `<b class="rx">錯誤</b>（應為「${plE(s.m.a)}」）`}</div>`).join('')}</div>`; }
+    case 'match': return x.stems.map((s, k) => { const c = x.ans[k] === x.a[k]; return `<div class="tsr ${c ? 'g' : 'b'}">${mk(c)} ${plE(s).replace('＿＿＿', `<b>${x.ans[k] != null ? plE(x.opts[x.ans[k]]) : '（未填）'}</b>`)}${c ? '' : `　正確：<b>${plE(x.opts[x.a[k]])}</b>`}<br><small>依據：${plE(x.P[k].src || '')}</small></div>`; }).join('');
+    case 'order': { const c = tsPts(x) > 0; return `<div class="tsr ${c ? 'g' : 'b'}">${mk(c)} ${plE(x.stem)}<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px"><div><small>你的順序</small><ol style="margin:4px 0;padding-left:20px">${x.its.map((_, k) => `<li>${x.ans[k] != null ? plE(x.its[x.ans[k]]) : '（未填）'}</li>`).join('')}</ol></div><div><small>正確順序</small><ol style="margin:4px 0;padding-left:20px">${x.its.map(t => `<li>${plE(t)}</li>`).join('')}</ol></div></div>${x.src ? lawCards(x.src) : ''}</div>`; }
+    case 'link': return x.left.map((l, k) => { const c = x.ans[k] === x.a[k]; return `<div class="tsr ${c ? 'g' : 'b'}">${mk(c)} ${plE(l)} → <b>${x.ans[k] != null ? plE(x.right[x.ans[k]]) : '（未連）'}</b>${c ? '' : `　正確：<b>${plE(x.right[x.a[k]])}</b>`}</div>`; }).join('');
+  }
+  return '';
+}
+function tsEnd(timeout) {
+  if (!TS) return; tsSave();
+  if (!timeout) { const un = tsLeft(); if (un && !confirm(`還有 ${un} 題沒作答完，確定交卷？`)) return; }
+  clearInterval(tsTick); examEnd(); const T = TS; TS = null;
+  let sc = 0; T.g.forEach(g => { g.sc = 0; g.items.forEach(x => { const p = tsPts(x); g.sc += p; sc += p; if (x.ty === 'num') rec(x.q, p > 0, '', { variant: false, drill: false }); }); });
+  sc = Math.round(sc * 10) / 10; const used = Math.min(Date.now() - T.t0, 100 * 60000);
+  const byTy = {}; T.g.forEach(g => g.items.forEach(x => { const k = x.ty === 'num' ? (g.calc ? '計算' : '填空') : { tf: '是非', sc: '單選', mc: '複選', match: '配合', order: '排序', link: '連連看' }[x.ty]; const b = byTy[k] = byTy[k] || [0, 0]; b[0] += tsPts(x); b[1] += tsMax(x); }));
+  $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">✍️ 術科模擬考成績</h1><div class="verdict ${sc >= 60 ? 'ok' : 'ng'}" style="font-size:22px">${tsFmt(sc)} 分　${sc >= 60 ? '✔ 及格' : '✘ 未達 60 分'}</div><p class="sub">${timeout ? '時間到自動交卷。' : ''}作答時間 ${mmss(used)}。複選、排序全對才給分；數值題容許 ±2% 誤差。</p>
+  <table class="txt"><tr><th>題型</th><th>得分</th></tr>${Object.entries(byTy).map(([k, b]) => `<tr><td>${k}</td><td>${tsFmt(b[0])} / ${tsFmt(b[1])}${b[0] < b[1] * 0.6 ? ' <b class="rx">← 要加強</b>' : ''}</td></tr>`).join('')}</table>
+  ${T.g.map((g, k) => `<div class="stage"><h3><span>第 ${k + 1} 題組</span>${g.t}・${tsFmt(g.sc)} / 10 分${g.flag ? ' 🚩' : ''}</h3>${g.items.map(tsRev).join('')}</div>`).join('')}
+  <div class="row"><button class="btn pri" onclick="sMock()">再考一次</button><button class="btn" onclick="go('home')">回首頁</button></div></div>` + sponsor();
+  window.scrollTo(0, 0); plEv('smock-end', '術科模擬考交卷');
+  say(sc >= 60 ? 'clap' : 'pointup', sc >= 60 ? `術科模擬 ${tsFmt(sc)} 分，及格！` : `術科模擬 ${tsFmt(sc)} 分，看上面「要加強」的題型和紅色題目，再練一下。`);
+}
+
+/* ===================== 6. 👩‍🏫 老師出卷・學生掃碼作答 ===================== */
+const TX_SECS = [['s1', '法規'], ['s2', '計畫及管理'], ['s3', '專業課程'], ['c', '共同科目（4 科）']];
+let TEX = null, TX = null;
+const txBase = () => /github\.io$/.test(location.hostname) ? 'https://o4444.github.io/pingan/oshb/' : location.origin + location.pathname.replace(/index\.html$/, '');
+const txApi = () => (typeof gradeApi === 'function' ? gradeApi() : 'https://pingan.mrchenshenhao.workers.dev');
+const txQ = () => { const m = {}; bkAll().forEach(q => { m[q.id] = q; }); return m; };
+async function texHome() {
+  try { await bkLoad(); } catch (e) { alert('題庫載入失敗，請檢查網路'); return; }
+  if (typeof examEnd === 'function') examEnd(); setNav(''); mock = null; drill = null;
+  const nf = Object.keys(plFav()).length, my = PL.get('oshb_tex', []);
+  $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">👩‍🏫 老師出卷・學生掃碼作答</h1>
+  <p class="sub">從官方學科題庫組一份考卷，產生連結和 QR Code。學生用手機掃碼就能作答（免登入、免安裝），交卷自動計分；老師用「成績」看全班分數和每題答錯率。</p>
+  <label class="fld">考卷名稱<input id="txT" maxlength="40" value="職安乙級隨堂測驗"></label>
+  <div class="fld">題目範圍<div class="chips2">${TX_SECS.map(([k, n]) => `<label><input type="checkbox" class="txs" value="${k}" ${k[0] === 's' ? 'checked' : ''}>${n}</label>`).join('')}<label><input type="checkbox" id="txFav" ${nf ? '' : 'disabled'}>⭐ 只用我的收藏（${nf}）</label></div></div>
+  <label class="fld">題數<select id="txN"><option>10</option><option selected>20</option><option>30</option><option>50</option></select></label>
+  <div class="chips2"><label><input type="checkbox" id="txM" checked>含複選題</label><label><input type="checkbox" id="txShow" checked>學生交卷後可以看正確答案</label></div>
+  <div class="row"><button class="btn pri" onclick="texPreview()">下一步：預覽題目 ▶</button></div>
+  ${my.length ? `<h2>我出過的考卷</h2>${my.map(e => `<div class="bkrow"><div><b>${plE(e.title)}</b><small>${e.n} 題・${new Date(e.t).toLocaleDateString('zh-TW')}</small></div><div class="row" style="margin:0;flex-wrap:nowrap"><button class="btn" onclick="texShare('${e.id}')">📱 QR</button><button class="btn" onclick="texResult('${e.id}','${e.key}')">📊 成績</button></div></div>`).join('')}` : ''}
+  <p style="font-size:13px;color:var(--mute)">考卷保存 180 天，每份最多 500 人交卷。成績連結只存在你這台裝置（登入 Google 會同步），請不要分享給學生。</p></div>` + foot();
+  window.scrollTo(0, 0); plEv('tex-open', '老師出卷');
+}
+function texPool(sec, fav, multi) {
+  const f = plFav();
+  return bkAll().filter(q => (fav ? f[q.id] : sec.includes(q.sec[0] === 'c' ? 'c' : q.sec)) && (multi || !q.multi));
+}
+function texPreview() {
+  const sec = [...document.querySelectorAll('.txs:checked')].map(e => e.value), fav = document.getElementById('txFav').checked, multi = document.getElementById('txM').checked;
+  const n = +document.getElementById('txN').value, pool = texPool(sec, fav, multi);
+  if (!pool.length) return alert('請至少選一個題目範圍');
+  TEX = { title: (document.getElementById('txT').value || '').trim().slice(0, 40) || '職安乙級隨堂測驗', show: document.getElementById('txShow').checked, pool, list: plShuf(pool).slice(0, n) };
+  texList();
+}
+function texList() {
+  $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">預覽：${plE(TEX.title)}</h1><p class="sub">共 ${TEX.list.length} 題。不想要的題目按「換一題」。</p>
+  ${TEX.list.map((q, i) => `<div class="txq"><b>${i + 1}.</b><span>${q.multi ? '【複選】' : ''}${plE(q.q)}<br><small style="color:var(--mute)">答案 ${q.ans.split('').map(x => '①②③④'[x - 1]).join('')}｜${q.id}</small></span><button class="btn ghost" style="padding:4px 10px" onclick="texSwap(${i})">換一題</button></div>`).join('')}
+  <div class="row"><button class="btn pri" onclick="texCreate(this)">✅ 建立考卷並產生 QR Code</button><button class="btn ghost" onclick="texHome()">◀ 回上一步</button></div></div>`;
+  window.scrollTo(0, 0);
+}
+function texSwap(i) {
+  const have = new Set(TEX.list.map(q => q.id)), cand = TEX.pool.filter(q => !have.has(q.id));
+  if (!cand.length) return alert('這個範圍沒有其他題目可以換了');
+  TEX.list[i] = plPick(cand); const y = window.scrollY; texList(); window.scrollTo(0, y);
+}
+async function texCreate(b) {
+  if (b) { b.disabled = true; b.textContent = '建立中…'; }
+  try {
+    const r = await fetch(txApi() + '/exam', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: TEX.title, ids: TEX.list.map(q => q.id), ans: TEX.list.map(q => q.ans), show: TEX.show, site: 'oshb' }) });
+    const j = await r.json().catch(() => ({}));
+    if (!j.ok) throw new Error(j.why || j.detail || ('建立失敗（' + r.status + '）'));
+    const my = PL.get('oshb_tex', []); my.unshift({ id: j.id, key: j.key, title: TEX.title, n: TEX.list.length, t: Date.now() }); PL.set('oshb_tex', my.slice(0, 50));
+    plEv('tex-create', '老師建立考卷'); texShare(j.id);
+  } catch (e) { alert(String(e.message || e) + '\n（公司網路可能會擋，請改用手機網路再試）'); if (b) { b.disabled = false; b.textContent = '✅ 建立考卷並產生 QR Code'; } }
+}
+function plQrLib() {
+  if (window.qrcode) return Promise.resolve(window.qrcode);
+  return new Promise((ok, ng) => { const s = document.createElement('script'); s.src = 'qrcode.js?v=1'; /* qrcode-generator 1.4.4（MIT，Kazuhiko Arase），放在站內避免學校網路擋 CDN */ s.onload = () => window.qrcode ? ok(window.qrcode) : ng(); s.onerror = ng; document.head.appendChild(s); });
+}
+function texShare(id) {
+  const e = PL.get('oshb_tex', []).find(x => x.id === id) || { id, title: '考卷', n: '' }, url = txBase() + '?ex=' + id;
+  $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">📱 請學生掃描作答</h1>
+  <div class="qrbox" id="txqr"><b style="font-size:20px">${plE(e.title)}</b><div id="txqrc">QR Code 產生中…</div><div style="font-size:15px;word-break:break-all">${plE(url)}</div><small>學生掃碼→填姓名或座號→作答→交卷自動計分</small></div>
+  <div class="row"><button class="btn pri" onclick="plCopy('${url}',this)">📋 複製作答連結</button><button class="btn" onclick="const q=document.getElementById('txqr');if(q.requestFullscreen)q.requestFullscreen();">📺 全螢幕投影</button>${e.key ? `<button class="btn" onclick="texResult('${id}','${e.key}')">📊 看成績</button>` : ''}</div>
+  <div class="row"><button class="btn ghost" onclick="texHome()">◀ 回出卷首頁</button></div></div>`;
+  plQrLib().then(Q => { const q = Q(0, 'M'); q.addData(url); q.make(); const el = document.getElementById('txqrc'); if (el) el.innerHTML = q.createSvgTag({ cellSize: 8, margin: 2, scalable: true }); }).catch(() => { const el = document.getElementById('txqrc'); if (el) el.textContent = '（QR Code 載入失敗，請直接分享下方連結）'; });
+  window.scrollTo(0, 0);
+}
+function plCopy(v, btn) {
+  const done = () => { if (btn) { const t = btn.textContent; btn.textContent = '✅ 已複製'; setTimeout(() => { btn.textContent = t; }, 1500); } };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(done, () => prompt('請長按複製：', v)); else prompt('請長按複製：', v);
+}
+/* ---- 學生作答 ---- */
+async function texTake(id) {
+  $('#app').innerHTML = '<div class="panel"><p>📝 考卷載入中…</p></div>';
+  try {
+    const [r] = await Promise.all([fetch(txApi() + '/exam?id=' + id), bkLoad()]);
+    const j = await r.json().catch(() => ({}));
+    if (!j.ok) throw new Error(j.why || '找不到這份考卷');
+    const M = txQ(), list = j.ids.map(x => M[x]).filter(Boolean);
+    if (!list.length) throw new Error('考卷題目讀取失敗，請重新整理');
+    TX = { id, title: j.title, show: j.show, list, ans: {}, i: 0, name: '' };
+    let nm = ''; try { nm = localStorage.getItem('oshb_texname') || ''; } catch (e) { }
+    $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">📝 ${plE(j.title)}</h1><p class="sub">共 ${list.length} 題（職安乙級官方學科題庫）。單選 1 分、複選 2 分（全對才給分），換算成 100 分。</p>
+    <label class="fld">姓名或座號（老師看成績用）<input id="txName" maxlength="20" value="${plE(nm)}" placeholder="例如：王小明 或 12 號"></label>
+    <div class="row"><button class="btn pri" onclick="texStart()">開始作答 ▶</button></div><p style="font-size:13px;color:var(--mute)">不用登入、不用安裝。交卷後只會把姓名、分數和答錯題號給老師。</p></div>`;
+    plEv('tex-take', '學生開啟考卷');
+  } catch (e) { $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">😢 打不開考卷</h1><p>${plE(e.message || e)}</p><p>請確認網路，或向老師確認連結是否正確。</p><button class="btn" onclick="history.replaceState(null,'',location.pathname);home()">回首頁自己練</button></div>`; }
+}
+function texStart() {
+  const n = (document.getElementById('txName').value || '').trim().slice(0, 20); if (!n) return alert('請填姓名或座號');
+  TX.name = n; try { localStorage.setItem('oshb_texname', n); } catch (e) { } texShow();
+}
+function texShow() {
+  const q = TX.list[TX.i], p = TX.ans[q.id] || '', nd = Object.values(TX.ans).filter(Boolean).length, N = TX.list.length;
+  $('#app').innerHTML = `<div class="prog"><i style="width:${Math.round(nd / N * 100)}%"></i></div><div class="panel"><div class="badges"><span class="bd lv">${plE(TX.title)}</span><span class="bd">第 ${TX.i + 1} / ${N} 題</span><span class="bd">${q.multi ? '複選（全對才給分）' : '單選'}</span><span class="bd">已答 ${nd}</span></div>
+  <div class="stem">${plE(q.q)}</div><div class="opts">${q.o.map((o, j) => { const n = String(j + 1), on = p.includes(n); return `<button class="opt${on ? ' sel' : ''}" aria-pressed="${on}" onclick="texPick(${j + 1})"><span class="k">${'①②③④'[j]}</span><span>${plE(o)}</span></button>`; }).join('')}</div>
+  <div class="row"><button class="btn" onclick="texGo(-1)" ${TX.i ? '' : 'disabled'}>◀ 上一題</button><button class="btn pri" onclick="texGo(1)">${TX.i === N - 1 ? '檢查後交卷' : '下一題 ▶'}</button></div>
+  <details class="bkgrid"><summary>題號總覽（灰色＝未答）</summary><div>${TX.list.map((x, j) => `<button class="${TX.ans[x.id] ? 'on' : ''}${j === TX.i ? ' cur' : ''}" onclick="TX.i=${j};texShow()">${j + 1}</button>`).join('')}</div></details>
+  <div class="row"><button class="btn yel" onclick="texSubmit()">交卷</button></div></div>`;
+  window.scrollTo(0, 0);
+}
+function texPick(n) {
+  const q = TX.list[TX.i], cur = TX.ans[q.id] || ''; n = String(n);
+  TX.ans[q.id] = q.multi ? (cur.includes(n) ? cur.replace(n, '') : (cur + n).split('').sort().join('')) : n;
+  if (!q.multi && TX.i < TX.list.length - 1) { TX.i++; } texShow();
+}
+function texGo(d) { const N = TX.list.length; if (d > 0 && TX.i === N - 1) return texSubmit(); TX.i = Math.max(0, Math.min(N - 1, TX.i + d)); texShow(); }
+async function texSubmit() {
+  const un = TX.list.filter(q => !TX.ans[q.id]).length;
+  if (!confirm(un ? `還有 ${un} 題沒作答，確定交卷？` : '確定交卷？交卷後就不能修改。')) return;
+  $('#app').innerHTML = '<div class="panel"><p>📤 交卷中…</p></div>';
+  try {
+    const r = await fetch(txApi() + '/exam-submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: TX.id, name: TX.name, picks: TX.ans }) });
+    const j = await r.json().catch(() => ({}));
+    if (!j.ok) throw new Error(j.why || ('交卷失敗（' + r.status + '）'));
+    TX.list.forEach(q => { if (TX.ans[q.id] && j.res && q.id in j.res) bkRec(q, !!j.res[q.id]); });
+    const wrong = TX.list.filter(q => !(j.res && j.res[q.id]));
+    plEv('tex-submit', '學生交卷');
+    $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">✅ 已交卷</h1><div class="stat"><div><b style="color:${j.score >= 60 ? 'var(--ok)' : 'var(--ng)'}">${j.score}</b><small>分</small></div><div><b>${j.right}/${j.n}</b><small>答對題數</small></div></div>
+    <p>${plE(TX.name)}，成績已送給老師。${j.ans ? '' : '老師設定交卷後不公布答案。'}</p>
+    ${j.ans && wrong.length ? `<h2>答錯或未答（${wrong.length} 題）</h2>${wrong.map(q => `<details class="rv"><summary>${q.multi ? '【複選】' : ''}${plE(q.q)}</summary><p>你的答案：${TX.ans[q.id] ? TX.ans[q.id].split('').map(n => '①②③④'[n - 1]).join('') : '未答'}｜正確答案：<b>${String(j.ans[q.id] || '').split('').map(n => '①②③④'[n - 1]).join('')}</b></p><ol style="padding-left:20px">${q.o.map(o => `<li>${plE(o)}</li>`).join('')}</ol></details>`).join('')}` : ''}
+    <div class="panel" style="background:#14213d;color:#fff;margin-top:12px"><b>想考前多練幾題？</b><p style="margin:6px 0">陪考小家教：官方題庫 1,350 題、錯題本、模擬考，免費、免註冊。</p><button class="btn yel" onclick="history.replaceState(null,'',location.pathname);bankHome()">📚 開始練官方題庫</button></div></div>`;
+    TX = null; window.scrollTo(0, 0);
+  } catch (e) { alert(String(e.message || e) + '\n請確認網路後再按一次「交卷」。'); texShow(); }
+}
+/* ---- 老師看成績 ---- */
+async function texResult(id, key) {
+  $('#app').innerHTML = '<div class="panel"><p>📊 成績讀取中…</p></div>';
+  try {
+    const [r] = await Promise.all([fetch(txApi() + '/exam-result?id=' + id + '&key=' + key), bkLoad()]);
+    const j = await r.json().catch(() => ({}));
+    if (!j.ok) throw new Error(j.why || '讀取失敗');
+    const M = txQ(), subs = j.subs || [], n = subs.length, avg = n ? Math.round(subs.reduce((s, x) => s + x.score, 0) / n) : 0, pass = subs.filter(x => x.score >= 60).length;
+    const miss = {}; subs.forEach(s => (s.wrong || []).forEach(q => { miss[q] = (miss[q] || 0) + 1; }));
+    const top = j.ids.map(q => [q, miss[q] || 0]).sort((a, b) => b[1] - a[1]).filter(x => x[1] > 0).slice(0, 10);
+    TEX = Object.assign(TEX || {}, { csv: [['姓名或座號', '分數', '答對', '題數', '交卷時間']].concat(subs.map(s => [s.name, s.score, s.ok, s.n, new Date(s.at).toLocaleString('zh-TW')])), csvName: j.title });
+    $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">📊 ${plE(j.title)}</h1><p class="sub">${j.ids.length} 題・建立於 ${new Date(j.t).toLocaleDateString('zh-TW')}</p>
+    <div class="stat"><div><b>${n}</b><small>交卷人數</small></div><div><b>${avg}</b><small>平均分數</small></div><div><b>${n ? Math.round(pass / n * 100) : 0}%</b><small>及格率（60 分）</small></div></div>
+    <div class="row"><button class="btn" onclick="texResult('${id}','${key}')">🔄 重新整理</button><button class="btn" onclick="texShare('${id}')">📱 顯示 QR</button>${n ? '<button class="btn" onclick="texCsv()">⬇️ 下載成績 CSV</button>' : ''}</div>
+    ${n ? `<h2>成績（高到低）</h2><table class="txt"><tr><th>姓名或座號</th><th>分數</th><th>答對</th><th>交卷時間</th></tr>${subs.slice().sort((a, b) => b.score - a.score).map(s => `<tr><td>${plE(s.name)}</td><td><b style="color:${s.score >= 60 ? 'var(--ok)' : 'var(--ng)'}">${s.score}</b></td><td>${s.ok}/${s.n}</td><td>${new Date(s.at).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' })}</td></tr>`).join('')}</table>` : '<p>還沒有人交卷。請學生掃 QR Code 作答，交卷後按「重新整理」。</p>'}
+    ${top.length ? `<h2>最多人答錯的題目</h2>${top.map(([q, c]) => { const x = M[q]; return `<details class="rv"><summary><b>${Math.round(c / n * 100)}% 答錯</b>（${c} 人）${x ? plE(x.q) : q}</summary>${x ? `<ol style="padding-left:20px">${x.o.map(o => `<li>${plE(o)}</li>`).join('')}</ol><p>正確答案：<b>${x.ans.split('').map(k => '①②③④'[k - 1]).join('')}</b>｜${q}</p>` : ''}</details>`; }).join('')}` : ''}
+    <div class="row"><button class="btn ghost" onclick="texHome()">◀ 回出卷首頁</button></div></div>`;
+    plEv('tex-result', '老師看成績'); window.scrollTo(0, 0);
+  } catch (e) { $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">讀取失敗</h1><p>${plE(e.message || e)}</p><button class="btn" onclick="texHome()">回出卷首頁</button></div>`; }
+}
+function texCsv() {
+  if (!TEX || !TEX.csv) return;
+  const s = '\ufeff' + TEX.csv.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([s], { type: 'text/csv;charset=utf-8' })); a.download = (TEX.csvName || '成績') + '.csv'; a.click();
+}
+/* 網址帶 ?ex=考卷代碼（學生）或 ?exr=代碼.金鑰（老師成績）時，開站直接進去 */
+function plusRoute() {
+  const p = new URLSearchParams(location.search), ex = p.get('ex'), exr = p.get('exr');
+  if (ex && /^[a-z0-9]{8}$/.test(ex)) { texTake(ex); return true; }
+  if (exr && /^[a-z0-9]{8}\.[a-f0-9]{16}$/.test(exr)) { const [i, k] = exr.split('.'); texResult(i, k); return true; }
+  return false;
+}
+
+/* ===================== 題庫首頁加的按鈕、離開確認 ===================== */
+function bankPlus(all, st) {
+  const nu = all.filter(q => !st[q.id]).length, nf = Object.keys(plFav()).length, nn = Object.keys(plNotes()).length;
+  return `<div class="row"><button class="btn" onclick="bkStart('unseen','seq')" ${nu ? '' : 'disabled'}>🌱 只練沒做過的（${nu}）<br><small>每次隨機 20 題</small></button><button class="btn" onclick="bkStart('fav','seq')" ${nf ? '' : 'disabled'}>⭐ 我的收藏（${nf}）</button><button class="btn" onclick="bkStart('note','seq')" ${nn ? '' : 'disabled'}>📝 有筆記（${nn}）</button></div>
+  <label style="display:flex;gap:8px;align-items:center;font-size:14px;margin:6px 0"><input type="checkbox" ${plRecite() ? 'checked' : ''} onchange="plReciteSet(this.checked)">📖 背誦模式：題目直接顯示答案、不計分（考前快速看一輪）</label>
+  <div class="row"><button class="btn ghost" onclick="texHome()">👩‍🏫 老師出卷：學生掃 QR Code 作答、自動計分</button></div>`;
+}
+/* 模擬考進行中要離開：術科提醒不會保存；學科先存檔，之後可以繼續 */
+function plLeaveOk() {
+  if (typeof TS !== 'undefined' && TS) { if (!confirm('術科模擬考還沒交卷，離開就不會保存。確定離開？')) return false; TS = null; clearInterval(tsTick); return true; }
+  if (typeof BKS !== 'undefined' && BKS && BKS.mode === 'mock') { if (typeof bkMockSave === 'function') bkMockSave(); return confirm('學科模擬考還沒交卷。先離開的話，之後可以從「學科模擬考」繼續。確定離開？'); }
+  return true;
+}
+window.addEventListener('beforeunload', e => {
+  let bk = false, ts = false; try { bk = !!(BKS && BKS.mode === 'mock'); ts = !!TS; } catch (er) { }
+  if (bk && typeof bkMockSave === 'function') bkMockSave();
+  if (bk || ts) { e.preventDefault(); e.returnValue = ''; }
+});
+document.addEventListener('visibilitychange', () => { try { if (document.hidden && BKS && BKS.mode === 'mock' && typeof bkMockSave === 'function') bkMockSave(); } catch (er) { } });
