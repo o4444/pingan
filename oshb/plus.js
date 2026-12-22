@@ -414,16 +414,21 @@ async function texHome() {
   try { await bkLoad(); } catch (e) { alert('題庫載入失敗，請檢查網路'); return; }
   if (typeof examEnd === 'function') examEnd(); setNav(''); mock = null; drill = null;
   const nf = Object.keys(plFav()).length, my = PL.get('oshb_tex', []);
-  $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">👩‍🏫 老師出卷・學生掃碼作答</h1>
-  <p class="sub">從官方學科題庫組一份考卷，產生連結和 QR Code。學生用手機掃碼就能作答（免登入、免安裝），交卷自動計分；老師用「成績」看全班分數和每題答錯率。</p>
+  $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">📝 出考卷：老師隨堂考・同學互相挑戰</h1>
+  <p class="sub">從官方學科題庫組一份考卷，產生連結和 QR Code。用手機掃碼就能作答（免登入、免安裝），交卷自動計分。</p>
+  <div class="fld">用途<div class="mkpick"><label><input type="radio" name="txmode" value="t" checked onchange="texMode()"><span>👩‍🏫 老師隨堂測驗（只有出卷人看得到全班成績）</span></label><label><input type="radio" name="txmode" value="b" onchange="texMode()"><span>🏆 同學互相挑戰（交卷後公開排行榜，比誰考得好）</span></label></div></div>
   <label class="fld">考卷名稱<input id="txT" maxlength="40" value="職安乙級隨堂測驗"></label>
   <div class="fld">題目範圍<div class="chips2">${TX_SECS.map(([k, n]) => `<label><input type="checkbox" class="txs" value="${k}" ${k[0] === 's' ? 'checked' : ''}>${n}</label>`).join('')}<label><input type="checkbox" id="txFav" ${nf ? '' : 'disabled'}>⭐ 只用我的收藏（${nf}）</label></div></div>
   <label class="fld">題數<select id="txN"><option>10</option><option selected>20</option><option>30</option><option>50</option></select></label>
   <div class="chips2"><label><input type="checkbox" id="txM" checked>含複選題</label><label><input type="checkbox" id="txShow" checked>學生交卷後可以看正確答案</label></div>
   <div class="row"><button class="btn pri" onclick="texPreview()">下一步：預覽題目 ▶</button></div>
-  ${my.length ? `<h2>我出過的考卷</h2>${my.map(e => `<div class="bkrow"><div><b>${plE(e.title)}</b><small>${e.n} 題・${new Date(e.t).toLocaleDateString('zh-TW')}</small></div><div class="row" style="margin:0;flex-wrap:nowrap"><button class="btn" onclick="texShare('${e.id}')">📱 QR</button><button class="btn" onclick="texResult('${e.id}','${e.key}')">📊 成績</button></div></div>`).join('')}` : ''}
+  ${my.length ? `<h2>我出過的考卷</h2>${my.map(e => `<div class="bkrow"><div><b>${e.board ? '🏆 ' : ''}${plE(e.title)}</b><small>${e.n} 題・${new Date(e.t).toLocaleDateString('zh-TW')}</small></div><div class="row" style="margin:0;flex-wrap:nowrap"><button class="btn" onclick="texShare('${e.id}')">📱 QR</button>${e.board ? `<button class="btn" onclick="texBoard('${e.id}')">🏆 排行</button>` : ''}<button class="btn" onclick="texResult('${e.id}','${e.key}')">📊 成績</button></div></div>`).join('')}` : ''}
   <p style="font-size:13px;color:var(--mute)">考卷保存 180 天，每份最多 500 人交卷。成績連結只存在你這台裝置（登入 Google 會同步），請不要分享給學生。</p></div>` + foot();
   window.scrollTo(0, 0); plEv('tex-open', '老師出卷');
+}
+function texMode() {
+  const b = (document.querySelector('input[name=txmode]:checked') || {}).value === 'b', t = document.getElementById('txT');
+  if (t && /^(職安乙級隨堂測驗|職安乙級挑戰賽)$/.test(t.value)) t.value = b ? '職安乙級挑戰賽' : '職安乙級隨堂測驗';
 }
 function texPool(sec, fav, multi) {
   const f = plFav();
@@ -433,7 +438,8 @@ function texPreview() {
   const sec = [...document.querySelectorAll('.txs:checked')].map(e => e.value), fav = document.getElementById('txFav').checked, multi = document.getElementById('txM').checked;
   const n = +document.getElementById('txN').value, pool = texPool(sec, fav, multi);
   if (!pool.length) return alert('請至少選一個題目範圍');
-  TEX = { title: (document.getElementById('txT').value || '').trim().slice(0, 40) || '職安乙級隨堂測驗', show: document.getElementById('txShow').checked, pool, list: plShuf(pool).slice(0, n) };
+  const board = (document.querySelector('input[name=txmode]:checked') || {}).value === 'b';
+  TEX = { title: (document.getElementById('txT').value || '').trim().slice(0, 40) || (board ? '職安乙級挑戰賽' : '職安乙級隨堂測驗'), show: document.getElementById('txShow').checked, board, pool, list: plShuf(pool).slice(0, n) };
   texList();
 }
 function texList() {
@@ -450,11 +456,11 @@ function texSwap(i) {
 async function texCreate(b) {
   if (b) { b.disabled = true; b.textContent = '建立中…'; }
   try {
-    const r = await fetch(txApi() + '/exam', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: TEX.title, ids: TEX.list.map(q => q.id), ans: TEX.list.map(q => q.ans), show: TEX.show, site: 'oshb' }) });
+    const r = await fetch(txApi() + '/exam', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: TEX.title, ids: TEX.list.map(q => q.id), ans: TEX.list.map(q => q.ans), show: TEX.show, board: !!TEX.board, site: 'oshb' }) });
     const j = await r.json().catch(() => ({}));
     if (!j.ok) throw new Error(j.why || j.detail || ('建立失敗（' + r.status + '）'));
-    const my = PL.get('oshb_tex', []); my.unshift({ id: j.id, key: j.key, title: TEX.title, n: TEX.list.length, t: Date.now() }); PL.set('oshb_tex', my.slice(0, 50));
-    plEv('tex-create', '老師建立考卷'); texShare(j.id);
+    const my = PL.get('oshb_tex', []); my.unshift({ id: j.id, key: j.key, title: TEX.title, n: TEX.list.length, t: Date.now(), board: !!TEX.board }); PL.set('oshb_tex', my.slice(0, 50));
+    plEv(TEX.board ? 'tex-create-board' : 'tex-create', TEX.board ? '建立同學挑戰卷' : '老師建立考卷'); texShare(j.id);
   } catch (e) { alert(String(e.message || e) + '\n（公司網路可能會擋，請改用手機網路再試）'); if (b) { b.disabled = false; b.textContent = '✅ 建立考卷並產生 QR Code'; } }
 }
 function plQrLib() {
@@ -463,12 +469,18 @@ function plQrLib() {
 }
 function texShare(id) {
   const e = PL.get('oshb_tex', []).find(x => x.id === id) || { id, title: '考卷', n: '' }, url = txBase() + '?ex=' + id;
-  $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">📱 請學生掃描作答</h1>
-  <div class="qrbox" id="txqr"><b style="font-size:20px">${plE(e.title)}</b><div id="txqrc">QR Code 產生中…</div><div style="font-size:15px;word-break:break-all">${plE(url)}</div><small>學生掃碼→填姓名或座號→作答→交卷自動計分</small></div>
-  <div class="row"><button class="btn pri" onclick="plCopy('${url}',this)">📋 複製作答連結</button><button class="btn" onclick="const q=document.getElementById('txqr');if(q.requestFullscreen)q.requestFullscreen();">📺 全螢幕投影</button>${e.key ? `<button class="btn" onclick="texResult('${id}','${e.key}')">📊 看成績</button>` : ''}</div>
+  const bd = !!e.board, msg = `我出了一份「${e.title}」，來挑戰看誰分數高！`;
+  $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">${bd ? '🏆 挑戰卷建立好了，找同學來比！' : '📱 請學生掃描作答'}</h1>
+  <div class="qrbox" id="txqr"><b style="font-size:20px">${plE(e.title)}</b><div id="txqrc">QR Code 產生中…</div><div style="font-size:15px;word-break:break-all">${plE(url)}</div><small>${bd ? '掃碼→填暱稱→作答→交卷後看排行榜' : '學生掃碼→填姓名或座號→作答→交卷自動計分'}</small></div>
+  ${bd ? `<div class="row"><button class="btn yel" onclick="texTake('${id}')">✍️ 我也來考</button><button class="btn pri" onclick="plShare(${plE(JSON.stringify(msg))},'${url}',this)">📤 分享給同學</button><button class="btn" onclick="texBoard('${id}')">🏆 排行榜</button></div>` : ''}
+  <div class="row"><button class="btn ${bd ? '' : 'pri'}" onclick="plCopy('${url}',this)">📋 複製作答連結</button><button class="btn" onclick="const q=document.getElementById('txqr');if(q.requestFullscreen)q.requestFullscreen();">📺 全螢幕投影</button>${e.key ? `<button class="btn" onclick="texResult('${id}','${e.key}')">📊 看成績</button>` : ''}</div>
   <div class="row"><button class="btn ghost" onclick="texHome()">◀ 回出卷首頁</button></div></div>`;
   plQrLib().then(Q => { const q = Q(0, 'M'); q.addData(url); q.make(); const el = document.getElementById('txqrc'); if (el) el.innerHTML = q.createSvgTag({ cellSize: 8, margin: 2, scalable: true }); }).catch(() => { const el = document.getElementById('txqrc'); if (el) el.textContent = '（QR Code 載入失敗，請直接分享下方連結）'; });
   window.scrollTo(0, 0);
+}
+function plShare(text, url, btn) {
+  if (navigator.share) { navigator.share({ title: '職安乙級挑戰', text, url }).then(() => plEv('tex-share', '分享挑戰卷'), () => { }); return; }
+  plCopy(text + ' ' + url, btn);
 }
 function plCopy(v, btn) {
   const done = () => { if (btn) { const t = btn.textContent; btn.textContent = '✅ 已複製'; setTimeout(() => { btn.textContent = t; }, 1500); } };
@@ -483,17 +495,18 @@ async function texTake(id) {
     if (!j.ok) throw new Error(j.why || '找不到這份考卷');
     const M = txQ(), list = j.ids.map(x => M[x]).filter(Boolean);
     if (!list.length) throw new Error('考卷題目讀取失敗，請重新整理');
-    TX = { id, title: j.title, show: j.show, list, ans: {}, i: 0, name: '' };
+    TX = { id, title: j.title, show: j.show, board: !!j.board, list, ans: {}, i: 0, name: '' };
     let nm = ''; try { nm = localStorage.getItem('oshb_texname') || ''; } catch (e) { }
     $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">📝 ${plE(j.title)}</h1><p class="sub">共 ${list.length} 題（職安乙級官方學科題庫）。單選 1 分、複選 2 分（全對才給分），換算成 100 分。</p>
-    <label class="fld">姓名或座號（老師看成績用）<input id="txName" maxlength="20" value="${plE(nm)}" placeholder="例如：王小明 或 12 號"></label>
-    <div class="row"><button class="btn pri" onclick="texStart()">開始作答 ▶</button></div><p style="font-size:13px;color:var(--mute)">不用登入、不用安裝。交卷後只會把姓名、分數和答錯題號給老師。</p></div>`;
+    ${j.board ? '<p class="enote">🏆 <b>同學互相挑戰卷</b>：交卷後會公開你填的<b>暱稱</b>、分數和用時（可以用暱稱）。同分比誰快，同一個暱稱只算最好的一次。</p>' : ''}
+    <label class="fld">${j.board ? '暱稱（會顯示在排行榜）' : '姓名或座號（老師看成績用）'}<input id="txName" maxlength="20" value="${plE(nm)}" placeholder="${j.board ? '例如：工安小明' : '例如：王小明 或 12 號'}"></label>
+    <div class="row"><button class="btn pri" onclick="texStart()">開始作答 ▶</button>${j.board ? `<button class="btn" onclick="texBoard('${id}')">🏆 先看排行榜</button>` : ''}</div><p style="font-size:13px;color:var(--mute)">不用登入、不用安裝。${j.board ? '' : '交卷後只會把姓名、分數和答錯題號給老師。'}</p></div>`;
     plEv('tex-take', '學生開啟考卷');
   } catch (e) { $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">😢 打不開考卷</h1><p>${plE(e.message || e)}</p><p>請確認網路，或向老師確認連結是否正確。</p><button class="btn" onclick="history.replaceState(null,'',location.pathname);home()">回首頁自己練</button></div>`; }
 }
 function texStart() {
   const n = (document.getElementById('txName').value || '').trim().slice(0, 20); if (!n) return alert('請填姓名或座號');
-  TX.name = n; try { localStorage.setItem('oshb_texname', n); } catch (e) { } texShow();
+  TX.name = n; TX.t0 = Date.now(); try { localStorage.setItem('oshb_texname', n); } catch (e) { } texShow();
 }
 function texShow() {
   const q = TX.list[TX.i], p = TX.ans[q.id] || '', nd = Object.values(TX.ans).filter(Boolean).length, N = TX.list.length;
@@ -515,18 +528,36 @@ async function texSubmit() {
   if (!confirm(un ? `還有 ${un} 題沒作答，確定交卷？` : '確定交卷？交卷後就不能修改。')) return;
   $('#app').innerHTML = '<div class="panel"><p>📤 交卷中…</p></div>';
   try {
-    const r = await fetch(txApi() + '/exam-submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: TX.id, name: TX.name, picks: TX.ans }) });
+    const r = await fetch(txApi() + '/exam-submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: TX.id, name: TX.name, picks: TX.ans, sec: Math.round((Date.now() - (TX.t0 || Date.now())) / 1000) }) });
     const j = await r.json().catch(() => ({}));
     if (!j.ok) throw new Error(j.why || ('交卷失敗（' + r.status + '）'));
     TX.list.forEach(q => { if (TX.ans[q.id] && j.res && q.id in j.res) bkRec(q, !!j.res[q.id]); });
     const wrong = TX.list.filter(q => !(j.res && j.res[q.id]));
     plEv('tex-submit', '學生交卷');
     $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">✅ 已交卷</h1><div class="stat"><div><b style="color:${j.score >= 60 ? 'var(--ok)' : 'var(--ng)'}">${j.score}</b><small>分</small></div><div><b>${j.right}/${j.n}</b><small>答對題數</small></div></div>
-    <p>${plE(TX.name)}，成績已送給老師。${j.ans ? '' : '老師設定交卷後不公布答案。'}</p>
+    ${j.board ? texBoardHtml(j.board.top, TX.name, j.board) + `<div class="row"><button class="btn yel" onclick="plShare(${plE(JSON.stringify(`我在「${TX.title}」拿到 ${j.score} 分（第 ${j.board.rank} 名），你來挑戰！`))},'${txBase()}?ex=${TX.id}',this)">📤 分享成績、挑戰同學</button><button class="btn" onclick="texTake('${TX.id}')">🔁 再挑戰一次</button></div>` : `<p>${plE(TX.name)}，成績已送給老師。${j.ans ? '' : '老師設定交卷後不公布答案。'}</p>`}
     ${j.ans && wrong.length ? `<h2>答錯或未答（${wrong.length} 題）</h2>${wrong.map(q => `<details class="rv"><summary>${q.multi ? '【複選】' : ''}${plE(q.q)}</summary><p>你的答案：${TX.ans[q.id] ? TX.ans[q.id].split('').map(n => '①②③④'[n - 1]).join('') : '未答'}｜正確答案：<b>${String(j.ans[q.id] || '').split('').map(n => '①②③④'[n - 1]).join('')}</b></p><ol style="padding-left:20px">${q.o.map(o => `<li>${plE(o)}</li>`).join('')}</ol></details>`).join('')}` : ''}
     <div class="panel" style="background:#14213d;color:#fff;margin-top:12px"><b>想考前多練幾題？</b><p style="margin:6px 0">陪考小家教：官方題庫 1,350 題、錯題本、模擬考，免費、免註冊。</p><button class="btn yel" onclick="history.replaceState(null,'',location.pathname);bankHome()">📚 開始練官方題庫</button></div></div>`;
     TX = null; window.scrollTo(0, 0);
   } catch (e) { alert(String(e.message || e) + '\n請確認網路後再按一次「交卷」。'); texShow(); }
+}
+/* ---- 同學互考排行榜 ---- */
+const plMmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+function texBoardHtml(top, me, b) {
+  const medal = i => ['🥇', '🥈', '🥉'][i] || (i + 1);
+  return `${b && b.rank ? `<div class="enote" style="font-size:17px">🏆 你目前是第 <b>${b.rank}</b> 名（共 ${b.players} 人）${b.best != null ? `，最好成績 ${b.best} 分` : ''}</div>` : ''}
+  <table class="txt"><tr><th>名次</th><th>暱稱</th><th>分數</th><th>用時</th></tr>${(top || []).map((x, i) => `<tr${x.name === me ? ' style="background:#fff6d6;font-weight:700"' : ''}><td>${medal(i)}</td><td>${plE(x.name)}</td><td>${x.score}</td><td>${x.sec ? plMmss(x.sec) : '—'}</td></tr>`).join('') || '<tr><td colspan="4">還沒有人交卷，搶第一個！</td></tr>'}</table>`;
+}
+async function texBoard(id) {
+  $('#app').innerHTML = '<div class="panel"><p>🏆 排行榜讀取中…</p></div>';
+  try {
+    const r = await fetch(txApi() + '/exam-board?id=' + id), j = await r.json().catch(() => ({}));
+    if (!j.ok) throw new Error(j.why || '讀取失敗');
+    let me = ''; try { me = localStorage.getItem('oshb_texname') || ''; } catch (e) { }
+    $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">🏆 ${plE(j.title)}</h1><p class="sub">${j.n} 題・${j.players} 人挑戰過。同分比誰快，每個暱稱只算最好的一次。</p>${texBoardHtml(j.top, me)}
+    <div class="row"><button class="btn yel" onclick="texTake('${id}')">✍️ 我要挑戰</button><button class="btn" onclick="texBoard('${id}')">🔄 重新整理</button><button class="btn ghost" onclick="history.replaceState(null,'',location.pathname);home()">回首頁</button></div></div>`;
+    plEv('tex-board', '看挑戰排行榜'); window.scrollTo(0, 0);
+  } catch (e) { $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">讀取失敗</h1><p>${plE(e.message || e)}</p><button class="btn" onclick="home()">回首頁</button></div>`; }
 }
 /* ---- 老師看成績 ---- */
 async function texResult(id, key) {
@@ -566,7 +597,7 @@ function bankPlus(all, st) {
   const nu = all.filter(q => !st[q.id]).length, nf = Object.keys(plFav()).length, nn = Object.keys(plNotes()).length;
   return `<div class="row"><button class="btn" onclick="bkStart('unseen','seq')" ${nu ? '' : 'disabled'}>🌱 只練沒做過的（${nu}）<br><small>每次隨機 20 題</small></button><button class="btn" onclick="bkStart('fav','seq')" ${nf ? '' : 'disabled'}>⭐ 我的收藏（${nf}）</button><button class="btn" onclick="bkStart('note','seq')" ${nn ? '' : 'disabled'}>📝 有筆記（${nn}）</button></div>
   <label style="display:flex;gap:8px;align-items:center;font-size:14px;margin:6px 0"><input type="checkbox" ${plRecite() ? 'checked' : ''} onchange="plReciteSet(this.checked)">📖 背誦模式：題目直接顯示答案、不計分（考前快速看一輪）</label>
-  <div class="row"><button class="btn ghost" onclick="texHome()">👩‍🏫 老師出卷：學生掃 QR Code 作答、自動計分</button></div>`;
+  <div class="row"><button class="btn ghost" onclick="texHome()">📝 出考卷：老師隨堂考・同學互相挑戰（掃 QR 作答、自動計分）</button></div>`;
 }
 /* 模擬考進行中要離開：術科提醒不會保存；學科先存檔，之後可以繼續 */
 function plLeaveOk() {

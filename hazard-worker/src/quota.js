@@ -100,31 +100,45 @@ export class PeQuota extends DurableObject {
   bugs(limit = 300) { return this.sql.exec("SELECT id, at, site, kind, text, contact, page, ctx, url, vw, ua, err, st FROM bug ORDER BY at DESC LIMIT ?", limit).toArray(); }
   bugSet(id, st) { this.sql.exec("UPDATE bug SET st=? WHERE id=?", st, id); return true; }
   /* 👩‍🏫 老師出卷：考卷（含答案，只在伺服器）＋學生交卷紀錄；保存 180 天 */
+  /** 同學互考（2026-12-22）：考卷加 board（公開排行榜）、交卷加 sec（作答秒數，同分比快） */
+  examCols() { if (this._exc) return; this._exc = 1; for (const q of ["ALTER TABLE exam ADD COLUMN board INTEGER DEFAULT 0", "ALTER TABLE exsub ADD COLUMN sec INTEGER"]) { try { this.sql.exec(q); } catch { } } }
+  /** 排行榜：每個名字取最好的一次，分數高、用時短、先交的排前面 */
+  examRank(id) {
+    const rows = this.sql.exec("SELECT name, score, sec, at FROM exsub WHERE eid=? ORDER BY score DESC, COALESCE(sec, 999999) ASC, at ASC LIMIT ?", id, EXAM_SUB_MAX).toArray(), seen = new Set(), top = [];
+    for (const r of rows) { if (seen.has(r.name)) continue; seen.add(r.name); top.push({ name: r.name, score: r.score, sec: r.sec || 0 }); }
+    return top;
+  }
+  examBoard(id) {
+    this.examCols(); const e = this.one("SELECT title, ids, board FROM exam WHERE id=?", id); if (!e || !e.board) return null;
+    const top = this.examRank(id); return { title: e.title, n: JSON.parse(e.ids).length, players: top.length, top: top.slice(0, 50) };
+  }
   examAdd(e) {
-    const now = Date.now();
+    this.examCols(); const now = Date.now();
     if (this.one("SELECT COUNT(*) AS c FROM exam WHERE ip=? AND t>?", e.ip, now - DAY).c >= EXAM_DAY_MAX) return null;
     this.sql.exec("DELETE FROM exam WHERE t<?", now - EXAM_KEEP); this.sql.exec("DELETE FROM exsub WHERE at<?", now - EXAM_KEEP);
     const abc = "abcdefghjkmnpqrstuvwxyz23456789", rnd = (n) => { const b = crypto.getRandomValues(new Uint8Array(n)); return [...b].map((x) => abc[x % abc.length]).join(""); };
     let id = rnd(8); while (this.one("SELECT id FROM exam WHERE id=?", id)) id = rnd(8);
     const k = hex(crypto.getRandomValues(new Uint8Array(8)));
-    this.sql.exec("INSERT INTO exam (id, k, title, ids, ans, show, site, t, ip) VALUES (?,?,?,?,?,?,?,?,?)", id, k, e.title, JSON.stringify(e.ids), JSON.stringify(e.ans), e.show ? 1 : 0, e.site, now, e.ip);
+    this.sql.exec("INSERT INTO exam (id, k, title, ids, ans, show, site, t, ip, board) VALUES (?,?,?,?,?,?,?,?,?,?)", id, k, e.title, JSON.stringify(e.ids), JSON.stringify(e.ans), e.show ? 1 : 0, e.site, now, e.ip, e.board ? 1 : 0);
     return { id, key: k };
   }
   examGet(id) {
-    const r = this.one("SELECT title, ids, show, site, t FROM exam WHERE id=?", id); if (!r) return null;
-    const ids = JSON.parse(r.ids); return { title: r.title, ids, n: ids.length, show: !!r.show, site: r.site };
+    this.examCols(); const r = this.one("SELECT title, ids, show, site, t, board FROM exam WHERE id=?", id); if (!r) return null;
+    const ids = JSON.parse(r.ids); return { title: r.title, ids, n: ids.length, show: !!r.show, site: r.site, board: !!r.board };
   }
-  examSubmit({ id, name, picks, ip }) {
-    const e = this.one("SELECT ids, ans, show FROM exam WHERE id=?", id); if (!e) return { ok: false, why: "找不到這份考卷（可能已過期）", code: 404 };
+  examSubmit({ id, name, picks, ip, sec }) {
+    this.examCols(); const e = this.one("SELECT ids, ans, show, board FROM exam WHERE id=?", id); if (!e) return { ok: false, why: "找不到這份考卷（可能已過期）", code: 404 };
     if (this.one("SELECT COUNT(*) AS c FROM exsub WHERE eid=?", id).c >= EXAM_SUB_MAX) return { ok: false, why: "這份考卷交卷人數已達上限", code: 429 };
     if (this.one("SELECT COUNT(*) AS c FROM exsub WHERE eid=? AND ip=? AND at>?", id, ip, Date.now() - DAY).c >= EXAM_IP_MAX) return { ok: false, why: "同一個網路交卷次數太多，請稍後再試", code: 429 };
     const r = examScore(JSON.parse(e.ids), JSON.parse(e.ans), picks);
-    this.sql.exec("INSERT INTO exsub (eid, at, name, score, ok, n, wrong, ip) VALUES (?,?,?,?,?,?,?,?)", id, Date.now(), name, r.score, r.right, r.n, JSON.stringify(r.wrong), ip);
-    return { ok: true, score: r.score, right: r.right, n: r.n, res: r.res, ans: e.show ? r.ansMap : undefined };
+    this.sql.exec("INSERT INTO exsub (eid, at, name, score, ok, n, wrong, ip, sec) VALUES (?,?,?,?,?,?,?,?,?)", id, Date.now(), name, r.score, r.right, r.n, JSON.stringify(r.wrong), ip, sec || null);
+    const out = { ok: true, score: r.score, right: r.right, n: r.n, res: r.res, ans: e.show ? r.ansMap : undefined };
+    if (e.board) { const top = this.examRank(id); out.board = { players: top.length, rank: top.findIndex((x) => x.name === name) + 1, best: (top.find((x) => x.name === name) || {}).score, top: top.slice(0, 50) }; }
+    return out;
   }
   examResult(id, key) {
     const e = this.one("SELECT k, title, ids, show, t FROM exam WHERE id=?", id); if (!e || !key || e.k !== key) return null;
-    const subs = this.sql.exec("SELECT name, score, ok, n, wrong, at FROM exsub WHERE eid=? ORDER BY at DESC LIMIT ?", id, EXAM_SUB_MAX).toArray().map((x) => ({ name: x.name, score: x.score, ok: x.ok, n: x.n, at: x.at, wrong: JSON.parse(x.wrong || "[]") }));
+    this.examCols(); const subs = this.sql.exec("SELECT name, score, ok, n, wrong, at, sec FROM exsub WHERE eid=? ORDER BY at DESC LIMIT ?", id, EXAM_SUB_MAX).toArray().map((x) => ({ name: x.name, score: x.score, ok: x.ok, n: x.n, at: x.at, sec: x.sec || 0, wrong: JSON.parse(x.wrong || "[]") }));
     return { title: e.title, ids: JSON.parse(e.ids), show: !!e.show, t: e.t, subs };
   }
   reports() { return this.sql.exec("SELECT at, site, exam, round, result, months, feats, text, nick, ok FROM report ORDER BY at DESC LIMIT 500").toArray(); }

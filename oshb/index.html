@@ -2164,7 +2164,7 @@ function home() {
   <button class="ucard dark" onclick="bkMockPick()"><span class="ic">📝</span><b>學科模擬考</b><small>官方格式 80 題・100 分鐘，也能自訂 20／40／60 題・中途離開可續考</small></button>
   <button class="ucard dark" onclick="sMock()"><span class="ic">✍️</span><b>術科模擬考</b><small>電腦化 7 種題型（是非、選擇、配合、填空、排序、連連看、計算）・10 題組・100 分鐘・計算機＋小畫家</small></button>
   <button class="ucard" onclick="startMock()"><span class="ic">⚡</span><b>隨堂小考 10 題</b><small>計算＋觀念選擇題・不限時，快速驗收</small></button>
-  <button class="ucard" onclick="texHome()"><span class="ic">👩‍🏫</span><b>老師出卷</b><small>從官方題庫組卷，學生掃 QR Code 作答、自動計分</small></button></div>`;
+  <button class="ucard" onclick="texHome()"><span class="ic">🏆</span><b>出考卷・同學挑戰</b><small>老師隨堂考，或出一份卷跟同學比分數、看排行榜</small></button></div>`;
   h += sponsor() + foot(); $('#app').innerHTML = h;
   if (wk.length) { const te = topErr(); say('wave', `歡迎回來！你有 <b>${wk.length}</b> 個考點還沒練熟${te ? `，最常犯的是「${te[0]}」` : ''}。先來錯題特訓吧！`, [['🎯 開始錯題特訓', 'startDrill()']]); }
   else if (S.total.n) say('face', `目前沒有待加強的考點，表現不錯！來一回模擬考檢驗看看？`, [['✍️ 術科模擬考', 'sMock()']]);
