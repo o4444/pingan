@@ -117,8 +117,9 @@ html.pg-pro .spon{display:block!important;text-align:center}html.pg-pro .spon>*{
       await push(true); gc('glogin', 'Google 登入');
       return { ok: true, merged: n, devices: j.n };
     },
-    gmount(tries) {
-      const el = document.getElementById('gbtn'); if (!el) { if ((tries || 0) < 20) setTimeout(() => PS.gmount((tries || 0) + 1), 100); return; }
+    gmount(tries, id) {
+      id = id || 'gbtn';
+      const el = document.getElementById(id); if (!el) { if ((tries || 0) < 20) setTimeout(() => PS.gmount((tries || 0) + 1, id), 100); return; }
       if (INAPP) { el.innerHTML = '<span style="font-size:13px;color:#8a5300">⚠️ LINE／FB 內建瀏覽器不能用 Google 登入，請按右上角「⋯」改用 Chrome 或 Safari 開啟</span>'; return; }
       const go = () => { try {
         google.accounts.id.initialize({ client_id: GID, callback: (r) => PS.ui('g', r.credential), ux_mode: 'popup', auto_select: false, itp_support: true });
@@ -128,6 +129,24 @@ html.pg-pro .spon{display:block!important;text-align:center}html.pg-pro .spon>*{
       let sc = document.getElementById('gsi-js');
       if (!sc) { sc = document.createElement('script'); sc.id = 'gsi-js'; sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true; document.head.appendChild(sc); }
       sc.addEventListener('load', go); sc.addEventListener('error', () => { el.textContent = 'Google 登入載入失敗（網路可能擋住了），請改用贊助編號'; });
+    },
+    /** 截圖解鎖成功後（2026-12-22 使用者要求盡量用 Google 登入）：先引導綁定 Google，解鎖碼／支持編號收進「備用」並可一鍵複製 */
+    afterUnlock(j) {
+      const e = (v) => String(v || '').replace(/[<>&"'\\]/g, ''), g = ls.get('sync_g');
+      const top = g ? '<p class="glinkmsg" style="font-size:14px;margin:8px 0;color:#1e7b34">🔗 已綁定 Google 帳號：換手機、平板、電腦用 Google 登入就自動解鎖，學習紀錄也會同步。</p>'
+        : `<div style="margin-top:10px;padding:12px;border-radius:12px;background:#eef4ff;border:2px solid #2459c7"><b style="font-size:17px">👉 下一步（強烈建議）：綁定 Google 帳號</b><p style="font-size:14px;margin:4px 0">綁定後，換手機、平板、電腦只要用 Google 登入就自動解鎖，學習紀錄、錯題也會同步，<b>不用記任何碼</b>。</p><div id="gbtn2" style="min-height:44px"></div><div class="glinkmsg" style="font-size:14px;margin-top:4px"></div></div>`;
+      const it = [];
+      if (j && j.code) it.push(['跨裝置解鎖碼', j.code]);
+      if (j && j.member) it.push(['贊助編號（支持編號）', j.member]);
+      const bk = it.length ? `<details style="margin-top:8px;font-size:14px"><summary style="cursor:pointer;color:#555">沒有 Google 帳號？備用方法（點開）</summary>${it.map(([t, v]) => `<p style="margin:6px 0">${t}：<b style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:18px;letter-spacing:1px">${e(v)}</b> <button type="button" class="btn" style="padding:2px 10px;font-size:13px" onclick="PinganSync.copy(this,'${e(v)}')">📋 複製</button></p>`).join('')}<small style="color:#777">換裝置時在解鎖頁「③」貼上或輸入；建議用複製貼上，避免看錯字。</small></details>` : '';
+      if (!g) setTimeout(() => PS.gmount(0, 'gbtn2'), 0);
+      gc('after-unlock', '解鎖成功引導 Google');
+      return top + bk;
+    },
+    copy(btn, v) {
+      const done = () => { if (btn) { btn.textContent = '✅ 已複製'; setTimeout(() => { btn.textContent = '📋 複製'; }, 1500); } };
+      try { navigator.clipboard.writeText(v).then(done, () => prompt('請長按複製', v)); } catch (e) { prompt('請長按複製', v); }
+      gc('copy-code', '複製備用碼');
     },
     /** 解鎖狀態一行字（贊助會員／免費會員） */
     st() {
@@ -157,7 +176,7 @@ html.pg-pro .spon{display:block!important;text-align:center}html.pg-pro .spon>*{
       if (act === 'g') {
         say('Google 驗證中…'); const r = await PS.glogin(arg);
         if (!r.ok) return say(`<span style="color:#c0392b">${String(r.why || '登入失敗').replace(/[<>&]/g, '')}</span>`);
-        if (r.linked) { say('<span style="color:#1e7b34">✅ 已綁定 Google 帳號，其他裝置可直接用 Google 登入。</span>'); const c = document.getElementById('synccard'); if (c) setTimeout(() => { c.outerHTML = PS.card(); }, 1500); return; }
+        if (r.linked) { say('<span style="color:#1e7b34">✅ 已綁定 Google 帳號，其他裝置可直接用 Google 登入。</span>'); document.querySelectorAll('.glinkmsg').forEach((x) => { x.innerHTML = '<span style="color:#1e7b34">✅ 已綁定 Google 帳號！之後換裝置用 Google 登入就自動解鎖。</span>'; }); const g2 = document.getElementById('gbtn2'); if (g2) g2.innerHTML = ''; const c = document.getElementById('synccard'); if (c) setTimeout(() => { c.outerHTML = PS.card(); }, 1500); return; }
         say(`<span style="color:#1e7b34">✅ 登入成功，${ls.get('sync_pro') === '0' ? '學習紀錄會跟著 Google 帳號走' : '已解鎖並同步學習資料'}。頁面即將重新整理…</span>`); setTimeout(() => location.reload(), 1200); return;
       }
       if (act === 'login') {

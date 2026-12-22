@@ -189,10 +189,13 @@ export class PeQuota extends DurableObject {
   }
   /** 贊助權杖 pro.<亂數>.<簽章>：贊助為永久解鎖，所以沒有到期日 */
   /** 跨裝置解鎖碼的簽章（用自己保存的密鑰，不依賴後台變數） */
-  async codeSig(nonce) {
+  async codeSig(nonce, abc) {
+    abc = abc || "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     const sig = new Uint8Array(await crypto.subtle.sign("HMAC", await this.key(), new TextEncoder().encode("code." + nonce)));
-    return [...sig.slice(0, 6)].map((b) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 32]).join("");
+    return [...sig.slice(0, 6)].map((b) => abc[b % abc.length]).join("");
   }
+  /** 一次算多組（輸入容錯用），abc＝簽章字元表 */
+  async codeSigs(nonces, abc) { const out = []; for (const n of (nonces || []).slice(0, 64)) out.push(await this.codeSig(String(n), abc)); return out; }
 
   async issue() {
     const id = hex(crypto.getRandomValues(new Uint8Array(9)));
