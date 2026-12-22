@@ -3494,7 +3494,7 @@ document.addEventListener('keydown', e => {
   const m = { '1': 0, '2': 1, '3': 2, '4': 3, a: 0, b: 1, c: 2, d: 3 }[e.key.toLowerCase()]; if (m === undefined || !cur) return;
   if (DV || document.querySelector('.bkres,#bkT,.bkgrid,.bkrow')) return; if (mock) mockAns(m); else if (!mock && document.querySelector('.opt:not(:disabled)')) answer(m);
 });
-if (/^#unlock/.test(location.hash)) { const uh = location.hash.split('-'); gcEv('unlock-from-' + (uh[1] || 'other') + (uh[2] === 'sp' || uh[2] === 'wk' ? '-' + uh[2] : ''), '從其他小家教前往贊助'); unlockView(uh[2] === 'sp' ? PGT('spwhy', '💳 贊助後要<b>回到這一頁上傳 Portaly 感謝信截圖</b>（或輸入支持編號），才會開通贊助會員（全系列小家教共用）。請先勾選下方兩項，再按「贊助 200 元解鎖」前往 Portaly。') : uh[2] === 'wk' ? '贊助解鎖後，認真工作模式不限題數，可用更多偽裝樣式（信件、待辦清單、工程進度表）、錯題優先，還能換成你公司的名稱。' : '今天的行車模式免費題數用完了。贊助解鎖後，全系列小家教的行車模式都不限題數。'); } else if (!(typeof plusRoute === 'function' && plusRoute())) home();
+if (/^#unlock/.test(location.hash)) { const uh = location.hash.split('-'); gcEv('unlock-from-' + (uh[1] || 'other') + (/^(sp|wk|ex)$/.test(uh[2]) ? '-' + uh[2] : ''), '從其他小家教前往贊助'); unlockView(uh[2] === 'sp' ? PGT('spwhy', '💳 贊助後要<b>回到這一頁上傳 Portaly 感謝信截圖</b>（或輸入支持編號），才會開通贊助會員（全系列小家教共用）。請先勾選下方兩項，再按「贊助 200 元解鎖」前往 Portaly。') : uh[2] === 'wk' ? '贊助解鎖後，認真工作模式不限題數，可用更多偽裝樣式（信件、待辦清單、工程進度表）、錯題優先，還能換成你公司的名稱。' : uh[2] === 'ex' ? '同學挑戰卷：方案會員不限份數，每天都能出很多份跟同學比。' : '今天的行車模式免費題數用完了。贊助解鎖後，全系列小家教的行車模式都不限題數。'); } else if (!(typeof plusRoute === 'function' && plusRoute())) home();
 
 </script>
 <!-- pingan-tools start -->
