@@ -2484,7 +2484,7 @@ const figUsed = () => { try { return Number(localStorage.getItem('oshb_figv') ||
 const figInc = () => { const n = figUsed() + 1; try { localStorage.setItem('oshb_figv', n); } catch (e) { } return n; };
 function gcEv(k, t) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: 'oshb-' + k, title: t, event: true }); } catch (e) { } }
 let FIG_LAZY = false; const FIGQ = {}; let figSeq = 0;
-const SIZE_MAP = { rail: 'rail', roof: 'roof', ladder: 'ladder', fixladder: 'ladder', height: 'ladder', scaffold: 'plat', plat: 'plat', drop: 'drop', open: 'cover', excav: 'shore', stack: 'stack', ppe: 'life', life: 'life', warn: 'warn', net: 'net', tie: 'tie', tube: 'tube', smgr: 'smgr', slope: 'slope', form: 'form', steel: 'steel', demo: 'demo' };
+const SIZE_MAP = { rail: 'rail', roof: 'roof', ladder: 'ladder', fixladder: 'ladder', height: 'ladder', scaffold: 'plat', plat: 'plat', drop: 'drop', open: 'cover', excav: 'shore', stack: 'stack', ppe: 'life', life: 'life', warn: 'warn', net: 'net', tie: 'tie', tube: 'tube', smgr: 'smgr', slope: 'slope', form: 'form', steel: 'steel', demo: 'demo', risk21: 'n21' };
 function figShow(q) {
   return `<div class="stage"><h3><span>圖解</span>${FIG_T[q.fig]}</h3><div class="figbox">${FIG[q.fig](q.hl)}</div><p class="figsrc">依據：${q.src}｜最後核對日 ${LAW_CHECKED}（法規條文請以全國法規資料庫現行版本為準）</p>${SIZE_MAP[q.fig] ? `<p class="figsrc">📏 <a href="../size/#${SIZE_MAP[q.fig]}" target="_blank" rel="noopener">打開「營造職安尺寸圖解」互動版，看同主題其他數字</a></p>` : ''}${isPro() ? '' : `<p class="fignote">免費圖解解析還剩 <b>${Math.max(0, FIG_FREE - figUsed())}</b> 次，贊助後不限次數。<a href="javascript:void 0" onclick="unlockView()">了解贊助解鎖</a></p>`}</div>`;
 }

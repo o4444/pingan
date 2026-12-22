@@ -9,7 +9,7 @@
 <meta name="description" content="把《營造安全衛生設施標準》的尺寸畫成剖面圖：護欄 90 公分、工作臺 40 公分、開挖 1.5 公尺……點圖上的數字就看到條文、白話說明和現場常見缺失。可遮住數字自我測驗。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="營造職安尺寸圖解｜點數字看條文">
-<meta property="og:description" content="18 張營造安全剖面圖：護欄、護蓋、安全網、施工架、開挖、模板支撐、鋼構、拆除、梯子。點數字看條文與白話。">
+<meta property="og:description" content="19 張營造安全剖面圖：護欄、護蓋、安全網、施工架、開挖、模板支撐、鋼構、拆除、梯子、危險作業通報門檻。點數字看條文與白話。">
 <meta property="og:url" content="https://o4444.github.io/pingan/size/">
 <meta name="twitter:card" content="summary">
 <style>
@@ -71,6 +71,7 @@ svg .lab{fill:var(--mute);font-size:11px}
 .box h3{margin:0 0 4px;font-size:15px}
 .box ul{margin:0;padding-left:20px}
 .tip{background:var(--y);color:#1b1f24;font-weight:800;border-radius:10px;padding:8px 12px;margin:8px 0}
+.n21{margin:10px 0;padding:10px 12px;border-left:4px solid #e8590c;border-radius:8px;background:var(--soft);font-size:15px;line-height:1.7}.n21 a{font-weight:700}
 body.quiz svg .dm:not(.seen) text{visibility:hidden}
 body.quiz svg .dm:not(.seen) rect{fill:#5b6470}
 body.quiz .dims button:not(.seen) b{color:transparent;background:var(--soft);border-radius:6px}
@@ -115,6 +116,7 @@ a{color:var(--b)}
 <ul>
 <li>主要依據：《營造安全衛生設施標準》（勞動部，<a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060014" target="_blank" rel="noopener">全國法規資料庫全文</a>）。</li>
 <li>梯子、上下設備、落物部分條文出自《職業安全衛生設施規則》（<a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060009" target="_blank" rel="noopener">全文</a>），圖上已分別標註。</li>
+<li>危險作業通報門檻出自《職業安全衛生設施規則》第 21 條之 3（115.06.30 增訂，116.01.01 施行）與勞職授字第 1150254327 號公告；丁類門檻出自《危險性工作場所審查及檢查辦法》第 2 條。</li>
 <li>數字依 2026 年 12 月查詢的條文整理。法規會修正，正式判定、教育訓練教材或檢查紀錄請以全國法規資料庫最新條文為準。</li>
 <li>本頁只列條文的重點數字，未列出全部要件與例外；「白話」是幫助理解的說法，不是法律意見。</li>
 <li>圖與文字為平安收工自行繪製撰寫。</li>
@@ -168,8 +170,8 @@ a{color:var(--b)}
 </main>
 <script>
 {
-const LAW={E:'N0060014',F:'N0060009'};
-const lawName={E:'營造標準',F:'設施規則'};
+const LAW={E:'N0060014',F:'N0060009',D:'FL015049'};
+const lawName={E:'營造標準',F:'設施規則',D:'危險性工作場所審查辦法'};
 // ---------- SVG helpers ----------
 const ink='var(--ink)',mute='var(--mute)',Y='#f2b705',O='#e8590c',B='#3b82c4',G='#9aa3ae',SOFT='var(--soft)';
 const L=(x1,y1,x2,y2,c=ink,w=2,ex='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${ex}/>`;
@@ -191,7 +193,7 @@ const SVG=b=>`<svg viewBox="0 0 360 240" xmlns="http://www.w3.org/2000/svg" role
 
 // ---------- 資料 ----------
 // d: 尺寸 {v 顯示值, n 名稱, a [法規代碼, 條號], x 白話}
-const CH=[['all','全部'],['fall','墜落防護'],['scaf','施工架'],['exc','開挖'],['struct','模板・鋼構・拆除'],['misc','物料・梯子']];
+const CH=[['all','全部'],['fall','墜落防護'],['scaf','施工架'],['exc','開挖'],['struct','模板・鋼構・拆除'],['misc','物料・梯子'],['gate','通報門檻']];
 const D=[
 {id:'rail',ch:'fall',i:'🚧',t:'護欄',s:'上欄杆、中欄杆、腳趾板',
  d:{h:{v:'≥90cm',n:'上欄杆高度',a:['E',20],x:'從地板量到上欄杆頂端要 90 公分以上，大約到成人腰部以上。'},
@@ -353,13 +355,32 @@ const D=[
     st:{v:'階梯寬≥56cm、≤60°',n:'工作用階梯',a:['F',29],x:'工作用階梯寬度不小於 56 公分，斜度不大於 60 度，梯級面深度不小於 15 公分。'}},
  tip:'口訣：一點五設梯、合梯七五、頂出六十',
  miss:['合梯騎馬式站在頂端作業','用合梯跨上施工架或樓板','移動梯沒人扶、沒固定'],
- svg:()=>ground(220)+R(10,150,70,70,SOFT,ink)+PL('95,220 70,150',ink,3)+PL('103,220 78,150',ink,3)+dV(20,220,150,'up',88,132)+PL('130,220 165,95 200,220',ink,3)+L(140,185,190,185,G,2)+`<path d="M200 220 A26 26 0 0 0 193 196" fill="none" stroke="${O}" stroke-width="2"/>`+pill(165,75,'a75')+R(330,40,22,180,SOFT,ink)+L(298,20,298,220,ink,3)+L(316,20,316,220,ink,3)+(()=>{let s='';for(let y=40;y<220;y+=18)s+=L(298,y,330,y,ink,1.5);return s})()+`<path d="M292 110 Q262 120 292 130 M292 140 Q262 150 292 160 M292 80 Q262 90 292 100" fill="none" stroke="${G}" stroke-width="2"/>`+L(316,40,352,40,ink,2)+dV(286,40,20,'top',282,10)+dH(232,316,330,'wall',300,232)+pill(140,30,'cage')}
+ svg:()=>ground(220)+R(10,150,70,70,SOFT,ink)+PL('95,220 70,150',ink,3)+PL('103,220 78,150',ink,3)+dV(20,220,150,'up',88,132)+PL('130,220 165,95 200,220',ink,3)+L(140,185,190,185,G,2)+`<path d="M200 220 A26 26 0 0 0 193 196" fill="none" stroke="${O}" stroke-width="2"/>`+pill(165,75,'a75')+R(330,40,22,180,SOFT,ink)+L(298,20,298,220,ink,3)+L(316,20,316,220,ink,3)+(()=>{let s='';for(let y=40;y<220;y+=18)s+=L(298,y,330,y,ink,1.5);return s})()+`<path d="M292 110 Q262 120 292 130 M292 140 Q262 150 292 160 M292 80 Q262 90 292 100" fill="none" stroke="${G}" stroke-width="2"/>`+L(316,40,352,40,ink,2)+dV(286,40,20,'top',282,10)+dH(232,316,330,'wall',300,232)+pill(140,30,'cage')},
+{id:'n21',ch:'gate',i:'📣',t:'危險作業通報門檻',s:'2027/1/1 起，先評估、先通報',
+ d:{form:{v:'高≥7m＋≥100m²',n:'灌漿：模板支撐',a:['F','21-3'],x:'模板支撐高 7 公尺以上，而且面積 100 平方公尺以上，灌漿前要做風險評估並上網通報。兩個數字都達到才算。'},
+    scaf:{v:'高≥50m',n:'施工架組立、拆除',a:['F','21-3'],x:'高 50 公尺以上的施工架，組立要報，拆除也要報。只看高度，不看面積。'},
+    exc:{v:'深≥18m＋≥500m²',n:'開挖與擋土支撐',a:['F','21-3'],x:'開挖深 18 公尺以上，而且面積 500 平方公尺以上：開挖、擋土支撐組立、擋土支撐拆除都算。'},
+    roof:{v:'不限高度',n:'易踏穿屋頂',a:['F','21-3'],x:'石綿板、鐵皮板、瓦、木板、茅草、塑膠等容易踩穿的屋頂，沒有高度門檻。上去修漏水、裝太陽能板都算。'},
+    ding:{v:'丁類：≥330m²',n:'別跟丁類審查搞混',a:['D',2],x:'丁類危險性工作場所的模板支撐是高 7 公尺以上且面積 330 平方公尺以上，作業 30 日前申請審查，合格才能作業。通報看 100 平方公尺，審查看 330 平方公尺，是兩件不同的事。'},
+    keep:{v:'紀錄留 3 年',n:'評估紀錄',a:['F','21-3'],x:'風險評估、預防措施的紀錄要保存 3 年。作業有變更，要重新評估、重新通報。交付承攬且共同作業時，由交付承攬的雇主負責辦理。'}},
+ tip:'口訣：模七一百、架五十、挖十八五百、屋頂不論高',
+ miss:['以為沒到丁類的 330 平方公尺就什麼都不用做','施工架只報組立，拆除忘了報','修鐵皮屋頂的小工程，直接找人上去做','工法、範圍改了，沒有重新評估和通報'],
+ svg:()=>L(180,6,180,212,G,1,'stroke-dasharray="4 4"')+L(8,112,352,112,G,1,'stroke-dasharray="4 4"')
+  +L(12,104,172,104)+[70,92,114,136,158].map(x=>L(x,104,x,42,G,3)).join('')+L(64,72,164,72,G,1.5)+R(62,32,104,10,SOFT,ink)+T(114,27,'模板支撐')+L(52,34,52,104,O,1.5)+pill(76,88,'form')
+  +L(188,104,348,104)+[270,290,310,330].map(x=>L(x,104,x,14,ink,2)).join('')+[26,44,62,80].map(y=>L(270,y,330,y,G,3)).join('')+L(258,14,258,104,O,1.5)+T(222,40,'施工架')+pill(222,60,'scaf')
+  +`<path d="M12 128 L44 128 L44 204 L140 204 L140 128 L172 128" fill="none" stroke="${ink}" stroke-width="2.5"/>`+L(48,122,48,204,ink,3)+L(136,122,136,204,ink,3)+L(48,150,136,150,Y,5)+L(48,176,136,176,Y,5)+T(92,138,'開挖')+pill(92,163,'exc')
+  +L(188,206,348,206)+P('204,170 268,134 332,170','var(--soft)',ink,2.5)+L(212,170,212,206)+L(324,170,324,206)+man(268,134,.4)+T(228,130,'屋頂')+pill(268,190,'roof')
+  +pill(76,226,'ding')+pill(262,226,'keep')}
 ];
 // ---------- 狀態 ----------
 let chSel='all',cur=D[0].id,dimSel=null,quiz=false;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const lawLink=a=>{const [c,n]=a;return `<a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=${LAW[c]}&flno=${n}" target="_blank" rel="noopener">${lawName[c]} 第 ${n} 條</a>`};
+const lawNo=n=>{const [a,b]=String(n).split('-');return `第 ${a} 條`+(b?`之 ${b}`:'')};
+const lawLink=a=>{const [c,n]=a;return `<a href="${LAW[c][0]==='F'?`https://laws.mol.gov.tw/FLAW/FLAWDAT01.aspx?id=${LAW[c]}`:`https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=${LAW[c]}&flno=${n}`}" target="_blank" rel="noopener">${lawName[c]} ${lawNo(n)}</a>`};
+// 危險作業通報（設施規則第 21 條之 3，116.01.01 施行）：相關圖卡加提示，通報圖卡加判定表連結
+const N21S={roof:'易踏穿屋頂作業，不限高度，都要通報',smgr:'高 50 公尺以上，組立和拆除都要通報',shore:'深 18 公尺以上且 500 平方公尺以上要通報',form:'高 7 公尺以上且 100 平方公尺以上，灌漿前要通報'};
+const n21Html=id=>id==='n21'?`<p class="n21"><b>📅 2027 年 1 月 1 日施行。</b>作業前到職安署「危險作業風險評估及通報平台」填報，公告沒有訂提前幾天；部分縣市自訂更早的期限，請再向地方勞檢機構確認。塔式起重機升高拆卸、人字臂起重桿組拆、升降機組裝維修、吊籠、繩索作業、下水道等局限空間清理，也在通報範圍。<br><a href="../method/#d4">📋 用判定表檢查我的工程要不要報</a>｜<a href="https://gazette.nat.gov.tw/EG_FileManager/eguploadpub/eg032237/ch08/type3/gov82/num31/Eg.pdf" target="_blank" rel="noopener">公告原文（PDF）</a></p>`:N21S[id]?`<p class="n21">📣 <b>2027/1/1 起：</b>${N21S[id]}。<a href="#n21" data-go="n21">看通報門檻圖</a></p>`:'';
 const seen=new Set();
 function chips(){$('#chips').innerHTML=CH.map(([k,n])=>`<button class="chip" data-c="${k}" aria-pressed="${k===chSel}">${n}</button>`).join('')}
 function match(it,q){if(!q)return true;q=q.replace(/\s|公分/g,m=>m==='公分'?'cm':'').toLowerCase();const hay=(it.t+it.s+it.tip+Object.values(it.d).map(d=>d.v+d.n+d.x).join('')).replace(/\s|公分/g,m=>m==='公分'?'cm':'').toLowerCase();return hay.includes(q)}
@@ -372,6 +393,7 @@ function detail(){const it=D.find(i=>i.id===cur);CUR=it;dimSel=null;
  <div class="info" id="info"><span class="note">點圖上或下方任一個數字，這裡會顯示條文與白話說明。</span></div>
  <div class="dims">${Object.entries(it.d).map(([k,d])=>`<button data-k="${k}" class="${seen.has(it.id+k)?'seen':''}"><span>${d.n}</span><b>${esc(d.v)}</b></button>`).join('')}</div>
  <div class="tip">💡 ${it.tip}</div>
+ ${n21Html(it.id)}
  <p class="noprint" style="margin:6px 0"><a href="../oshb/" target="_blank" rel="noopener">📝 背起來了嗎？到「職安乙級陪考小家教」的法規數據背誦題考一考</a></p>
  <div class="box"><h3>⚠️ 現場常見缺失</h3><ul>${it.miss.map(m=>`<li>${m}</li>`).join('')}</ul></div>`;
  $('#detail').querySelectorAll('svg .dm').forEach(g=>{if(seen.has(it.id+g.dataset.k))g.classList.add('seen')});
