@@ -162,6 +162,17 @@ th{background:#f1f2f6}
 .skt:hover{border-color:var(--ink)}
 .ska{display:block;font-weight:900;font-size:15px}.skn{display:block;font-size:13px;color:var(--blue);font-weight:700}
 @media(max-width:520px){.skl{grid-template-columns:1fr}}
+.mate{margin:6px 0 0;color:#e5e9f2;font-size:14px}.persona .mate b{display:inline;font-size:15px;color:var(--hi);line-height:inherit}
+.frb{background:var(--okbg);border:2px solid #9fd8b4;border-radius:14px;padding:12px 14px;margin:4px 0 12px}
+.cmp2{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:14px;margin:12px 0}
+.cmp2 p{margin:6px 0}
+.vs2{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;margin:8px 0;text-align:center}
+.vs2>div{background:var(--bluebg);border-radius:10px;padding:8px}.vs2 small{display:block;color:var(--mute)}.vs2 b{display:block}.vs2 span{font-size:13px;color:var(--ink2)}
+.vs2 i{font-style:normal;font-weight:900;background:#ff6b5b;color:#fff;border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center}
+.tkb{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+.tk{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px dashed var(--line);cursor:pointer}
+.tk input{width:20px;height:20px;margin-top:3px;flex:none;accent-color:#1f8a4c}
+.tk.done span{color:var(--mute);text-decoration:line-through}.tk a{color:var(--blue);font-size:13px}
 .verdict{font-size:20px;font-weight:900;color:var(--ink);background:var(--hi2);border-left:6px solid var(--hi);padding:8px 12px;border-radius:8px;margin:4px 0 8px}
 .idx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;font-size:14px}
 .idx div{display:flex;justify-content:space-between;gap:6px;border-bottom:1px dashed var(--line);padding:3px 0}
@@ -370,7 +381,7 @@ function go(v,arg){view=v;
 
 function chips(g){return KEYS.filter(k=>T[k].g===g).map(k=>`<button class="chip" onclick="go('all','${k}')">${T[k].e} ${T[k].n}</button>`).join('')}
 function home(){setNav('home');const prev=load();
- $('#app').innerHTML=`<section class="hero"><span class="htag">免費工安職涯測驗・10 題・2 分鐘</span>
+ $('#app').innerHTML=`${friendBanner()}<section class="hero"><span class="htag">免費工安職涯測驗・10 題・2 分鐘</span>
  <h1>同樣叫工安，<br>薪水差 <em class="y">2 倍</em>，<br>半夜電話差 <em class="r">4 顆星</em></h1>
  <p>10 題測出你的<b>工安人格</b>，再告訴你最適合哪一種工安、薪水多少、要考什麼證。</p>
  <div class="stk">${PER.map(p=>`<a href="#dex" class="sk">${p.e} ${p.n}</a>`).join('')}</div>
@@ -525,9 +536,11 @@ function card(k,p,rank,a){const t=T[k],w=a?warns(k,a):[],r=a?reasons(k,a):[];
 
 function result(){setNav('quiz');if(!A||A.length!==Q.length){go('quiz');return}
  const s=score(A),top=s.slice(0,3),rest=s.slice(3);
- const pe=persona(A);$('#app').innerHTML=`<div class="persona pop"><span>你的工安人格</span><b>${pe.e} ${pe.n}</b><i class="pq">「${QUIP[pe.id]}」</i><p>${pe.d}</p><a href="#shareh" class="btn yel" style="margin-top:10px">📷 分享我的人格圖卡</a></div>
+ const pe=persona(A);$('#app').innerHTML=`<div class="persona pop"><span>你的工安人格</span><b>${pe.e} ${pe.n}</b><i class="pq">「${QUIP[pe.id]}」</i><p>${pe.d}</p>${mateLine(pe)}<div class="row" style="margin-top:10px"><a href="#shareh" class="btn yel">📷 分享我的人格圖卡</a><button class="btn inv ghost" onclick="copyCmp()">🤝 找朋友比一比</button></div></div>
+ ${compareBox()}
  <div class="pod">${top.map((x,i)=>`<a href="#c-${x.k}" class="pd p${i}"><span>${['🥇','🥈','🥉'][i]}</span><b>${T[x.k].e} ${sn(x.k)}</b><em>${x.p}%</em></a>`).join('')}</div>
  ${skillBox(top[0].k,true)}
+ ${taskBox(top[0].k)}
  <h1>你的工安起點：${T[top[0].k].e} ${T[top[0].k].n}</h1>
  <p class="sub">下面是契合度最高的三種，點開每一項可以看難處、網路說法和入門步驟。</p>
  ${play(true,top[0].k)}
@@ -540,6 +553,7 @@ function result(){setNav('quiz');if(!A||A.length!==Q.length){go('quiz');return}
  <button class="btn yel" onclick="shareImg()">📷 分享圖卡（LINE／IG／FB）</button>
  <button class="btn" onclick="fbLink()">🔗 FB 連結貼文</button>
  <button class="btn ghost" onclick="dlImg()">⬇️ 下載圖卡</button>
+ <button class="btn" onclick="copyCmp()">🤝 複製「跟我比一比」連結</button>
  <button class="btn ghost" onclick="copyTxt(true)">📋 複製介紹文字＋網址</button>
  <p class="note">手機按「分享圖卡」會開系統分享選單，直接附上圖片；介紹文字會先複製好，貼文時長按貼上即可。Facebook 不允許網站預填文字，電腦版會改成下載圖卡＋複製文字。</p></div></div>
  <p class="note">契合度是依你的答案計算的相對分數；答案跟某類工作的條件衝突時（例如只接受常日班、但該類常要輪班），每項扣 15%。只是起點建議，不代表能力或錄取機會。</p>
@@ -547,7 +561,42 @@ function result(){setNav('quiz');if(!A||A.length!==Q.length){go('quiz');return}
  ${sponsor()}${foot()}`;drawCard()}
 
 const SHURL='https://o4444.github.io/pingan/career/',QRIMG='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASgAAAEoAQAAAADDfFG0AAABQUlEQVR42u2aWw7DIAwEV73/nWka8APxCJ+tOlQVEfHXyCxrE5WTIaKIIoqo74xSHdd8r9zPsXqNl07GP0Qp0MrofbgprcJr4KWK6J5LTjR4bXjJppZs8HrkZbpFfh3ol0u+SRj6Nedl52P/43xc8ErmQi27+hfwGvajQZKpfXtLfs3yq6Hq3WphP6706wbVnkpaJb9W+VXcp1YFK8m5wmvQr7AQcl8htxrwmuuXsmqhXxv/VbzEllfb4VrhNfp7Kx9jDtGH10TvTbwqOzsw0a95vR2ClfWL/FrWQ55aIWTmyuA17MeOWE8RXtP+hB2H1I/n/Qkrua1zSD301P9SdCnorx7cD0VLOt0YwWvVv7daO6UcvDb3acWp2QL7ccsrWCl6h/Ba6Zf/46CE1/5+yFoVUUPCa+G/+PKGKKKI+qGoN9CyqohZyC8FAAAAAElFTkSuQmCC';let SHFILE=null,SHURLIMG='';
-function shText(){const t=T[score(A)[0].k];return `我在平安收工「工安入門建議」測出我是「${persona(A).n}」，最適合的工安起點是：${t.e} ${t.n}——「${EXT[score(A)[0].k].v}」！你適合當哪一種工安？10 題 2 分鐘測測看 👉 ${SHURL}`}
+
+/* ===== 新功能：跟朋友比一比、入行任務清單、最佳拍檔 ===== */
+const enc=a=>a.join('');
+function dec(c){if(!/^\d+$/.test(c||'')||c.length!==Q.length)return null;const a=[...c].map(Number);return a.every((x,i)=>x<Q[i].o.length)?a:null}
+let FA=null;try{const m=location.hash.match(/^#r(\d+)$/);if(m)FA=dec(m[1]);if(FA)localStorage.setItem('pa_friend',enc(FA));else FA=dec(localStorage.getItem('pa_friend'))}catch(e){}
+const cmpUrl=()=>SHURL+'#r'+enc(A);
+const MATE={iron:['peace','你負責喊停，他負責讓師傅願意停'],teach:['field','你講得出道理，他帶得出現場案例'],global:['rule','你對總部，他把制度在現場落實'],tech:['field','你懂製程原理，他知道現場怎麼做'],grind:['civil','你衝刺，他提醒你表單和休息'],field:['rule','你跑現場，他把紀錄留好'],rule:['iron','你寫程序，他敢在現場執行'],civil:['grind','你守穩定，他幫你衝效率'],goat:['iron','他教你說「不」，你幫他收拾溝通'],peace:['iron','你溝通、他堅持，紅白臉剛好']};
+function mateLine(pe){const m=MATE[pe.id];if(!m)return '';const x=PER.find(p=>p.id===m[0]);return `<p class="mate">💞 最佳工地拍檔：<b>${x.e} ${x.n}</b>（${m[1]}）</p>`}
+function friendBanner(){if(!FA)return '';const fp=persona(FA),ft=score(FA)[0].k;
+ return `<div class="frb">🤝 你的朋友測出 <b>${fp.e} ${fp.n}</b>，最適合 <b>${T[ft].e} ${sn(ft)}</b>。<br>換你測，測完會自動跟他比一比！<div class="row" style="margin-top:8px"><button class="btn yel" onclick="go('quiz')">📝 我也來測</button><button class="btn ghost" onclick="clearFriend()">不用比</button></div></div>`}
+function clearFriend(){FA=null;try{localStorage.removeItem('pa_friend');history.replaceState(null,'',location.pathname)}catch(e){}home()}
+function compareBox(){if(!FA)return '';const mp=persona(A),fp=persona(FA),ms=score(A),fs=score(FA);
+ const both=KEYS.map(k=>({k,v:Math.min(ms.find(x=>x.k===k).p,fs.find(x=>x.k===k).p)})).sort((a,b)=>b.v-a.v)[0];
+ const same=Q.filter((_,i)=>A[i]===FA[i]).length;
+ const mate=MATE[mp.id]&&MATE[mp.id][0]===fp.id;
+ return `<div class="cmp2"><b>🤝 你 vs 朋友</b><div class="vs2"><div><small>你</small><b>${mp.e} ${mp.n}</b><span>${T[ms[0].k].e} ${sn(ms[0].k)} ${ms[0].p}%</span></div><i>VS</i><div><small>朋友</small><b>${fp.e} ${fp.n}</b><span>${T[fs[0].k].e} ${sn(fs[0].k)} ${fs[0].p}%</span></div></div>
+ <p>📊 10 題裡有 <b>${same}</b> 題選得一樣，${same>=7?'根本是同一種人！':same>=4?'有點像又不太像。':'幾乎是相反的兩種工安。'}</p>
+ <p>🏗️ 你們最適合一起去：<b>${T[both.k].e} ${T[both.k].n}</b>（兩人都有 ${both.v}%）</p>
+ ${mate?'<p>💞 你們剛好是<b>最佳工地拍檔</b>組合！</p>':''}
+ <button class="btn ghost" onclick="clearFriend();go('res')">清除朋友結果</button></div>`}
+function copyCmp(){const s='我測出「'+persona(A).n+'」，你是哪一型？點這個連結測完會自動跟我比一比 👉 '+cmpUrl();try{navigator.clipboard.writeText(s).then(()=>toast('已複製比較連結，貼給朋友吧'),()=>toast(s))}catch(e){toast(s)}}
+/* 入行任務清單 */
+function tasks(k){const t=T[k],L=[];
+ (t.must||[]).forEach(c=>L.push(['取得「'+c+'」',null]));
+ (SK[k]||[]).slice(0,3).forEach(([a,tl])=>L.push(['用「'+TL[tl][1]+'」練習：'+a,TURL(tl)]));
+ (t.start||[]).slice(0,2).forEach(x=>L.push([x,null]));
+ L.push(['在 104 收藏 3 個「'+sn(k)+'」職缺，看看要求',JOB(EXT[k].jobs[0][1])]);
+ L.push(['到平安收工遊戲體驗一日「'+sn(k)+'」工安','https://o4444.github.io/pingan/']);
+ return L}
+function tkGet(k){try{return JSON.parse(localStorage.getItem('pa_tk_'+k)||'[]')}catch(e){return []}}
+function tkSet(k,v){try{localStorage.setItem('pa_tk_'+k,JSON.stringify(v))}catch(e){}}
+function taskBox(k){const L=tasks(k),d=tkGet(k),n=L.filter((_,i)=>d.includes(i)).length,pc=Math.round(n/L.length*100);
+ return `<div class="tkb" id="tk-${k}"><b>✅ 我的入行任務清單：${sn(k)}</b><div class="prog" style="margin:8px 0"><i style="width:${pc}%"></i></div><p class="note" style="margin:0 0 6px">完成 ${n}／${L.length}（${pc}%）${pc===100?'　🎉 入行準備完成，可以開始投履歷了！':''}　勾選會記在這台裝置</p>
+ ${L.map(([x,u],i)=>`<label class="tk${d.includes(i)?' done':''}"><input type="checkbox" ${d.includes(i)?'checked':''} onchange="tkToggle('${k}',${i})"><span>${x}${u?` <a href="${u}" target="_blank" rel="noopener">前往 ↗</a>`:''}</span></label>`).join('')}</div>`}
+function tkToggle(k,i){let d=tkGet(k);d=d.includes(i)?d.filter(x=>x!==i):[...d,i];tkSet(k,d);const el=document.getElementById('tk-'+k);if(el)el.outerHTML=taskBox(k)}
+function shText(){const t=T[score(A)[0].k];return `我在平安收工「工安入門建議」測出我是「${persona(A).n}」，最適合的工安起點是：${t.e} ${t.n}——「${EXT[score(A)[0].k].v}」！你適合當哪一種工安？10 題 2 分鐘測測看，測完還能跟我比一比 👉 ${cmpUrl()}`}
 function inApp(){const u=navigator.userAgent||'';return /FBAN|FBAV|FB_IAB|Instagram|Line\//i.test(u)}
 function wrapTxt(c,t,x,y,w,lh,max){let line='',n=0;for(const ch of t){if(c.measureText(line+ch).width>w){c.fillText(line,x,y+n*lh);line=ch;if(++n>=max-1){}}else line+=ch}c.fillText(line,x,y+n*lh);return n+1}
 async function drawCard(){const s=score(A),top=s.slice(0,3),t=T[top[0].k];
@@ -578,7 +627,7 @@ function dlImg(){if(!SHURLIMG)return;const a=document.createElement('a');a.href=
 function shareImg(){if(!SHFILE){toast('圖卡產生中，請再按一次');return}copyTxt(false);
  if(navigator.canShare&&navigator.canShare({files:[SHFILE]})){navigator.share({files:[SHFILE]}).then(()=>toast('介紹文字已複製，貼文時長按貼上')).catch(e=>{if(e&&e.name!=='AbortError'){toast('分享失敗（'+e.name+'），已改為下載圖卡');dlImg()}})}
  else{dlImg();toast('已下載圖卡並複製介紹文字，到 FB／LINE 貼文時加入圖片、貼上文字')}}
-function fbLink(){copyTxt(false);window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(SHURL),'_blank','noopener');toast('介紹文字已複製，可貼在 FB 貼文裡')}
+function fbLink(){copyTxt(false);window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(cmpUrl()),'_blank','noopener');toast('介紹文字已複製，可貼在 FB 貼文裡')}
 function share(){const t=T[score(A)[0].k],txt=`我在平安收工「工安入門建議」測出我是「${persona(A).n}」，最適合的工安起點是：${t.e} ${t.n}——「${EXT[score(A)[0].k].v}」！你呢？`,url='https://o4444.github.io/pingan/career/';
  if(navigator.share){navigator.share({title:'平安收工・你適合當哪一種工安？',text:txt,url}).catch(()=>{})}
  else{const s=txt+' '+url;try{navigator.clipboard.writeText(s).then(()=>toast('已複製分享文字'),()=>toast(s))}catch(e){toast(s)}}}
