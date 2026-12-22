@@ -130,12 +130,14 @@ footer.ft{max-width:1080px;margin:0 auto;padding:6px 12px 10px;color:var(--mute)
 @media (prefers-reduced-motion:reduce){#stage *{animation:none!important}}
 /* print */
 .ckr{border-bottom:1px dashed var(--line);padding:8px 0}.ckt{font-size:15px}.ckb{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.ckbtn{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;min-height:40px;padding:4px 12px;font:600 14px "Noto Sans TC",sans-serif;cursor:pointer}.ckbtn.ok.on{background:#2b8a3e;border-color:#2b8a3e;color:#fff}.ckbtn.ng.on{background:#c92a2a;border-color:#c92a2a;color:#fff}.ckbtn.na.on{background:#868e96;border-color:#868e96;color:#fff}
-#hzPrint,#jhaPrint,#chkPrint{display:none}
+#hzPrint,#jhaPrint,#chkPrint,#tbmPrint{display:none}
 @media print{
  header,nav,#pinganTools,#pinganFbCard,footer.ft,section.tab{display:none!important}
  body.ph #hzPrint{display:block}
  body.pj #jhaPrint{display:block}
  body.pc #chkPrint{display:block}
+ body.pt #tbmPrint{display:block}
+ #tbmPrint{font-size:10pt;color:#000}#tbmPrint table{font-size:10pt;width:100%}#tbmPrint th,#tbmPrint td{border:1px solid #444;padding:6px 4px}
  #chkPrint{font-size:10pt;color:#000}#chkPrint table{font-size:9pt}#chkPrint th,#chkPrint td{border:1px solid #444;padding:3px 4px}
  #jhaPrint{font-size:10pt;color:#000}#jhaPrint table{font-size:9pt}#jhaPrint th,#jhaPrint td{border:1px solid #444;padding:3px 4px}
  #hzPrint{font-size:10pt;color:#000}
@@ -155,7 +157,7 @@ footer.ft{max-width:1080px;margin:0 auto;padding:6px 12px 10px;color:var(--mute)
 <button role="tab" data-t="judge">🧭 甲乙丙判定</button>
 <button role="tab" data-t="psa">🧪 評估流程與 PSM</button>
 <button role="tab" data-t="hazop">📝 HazOp 練習表</button>
-<button role="tab" data-t="jha">🧾 JHA／檢查表</button>
+<button role="tab" data-t="jha">🧾 JHA／檢查表／TBM</button>
 <button role="tab" data-t="cases">⚠️ 台灣事故案例</button>
 <button role="tab" data-t="src">📚 法規與來源</button>
 </div></nav>
@@ -323,6 +325,18 @@ footer.ft{max-width:1080px;margin:0 auto;padding:6px 12px 10px;color:var(--mute)
 <div id="ckBox"></div>
 <p class="sm mute">※ 教學與現場輔助紀錄，不取代法定自動檢查、作業檢點及作業許可。</p>
 </div>
+<div class="card" id="tbmCard">
+<h2>📣 TBM／危害告知</h2>
+<p class="sm">依上面的 JHA 草稿自動產生晨會要講的內容，可以直接念、複製貼到 LINE 群組，或印出來當簽到表。</p>
+<div class="grid2">
+<div><label class="sm mute">緊急通報電話／對象</label><input id="tbP" style="width:100%" placeholder="例：中控室 分機 123"></div>
+<div><label class="sm mute">緊急集合點</label><input id="tbA" style="width:100%" placeholder="例：大門口警衛室前"></div>
+<div><label class="sm mute">主持人</label><input id="tbH" style="width:100%"></div>
+</div>
+<div class="row" style="margin-top:10px"><button class="btn" id="tbSay" type="button">🔊 朗讀</button><button class="btn" id="tbCopy" type="button">📋 複製文字</button><button class="btn" id="tbPrint" type="button">🖨 列印（含簽到表）</button></div>
+<pre id="tbTxt" style="white-space:pre-wrap;font:15px/1.7 'Noto Sans TC',sans-serif;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0 0"></pre>
+</div>
+
 
 </section>
 
@@ -341,8 +355,8 @@ footer.ft{max-width:1080px;margin:0 auto;padding:6px 12px 10px;color:var(--mute)
 </div>
 </section>
 </main>
-<div id="hzPrint"></div><div id="jhaPrint"></div><div id="chkPrint"></div>
-<footer class="ft">化工製程安全圖解 v1.3（2026-12-01）・平安收工 製作</footer>
+<div id="hzPrint"></div><div id="jhaPrint"></div><div id="chkPrint"></div><div id="tbmPrint"></div>
+<footer class="ft">化工製程安全圖解 v1.4（2026-12-01）・平安收工 製作</footer>
 <!-- pingan-tools start -->
 <style>
 #pinganTools{box-sizing:border-box;max-width:560px;margin:28px auto 0;padding:16px 18px;border-radius:14px;background:#fff;border:1px solid #d8dee6;box-shadow:0 2px 10px rgba(0,0,0,.08);font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#1f2933;line-height:1.5;position:relative;z-index:1;clear:both;text-align:left}
@@ -836,6 +850,30 @@ let cc=0;$('#ckClr').onclick=()=>{if(!cc){cc=1;$('#ckClr').textContent='再按�
 $('#ckPrint').onclick=()=>{const o=J.cinfo,L={ok:'合格',ng:'不合格',na:'不適用'};const tb=(t,rows)=>`<h3 style="margin:8px 0 4px">${esc(t)}</h3><table><tr><th style="width:4%">#</th><th>檢查項目</th><th style="width:9%">結果</th><th style="width:28%">改善方式</th></tr>${rows.map(([k,x],i)=>`<tr><td>${i+1}</td><td>${esc(x)}</td><td>${L[J.chk[k]]||'□合格 □不合格 □不適用'}</td><td>${esc(J.chk[k]==='ng'?J.cnote[k]||'':'')}</td></tr>`).join('')}</table>`;
 $('#chkPrint').innerHTML=`<h2 style="margin:0 0 4px">作業前安全檢查表</h2><p style="margin:0 0 6px">作業名稱：${esc(J.info.n||'＿＿＿＿')}　檢查時間：${esc(o.t||'＿＿＿＿')}　天候／通風：${esc(o.w||'＿＿＿＿')}　檢查人：${esc(o.i||'＿＿＿＿')}　作業主管：${esc(o.s||'＿＿＿＿')}</p>`+tb('共通項目',CK_G.map((t,i)=>['g'+i,t]))+ckItems().map(([p,it])=>tb(p.n,it.map((x,i)=>[p.id+'-'+i,x[0]]))).join('')+`<p style="margin-top:8px">有不合格項目時，改善完成並經確認前，不得開始相關作業。本表為教學與現場輔助紀錄，不取代法定自動檢查、作業檢點及作業許可。</p><p style="margin-top:14px">檢查人：＿＿＿＿＿　作業主管：＿＿＿＿＿　安衛人員：＿＿＿＿＿</p>`;document.body.classList.add('pc');setTimeout(()=>{try{window.print()}catch(e){}document.body.classList.remove('pc')},50)};
 {const _jR=jR;jR=function(){_jR();drawCK()}}
+/* ===== TBM／危害告知 ===== */
+J.tbm=J.tbm||{};
+function tbmText(){const o=J.info,t=J.tbm;if(!J.rows.length)return '還沒有 JHA 資料。先在上面帶入作業步驟，這裡就會產生 TBM 內容。';
+const L=[];L.push(`各位早，今天的作業是「${o.n||'（作業名稱）'}」${o.l?'，地點在'+o.l:''}。`);
+const by={};J.rows.forEach(r=>{(by[r.proc]=by[r.proc]||[]).push(r)});
+L.push('','【今天的步驟和危險】');let n=0;
+Object.entries(by).forEach(([pn,rs])=>{if(Object.keys(by).length>1)L.push(`〈${pn}〉`);rs.forEach(r=>{n++;L.push(`${n}. ${r.step}：可能${r.sc}。所以我們要${r.ctl}。`)})});
+const res=J.rows.filter(r=>r.s2*r.p2>=6),top=J.rows.filter(r=>r.s>=4).slice(0,3);
+if(res.length){L.push('','【特別注意】下列步驟採取對策後風險仍高，作業主管要在場盯：');res.forEach(r=>L.push(`・${r.step}（${HT[r.y]||''}）`))}
+else if(top.length)L.push('',`【特別注意】最可能出大事的是：${top.map(r=>`${r.step}（${HT[r.y]||''}）`).join('、')}。`);
+const ng=Object.keys(J.chk||{}).filter(k=>J.chk[k]==='ng');
+if(ng.length)L.push('','【作業前檢查有不合格】改善完成並經確認前，相關作業不得開始。');
+L.push('','【緊急狀況】');L.push(`發現洩漏、起火或有人倒下，先大聲呼叫、不要單獨衝進去救人，立即通報${t.p||'（通報對象）'}，往上風處撤離到${t.a||'（集合點）'}集合。`);
+L.push('','【確認】每個人都清楚自己的工作和危險了嗎？防護具穿戴好了嗎？身體不舒服的人請現在說。有任何不安全的狀況，每個人都可以喊停。');
+return L.join('\n')}
+function drawTBM(){const t=J.tbm;$('#tbP').value=t.p||'';$('#tbA').value=t.a||'';$('#tbH').value=t.h||'';$('#tbTxt').textContent=tbmText()}
+[['tbP','p'],['tbA','a'],['tbH','h']].forEach(([id,k])=>$('#'+id).addEventListener('change',e=>{J.tbm[k]=e.target.value;jSave();drawTBM()}));
+$('#tbCopy').onclick=async()=>{try{await navigator.clipboard.writeText(tbmText());$('#tbCopy').textContent='✅ 已複製'}catch(e){$('#tbCopy').textContent='⚠ 無法複製，請長按選取'}setTimeout(()=>$('#tbCopy').textContent='📋 複製文字',2500)};
+$('#tbSay').onclick=()=>{try{const ss=window.speechSynthesis;if(!ss)throw 0;if(ss.speaking){ss.cancel();$('#tbSay').textContent='🔊 朗讀';return}const u=new SpeechSynthesisUtterance(tbmText().replace(/[【】〈〉・]/g,' '));u.lang='zh-TW';u.rate=1;u.onend=()=>$('#tbSay').textContent='🔊 朗讀';ss.speak(u);$('#tbSay').textContent='⏹ 停止'}catch(e){$('#tbSay').textContent='⚠ 此瀏覽器不支援朗讀'}};
+$('#tbPrint').onclick=()=>{const o=J.info,t=J.tbm;let sg='';for(let i=1;i<=15;i++)sg+=`<tr><td>${i}</td><td></td><td></td><td></td></tr>`;
+$('#tbmPrint').innerHTML=`<h2 style="margin:0 0 4px">工具箱會議（TBM）／危害告知紀錄</h2><p style="margin:0 0 6px">作業名稱：${esc(o.n||'＿＿＿＿')}　地點：${esc(o.l||'＿＿＿＿')}　日期：${esc(o.d||'＿＿＿＿')}　主持人：${esc(t.h||'＿＿＿＿')}</p><div style="white-space:pre-wrap;border:1px solid #444;padding:6px 8px;font-size:10pt;line-height:1.6">${esc(tbmText())}</div><h3 style="margin:10px 0 4px">參加人員簽到（簽名代表已了解上述危害與對策）</h3><table><tr><th style="width:6%">#</th><th>姓名（簽名）</th><th style="width:25%">單位／公司</th><th style="width:20%">身體狀況良好 □是 □否</th></tr>${sg}</table>`;
+document.body.classList.add('pt');setTimeout(()=>{try{window.print()}catch(e){}document.body.classList.remove('pt')},50)};
+{const _jR2=jR;jR=function(){_jR2();drawTBM()}}
+
 
 const TABS=['proc','judge','psa','hazop','jha','cases','src'];
 function tab(t,go){if(!TABS.includes(t))t='proc';$$('section.tab').forEach(s=>s.classList.toggle('on',s.id===t));$$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));if(t==='hazop')hR();if(t==='jha')jR();const nb=$(`nav button[data-t="${t}"]`);nb&&nb.scrollIntoView({inline:'center',block:'nearest'});if(go){const el=$('#'+go);el&&setTimeout(()=>el.scrollIntoView({behavior:'smooth'}),30)}else window.scrollTo({top:0})}
