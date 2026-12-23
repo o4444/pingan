@@ -1,4 +1,4 @@
-/* ✍️ 申論題練習（延遲載入；目前用在消防設備士 fse、消防設備師 fsp）
+/* ✍️ 申論題練習（延遲載入；目前用在消防設備士 fse、消防設備師 fsp、公職國營 gov）
  * 題目：tutor/pool/essay_*.js（原稿在 tools/tutor/raw/，由 tools/tutor/build.py 產生）。題目是考選部官方原題，參考答案與評分要點是本站自編。
  * 進入點是 site.js 的 startEssay()；批改走 Worker /grade（免費每天 5 題，和技師、甲級共用同一份額度 pe_ai_day）。
  * 紀錄：<站>_essay {題號:{n,best,last,at}}、<站>_essay_d_<題號> 草稿（sync.js 會自動同步）。 */
@@ -17,12 +17,12 @@
   const rnd = () => [...crypto.getRandomValues(new Uint8Array(12))].map(x => x.toString(16).padStart(2, '0')).join('');
   const dev = () => { let d = get('pe_dev'); if (!d) put('pe_dev', d = rnd()); return d; };
   const fmtN = n => Math.round(n * 10) / 10;
-  // 這一站的卷＝own；延伸練習＝ext（設備師站放設備士的題目）；年度新的在前
+  // 這一站的卷＝own；延伸練習＝ext（設備師站放設備士的題目）；年度新的在前；role＝卷別的名稱與批改考試別（build.py 的 ROLE）
   const PS = B.papers.filter(p => CFG.own.includes(p.r)).concat(B.papers.filter(p => (CFG.ext || []).includes(p.r)));
   const QS = PS.flatMap(p => p.q.map(q => Object.assign(q, { p })));
   const isExt = p => !CFG.own.includes(p.r);
-  const lvl = p => p.r === 'S' ? '設備士' : '設備師', yrs = a => [...new Set(a.map(p => p.y))].sort().join('、') + ' 年';
-  let LAST = 0, CUR = null, T0 = 0, TM = 0, PICK = [], BUSY = false;
+  const ROLE = CFG.role, lvl = p => ROLE[p.r][0], kinds = CFG.own.length > 1, yrs = a => [...new Set(a.map(p => p.y))].sort().join('、') + ' 年';
+  let LAST = 0, LASTR = '', CUR = null, T0 = 0, TM = 0, PICK = [], BUSY = false;
 
   const st = document.createElement('style');
   st.textContent = `.ezq{font-size:17px;line-height:1.75;margin:8px 0 12px;white-space:pre-line;overflow-wrap:anywhere}
@@ -70,16 +70,18 @@ details.ezx>summary{cursor:pointer;font-weight:700;font-size:17px;padding:4px 0}
   const quota = () => dvPro() ? '已解鎖：AI 批改不限題數。' : `免費每天 AI 批改 ${FREE} 題（和技師、甲級共用），今天還剩 <b>${left()}</b> 題；自己對要點評分不限次數。`;
   // 舊年度收合成一組，標題寫已寫幾題；最近寫過這一年的題目就先展開
   const older = (own, s) => [...new Set(own.map(p => p.y))].slice(1).map(y => { const ps = own.filter(p => p.y === y), qs = ps.flatMap(p => p.q), d = qs.filter(q => s[q.id]).length; return `<div class="panel" style="padding:14px 20px"><details class="ezx"${d || LAST === y ? ' open' : ''} data-y="${y}"><summary>📜 ${y} 年官方原題 ${qs.length} 題${d ? `（已寫 ${d}）` : ''}</summary>${ps.map(paper).join('')}</details></div>`; }).join('');
+  // 一站有好幾種考試（公職國營）：每種考試收成一組，寫過或剛寫過的那組先展開
+  const byKind = (own, s) => CFG.own.map((r, i) => { const ps = own.filter(p => p.r === r), qs = ps.flatMap(p => p.q), d = qs.filter(q => s[q.id]).length; return ps.length ? `<div class="panel" style="padding:14px 20px"><details class="ezx"${d || LASTR === r || (!i && !LASTR) ? ' open' : ''} data-y="${r}"><summary>🏛️ ${yrs(ps)}${ROLE[r][0]} ${ps.length} 科 ${qs.length} 題${d ? `（已寫 ${d}）` : ''}</summary>${ps.map(paper).join('')}</details></div>` : ''; }).join('');
   function list() {
     stop(); CUR = null; const own = PS.filter(p => !isExt(p)), ext = PS.filter(isExt), n = own.reduce((a, p) => a + p.q.length, 0), s = js(K), dn = own.flatMap(p => p.q).filter(q => s[q.id]).length;
     show(`<div class="panel"><h1 style="margin-top:0">✍️ 申論題練習</h1><p class="sub" style="margin-bottom:8px">考選部 ${yrs(own)}官方原題 ${n} 題，已寫 ${dn} 題。寫完可以交給 AI 批改，也可以自己對評分要點打分數。</p>
     <div class="ezwarn">考選部不公布申論題答案。這裡的<b>參考答案和評分要點是本站自編</b>，法條依 115 年 12 月現行規定整理，實際給分以閱卷委員為準。</div><p class="eznote" style="margin:0">${quota()}</p></div>
-    ${own.filter(p => p.y === own[0].y).map(paper).join('')}${older(own, s)}${ext.length ? `<div class="panel" style="padding:14px 20px"><details class="ezx"${ext.some(p => p.q.some(q => s[q.id])) ? ' open' : ''}><summary>📎 延伸：消防設備士申論題 ${ext.reduce((a, p) => a + p.q.length, 0)} 題</summary><p class="eznote">科目重疊，題目比較短，適合拿來暖身。</p>${ext.map(paper).join('')}</details></div>` : ''}` + sponsor() + foot());
+    ${kinds ? byKind(own, s) : own.filter(p => p.y === own[0].y).map(paper).join('') + older(own, s)}${ext.length ? `<div class="panel" style="padding:14px 20px"><details class="ezx"${ext.some(p => p.q.some(q => s[q.id])) ? ' open' : ''}><summary>📎 延伸：消防${ROLE[CFG.ext[0]][0]}申論題 ${ext.reduce((a, p) => a + p.q.length, 0)} 題</summary><p class="eznote">科目重疊，題目比較短，適合拿來暖身。</p>${ext.map(paper).join('')}</details></div>` : ''}` + sponsor() + foot());
     top(); ev('open', '申論題列表');
     say('present', dn ? `你已經寫了 <b>${dn}</b> 題申論。先挑還沒寫的，再回頭補低於六成的。` : '申論題最重要的是<b>動手寫</b>。先挑一題，不看答案寫完，再對評分要點。');
   }
   function ask(id) {
-    const q = QS.find(x => x.id === id); if (!q) return list(); stop(); CUR = q; LAST = q.p.y; PICK = []; BUSY = false; T0 = Date.now();
+    const q = QS.find(x => x.id === id); if (!q) return list(); stop(); CUR = q; LAST = q.p.y; LASTR = q.p.r; PICK = []; BUSY = false; T0 = Date.now();
     const p = q.p, all = QS.filter(x => isExt(x.p) === isExt(p)), i = all.indexOf(q), d = get(K + '_d_' + id), mins = Math.round(p.min * q.s / 100);
     show(`<div class="panel"><div class="badges"><span class="bd lv">🏛️ 官方原題</span><span class="bd">${p.y} 年${lvl(p)}　${esc(p.sub)}</span><span class="bd">第${q.no}題・${q.s} 分</span></div>
     <div class="ezq">${sup(q.q)}</div>${q.g ? `<figure class="ezfig">${FIG[q.g] || ''}<figcaption>${esc(q.gt)}</figcaption></figure>` : ''}
@@ -133,7 +135,7 @@ details.ezx>summary{cursor:pointer;font-weight:700;font-size:17px;padding:4px 0}
       const title = q.q + (q.g && q.gt ? `\n（附圖：${q.gt}）` : '');
       const r = await fetch(API + '/grade', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout ? AbortSignal.timeout(120000) : undefined,
-        body: JSON.stringify({ q: { title, score: q.s, points: q.pt.map(x => ({ t: x[1], s: x[0] })), ref: q.a + '\n出處：' + q.src, laws: (q.l || []).map(k => B.laws[k] && B.laws[k][0]).filter(x => x && x.length <= 60), exam: q.p.r === 'S' ? 'fireS' : 'fireP' }, answer: ans, dev: dev(), batch: rnd(), tok: get('pe_tok') || undefined })
+        body: JSON.stringify({ q: { title, score: q.s, points: q.pt.map(x => ({ t: x[1], s: x[0] })), ref: q.a + '\n出處：' + q.src, laws: (q.l || []).map(k => B.laws[k] && B.laws[k][0]).filter(x => x && x.length <= 60), exam: ROLE[q.p.r][1] }, answer: ans, dev: dev(), batch: rnd(), tok: get('pe_tok') || undefined })
       });
       const j = await r.json().catch(() => ({}));
       if (r.status === 429 && j.quota === 'device' && !dvPro()) setUsed(FREE);

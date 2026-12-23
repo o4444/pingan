@@ -241,6 +241,7 @@ const TOOLS = [
   {key:"fpm",       name:"防火管理人小家教",  cat:"小家教"},
   {key:"isoh",      name:"ISO 45001 稽核員小家教",  cat:"小家教"},
   {key:"isoe",      name:"ISO 14001 稽核員小家教",  cat:"小家教"},
+  {key:"gov",       name:"公職・國營職安小家教",  cat:"小家教"},
   {key:"size",      name:"營造職安尺寸圖解",         cat:"圖解"},
   {key:"wordunlock",name:"WordUnlock 每日英文",      cat:"學習"}
 ];
@@ -678,7 +679,7 @@ function renderAI() {
 }
 // ====== 小家教錯誤回報（Worker /bugs，需 USAGE_KEY）======
 const BUG_API = "https://pingan.mrchenshenhao.workers.dev/bugs";
-const BUG_SITE = { oshb: "職安乙級", ja: "甲安甲衛", pe: "技師", netzero: "淨零碳", wem: "作業環境監測", env: "空水廢毒", esb: "就服乙級", bcm: "建築工程管理", ccm: "營造工程管理", idm: "室內裝修乙級", smr: "工地主任", qcc: "品管土木", qcm: "品管機電", fse: "消防設備士", fsp: "消防設備師", fpm: "防火管理人", isoh: "ISO 45001", isoe: "ISO 14001" };
+const BUG_SITE = { oshb: "職安乙級", ja: "甲安甲衛", pe: "技師", netzero: "淨零碳", wem: "作業環境監測", env: "空水廢毒", esb: "就服乙級", bcm: "建築工程管理", ccm: "營造工程管理", idm: "室內裝修乙級", smr: "工地主任", qcc: "品管土木", qcm: "品管機電", fse: "消防設備士", fsp: "消防設備師", fpm: "防火管理人", isoh: "ISO 45001", isoe: "ISO 14001", gov: "公職國營" };
 const BUG_KIND = { q: "題目或答案有誤", ui: "畫面顯示異常", fn: "功能壞掉", ai: "AI 批改不合理", pay: "贊助或解鎖", etc: "其他建議" };
 const bEsc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 let BUGS = [], bugF = "0";
@@ -688,6 +689,7 @@ const BUG_FIX = {
   ja: ["tools/ja/build.py 從 pe 產生 ja/index.html（題目資料在 tools/ja/，共用程式改 pe/index.html 後重跑 build.py、tools/series.py）", "甲安甲衛術科小家教"],
   pe: ["pe/index.html", "技師小家教v2改善交接"],
   netzero: ["netzero/index.html", ""], wem: ["wem/index.html", ""], env: ["env/index.html", ""], esb: ["esb/index.html", ""],
+  gov: ["tutor/pool/gov.js（自編題）、tools/tutor/raw/essay_gov*.txt（申論題）、gov/exam.html（考試資訊頁）、tools/tutor/build.py（站別設定，改完重跑）", "公職國營小家教1224"],
   ...Object.fromEntries(["bcm", "ccm", "idm", "smr", "qcc", "qcm", "fse", "fsp", "fpm", "isoh", "isoe"].map(k => [k, ["tutor/pool/*.js（題目）、tutor/site.js（共用功能）、tools/tutor/build.py（站別設定，改完重跑）", "營造品管消防稽核小家教1222"]])),
 };
 const BUG_KIND_FIX = {

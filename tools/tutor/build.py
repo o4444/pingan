@@ -1,4 +1,4 @@
-"""產生「共用引擎」的小家教頁面（營造、品管、消防、稽核 11 站）。
+"""產生「共用引擎」的小家教頁面（營造、品管、消防、稽核、公職國營 12 站）。
 改站名、單元、配分、配色 → 改下面的 SITES，再執行：python3 tools/tutor/build.py（圖示、分享圖另外跑 icons.py）
 改功能 → tutor/site.js；改題目 → tutor/pool/*.js；改完不用重跑這支（除非要換 ?v= 版本號）。
 官方題庫：原稿放 tools/tutor/raw/*.txt（一行一題，格式見檔頭），在下面 BANKS 登記，重跑這支就會轉成 <站>/bank.js 並排在單元最前面。
@@ -6,14 +6,16 @@
 """
 import glob, json, os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-V = 11  # tutor/ 下新檔案的版本號，改了 site.js／lib.js／pool 就加 1
+V = 12  # tutor/ 下新檔案的版本號，改了 site.js／lib.js／pool 就加 1
 BUILD = dict(ink='#4a2c12', hi='#ffb020', hi2='#fff4dc'); QC = dict(ink='#1f3a5f', hi='#6cc5ff', hi2='#e6f5ff')
-FIRE = dict(ink='#5c1414', hi='#ff9a6c', hi2='#fff0ea'); AUDIT = dict(ink='#2b2a5a', hi='#b9a7ff', hi2='#f1edff')
+FIRE = dict(ink='#5c1414', hi='#ff9a6c', hi2='#fff0ea'); AUDIT = dict(ink='#2b2a5a', hi='#b9a7ff', hi2='#f1edff'); GOV = dict(ink='#0f4a45', hi='#7ddccb', hi2='#e6f7f4')
 U = dict(bl=['bl', '📜', '營建法規'], pc=['pc', '📑', '採購與契約'], tr=['tr', '🏛️', '建築技術規則'], dw=['dw', '📐', '圖說與測量'], gt=['gt', '⛏️', '土方與基礎'], rc=['rc', '🧱', '混凝土・鋼筋・模板'],
   st=['st', '🔩', '鋼構・瀝青・防水・泥作'], sc=['sc', '📅', '進度・成本・施工計畫'], sf=['sf', '🦺', '營造安全衛生'], gm=['gm', '👷', '工地管理與應變'], rn=['rn', '📜', '室內裝修法規'], mt=['mt', '🪵', '裝修材料與工法'],
   qs=['qs', '✅', '品質管理制度'], qt=['qt', '📊', '品管統計'], el=['el', '⚡', '電氣與弱電'], hv=['hv', '🚰', '給排水・空調・電梯'], com=['com', '📚', '共同科目（官方題庫）'],
   ff=['ff', '🔥', '火災學'], fl=['fl', '📜', '消防法規'], fw=['fw', '💧', '水系統'], fc=['fc', '🧪', '化學系統'], fa=['fa', '🔔', '警報系統'], fe=['fe', '🚪', '避難與搶救設備'], fm=['fm', '🧯', '防火管理實務'],
-  ig=['ig', '🧩', '管理系統共同架構'], ia=['ia', '🔎', '稽核實務'], ih=['ih', '🦺', 'ISO 45001 職安衛'], ie=['ie', '🌿', 'ISO 14001 環境'])
+  ig=['ig', '🧩', '管理系統共同架構'], ia=['ia', '🔎', '稽核實務'], ih=['ih', '🦺', 'ISO 45001 職安衛'], ie=['ie', '🌿', 'ISO 14001 環境'],
+  ga=['ga', '📜', '職安法與 115 年新制'], gb=['gb', '🗂️', '職安衛管理制度'], gc=['gc', '🏗️', '設施規則與營造標準'], gd=['gd', '⚙️', '安全工程'], ge=['ge', '🧪', '職業衛生：暴露與控制'],
+  gf=['gf', '🎯', '風險評估與管理'], gg=['gg', '🧍', '人因工程'], gh=['gh', '⚖️', '勞動法規'], gi=['gi', '📊', '應用統計'])
 C1 = ['k1', '📈', '進度與成本計算', ['cpm', 'tf', 'pert', 'crash', 'evm']]
 C2 = ['k2', '🧮', '測量與數量計算', ['level', 'scale', 'earth', 'compact', 'rebar', 'vol', 'form', 'fc', 'wc']]
 LAW = ['全國法規資料庫', 'https://law.moj.gov.tw/', '查現行條文']
@@ -24,6 +26,9 @@ MOEX = ['考選部', 'https://www.moex.gov.tw/', '消防設備人員考試公告
 NFA = ['內政部消防署', 'https://www.nfa.gov.tw/', '消防法規、檢修基準、防火管理']
 SAFE = ['營造安全衛生設施標準', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060014', '全文']
 FSTD = ['各類場所消防安全設備設置標準', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0120029', '全文與附表']
+GEXAM = ['五種考試怎麼選', 'exam.html', '資格、科目、名額、時程，勾一勾看你能考哪些']
+QBANK = ['考選部考畢試題查詢', 'https://wwwq.moex.gov.tw/exam/wFrmExamQandASearch.aspx', '高普考、地方特考歷屆試題與答案']
+OSHA = ['職業安全衛生署', 'https://www.osha.gov.tw/', '職安法新制、指引與技術叢書']
 SKILL = '學科 80 題：單選 60 題各 1 分、複選 20 題各 2 分，60 分及格，其中共同科目 16 題。專業各工作項目的比重是本站估計。'
 FT = '題目為作者自編練習題，不是官方題庫；'
 FO = '標示「官方原題」的題目與答案取自技能檢定中心公告題庫，其他為作者自編練習題；本站非官方網站。'
@@ -110,6 +115,13 @@ SITES = [
   mock=mk(40, 50, dict(ie=17, ia=14, ig=7, kb=2), '各訓練機構的考試題型、及格標準不同；本站以 70 分當練習目標。', 70),
   exam=ex('ISO 14001<br>觀念', '各訓練機構的考試題型與及格標準不同；本站以 70 分當練習目標，單元比重是估計。', [('觀念測驗', 70, dict(ie=45, ia=33, ig=18, kb=4))]),
   links=[['ISO：14001:2026 改了什麼', 'https://www.iso.org/climate-change/iso-14001-2026', '官方說明（英文）'], ['環境部', 'https://www.moenv.gov.tw/', '環保法規與許可'], LAW], foot=FT + '內容以作者自己的話整理，標準原文請向 ISO 或經濟部標準檢驗局購買。ISO 14001:2026 於 2026 年 4 月 15 日發布，轉版期限以驗證機構公告為準。'),
+ dict(key='gov', name='公職・國營職安類考試', intro='🏛️ 收錄考選部 115 年高普考、地方特考職安類科<b>官方申論題 56 題</b>（附參考答案與評分要點）、法學知識與英文官方題。', tag='公職・國營 職安類', short='公職國營', icon='🏛️', badge='高普考・地特・國營聯招', og=['公職・國營職安類', '高普考・地方特考・經濟部聯招・港務・臺鐵', '115 年官方申論題 56 題＋評分要點'], c=GOV, osh=1, extra=['exam.html', '🧭', '我能考哪一種？', '高普考、地方特考、經濟部聯招、港務、臺鐵、中華電信：勾學歷和證照，看資格、科目、名額與時程'],
+  units=['ga', 'gb', 'gc', 'gd', 'ge', 'gf', 'gg', 'gh', 'gi'], calc=[['kg', '⚙️', '安全工程與可靠度計算', ['lel', 'par', 'ser', 'expr', 'ftag', 'air']], ['kh', '🧮', '職業衛生與人因計算', ['nsum', 'ndose', 'wbgt', 'ppmc', 'addx', 'dilv', 'hoodq', 'rwl']], ['ki', '📈', '統計與績效計算', ['sd', 'cv', 'ci95', 'fr', 'sr', 'ati']]], tools=['twa', 'wbgt', 'ppm', 'rwl', 'frsr'],
+  mock=mk(50, 60, dict(ga=7, gb=6, gc=5, gd=5, ge=5, gf=5, gg=4, gh=3, gi=2, kg=1, kh=2, ki=1, la=2, lb=2), '綜合各考試的職安類考科出題，用來抓弱點，不是任何一種考試的原題型：高普考、地方特考、港務公司的專業科目是申論題，經濟部聯招 A 科才是選擇題。申論題請到「申論題練習」動手寫。'),
+  exam=ex('公職國營<br>專業觀念', '這裡的分數只代表觀念與計算的熟練度，不是預測考試分數：高普考、地方特考、港務公司的專業科目考申論題，經濟部聯招 A 科考單選題。國營與公職都是依總成績擇優錄取，60 分只是練習目標。單元比重是本站估計。',
+   [('職安衛管理與法規（含應用統計）', 60, dict(ga=28, gb=20, s1=15, s2=7, gf=5, gi=15, ki=10)), ('安全工程', 60, dict(gd=45, gf=15, s3=20, kg=20)), ('暴露風險評估與危害控制', 60, dict(ge=45, gg=15, s3=15, kh=25)),
+    ('聯招 A 科：職安衛法規、管理', 60, dict(ga=30, gb=25, gc=20, s1=17, s2=8)), ('聯招 B 科：風險評估、人因工程', 60, dict(gf=45, gg=43, kh=6, kg=6)), ('國營共同：設施規則、勞動法規', 60, dict(gc=45, gh=40, s1=15)), ('法學知識與英文（官方題）', 60, dict(la=50, lb=50))]),
+  links=[GEXAM, QBANK, OSHA, SAFE, LAW], foot='題目分三種：標示「官方原題」的是考選部 115 年高考三級、普通考試「法學知識與英文」試題與公告答案，以及技能檢定中心職安乙級官方學科題庫（範圍重疊，拿來打底），解析為本站自編；申論題的題目是考選部 115 年高普考、地方特考官方原題，參考答案與評分要點為本站自編（考選部不公布申論題答案）；其他是作者自編練習題，不是國營事業的考古題。' + '應考資格、名額與科目每年會變，請以<a href="https://www.moex.gov.tw/" target="_blank" rel="noopener">考選部</a>及各事業當年度簡章為準。'),
 ]
 # 官方試題：站 → [(原稿, 來源說明, {單元: (圖示, 單元名稱, 原卷名稱)}, 收合標題〔可省略，同標題的卡片在首頁和模擬考頁收成一組〕)]；設備師也放設備士同年試題（科目重疊，拿來打底）
 FSE115 = ('fse115', '考選部 115 年專技普考消防設備士試題', dict(xf=('🏛️', '115 年試題｜火災學概要', '115 年設備士 火災學概要'), xl=('🏛️', '115 年試題｜消防法規概要', '115 年設備士 消防法規概要'),
@@ -118,6 +130,7 @@ FSE114 = ('fse114', '考選部 114 年專技普考消防設備士試題', dict(v
   vw=('📜', '114 年試題｜水與化學系統概要', '114 年設備士 水與化學系統概要'), va=('📜', '114 年試題｜警報與避難系統概要', '114 年設備士 警報與避難系統概要')))
 FORP = lambda b: (b[0], b[1], {k: (v[0], v[1].replace(' 年試題', ' 年設備士試題'), v[2]) for k, v in b[2].items()}, '🧯 設備士試題（科目重疊，拿來打底）')
 BANKS = dict(
+  gov=[('gov115', '考選部 115 年公務人員高等考試三級考試、普通考試「法學知識與英文」試題', dict(la=('🏛️', '115 年高考三級｜法學知識與英文', '115 年高考三級 法學知識與英文'), lb=('🏛️', '115 年普考｜法學知識與英文', '115 年普考 法學知識與英文')), '🏛️ 官方試題：法學知識與英文')],
   fse=[FSE115, FSE114],
   fsp=[('fsp115', '考選部 115 年專技高考消防設備師試題', dict(yl=('🏛️', '115 年試題｜消防法規', '115 年設備師 消防法規'))),
        ('fsp114', '考選部 114 年專技高考消防設備師試題', dict(ul=('📜', '114 年試題｜消防法規', '114 年設備師 消防法規'))), FORP(FSE115), FORP(FSE114)],
@@ -182,14 +195,17 @@ def bank(key):
         out.append(dict(src=src, units=[[k, *v] for k, v in us.items()], q=q, fold=fold[0] if fold else ''))
     return '/* 由 tools/tutor/build.py 產生，原稿在 tools/tutor/raw/ */\nwindow.SITE_BANK = [\n' + ',\n'.join('{"src":%s,%s"units":%s,"q":[\n%s\n]}' % (json.dumps(b['src'], ensure_ascii=False), '"fold":%s,' % json.dumps(b['fold'], ensure_ascii=False) if b['fold'] else '', json.dumps(b['units'], ensure_ascii=False), ',\n'.join(json.dumps(x, ensure_ascii=False, separators=(',', ':')) for x in b['q'])) for b in out) + '];\n'
 
-POOLS = dict(build='bl pc tr dw gt rc st sc sf gm rn mt'.split(), qc='qs qt el hv'.split(), fire='ff fl fw fc fa fe fm'.split(), iso='ig ia ih ie'.split())
-WORK = {BUILD['ink']: W_BUILD, QC['ink']: W_QC, FIRE['ink']: W_FIRE, AUDIT['ink']: W_AUDIT}
+POOLS = dict(build='bl pc tr dw gt rc st sc sf gm rn mt'.split(), qc='qs qt el hv'.split(), fire='ff fl fw fc fa fe fm'.split(), iso='ig ia ih ie'.split(), gov='ga gb gc gd ge gf gg gh gi'.split())
+WORK = {BUILD['ink']: W_BUILD, QC['ink']: W_QC, FIRE['ink']: W_FIRE, AUDIT['ink']: W_AUDIT, GOV['ink']: W_AUDIT}
 NOTE = {1: '標示「官方原題」的是技能檢定中心公告的學科題庫；其他為作者自編練習題。', 0: '作者自編練習題，不是官方題庫。',
   'fse': '標示「官方原題」的是考選部 114、115 年試題與更正後答案；其他為作者自編練習題。', 'fsp': '標示「官方原題」的是考選部 114、115 年試題與更正後答案；其他為作者自編練習題。',
+  'gov': '標示「官方原題」的是考選部 115 年試題，以及技能檢定中心職安乙級官方題庫；其他為作者自編練習題。',
   'smr': '標示「官方原題」的是國土管理署 113～115 年評定考試試題與公告答案；其他為作者自編練習題。'}
 
-# 申論題：站 → (原稿開頭, 本站的卷別, 延伸練習的卷別)；P＝設備師（高考）、S＝設備士（普考）。原稿檔名＝開頭＋年度＋_a、_b…，年度新的排前面
-ESSAY = dict(fse=('essay_fire', ['S'], []), fsp=('essay_fire', ['P'], ['S']))
+# 申論題：站 → (原稿開頭, 本站的卷別, 延伸練習的卷別)；卷別代號見 ROLE。原稿檔名＝開頭＋年度＋_a、_b…，年度新的排前面
+ESSAY = dict(fse=('essay_fire', ['S'], []), fsp=('essay_fire', ['P'], ['S']), gov=('essay_gov', ['G', 'N', 'L', 'M'], []))
+# 卷別 → [卷上寫的名稱, 批改服務的考試別（hazard-worker examRole）]
+ROLE = dict(P=['設備師', 'fireP'], S=['設備士', 'fireS'], G=['高考三級', 'govH'], N=['普通考試', 'govN'], L=['地方特考三等', 'govH'], M=['地方特考四等', 'govN'])
 _S = 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode='; _K = 'https://law.moj.gov.tw/Law/LawSearchResult.aspx?ty=ONEBAR&kw='; _N = 'https://www.nfa.gov.tw/'
 # 法規版本只寫查證過的（2026-12-23 讀全國法規資料庫、消防署原文）；沒查到修正日期的不寫
 ELAW = dict(
@@ -198,7 +214,15 @@ ELAW = dict(
   show=['明火表演安全管理辦法', _K + '明火表演安全管理辦法'], lpg=['經營家用液化石油氣零售事業者資料申報作業辦法', _K + '經營家用液化石油氣零售事業者'],
   bld=['建築技術規則建築設計施工編', _K + '建築技術規則建築設計施工編'], haz=['公共危險物品及可燃性高壓氣體製造儲存處理場所設置標準暨安全管理辦法', _K + '公共危險物品及可燃性高壓氣體'],
   chk=['消防安全設備及必要檢修項目檢修基準', _N], det=['火警探測器認可基準', _N], wsp=['水道連結型自動撒水設備設置基準', _N], rpt=['消防安全設備測試報告書測試方法及判定要領', _N], exl=['出口標示燈及避難方向指示燈認可基準', _N], bess=['提升儲能系統消防安全管理指引', _N], hpg=['高壓氣體勞工安全規則', _K + '高壓氣體勞工安全規則'],
-  cln=['潔淨區消防安全設備設置要點（115.04.08 修正）', _N], cns=['CNS 15030 化學品分類及標示', 'https://www.cnsonline.com.tw/'])
+  cln=['潔淨區消防安全設備設置要點（115.04.08 修正）', _N], cns=['CNS 15030 化學品分類及標示', 'https://www.cnsonline.com.tw/'],
+  # 公職國營（gov，2026-12-24 查）
+  osh=['職業安全衛生法（114.12.19 修正，115.07.01 施行）', _S + 'N0060001'], fac=['職業安全衛生設施規則（115.06.30 修正）', _S + 'N0060009'], mgt=['職業安全衛生管理辦法（115.06.29 修正）', _K + '職業安全衛生管理辦法'],
+  edu=['職業安全衛生教育訓練規則（115.06.25 修正）', _S + 'N0060010'], con=['營造安全衛生設施標準（115.06.30 修正）', _S + 'N0060014'], ghs=['危害性化學品標示及通識規則（115.08.26 修正）', _K + '危害性化學品標示及通識規則'],
+  org=['有機溶劑中毒預防規則（114.05.14 修正）', _K + '有機溶劑中毒預防規則'], spc=['特定化學物質危害預防標準（110.09.16 修正）', _K + '特定化學物質危害預防標準'], mch=['機械設備器具監督管理辦法（115.06.25 修正）', _K + '機械設備器具監督管理辦法'],
+  dgr=['危險性工作場所審查及檢查辦法（109.07.17 修正）', _K + '危險性工作場所審查及檢查辦法'], bly=['職場霸凌防治措施準則', _K + '職場霸凌防治措施準則'], eng=['工程安全設計及整體工程統合管理辦法', _K + '工程安全設計及整體工程統合管理辦法'],
+  psm=['製程安全評估定期實施辦法', _K + '製程安全評估定期實施辦法'], ccb=['危害性化學品評估及分級管理辦法', _K + '危害性化學品評估及分級管理辦法'], mon=['勞工作業環境監測實施辦法', _K + '勞工作業環境監測實施辦法'], pel=['勞工作業場所容許暴露標準', _K + '勞工作業場所容許暴露標準'],
+  dst=['粉塵危害預防標準', _K + '粉塵危害預防標準'], hlt=['勞工健康保護規則', _K + '勞工健康保護規則'], oxy=['缺氧症預防規則', _K + '缺氧症預防規則'], hot=['高溫作業勞工作息時間標準', _K + '高溫作業勞工作息時間標準'],
+  gnd=['性別平等工作法', _K + '性別平等工作法'], emp=['就業服務法', _S + 'N0090001'])
 
 def essay(name):
     """原稿 → 題目資料，順便檢查：配分加總、批改服務的長度上限、有沒有漏段落"""
@@ -231,13 +255,13 @@ def essay(name):
 def essay_js(papers):
     d = lambda x: json.dumps(x, ensure_ascii=False, separators=(',', ':'))
     ps = ',\n'.join('{' + d({k: v for k, v in p.items() if k != 'q'})[1:-1] + ',"q":[\n' + ',\n'.join(map(d, p['q'])) + '\n]}' for p in papers)
-    return '/* 由 tools/tutor/build.py 產生，原稿在 tools/tutor/raw/essay_*.txt；題目為考選部試題，參考答案與評分要點為本站自編 */\nwindow.SITE_ESSAY = {"laws":' + d(ELAW) + ',"papers":[\n' + ps + ']};\n'
+    return '/* 由 tools/tutor/build.py 產生，原稿在 tools/tutor/raw/essay_*.txt；題目為考選部試題，參考答案與評分要點為本站自編 */\nwindow.SITE_ESSAY = {"laws":' + d({k: v for k, v in ELAW.items() if any(k in q.get('l', []) for p in papers for q in p['q'])}) + ',"papers":[\n' + ps + ']};\n'
 
 def page(s, tail):
     c, k = s['c'], s['key']; url = f'https://o4444.github.io/pingan/{k}/'
-    n = f'{offn(k):,}'; yr = '114、115 年' if k in ('fse', 'fsp') else '113～115 年共九次'
+    n = f'{offn(k):,}'; yr = '114、115 年' if k in ('fse', 'fsp') else '115 年「法學知識與英文」' if k == 'gov' else '113～115 年共九次'
     desc = f"{s['name']}免費陪考網頁：{f'收錄 {yr}官方試題與原卷模擬考；' if k in BANKS else f'收錄官方學科題庫 {n} 題（含複選與看圖題）與 80 題模擬考；' if k in OFF else ''}{s['og'][1]}。{'申論題附參考答案、評分要點與 AI 批改；' if k in ESSAY else ''}觀念題、法規數字速記表、隨機計算題、模擬考、行車模式，答錯會告訴你錯在哪。"
-    site = dict(key=k, name=s['name'], intro=f'收錄 {yr}官方試題，也能整份照原卷作答。' if k in BANKS else f'🏛️ 收錄官方學科題庫 <b>{n} 題</b>（含複選與看圖題）、共同科目，還有照考試格式的 80 題模擬考。' if k in OFF else '', units=[U[x] for x in s['units']], calc=s['calc'], tools=s['tools'], **({'essay': s['essay']} if 'essay' in s else {}), common=s.get('common', 0), mock=s['mock'], links=s['links'], foot=s['foot'])
+    site = dict(key=k, name=s['name'], intro=s.get('intro') or f'收錄 {yr}官方試題，也能整份照原卷作答。' if s.get('intro') or k in BANKS else f'🏛️ 收錄官方學科題庫 <b>{n} 題</b>（含複選與看圖題）、共同科目，還有照考試格式的 80 題模擬考。' if k in OFF else '', units=[U[x] for x in s['units']], calc=s['calc'], tools=s['tools'], **({'essay': s['essay']} if 'essay' in s else {}), common=s.get('common', 0), **{x: s[x] for x in ('osh', 'extra') if x in s}, mock=s['mock'], links=s['links'], foot=s['foot'])
     pools = [p for p, us in POOLS.items() if any(x in us for x in s['units'])]
     js = ''.join(f'<script src="../tutor/pool/{p}.js?v={V}"></script>\n' for p in pools)
     ex_ = json.dumps(offexam(k, s['exam']) if k in OFF else s['exam'], ensure_ascii=False)
@@ -274,7 +298,7 @@ def page(s, tail):
 const SITE = {json.dumps(site, ensure_ascii=False)};</script>
 <script src="../tutor/teacher.js?v=2"></script>
 <script src="../tutor/lib.js?v={V}"></script>
-{'<script src="../oshb/bank116.js"></script>' + chr(10) if s.get('common') else ''}{js}<script src="../tutor/pool/calc.js?v={V}"></script>{chr(10) + '<script src="bank.js?v=' + str(V) + '"></script>' if os.path.exists(os.path.join(ROOT, k, 'bank.js')) else ''}
+{'<script src="../oshb/bank116.js"></script>' + chr(10) if s.get('common') or s.get('osh') else ''}{js}<script src="../tutor/pool/calc.js?v={V}"></script>{chr(10) + '<script src="bank.js?v=' + str(V) + '"></script>' if os.path.exists(os.path.join(ROOT, k, 'bank.js')) else ''}
 <script src="../tutor/law.js?v=1"></script>
 <script src="../tutor/off.js?v={V}"></script>
 <script src="../tutor/site.js?v={V}"></script>
@@ -297,7 +321,7 @@ def main():
     for name in {v[0] for v in ESSAY.values()}:
         papers = essay(name); open(os.path.join(ROOT, 'tutor/pool', name + '.js'), 'w', encoding='utf-8').write(essay_js(papers))
         for k, (n, own, ext) in ESSAY.items():
-            if n == name: next(s for s in SITES if s['key'] == k)['essay'] = dict(file=name, own=own, ext=ext, n=sum(len(p['q']) for p in papers if p['r'] in own), yr='、'.join(map(str, sorted({p['y'] for p in papers}))) + ' 年', v=V)
+            if n == name: next(s for s in SITES if s['key'] == k)['essay'] = dict(file=name, own=own, ext=ext, role={r: ROLE[r] for r in own + ext}, n=sum(len(p['q']) for p in papers if p['r'] in own), yr='、'.join(map(str, sorted({p['y'] for p in papers}))) + ' 年', v=V)
     for k in OFFW: open(os.path.join(ROOT, k, 'bank.js'), 'w', encoding='utf-8').write(offbank(k))
     for s in SITES:
         d = os.path.join(ROOT, s['key']); os.makedirs(d, exist_ok=True)

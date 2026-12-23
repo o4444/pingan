@@ -5,6 +5,8 @@
 GENERIC_CARD[MISS] = MISS_TIP;
 if (SITE.common && window.BANK116) window.BANK116.q.length && (CB.com = [1, 2, 3, 4].flatMap(n => offQ(window.BANK116.q.filter(x => x[0].startsWith('c' + n)), '技能檢定中心公告共同科目題庫').map(x => (x.sec = n, x)))); // 90006～90009，與職安乙級共用同一份
 // <站>/bank.js（tools/tutor/raw/*.txt 由 build.py 轉出）：SITE_BANK = [{ src:'題目來源', units:[[代號, 圖示, 名稱, 整份原卷的名稱（可省略）]], q:[['代號-題號', '2', 題目, 選項1～4, 解析]] }]
+if (SITE.osh && window.BANK116) (window.SITE_BANK = window.SITE_BANK || []).push({ src: '技能檢定中心公告職業安全衛生管理乙級學科題庫（116 年 1 月起適用）', all: 1, fold: '🏛️ 官方試題：職安乙級學科（範圍重疊，拿來打底）', // 公職國營站借用，資料只有 oshb/bank116.js 一份
+  units: [['s1', '🏛️', '乙級題庫｜職安衛相關法規'], ['s2', '🏛️', '乙級題庫｜計畫及管理'], ['s3', '🏛️', '乙級題庫｜專業課程']], q: window.BANK116.q.filter(x => x[0][0] === 's').map(x => x.slice(0, 7)) });
 const PAPERS = [];
 const LV = {}; // 技能檢定官方題庫：單元 → 級別（bank.js 的 lv），學科 80 題模擬考用
 const FOLD = {}, FOLDO = {}; // 單元 → 收合組名（bank.js 的 fold）；FOLDO＝這次開著的組
@@ -97,8 +99,8 @@ function foldCards(list, key, card) { // 有設收合組的卡片收成一條，
   const done = {};
   return list.map(x => {
     const g = FOLD[key(x)]; if (!g) return card(x); if (done[g]) return ''; done[g] = 1;
-    const L = list.filter(y => FOLD[key(y)] === g), n = L.reduce((a, y) => a + CB[key(y)].length, 0), d = L.filter(y => S.units[key(y)] && S.units[key(y)].n).length;
-    return `<details class="ufold"${FOLDO[g] ? ' open' : ''} ontoggle="FOLDO['${g}']=this.open"><summary><b>${g}</b><small>${L.length} ${LV[key(L[0])] ? '個單元' : '份'}、${n.toLocaleString()} 題${d ? ` · 練過 ${d} ${LV[key(L[0])] ? '個' : '份'}` : ''}</small></summary><div class="grid">${L.map(card).join('')}</div></details>`;
+    const L = list.filter(y => FOLD[key(y)] === g), n = L.reduce((a, y) => a + CB[key(y)].length, 0), d = L.filter(y => S.units[key(y)] && S.units[key(y)].n).length, pap = PAPERS.some(p => p[0] === key(L[0])); // 整份原卷用「份」，題庫工作項目用「個單元」
+    return `<details class="ufold"${FOLDO[g] ? ' open' : ''} ontoggle="FOLDO['${g}']=this.open"><summary><b>${g}</b><small>${L.length} ${pap ? '份' : '個單元'}、${n.toLocaleString()} 題${d ? ` · 練過 ${d} ${pap ? '份' : '個'}` : ''}</small></summary><div class="grid">${L.map(card).join('')}</div></details>`;
   }).join('');
 }
 function home() {
@@ -106,7 +108,7 @@ function home() {
   const wk = weakGens(), nCalc = ALLGENS.filter(g => !/^c_/.test(g)).length, nCon = CONCEPTS.length;
   let h = `<h1>今天想練哪一單元？</h1><p class="sub">${SITE.intro}觀念與法規數字 ${nCon.toLocaleString()} 題${nCalc ? `、計算題 ${nCalc} 種（數字每次隨機）` : ''}。答錯會告訴你錯在哪，再出同考點的題目讓你驗證。</p><div class="grid">`;
   if (wk.length) h += `<button class="ucard" style="border:2px solid #7a3cd6" onclick="startDrill()"><span class="ic">🎯</span><b>錯題特訓</b><small>${wk.length} 個考點待加強 · 連續答對 2 次才算精熟</small></button>`;
-  h += essayCard();
+  h += essayCard(); if (SITE.extra) h += `<a class="ucard" href="${SITE.extra[0]}" style="text-decoration:none;border:2px solid var(--hi)"><span class="ic">${SITE.extra[1]}</span><b>${SITE.extra[2]}</b><small>${SITE.extra[3]}</small></a>`; // 站內另一頁（如 gov/exam.html）
   h += foldCards(Object.entries(UNITS), ([k]) => k, ([k, u]) => {
     const p = pct(S.units[k]);
     return `<button class="ucard" onclick="startUnit('${k}')"><span class="ic">${u.icon}</span><b>${u.name}</b><small>${u.con ? u.con + ' 題' : u.gens.length + ' 種計算題'}${p !== null ? ` · 正確率 ${p}%（${S.units[k].n} 題）` : ' · 尚未練習'}</small><div class="bar"><i style="width:${p || 0}%"></i></div></button>`;
