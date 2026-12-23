@@ -137,6 +137,12 @@ footer.ft{max-width:1080px;margin:0 auto;padding:6px 12px 10px;color:var(--mute)
 .seg{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;scrollbar-width:none}.seg::-webkit-scrollbar{display:none}
 .seg button{flex:0 0 auto;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;min-height:44px;padding:6px 14px;font:600 15px "Noto Sans TC",sans-serif;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.ftl,.ftl ul{list-style:none;margin:0;padding:0}.ftl ul{margin-left:13px;padding-left:13px;border-left:2px solid var(--line)}.ftl li{margin:6px 0 0;position:relative}.ftl ul>li::before{content:'';position:absolute;left:-13px;top:22px;width:11px;border-top:2px solid var(--line)}
+.ftn{display:flex;gap:8px;align-items:center;flex-wrap:wrap;width:100%;min-height:44px;text-align:left;border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;background:var(--card);color:var(--ink);font:600 15px/1.45 "Noto Sans TC",sans-serif}
+button.ftn{cursor:pointer;border-radius:22px;font-weight:500}.ftn.on{border-color:var(--r);background:light-dark(#fff5f5,#2a1215)}.ftn .tx{flex:1 1 120px}
+.gt{display:inline-block;border-radius:7px;padding:1px 8px;font-size:13px;font-weight:700;color:#fff}.gt.or{background:#c2410c}.gt.and{background:#1864ab}.ftd{width:16px;height:16px;border-radius:50%;border:2px solid var(--mute);flex:0 0 auto}.ftn.on .ftd{background:var(--r);border-color:var(--r)}
+.ftw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:8px}.ftw svg{display:block;margin:auto}.ftw .lf{cursor:pointer}@media(min-width:900px){.ftw svg{max-width:100%;height:auto}}
+.mcs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px 10px;margin:0 0 6px;min-height:44px;font:14px "Noto Sans TC",sans-serif;cursor:pointer}
 .lor{display:block;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px;background:var(--bg);cursor:pointer}
 .lor.st0{border-color:var(--hot);cursor:default}.lor.ok{border-color:var(--g);background:light-dark(#ebfbee,#11251a)}.lor.ng{border-color:var(--r);border-style:dashed;background:light-dark(#fff5f5,#2a1215)}
 .lor input{width:22px;height:22px;min-height:0;flex:0 0 auto;margin-top:2px}.low{display:block;margin:6px 0 0}
@@ -201,6 +207,7 @@ footer.ft{max-width:1080px;margin:0 auto;padding:6px 12px 10px;color:var(--mute)
 <button class="btn p" id="wjha" type="button">🧾 加入 JHA 草稿</button>
 <button class="btn" id="wwi" type="button">❓ 加入 What-if</button>
 <button class="btn" id="wfm" type="button">🔩 加入 FMEA</button>
+<button class="btn" id="wft" type="button" hidden>🌳 看故障樹</button>
 </div>
 <h3>主要危害（點卡片可對照畫面位置）</h3>
 <div class="hzs" id="whzs"></div>
@@ -296,7 +303,7 @@ footer.ft{max-width:1080px;margin:0 auto;padding:6px 12px 10px;color:var(--mute)
 </section>
 
 <section class="tab" id="hazop">
-<div class="seg" id="evSeg" role="group" aria-label="選擇評估方法"><button type="button" data-v="hz" aria-pressed="true">📝 HazOp</button><button type="button" data-v="wi" aria-pressed="false">❓ What-if</button><button type="button" data-v="fm" aria-pressed="false">🔩 FMEA</button><button type="button" data-v="lo" aria-pressed="false">🧅 LOPA 保護層</button><button type="button" data-v="ra" aria-pressed="false">📄 評估報告・通報清單</button></div>
+<div class="seg" id="evSeg" role="group" aria-label="選擇評估方法"><button type="button" data-v="hz" aria-pressed="true">📝 HazOp</button><button type="button" data-v="wi" aria-pressed="false">❓ What-if</button><button type="button" data-v="fm" aria-pressed="false">🔩 FMEA</button><button type="button" data-v="lo" aria-pressed="false">🧅 LOPA 保護層</button><button type="button" data-v="ft" aria-pressed="false">🌳 故障樹 FTA</button><button type="button" data-v="ra" aria-pressed="false">📄 評估報告・通報清單</button></div>
 <div id="ev-hz">
 <div class="card">
 <h2>📝 HazOp 練習表</h2>
@@ -333,6 +340,32 @@ footer.ft{max-width:1080px;margin:0 auto;padding:6px 12px 10px;color:var(--mute)
 </div>
 <div id="ev-wi" hidden></div>
 <div id="ev-fm" hidden></div>
+<div id="ev-ft" hidden>
+<div class="card">
+<h2>🌳 故障樹 FTA：事故要湊齊哪些條件？</h2>
+<p class="sm">HazOp 從一個偏離往後推「會出什麼事」。故障樹<b>反過來</b>：先寫下事故，再一直往回問「前面要先發生什麼？」。也有人叫失誤樹。</p>
+<p class="sm" style="margin-bottom:10px"><span class="gt or">任一</span> 下面<b>壞 1 個</b>，上面就發生（OR）　<span class="gt and">同時</span> 下面<b>全部壞</b>，上面才發生（AND）</p>
+<div id="ftBox"></div>
+</div>
+<div class="card">
+<h2>✋ 練習：這裡要用「任一」還是「同時」？</h2>
+<div id="ftQ"></div>
+</div>
+<details class="card" id="ftMine"><summary>✏️ 自己畫一棵</summary>
+<p class="sm">一行寫一件事。最前面的 <b>-</b> 有幾個，就是第幾層。有往下拆的，後面加 <b>@任一</b> 或 <b>@同時</b>；最底層的後面可以加失效機率。<b>同一個名稱寫兩次，就是同一個零件。</b></p>
+<textarea id="ftT" aria-label="故障樹文字" style="min-height:230px;font-size:15px"></textarea>
+<div class="row" style="margin-top:8px"><button class="btn p" id="ftGo" type="button">🌳 畫出來</button><button class="btn" id="ftCp" type="button">↺ 用上面這棵當範本</button></div>
+<p class="sm" id="ftE" role="status" style="margin:8px 0 0"></p>
+</details>
+<details class="card"><summary>🧭 怎麼畫？5 個步驟</summary>
+<ol class="sm" style="padding-left:20px"><li><b>頂端只寫一件事</b>，寫清楚：什麼設備、發生什麼。「不安全」太籠統，「儲槽溢流」才拆得下去。</li><li><b>一次只往下一層</b>，問「直接原因是什麼」，不要跳著寫。</li><li><b>決定任一或同時</b>：只要一個就會發生，用任一；缺一個就不會發生，用同時。</li><li><b>拆到查得到、改得了為止</b>：某個零件壞、某個動作沒做。</li><li><b>找同一個零件</b>有沒有出現在兩個以上的地方，那通常是最弱的地方。</li></ol>
+<p class="sm"><b>常見錯誤：</b>任一和同時弄反；忘了把「保護措施失效」畫進去；把同一支儀表當成兩層保護。</p></details>
+<details class="card"><summary>📐 符號和數字從哪來？</summary>
+<p class="sm">傳統畫法：長方形是還能往下拆的事件，圓形是最底層的基本事件，圓頂平底的門是 AND，尖頂凹底的門是 OR。切到「樹狀圖」就看得到。</p>
+<p class="sm">「湊齊就會出事的最小組合」，正式名稱是<b>最小切割集合</b>（minimal cut set）。機率是假設每個基本事件互相獨立，把所有組合算一遍。</p>
+<p class="sm">⚠️ 這裡的失效機率都是<b>教學假設</b>，不是實際數據。正式評估要用公司或廠商的失效資料。</p>
+<p class="sm">參考：<a href="https://www.nrc.gov/reading-rm/doc-collections/nuregs/staff/sr0492/index.html" target="_blank" rel="noopener">美國核管會《Fault Tree Handbook》NUREG-0492（英文）</a>、<a href="https://extapps.ksc.nasa.gov/reliability/Documents/Fault_Tree_Handbook_with_Aerospace_Applications_August_2002.pdf" target="_blank" rel="noopener">NASA 故障樹手冊（英文）</a>、<a href="https://www.laws.taipei.gov.tw/lawatt/Law/A040290071006100-20151204-1000-001.pdf" target="_blank" rel="noopener">職安署風險評估技術指引</a>（104 年版附錄：自動化製程的控制系統失效，可用故障樹分析）。</p></details>
+</div>
 <div id="ev-ra" hidden>
 <div class="card">
 <h2 id="raTop">📄 風險評估報告與通報清單草稿</h2>
@@ -455,7 +488,7 @@ footer.ft{max-width:1080px;margin:0 auto;padding:6px 12px 10px;color:var(--mute)
 </section>
 </main>
 <div id="hzPrint"></div><div id="jhaPrint"></div><div id="chkPrint"></div><div id="tbmPrint"></div>
-<footer class="ft">化工製程安全圖解 v2.2（2026-12-23）・平安收工 製作</footer>
+<footer class="ft">化工製程安全圖解 v2.3（2026-12-23）・平安收工 製作</footer>
 <!-- pingan-tools start -->
 <!-- 這一塊由 tools/tools_list.py 產生，要改請改那支再執行 -->
 <style>
@@ -942,7 +975,7 @@ function peQs(p){
  ];
 }
 function peBox(p){const qs=peQs(p);return `<div class="box" style="margin-top:10px;border:2px dashed #7a3cd6;background:rgba(122,60,214,.06)"><b>✍️ 常考的申論題問法</b> <span class="sm">（工業安全／職業衛生技師）</span><ol style="margin:6px 0;padding-left:20px">${qs.map((q,i)=>`<li style="margin:4px 0">${esc(q.t)}<br><a class="btn" style="margin-top:4px;display:inline-block" href="${peHref(q)}" onclick="peGc('psm-${p.id}-${i+1}')">✏️ 直接練習（AI 批改）</a></li>`).join('')}</ol><span class="sm">依本製程內容自動出題，非考選部原題；練習頁會附上相關歷屆原題。</span></div>`}
-function sel(id){if(!GM[id])id='batch';cur=id;const p=GM[id];hzi=-1;dev=false;
+function sel(id){if(!GM[id])id='batch';cur=id;$('#wft').hidden=!FT.some(x=>x.p.includes(id));const p=GM[id];hzi=-1;dev=false;
 $$('#plist .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===id));
 $('#wname').innerHTML=`${p.i} ${esc(p.n)} <span class="tag t${p.k}">${p.k==='一般'?'一般場所':p.k+'類可能'}</span>`;
 $('#wdesc').textContent=p.d;
@@ -993,7 +1026,7 @@ qtR();
 const STEPS=[['界定範圍','先確定是哪一類場所、評估範圍包含哪些製程區（可以單一製程區或合併）。'],['組評估小組','負責人、製程安全評估人員、安衛人員、作業主管、熟悉作業的勞工，五種人缺一不可。'],['蒐集製程安全資訊','化學品危害資訊、流程圖與反應資料、安全上下限、P&ID、防爆區劃分、釋壓設計等（附表一）。'],['初步危害分析','先粗篩：哪些區域有大量易燃、毒性物質，哪裡高溫高壓，挑出「重大潛在危害」。'],['選評估方法','依製程複雜度選：簡單用檢核表／What-if，連續製程常用 HazOp，關鍵設備用 FMEA、FTA。'],['逐節點分析','把製程切成節點，用引導字找偏離、原因、後果、現有防護。'],['風險分級','依公司風險矩陣評估嚴重度與可能性，決定哪些要改善。'],['提出改善對策','依「消除→取代→工程控制→管理→防護具」順序；建議事項要有負責人與期限，否決也要有理由。'],['製作報告送審／報備','依類別準備申請書與附件；甲類每 5 年或製程修改要報備並登錄網站。'],['追蹤與重新評估','追蹤對策完成率；製程修改、5 年到期、發生事故後都要檢討更新。']];
 $('#steps').innerHTML=STEPS.map((s,i)=>`<li data-n="${i+1}"><b>${s[0]}</b><div class="sm">${s[1]}</div></li>`).join('');
 const MT=[['如果－結果分析（What-if）','小組腦力激盪「如果…會怎樣？」','簡單製程、變更案、初步分析','快、彈性大；太依賴成員經驗'],['檢核表（Checklist）','照標準清單逐項確認','成熟、標準化的設備與作業','新手好上手；清單沒寫到的會漏'],['What-if／檢核表','先用檢核表打底，再用 What-if 補想','中小型批式製程','兼顧完整與創意'],['危害及可操作性分析（HazOp）','切節點，用引導字×參數找偏離','連續製程、新建或大修','最系統化；耗時、需有經驗主持人'],['失誤模式及影響分析（FMEA）','逐一列出設備元件會怎麼壞、影響是什麼','控制系統、關鍵設備','找單點失效很有效；不擅長人為與組合失誤'],['故障樹分析（FTA）','從頂端事件往下拆成 AND／OR 原因','重大事故情境、需算機率','可量化；建樹費工']];
-$('#mtab').innerHTML='<tr><th>方法</th><th>怎麼做</th><th>適合</th><th>優缺點</th></tr>'+MT.map(m=>`<tr><td><b>${m[0]}</b>${/^如果/.test(m[0])?'<br><a href="#whatif">去練習 →</a>':/HazOp/.test(m[0])?'<br><a href="#hazop">去練習 →</a>':/FMEA/.test(m[0])?'<br><a href="#fmea">去練習 →</a>':''}</td><td>${m[1]}</td><td>${m[2]}</td><td>${m[3]}</td></tr>`).join('');
+$('#mtab').innerHTML='<tr><th>方法</th><th>怎麼做</th><th>適合</th><th>優缺點</th></tr>'+MT.map(m=>`<tr><td><b>${m[0]}</b>${/^如果/.test(m[0])?'<br><a href="#whatif">去練習 →</a>':/HazOp/.test(m[0])?'<br><a href="#hazop">去練習 →</a>':/FMEA/.test(m[0])?'<br><a href="#fmea">去練習 →</a>':/FTA/.test(m[0])?'<br><a href="#fta">去練習 →</a>':/^檢核表/.test(m[0])?'<br><a href="#jha" data-tab="jha" data-go="ckCard">看作業前檢查表 →</a>':''}</td><td>${m[1]}</td><td>${m[2]}</td><td>${m[3]}</td></tr>`).join('');
 const PSM=[['製程安全資訊','附表一','把化學品危害、製程技術、設備設計資料建齊，是所有評估的基礎。','SDS 是否齊全更新？P&ID 是否與現場一致？安全操作上下限有無寫清楚？','c3'],
 ['製程危害控制措施','附表二','用評估方法找出危害並落實改善，包含製程危害辨識書面程序。','上次評估的建議改善完成了嗎？否決的建議有沒有理由？','c2'],
 ['勞工參與','附表三','讓第一線勞工參與評估、可以取得評估結果。','評估小組裡有沒有現場操作員？','c2'],
@@ -1096,11 +1129,92 @@ $('#loBox').addEventListener('click',e=>{const b=e.target.closest('[data-lo]');i
 $('#loBox').addEventListener('change',e=>{const k=e.target.dataset.ly;if(k===undefined)return;const a=loS[LO[loI].id],i=+k,x=a.indexOf(i);x<0?a.push(i):a.splice(x,1);loR()});
 (()=>{const n=['本質較安全的製程設計','基本製程控制系統（BPCS）','警報與人員應變','安全儀表系統（SIS）','釋壓裝置','防溢堤、防爆牆','廠內緊急應變','社區緊急應變'],C=['#2b8a3e','#1c7ed6','#0b7285','#7048e8','#e8590c','#a15c00','#c92a2a','#862e9c'];let g='';const W0=340;for(let i=7;i>=0;i--){const d=(7-i);g+=`<rect x="${4+d*7}" y="${4+d*30}" width="${W0-8-d*14}" height="${272-d*34}" rx="12" fill="${C[i]}" stroke="#fff" stroke-width="1.5"/><text x="170" y="${24+d*30}" text-anchor="middle" fill="#fff" font-size="14" font-weight="700" font-family="Noto Sans TC,sans-serif">${i+1}. ${n[i]}</text>`}
  $('#loOn').innerHTML=`<svg viewBox="0 0 340 280" role="img" aria-label="八層保護層，由內而外" style="width:100%;max-width:420px;display:block;margin:auto">${g}</svg>`})();
-const EV=['hz','wi','fm','lo','ra'];let evC='hz';
-function ev(v){evC=EV.includes(v)?v:'hz';EV.forEach(x=>{$('#ev-'+x).hidden=x!==evC});$$('#evSeg button').forEach(b=>{const o=b.dataset.v===evC;b.setAttribute('aria-pressed',o);if(o)$('#evSeg').scrollLeft=b.offsetLeft-60});({hz:hR,wi:SW.draw,fm:SF.draw,lo:loR,ra:raR})[evC]()}
-$('#evSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ev(b.dataset.v);try{history.replaceState(null,'','#'+{hz:'hazop',wi:'whatif',fm:'fmea',lo:'lopa',ra:isN()?'notify':'rareport'}[evC])}catch(x){}}});
+/* ===== 故障樹 FTA =====
+   樹：[文字, 'or'|'and', [子…]]，字串＝基本事件代碼；E：代碼→[說明, 教學用失效機率, 改善方法] */
+const FT=[
+{id:'tank',n:'儲槽溢流',i:'🛢',p:['tank','load'],
+ E:{LT:['液位計卡住，一直顯示正常',.01,'加裝第二支、不同原理的液位計'],OP:['人員忘了停或算錯可收量',.1,'收料前算好可收量，兩人確認'],AL:['高液位警報被關掉',.1,'關警報要申請、有期限，交班時確認'],SIS:['獨立的高高液位切斷沒動作',.01,'每年實際測試一次，留紀錄']},
+ T:['儲槽溢流','and',[['一直進料沒有停','or',['LT','OP']],['沒有被擋下來','and',[['警報沒響','or',['LT','AL']],'SIS']]]],
+ w:'<b>液位計出現兩次。</b>它一壞，人看到的數字是錯的，警報也不會響，兩層保護一起失靈，只剩獨立切斷在擋。所以切斷用的液位開關，不能跟它共用同一支。'},
+{id:'htf',n:'熱媒油氣爆',i:'♨️',p:['htf','boiler'],cs:'c4',
+ E:{PI:['壓力表小導管振動斷裂',.1,'加支撐，列入裂紋檢查清單'],GK:['法蘭墊片老化洩漏',.01,'用耐溫墊片，定期更換'],DT:['油霧偵測器沒裝或失效',.1,'裝在泵浦旁，定期用標準氣測試'],PA:['巡檢沒發現（漏點包在保溫層裡）',.5,'保溫層開檢查窗，用熱影像巡檢'],ST:['發現了，但不能從遠端停泵',.1,'設遠端停泵和緊急遮斷閥'],FI:['旁邊有高溫表面或火花',1,'高溫表面包覆、電氣防爆']},
+ T:['熱媒油氣爆','and',[['油噴出來變成油霧','or',['PI','GK']],['沒有及早停下來','or',[['沒人知道漏了','and',['DT','PA']],'ST']],'FI']],
+ w:'<b>火源那一格幾乎一定成立。</b>熱媒油設備本身就很燙，很難保證旁邊沒有火源，機率當成 1。所以重點放在前兩格：不要漏，以及一漏就馬上停。'},
+{id:'batch',n:'反應失控爆炸',i:'⚗️',p:['batch'],
+ E:{PW:['停電',.1,'緊急冷卻接不同的電源'],CP:['冷卻水泵故障',.1,'設備用泵，自動切換'],MX:['攪拌馬達燒掉',.01,'監看電流和轉速，定期保養'],HM:['人員沒有及時處理',.1,'設自動停料、自動注入抑制劑'],RV:['釋壓裝置堵住',.01,'列入清洗和更換週期'],RS:['釋壓口徑不夠大',.01,'配方改變時，重新計算釋壓量']},
+ T:['反應失控爆炸','and',[['熱帶不走','or',[['冷卻水中斷','or',['PW','CP']],['攪拌停了','or',['PW','MX']]]],['緊急處置沒有成功','or',['PW','HM']],['壓力洩不掉','or',['RV','RS']]]],
+ w:'<b>停電出現三次。</b>冷卻、攪拌、緊急處置一起停，三層保護變成一層。緊急設備接在同一個電源上，就不算另外一層。'},
+{id:'wwt',n:'進槽中毒昏倒',i:'🚰',p:['wwt'],cs:'c11',
+ E:{H1:['槽底原本就積著硫化氫',.5,'先從槽外沖洗、抽除，減少進槽'],M0:['進槽前沒有測',.1,'測上、中、下三點，合格才簽許可'],H2:['沖水、攪動污泥放出硫化氫',.5,'人離開再沖，沖完重新通風測定'],M1:['作業中沒有連續測',.5,'每人帶警報器，一響就撤'],V:['沒送風或風量不夠',.1,'一抽一送，風管伸到槽底'],BA:['沒有戴空氣呼吸器',.5,'清污泥時一律戴空氣呼吸器']},
+ T:['進槽中毒昏倒','and',[['有硫化氫，但不知道','or',[['進槽時就超標','and',['H1','M0']],['作業中突然升高','and',['H2','M1']]]],'V','BA']],
+ w:'<b>進槽前測過，只擋掉「進槽時就超標」這條路。</b>2025 年台中放流槽事故，是沖刷污泥時才放出氣體。「作業中突然升高」那條路，要靠連續測定。'}
+];
+let ftI=0,ftOn=new Set(),ftP={},ftV=innerWidth>=900?'t':'l',ftM=null,ftQi=0,ftQs=0,ftQa=null;
+const ftC=()=>ftI<FT.length?FT[ftI]:ftM,ftPr=(c,k)=>((ftP[c.id]||{})[k])??c.E[k][1];
+const ftEv=(n,on)=>typeof n==='string'?on.has(n):n[1]==='or'?n[2].some(x=>ftEv(x,on)):n[2].every(x=>ftEv(x,on));
+const ftB=c=>new Set(Object.keys(c.E).filter(k=>ftPr(c,k)===1));
+const ftKs=n=>{const o=[];(function f(x){typeof x==='string'?o.push(x):x[2].forEach(f)})(n);return o};
+function ftSets(c){const K=Object.keys(c.E),n=K.length,A=[...Array(1<<n).keys()].slice(1),bc=x=>{let k=0;while(x){x&=x-1;k++}return k},M=[];A.sort((a,b)=>bc(a)-bc(b)||a-b);for(const m of A){if(M.some(q=>(q&m)===q))continue;if(ftEv(c.T,new Set(K.filter((k,i)=>m>>i&1))))M.push(m)}return M.map(m=>K.filter((k,i)=>m>>i&1))}
+function ftProb(c,ov={}){const K=Object.keys(c.E),P=K.map(k=>ov[k]??ftPr(c,k));let t=0;for(let m=1;m<1<<K.length;m++){let p=1;for(let i=0;i<K.length&&p;i++)p*=m>>i&1?P[i]:1-P[i];if(p&&ftEv(c.T,new Set(K.filter((k,i)=>m>>i&1))))t+=p}return t}
+const ftTi=p=>{if(p<=0)return'0';if(p>=.2)return`約 ${Math.round(p*100)}%`;const y=1/p,d=10**Math.max(0,Math.floor(Math.log10(y))-1),v=Math.round(y/d)*d;return`約 ${v>=10000?(+(v/10000).toPrecision(2)).toLocaleString()+' 萬':v.toLocaleString()+' '}次裡有 1 次`};
+const ftOp=[[1,'1（一定失效／沒有這層）'],[.5,'0.5（一半）'],[.1,'0.1（10 次壞 1 次）'],[.01,'0.01（100 次壞 1 次）'],[.001,'0.001（1,000 次壞 1 次）']];
+const ftGn={or:'任一',and:'同時'};
+function ftList(c){const cnt={};ftKs(c.T).forEach(k=>cnt[k]=(cnt[k]||0)+1);const f=n=>{if(typeof n==='string'){const o=ftOn.has(n);return`<li><button type="button" class="ftn ${o?'on':''}" data-fe="${n}" aria-pressed="${o}"><span class="ftd"></span><span class="tx">${esc(c.E[n][0])}</span>${ftPr(c,n)===1?'<span class="sm mute">幾乎一定成立</span>':''}${cnt[n]>1?`<span class="sm" style="color:var(--acc2)">🔁 出現 ${cnt[n]} 次</span>`:''}</button></li>`}const o=ftEv(n,ftOn);return`<li><div class="ftn ${o?'on':''}"><span class="tx">${o?'💥 ':''}${esc(n[0])}</span><span class="gt ${n[1]}">${ftGn[n[1]]}</span></div><ul>${n[2].map(f).join('')}</ul></li>`};return`<ul class="ftl">${f(c.T)}</ul>`}
+/* 傳統樹狀圖（螢幕與列印共用；pr＝列印用黑白） */
+function ftSvg(c,pr){const W=128,G=10,LH=128,K=Object.keys(c.E),ink=pr?'#000':'var(--ink)',mu=pr?'#444':'var(--mute)',cd=pr?'#fff':'var(--card)',red='#c92a2a',on=pr?new Set():ftOn;let x=0,mx=0,o='';
+const wr=t=>{const a=[];let l='',w=0;for(const ch of t){const cw=ch.charCodeAt(0)>255?1:.55;if(w+cw>9){a.push(l);l='';w=0}l+=ch;w+=cw}l&&a.push(l);return a.length>3?[a[0],a[1],a[2].slice(0,-1)+'…']:a};
+const bx=(cx,y,t,h)=>{const L=wr(t);return`<rect x="${cx-W/2+3}" y="${y}" width="${W-6}" height="54" rx="4" fill="${h?(pr?'#fff':'light-dark(#fff5f5,#2a1215)'):cd}" stroke="${h?red:ink}" stroke-width="${h?2.5:1.5}"/>`+L.map((l,i)=>`<text x="${cx}" y="${y+27-(L.length-1)*7.5+i*15+4.5}" text-anchor="middle" font-size="12.5" font-weight="${h?700:500}" fill="${ink}">${esc(l)}</text>`).join('')};
+(function f(n,d){const y=8+d*LH;mx=Math.max(mx,y+100);if(typeof n==='string'){const cx=x+W/2;x+=W+G;const h=on.has(n);o+=`<g class="lf" data-fe="${n}">`+bx(cx,y,c.E[n][0],h)+`<path d="M${cx} ${y+54}v8" stroke="${mu}" stroke-width="1.5"/><circle cx="${cx}" cy="${y+77}" r="15" fill="${h?red:cd}" stroke="${h?red:ink}" stroke-width="1.5"/><text x="${cx}" y="${y+81.5}" text-anchor="middle" font-size="12" font-weight="700" fill="${h?'#fff':ink}">${K.indexOf(n)+1}</text></g>`;return cx}
+const cs=n[2].map(q=>f(q,d+1)),cx=(cs[0]+cs[cs.length-1])/2,h=ftEv(n,on),gy=y+80,b=y+LH-14,cl=h?red:ink;
+o+=bx(cx,y,n[0],h)+`<path d="M${cx} ${y+54}V${gy-(n[1]==='or'?17:15)}M${cx} ${gy+13}V${b}M${cs[0]} ${b}H${cs[cs.length-1]}${cs.map(q=>`M${q} ${b}V${y+LH}`).join('')}" stroke="${mu}" stroke-width="1.5" fill="none"/>`
++(n[1]==='and'?`<path d="M${cx-15} ${gy+13}V${gy-1}A15 15 0 0 1 ${cx+15} ${gy-1}V${gy+13}Z" fill="${h?red:pr?'#fff':'#1864ab'}" stroke="${cl}" stroke-width="1.5"/>`:`<path d="M${cx-15} ${gy+13}Q${cx} ${gy+5} ${cx+15} ${gy+13}Q${cx+15} ${gy-7} ${cx} ${gy-17}Q${cx-15} ${gy-7} ${cx-15} ${gy+13}Z" fill="${h?red:pr?'#fff':'#c2410c'}" stroke="${cl}" stroke-width="1.5"/>`)
++`<text x="${cx+20}" y="${gy+4}" font-size="12" font-weight="700" fill="${pr?'#000':n[1]==='and'?'light-dark(#1864ab,#74c0fc)':'light-dark(#c2410c,#ffa94d)'}">${ftGn[n[1]]}${pr?`（${n[1].toUpperCase()}）`:''}</text>`;return cx})(c.T,0);
+const w=x-G+4;return`<svg viewBox="-2 0 ${w} ${mx}" ${pr?`style="width:100%;max-width:${w}px;max-height:96mm"`:`width="${w}" height="${mx}"`} role="img" aria-label="${esc(c.n)}故障樹" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif">${o}</svg>`}
+function ftR(){const c=ftC(),K=Object.keys(c.E),M=c.M||(c.M=ftSets(c)),top=ftEv(c.T,ftOn),need=Math.min(...M.map(m=>m.filter(k=>!ftOn.has(k)).length)),p0=ftProb(c),nm=k=>esc(c.E[k][0]);
+const bs=ftB(c),ex=[...ftOn].filter(k=>!bs.has(k)).length+[...bs].filter(k=>!ftOn.has(k)).length;
+const im=K.filter(k=>!bs.has(k)).map(k=>[k,ftProb(c,{[k]:ftPr(c,k)/10})]).sort((a,b)=>a[1]-b[1]),cp=c.cs&&GC[c.cs];
+const st=top?`<b style="font-size:17px">💥 ${esc(c.n)}發生了</b><p class="sm" style="margin:4px 0 0">你選的失效，已經湊齊一組條件。</p>`:ex?`<b style="font-size:17px">✅ 還沒出事，但再壞 ${need} 個就會發生</b>${need===1?'<p class="sm" style="margin:4px 0 0">外面看起來一切正常，其實只剩最後一層。</p>':''}`:`<b style="font-size:17px">✅ 都正常</b><p class="sm" style="margin:4px 0 0">${need===1?'⚠️ 有的只要 1 個壞掉就會出事，屬於單點失效。':`最少再壞 ${need} 個就會出事。`}點下面圓圈的事件，讓它失效看看。</p>`;
+$('#ftBox').innerHTML=`<div class="chips" style="margin-bottom:10px">${[...FT,...(ftM?[ftM]:[])].map((x,i)=>`<button class="chip" type="button" data-fi="${i}" aria-pressed="${i===ftI}">${x.i} ${esc(x.n)}</button>`).join('')}</div>
+<div class="res ${top?'hit':'ok'}" style="margin:0 0 10px" role="status">${st}</div>
+<div class="row" style="margin-bottom:8px"><button class="btn" type="button" data-fv="${ftV==='l'?'t':'l'}">${ftV==='l'?'🌳 換成樹狀圖':'☰ 換成清單'}</button><button class="btn" type="button" data-fx="1" ${ex?'':'disabled'}>↺ 全部恢復正常</button><button class="btn" type="button" data-fp="1">🖨 列印</button></div>
+${ftV==='l'?ftList(c):`<div class="ftw">${ftSvg(c)}</div><p class="sm mute" style="margin:4px 0 0">可以左右滑動，點圓圈或方塊切換。</p>`}
+${c.w?`<div class="box" style="margin-top:12px"><p class="sm" style="margin:0">💡 ${c.w}${cp?` <a href="#cases" data-go="${cp.id}">看真實案例 →</a>`:''}</p></div>`:''}
+<h3>湊齊哪些就會出事？</h3><p class="sm">這些是<b>最小的組合</b>，少一個都不會發生。個數越少越危險。點一組，看它怎麼一路往上。</p>
+${M.slice(0,20).map((m,i)=>`<button type="button" class="mcs" data-fm="${i}"><b>${m.length} 個</b>${m.map(k=>`<span class="pill">${nm(k)}</span>`).join('＋')}${m.length===1?'<span style="color:var(--r)">⚠️ 單點失效</span>':''}</button>`).join('')}${M.length>20?`<p class="sm mute">共 ${M.length} 組，只列前 20 組。</p>`:''}
+<h3>先改善哪一個最有用？</h3><p class="sm">現在的機率：<b>${ftTi(p0)}</b>。把其中一個的失效機率降到十分之一，結果會變成：</p>
+<div class="tw"><table><tr><th>先改善</th><th>整體變成</th><th>怎麼做</th></tr>${im.map(([k,v],i)=>`<tr><td>${v<=im[0][1]*1.005&&p0-v>p0*.02?'🥇 ':''}${nm(k)}</td><td><b>${ftTi(v)}</b><br><span class="sm mute">${p0-v<p0*.02?'幾乎沒變':'降低 '+Math.round((1-v/p0)*100)+'%'}</span></td><td class="sm">${esc(c.E[k][2]||'—')}</td></tr>`).join('')}</table></div>${bs.size?`<p class="sm mute" style="margin:6px 0 0">「${[...bs].map(nm).join('、')}」的機率是 1，當成一定成立，不列入比較。</p>`:''}
+<details class="hzrow" style="margin-top:10px" ${ftR.o?'open':''} id="ftPd"><summary><b>⚙️ 改失效機率（教學假設）</b></summary>${K.map(k=>{const v=ftPr(c,k),L=ftOp.some(q=>q[0]===v)?ftOp:[[v,String(v)],...ftOp];return`<div style="margin:0 0 8px"><label>${nm(k)}</label><select data-fk="${k}" style="width:100%">${L.map(q=>`<option value="${q[0]}" ${q[0]===v?'selected':''}>${q[1]}</option>`).join('')}</select></div>`}).join('')}<button class="btn" type="button" data-fr="1">↺ 還原預設</button></details>`}
+$('#ftBox').addEventListener('toggle',e=>{if(e.target.id==='ftPd')ftR.o=e.target.open},true);
+$('#ftBox').addEventListener('change',e=>{const k=e.target.dataset.fk;if(!k)return;const c=ftC();if(ftPr(c,k)===1)ftOn.delete(k);(ftP[c.id]||(ftP[c.id]={}))[k]=+e.target.value;if(+e.target.value===1)ftOn.add(k);const y=scrollY;ftR();scrollTo(0,y)});
+$('#ftBox').addEventListener('click',e=>{const b=e.target.closest('[data-fi],[data-fe],[data-fv],[data-fx],[data-fp],[data-fm],[data-fr]');if(!b)return;const d=b.dataset,c=ftC(),y=scrollY,w=$('#ftBox .ftw'),sx=w?w.scrollLeft:0;
+if(d.fi!==undefined){ftI=+d.fi;ftOn=ftB(ftC())}else if(d.fe){ftOn.has(d.fe)?ftOn.delete(d.fe):ftOn.add(d.fe)}else if(d.fv)ftV=d.fv;else if(d.fx)ftOn=ftB(c);else if(d.fr){delete ftP[c.id];ftOn=ftB(c)}else if(d.fm!==undefined){ftOn=new Set(c.M[+d.fm]);ftR();$('#ftBox .res').scrollIntoView({behavior:'smooth',block:'center'});return}
+else if(d.fp){$('#hzPrint').innerHTML=ftPrt();document.body.classList.add('ph');setTimeout(()=>{try{window.print()}catch(x){}document.body.classList.remove('ph')},50);return}
+ftR();const w2=$('#ftBox .ftw');if(w2)w2.scrollLeft=sx;scrollTo(0,y)});
+function ftPrt(){const c=ftC(),K=Object.keys(c.E),M=c.M||(c.M=ftSets(c)),p0=ftProb(c),no=k=>K.indexOf(k)+1;return`<h2 style="margin:0 0 6px">故障樹分析（FTA）：${esc(c.n)}</h2><div style="text-align:center">${ftSvg(c,1)}</div>
+<h3 style="margin:10px 0 4px">基本事件</h3><table style="width:100%;border-collapse:collapse"><thead><tr><th>編號</th><th>基本事件</th><th>失效機率（教學假設）</th><th>改善方法</th><th>改善 10 倍後，頂端事件機率</th></tr></thead><tbody>${K.map(k=>`<tr><td>${no(k)}</td><td>${esc(c.E[k][0])}</td><td>${ftPr(c,k)}</td><td>${esc(c.E[k][2]||'')||'&nbsp;'}</td><td>${ftPr(c,k)===1?'當成一定成立':ftTi(ftProb(c,{[k]:ftPr(c,k)/10}))}</td></tr>`).join('')}</tbody></table>
+<h3 style="margin:10px 0 4px">最小切割集合（湊齊就會發生的最小組合，共 ${M.length} 組）</h3><p style="margin:0">${M.map(m=>'｛'+m.map(no).join('、')+'｝').join('　')}</p><p style="margin:6px 0 0">頂端事件機率：${ftTi(p0)}（${p0.toExponential(1)}）。假設各基本事件互相獨立，數值為教學假設，正式評估請用實際失效資料。</p><p style="margin:14px 0 0">分析人員：＿＿＿＿＿＿　日期：＿＿＿＿＿＿　審核：＿＿＿＿＿＿</p>`}
+/* 任一／同時 練習 */
+const FQ=[['冷卻水中斷','停電會讓它發生，水泵壞掉也會。','or','不管哪一個發生，冷卻水都會斷。'],['油流到廠外','儲槽漏油，而防溢堤的排水閥又忘了關。','and','少了任何一個，油都會留在防溢堤裡。防溢堤就是一層保護。'],['可燃性氣體爆炸','有可燃性氣體、有空氣、有火源。','and','三個要到齊才會爆炸，拿掉一個就不會發生。通風、惰化、管制火源，都是在拿掉其中一個。'],['攪拌停了','馬達燒掉、皮帶斷掉、有人碰到停止鈕。','or','三個都各自能讓攪拌停下來。原因越多，越容易發生。'],['完全供不了水','主泵壞了，備用泵也啟動不了。','and','有備用泵，就要兩台都壞才會斷水。但兩台接同一個電源時，停電一次就全停。'],['警報沒有用','警報器壞了會這樣，值班人員離開座位也會這樣。','or','警報要「會響」又「有人處理」才算數，少一個就失效，所以失效用任一。']];
+function ftQr(){const q=FQ[ftQi],a=ftQa;$('#ftQ').innerHTML=ftQi>=FQ.length?`<div class="res ${ftQs>=5?'ok':'hit'}" style="margin:0"><b style="font-size:17px">答對 ${ftQs} / ${FQ.length} 題</b><p class="sm" style="margin:4px 0 0">${ftQs>=5?'分得很清楚！':'記一句：<b>少一個也會發生</b>用任一；<b>少一個就不會發生</b>用同時。'}</p></div><div class="row" style="margin-top:10px"><button class="btn p" type="button" data-fn="r">↺ 再練一次</button></div>`:`<p class="sm mute" style="margin:0">第 ${ftQi+1} / ${FQ.length} 題</p><p style="margin:4px 0 10px"><b>上面的事件：${q[0]}</b><br>下面的原因：${q[1]}</p><div class="row">${['or','and'].map(g=>`<button class="btn" type="button" data-fg="${g}" ${a?'disabled':''} style="flex:1 1 130px;justify-content:center;${a?(g===q[2]?'border-color:var(--g);border-width:2.5px':g===a?'border-color:var(--r);border-width:2.5px':''):''}">${ftGn[g]}（${g.toUpperCase()}）</button>`).join('')}</div>${a?`<div class="res ${a===q[2]?'ok':'hit'}"><b>${a===q[2]?'⭕ 答對了':'❌ 應該是「'+ftGn[q[2]]+'」'}</b><p class="sm" style="margin:4px 0 0">${q[3]}</p></div><button class="btn p" type="button" data-fn="n" style="margin-top:10px">${ftQi+1<FQ.length?'下一題 →':'看結果'}</button>`:''}`}
+$('#ftQ').addEventListener('click',e=>{const b=e.target.closest('[data-fg],[data-fn]');if(!b)return;const d=b.dataset;if(d.fg){ftQa=d.fg;if(d.fg===FQ[ftQi][2])ftQs++}else if(d.fn==='n'){ftQi++;ftQa=null}else{ftQi=0;ftQs=0;ftQa=null}ftQr()});
+/* 自己畫：文字大綱 → 樹 */
+const ftOut=c=>{const o=[];(function f(n,d){const h='-'.repeat(d)+(d?' ':'');typeof n==='string'?o.push(`${h}${c.E[n][0]} ${ftPr(c,n)}`):(o.push(`${h}${n[0]} @${ftGn[n[1]]}`),n[2].forEach(q=>f(q,d+1)))})(c.T,0);return o.join('\n')};
+function ftParse(t){const er=(i,m)=>{throw new Error(`第 ${i} 行：${m}`)},L=t.split('\n').map((r,i)=>[i+1,r.replace(/　/g,' ').trim()]).filter(x=>x[1]);if(L.length<3)throw new Error('至少要有 1 個頂端事件和 2 個原因。');
+const R=L.map(([i,r])=>{const m=/^([-－–—]*)\s*(.*)$/.exec(r);let d=[...m[1]].length+(m[1].match(/—/g)||[]).length*0,x=m[2].trim(),g=null,p=null;const q=/\s*[@＠]\s*(任一|或|or|同時|且|及|and)\s*$/i.exec(x);if(q){g=/任一|或|or/i.test(q[1])?'or':'and';x=x.slice(0,q.index).trim()}else{const z=/\s+(\d*\.?\d+)\s*(%?)$/.exec(x);if(z){p=parseFloat(z[1])/(z[2]?100:1);x=x.slice(0,z.index).trim();if(!(p>0&&p<=1))er(i,'失效機率要大於 0、不超過 1。')}}if(!x)er(i,'沒有寫名稱。');return{i,d,x,g,p}});
+if(R[0].d)er(R[0].i,'第一行是頂端事件，前面不要加 -。');const E={},by={};let k=0;const node=()=>{const r=R[k++],c=[];while(k<R.length&&R[k].d>r.d){if(R[k].d>r.d+1)er(R[k].i,`前面的 - 太多了，這裡最多 ${r.d+1} 個。`);c.push(node())}
+if(c.length){if(!r.g)er(r.i,`「${r.x}」下面有原因，後面要加 @任一 或 @同時。`);if(r.p)er(r.i,'有往下拆的事件，不用寫機率。');return[r.x,r.g,c]}if(r.g)er(r.i,`「${r.x}」下面沒有原因，請補原因，或把 @${ftGn[r.g]} 拿掉。`);let y=by[r.x];if(!y){y=by[r.x]='u'+Object.keys(by).length;E[y]=[r.x,r.p||.1,'']}else if(r.p)E[y][1]=r.p;return y};
+const T=node();if(k<R.length)er(R[k].i,'只能有一個頂端事件，這行前面要加 -。');if(typeof T==='string')throw new Error('頂端事件下面還沒有原因。');const n=Object.keys(E).length;if(n>12)throw new Error(`最底層的事件有 ${n} 個，最多 12 個。請拆成兩棵樹。`);return{id:'mine',n:T[0],i:'✏️',p:[],E,T}}
+const ftGo=t=>{const e=$('#ftE');try{ftM=ftParse(t);delete ftP.mine;ftI=FT.length;ftOn=ftB(ftM);LS('pingan-psm-fta',t);ftR();e.style.color='var(--g)';e.textContent='✅ 畫好了，在上面看結果。';return true}catch(x){e.style.color='var(--r)';e.textContent='⚠️ '+x.message;return false}};
+$('#ftGo').onclick=()=>{if(ftGo($('#ftT').value))$('#ftBox').scrollIntoView({behavior:'smooth',block:'start'})};
+$('#ftCp').onclick=()=>{$('#ftT').value=ftOut(ftC());$('#ftE').textContent=''};
+{const t=LS('pingan-psm-fta');if(typeof t==='string'&&t){$('#ftT').value=t;try{ftM=ftParse(t)}catch(x){}}else $('#ftT').value=ftOut(FT[0])}
+function ftDraw(){ftR();ftQr()}
+const EV=['hz','wi','fm','lo','ft','ra'];let evC='hz';
+function ev(v){evC=EV.includes(v)?v:'hz';EV.forEach(x=>{$('#ev-'+x).hidden=x!==evC});$$('#evSeg button').forEach(b=>{const o=b.dataset.v===evC;b.setAttribute('aria-pressed',o);if(o)$('#evSeg').scrollLeft=b.offsetLeft-60});({hz:hR,wi:SW.draw,fm:SF.draw,lo:loR,ft:ftDraw,ra:raR})[evC]()}
+$('#evSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ev(b.dataset.v);try{history.replaceState(null,'','#'+{hz:'hazop',wi:'whatif',fm:'fmea',lo:'lopa',ft:'fta',ra:isN()?'notify':'rareport'}[evC])}catch(x){}}});
 $('#wwi').onclick=()=>{SW.imp(cur);tab('whatif')};
 $('#wfm').onclick=()=>{SF.imp(cur);tab('fmea')};
+$('#wft').onclick=()=>{ftI=Math.max(0,FT.findIndex(x=>x.p.includes(cur)));ftOn=ftB(ftC());tab('fta');try{history.replaceState(null,'','#fta')}catch(x){}};
 
 /* ===== 116.01.01 新規定自我檢核 ===== */
 let NV=LS('pingan-psm-n185')||{},nvC='htf';
@@ -1407,7 +1521,7 @@ const old=$('#qzDlg');if(old)old.remove();const d=document.createElement('div');
 d.innerHTML=`<div class="dlg"><img src="${c.toDataURL('image/png')}" alt="題目圖卡：${esc(x.q)}"><p class="sm" style="margin:8px 0">${can?'':'長按圖片可以儲存或傳送。'}圖上沒有答案，朋友掃碼就能作答、看解析。</p><div class="row">${can?'<button class="btn p" data-s="send" type="button">📤 傳給朋友</button>':''}<button class="btn" data-s="save" type="button">⬇ 存圖片</button><button class="btn" data-s="link" type="button">📋 複製題目連結</button><button class="btn" data-s="x" type="button">關閉</button></div></div>`;
 d.onclick=e=>{const b=e.target.closest('[data-s]'),k=b&&b.dataset.s;if(e.target===d||k==='x')d.remove();else if(k==='send')navigator.share({files:[f],text:tx+u}).then(()=>{qzEv('share-q-send','考考朋友圖卡送出');d.remove()},()=>{});else if(k==='save'){qzEv('share-q-save','考考朋友圖卡存圖');const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}else if(k==='link'){qzEv('share-q-link','考考朋友題目連結');cpy(tx+u,b)}};
 document.body.appendChild(d);const b=d.querySelector('button');if(b)b.focus()}
-const TABS=['proc','judge','psa','hazop','jha','quiz','cases','src'],SUB={hazop:'hz',whatif:'wi',fmea:'fm',lopa:'lo',rareport:'ra',notify:'ra'};
+const TABS=['proc','judge','psa','hazop','jha','quiz','cases','src'],SUB={hazop:'hz',whatif:'wi',fmea:'fm',lopa:'lo',fta:'ft',rareport:'ra',notify:'ra'};
 function tab(t,go){const sb=SUB[t];if(t==='notify'&&!isN())raC='petro';if(t==='rareport'&&isN())raC='htf';if(sb)t='hazop';if(!TABS.includes(t))t='proc';$$('section.tab').forEach(s=>s.classList.toggle('on',s.id===t));$$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));if(t==='hazop')ev(sb);if(t==='jha')jR();const nb=$(`nav button[data-t="${t}"]`);nb&&nb.scrollIntoView({inline:'center',block:'nearest'});if(go){const el=$('#'+go);el&&setTimeout(()=>el.scrollIntoView({behavior:'smooth'}),30)}else window.scrollTo({top:0})}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tab(b.dataset.t==='hazop'?(evC==='ra'&&isN()?'notify':Object.keys(SUB).find(k=>SUB[k]===evC)):b.dataset.t);try{history.replaceState(null,'','#'+b.dataset.t)}catch(x){}}});
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;if(a.dataset.nt)raC=a.dataset.nt;const h=a.getAttribute('href').slice(1);if(a.dataset.go){e.preventDefault();tab(a.dataset.tab||'cases',a.dataset.go)}else if(h.startsWith('p-')){e.preventDefault();tab('proc');sel(h.slice(2))}else if(TABS.includes(h)||SUB[h]){e.preventDefault();tab(h);try{history.replaceState(null,'','#'+h)}catch(x){}}});
@@ -1415,7 +1529,7 @@ $('#theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme==='d
 {const t=LS('pingan-theme');if(t)document.documentElement.dataset.theme=t}
 list();psiR();judge();
 const h0=location.hash.slice(1);if(h0.startsWith('p-')){sel(h0.slice(2))}else if(h0.startsWith('q=')&&qzQ(h0.slice(2))){sel('batch');tab('quiz');try{history.replaceState(null,'','#'+h0)}catch(e){}QZ={q:[qzQ(h0.slice(2))],i:0,s:0,w:[],done:false,one:true};qzDraw();qzEv('q-in','朋友分享題目進站')}else{sel('batch');tab(h0||'proc');if(TABS.includes(h0)||SUB[h0])try{history.replaceState(null,'','#'+h0)}catch(e){}}
-window.__T={N21J,ntTxt,raG,RAD,raHtml,setRa:x=>{raC=x;raR()},qzQ,qzCode,qzCard,LO,WI,FM,L,AU,sel,GM,P,setDev:v=>{dev=v;setDev()},tab};
+window.__T={FT,ftSets,ftProb,ftEv,ftParse,ftOut,ftSvg,ftPrt,ftOn:()=>ftOn,N21J,ntTxt,raG,RAD,raHtml,setRa:x=>{raC=x;raR()},qzQ,qzCode,qzCard,LO,WI,FM,L,AU,sel,GM,P,setDev:v=>{dev=v;setDev()},tab};
 }
 </script>
 <!-- pingan-goatcounter start -->
