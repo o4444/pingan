@@ -1,6 +1,0 @@
-<!doctype html><meta charset=utf-8><meta name=robots content=noindex><title>t</title><style>body{margin:0;font:11px sans-serif;display:grid;grid-template-columns:repeat(8,148px);gap:2px}img{width:148px;height:83px;object-fit:cover;display:block}iframe{width:236px;height:150px;border:0;display:block}</style><body><script>
-const p=new URLSearchParams(location.search),f=(p.get('f')||'').split(',').filter(Boolean),e=(p.get('e')||'').split(',').filter(Boolean);
-const D=h=>{const d=document.createElement('div');d.setAttribute('aria-hidden','true');d.innerHTML=h;document.body.append(d)};
-f.forEach(x=>['default','1','2','3'].forEach(q=>D(`${x} ${q}<img src="https://i.ytimg.com/vi/${x}/hq${q}.jpg">`)));
-if(e.length)document.body.style.gridTemplateColumns='repeat(5,236px)';
-e.forEach(x=>D(`${x}<iframe referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/${x}"></iframe>`))</script>
