@@ -47,16 +47,17 @@ export function planParse(s) { let o = {}; try { o = JSON.parse(s || "{}") || {}
 export function planLive(p, now = Date.now()) { return Math.max(0, ...Object.values(p || {}).filter((t) => t > now)); }
 /**
  * 依付款金額與學員選的方案決定開通內容：
- * 全包 1,990＝1 年、499＝3 個月、200＝1 個月；單項 249＝3 個月、100＝1 個月（多給幾天寬限，避免扣款日差幾天就斷）
+ * 全包 2,990＝1 年、749＝3 個月、300＝1 個月（使用者 2026-12-23 由 200／499／1,990 等比例調整）；單項 249＝3 個月、200＝2 個月、100＝1 個月（多給幾天寬限，避免扣款日差幾天就斷）
  */
 export function planGrant(amount, plan) {
   const a = Number(amount) || 0, one = PLAN_KEYS.includes(plan) && plan !== "all" ? plan : "";
-  if (a >= 1990) return { key: "all", days: 370 };
-  if (a >= 499) return { key: "all", days: 95 };
+  if (a >= 2990) return { key: "all", days: 370 };
+  if (a >= 749) return { key: "all", days: 95 };
+  if (a >= 300) return { key: "all", days: 35 };
   if (a >= 249 && one) return { key: one, days: 95 };
-  if (a >= 200) return { key: "all", days: 35 };
+  if (a >= 200 && one) return { key: one, days: 65 };
   if (a >= 100 && one) return { key: one, days: 35 };
-  if (a >= 100) return { err: "這筆金額可以開通一個單項（1 個月），請在上方選擇要開通哪一個小家教" };
+  if (a >= 100) return { err: `全包是 300 元／月，這筆 ${a} 元可以開通一個單項（${a >= 249 ? 3 : a >= 200 ? 2 : 1} 個月），請在上方選擇要開通哪一個小家教` };
   return { err: `金額需達 100 元（讀到 ${a || "無"}）` };
 }
 export const FREE_USES = 5; // 免費版每台裝置每天可批改幾題（須與 pe/index.html 的 FREE_AI 一致）
