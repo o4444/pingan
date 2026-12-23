@@ -256,9 +256,9 @@ html.pg-pro .spon{display:block!important;text-align:center}html.pg-pro .spon>*{
     if (!spShot()) spRemind(true);
   });
   try { spRemind(false); } catch (e) { }
-  // 📢 改制預告：12/25 起改每月訂閱制（12/25 結束後自動消失；每天可關閉一次）
+  // 📢 改制預告：12/25 起改每月訂閱制（12/25 零點自動消失，和 Worker 認定創始會員的截止時間一致；每天可關閉一次）
   (function subNotice() {
-    const END = new Date('2026-12-26T00:00:00+08:00').getTime();
+    const END = new Date('2026-12-25T00:00:00+08:00').getTime();
     if (Date.now() >= END || !document.body || document.getElementById('spremind')) return;
     const day = new Date().toISOString().slice(0, 10); if (ls.get('sync_ntc') === day) return;
     const pro = !!ls.get('pe_pro'), left = Math.max(0, Math.ceil((END - Date.now()) / 864e5));

@@ -4,6 +4,7 @@
   const API = 'https://pingan.mrchenshenhao.workers.dev/bug';
   const site = (location.pathname.split('/').filter(Boolean).slice(-1)[0] || '').replace(/\.html?$/, '') === 'index'
     ? location.pathname.split('/').filter(Boolean).slice(-2)[0] : (location.pathname.split('/').filter(Boolean).slice(-1)[0] || 'home');
+  const ROOT = document.currentScript ? new URL('.', document.currentScript.src).href : '/pingan/';
   const errs = [];
   addEventListener('error', e => { if (errs.length < 5) errs.push(String(e.message || e.error || '').slice(0, 160) + (e.lineno ? ' @' + e.lineno : '')); });
   addEventListener('unhandledrejection', e => { if (errs.length < 5) errs.push('promise: ' + String(e.reason && e.reason.message || e.reason || '').slice(0, 160)); });
@@ -28,7 +29,7 @@
     closed(box);
   }
   function closed(box) {
-    box.innerHTML = '<button type="button">🐞 發現錯誤或題目怪怪的？回報給作者</button>';
+    box.innerHTML = '<button type="button">🐞 發現錯誤或題目怪怪的？回報給作者</button><p style="text-align:center;margin:4px 0 0"><a href="' + ROOT + 'privacy.html" style="display:inline-block;padding:10px;color:#5a6378">隱私權政策</a></p>';
     box.firstChild.onclick = () => { open(box); gc('fb-open', '開啟錯誤回報'); };
   }
   function ctx() {

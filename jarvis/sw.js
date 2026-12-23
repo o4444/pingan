@@ -1,5 +1,5 @@
 // JARVIS-ESH offline cache. 更新 index.html 後，請把下面的版本號 v1 改成 v2、v3…，手機才會抓到新版。
-const C = 'jarvis-esh-v55';
+const C = 'jarvis-esh-v56';
 const A = [
   './',
   'index.html',
@@ -22,7 +22,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== C).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith('jarvis-') && k !== C).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
