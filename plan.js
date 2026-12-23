@@ -66,7 +66,8 @@
 <tr><td style="padding:6px;text-align:left"><b>全包</b><br><small>全部小家教＋甲級、技師 AI 批改</small></td><td><b>300</b></td><td><b>749</b></td><td><b>2,990</b><br><small style="color:#c0392b">省 610</small></td></tr></table>
 <p style="font-size:13px;margin:4px 0">單項可選：${SINGLE.map((k) => NAME[k]).join('、')}。工安做什麼免費；實作包（案例工具箱、工法圖解、製程圖解、賈維斯）含在全包。</p>
 <ol style="font-size:14px;margin:6px 0;padding-left:22px"><li>按下方按鈕到 Portaly，選「<b>自訂支持的金額</b>」輸入方案金額（100、249、300、749 或 2,990）；月費可選<b>每月定額</b>自動扣款，3 個月、1 年用<b>單筆</b></li><li>到 Email 打開 Portaly 的<b>感謝信</b></li><li>回到這一頁，在「②」<b>選方案</b>、上傳感謝信截圖，馬上開通</li></ol>
-<p style="font-size:13px;margin:4px 0;color:#555">到期前再付一次就從到期日往後延；不續就自動回到免費版。12/25 前贊助的創始會員永久不用付。</p></div>`;
+<p style="font-size:13px;margin:4px 0;color:#555">到期前再付一次就從到期日往後延；不續就自動回到免費版。12/25 前贊助的創始會員永久不用付。</p>
+<p style="font-size:14px;margin:6px 0">🎁 單筆 1,000 元以上可以許願新功能或題庫，3,000 元以上可以指定一種考試方向。<a href="../wish/">看許願規則</a></p></div>`;
     },
     /** 上傳截圖前選方案（預設：從哪一站來就選哪一站） */
     pick() {

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>陪考小家教｜許願池</title>
+<meta name="description" content="陪考小家教許願池：大額贊助的朋友可以許願新功能、加題庫，或指定下一個考試方向。這裡有規則、許願表單和願望進度。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="陪考小家教 許願池">
+<meta property="og:description" content="大額贊助的朋友，換你決定下一個要做什麼。">
+<meta property="og:url" content="https://o4444.github.io/pingan/wish/">
+<meta property="og:image" content="https://o4444.github.io/pingan/og.jpg">
+<link rel="icon" href="../icon.png">
+<style>
+:root{--ink:#14213d;--hi:#f2b705;--mute:#5a6378;--line:#d8dee6;--bg:#f6f5f1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#1f2933;font:17px/1.75 system-ui,-apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-wrap:anywhere}
+header{background:var(--ink);color:#fff;border-bottom:4px solid var(--hi)}
+header div{max-width:760px;margin:0 auto;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+header a{color:#fff;text-decoration:none;font-weight:700;min-height:44px;display:inline-flex;align-items:center}
+main{max-width:760px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:26px;line-height:1.35;margin:4px 0 10px}h2{font-size:20px;margin:30px 0 10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0}
+.tier{border:2px solid var(--hi)}.tier b.amt{font-size:22px;display:block;margin-bottom:4px}
+ul{margin:6px 0;padding-left:1.3em}li{margin:4px 0}
+.note{font-size:15px;color:var(--mute)}
+.btn{font:inherit;font-weight:700;min-height:48px;padding:10px 20px;border:0;border-radius:12px;background:var(--ink);color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.y{background:var(--hi);color:var(--ink)}.btn:disabled{opacity:.6}
+label.f{display:block;font-weight:700;margin:14px 0 4px}label.f small{font-weight:400;color:var(--mute)}
+input[type=text],textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;color:inherit}
+textarea{min-height:130px;resize:vertical}
+.k{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:0}.k label{border:2px solid var(--line);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}.k label:has(input:checked){border-color:var(--ink);background:#fff4c2}
+.m{font-weight:700;margin:10px 0 0;min-height:1.7em}
+.w{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.w:last-child{border:0}.w .s{flex:none;font-size:14px;font-weight:700;border-radius:999px;padding:2px 12px;background:#eef1f6;align-self:flex-start}
+.w .s.d{background:#fff4c2}.w .s.o{background:#dff5e6;color:#14532d}
+:focus-visible{outline:3px solid #2459c7;outline-offset:2px}
+</style>
+</head>
+<body>
+<header><div><a href="../">🎁 陪考小家教</a><a href="../oshb/">去練題</a></div></header>
+<main>
+<h1>大額贊助的朋友，換你決定下一個要做什麼</h1>
+<p>出乎意料的是，有很多人給了大額贊助，真的很謝謝你們。所以我想多給一點回饋：<b>你來許願，我來做。</b></p>
+
+<h2>可以許什麼願</h2>
+<div class="card tier"><b class="amt">單筆 1,000 元以上</b>
+<ul><li><b>許願 1 次</b>：想要的新功能，或想加的題庫</li><li>優先排進製作清單</li></ul></div>
+<div class="card tier"><b class="amt">單筆 3,000 元以上</b>
+<ul><li><b>指定 1 種考試方向</b>：我評估可行後，做成新的陪考小家教</li><li>做好後先給你試用</li><li>想要的話，可以列在這一頁的感謝名單，用暱稱也行</li></ul></div>
+<p><b>以前贊助過的也算</b>，單筆達到這個金額就可以來許願。</p>
+<p class="note">許願是另外送的，創始會員的權益不變。12/25 起付款的話，單筆 1,000 元同時開通全包 3 個月，單筆 3,000 元開通全包 1 年。</p>
+<p class="note">還沒達到金額也可以寫，我會當作參考，但不保證排進去。</p>
+
+<h2>先說清楚</h2>
+<div class="card"><ul>
+<li>送出後 <b>7 天內回覆</b>：能做、要改做法，或不能做。不能做的話，可以換一個願望。</li>
+<li>新的考試，要有<b>公開的官方試題或法規</b>可以依據。補習班講義、書籍、別人的題庫不能用。</li>
+<li>可以決定先做什麼，不能要求改題目的答案。</li>
+<li>做好的功能和題庫，所有人都能用。</li>
+<li>完成時間看大小，會寫在下面的進度裡。</li>
+</ul></div>
+
+<h2 id="form">我要許願</h2>
+<form class="card" id="wf">
+<fieldset class="k"><legend style="font-weight:700;margin-bottom:6px">願望類型</legend>
+<label><input type="radio" name="k" value="新功能" checked> 新功能</label><label><input type="radio" name="k" value="加題庫"> 加題庫</label><label><input type="radio" name="k" value="新考試"> 新的考試</label></fieldset>
+<label class="f" for="wt">你的願望</label><textarea id="wt" maxlength="800" required placeholder="例如：想要某一種功能、哪一站的題目太少、想考哪一張證照"></textarea>
+<label class="f" for="wo">支持編號 <small>（在 Portaly 寄給你的感謝信裡，用來核對贊助）</small></label><input type="text" id="wo" maxlength="120" autocomplete="off">
+<label class="f" for="wc">怎麼回覆你 <small>（Email 或 LINE ID）</small></label><input type="text" id="wc" maxlength="80" required>
+<p class="note">只有作者看得到，用來核對贊助和回覆你。請不要填身分證字號、卡號或密碼。</p>
+<button class="btn y" type="submit">送出願望</button><p class="m" id="wm" role="status"></p>
+</form>
+
+<h2>願望進度</h2>
+<div class="card" id="wl"></div>
+
+<h2>還沒贊助，想一起許願</h2>
+<div class="card"><p style="margin-top:0">付款時選<b>「單筆贊助」</b>，金額自己填。選到「每月定額贊助」會每個月自動扣款。</p>
+<a class="btn" id="wsp" href="../oshb/#unlock-all">看贊助方式</a></div>
+<p class="note"><a href="../privacy.html">隱私權政策</a></p>
+</main>
+<script>
+/* 願望進度：作者評估後手動加在這裡，新的放上面。s：評估中／製作中／已上線；t：願望（不寫許願人的姓名、聯絡方式、編號）；d：日期或說明 */
+const WISH = [
+];
+const API = 'https://pingan.mrchenshenhao.workers.dev/bug', $ = (i) => document.getElementById(i);
+const gc = (p, t) => { try { window.goatcounter && goatcounter.count({ path: p, title: t, event: true }); } catch (e) { } };
+if (!WISH.length) $('wl').textContent = '還沒有公開的願望，第一個等你來寫。';
+WISH.forEach((w) => {
+  const r = document.createElement('div'), s = document.createElement('span'), t = document.createElement('div'), d = document.createElement('div');
+  r.className = 'w'; s.className = 's' + (w.s === '製作中' ? ' d' : w.s === '已上線' ? ' o' : ''); s.textContent = w.s; t.textContent = w.t; d.className = 'note'; d.textContent = w.d || '';
+  t.appendChild(d); r.append(s, t); $('wl').appendChild(r);
+});
+$('wsp').addEventListener('click', () => gc('wish-sponsor', '許願池→看贊助方式'));
+$('wf').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const t = $('wt').value.trim(), o = $('wo').value.trim(), c = $('wc').value.trim(), m = $('wm'), b = $('wf').querySelector('button'), k = document.querySelector('[name=k]:checked').value;
+  m.style.color = '#b42318';
+  if (t.length < 4) { m.textContent = '願望請多寫幾個字。'; $('wt').focus(); return; }
+  if (c.length < 3) { m.textContent = '請留 Email 或 LINE ID，才能回覆你。'; $('wc').focus(); return; }
+  b.disabled = true; m.style.color = ''; m.textContent = '送出中…';
+  try {
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ site: 'wish', kind: 'wish', text: `【許願・${k}】${t}\n支持編號：${o || '沒有填'}`, contact: c, page: '許願池', ctx: '', url: location.href.slice(0, 200), vw: innerWidth + '×' + innerHeight, ua: '' }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.detail || '伺服器忙碌，請稍後再試');
+    gc('wish-send', '送出願望'); $('wf').innerHTML = '<p style="margin:0"><b>✅ 收到你的願望了，謝謝！</b><br>7 天內會用你留的方式回覆。</p>';
+  } catch (x) { b.disabled = false; m.style.color = '#b42318'; m.textContent = '沒有送出：' + (x.message || x) + '。內容還在，請再按一次。'; }
+});
+</script>
+<script>/* pingan-gc：匿名流量統計（GoatCounter），只在 GitHub Pages 正式網址啟用；不使用 cookie、不收集個人資料 */
+(function(){try{if(!/(^|\.)github\.io$/.test(location.hostname))return;var s=document.createElement("script");s.async=true;s.src="https://gc.zgo.at/count.js";s.setAttribute("data-goatcounter","https://pingan.goatcounter.com/count");document.head.appendChild(s)}catch(e){}})();
+</script>
+<script src="../track.js" defer></script>
+</body>
+</html>

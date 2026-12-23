@@ -277,7 +277,7 @@ html.pg-pro .spon{display:block!important;text-align:center}html.pg-pro .spon>*{
     const cd = document.getElementById('subntccd'), p2 = (n) => String(n).padStart(2, '0');
     const tick = () => {
       const t = Math.ceil((END - Date.now()) / 1000);
-      if (t <= 0 || !b.isConnected) { clearInterval(iv); b.remove(); return; }
+      if (t <= 0 || !b.isConnected) { clearInterval(iv); b.remove(); if (t <= 0) wishNotice(); return; }
       const d = Math.floor(t / 86400);
       if (cd) cd.textContent = `⏰ 付款倒數 ${d ? d + ' 天 ' : ''}${p2(Math.floor(t % 86400 / 3600))} 時 ${p2(Math.floor(t % 3600 / 60))} 分 ${p2(t % 60)} 秒`;
     };
@@ -285,6 +285,20 @@ html.pg-pro .spon{display:block!important;text-align:center}html.pg-pro .spon>*{
     const a = document.getElementById('subntcgo'); if (a) a.onclick = () => { gc('notice-go', '改制預告點擊解鎖'); try { if (window.goatcounter) goatcounter.count({ path: 'sponsor' + location.pathname, title: '改制預告→贊助', event: true }); } catch (e) { } PS.unlockGo(); };
     gc(pro ? 'notice-pro' : 'notice-show', pro ? '改制預告（創始會員）' : '改制預告顯示');
   })();
+  // 🎁 許願池公告（2026-12-24 使用者要求）：12/25 零點接在改制倒數後面出現，會員也看得到；按 ✕ 或點進去就不再出現。結束日改 STOP
+  function wishNotice() {
+    const now = Date.now(), AT = (window.PinganPlan && PinganPlan.AT) || Date.parse('2026-12-25T00:00:00+08:00'), STOP = Date.parse('2027-02-01T00:00:00+08:00');
+    if (now < AT || now >= STOP || !document.body || ls.get('sync_wish') || ['mthnotice', 'spremind', 'wishntc'].some((i) => document.getElementById(i))) return;
+    const b = document.createElement('div'); b.id = 'wishntc'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', '許願池公告');
+    b.style.cssText = 'position:relative;z-index:9990;background:#14213d;color:#fff;font-size:15px;line-height:1.6;padding:10px 48px 10px 14px;border-bottom:3px solid #f2b705';
+    b.innerHTML = '🎁 <b>出乎意料的，有很多人大額贊助，謝謝你們！</b>我想多給一點回饋：單筆贊助 1,000 元以上可以許願新功能或題庫，3,000 元以上可以指定一種考試方向，<b style="color:#f2b705">以前贊助過的也算</b>。<a href="../wish/" id="wishgo" style="color:#f2b705;font-weight:700;display:inline-block;padding:4px 0">去許願 →</a>';
+    const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', '關閉公告');
+    x.style.cssText = 'position:absolute;right:0;top:0;width:44px;height:44px;background:none;border:0;color:#fff;font-size:18px;cursor:pointer';
+    x.onclick = () => { ls.set('sync_wish', 'x'); b.remove(); gc('wish-close', '許願池公告關閉'); };
+    b.appendChild(x); document.body.insertBefore(b, document.body.firstChild);
+    document.getElementById('wishgo').onclick = () => { ls.set('sync_wish', 'go'); gc('wish-go', '許願池公告點擊'); };
+    gc('wish-show', '許願池公告顯示');
+  }
   // 👑 12/25 零點起提醒創始會員：贊助時若選到 Portaly「每月定額」，要自己從信裡的連結取消（2026-12-23 使用者要求）
   // 只給創始會員看（方案會員可能是刻意選每月定額）；每台裝置只顯示一次（使用者 23:28 要求），出現過就不再顯示；2027/2/1 起停止
   (function founderMonthly() {
@@ -301,6 +315,7 @@ html.pg-pro .spon{display:block!important;text-align:center}html.pg-pro .spon>*{
     document.getElementById('mthok').onclick = () => { b.remove(); gc('founder-monthly-ok', '創始會員每月扣款提醒：知道了'); };
     gc('founder-monthly-show', '創始會員每月扣款提醒顯示');
   })();
+  try { wishNotice(); } catch (e) { }
   // 已登入：開頁時拉一次雲端資料（每 10 分鐘最多一次），之後每 5 分鐘、離開頁面時上傳
   if (PS.on()) {
     const last = +ls.get('sync_pull') || 0;
