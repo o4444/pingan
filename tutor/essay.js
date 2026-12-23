@@ -1,4 +1,4 @@
-/* ✍️ 申論題練習（延遲載入；目前用在消防設備士 fse、消防設備師 fsp、公職國營 gov）
+/* ✍️ 申論題練習（延遲載入；目前用在消防設備士 fse、消防設備師 fsp、公職國營 gov；室內裝修 idm 是自編術科卷，見 CFG.self）
  * 題目：tutor/pool/essay_*.js（原稿在 tools/tutor/raw/，由 tools/tutor/build.py 產生）。題目是考選部官方原題，參考答案與評分要點是本站自編。
  * 進入點是 site.js 的 startEssay()；批改走 Worker /grade（免費每天 5 題，和技師、甲級共用同一份額度 pe_ai_day）。
  * 紀錄：<站>_essay {題號:{n,best,last,at}}、<站>_essay_d_<題號> 草稿（sync.js 會自動同步）。 */
@@ -21,7 +21,8 @@
   const PS = B.papers.filter(p => CFG.own.includes(p.r)).concat(B.papers.filter(p => (CFG.ext || []).includes(p.r)));
   const QS = PS.flatMap(p => p.q.map(q => Object.assign(q, { p })));
   const isExt = p => !CFG.own.includes(p.r);
-  const ROLE = CFG.role, lvl = p => ROLE[p.r][0], kinds = CFG.own.length > 1, yrs = a => [...new Set(a.map(p => p.y))].sort().join('、') + ' 年';
+  const ROLE = CFG.role, lvl = p => ROLE[p.r][0], kinds = CFG.own.length > 1, SF = CFG.self, // SF：整份都是自編題（12600 術科），文案與排版不同，並可抽新制 12 題
+    MKK = K + '_mk', yrs = a => [...new Set(a.map(p => p.y))].sort().join('、') + ' 年';
   let LAST = 0, LASTR = '', CUR = null, T0 = 0, TM = 0, PICK = [], BUSY = false;
 
   const st = document.createElement('style');
@@ -42,6 +43,7 @@ details.ezx>summary{cursor:pointer;font-weight:700;font-size:17px;padding:4px 0}
 
   // 附圖依原卷重畫（題目的文字與數字不變）
   const FIG = {
+    part: `<svg viewBox="0 0 440 420" role="img" aria-label="輕鋼架石膏板隔間牆垂直剖面，標示 1 到 6 的位置"><g stroke="#333" stroke-width="2"><path d="M60 20H380V58H60z" fill="#d9d9d9"/><path d="M60 362H380V400H60z" fill="#d9d9d9"/></g><g stroke="#888" stroke-width="1"><path d="M75 55l20-32M125 55l20-32M175 55l20-32M225 55l20-32M275 55l20-32M325 55l20-32M75 397l20-32M125 397l20-32M175 397l20-32M225 397l20-32M275 397l20-32M325 397l20-32"/></g><path d="M196 82H244V338H196z" fill="#fff4c9"/><g stroke="#d9a400" stroke-width="2" fill="none"><path d="M200 100q10-12 20 0t20 0M200 130q10-12 20 0t20 0M200 160q10-12 20 0t20 0M200 190q10-12 20 0t20 0M200 220q10-12 20 0t20 0M200 250q10-12 20 0t20 0M200 280q10-12 20 0t20 0M200 310q10-12 20 0t20 0"/></g><g fill="none" stroke="#2459c7" stroke-width="5"><path d="M192 86V62H248V86"/><path d="M192 334V358H248V334"/></g><g stroke="#5a6b85" stroke-width="4"><path d="M196 72V350M244 72V350"/></g><g fill="#f0ece4" stroke="#333" stroke-width="1.5"><path d="M174 68H190V350H174z"/><path d="M250 68H266V350H250z"/></g><g fill="#c0392b"><path d="M174 58H190V68H174zM250 58H266V68H250zM174 350H190V362H174zM250 350H266V362H250z"/></g><g stroke="#333" stroke-width="1.3" fill="none"><path d="M205 62L118 88"/><path d="M205 358L118 332"/><path d="M196 230L118 230"/><path d="M262 170L330 170"/><path d="M226 262L330 262"/><path d="M262 63L330 96"/></g><g fill="#fff" stroke="#333" stroke-width="1.5"><circle cx="104" cy="90" r="15"/><circle cx="104" cy="330" r="15"/><circle cx="104" cy="230" r="15"/><circle cx="345" cy="170" r="15"/><circle cx="345" cy="262" r="15"/><circle cx="345" cy="98" r="15"/></g><g font-size="17" font-weight="700" fill="#222" text-anchor="middle" font-family="sans-serif"><text x="104" y="96">1</text><text x="104" y="336">2</text><text x="104" y="236">3</text><text x="345" y="176">4</text><text x="345" y="268">5</text><text x="345" y="104">6</text></g><g font-size="14" fill="#444" font-family="sans-serif"><text x="386" y="44">樓板</text><text x="386" y="386">地面</text></g></svg>`,
     vent: `<svg viewBox="0 0 440 260" role="img" aria-label="起火室單一開口的中性帶與氣流示意圖"><path d="M30 25H232V65H30z" fill="#ffe3d3"/><path d="M30 65H232V132H30z" fill="#fff1e8"/><g fill="none" stroke="#333" stroke-width="5"><path d="M30 235V25H232V60M232 210V235M30 235H420"/></g><path d="M130 132H330" stroke="#666" stroke-width="2" stroke-dasharray="7 5"/><g stroke="#c0392b" stroke-width="3" fill="#c0392b"><path d="M200 78H278M200 100H258" fill="none"/><path d="M278 71l14 7-14 7zM258 93l14 7-14 7z"/></g><g stroke="#2459c7" stroke-width="3" fill="#2459c7"><path d="M200 190H290M218 166H272" fill="none"/><path d="M200 183l-14 7 14 7zM218 159l-14 7 14 7z"/></g><g fill="none" stroke="#333" stroke-width="1.5"><path d="M348 60V132M342 60h12M342 132h12M348 132V210M342 210h12M400 60V210M394 60h12M394 210h12"/></g><g font-size="15" fill="#222" font-family="sans-serif"><text x="50" y="112">T<tspan dy="4" font-size="11">F</tspan><tspan dy="-4">, ρ</tspan><tspan dy="4" font-size="11">F</tspan></text><text x="44" y="52">起火室</text><text x="252" y="40">室外 T<tspan dy="4" font-size="11">0</tspan><tspan dy="-4">, ρ</tspan><tspan dy="4" font-size="11">0</tspan></text><text x="294" y="90" fill="#c0392b">ṁ<tspan dy="4" font-size="11">out</tspan></text><text x="150" y="210" fill="#2459c7">ṁ<tspan dy="4" font-size="11">in</tspan></text><text x="356" y="101">h<tspan dy="4" font-size="11">F</tspan></text><text x="356" y="176">h<tspan dy="4" font-size="11">0</tspan></text><text x="407" y="140">H</text><text x="66" y="152" font-size="13" fill="#555">中性帶</text></g></svg>`,
     wall: `<svg viewBox="0 0 440 250" role="img" aria-label="地面火源與牆面 A 點的位置圖"><g fill="none" stroke="#333" stroke-width="2"><path d="M30 205H400"/><path d="M340 205V25" stroke-width="6"/><path d="M90 205L337 55" stroke-dasharray="6 5" stroke="#c0392b"/><path d="M90 228H340M90 222v12M340 222v12" stroke-width="1.5"/><path d="M372 55V205M366 55h12M366 205h12" stroke-width="1.5"/></g><path d="M90 205c-26-18-14-40-4-58 4 12 8 12 10 4 14 14 24 40-6 54z" fill="#ff8a3d" stroke="#c0392b"/><circle cx="337" cy="55" r="6" fill="#c0392b"/><g font-size="16" fill="#222" font-family="sans-serif"><text x="312" y="46">A</text><text x="195" y="246">2 m</text><text x="382" y="136">1.5 m</text><text x="28" y="135">Q＝1000 kW</text><text x="352" y="24">牆壁</text></g></svg>`,
     flow: `<svg viewBox="0 0 440 210" role="img" aria-label="氣體由空間 1 經空間 2 流到空間 3 的示意圖"><g fill="none" stroke="#333" stroke-width="5"><path d="M20 30H420M20 180H420M150 30V85M150 125V180M290 30V85M290 125V180"/></g><g stroke="#2459c7" stroke-width="3" fill="#2459c7"><path d="M105 105H185M245 105H325" fill="none"/><path d="M185 97l14 8-14 8zM325 97l14 8-14 8z"/></g><g font-size="15" fill="#222" font-family="sans-serif" text-anchor="middle"><text x="82" y="58">空間 1</text><text x="82" y="78">T₁, ρ₁</text><text x="220" y="58">空間 2</text><text x="220" y="78">T₂, ρ₂</text><text x="357" y="58">空間 3</text><text x="357" y="78">T₃, ρ₃</text><text x="172" y="145">A₁, α</text><text x="312" y="145">A₂, α</text><text x="150" y="202">Δp₁</text><text x="290" y="202">Δp₂</text></g></svg>`
@@ -65,26 +67,41 @@ details.ezx>summary{cursor:pointer;font-weight:700;font-size:17px;padding:4px 0}
   }
   function paper(p) {
     const s = js(K), done = p.q.filter(q => s[q.id]), sum = fmtN(done.reduce((a, q) => a + s[q.id].best, 0)), full = p.q.reduce((a, q) => a + q.s, 0);
-    return `<div class="panel"><h2 style="margin:0 0 2px">${esc(p.sub)}</h2><p class="eznote" style="margin:0">${p.y} 年${lvl(p)}・代號 ${p.code}・${p.calc ? '可以用計算機' : '不能用計算機'}${done.length ? `・最佳合計 <b>${sum}</b>／${full} 分` : ''}</p>${p.q.map(row).join('')}</div>`;
+    return `<div class="panel"><h2 style="margin:0 0 2px">${esc(p.sub)}</h2><p class="eznote" style="margin:0">${SF ? `自編模擬題・${p.q.length} 題 ${full} 分・${p.min} 分鐘` : `${p.y} 年${lvl(p)}・代號 ${p.code}・${p.calc ? '可以用計算機' : '不能用計算機'}`}${done.length ? `・最佳合計 <b>${sum}</b>／${full} 分` : ''}</p>${p.q.map(row).join('')}</div>`;
   }
   const quota = () => dvPro() ? '已解鎖：AI 批改不限題數。' : `免費每天 AI 批改 ${FREE} 題（和技師、甲級共用），今天還剩 <b>${left()}</b> 題；自己對要點評分不限次數。`;
   // 舊年度收合成一組，標題寫已寫幾題；最近寫過這一年的題目就先展開
   const older = (own, s) => [...new Set(own.map(p => p.y))].slice(1).map(y => { const ps = own.filter(p => p.y === y), qs = ps.flatMap(p => p.q), d = qs.filter(q => s[q.id]).length; return `<div class="panel" style="padding:14px 20px"><details class="ezx"${d || LAST === y ? ' open' : ''} data-y="${y}"><summary>📜 ${y} 年官方原題 ${qs.length} 題${d ? `（已寫 ${d}）` : ''}</summary>${ps.map(paper).join('')}</details></div>`; }).join('');
   // 一站有好幾種考試（公職國營）：每種考試收成一組，寫過或剛寫過的那組先展開
   const byKind = (own, s) => CFG.own.map((r, i) => { const ps = own.filter(p => p.r === r), qs = ps.flatMap(p => p.q), d = qs.filter(q => s[q.id]).length; return ps.length ? `<div class="panel" style="padding:14px 20px"><details class="ezx"${d || LASTR === r || (!i && !LASTR) ? ' open' : ''} data-y="${r}"><summary>🏛️ ${yrs(ps)}${ROLE[r][0]} ${ps.length} 科 ${qs.length} 題${d ? `（已寫 ${d}）` : ''}</summary>${ps.map(paper).join('')}</details></div>` : ''; }).join('');
+  // ---- 新制模擬卷：A、B、C 卷各抽 4 題，每題 20 分換算成 25 分（官方只公布總分 300、180 分及格，沒有公布每題配分）----
+  const mk = () => { const m = js(MKK); return m.ids && m.ids.every(i => QS.some(q => q.id === i)) ? m : null; };
+  function draw() {
+    if (mk() && !confirm('重新抽 12 題？這一份的成績會清掉（各題的最佳成績不受影響）。')) return;
+    const ids = 'abc'.split('').flatMap(c => QS.filter(q => q.p.k[1] === c).map(q => [Math.random(), q.id]).sort((a, b) => a[0] - b[0]).slice(0, 4).map(x => x[1]));
+    put(MKK, JSON.stringify({ ids, sc: {}, at: Date.now() })); ev('draw12', '抽新制 12 題'); list();
+  }
+  function mkPanel() {
+    const m = mk(), h = '<h2 style="margin:0 0 4px">🎲 新制模擬卷（12 題）</h2>';
+    if (!m) return `<div class="panel" style="border:2px solid var(--hi)">${h}<p class="eznote" style="margin:0 0 10px">116 年 7 月 1 日起報檢的人，術科是 1 卷 12 題、2 小時、總分 300 分，180 分及格。從下面的題目抽 12 題，照新制練一次。</p><button class="btn pri" onclick="EZ.draw()">抽 12 題</button></div>`;
+    const v = m.ids.filter(i => m.sc[i] != null), sum = fmtN(v.reduce((a, i) => { const q = QS.find(x => x.id === i); return a + m.sc[i] / q.s * 25; }, 0)), end = v.length === m.ids.length;
+    return `<div class="panel" style="border:2px solid var(--hi)">${h}<p class="eznote" style="margin:0">已寫 ${v.length}／12 題・目前 <b>${sum}</b>／300 分${end ? (sum >= 180 ? '，達到 180 分及格線 🎉' : '，還沒到 180 分') : ''}。每題約 10 分鐘。每題 25 分是本站換算，官方沒有公布每題配分。</p>${m.ids.map((i, n) => { const q = QS.find(x => x.id === i); return `<button class="ezit" onclick="EZ.ask('${i}')"><span>${m.sc[i] != null ? (m.sc[i] >= q.s * 0.6 ? '✅' : '🟠') : '⬜'}</span><span><b>${n + 1}. ${esc(q.q.replace(/\s+/g, ' ').slice(0, 40))}…</b><small>${esc(q.p.sub.slice(0, 3))}${m.sc[i] != null ? `・${fmtN(m.sc[i] / q.s * 25)}／25 分` : '・還沒寫'}</small></span></button>`; }).join('')}<div class="row"><button class="btn ghost" onclick="EZ.draw()">重新抽題</button></div></div>`;
+  }
+  // 自編術科卷：一卷收成一組，寫過或剛寫過的先展開
+  const selfPapers = (own, s) => own.map((p, i) => { const d = p.q.filter(q => s[q.id]).length; return `<div class="panel" style="padding:14px 20px"><details class="ezx"${LASTR === p.k || (!LASTR && !i) ? ' open' : ''}><summary>📝 ${esc(p.sub.split('（')[0])}（${p.q.length} 題）${d ? `（已寫 ${d}）` : ''}</summary>${paper(p)}</details></div>`; }).join('');
   function list() {
     stop(); CUR = null; const own = PS.filter(p => !isExt(p)), ext = PS.filter(isExt), n = own.reduce((a, p) => a + p.q.length, 0), s = js(K), dn = own.flatMap(p => p.q).filter(q => s[q.id]).length;
-    show(`<div class="panel"><h1 style="margin-top:0">✍️ 申論題練習</h1><p class="sub" style="margin-bottom:8px">考選部 ${yrs(own)}官方原題 ${n} 題，已寫 ${dn} 題。寫完可以交給 AI 批改，也可以自己對評分要點打分數。</p>
-    <div class="ezwarn">考選部不公布申論題答案。這裡的<b>參考答案和評分要點是本站自編</b>，法條依 115 年 12 月現行規定整理，實際給分以閱卷委員為準。</div><p class="eznote" style="margin:0">${quota()}</p></div>
-    ${kinds ? byKind(own, s) : own.filter(p => p.y === own[0].y).map(paper).join('') + older(own, s)}${ext.length ? `<div class="panel" style="padding:14px 20px"><details class="ezx"${ext.some(p => p.q.some(q => s[q.id])) ? ' open' : ''}><summary>📎 延伸：消防${ROLE[CFG.ext[0]][0]}申論題 ${ext.reduce((a, p) => a + p.q.length, 0)} 題</summary><p class="eznote">科目重疊，題目比較短，適合拿來暖身。</p>${ext.map(paper).join('')}</details></div>` : ''}` + sponsor() + foot());
+    show(`<div class="panel"><h1 style="margin-top:0">✍️ ${SF ? SF.t : '申論題'}練習</h1><p class="sub" style="margin-bottom:8px">${SF ? '自編模擬題' : `考選部 ${yrs(own)}官方原題`} ${n} 題，已寫 ${dn} 題。寫完可以交給 AI 批改，也可以自己對評分要點打分數。</p>
+    <div class="ezwarn">${SF ? SF.info : '考選部不公布申論題答案。這裡的<b>參考答案和評分要點是本站自編</b>，法條依 115 年 12 月現行規定整理，實際給分以閱卷委員為準。'}</div><p class="eznote" style="margin:0">${quota()}</p></div>
+    ${SF ? mkPanel() + selfPapers(own, s) : kinds ? byKind(own, s) : own.filter(p => p.y === own[0].y).map(paper).join('') + older(own, s)}${ext.length ? `<div class="panel" style="padding:14px 20px"><details class="ezx"${ext.some(p => p.q.some(q => s[q.id])) ? ' open' : ''}><summary>📎 延伸：消防${ROLE[CFG.ext[0]][0]}申論題 ${ext.reduce((a, p) => a + p.q.length, 0)} 題</summary><p class="eznote">科目重疊，題目比較短，適合拿來暖身。</p>${ext.map(paper).join('')}</details></div>` : ''}` + sponsor() + foot());
     top(); ev('open', '申論題列表');
-    say('present', dn ? `你已經寫了 <b>${dn}</b> 題申論。先挑還沒寫的，再回頭補低於六成的。` : '申論題最重要的是<b>動手寫</b>。先挑一題，不看答案寫完，再對評分要點。');
+    say('present', dn ? `你已經寫了 <b>${dn}</b> 題${SF ? '術科' : '申論'}。先挑還沒寫的，再回頭補低於六成的。` : (SF ? '術科' : '申論題') + '最重要的是<b>動手寫</b>。先挑一題，不看答案寫完，再對評分要點。');
   }
   function ask(id) {
-    const q = QS.find(x => x.id === id); if (!q) return list(); stop(); CUR = q; LAST = q.p.y; LASTR = q.p.r; PICK = []; BUSY = false; T0 = Date.now();
+    const q = QS.find(x => x.id === id); if (!q) return list(); stop(); CUR = q; LAST = q.p.y; LASTR = SF ? q.p.k : q.p.r; PICK = []; BUSY = false; T0 = Date.now();
     const p = q.p, all = QS.filter(x => isExt(x.p) === isExt(p)), i = all.indexOf(q), d = get(K + '_d_' + id), mins = Math.round(p.min * q.s / 100);
-    show(`<div class="panel"><div class="badges"><span class="bd lv">🏛️ 官方原題</span><span class="bd">${p.y} 年${lvl(p)}　${esc(p.sub)}</span><span class="bd">第${q.no}題・${q.s} 分</span></div>
-    <div class="ezq">${sup(q.q)}</div>${q.g ? `<figure class="ezfig">${FIG[q.g] || ''}<figcaption>${esc(q.gt)}</figcaption></figure>` : ''}
+    show(`<div class="panel"><div class="badges"><span class="bd lv">${SF ? '✍️ 自編模擬題' : '🏛️ 官方原題'}</span><span class="bd">${SF ? '' : p.y + ' 年' + lvl(p) + '　'}${esc(p.sub)}</span><span class="bd">第${q.no}題・${q.s} 分</span></div>
+    <div class="ezq">${sup(q.q)}</div>${q.g ? `<figure class="ezfig">${FIG[q.g] || ''}<figcaption>${SF ? '自編示意圖，不照比例' : esc(q.gt)}</figcaption></figure>` : ''}
     <div class="ezbar"><span id="ezT">⏱ 00:00</span><span>建議 ${mins} 分鐘內寫完</span><span>評分要點 ${q.pt.length} 個</span></div>
     <textarea id="ezA" class="ezt" maxlength="3000" aria-label="作答區" placeholder="分點作答：一、… 二、…&#10;計算題寫出公式、代入、單位和答案；引用法規寫出名稱和條次。">${esc(d)}</textarea>
     <div class="ezbar"><span id="ezN">${d.length}／3000 字</span><span>草稿會自動存在這台裝置</span></div>
@@ -101,6 +118,7 @@ details.ezx>summary{cursor:pointer;font-weight:700;font-size:17px;padding:4px 0}
   }
   function record(q, total) {
     const s = js(K), r = s[q.id] = s[q.id] || { n: 0, best: 0 }; r.n++; r.last = total; r.best = Math.max(r.best, total); r.ok = r.best >= q.s * 0.6 ? 1 : 0; r.at = Date.now(); put(K, JSON.stringify(s));
+    const m = SF && mk(); if (m && m.ids.includes(q.id)) { m.sc[q.id] = total; put(MKK, JSON.stringify(m)); }
     stuLog('w', total >= q.s * 0.6);
   }
   const next = q => { const all = QS.filter(x => isExt(x.p) === isExt(q.p)), s = js(K), i = all.indexOf(q); return all.slice(i + 1).concat(all.slice(0, i)).find(x => !s[x.id]) || all[i + 1]; };
@@ -155,5 +173,5 @@ details.ezx>summary{cursor:pointer;font-weight:700;font-size:17px;padding:4px 0}
       if (CUR === q) self(`這次 AI 沒有批改成功（${esc(late ? '等太久沒有回應' : (e && e.message) || e)}），${late ? '後台可能已經算一次' : '不會扣次數'}。答案已經存好，可以等一下再交卷，或先自己打分數。`); ev('fail', '申論題 AI 批改失敗');
     } finally { BUSY = false; const x = $('#ezB'); if (CUR === q && x) { x.disabled = false; x.textContent = `📤 再次交卷・AI 批改${dvPro() ? '' : `（今天剩 ${left()} 題）`}`; } }
   }
-  window.EZ = { open: id => (id ? ask(id) : list()), list, ask, self: () => self(), pick, done, grade, stop, _: { QS, PS } };
+  window.EZ = { open: id => (id ? ask(id) : list()), list, draw, ask, self: () => self(), pick, done, grade, stop, _: { QS, PS } };
 })();

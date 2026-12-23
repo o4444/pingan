@@ -960,12 +960,12 @@ function checkGrade(body) {
   // 法規版本：前端依本站法規版本表帶入「法規名稱（115.06.30 修正）」，讓 AI 引用時標示版本
   const laws = Array.isArray(q.laws) ? q.laws.slice(0, 12).map((x) => str(x, 60)).filter(Boolean) : [];
   const lawNote = str(q.lawNote, 600) || "";
-  const exam = ["skillA", "skillB", "fireP", "fireS", "govH", "govN"].includes(q.exam) ? q.exam : "";
+  const exam = ["skillA", "skillB", "fireP", "fireS", "govH", "govN", "idm"].includes(q.exam) ? q.exam : "";
   return { title, ref, answer, score, points, type, laws, lawNote, exam };
 }
 
-// 考試別：甲級術科小家教（ja/）帶 exam: "skillA"、乙級（oshb/ 術科問答）帶 "skillB"、消防設備師／士（fsp/、fse/ 申論題）帶 "fireP"／"fireS"、公職國營（gov/ 申論題）高考與地特三等帶 "govH"、普考與地特四等帶 "govN"，其餘為技師
-const examRole = (g) => g.exam === "skillA" ? "台灣技術士技能檢定職業安全管理甲級、職業衛生管理甲級術科" : g.exam === "skillB" ? "台灣技術士技能檢定職業安全衛生管理乙級術科" : g.exam === "fireP" ? "台灣專門職業及技術人員高等考試消防設備師" : g.exam === "fireS" ? "台灣專門職業及技術人員普通考試消防設備士" : g.exam === "govH" ? "台灣公務人員高等考試三級考試及地方特考三等考試職業安全衛生類科" : g.exam === "govN" ? "台灣公務人員普通考試及地方特考四等考試職業安全衛生類科" : "台灣專門職業及技術人員高等考試（工業安全技師、職業衛生技師）";
+// 考試別：甲級術科小家教（ja/）帶 exam: "skillA"、乙級（oshb/ 術科問答）帶 "skillB"、消防設備師／士（fsp/、fse/ 申論題）帶 "fireP"／"fireS"、公職國營（gov/ 申論題）高考與地特三等帶 "govH"、普考與地特四等帶 "govN"、室內裝修工程管理乙級術科（idm/）帶 "idm"，其餘為技師
+const examRole = (g) => g.exam === "skillA" ? "台灣技術士技能檢定職業安全管理甲級、職業衛生管理甲級術科" : g.exam === "skillB" ? "台灣技術士技能檢定職業安全衛生管理乙級術科" : g.exam === "fireP" ? "台灣專門職業及技術人員高等考試消防設備師" : g.exam === "fireS" ? "台灣專門職業及技術人員普通考試消防設備士" : g.exam === "govH" ? "台灣公務人員高等考試三級考試及地方特考三等考試職業安全衛生類科" : g.exam === "govN" ? "台灣公務人員普通考試及地方特考四等考試職業安全衛生類科" : g.exam === "idm" ? "台灣技術士技能檢定建築物室內裝修工程管理乙級術科測試" : "台灣專門職業及技術人員高等考試（工業安全技師、職業衛生技師）";
 
 function modelPrompt(g) {
   return [

@@ -6,7 +6,7 @@
 """
 import glob, json, os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-V = 12  # tutor/ 下新檔案的版本號，改了 site.js／lib.js／pool 就加 1
+V = 13  # tutor/ 下新檔案的版本號，改了 site.js／lib.js／pool 就加 1
 BUILD = dict(ink='#4a2c12', hi='#ffb020', hi2='#fff4dc'); QC = dict(ink='#1f3a5f', hi='#6cc5ff', hi2='#e6f5ff')
 FIRE = dict(ink='#5c1414', hi='#ff9a6c', hi2='#fff0ea'); AUDIT = dict(ink='#2b2a5a', hi='#b9a7ff', hi2='#f1edff'); GOV = dict(ink='#0f4a45', hi='#7ddccb', hi2='#e6f7f4')
 U = dict(bl=['bl', '📜', '營建法規'], pc=['pc', '📑', '採購與契約'], tr=['tr', '🏛️', '建築技術規則'], dw=['dw', '📐', '圖說與測量'], gt=['gt', '⛏️', '土方與基礎'], rc=['rc', '🧱', '混凝土・鋼筋・模板'],
@@ -72,7 +72,7 @@ SITES = [
   units=['rn', 'mt', 'tr', 'sc', 'qs', 'sf', 'com'], calc=[['k3', '🧮', '裝修估算與進度', ['tile', 'paint', 'lux', 'scale', 'cpm', 'crash']]], tools=['conc', 'evm'],
   mock=mk(50, 60, dict(rn=9, mt=12, tr=6, sc=4, qs=3, sf=5, com=8, k3=3), '比照學科單選題型出題；正式學科 80 題含複選 20 題，要照正式考法請選上面的「學科 80 題」。'),
   exam=ex('室內裝修<br>學科', SKILL, [('學科', 60, dict(rn=17, mt=25, tr=12, sc=8, qs=6, sf=10, k3=6, com=16))]),
-  links=[WDA, NLMA, ['建築物室內裝修管理辦法', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0070148', '全文'], LAW], foot=FO + '正式考試範圍請以<a href="https://www.wdasec.gov.tw/" target="_blank" rel="noopener">技能檢定中心</a>公告為準，法規以全國法規資料庫現行條文為準。'),
+  links=[WDA, NLMA, ['建築物室內裝修管理辦法', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0070148', '全文'], LAW], foot=FO + '術科題目為本站依 12600 職類規範自編的模擬題，不是官方考古題。' + '正式考試範圍請以<a href="https://www.wdasec.gov.tw/" target="_blank" rel="noopener">技能檢定中心</a>公告為準，法規以全國法規資料庫現行條文為準。'),
  dict(key='smr', name='營造業工地主任', tag='營造業工地主任', short='工地主任', icon='👷', badge='國土管理署評定考試', og=['營造業工地主任', '法規・契約・施工・職安・應變', '220 小時訓練後的評定考試陪你練'], c=BUILD,
   units=['bl', 'pc', 'gm', 'sf', 'sc', 'qs', 'dw', 'gt', 'rc', 'st', 'el', 'hv'], calc=[C1, C2], tools=['rebar', 'conc', 'evm'],
   mock=mk(50, 90, dict(zc=3, zd=3, ze=2, zf=2, za=2, zb=2, zg=2, zh=2, zi=2, zj=2, zk=2, zl=2, zm=1, zn=1, zo=1, zp=1, zq=1, zr=1, bl=2, pc=2, gm=2, sf=2, sc=2, qs=2, dw=1, gt=1, rc=1, st=1, k1=1, k2=1), '評定考試分兩類科，每一類科 50 題、60 分及格，不能互相平均。完整模擬考是兩類科混合出題；要照正式考法，請選上面的官方原卷，一次考一個類科。'),
@@ -203,9 +203,11 @@ NOTE = {1: '標示「官方原題」的是技能檢定中心公告的學科題�
   'smr': '標示「官方原題」的是國土管理署 113～115 年評定考試試題與公告答案；其他為作者自編練習題。'}
 
 # 申論題：站 → (原稿開頭, 本站的卷別, 延伸練習的卷別)；卷別代號見 ROLE。原稿檔名＝開頭＋年度＋_a、_b…，年度新的排前面
-ESSAY = dict(fse=('essay_fire', ['S'], []), fsp=('essay_fire', ['P'], ['S']), gov=('essay_gov', ['G', 'N', 'L', 'M'], []))
+ESSAY = dict(fse=('essay_fire', ['S'], []), fsp=('essay_fire', ['P'], ['S']), gov=('essay_gov', ['G', 'N', 'L', 'M'], []), idm=('essay_idm', ['R'], []))
 # 卷別 → [卷上寫的名稱, 批改服務的考試別（hazard-worker examRole）]
-ROLE = dict(P=['設備師', 'fireP'], S=['設備士', 'fireS'], G=['高考三級', 'govH'], N=['普通考試', 'govN'], L=['地方特考三等', 'govH'], M=['地方特考四等', 'govN'])
+ROLE = dict(P=['設備師', 'fireP'], S=['設備士', 'fireS'], G=['高考三級', 'govH'], N=['普通考試', 'govN'], L=['地方特考三等', 'govH'], M=['地方特考四等', 'govN'], R=['室內裝修工程管理乙級術科', 'idm'])
+# 整份都是自編題的站（不是官方原題）：頁面文案由這裡帶入
+SELF = dict(idm=dict(t='術科', card='12600 術科自編模擬題', info='這些是<b>本站自編的模擬題，不是官方考古題</b>。範圍依勞動部公告的 12600 職類規範（112.08.09），參考答案與評分要點也是自編，實際給分以閱卷為準。<br><b>116 年起學科、術科同一天考</b>；116 年 7 月 1 日起報檢的，術科改成 1 卷 12 題、2 小時、總分 300 分、180 分及格。之前報檢的是 A、B、C 三卷，每卷 5 題、100 分鐘，平均 60 分及格。'))
 _S = 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode='; _K = 'https://law.moj.gov.tw/Law/LawSearchResult.aspx?ty=ONEBAR&kw='; _N = 'https://www.nfa.gov.tw/'
 # 法規版本只寫查證過的（2026-12-23 讀全國法規資料庫、消防署原文）；沒查到修正日期的不寫
 ELAW = dict(
@@ -222,7 +224,9 @@ ELAW = dict(
   dgr=['危險性工作場所審查及檢查辦法（109.07.17 修正）', _K + '危險性工作場所審查及檢查辦法'], bly=['職場霸凌防治措施準則', _K + '職場霸凌防治措施準則'], eng=['工程安全設計及整體工程統合管理辦法', _K + '工程安全設計及整體工程統合管理辦法'],
   psm=['製程安全評估定期實施辦法', _K + '製程安全評估定期實施辦法'], ccb=['危害性化學品評估及分級管理辦法', _K + '危害性化學品評估及分級管理辦法'], mon=['勞工作業環境監測實施辦法', _K + '勞工作業環境監測實施辦法'], pel=['勞工作業場所容許暴露標準', _K + '勞工作業場所容許暴露標準'],
   dst=['粉塵危害預防標準', _K + '粉塵危害預防標準'], hlt=['勞工健康保護規則', _K + '勞工健康保護規則'], oxy=['缺氧症預防規則', _K + '缺氧症預防規則'], hot=['高溫作業勞工作息時間標準', _K + '高溫作業勞工作息時間標準'],
-  gnd=['性別平等工作法', _K + '性別平等工作法'], emp=['就業服務法', _S + 'N0090001'])
+  gnd=['性別平等工作法', _K + '性別平等工作法'], emp=['就業服務法', _S + 'N0090001'],
+  # 室內裝修術科（idm，2026-12-24 查）
+  irm=['建築物室內裝修管理辦法（112.12.11 修正）', _S + 'D0070148'], ele=['用戶用電設備裝置規則（114.05.09 全文修正）', _K + '用戶用電設備裝置規則'])
 
 def essay(name):
     """原稿 → 題目資料，順便檢查：配分加總、批改服務的長度上限、有沒有漏段落"""
@@ -255,12 +259,12 @@ def essay(name):
 def essay_js(papers):
     d = lambda x: json.dumps(x, ensure_ascii=False, separators=(',', ':'))
     ps = ',\n'.join('{' + d({k: v for k, v in p.items() if k != 'q'})[1:-1] + ',"q":[\n' + ',\n'.join(map(d, p['q'])) + '\n]}' for p in papers)
-    return '/* 由 tools/tutor/build.py 產生，原稿在 tools/tutor/raw/essay_*.txt；題目為考選部試題，參考答案與評分要點為本站自編 */\nwindow.SITE_ESSAY = {"laws":' + d({k: v for k, v in ELAW.items() if any(k in q.get('l', []) for p in papers for q in p['q'])}) + ',"papers":[\n' + ps + ']};\n'
+    return '/* 由 tools/tutor/build.py 產生，原稿在 tools/tutor/raw/essay_*.txt；題目為考選部試題（essay_idm 為本站自編模擬題），參考答案與評分要點為本站自編 */\nwindow.SITE_ESSAY = {"laws":' + d({k: v for k, v in ELAW.items() if any(k in q.get('l', []) for p in papers for q in p['q'])}) + ',"papers":[\n' + ps + ']};\n'
 
 def page(s, tail):
     c, k = s['c'], s['key']; url = f'https://o4444.github.io/pingan/{k}/'
     n = f'{offn(k):,}'; yr = '114、115 年' if k in ('fse', 'fsp') else '115 年「法學知識與英文」' if k == 'gov' else '113～115 年共九次'
-    desc = f"{s['name']}免費陪考網頁：{f'收錄 {yr}官方試題與原卷模擬考；' if k in BANKS else f'收錄官方學科題庫 {n} 題（含複選與看圖題）與 80 題模擬考；' if k in OFF else ''}{s['og'][1]}。{'申論題附參考答案、評分要點與 AI 批改；' if k in ESSAY else ''}觀念題、法規數字速記表、隨機計算題、模擬考、行車模式，答錯會告訴你錯在哪。"
+    desc = f"{s['name']}免費陪考網頁：{f'收錄 {yr}官方試題與原卷模擬考；' if k in BANKS else f'收錄官方學科題庫 {n} 題（含複選與看圖題）與 80 題模擬考；' if k in OFF else ''}{s['og'][1]}。{'術科自編模擬題附參考答案、評分要點與 AI 批改；' if k in SELF else '申論題附參考答案、評分要點與 AI 批改；' if k in ESSAY else ''}觀念題、法規數字速記表、隨機計算題、模擬考、行車模式，答錯會告訴你錯在哪。"
     site = dict(key=k, name=s['name'], intro=s.get('intro') or f'收錄 {yr}官方試題，也能整份照原卷作答。' if s.get('intro') or k in BANKS else f'🏛️ 收錄官方學科題庫 <b>{n} 題</b>（含複選與看圖題）、共同科目，還有照考試格式的 80 題模擬考。' if k in OFF else '', units=[U[x] for x in s['units']], calc=s['calc'], tools=s['tools'], **({'essay': s['essay']} if 'essay' in s else {}), common=s.get('common', 0), **{x: s[x] for x in ('osh', 'extra') if x in s}, mock=s['mock'], links=s['links'], foot=s['foot'])
     pools = [p for p, us in POOLS.items() if any(x in us for x in s['units'])]
     js = ''.join(f'<script src="../tutor/pool/{p}.js?v={V}"></script>\n' for p in pools)
@@ -322,7 +326,7 @@ def main():
     for name in {v[0] for v in ESSAY.values()}:
         papers = essay(name); open(os.path.join(ROOT, 'tutor/pool', name + '.js'), 'w', encoding='utf-8').write(essay_js(papers))
         for k, (n, own, ext) in ESSAY.items():
-            if n == name: next(s for s in SITES if s['key'] == k)['essay'] = dict(file=name, own=own, ext=ext, role={r: ROLE[r] for r in own + ext}, n=sum(len(p['q']) for p in papers if p['r'] in own), yr='、'.join(map(str, sorted({p['y'] for p in papers}))) + ' 年', v=V)
+            if n == name: next(s for s in SITES if s['key'] == k)['essay'] = dict(file=name, own=own, ext=ext, role={r: ROLE[r] for r in own + ext}, **({'self': SELF[k]} if k in SELF else {}), n=sum(len(p['q']) for p in papers if p['r'] in own), yr='、'.join(map(str, sorted({p['y'] for p in papers}))) + ' 年', v=V)
     for k in OFFW: open(os.path.join(ROOT, k, 'bank.js'), 'w', encoding='utf-8').write(offbank(k))
     for s in SITES:
         d = os.path.join(ROOT, s['key']); os.makedirs(d, exist_ok=True)
