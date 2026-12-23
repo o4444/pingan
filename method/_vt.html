@@ -1,5 +1,6 @@
-<!doctype html><meta charset=utf-8><meta name=robots content=noindex><title>t</title><style>body{margin:0;font:12px sans-serif;display:grid;grid-template-columns:repeat(5,236px);gap:4px}img{width:236px;height:133px;object-fit:cover;display:block}iframe{width:236px;height:150px;border:0;display:block}</style><script>
-const A='H53cLsDXMTM wXKX3GHdvls 846JfsT0gQI hnVuZj1Tu8w X9fKZjxQcrA 3eY_HiunCU0 MPvqwvg7L04 9UzfoJMGXlA hnt959gEAPE EdL0lg3elUM OAVSwFJyRMg HKzBmnSpgaQ -TFx-g_uKdA 80zLPXfn3eI 8JuUcxdH4aA x6my_fggExU H2MGtS28IRI cgObkoTFox8 c3arSAXUyJQ 3LJW90L6IS8'.split(' ');
-const p=new URLSearchParams(location.search),e=p.get('e'),q=p.get('q');
-if(e)e.split(',').forEach(i=>{const d=document.createElement('div');d.setAttribute('aria-hidden','true');d.innerHTML=A[i]+`<iframe referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/${A[i]}"></iframe>`;document.body.append(d)});
-else A.forEach((x,i)=>{const d=document.createElement('div');d.setAttribute('aria-hidden','true');d.innerHTML=`${i} ${x}<img src="https://i.ytimg.com/vi/${x}/hq${q||'default'}.jpg">`;document.body.append(d)})</script>
+<!doctype html><meta charset=utf-8><meta name=robots content=noindex><title>t</title><style>body{margin:0;font:11px sans-serif;display:grid;grid-template-columns:repeat(8,148px);gap:2px}img{width:148px;height:83px;object-fit:cover;display:block}iframe{width:236px;height:150px;border:0;display:block}</style><body><script>
+const p=new URLSearchParams(location.search),f=(p.get('f')||'').split(',').filter(Boolean),e=(p.get('e')||'').split(',').filter(Boolean);
+const D=h=>{const d=document.createElement('div');d.setAttribute('aria-hidden','true');d.innerHTML=h;document.body.append(d)};
+f.forEach(x=>['default','1','2','3'].forEach(q=>D(`${x} ${q}<img src="https://i.ytimg.com/vi/${x}/hq${q}.jpg">`)));
+if(e.length)document.body.style.gridTemplateColumns='repeat(5,236px)';
+e.forEach(x=>D(`${x}<iframe referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/${x}"></iframe>`))</script>

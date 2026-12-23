@@ -122,6 +122,8 @@ a{color:var(--b)}
 <script src="engine.js"></script>
 <script src="fb.js"></script>
 <script src="c1.js"></script>
+<script src="c2.js"></script>
+<script src="c3.js"></script>
 <script>
 /* 粉專影片內嵌：直接顯示 Facebook 官方播放器的影片封面，捲到才載入；按封面就播放。載不出來可改用「在 Facebook 開啟」 */
 function fbVid(u){const m=String(u||"").match(/facebook\.com\/(?:reel|[^/]+\/videos)\/(?:[^/]*\/)?(\d{8,})/);return m?m[1]:""}
@@ -282,20 +284,20 @@ const D=[
 (function(){const K={消:'消除',工:'工程',管:'管理',教:'教育',防:'防護具'},sp=x=>{const i=x.indexOf('|');return [K[x.slice(0,i)]||x.slice(0,i),x.slice(i+1)]};
  const fbOf=c=>{const r=(window.FBL||[]).find(f=>f[0]===c.n&&(!c.kw||f[1].includes(c.kw)));return r?r[2]:''};
  const have=new Set(D.map(c=>String(c.no)));
- [...(window.CASES1||[]),...(window.CASES2||[]),...(window.CASES3||[])].forEach((c,i)=>{if(have.has(c.n)&&!c.kw)return;
-  D.push({id:'c'+c.n+(c.kw?'-'+i:''),fb:fbOf(c),no:c.n,hz:c.hz,title:c.t,place:c.p,scene:c.s,locs:c.L.map((t,j)=>[j+1,t]),factors:c.F,acc:c.A,
-   laws:c.R.map(k=>LAW[k]).filter(Boolean),eng:c.E.map(sp),mgmt:c.G.map(sp),talk:{s:c.T[0],b:c.T[1],i:c.T[2],a:c.T[3],qa:c.T.slice(4)},src:'粉專 #'+c.n,
+ [...(window.CASES1||[]),...(window.CASES2||[]),...(window.CASES3||[])].forEach((c,i)=>{if(c.n&&have.has(c.n)&&!c.kw)return;
+  D.push({id:c.id||('c'+c.n+(c.kw?'-'+i:'')),fb:c.fb||fbOf(c),no:c.n,hz:c.hz,title:c.t,place:c.p,scene:c.s,locs:c.L.map((t,j)=>[j+1,t]),factors:c.F,acc:c.A,
+   laws:c.R.map(k=>LAW[k]).filter(Boolean),eng:c.E.map(sp),mgmt:c.G.map(sp),talk:{s:c.T[0],b:c.T[1],i:c.T[2],a:c.T[3],qa:c.T.slice(4)},src:c.n?'粉專 #'+c.n:'粉專近期貼文',
    svg:()=>{const t=SC[c.sc](c.so||{});return SVG(t.g+t.p.map((p,j)=>M(j+1,p[0],p[1])).join(''),c.t)}})});
- D.sort((a,b)=>(parseInt(a.no)||0)-(parseInt(b.no)||0));})();
+ D.sort((a,b)=>(parseInt(a.no)||999)-(parseInt(b.no)||999));})();
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let flt='全部',cur=null;
 function chips(){const h=['全部',...new Set(D.map(c=>c.hz))];$('#chips').innerHTML=h.map(x=>`<button class="chip${x===flt?' on':''}" data-h="${x}">${x}</button>`).join('');}
-function grid(){const q=($('#q')||{}).value||'';const L=D.filter(c=>(flt==='全部'||c.hz===flt)&&(!q||(c.title+c.scene+c.place+c.hz).includes(q)));$('#cnt').textContent=`共 ${L.length} 個案例`;$('#grid').innerHTML=L.map(c=>`<button class="card" data-id="${c.id}">${c.svg()}<div class="t"><span class="no">粉專 #${c.no}｜${esc(c.place)}</span><b>${esc(c.title)}</b><span class="tag">${c.hz}</span>${c.fb?'<span class="tag">▶️ 有粉專影片</span>':''}</div></button>`).join('');
+function grid(){const q=($('#q')||{}).value||'';const L=D.filter(c=>(flt==='全部'||c.hz===flt)&&(!q||(c.title+c.scene+c.place+c.hz).includes(q)));$('#cnt').textContent=`共 ${L.length} 個案例`;$('#grid').innerHTML=L.map(c=>`<button class="card" data-id="${c.id}">${c.svg()}<div class="t"><span class="no">${c.no?'粉專 #'+c.no:'粉專近期'}｜${esc(c.place)}</span><b>${esc(c.title)}</b><span class="tag">${c.hz}</span>${c.fb?'<span class="tag">▶️ 有粉專影片</span>':''}</div></button>`).join('');
  document.querySelectorAll('.card .mk').forEach(m=>m.removeAttribute('tabindex'));}
 function detail(){const c=D.find(x=>x.id===cur),el=$('#detail');if(!c){el.className='';el.innerHTML='';return}
  const i=D.indexOf(c)+1;
  el.innerHTML=`<div class="bar"><button class="btn ghost" id="back">← 回案例列表</button><button class="btn" id="prt">🖨️ 列印這個案例（A4）</button><button class="btn ghost" id="prev">上一案</button><button class="btn ghost" id="next">下一案</button></div>
- <div class="dh"><h2>${esc(c.title)}</h2><span class="tag">粉專 #${esc(c.no)}</span><span class="tag">${c.hz}</span><span class="tag">${esc(c.place)}</span></div>
+ <div class="dh"><h2>${esc(c.title)}</h2><span class="tag">${c.no?'粉專 #'+esc(c.no):'粉專近期貼文'}</span><span class="tag">${c.hz}</span><span class="tag">${esc(c.place)}</span></div>
  <div class="scene"><div class="pic">${c.svg()}<div class="hint">點紅色數字，看對應的危害位置與分析</div></div>
  <div><div class="sec" style="margin-top:0;border:0;padding-top:0"><h3><i>①</i>現場情境</h3><p>${esc(c.scene)}</p>${c.fb?fbEmbedHTML(c.fb,c.id):""}</div>
  <div class="sec"><h3><i>②</i>危害位置標示</h3>${c.locs.map(([n,t])=>`<div class="loc" data-n="${n}"><span class="num">${n}</span><span>${esc(t)}</span></div>`).join('')}</div></div></div>
