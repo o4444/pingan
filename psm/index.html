@@ -143,6 +143,8 @@ button.ftn{cursor:pointer;border-radius:22px;font-weight:500}.ftn.on{border-colo
 .gt{display:inline-block;border-radius:7px;padding:1px 8px;font-size:13px;font-weight:700;color:#fff}.gt.or{background:#c2410c}.gt.and{background:#1864ab}.ftd{width:16px;height:16px;border-radius:50%;border:2px solid var(--mute);flex:0 0 auto}.ftn.on .ftd{background:var(--r);border-color:var(--r)}
 .ftw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:8px}.ftw svg{display:block;margin:auto}.ftw .lf{cursor:pointer}@media(min-width:900px){.ftw svg{max-width:100%;height:auto}}
 .mcs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px 10px;margin:0 0 6px;min-height:44px;font:14px "Noto Sans TC",sans-serif;cursor:pointer}
+.yn{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 0}.yn button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;min-height:44px;padding:4px 14px;font:600 14px "Noto Sans TC",sans-serif;cursor:pointer}.yn button.on{background:var(--acc);border-color:var(--acc);color:#fff}.yn button.on.bad{background:#c92a2a;border-color:#c92a2a}.yn button.on.mid{background:#b35c00;border-color:#b35c00}.yn button.on.good{background:#2b8a3e;border-color:#2b8a3e}.yn button.on.off{background:#6c757d;border-color:#6c757d}
+.mcq{border-bottom:1px dashed var(--line);padding:10px 0}.mcq textarea,.mcq input{margin-top:6px}
 .lor{display:block;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px;background:var(--bg);cursor:pointer}
 .lor.st0{border-color:var(--hot);cursor:default}.lor.ok{border-color:var(--g);background:light-dark(#ebfbee,#11251a)}.lor.ng{border-color:var(--r);border-style:dashed;background:light-dark(#fff5f5,#2a1215)}
 .lor input{width:22px;height:22px;min-height:0;flex:0 0 auto;margin-top:2px}.low{display:block;margin:6px 0 0}
@@ -303,7 +305,7 @@ button.ftn{cursor:pointer;border-radius:22px;font-weight:500}.ftn.on{border-colo
 </section>
 
 <section class="tab" id="hazop">
-<div class="seg" id="evSeg" role="group" aria-label="選擇評估方法"><button type="button" data-v="hz" aria-pressed="true">📝 HazOp</button><button type="button" data-v="wi" aria-pressed="false">❓ What-if</button><button type="button" data-v="fm" aria-pressed="false">🔩 FMEA</button><button type="button" data-v="lo" aria-pressed="false">🧅 LOPA 保護層</button><button type="button" data-v="ft" aria-pressed="false">🌳 故障樹 FTA</button><button type="button" data-v="ra" aria-pressed="false">📄 評估報告・通報清單</button></div>
+<div class="seg" id="evSeg" role="group" aria-label="選擇評估方法"><button type="button" data-v="hz" aria-pressed="true">📝 HazOp</button><button type="button" data-v="wi" aria-pressed="false">❓ What-if</button><button type="button" data-v="fm" aria-pressed="false">🔩 FMEA</button><button type="button" data-v="lo" aria-pressed="false">🧅 LOPA 保護層</button><button type="button" data-v="ft" aria-pressed="false">🌳 故障樹 FTA</button><button type="button" data-v="mc" aria-pressed="false">🔄 變更 MOC・開車 PSSR</button><button type="button" data-v="ra" aria-pressed="false">📄 評估報告・通報清單</button></div>
 <div id="ev-hz">
 <div class="card">
 <h2>📝 HazOp 練習表</h2>
@@ -365,6 +367,18 @@ button.ftn{cursor:pointer;border-radius:22px;font-weight:500}.ftn.on{border-colo
 <p class="sm">「湊齊就會出事的最小組合」，正式名稱是<b>最小切割集合</b>（minimal cut set）。機率是假設每個基本事件互相獨立，把所有組合算一遍。</p>
 <p class="sm">⚠️ 這裡的失效機率都是<b>教學假設</b>，不是實際數據。正式評估要用公司或廠商的失效資料。</p>
 <p class="sm">參考：<a href="https://www.nrc.gov/reading-rm/doc-collections/nuregs/staff/sr0492/index.html" target="_blank" rel="noopener">美國核管會《Fault Tree Handbook》NUREG-0492（英文）</a>、<a href="https://extapps.ksc.nasa.gov/reliability/Documents/Fault_Tree_Handbook_with_Aerospace_Applications_August_2002.pdf" target="_blank" rel="noopener">NASA 故障樹手冊（英文）</a>、<a href="https://www.laws.taipei.gov.tw/lawatt/Law/A040290071006100-20151204-1000-001.pdf" target="_blank" rel="noopener">職安署風險評估技術指引</a>（104 年版附錄：自動化製程的控制系統失效，可用故障樹分析）。</p></details>
+</div>
+<div id="ev-mc" hidden>
+<div class="card">
+<h2>🔄 要改東西？先走變更管理（MOC）</h2>
+<p class="sm">改原料、改溫度、換材質、接一條臨時軟管，都可能帶進新的危險。順序是：<b>先判斷 → 填申請單 → 做完改善 → 開車前檢查（PSSR）→ 才啟動</b>。資料只存在這台裝置。</p>
+<div id="mcTop"></div>
+</div>
+<div id="mcBox"></div>
+<details class="card"><summary>✋ 練習：這樣算不算變更？</summary><div id="mcQ"></div></details>
+<details class="card"><summary>📚 依據和來源</summary>
+<ul class="sm" style="padding-left:20px"><li><b>職業安全衛生管理辦法第 12 條之 3</b>：引進或修改製程、作業程序、材料、設備前，要先辨識危害、評估風險，採取預防措施；變更後更新文件、告知並訓練勞工，紀錄保存 3 年。對象是第 12 條之 2 的事業單位（第一類 200 人以上、第二類 500 人以上、石油裂解、危害性化學品達規定量等）。人數較少的廠也建議照做。</li><li><b>製程安全評估定期實施辦法第 8 條</b>：甲類場所的製程修改，要在製程修改日 30 日前報請勞動檢查機構備查。</li><li><a href="https://www.doli.taichung.gov.tw/media/778039/1001264a00_attch2.pdf" target="_blank" rel="noopener">職安署《製程安全管理程序參考手冊》</a>（111 年 2 月）：同型替換、暫時與緊急變更、啟動前安全檢查的做法。頁面上的「3 個工作天」「15 日」「40 日」出自這本手冊，屬於行政指導的建議。</li><li><a href="https://www.doli.taichung.gov.tw/media/768237/1051176a00_attch1.pdf" target="_blank" rel="noopener">職安署《甲類工作場所製程修改之安全評估實務參考手冊》</a>：怎麼判斷是不是「製程修改」。</li></ul>
+<p class="sm mute">影響評估的問題和開車前檢查的細項，是依手冊的四大類和事故案例整理，請依你們廠的狀況增減。</p></details>
 </div>
 <div id="ev-ra" hidden>
 <div class="card">
@@ -488,7 +502,7 @@ button.ftn{cursor:pointer;border-radius:22px;font-weight:500}.ftn.on{border-colo
 </section>
 </main>
 <div id="hzPrint"></div><div id="jhaPrint"></div><div id="chkPrint"></div><div id="tbmPrint"></div>
-<footer class="ft">化工製程安全圖解 v2.3（2026-12-23）・平安收工 製作</footer>
+<footer class="ft">化工製程安全圖解 v2.4（2026-12-23）・平安收工 製作</footer>
 <!-- pingan-tools start -->
 <!-- 這一塊由 tools/tools_list.py 產生，要改請改那支再執行 -->
 <style>
@@ -1041,7 +1055,7 @@ const PSM=[['製程安全資訊','附表一','把化學品危害、製程技術�
 ['緊急應變','附表十二','緊急應變計畫、通報、演練、提供救災資訊。','消防人員到場時，化學品種類、數量、位置能馬上給嗎？','c3'],
 ['符合性稽核','附表十三','定期稽核 PSM 各要素是否確實執行。','稽核發現有沒有改善追蹤？','c3'],
 ['商業機密','附表十四','可保護商業機密，但仍要提供評估與應變所需資訊給相關人員。','評估人員、應變人員能不能拿到需要的資料？','']];
-$('#psm').innerHTML=PSM.map((p,i)=>`<details><summary>${i+1}. ${p[0]} <span class="sm mute">（${p[1]}）</span></summary><p class="sm" style="margin:0 0 6px">${p[2]}</p><p class="sm" style="margin:0 0 6px">🔎 <b>現場看什麼：</b>${p[3]}</p>${p[4]?`<p class="sm" style="margin:0 0 10px">📰 相關事故：<a href="#cases" data-go="${p[4]}">${GC[p[4]].t}</a></p>`:''}</details>`).join('');
+$('#psm').innerHTML=PSM.map((p,i)=>`<details><summary>${i+1}. ${p[0]} <span class="sm mute">（${p[1]}）</span></summary><p class="sm" style="margin:0 0 6px">${p[2]}</p><p class="sm" style="margin:0 0 6px">🔎 <b>現場看什麼：</b>${p[3]}</p>${p[0]==='變更管理'?'<p class="sm" style="margin:0 0 6px"><a href="#moc">🔄 填變更申請單 →</a></p>':p[0]==='啟動前安全檢查'?'<p class="sm" style="margin:0 0 6px"><a href="#pssr">✅ 做啟動前安全檢查 →</a></p>':''}${p[4]?`<p class="sm" style="margin:0 0 10px">📰 相關事故：<a href="#cases" data-go="${p[4]}">${GC[p[4]].t}</a></p>`:''}</details>`).join('');
 const PSI=[['高度危險化學品之危害資訊',['毒性資訊','容許暴露濃度','物理數據','反應性數據','腐蝕性數據','熱和化學安定性數據','可能與其他物質不慎混合之危害後果']],['製程技術相關資訊',['方塊流程圖或簡化製程流程圖','製程化學反應資料（含副反應、異常或失控反應）','預期最大存量','溫度、壓力、流量或組成等之安全上、下限','製程偏移後果評估']],['製程設備相關資訊',['建造材料','管線與儀表圖（P&ID）','防爆區域劃分','釋壓系統設計及設計依據','通風系統設計','使用之設計規範及標準','質能平衡資料','安全系統（安全連鎖、偵測或抑制系統）','設計、製造及操作符合法令之證明文件']]];
 let psiS=LS('pingan-psm-psi')||{};
 function psiR(){let k=0,t=0;$('#psi').innerHTML=PSI.map((g,gi)=>`<h3>${g[0]}</h3>`+g[1].map((x,xi)=>{const id=gi+'-'+xi;t++;if(psiS[id])k++;return `<label class="q"><input type="checkbox" data-k="${id}" ${psiS[id]?'checked':''}><span>${x}</span></label>`}).join('')).join('');$('#psiBar').style.width=(k/t*100)+'%';$('#psiTxt').textContent=`已準備 ${k} / ${t} 項`}
@@ -1209,9 +1223,100 @@ $('#ftGo').onclick=()=>{if(ftGo($('#ftT').value))$('#ftBox').scrollIntoView({beh
 $('#ftCp').onclick=()=>{$('#ftT').value=ftOut(ftC());$('#ftE').textContent=''};
 {const t=LS('pingan-psm-fta');if(typeof t==='string'&&t){$('#ftT').value=t;try{ftM=ftParse(t)}catch(x){}}else $('#ftT').value=ftOut(FT[0])}
 function ftDraw(){ftR();ftQr()}
-const EV=['hz','wi','fm','lo','ft','ra'];let evC='hz';
-function ev(v){evC=EV.includes(v)?v:'hz';EV.forEach(x=>{$('#ev-'+x).hidden=x!==evC});$$('#evSeg button').forEach(b=>{const o=b.dataset.v===evC;b.setAttribute('aria-pressed',o);if(o)$('#evSeg').scrollLeft=b.offsetLeft-60});({hz:hR,wi:SW.draw,fm:SF.draw,lo:loR,ft:ftDraw,ra:raR})[evC]()}
-$('#evSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ev(b.dataset.v);try{history.replaceState(null,'','#'+{hz:'hazop',wi:'whatif',fm:'fmea',lo:'lopa',ft:'fta',ra:isN()?'notify':'rareport'}[evC])}catch(x){}}});
+/* ===== 變更管理 MOC＋啟動前安全檢查 PSSR =====（依職安署《製程安全管理程序參考手冊》111.02、《甲類工作場所製程修改之安全評估實務參考手冊》；2026-12-23 查核） */
+const MCT=[['chem','化學品','原料、溶劑、濃度、粒狀改粉狀'],['tech','操作條件','溫度、壓力、流量、配方、警報設定值'],['equip','設備管線','材質、尺寸、型號、位置、接法'],['proc','操作程序','步驟、順序、頻率、由誰做'],['scale','規模','產量、儲存量、增加設備'],['fac','周邊設施','廠房、通風、電氣、消防']];
+const MCK={p:'永久變更',t:'暫時性變更',e:'緊急變更'};
+const MCQ={all:[['會動到安全閥、連鎖、警報、偵測器嗎？','包含暫時旁通。'],['操作、維修、承攬商的工作方式會改變嗎？','這些人都要先被告知或訓練。']],
+chem:[['跟管線裡原有的東西碰在一起，會反應或腐蝕嗎？','2019 年台化：在管線加水，形成鹽酸腐蝕，約半年就破管。'],['閃火點、毒性、粉塵爆炸性會改變嗎？','粒狀改成粉狀，就多了粉塵爆炸的風險。'],['存量會超過危險物、有害物的規定量嗎？','可以用「甲乙丙判定」分頁查。']],
+tech:[['會超出原本的安全上下限嗎？',''],['會超過設備材質、壓力等級能承受的範圍嗎？',''],['會讓原本的釋壓閥排放量不夠嗎？','溫度、流量、配方改變，都要重新計算。']],
+equip:[['會出現新的腐蝕方式嗎？','碳鋼改不銹鋼，可能出現應力腐蝕。'],['會多出封閉管段、死角，或擋住釋壓的路嗎？','兩端關起來的管段，液體受熱會把管線撐破。'],['會增加要檢查、保養的設備或項目嗎？','']],
+proc:[['會更容易做錯、漏做嗎？',''],['會改變緊急停車的條件或步驟嗎？','']],
+scale:[['會讓防溢堤、消防水、偵測器不夠用嗎？',''],['會讓跟旁邊設備的距離不夠嗎？','同型設備換個位置，也可能要加裝防護。']],
+fac:[['會讓氣體更容易積在裡面嗎？','隔間、天花板、風管改了都可能。'],['會影響防爆電氣、疏散路線或消防設備嗎？','']]};
+const MCD=['P&ID、流程圖','安全資料表（SDS）、標示','操作程序','維修程序','緊急應變計畫','製程安全評估、風險評估','自動檢查計畫','教育訓練紀錄'];
+/* [項目, 提示, 適用的變更類型（空＝全部）, 案例] */
+const PSL=[['設備與施工',[['現場照設計圖做完，和 P&ID 一致',''],['材質、壓力等級、墊片核對過','',['chem','tech','equip','scale']],['盲板拆除核銷，閥位逐一確認',''],['洩漏試驗合格','',['equip','scale','tech','chem']],['安全閥、破裂片裝回，前後隔離閥鎖在開啟','2022 年美國 Freeport：安全閥被隔離，管線超壓破裂。',null,'c8'],['需要檢查合格證的鍋爐、壓力容器，合格證已經拿到','2018 年桃園煉油廠：加熱爐還沒拿到合格證就開爐。',['equip','scale'],'c7'],['接地、防爆電氣確認過','',['chem','equip','scale','fac']]]],
+['儀表與連鎖',[['控制閥實際動作測試過','2018 年桃園煉油廠：控制閥動作異常，沒確認修好就進料。',null,'c7'],['警報、連鎖的設定值核對，並實際測試',''],['緊急停車實際測試',''],['氣體偵測器校正過，沒有被旁通','']]],
+['程序與文件',[['操作、維修、緊急應變程序已更新，現場拿得到',''],['SDS、標示已更新','',['chem']],['新設備列入檢查和保養計畫','',['equip','scale','fac']]]],
+['評估與核准',[['變更申請單已核准，現場做的和核准的一樣','中途又改了，就要回頭重新評估。'],['製程安全評估、風險評估的改善建議都完成','']]],
+['人員與應變',[['操作、維修、承攬人員都告知或訓練過，有紀錄',''],['消防、沖淋洗眼、防護具、疏散路線可用',''],['清點人員和工具，設備裡沒有遺留物','']]]];
+const PSV={ok:['合格','good'],ma:['主要缺失','bad'],mi:['次要缺失','mid'],na:['不適用','off']};
+let MC=LS('pingan-psm-moc');if(!MC||!Array.isArray(MC.l))MC={c:0,l:[]};
+let mcO=new Set(['g','f']);const mcSv=()=>LS('pingan-psm-moc',MC);
+const mcNew=(o={})=>({n:'',u:'',by:'',d:'',ty:[],k:'p',until:'',oral:'',start:'',bf:'',af:'',why:'',g:{},a:{},doc:{},ps:{},tm:{},...o});
+const mcC=()=>MC.l[MC.c],pD=v=>{const p=v.split('-').map(Number);return new Date(p[0],p[1]-1,p[2])},tDy=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())},aD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const wD=(d,n)=>{while(n>0){d=aD(d,1);if(d.getDay()%6)n--}return d};
+/* 判斷：同型替換 → 一般變更 → 製程修改 → 重新審查 */
+const MG=[['same','換上去的，跟原本的設計、規格、維修、操作完全一樣？','叫做「同型替換」。只要有一項不同，或不確定，就選「不一樣」。歲修後開車、沒有改任何東西，選「一樣」。',['一樣','不一樣']],['nw','會帶進新的危險嗎？','三種都算：多了一種災害；同一種災害但發生的方式不同；影響的人或範圍變大。',['會','不會']],['ct','現有的防護，擋得住這個新的危險嗎？','風險要能維持在原來的等級。',['擋得住','擋不住']],['ja','這裡是甲類危險性工作場所嗎？','不確定可以到「甲乙丙判定」分頁查。',['是','不是']],['bg','有沒有下面任何一種？','甲類場所範圍擴大或縮小；新增的危險物、有害物達到規定量；原有的增加後超過規定量。',['有','沒有']]];
+function mcAsk(g){const o=['same'];if(g.same==='n'){o.push('nw');if(g.nw==='y')o.push('ct');if(g.nw)o.push('ja');if(g.ja==='y')o.push('bg')}return o}
+function mcJd(c){const g=c.g;if(!g.same)return null;if(g.same==='y')return['ok','same','同型替換：照維修流程做就可以','不用走變更管理。但要核對新舊規格，並留下更換紀錄。設備停過、清空過，開車前還是要做下面的檢查。'];if(!g.nw||(g.nw==='y'&&!g.ct)||!g.ja||(g.ja==='y'&&!g.bg))return null;
+if(g.ja==='y'&&g.bg==='y')return['hit','re','要重新申請甲類場所審查','這種情形不能只用「製程修改」報備。先停下來，跟勞動檢查機構確認送審方式。'];
+if(g.nw==='y'&&g.ct==='n')return g.ja==='y'?['hit','mod','屬於「製程修改」：要做製程安全評估，並報備','走變更管理之外，還要完成製程安全評估，在啟動 30 日前報請勞動檢查機構備查。改善完成、通過開車前檢查才能啟動。']:['hit','no','先加強防護，才能改','現有防護擋不住，就不應核准。先加裝防護、重新評估，確認風險降下來再實施。'];
+return['ok','moc',g.nw==='y'?'是變更：走變更管理，並做風險評估':'是變更：走一般變更管理','填下面的申請單，核准後才能動工。']}
+const mcQs=c=>[['all','共同'],...MCT.filter(t=>c.ty.includes(t[0]))].flatMap(t=>MCQ[t[0]].map((q,i)=>[t[0]+i,t[1],...q]));
+function mcDl(c){const o=[],j=mcJd(c),t=tDy();if(c.k==='t'){if(!c.until)o.push(['ng','暫時性變更一定要填期限。沒有期限，臨時就會變成永久。']);else{const d=pD(c.until),n=Math.round((d-t)/864e5);o.push(n<0?['ng',`期限 ${dF(d)} 已經過了 ${-n} 天。請決定：恢復原狀、改成永久變更，或申請延長。`]:n<=7?['ng',`${n?`再 ${n} 天就到期`:'今天到期'}（${dF(d)}）。先決定要恢復、延長或改成永久。`]:['ok',`${dF(d)} 到期，還有 ${n} 天。恢復原狀前，也要做一次開車前檢查。`])}}
+if(c.k==='e'){if(!c.oral)o.push(['ng','緊急變更可以先口頭核准，但要記下核准的日期和人員。']);else{const d=wD(pD(c.oral),3);o.push([t>d?'ng':'ok',`口頭核准後超過 3 個工作天（${dF(d)}，沒有扣除國定假日）還沒恢復，就要改走一般變更程序。`])}}
+if(j&&j[1]==='mod'){if(!c.start)o.push(['ng','填入預定啟動日，才能算出報備期限。']);else{const s=pD(c.start),a=aD(s,-30),b=aD(s,-40);o.push([t>a?'ng':'ok',`最晚 <b>${dF(a)}</b> 報請勞動檢查機構備查（啟動 30 日前）。${t>a?'已經來不及，啟動日要往後延。':`廠內建議 ${dF(b)} 前準備好。`}`])}}
+return o}
+const mcLn=l=>l.map(x=>`<p class="sm" style="margin:6px 0;color:${x[0]==='ng'?'var(--r)':x[0]==='ok'?'var(--g)':'inherit'}">${x[0]==='ng'?'⚠️ ':x[0]==='ok'?'✅ ':'ℹ️ '}${x[1]}</p>`).join('');
+/* PSSR 項目：依變更類型篩選，再加上答「會」的對策 */
+function psIt(c){const o=PSL.map(([t,l],i)=>[t,l.map((x,k)=>[`${i}_${k}`,x[0],x[1],x[2],x[3]]).filter(x=>!x[3]||!c.ty.length||x[3].some(y=>c.ty.includes(y)))]);
+const j=mcJd(c);if(j&&j[1]==='same')o[3][1]=o[3][1].filter(x=>x[0]!=='3_0');if(j&&j[1]==='mod')o[3][1].push(['mod','製程修改已報備（啟動 30 日前）','',null]);
+const z=mcQs(c).filter(q=>(c.a[q[0]]||{}).v==='y').map(q=>['a_'+q[0],(c.a[q[0]].c||'').trim()?`對策已完成：${c.a[q[0]].c.trim()}`:`「${q[2]}」還沒寫對策`,'來自申請單的影響評估。',null]);if(z.length)o.unshift(['這次變更的對策',z]);return o}
+function psRs(c){const it=psIt(c).flatMap(x=>x[1]),v=it.map(x=>(c.ps[x[0]]||{}).v),n=k=>v.filter(x=>x===k).length,un=v.filter(x=>!x).length,ma=n('ma'),mi=n('mi'),tm=[['proc','製程'],['eq','設備維護'],['osh','職安衛']].filter(x=>!(c.tm[x[0]]||'').trim()).map(x=>x[1]),j=mcJd(c);
+const more=[];if(j&&['re','no'].includes(j[1]))more.push(j[2]);if(c.k==='t'&&c.until&&pD(c.until)<tDy())more.push('暫時性變更已經過期');if(!j)more.push('第 1 步還沒判斷是哪一種變更');else if(j[1]!=='same'){const q=mcQs(c).map(x=>c.a[x[0]]||{}),u=q.filter(x=>!x.v||x.v==='u').length,z=q.filter(x=>x.v==='y'&&!(x.c||'').trim()).length,w=MCD.filter((x,i)=>!c.doc[i]||c.doc[i]==='w').length;if(!c.ty.length)more.push('申請單還沒選改了什麼');if(u)more.push(`影響評估還有 ${u} 題沒答或不確定`);if(z)more.push(`${z} 個影響還沒寫對策`);if(w)more.push(`${w} 種文件還沒確認更新`)}
+if(tm.length)more.push(`檢查小組還缺：${tm.join('、')}人員`);
+return{n:it.length,un,ma,mi,more,cls:ma||(j&&['re','no'].includes(j[1]))?'hit':un||more.length?'':'ok',t:ma?`🔴 不能啟動：有 ${ma} 項主要缺失`:j&&['re','no'].includes(j[1])?'🔴 不能啟動':un?`⏳ 還有 ${un} 項沒檢查`:more.length?'⏳ 還不能啟動':mi?`🟡 可以送核准，${mi} 項次要缺失要追蹤`:'🟢 全部合格，可以送核准'}}
+const psRh=c=>{const r=psRs(c);return`<b style="font-size:17px">${r.t}</b><p class="sm" style="margin:4px 0 0">共 ${r.n} 項${r.more.length?'。⚠️ '+r.more.map(esc).join('；'):''}${!r.ma&&!r.un&&r.mi?'。啟動後要在期限內改好，例如 15 日':''}${r.cls==='ok'?'。要廠長或授權主管簽核後，才能啟動。':''}</p>`};
+function mcR(){const c=mcC(),D=(k,h,b,ex='')=>`<details class="card" data-mo="${k}"${mcO.has(k)?' open':''}><summary>${h}</summary>${ex}${b}</details>`;
+$('#mcTop').innerHTML=`${MC.l.length?`<label class="sm mute" for="mcSel">變更案（${MC.l.length} 件）</label><select id="mcSel" style="width:100%">${MC.l.map((x,i)=>`<option value="${i}" ${i===MC.c?'selected':''}>${x.k==='t'&&x.until&&pD(x.until)<tDy()?'⚠️ 已過期｜':''}${esc(x.n||'（還沒命名）')}</option>`).join('')}</select>`:''}<div class="row" style="margin-top:10px"><button class="btn p" type="button" data-mx="new">＋ 新增變更案</button><button class="btn" type="button" data-mx="ex">📖 看範例</button>${c?'<button class="btn" type="button" data-mx="del">🗑 刪除這件</button>':''}</div>`;
+if(!c){$('#mcBox').innerHTML='';return}
+const yn=(a,k,o,v)=>`<div class="yn">${o.map(([x,t,cl])=>`<button type="button" class="${v===x?'on '+(cl||''):''}" data-${a}="${k}" data-v="${x}" aria-pressed="${v===x}">${t}</button>`).join('')}</div>`,inp=(k,l,t='text',ph='')=>`<div><label class="sm mute">${l}</label><input data-mf="${k}" type="${t}" value="${esc(c[k]||'')}" placeholder="${ph}" aria-label="${l}" style="width:100%"></div>`,ta=(k,l,ph='')=>`<div><label class="sm mute">${l}</label><textarea data-mf="${k}" aria-label="${l}" placeholder="${ph}">${esc(c[k]||'')}</textarea></div>`;
+const j=mcJd(c),qs=mcQs(c),un=qs.filter(q=>!(c.a[q[0]]||{}).v).length,y=qs.filter(q=>(c.a[q[0]]||{}).v==='y').length;
+const b1=mcAsk(c.g).map(k=>{const q=MG.find(x=>x[0]===k);return`<div class="mcq"><b>${q[1]}</b><br><span class="sm mute">${q[2]}</span>${yn('mg',k,[['y',q[3][0]],['n',q[3][1]]],c.g[k])}</div>`}).join('')+(j?`<div class="res ${j[0]}"><b style="font-size:17px">${j[2]}</b><p class="sm" style="margin:4px 0 0">${j[3]}</p></div>`:'<p class="sm mute" style="margin:10px 0">往下回答，就會告訴你要走哪一種程序。</p>');
+let h=D('g','1️⃣ 這算哪一種變更？',b1);
+if(!(j&&j[1]==='same')){
+h+=D('f','2️⃣ 變更申請單',`<div class="grid2">${inp('n','變更名稱','text','例：A 泵改用機械軸封')}${inp('u','單元／場所')}${inp('by','申請人／部門')}${inp('d','申請日期','date')}${inp('start','預定啟動日','date')}</div>
+<p style="margin:12px 0 0"><b>性質</b></p>${yn('mk','k',[['p','永久'],['t','暫時'],['e','緊急']],c.k)}<div class="grid2" style="margin-top:8px">${c.k==='t'?inp('until','暫時性變更的期限','date'):''}${c.k==='e'?inp('oral','口頭核准日期','date'):''}</div>
+<p style="margin:12px 0 4px"><b>改了什麼？</b><span class="sm mute">可以複選</span></p><div class="chips">${MCT.map(t=>`<button class="chip" type="button" data-mt="${t[0]}" aria-pressed="${c.ty.includes(t[0])}">${t[1]}</button>`).join('')}</div><p class="sm mute" style="margin:6px 0">${c.ty.length?MCT.filter(t=>c.ty.includes(t[0])).map(t=>`${t[1]}：${t[2]}`).join('　'):'選了之後，下面會列出要評估的問題。'}</p>
+<div class="grid2">${ta('bf','變更前')}${ta('af','變更後')}${ta('why','為什麼要改')}</div><div id="mcJ">${mcLn(mcDl(c))}</div>`);
+h+=D('a',`3️⃣ 影響評估（${qs.length-un}／${qs.length}）`,'<p class="sm">答「會」的，要寫下怎麼控制。</p>'+qs.map(q=>{const a=c.a[q[0]]||{};return`<div class="mcq"><span class="pill">${q[1]}</span><b>${q[2]}</b>${q[3]?`<br><span class="sm mute">💡 ${q[3]}</span>`:''}${yn('ma',q[0],[['y','會','mid'],['n','不會','good'],['u','不確定','bad']],a.v)}${a.v==='y'?`<textarea data-mc="${q[0]}" aria-label="對策" placeholder="要怎麼控制？寫下來，開車前檢查會自動列出來確認。">${esc(a.c||'')}</textarea>`:a.v==='u'?'<p class="sm" style="color:var(--r);margin:6px 0 0">⚠️ 不確定就先查清楚，還不能核准。</p>':''}</div>`}).join(''));
+h+=D('d',`4️⃣ 要更新的文件（${MCD.filter((x,i)=>c.doc[i]==='d'||c.doc[i]==='x').length}／${MCD.length}）`,`<p class="sm">啟動前要先更新，讓現場看得懂、拿得到。正式版可以在啟動後一段時間內補發，例如 15 日。</p>${MCD.map((x,i)=>`<div class="mcq"><b>${x}</b>${yn('md',i,[['d','已更新','good'],['w','還沒更新','mid'],['x','不用改','off']],c.doc[i])}</div>`).join('')}`);
+}
+h+=D('p','5️⃣ 開車前安全檢查（PSSR）',`<p class="sm">危險的東西進入設備<b>之前</b>做。到現場看、翻文件、問操作員，三種都要。</p><div class="grid2">${[['date','檢查日期','date'],['lead','小組長'],['proc','製程人員'],['eq','設備維護人員'],['osh','職安衛人員'],['ins','儀電人員（視需要）']].map(x=>`<div><label class="sm mute">${x[1]}</label><input data-tm="${x[0]}" type="${x[2]||'text'}" value="${esc(c.tm[x[0]]||'')}" aria-label="${x[1]}" style="width:100%"></div>`).join('')}</div>
+<p class="sm" style="margin:10px 0 0"><b>主要缺失</b>：啟動時可能出事，改好才能啟動。<b>次要缺失</b>：啟動時不會出事，可以啟動後追蹤。</p>
+${psIt(c).map(([t,l])=>`<h3>${t}</h3>${l.map(x=>{const v=c.ps[x[0]]||{};return`<div class="mcq"><b>${esc(x[1])}</b>${x[2]?`<br><span class="sm mute">💡 ${x[2]}${x[4]?` <a href="#cases" data-go="${x[4]}">看案例</a>`:''}</span>`:''}${yn('mp',x[0],Object.entries(PSV).map(([k,q])=>[k,...q]),v.v)}${v.v==='ma'||v.v==='mi'?`<textarea data-pn="${x[0]}" aria-label="缺失與改善" placeholder="缺失內容、怎麼改、誰負責、哪天完成">${esc(v.n||'')}</textarea>`:''}</div>`}).join('')}`).join('')}`,`<div class="res ${psRs(c).cls}" id="psR" role="status" style="margin:0 0 10px">${psRh(c)}</div>`);
+h+=`<div class="card"><div class="row"><button class="btn p" type="button" data-mx="pm">🖨 列印申請單</button><button class="btn p" type="button" data-mx="pp">🖨 列印 PSSR</button><button class="btn" type="button" data-mx="w">⬇ 下載 Word（兩份一起）</button></div></div>`;
+$('#mcBox').innerHTML=h}
+const mcTb=(h,r)=>`<table border="1" cellspacing="0" cellpadding="4" style="border-collapse:collapse;width:100%">${h?`<thead><tr>${h.map(x=>`<th style="background:#eef3f5">${x}</th>`).join('')}</tr></thead>`:''}<tbody>${r.map(q=>`<tr>${q.map(x=>typeof x==='object'&&x?`<th style="background:#eef3f5;text-align:left;width:${x[1]||'12%'}">${x[0]}</th>`:`<td>${esc(x)||'&nbsp;'}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const mcTx=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent};
+function mcPm(c){const j=mcJd(c),L=t=>[t];return`<h2 style="margin:0 0 6px">變更管理（MOC）申請單</h2>${mcTb(null,[[L('變更名稱'),c.n,L('單元／場所'),c.u],[L('申請人／部門'),c.by,L('申請日期'),c.d],[L('性質'),MCK[c.k]+(c.k==='t'?`（期限：${c.until||'未填'}）`:c.k==='e'?`（口頭核准：${c.oral||'未填'}）`:''),L('預定啟動日'),c.start],[L('變更類型'),MCT.filter(t=>c.ty.includes(t[0])).map(t=>t[1]).join('、'),L('判定結果'),j?j[2]:'尚未判定'],[L('變更前'),c.bf,L('變更後'),c.af],[L('變更原因'),c.why,L('期限提醒'),mcDl(c).map(x=>mcTx(x[1])).join(' ')]])}
+<h3 style="margin:10px 0 4px">影響評估與對策</h3>${mcTb(['類型','評估項目','結果','對策'],mcQs(c).map(q=>{const a=c.a[q[0]]||{};return[q[1],q[2],{y:'會',n:'不會',u:'不確定'}[a.v]||'未評估',a.v==='y'?a.c||'':'']}))}
+<h3 style="margin:10px 0 4px">要更新的文件</h3><p style="margin:0">${MCD.map((x,i)=>`${c.doc[i]==='d'?'☑ '+x:c.doc[i]==='x'?'— '+x+'（不用改）':'☐ '+x}`).join('　')}</p>
+<h3 style="margin:10px 0 4px">會簽與核准</h3>${mcTb(['申請部門','製程／操作','設備／維修','儀電','職業安全衛生','環保','廠長核定'],[['','','','','','',''].map(()=>'　')])}<p style="margin:6px 0 0;font-size:9pt">核准前：影響評估沒有「不確定」，答「會」的都有對策。核准後才能動工，動工後做 PSSR，合格並核准才能啟動。紀錄保存 3 年以上。</p>`}
+function mcPp(c){const r=psRs(c);return`<h2 style="margin:0 0 6px">啟動前安全檢查表（PSSR）</h2>${mcTb(null,[[['變更名稱'],c.n,['單元／場所'],c.u,['檢查日期'],c.tm.date||''],[['小組長'],c.tm.lead||'',['製程人員'],c.tm.proc||'',['設備維護人員'],c.tm.eq||''],[['職安衛人員'],c.tm.osh||'',['儀電人員'],c.tm.ins||'',['目前結果'],r.t.replace(/^\S+ /,'')]])}
+<div style="height:8px"></div>${mcTb(['類別','檢查項目','合格','主要缺失','次要缺失','不適用','缺失內容、改善與期限'],psIt(c).flatMap(([t,l])=>l.map(x=>{const v=c.ps[x[0]]||{},m=k=>v.v===k?'☑':'☐';return[t,x[1],m('ok'),m('ma'),m('mi'),m('na'),v.n||'']})))}
+<p style="margin:6px 0 0;font-size:9pt">主要缺失：啟動時可能引發事故，改善完成並留紀錄才能啟動。次要缺失：啟動後在期限內追蹤改善。</p><p style="margin:14px 0 0">小組長：＿＿＿＿＿＿　製造部門主管：＿＿＿＿＿＿　廠長核准啟動：＿＿＿＿＿＿　日期：＿＿＿＿＿＿</p>`}
+const mcPr=h=>{$('#hzPrint').innerHTML=h;document.body.classList.add('ph');setTimeout(()=>{try{window.print()}catch(x){}document.body.classList.remove('ph')},50)};
+const mcEx=()=>{const t=tDy(),f=n=>{const d=aD(t,n);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};return mcNew({n:'【範例】管線加水，解決鹽類阻塞',u:'芳香烴單元',by:'製造課',d:f(0),start:f(60),ty:['chem','tech'],k:'p',bf:'不加水，阻塞時停車清洗',af:'運轉中每天加少量水，把鹽類溶掉',why:'減少停車清洗的次數',g:{same:'n',nw:'y',ct:'n',ja:'y',bg:'n'},a:{all0:{v:'n'},all1:{v:'y',c:'操作員訓練加水步驟、流量上限和異常停止條件'},chem0:{v:'y',c:'鹽類遇水會形成鹽酸，腐蝕碳鋼。改用耐蝕材質，注入點每月測厚，低於基準就停車更換'},chem1:{v:'n'},chem2:{v:'n'},tech0:{v:'n'},tech1:{v:'u'},tech2:{v:'n'}},doc:{0:'w',2:'w',5:'w',6:'w',7:'w'}})};
+let mcDelT=0;
+$('#ev-mc').addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.mo;if(k)e.target.open?mcO.add(k):mcO.delete(k)},true);
+$('#ev-mc').addEventListener('change',e=>{const t=e.target,d=t.dataset,c=mcC();if(t.id==='mcSel'){MC.c=+t.value;mcSv();mcR();return}if(!c)return;if(d.mf){c[d.mf]=t.value;const q=$('#mcJ');if(q)q.innerHTML=mcLn(mcDl(c));if(d.mf==='n'){const o=$('#mcSel').selectedOptions[0];if(o)o.textContent=t.value||'（還沒命名）'}}else if(d.mc)(c.a[d.mc]||(c.a[d.mc]={})).c=t.value;else if(d.pn)(c.ps[d.pn]||(c.ps[d.pn]={})).n=t.value;else if(d.tm)c.tm[d.tm]=t.value;else return;mcSv();const r=$('#psR');if(r){r.className='res '+psRs(c).cls;r.innerHTML=psRh(c)}});
+$('#ev-mc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,c=mcC(),y=scrollY,re=()=>{mcSv();mcR();scrollTo(0,y)},tg=(o,k)=>{o[k]===d.v?delete o[k]:o[k]=d.v};
+if(d.mx==='new'||d.mx==='ex'){MC.l.push(d.mx==='ex'?mcEx():mcNew());MC.c=MC.l.length-1;mcO=new Set(['g','f']);mcSv();mcR();$('#mcBox').scrollIntoView({behavior:'smooth',block:'start'})}
+else if(d.mx==='del'){if(!mcDelT){mcDelT=1;b.textContent='再按一次確認刪除';setTimeout(()=>{mcDelT=0;if(b.isConnected)b.textContent='🗑 刪除這件'},3000);return}mcDelT=0;MC.l.splice(MC.c,1);MC.c=Math.max(0,MC.c-1);re()}
+else if(d.mx==='pm')mcPr(mcPm(c));else if(d.mx==='pp')mcPr(mcPp(c));
+else if(d.mx==='w'){const h='<html xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>@page S{size:29.7cm 21cm;mso-page-orientation:landscape;margin:1.2cm}div.S{page:S}body,td,th{font-family:"Microsoft JhengHei",sans-serif;font-size:10pt}</style></head><body><div class="S">'+mcPm(c)+'<br clear="all" style="page-break-before:always">'+mcPp(c)+'</div></body></html>',a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+h],{type:'application/msword'}));a.download='變更申請單與啟動前安全檢查表.doc';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+else if(d.mg){tg(c.g,d.mg);re()}else if(d.mk){c.k=d.v;re()}else if(d.mt){const i=c.ty.indexOf(d.mt);i<0?c.ty.push(d.mt):c.ty.splice(i,1);re()}
+else if(d.ma){const a=c.a[d.ma]||(c.a[d.ma]={});tg(a,'v');re()}else if(d.md!==undefined){tg(c.doc,d.md);re()}else if(d.mp){const a=c.ps[d.mp]||(c.ps[d.mp]={});tg(a,'v');re()}
+else if(d.qa){mqA=d.qa;if(d.qa===MQZ[mqI][1])mqS++;mqR()}else if(d.qn){if(d.qn==='r'){mqI=0;mqS=0}else mqI++;mqA=null;mqR()}});
+const MQZ=[['泵浦的墊片壞了，換上同型號、同規格的新品。','n','設計、規格、維修、操作都一樣，是同型替換。照維修流程做，留紀錄。'],['添加劑缺貨，供應商改送粉狀的，成分一樣。','y','粒狀改粉狀，多了粉塵爆炸的風險。成分一樣，危險不一樣。'],['碳鋼管一直腐蝕，換成同尺寸的不銹鋼管。','y','材質變了，腐蝕方式也會變，可能出現應力腐蝕。升級也是變更。'],['高液位警報太常響，把設定值從 80% 調到 90%。','y','改了安全設定值，操作員反應的時間變短。改數字也是變更。'],['主管線檢修，先接一條軟管頂一個星期。','y','暫時性變更。要評估、要訂期限，到期要恢復或轉成正式。'],['為了溶掉管線裡的鹽類，每天加一點水。','y','2019 年台化就是這樣：加水形成鹽酸，約半年腐蝕破管，LPG 外洩氣爆。'],['旁邊空地加一座一模一樣的設備。','y','設備一樣，位置和規模不一樣，可能要加裝偵測和消防。'],['壓力表到期，換上量程、精度、材質都相同的校正品。','n','規格都相同，是同型替換。記得留下校正紀錄。']];
+let mqI=0,mqS=0,mqA=null;
+function mqR(){const q=MQZ[mqI];$('#mcQ').innerHTML=!q?`<div class="res ${mqS>=7?'ok':'hit'}" style="margin:0"><b style="font-size:17px">答對 ${mqS} / ${MQZ.length} 題</b><p class="sm" style="margin:4px 0 0">記一句：<b>只要有一項不一樣，就先當成變更</b>。</p></div><div class="row" style="margin:10px 0"><button class="btn p" type="button" data-qn="r">↺ 再練一次</button></div>`:`<p class="sm mute" style="margin:0">第 ${mqI+1} / ${MQZ.length} 題</p><p style="margin:4px 0 10px"><b>${q[0]}</b></p><div class="row">${[['y','要走變更管理'],['n','不用，同型替換']].map(([k,t])=>`<button class="btn" type="button" data-qa="${k}" ${mqA?'disabled':''} style="flex:1 1 130px;justify-content:center;${mqA?(k===q[1]?'border-color:var(--g);border-width:2.5px':k===mqA?'border-color:var(--r);border-width:2.5px':''):''}">${t}</button>`).join('')}</div>${mqA?`<div class="res ${mqA===q[1]?'ok':'hit'}"><b>${mqA===q[1]?'⭕ 答對了':'❌ 不對'}</b><p class="sm" style="margin:4px 0 0">${q[2]}</p></div><button class="btn p" type="button" data-qn="n" style="margin:10px 0">${mqI+1<MQZ.length?'下一題 →':'看結果'}</button>`:''}`}
+function mcDraw(){mcR();mqR()}
+const EV=['hz','wi','fm','lo','ft','mc','ra'];let evC='hz';
+function ev(v){evC=EV.includes(v)?v:'hz';EV.forEach(x=>{$('#ev-'+x).hidden=x!==evC});$$('#evSeg button').forEach(b=>{const o=b.dataset.v===evC;b.setAttribute('aria-pressed',o);if(o)$('#evSeg').scrollLeft=b.offsetLeft-60});({hz:hR,wi:SW.draw,fm:SF.draw,lo:loR,ft:ftDraw,mc:mcDraw,ra:raR})[evC]()}
+$('#evSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ev(b.dataset.v);try{history.replaceState(null,'','#'+{hz:'hazop',wi:'whatif',fm:'fmea',lo:'lopa',ft:'fta',mc:'moc',ra:isN()?'notify':'rareport'}[evC])}catch(x){}}});
 $('#wwi').onclick=()=>{SW.imp(cur);tab('whatif')};
 $('#wfm').onclick=()=>{SF.imp(cur);tab('fmea')};
 $('#wft').onclick=()=>{ftI=Math.max(0,FT.findIndex(x=>x.p.includes(cur)));ftOn=ftB(ftC());tab('fta');try{history.replaceState(null,'','#fta')}catch(x){}};
@@ -1309,7 +1414,7 @@ const N21J=[
  ['開工前',[['風險評估寫完，承攬商一起參與','交付承攬前就要評估，結果要告知承攬商。'],['到平台通報，留下通報紀錄','建議最晚開工 3 天前。'],['盲板清單、上鎖掛牌點清單做好，標在圖面上','設施規則第 198 條：閥要雙重關閉或加盲板，並上鎖、鉛封或派人監視。'],['每個局限空間都有危害防止計畫','設施規則第 29 條之 1，內容 9 項。'],['機械修理、調整有危害防止計畫','設施規則第 57 條，2027/1/1 起新增。'],['開協議組織會議，排好同一區的作業先後','動火和開設備一定要錯開。'],['承攬商的危害告知、教育訓練、進場管制完成','']]],
  ['每天開工前',[['測定可燃性氣體、氧氣、有害氣體，數值寫在許可上',''],['進入許可由雇主、工作場所負責人或現場作業主管簽署','設施規則第 29 條之 6。局限空間裡要動火，還要另外簽動火許可。'],['盲板、上鎖掛牌都還在',''],['當天作業衝突表公布，各承攬商領班確認','']]],
  ['作業中',[['局限空間持續送風、連續測定','設施規則第 29 條之 4、之 5。'],['監視人員留在外面，不兼做別的事',''],['監火人員就位，消防水、滅火器備好',''],['進出人員點名登記','設施規則第 29 條之 6。'],['工法、範圍、期程有變：先停，重新評估與通報','']]],
- ['復歸、開爐前',[['盲板逐片拆除核銷，拆之前確認裡面沒有殘留','設施規則第 198 條。'],['清點人員與工具，槽內沒有遺留物',''],['洩漏試驗、控制閥、連鎖、安全閥都確認正常','2018 年桃園煉油廠氣爆，就是控制閥異常沒確認修好就進料。'],['啟動前安全檢查表簽完才進料',''],['評估、通報、許可、測定紀錄歸檔','評估紀錄留存 3 年。']]]]},
+ ['復歸、開爐前',[['盲板逐片拆除核銷，拆之前確認裡面沒有殘留','設施規則第 198 條。'],['清點人員與工具，槽內沒有遺留物',''],['洩漏試驗、控制閥、連鎖、安全閥都確認正常','2018 年桃園煉油廠氣爆，就是控制閥異常沒確認修好就進料。'],['啟動前安全檢查表簽完才進料','<a href="#pssr">打開啟動前安全檢查表 →</a>'],['評估、通報、許可、測定紀錄歸檔','評估紀錄留存 3 年。']]]]},
 {id:'conf',i:'🚰',n:'廢水槽清理',a:'第 21 條之 3',st:[
  ['開工前',[['先想能不能不進槽','用吸泥車、高壓水從外面清，最安全。'],['風險評估寫完，承攬商一起參與',''],['到平台通報，留下通報紀錄','建議最晚開工 3 天前。'],['危害防止計畫 9 項寫齊','設施規則第 29 條之 1：危害確認、測定、通風、隔離、作業方法、進入許可、設備檢點、安全檢點、緊急應變。'],['講定由誰負責通報','共同作業時，由交付承攬的雇主辦理。'],['指定缺氧作業主管，作業人員受過訓練','設施規則第 29 條之 7、缺氧症預防規則。'],['切斷進流，泵和攪拌機上鎖掛牌','']]],
  ['當天進槽前',[['入口公告 5 件事、管制人員進入','設施規則第 29 條之 2、之 3：要許可才能進、進入時的措施、緊急聯絡方式、監視人員姓名、其他注意事項。'],['一抽一送送風，風管伸到槽底','下水道作業規定要求進入前至少送風 30 分鐘，可以參考。不可以用純氧。'],['測上、中、下三點，合格才簽許可','氧氣 18% 以上、可燃性氣體低於爆炸下限 30%、硫化氫 10 ppm 以下、一氧化碳 35 ppm 以下。'],['進入許可寫滿 11 項並簽署','設施規則第 29 條之 6，由雇主、工作場所負責人或現場作業主管簽。'],['三腳架、捲揚機、空氣呼吸器先架好、試過','設施規則第 29 條之 7。']]],
@@ -1521,15 +1626,15 @@ const old=$('#qzDlg');if(old)old.remove();const d=document.createElement('div');
 d.innerHTML=`<div class="dlg"><img src="${c.toDataURL('image/png')}" alt="題目圖卡：${esc(x.q)}"><p class="sm" style="margin:8px 0">${can?'':'長按圖片可以儲存或傳送。'}圖上沒有答案，朋友掃碼就能作答、看解析。</p><div class="row">${can?'<button class="btn p" data-s="send" type="button">📤 傳給朋友</button>':''}<button class="btn" data-s="save" type="button">⬇ 存圖片</button><button class="btn" data-s="link" type="button">📋 複製題目連結</button><button class="btn" data-s="x" type="button">關閉</button></div></div>`;
 d.onclick=e=>{const b=e.target.closest('[data-s]'),k=b&&b.dataset.s;if(e.target===d||k==='x')d.remove();else if(k==='send')navigator.share({files:[f],text:tx+u}).then(()=>{qzEv('share-q-send','考考朋友圖卡送出');d.remove()},()=>{});else if(k==='save'){qzEv('share-q-save','考考朋友圖卡存圖');const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}else if(k==='link'){qzEv('share-q-link','考考朋友題目連結');cpy(tx+u,b)}};
 document.body.appendChild(d);const b=d.querySelector('button');if(b)b.focus()}
-const TABS=['proc','judge','psa','hazop','jha','quiz','cases','src'],SUB={hazop:'hz',whatif:'wi',fmea:'fm',lopa:'lo',fta:'ft',rareport:'ra',notify:'ra'};
-function tab(t,go){const sb=SUB[t];if(t==='notify'&&!isN())raC='petro';if(t==='rareport'&&isN())raC='htf';if(sb)t='hazop';if(!TABS.includes(t))t='proc';$$('section.tab').forEach(s=>s.classList.toggle('on',s.id===t));$$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));if(t==='hazop')ev(sb);if(t==='jha')jR();const nb=$(`nav button[data-t="${t}"]`);nb&&nb.scrollIntoView({inline:'center',block:'nearest'});if(go){const el=$('#'+go);el&&setTimeout(()=>el.scrollIntoView({behavior:'smooth'}),30)}else window.scrollTo({top:0})}
+const TABS=['proc','judge','psa','hazop','jha','quiz','cases','src'],SUB={hazop:'hz',whatif:'wi',fmea:'fm',lopa:'lo',fta:'ft',moc:'mc',pssr:'mc',rareport:'ra',notify:'ra'};
+function tab(t,go){const sb=SUB[t],ps=t==='pssr';if(ps){mcO.add('p');if(!MC.l.length)MC.l.push(mcNew())}if(t==='notify'&&!isN())raC='petro';if(t==='rareport'&&isN())raC='htf';if(sb)t='hazop';if(!TABS.includes(t))t='proc';$$('section.tab').forEach(s=>s.classList.toggle('on',s.id===t));$$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));if(t==='hazop')ev(sb);if(t==='jha')jR();const nb=$(`nav button[data-t="${t}"]`);nb&&nb.scrollIntoView({inline:'center',block:'nearest'});if(go){const el=$('#'+go);el&&setTimeout(()=>el.scrollIntoView({behavior:'smooth'}),30)}else if(ps)setTimeout(()=>{const x=$('[data-mo=p]');x&&x.scrollIntoView({block:'start'})},30);else window.scrollTo({top:0})}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tab(b.dataset.t==='hazop'?(evC==='ra'&&isN()?'notify':Object.keys(SUB).find(k=>SUB[k]===evC)):b.dataset.t);try{history.replaceState(null,'','#'+b.dataset.t)}catch(x){}}});
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;if(a.dataset.nt)raC=a.dataset.nt;const h=a.getAttribute('href').slice(1);if(a.dataset.go){e.preventDefault();tab(a.dataset.tab||'cases',a.dataset.go)}else if(h.startsWith('p-')){e.preventDefault();tab('proc');sel(h.slice(2))}else if(TABS.includes(h)||SUB[h]){e.preventDefault();tab(h);try{history.replaceState(null,'','#'+h)}catch(x){}}});
 $('#theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);r.dataset.theme=d?'light':'dark';LS('pingan-theme',r.dataset.theme)};
 {const t=LS('pingan-theme');if(t)document.documentElement.dataset.theme=t}
 list();psiR();judge();
 const h0=location.hash.slice(1);if(h0.startsWith('p-')){sel(h0.slice(2))}else if(h0.startsWith('q=')&&qzQ(h0.slice(2))){sel('batch');tab('quiz');try{history.replaceState(null,'','#'+h0)}catch(e){}QZ={q:[qzQ(h0.slice(2))],i:0,s:0,w:[],done:false,one:true};qzDraw();qzEv('q-in','朋友分享題目進站')}else{sel('batch');tab(h0||'proc');if(TABS.includes(h0)||SUB[h0])try{history.replaceState(null,'','#'+h0)}catch(e){}}
-window.__T={FT,ftSets,ftProb,ftEv,ftParse,ftOut,ftSvg,ftPrt,ftOn:()=>ftOn,N21J,ntTxt,raG,RAD,raHtml,setRa:x=>{raC=x;raR()},qzQ,qzCode,qzCard,LO,WI,FM,L,AU,sel,GM,P,setDev:v=>{dev=v;setDev()},tab};
+window.__T={mcJd,mcDl,psIt,psRs,mcPm,mcPp,mcNew,MC:()=>MC,wD,FT,ftSets,ftProb,ftEv,ftParse,ftOut,ftSvg,ftPrt,ftOn:()=>ftOn,N21J,ntTxt,raG,RAD,raHtml,setRa:x=>{raC=x;raR()},qzQ,qzCode,qzCard,LO,WI,FM,L,AU,sel,GM,P,setDev:v=>{dev=v;setDev()},tab};
 }
 </script>
 <!-- pingan-goatcounter start -->
