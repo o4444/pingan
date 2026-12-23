@@ -14,7 +14,7 @@
     ['pe', '工安／職衛技師', '專技高考，最高一階', '技師']
   ];
   var NODES = [
-    { c: 'learn', t: '🧭 先了解這行', sh: '🧭 入門', s: '免費', it: [['career', '工安入門建議', '新人先看', '工安入門'], ['method', '營造工法圖解', '工法與危害', '工法圖解'], ['psm', '化工製程安全', '製程危害', '製程安全']] },
+    { c: 'learn', t: '🧭 先了解這行', sh: '🧭 入門', s: '新人先看', it: [['career', '工安入門建議', '適合哪種工安', '工安入門'], ['method', '營造工法圖解', '工法與危害', '工法圖解'], ['psm', '化工製程安全', '製程危害', '製程安全']] },
     { c: 'main', t: '🪜 主線：證照晉升', sh: '🪜 主線', s: '一路往上考', main: 1 },
     { c: 'wem', t: '🧪 作業環境監測', sh: '🧪 環測', it: [['wem', '作業環境監測乙級', '化學性、物理性', '環測乙級']] },
     { c: 'esb', t: '🤝 人資・就業服務', sh: '🤝 就服', it: [['esb', '就業服務乙級', '就服、人資方向', '就服乙級']] },
@@ -25,8 +25,9 @@
     { c: 'fire', t: '🧯 消防', sh: '🧯 消防', it: [['fse', '消防設備士', '專技普考', '設備士'], ['fsp', '消防設備師', '專技高考', '設備師'], ['fpm', '防火管理人', '訓練取得', '防火管理人']] },
     { c: 'audit', t: '📋 管理系統稽核', sh: '📋 稽核', it: [['isoh', 'ISO 45001 稽核員', '職安衛管理系統', 'ISO 45001'], ['isoe', 'ISO 14001 稽核員', '環境管理系統', 'ISO 14001']] }
   ];
-  var FREE = { career: 1, method: 1, psm: 1 };
-  // 各路線對應的免費工具：[網址, 名稱, 手機短名]；網址空字串＝平安收工首頁。新增工具時在 TOOL 加一行、再放進 FOR
+  // 12/25 起工法圖解、製程圖解要全包（只留部分試看），所以零點後只有工安入門標「免費」
+  var FREE = Date.now() < Date.parse('2026-12-25T00:00:00+08:00') ? { career: 1, method: 1, psm: 1 } : { career: 1 };
+  // 各路線對應的工具（賈維斯、工法圖解、製程圖解 12/25 起要全包，所以不寫免費）：[網址, 名稱, 手機短名]；網址空字串＝平安收工首頁。新增工具時在 TOOL 加一行、再放進 FOR
   var TOOL = {
     game: ['', '平安收工模擬遊戲', '模擬遊戲'], cases: ['cases/', '職災案例宣導庫', '職災案例'], sbia: ['sbia/', '工地溝通對戰', '溝通練習'],
     size: ['size/', '營造職安尺寸圖解', '尺寸圖解'], hazard: ['hazard/', '全員找找看（拍照找危害）', '拍照找危害'], method: ['method/', '營造工法圖解', '工法圖解'],
@@ -58,7 +59,7 @@
   // 對應工具：桌機直接列出，手機收成一行、點開才列（使用者怕畫面太長）
   function tools(c) {
     if (!FOR[c]) return '';
-    return '<details class="cm-t"' + (wide ? ' open' : '') + '><summary>🧰 ' + nm('免費工具', '工具') + '</summary><div>' + FOR[c].map(function (k) {
+    return '<details class="cm-t"' + (wide ? ' open' : '') + '><summary>🧰 ' + nm('對應工具', '工具') + '</summary><div>' + FOR[c].map(function (k) {
       var t = TOOL[k]; return '<a href="' + base + t[0] + '" data-k="t-' + k + '"' + (k === here ? ' class="cm-ton"' : '') + ' title="' + esc(t[1]) + '">' + nm(t[1], t[2]) + '</a>';
     }).join('') + '</div></details>';
   }
@@ -115,7 +116,7 @@
     // DOM 順序（讀屏、鍵盤）：主線 → 已上線 → 即將推出；畫面位置由 grid 決定
     var soon = function (n) { return n.s === '即將推出'; }, ext = function (n) { return !!n.ext; };
     var order = [NODES[1]].concat(NODES.filter(function (n) { return !n.main && !soon(n) && !ext(n); }), NODES.filter(soon), NODES.filter(ext));
-    s.innerHTML = '<h2>🗺️ 職安衛職涯地圖</h2><p class="cm-sub">' + nm('從職安乙級一路往上考，也能往監測、環保、淨零、營造、品管、消防、稽核擴張。點方框就能開始練，綠色是對應的免費工具。', '點方框就能開始練，點「🧰 工具」看對應工具') + '</p>' +
+    s.innerHTML = '<h2>🗺️ 職安衛職涯地圖</h2><p class="cm-sub">' + nm('從職安乙級一路往上考，也能往監測、環保、淨零、營造、品管、消防、稽核擴張。點方框就能開始練，綠色是對應的工具。', '點方框就能開始練，點「🧰 工具」看對應工具') + '</p>' +
       '<p class="cm-legend"><i style="background:#e8590c"></i>你在這裡<i style="border:1px solid #e4e7eb;background:#fff"></i>可以練</p>' +
       '<div class="cm-wrap"><svg aria-hidden="true"></svg><div class="cm-g"><div class="cm-core"><b>' + nm('🦺 職安衛職涯', '🦺 職涯') + '</b><small>' + nm('你的下一張證照', '下一張證照') + '</small></div>' +
       order.map(node).join('') + '</div></div>' +
