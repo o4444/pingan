@@ -167,7 +167,7 @@ main{padding-bottom:250px}
 </head>
 <body>
 <header><div class="hwrap"><div class="logo" onclick="go('home')">🤝 <b class="brand">陪考小家教</b> <span class="tag" id="logoT">就服乙級</span></div>
-<nav><button data-v="home" onclick="go('home')">練習</button><button data-v="mock" onclick="startMock()">模擬考</button><button data-v="drive" onclick="driveHome();dvGc('nav-drive','導覽列行車模式')">🚗 行車</button><button data-v="work" onclick="wkHome();dvGc('nav-work','導覽列認真工作')">💼 認真工作</button><button data-v="tools" onclick="go('tools')">計算工具</button><button data-v="rec" onclick="go('rec')">學習紀錄</button></nav><div id="lsw"></div></div><div class="stripe"></div></header>
+<nav><button data-v="home" onclick="go('home')">練習</button><button data-v="mock" onclick="startMock()">模擬考</button><button data-v="drive" onclick="driveHome();dvGc('nav-drive','導覽列行車模式')">🚗 行車</button><button data-v="work" onclick="wkHome();dvGc('nav-work','導覽列認真工作')">💼 認真工作</button><button data-v="sleep" onclick="TT.sleep();dvGc('nav-sleep','導覽列睡前故事')">🌙 睡前</button><button data-v="tools" onclick="go('tools')">計算工具</button><button data-v="rec" onclick="go('rec')">學習紀錄</button></nav><div id="lsw"></div></div><div class="stripe"></div></header>
 <main id="app"></main>
 <!--SERIES-START-->
 <!--SERIES-END-->
@@ -580,6 +580,8 @@ Object.assign(STR, {
 "nav.home": ["練習", "Practice", "Ensayo", "Latihan", "Luyện tập", "ฝึกฝน"],
 "nav.mock": ["模擬考", "Mock exam", "Mock exam", "Ujian simulasi", "Thi thử", "สอบจำลอง"],
 "nav.drive": ["🚗 行車", "🚗 Drive", "🚗 Drive", "🚗 Berkendara", "🚗 Lái xe", "🚗 ขับรถ"],
+"nav.sleep": ["🌙 睡前", "🌙 Stories", "🌙 Kuwento", "🌙 Cerita", "🌙 Kể chuyện", "🌙 นิทาน"],
+"sl.intro": ["每篇都是真實發生過的歷史：先聽故事，再聽背後的原理，最後是考點、法規和一句口訣。", "True stories from history, followed by the exam points. The stories are in Chinese only.", "Mga totoong kuwento mula sa kasaysayan, kasunod ang mga punto sa pagsusulit. Sa wikang Tsino lamang ang mga kuwento.", "Kisah nyata dari sejarah, diikuti poin ujian. Cerita hanya tersedia dalam bahasa Mandarin.", "Những câu chuyện có thật trong lịch sử, kèm các điểm thi. Truyện chỉ có tiếng Trung.", "เรื่องจริงในประวัติศาสตร์ พร้อมประเด็นสอบ เนื้อหามีเฉพาะภาษาจีน"],
 "nav.work": ["💼 認真工作", "💼 Work mode", "💼 Work mode", "💼 Mode kerja", "💼 Chế độ làm việc", "💼 โหมดทำงาน"],
 "nav.tools": ["計算工具", "Calculators", "Calculator", "Kalkulator", "Công cụ tính", "เครื่องคำนวณ"],
 "nav.rec": ["學習紀錄", "My progress", "Aking progreso", "Progres saya", "Tiến độ", "ความก้าวหน้า"],
@@ -2473,6 +2475,7 @@ TT.init({
     pool: [['求職登記表', '資料填寫完整', '缺學經歷資料，已通知補件'], ['求才登記表', '職缺條件清楚', '工作地點未填，已電洽雇主'], ['職缺刊登內容', '用語已檢查', '一則用語不妥，已請雇主修正'], ['面試安排', '時間已通知雙方', '一人改期，重新安排'], ['面試結果回報', '雇主已回覆', '兩家尚未回覆，追蹤中'], ['委任契約', '雙方已簽名', '缺一頁附件，已補寄'], ['收費收據', '已開立並存查', '一張抬頭有誤，重開中'], ['聘僱到期清冊', '已逐筆核對', '三件即將到期，已提醒雇主'], ['健康檢查安排', '已預約', '一人未到檢，重新預約'], ['居留證件影本', '已建檔', '一份影本模糊，請對方重傳'], ['宿舍訪視紀錄', '環境良好', '熱水器故障，已請雇主報修'], ['薪資明細翻譯', '已完成', '印尼文版校對中'], ['雇主電話訪問', '已完成', '兩家未接，改日再撥'], ['就業諮詢預約', '時段已確認', '一人取消，釋出時段'], ['職業訓練轉介', '已送出名單', '一人報名表未簽名'], ['個人資料保管', '櫃體已上鎖', '一份文件未歸檔，已收妥'], ['徵才活動攤位', '廠商名單確認', '一家更換聯絡人'], ['公告欄資訊', '已更新', '一張過期公告已撤下']],
   },
   social: { note: '題目是作者自編練習題，不是技能檢定中心官方題庫。' },
+  sleep: { get intro() { return L('sl.intro'); } }, // 故事只有中文，外語版說明會寫明
   exam: () => ({
     short: '就服<br>乙級', rule: '學科滿分 100、60 分及格：專業科目 84 分，依官方題庫三個工作項目的題數比例分配（職業介紹與仲介約 68%、招募約 17%、職涯諮詢輔導約 15%；第一項裡的六個單元平均分配）。共同科目 16 分這裡還沒有題目，先用五成估；想練可以到<a href="../oshb/">職安乙級小家教</a>的官方題庫，共同科目是同一份。只估學科，不含術科。',
     papers: [{ t: '學科', pass: 60, secs: ['job', 'mig', 'ei', 'labor', 'equity', 'market'].map((u) => ({ u, w: 9.5 })).concat([{ u: 'recruit', w: 14 }, { u: 'career', w: 13 }, { t: '共同科目', w: 16 }]) }],
