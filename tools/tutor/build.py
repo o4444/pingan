@@ -270,6 +270,7 @@ def page(s, tail):
 <main id="app"></main>
 <div class="tutor" id="tutor"><div class="tbub" id="tbub"></div><div class="tcol"><img id="timg" alt="安安老師" title="點我收合／展開"><div class="tsw" role="group" aria-label="選擇老師"><button data-g="f" onclick="setTeacher('f')">女老師</button><button data-g="m" onclick="setTeacher('m')">男老師</button></div></div></div>
 <script src="../plan.js?v=1"></script>
+<script src="../tts.js?v=1"></script>
 <script>window.PGT = window.PGT || function (k, d) {{ return d == null ? "" : d; }};
 const SITE = {json.dumps(site, ensure_ascii=False)};</script>
 <script src="../tutor/teacher.js?v=2"></script>
@@ -277,7 +278,7 @@ const SITE = {json.dumps(site, ensure_ascii=False)};</script>
 {'<script src="../oshb/bank116.js"></script>' + chr(10) if s.get('common') else ''}{js}<script src="../tutor/pool/calc.js?v={V}"></script>{chr(10) + '<script src="bank.js?v=' + str(V) + '"></script>' if os.path.exists(os.path.join(ROOT, k, 'bank.js')) else ''}
 <script src="../tutor/law.js?v=1"></script>
 <script src="../tutor/off.js?v={V}"></script>
-<script src="../tutor/site.js?v={V}"></script>
+<script src="../tutor/site.js?v={V + 1}"></script>
 <script src="../tutor/stat.js?v=1"></script>
 <script src="../tutor/work.js?v=2"></script>
 <script src="../tutor/social.js?v=1"></script>
