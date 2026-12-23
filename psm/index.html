@@ -519,13 +519,13 @@ button.ftn{cursor:pointer;border-radius:22px;font-weight:500}.ftn.on{border-colo
 <section class="tab" id="quiz">
 <div class="card">
 <h2>🎯 新人小測驗</h2>
-<p class="sm">從 22 種製程隨機出 10 題：看偏離情境猜製程、找出主要危害、選對的 HazOp 防護措施。答完會告訴你為什麼，還能把題目做成圖卡考朋友。</p>
+<p class="sm">選一個範圍，隨機出 10 題。答完會告訴你為什麼，還能把題目做成圖卡考朋友。</p><div class="chips" id="qzMd" role="group" aria-label="出題範圍" style="margin:10px 0"></div><p class="sm mute" id="qzDs" style="margin:0 0 10px"></p>
 <div class="row"><button class="btn p" id="qzGo" type="button">開始 10 題</button><span class="sm" id="qzBest"></span></div>
 <div id="qzBox" style="margin-top:12px"></div>
 </div>
 </section>
 <section class="tab" id="cases">
-<div class="card"><h2>⚠️ 製程事故案例</h2><p class="sm mute">每件都對照「如果 PSM 哪一個要素做好，可能就不會發生」。資料狀態標示來源層級；原因以已公開的判決、監察院調查或主管機關說明為準，調查未完的以「初判」標示，國外案例另外標明。</p></div>
+<div class="card"><h2>⚠️ 製程事故案例</h2><p class="sm mute">每件都對照「如果 PSM 哪一個要素做好，可能就不會發生」。資料狀態標示來源層級；原因以已公開的判決、監察院調查或主管機關說明為準，調查未完的以「初判」標示，國外案例另外標明。</p><div class="row"><a class="btn" href="#quiz" data-qz="case">🎯 用這些事故考 10 題</a></div></div>
 <div id="clist"></div>
 </section>
 
@@ -542,7 +542,7 @@ button.ftn{cursor:pointer;border-radius:22px;font-weight:500}.ftn.on{border-colo
 </section>
 </main>
 <div id="hzPrint"></div><div id="jhaPrint"></div><div id="chkPrint"></div><div id="tbmPrint"></div>
-<footer class="ft">化工製程安全圖解 v2.8（2026-12-23）・平安收工 製作</footer>
+<footer class="ft">化工製程安全圖解 v2.9（2026-12-23）・平安收工 製作</footer>
 <!-- pingan-tools start -->
 <!-- 這一塊由 tools/tools_list.py 產生，要改請改那支再執行 -->
 <style>
@@ -1514,7 +1514,7 @@ else if(d.hx==='pr')mcPr(hwPr(c));else if(d.hx==='wd')dcDl(hwPr(c),'動火許可
 else if(d.wa1){wqA=d.wa1;if(d.wa1===HWQ[wqI][1])wqS++;hwQr()}else if(d.wn1){if(d.wn1==='r'){wqI=0;wqS=0}else wqI++;wqA=null;hwQr()}});
 const HWQ=[['測到爆炸下限 25%，還沒到 30%。','n','30% 是要逃命的線，不是可以動火的線。測得到可燃性氣體，就要先找出來源、清除掉。'],['油槽三天前就抽空了，人孔蓋一直開著，沒有清洗。','n','槽壁的油垢、底部的殘油會繼續揮發。要清洗、測定，確認沒有危險才行。'],['11 公尺內清空、溝蓋封好、盲板加好、測定是 0，監火員在旁邊，許可當班有效。','y','條件都到齊了。每 2 小時再測一次，有變化就停。'],['監火員去接電話，5 分鐘就回來，先把這一道焊完。','n','監火員離開就要停工。火花掉下去，幾秒鐘就燒起來。'],['早上測過是 0，吃完午飯回來，接著焊。','n','中午可能有氣體漏進來。上工前要再測一次。'],['焊完了，看一下沒有火星，收工具走人。','n','悶燒可能幾十分鐘後才起火。至少留 30 分鐘監看。']];
 let wqI=0,wqS=0,wqA=null;
-function hwQr(){const q=HWQ[wqI];$('#hwQ').innerHTML=!q?`<div class="res ${wqS>=5?'ok':'hit'}" style="margin:0"><b style="font-size:17px">答對 ${wqS} / ${HWQ.length} 題</b><p class="sm" style="margin:4px 0 0">記一句：<b>有許可證，不代表安全</b>。2010 年杜邦的焊工也有許可證，但沒有人去測槽裡面。</p></div><div class="row" style="margin:10px 0"><button class="btn p" type="button" data-wn1="r">↺ 再練一次</button></div>`:`<p class="sm mute" style="margin:0">第 ${wqI+1} / ${HWQ.length} 題</p><p style="margin:4px 0 10px"><b>${q[0]}</b></p><div class="row">${[['y','可以'],['n','不可以']].map(([k,t])=>`<button class="btn" type="button" data-wa1="${k}" ${wqA?'disabled':''} style="flex:1 1 120px;justify-content:center;${wqA?(k===q[1]?'border-color:var(--g);border-width:2.5px':k===wqA?'border-color:var(--r);border-width:2.5px':''):''}">${t}</button>`).join('')}</div>${wqA?`<div class="res ${wqA===q[1]?'ok':'hit'}"><b>${wqA===q[1]?'⭕ 答對了':'❌ 不對'}</b><p class="sm" style="margin:4px 0 0">${q[2]}</p></div><button class="btn p" type="button" data-wn1="n" style="margin:10px 0">${wqI+1<HWQ.length?'下一題 →':'看結果'}</button>`:''}`}
+function hwQr(){const q=HWQ[wqI];$('#hwQ').innerHTML=!q?`<div class="res ${wqS>=5?'ok':'hit'}" style="margin:0"><b style="font-size:17px">答對 ${wqS} / ${HWQ.length} 題</b><p class="sm" style="margin:4px 0 0">記一句：<b>有許可證，不代表安全</b>。2010 年杜邦的焊工也有許可證，但沒有人去測槽裡面。</p></div><div class="row" style="margin:10px 0"><button class="btn p" type="button" data-wn1="r">↺ 再練一次</button><a class="btn" href="#quiz" data-qz="hw">🎯 考動火 10 題</a></div>`:`<p class="sm mute" style="margin:0">第 ${wqI+1} / ${HWQ.length} 題</p><p style="margin:4px 0 10px"><b>${q[0]}</b></p><div class="row">${[['y','可以'],['n','不可以']].map(([k,t])=>`<button class="btn" type="button" data-wa1="${k}" ${wqA?'disabled':''} style="flex:1 1 120px;justify-content:center;${wqA?(k===q[1]?'border-color:var(--g);border-width:2.5px':k===wqA?'border-color:var(--r);border-width:2.5px':''):''}">${t}</button>`).join('')}</div>${wqA?`<div class="res ${wqA===q[1]?'ok':'hit'}"><b>${wqA===q[1]?'⭕ 答對了':'❌ 不對'}</b><p class="sm" style="margin:4px 0 0">${q[2]}</p></div><button class="btn p" type="button" data-wn1="n" style="margin:10px 0">${wqI+1<HWQ.length?'下一題 →':'看結果'}</button>`:''}`}
 function hwDraw(){hwR();hwQr()}
 /* ===== 設備檢查計畫（機械完整性） =====（職安衛管理辦法第 27、32、33、37～41 條；危險性機械及設備安全檢查規則第 84、108、132、136 條；職安署《製程安全管理程序參考手冊》111.02；API 510／570／653 為國外參考；2026-12-23 查核） */
 const MA='職安衛管理辦法',MD='危險性機械及設備安全檢查規則';
@@ -1600,7 +1600,7 @@ else if(d.mx==='pr')mcPr(miPr());else if(d.mx==='wd')dcDl(miPr(),'設備檢查�
 else if(d.qa){zqA=d.qa;if(d.qa===MIQ[zqI][1])zqS++;miQr()}else if(d.qn){if(d.qn==='r'){zqI=0;zqS=0}else zqI++;zqA=null;miQr()}});
 const MIQ=[['管壁現在 5.0 mm，最少要留 4.5 mm，每年變薄 0.25 mm。計畫 5 年後再測。','n','多出來 0.5 mm，只夠用 2 年。最晚 1 年內就要再測，也要開始排更換。'],['壓力表的導管很細，不用列進檢查計畫。','n','2025 年遠東新的氣爆，就是壓力表導管金屬疲勞斷裂，熱媒油噴出來。'],['這次測厚比上次厚 0.3 mm，表示沒有腐蝕。','n','鋼不會變厚。可能量錯位置，或儀器沒校正，要重測。'],['壓力容器的定期檢查到期了，產線很忙，先用再說。','n','超過期限沒有再檢查合格，不能繼續使用（職業安全衛生法第 16 條）。'],['安全閥拆下來測試，超過設定壓力很多才跳。只要重新調好裝回去，照原本的週期就好。','n','要找出為什麼卡住，再考慮縮短週期。下次可能完全不跳。'],['檢查完，寫下日期、檢查人、設備編號、做了什麼、結果。','y','這樣下一次才知道有沒有變差。少一項，紀錄就接不起來。']];
 let zqI=0,zqS=0,zqA=null;
-function miQr(){const q=MIQ[zqI];$('#miQ').innerHTML=!q?`<div class="res ${zqS>=5?'ok':'hit'}" style="margin:0"><b style="font-size:17px">答對 ${zqS} / ${MIQ.length} 題</b><p class="sm" style="margin:4px 0 0">記一句：<b>沒列進計畫的，就不會有人去看</b>。</p></div><div class="row" style="margin:10px 0"><button class="btn p" type="button" data-qn="r">↺ 再練一次</button></div>`:`<p class="sm mute" style="margin:0">第 ${zqI+1} / ${MIQ.length} 題</p><p style="margin:4px 0 10px"><b>${q[0]}</b></p><div class="row">${[['y','可以'],['n','不可以']].map(([k,t])=>`<button class="btn" type="button" data-qa="${k}" ${zqA?'disabled':''} style="flex:1 1 120px;justify-content:center;${zqA?(k===q[1]?'border-color:var(--g);border-width:2.5px':k===zqA?'border-color:var(--r);border-width:2.5px':''):''}">${t}</button>`).join('')}</div>${zqA?`<div class="res ${zqA===q[1]?'ok':'hit'}"><b>${zqA===q[1]?'⭕ 答對了':'❌ 不對'}</b><p class="sm" style="margin:4px 0 0">${q[2]}</p></div><button class="btn p" type="button" data-qn="n" style="margin:10px 0">${zqI+1<MIQ.length?'下一題 →':'看結果'}</button>`:''}`}
+function miQr(){const q=MIQ[zqI];$('#miQ').innerHTML=!q?`<div class="res ${zqS>=5?'ok':'hit'}" style="margin:0"><b style="font-size:17px">答對 ${zqS} / ${MIQ.length} 題</b><p class="sm" style="margin:4px 0 0">記一句：<b>沒列進計畫的，就不會有人去看</b>。</p></div><div class="row" style="margin:10px 0"><button class="btn p" type="button" data-qn="r">↺ 再練一次</button><a class="btn" href="#quiz" data-qz="mi">🎯 考設備檢查 10 題</a></div>`:`<p class="sm mute" style="margin:0">第 ${zqI+1} / ${MIQ.length} 題</p><p style="margin:4px 0 10px"><b>${q[0]}</b></p><div class="row">${[['y','可以'],['n','不可以']].map(([k,t])=>`<button class="btn" type="button" data-qa="${k}" ${zqA?'disabled':''} style="flex:1 1 120px;justify-content:center;${zqA?(k===q[1]?'border-color:var(--g);border-width:2.5px':k===zqA?'border-color:var(--r);border-width:2.5px':''):''}">${t}</button>`).join('')}</div>${zqA?`<div class="res ${zqA===q[1]?'ok':'hit'}"><b>${zqA===q[1]?'⭕ 答對了':'❌ 不對'}</b><p class="sm" style="margin:4px 0 0">${q[2]}</p></div><button class="btn p" type="button" data-qn="n" style="margin:10px 0">${zqI+1<MIQ.length?'下一題 →':'看結果'}</button>`:''}`}
 function miDraw(){miR();miQr()}
 /* 分兩組：[深連結, 名稱, 什麼時候用]。之後加新表，在這裡加一行 */
 const EVG=[['🧪 評估方法',[['hazop','📝 HazOp','想有系統地找出：溫度、壓力、流量不對時，會出什麼事。'],['whatif','❓ What-if','剛開始評估，或只是小改動，用「如果…會怎樣」快速想一遍。'],['fmea','🔩 FMEA','想知道某個零件會怎麼壞、壞了能不能提早發現。'],['lopa','🧅 LOPA 保護層','已經知道會出什麼事，想確認保護夠不夠。'],['fta','🌳 故障樹 FTA','從一個事故往回找，要湊齊哪些原因才會發生。']]],
@@ -1883,34 +1883,84 @@ document.body.classList.add('pt');setTimeout(()=>{try{window.print()}catch(e){}d
 
 
 /* ===== 新人小測驗 ===== */
+/* 題庫：[代碼, 題目, 正確答案, 三個誘答, 解析]；代碼開頭 hw 動火、mi 設備檢查、c 事故案例（代碼＝案例 id）。分享連結用 b.代碼，不要改代碼 */
+const QB=[
+['hw1','下面哪一個不算動火作業？','用扳手鎖緊常溫的水管法蘭',['用砂輪機切斷露出來的鋼筋','用氣焊切割廢棄的鋼板','用電焊補一個管線支架'],'會有火花或高溫就算動火。砂輪機最容易被忘記：2017 年有人在下水道箱涵用砂輪機切鋼筋，引發爆炸。'],
+['hw2','要在裝過汽油的空槽上焊接，第一步該做什麼？','先想能不能不動火，或搬到安全的地方做',['先把動火許可證簽好，再找監火員來','先打開人孔，通風一個晚上再焊','先在槽的外面灑水降溫，再開始焊'],'最安全的動火，就是不動火。真的要做，才清空、清洗、加盲板，測到沒有可燃性氣體再開始。'],
+['hw3','動火前，測到可燃性氣體是爆炸下限的 35%。該怎麼做？','人員馬上退避，停止火源，加強通風',['請監火員站近一點，動作快一點','人先留在原地，10 分鐘後再測一次','不要用電焊，改用砂輪機慢慢切'],'設施規則第 177 條：到爆炸下限 30% 以上，要立刻退避、停止火源、加強通風。'],
+['hw4','動火前測可燃性氣體，要測哪些地方？','動火點、槽內、相連的管線、低窪處',['只要測焊接的那一點，最靠近火花','在人孔口測，聞不到味道就可以','早上全部測過一次，當天就不用再測'],'2010 年美國杜邦的事故，就是沒有人去測槽裡面。每 2 小時、午休後都要再測。'],
+['hw5','焊到一半，監火員要離開 5 分鐘去拿東西。怎麼辦？','先停工，等他回來再繼續',['請焊工自己一邊焊一邊看火','把滅火器移近一點，繼續焊','加快速度，先把這一道焊完'],'監火員不在就要停工。火花掉下去，幾秒鐘就能燒起來，焊工戴著面罩看不到旁邊。'],
+['hw6','動火許可開到下午 5 點，還差一點沒焊完，晚班想接著做。','停工，辦好延長或重新申請再做',['在原本的許可證上，自己把時間改掉','晚班先接著做，隔天早上再補簽名','人換了、地點沒變，許可證還是有效'],'職安署手冊：許可以當班為限。換一班人，現場狀況和負責的人都不一樣了。'],
+['hw7','要在局限空間裡面焊接，許可要怎麼簽？','進入許可要簽，動火許可也要另外簽',['有進入許可就好，裡面已經包含動火','有動火許可就好，人就可以直接進去','監視人員在場，口頭同意就可以開始'],'設施規則第 29 條之 6：局限空間裡動火，要指定專人確認安全，再另外簽署動火許可。'],
+['hw8','槽裡焊接又悶又熱，哪一種通風方法絕對不可以用？','打開氧氣瓶，往槽裡面吹',['用送風機，把外面的空氣送進去','用抽風機，把焊接的煙抽出來','一邊抽風、一邊送風，讓空氣流動'],'設施規則第 174 條禁止用氧氣通風。氧氣太多時，衣服碰到一點火花就會猛烈燒起來。'],
+['hw9','焊接做完了，什麼時候可以離開現場？','留下來監看，確認沒有悶燒才能走',['火花都熄了，收好工具就可以走','焊道摸起來不燙，就可以走','滅火器留在現場，人就可以先走'],'悶燒可能過一陣子才起火。美國規定至少監看半小時；台灣手冊沒寫分鐘數，廠內有規定照廠內的。'],
+['hw10','只關上閥門，就在管線上焊接，最大的問題是什麼？','閥門會內漏，氣體還是會跑過來',['閥門會被焊接的熱融化，打不開','關上閥門以後，管線的壓力會升高','閥門關太久，之後就轉不動了'],'要加盲板或把管線拆開，才算真的隔離。相連的槽和管線也要測。'],
+['mi1','管壁現在 6 mm，最少要留 4 mm，每年變薄 0.5 mm。大約還能用幾年？','4 年',['2 年','8 年','12 年'],'先算多出來的厚度：6－4＝2 mm。再除以每年變薄的 0.5 mm，就是 4 年。下次測厚最晚在一半，也就是 2 年內。'],
+['mi2','算出管線的剩餘壽命是 6 年。下次測厚最晚是什麼時候？','3 年內',['5 年內','6 年到的那一天','10 年內'],'不要超過剩餘壽命的一半，發現變快了才來得及處理。這是美國 API 570 的做法。'],
+['mi3','同一個點，上次測 7.9 mm，這次測 8.2 mm。該怎麼辦？','重測，可能量錯位置或儀器沒校正',['沒有腐蝕，可以放心，下次再測','把兩次平均，記成 8.05 mm','這次不算，照上次的數字寫就好'],'鋼不會自己變厚。數字不合理，就不能拿來算還能用幾年。'],
+['mi4','哪一個最容易漏列在檢查計畫裡？','泵出口壓力表的細導管',['製程中最大的那座反應釜','每年要代行檢查的鍋爐','廠區門口那座大型儲槽'],'大設備大家都看得到，小管子沒人注意。2025 年遠東新的氣爆，就是壓力表導管疲勞斷裂。'],
+['mi5','第一種壓力容器的檢查期限過了，產線正在趕貨。','停用，再檢查合格才能用',['先用，月底再請人來補檢查','把壓力降低一點，繼續用','廠長簽名同意，就能延一個月'],'職業安全衛生法第 16 條：超過期限沒有再檢查合格，不能繼續使用。廠長沒有權力自己延。'],
+['mi6','管線外面包著保溫棉，要怎麼檢查？','挑容易進水的地方拆開看，或用儀器測',['外面的鐵皮沒有破，就可以算合格','包著保溫棉就碰不到水，不會生鏽','在保溫棉外面量溫度，正常就可以'],'水跑進保溫層，鋼會在裡面慢慢生鏽，外面看不出來。遠東新的導管也包在保溫棉裡，只靠眼睛看。'],
+['mi7','安全閥檢修完裝回去，開車前一定要確認什麼？','前面的隔離閥已經打開，並且鉛封',['外殼重新油漆，銘牌也擦乾淨了','排放口用膠帶封好，避免灰塵跑進去','隔離閥保持關著，避免又開始漏'],'隔離閥關著，安全閥就等於沒裝。2022 年美國 Freeport LNG 爆炸，安全閥就是被隔離了。'],
+['mi8','同一條管線，彎頭測厚都正常，直管一直沒有測。','直管也要設測厚點',['彎頭最容易變薄，直管可以不測','用彎頭的數字，代表整條管線','等直管開始漏了，再安排測厚'],'2012 年美國雪佛龍破掉的就是直管，那一段從來沒有設測厚點，旁邊的彎頭卻看起來很正常。'],
+['mi9','測試時連鎖動作了，但進料閥沒有關起來。產線還在跑。','當成不合格，先停用，或用核准過的替代保護',['先寫在紀錄上，等下次歲修的時候再一起處理','先把連鎖旁通掉，免得產線一直誤跳車','再測一次，有一次會關就當成合格'],'連鎖是最後幾道保護之一。它壞了還繼續跑，等於少一道保護在生產。'],
+['mi10','檢查紀錄最少要寫什麼？','日期、檢查人、設備編號、做法、結果',['寫「已檢查」和日期，再蓋章就可以','只要寫不合格的設備，合格的不用寫','寫主管姓名和簽名，出事時找得到人'],'少一項，下次就接不起來，也看不出有沒有變差。'],
+['c1','2014 年高雄氣爆，地下的丙烯管線為什麼會破？','管線懸空在排水箱涵裡，長年鏽蝕',['當天晚上有人施工，被挖土機挖破了','輸送的壓力太高，把管線撐破','發生地震，把管線接頭拉斷'],'管線被包進箱涵裡 20 多年，沒有好好檢查。當晚流量、壓力已經不正常，還是繼續送料。'],
+['c2','2019 年台化在管線裡注水清阻塞，約半年後氣爆。為什麼？','注水形成鹽酸，把管線腐蝕破了',['水在管線裡結冰，把管線撐裂了','水讓管線太重，支架撐不住垮了','水碰到液化石油氣，馬上就爆炸'],'「只是加一點水」也是製程變更，要先做變更管理。發現洩漏後，也沒有馬上緊急停機。'],
+['c3','2023 年屏東明揚大火，有機過氧化物的存放出了什麼問題？','倉庫沒有降溫，存量又遠超過管制量',['倉庫太潮濕，藥劑碰到水就燒起來','冷藏庫的溫度太低，藥劑結晶爆炸','藥劑放在戶外，被太陽直接曬到'],'有機過氧化物怕熱，溫度高會自己分解、越來越熱。工廠給消防隊的化學品資料也不完整。'],
+['c4','2025 年遠東新的熱媒油，閃火點從 170°C 掉到 68°C。這代表什麼？','溫度比較低就會被點燃，更危險',['更不容易燒起來，反而比較安全了','沸點變高，不容易變成蒸氣','只是顏色變深，不影響安全'],'閃火點越低，越容易著火。熱媒油用久會劣化，要定期化驗，不能只看油量夠不夠。'],
+['c5','2021 年台中零件廠打磨不鏽鋼時爆炸。是什麼點燃了粉塵？','打磨時噴出來的火花',['員工在旁邊抽菸的菸蒂','天花板的電燈短路','隔壁焊接噴過來的火花'],'金屬粉塵飛在空中也會爆炸。這件的局部排氣設計不良，粉塵沒有抽走。'],
+['c6','2018 年敬鵬工廠火災，火為什麼燒得那麼快？','風管裡堆了易燃物，又用塑膠風管',['倉庫裡的鋰電池，一顆接一顆爆炸','員工餐廳的瓦斯外洩，燒到廠房','地下室的柴油槽破裂，油流到各樓層'],'排風管沒有定期清，油墨的有機物黏在管壁上。火順著塑膠風管，一路燒到樓下。'],
+['c7','2018 年中油桃園煉油廠大修後開爐氣爆。開爐前哪一件事沒做好？','控制閥動作異常，沒確認修好就進料',['加熱爐的燃料沒有準備足夠的量','沒有先通知附近的居民要開爐','加熱爐外面的保溫棉還沒有全部包回去'],'所以重新開車前，要一項一項檢查（PSSR）。控制閥、連鎖、安全閥沒確認，就不能進料。'],
+['c8','2022 年美國 Freeport LNG，管段兩端都關上，安全閥又被隔離。為什麼會爆？','LNG 吸熱膨脹，沒有地方可以洩壓',['空氣跑進管線，和 LNG 混合後爆炸','LNG 太冷，結冰塞住管線才爆開','管線外面先失火，把裡面的 LNG 燒爆'],'低溫液體被關在管子裡，會慢慢變熱、膨脹。兩端都能關的管段，一定要留洩壓的路。'],
+['c9','2018 年花蓮一間鐵皮屋放了 2,591 公斤的瓦斯鋼瓶，中午起火。瓦斯分裝該怎麼做才對？','在合格的分裝場灌，先看鋼瓶檢驗期限',['找空的鐵皮屋灌，離住家遠一點就好','鋼瓶集中放在密閉房間，比較不會丟','量不多就不用申請，自己灌自己賣'],'那間鐵皮屋不在消防列管名單裡，疑似沒有許可就分裝。灌氣前也要確認鋼瓶還在檢驗期限內。'],
+['c10','2017 年宜蘭燿華電子，一個人下廢水槽撿管帽。為什麼最後 4 人死亡？','同事沒有防護，一個接一個下去救',['管帽帶電，下去碰到的人都被電到了','廢水的溫度太高，大家都被燙傷','廢水槽倒下來，壓到旁邊的人'],'硫化氫讓第一個人昏倒，救援的人也跟著倒。看到有人倒在槽裡，先通報，用吊升設備救，不要跟著下去。'],
+['c11','2025 年台中清放流槽污泥，有主管也有監視人員，為什麼還是 6 個人中毒？','沖污泥放出毒氣，現場沒測定也沒通風',['監視人員站太遠，沒聽到裡面的人呼救','大家沒有戴安全帽，被掉下來的東西打到','污泥太重，人陷在裡面爬不出來'],'剛開始合格，不代表一直合格。沖水、攪動污泥時，硫化氫會突然冒出來，要全程測、全程送風。'],
+['c12','高雄大林煉油廠 2022、2025 年兩次出事，都在歲修的哪個時候？','停爐加盲板，和開爐升壓的時候',['搭施工架，和拆施工架的時候','拆保溫棉，和包回保溫棉的時候','員工進場，和員工下班的時候'],'停爐時管線裡還有殘留，開爐時壓力又升上來。這兩頭最容易漏，要特別小心。'],
+['c13','2017 年下水道工程的箱涵裡發生爆炸。火源是什麼？','砂輪機切鋼筋的火花',['有人在裡面抽菸','臨時照明的電線短路','抽水機的引擎過熱'],'箱涵裡累積了可燃性氣體，沒有連續測定。砂輪機切割也是動火，要先測、先簽許可。'],
+['c14','2010 年美國杜邦，焊工明明有動火許可證，為什麼還是爆炸？','沒有人測槽裡面，不知道有可燃氣體',['許可證是好幾天前開的，早就過期了','焊工沒有執照，把槽頂焊穿了','監火員拿錯滅火器，來不及滅火'],'氣體從隔壁的槽，經過溢流管跑進來。有許可證，不代表安全；要真的去測，相連的槽也要測。'],
+['c15','2012 年美國雪佛龍，管壁變薄到破掉。為什麼沒有提早發現？','破掉的那段直管，從來沒有設測厚點',['測厚的儀器壞掉了，一直沒有送去修理','管線剛換新的，還不到檢查的時候','管線埋在地下，儀器沒有辦法量'],'同一條管線，旁邊的彎頭看起來正常。廠內也曾建議整條檢查或換材質，但沒有被採納。']];
+const QBM=new Map(QB.map(x=>[x[0],x]));
+/* 同一個知識點，混合考時不要同時出現 */
+const QX={c13:['hw1'],c14:['hw4','hw10'],c8:['mi7'],c15:['mi8'],c4:['mi4','mi6']};
+const QMD=[['mix','🎲 混合','製程 4 題，動火、設備檢查、事故案例各 2 題。'],['proc','🏭 製程','22 種製程：看情境猜製程、找主要危害、選對症的防護。'],['hw','🧯 動火','許可證、測氣體、監火、局限空間裡動火。'],['mi','🔧 設備檢查','測厚、剩餘壽命、安全閥、容易漏掉的地方。'],['case','⚠️ 事故案例','15 件真實事故：當時哪裡沒做好？']];
+let qzM='mix';
+const qzBs=k=>k==='proc'?+(LS('pingan-psm-quiz')||0):+((LS('pingan-psm-quiz2')||{})[k]||0),qzSb=(k,v)=>{if(k==='proc')LS('pingan-psm-quiz',v);else{const o=LS('pingan-psm-quiz2')||{};o[k]=v;LS('pingan-psm-quiz2',o)}};
+function qzMdR(){$('#qzMd').innerHTML=QMD.map(x=>`<button class="chip" type="button" data-qm="${x[0]}" aria-pressed="${x[0]===qzM}">${x[1]}</button>`).join('');$('#qzDs').textContent=QMD.find(x=>x[0]===qzM)[2];const b=qzBs(qzM);$('#qzBest').textContent=b?`最佳成績 ${b}/10`:''}
+const qzSet=k=>{if(QMD.some(x=>x[0]===k)){qzM=k;qzMdR()}};
+/* 題目對應的學習連結 [網址, data-go, 按鈕文字, 清單文字] */
+const qzLk=k=>k[0]==='h'?['#hotwork','','看動火許可 →','🧯 動火許可']:k[0]==='m'?['#inspect','','看設備檢查計畫 →','🔧 設備檢查計畫']:['#cases',k,'看這件事故 →','⚠️ '+C.find(x=>x.id===k).t],qzA=(l,t,c)=>`<a class="${c}" href="${l[0]}"${l[1]?` data-go="${l[1]}"`:''}>${esc(t)}</a>`;
 let QZ=null;
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 /* 題目代碼：製程.題型.第幾項.誘答製程×3，例如 tank.2.0.load.perox.lng；同一代碼題目與選項順序固定，才能分享給朋友 */
 const hsh=t=>{let h=7;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return h};
+/* 同一代碼的選項順序固定，但要真的打散（只差最後一碼時，hsh 會照順序排，正確答案永遠是 A） */
+const qzSf=(code,l)=>{let h=hsh(code);return l.map((x,k)=>{let v=(h+Math.imul(k+1,0x9E3779B9))>>>0;v=Math.imul(v^(v>>>16),0x85EBCA6B)>>>0;v=Math.imul(v^(v>>>13),0xC2B2AE35)>>>0;return[(v^(v>>>16))>>>0,x]}).sort((m,n)=>m[0]-n[0]).map(x=>x[1])};
 const qzR=(p,t,i)=>t===0?p.n:t===1?(p.hz[i]||{}).t:(p.dev[i]||{}).sf,qzW=(x,t)=>t===0?x.n:t===1?x.hz[0].t:x.dev[0].sf;
 function qzCode(p,t){const i=t===0?0:Math.floor(Math.random()*(t===1?p.hz:p.dev).length),bad=new Set(t===0?[p.n]:t===1?p.hz.map(h=>h.t):p.dev.map(d=>d.sf)),o=[];for(const x of shuf(P)){const w=qzW(x,t);if(x.id===p.id||bad.has(w))continue;bad.add(w);o.push(x.id);if(o.length===3)break}return [p.id,t,i,...o].join('.')}
 /* 猜製程的題目：把會直接洩題的名稱遮起來 */
 const QM={load:/槽車/g,batch:/反應釜/g,htf:/熱媒油/g,dust:/集塵機/g,boiler:/鍋爐/g,nh3:/冷凍庫|氨氣/g,flare:/火炬/g,lng:/LNG(?= )/g,lpg:/鋼瓶/g,h2:/氫氣/g};
-function qzQ(code){const a=String(code).split('.'),p=GM[a[0]],t=+a[1],i=+a[2],o=a.slice(3).map(x=>GM[x]);if(!p||![0,1,2].includes(t)||o.length!==3||o.some(x=>!x))return null;const c=qzR(p,t,i);if(!c)return null;
-const opts=[c,...o.map(x=>qzW(x,t))].map((x,k)=>[hsh(code+'|'+k),x]).sort((m,n)=>m[0]-n[0]).map(x=>x[1]),d=p.dev[i];
+function qzQ(code){const a=String(code).split('.');if(a[0]==='b'){const x=QBM.get(a[1]);return x&&a.length===2?{q:x[1],c:x[2],a:qzSf(code,[x[2],...x[3]]),ex:x[4],lk:qzLk(x[0]),code}:null}const p=P.find(x=>x.id===a[0]),t=+a[1],i=+a[2],o=a.slice(3).map(x=>GM[x]);if(!p||![0,1,2].includes(t)||o.length!==3||o.some(x=>!x))return null;const c=qzR(p,t,i);if(!c)return null;
+const opts=qzSf(code,[c,...o.map(x=>qzW(x,t))]),d=p.dev[i];
 const q=t===0?`這個情境最可能發生在哪個製程？「${QM[p.id]?p.dvt.replace(QM[p.id],'○○'):p.dvt}」`:t===1?`下列哪一個是「${p.n}」的主要危害？`:`「${p.n}」發生偏離「${d.g}${d.p}」（原因：${d.c}），哪一個防護措施最對症？`;
 const ex=t===0?`這是「${p.n}」的典型偏離。${p.d}`:t===1?`${p.hz[i].t}：工程上要${p.hz[i].e}；管理上要${p.hz[i].m}。`:`後果是${d.q}，對症的防護是：${d.sf}。`;
-return {q,a:opts,c,ex,id:p.id,code}}
-const qzMake=()=>shuf(P).slice(0,10).map((p,k)=>qzQ(qzCode(p,k%3)));
+return {q,a:opts,c,ex,lk:['#p-'+p.id,'','看這個製程的動畫 →',p.i+' '+p.n],id:p.id,code}}
+const qzBk=(k,n,no=[])=>shuf(QB.filter(x=>x[0].replace(/\d+/,'')===k&&!no.includes(x[0]))).slice(0,n).map(x=>qzQ('b.'+x[0])),qzPc=n=>shuf(P).slice(0,n).map((p,k)=>qzQ(qzCode(p,k%3)));
+const qzMake=(m=qzM)=>{if(m==='proc')return qzPc(10);if(m==='case')return qzBk('c',10);if(m!=='mix')return qzBk(m,10);const c=qzBk('c',2),no=c.flatMap(x=>QX[x.code.slice(2)]||[]);return shuf([...qzPc(4),...c,...qzBk('hw',2,no),...qzBk('mi',2,no)])};
 /* track.js 會包住這兩個函式：開始練習、完成一題 */
 window.startPsmQuiz=()=>{};window.ttAnswer=()=>{};
 const qzEv=(k,t)=>{try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'psm-'+k,title:t,event:true})}catch(e){}};
-function qzDraw(){const b=$('#qzBox');if(!QZ){b.innerHTML='';return}const N=QZ.q.length;if(QZ.i>=N){const best=Math.max(+(LS('pingan-psm-quiz')||0),QZ.s);LS('pingan-psm-quiz',best);$('#qzBest').textContent=`最佳成績 ${best}/10`;
-b.innerHTML=`<div class="res ${QZ.s>=8?'ok':'hit'}"><b style="font-size:18px">得分 ${QZ.s} / 10</b><p class="sm" style="margin:4px 0 0">${QZ.s>=8?'很好！可以挑戰 <a href="#hazop">HazOp</a>、<a href="#lopa">LOPA</a> 練習了。':'回製程圖鑑把答錯的製程再看一次，按「模擬偏離」最好記。'}</p></div>`+(QZ.w.length?'<h3>答錯的製程</h3><div class="chips">'+[...new Set(QZ.w)].map(id=>`<a class="chip" href="#p-${id}">${GM[id].i} ${esc(GM[id].n)}</a>`).join('')+'</div>':'');return}
+function qzDraw(){const b=$('#qzBox');if(!QZ){b.innerHTML='';return}const N=QZ.q.length;if(QZ.i>=N){qzSb(QZ.m,Math.max(qzBs(QZ.m),QZ.s));qzMdR();const wl=[...new Map(QZ.w.map(x=>[x.lk[0]+x.lk[1],x.lk])).values()];
+b.innerHTML=`<div class="res ${QZ.s>=8?'ok':'hit'}"><b style="font-size:18px">得分 ${QZ.s} / 10</b><p class="sm" style="margin:4px 0 0">${QZ.s>=8?({proc:'很好！可以挑戰 <a href="#hazop">HazOp</a>、<a href="#lopa">LOPA</a> 練習了。',hw:'很好！下次動火前，用<a href="#hotwork">動火許可</a>實際填一張。',mi:'很好！把你們廠的設備放進<a href="#inspect">設備檢查計畫</a>。',case:'很好！晨會可以拿一件來講。'}[QZ.m]||'很好！換一個範圍再挑戰。'):'把答錯的再看一次，看完再考會更記得。'}</p></div>`+(wl.length?'<h3>答錯的，回去看一次</h3><div class="chips">'+wl.map(l=>qzA(l,l[3],'chip')).join('')+'</div>':'');return}
 const x=QZ.q[QZ.i];b.innerHTML=`<p class="sm mute">${QZ.one?'📤 朋友考你一題':`第 ${QZ.i+1} / ${N} 題　目前 ${QZ.s} 分`}</p><p style="font-weight:700">${esc(x.q)}</p><div style="display:grid;gap:8px">${x.a.map((t,i)=>`<button class="btn qza" data-i="${i}" type="button" style="justify-content:flex-start;text-align:left;font-weight:500">${'ABCD'[i]}. ${esc(t)}</button>`).join('')}</div><div id="qzEx"></div>`}
-function qzStart(){window.startPsmQuiz();QZ={q:qzMake(),i:0,s:0,w:[],done:false};qzDraw()}
-$('#qzGo').onclick=qzStart;
-$('#qzBox').addEventListener('click',e=>{const bt=e.target.closest('.qza');if(!bt||!QZ||QZ.done)return;window.ttAnswer();const x=QZ.q[QZ.i],ok=x.a[+bt.dataset.i]===x.c;QZ.done=true;if(ok)QZ.s++;else QZ.w.push(x.id);
+function qzStart(){window.startPsmQuiz();QZ={q:qzMake(),i:0,s:0,w:[],done:false,m:qzM};qzDraw()}
+$('#qzGo').onclick=qzStart;$('#qzMd').addEventListener('click',e=>{const b=e.target.closest('[data-qm]');if(b)qzSet(b.dataset.qm)});
+$('#qzBox').addEventListener('click',e=>{const bt=e.target.closest('.qza');if(!bt||!QZ||QZ.done)return;window.ttAnswer();const x=QZ.q[QZ.i],ok=x.a[+bt.dataset.i]===x.c;QZ.done=true;if(ok)QZ.s++;else QZ.w.push(x);
 $$('#qzBox .qza').forEach(b=>{const t=x.a[+b.dataset.i];if(t===x.c){b.style.background='#2b8a3e';b.style.color='#fff';b.style.borderColor='#2b8a3e'}else if(b===bt){b.style.background='#c92a2a';b.style.color='#fff';b.style.borderColor='#c92a2a'}});
-$('#qzEx').innerHTML=`<div class="box" style="margin-top:10px"><b>${ok?'✅ 答對了':'❌ 再想想'}</b><p class="sm" style="margin:4px 0 8px">${esc(x.ex)}</p><div class="row"><button class="btn p" id="qzNext" type="button">${QZ.one?'我也來考 10 題':QZ.i<QZ.q.length-1?'下一題':'看成績'}</button><button class="btn" id="qzSh" type="button">📤 拿這題考朋友</button>${QZ.one?`<a class="btn" href="#p-${x.id}">看這個製程的動畫</a>`:''}</div></div>`;
+$('#qzEx').innerHTML=`<div class="box" style="margin-top:10px"><b>${ok?'✅ 答對了':'❌ 再想想'}</b><p class="sm" style="margin:4px 0 8px">${esc(x.ex)}</p><div class="row"><button class="btn p" id="qzNext" type="button">${QZ.one?'我也來考 10 題':QZ.i<QZ.q.length-1?'下一題':'看成績'}</button><button class="btn" id="qzSh" type="button">📤 拿這題考朋友</button>${qzA(x.lk,x.lk[2],'btn')}</div></div>`;
 $('#qzSh').onclick=()=>qzShare(x);
 $('#qzNext').onclick=()=>{if(QZ.one){try{history.replaceState(null,'','#quiz')}catch(z){}qzStart();return}QZ.i++;QZ.done=false;qzDraw()}});
-{const b=+(LS('pingan-psm-quiz')||0);if(b)$('#qzBest').textContent=`最佳成績 ${b}/10`}
+qzMdR();
 /* 📤 考考朋友：題目圖卡（沒有答案）＋QR，朋友掃了直接作答 */
 const QURL=c=>'https://o4444.github.io/pingan/psm/#q='+c;
 const qrL=()=>window.qrcode?Promise.resolve(window.qrcode):new Promise((ok,ng)=>{const s=document.createElement('script');s.src='../oshb/qrcode.js?v=1';s.onload=()=>window.qrcode?ok(window.qrcode):ng();s.onerror=ng;document.head.appendChild(s)});
@@ -1929,12 +1979,12 @@ document.body.appendChild(d);const b=d.querySelector('button');if(b)b.focus()}
 const TABS=['proc','judge','psa','hazop','jha','quiz','cases','src'],SUB={hazop:'hz',whatif:'wi',fmea:'fm',lopa:'lo',fta:'ft',moc:'mc',pssr:'mc',hotwork:'hw',inspect:'mi',incident:'ir',rareport:'ra',notify:'ra'};
 function tab(t,go){const sb=SUB[t],ps=t==='pssr';if(sb){evP(t);t='hazop'}if(!TABS.includes(t))t='proc';$$('section.tab').forEach(s=>s.classList.toggle('on',s.id===t));$$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));if(t==='hazop')ev(sb);if(t==='jha')jR();const nb=$(`nav button[data-t="${t}"]`);nb&&nb.scrollIntoView({inline:'center',block:'nearest'});if(go){const el=$('#'+go);el&&setTimeout(()=>el.scrollIntoView({behavior:'smooth'}),30)}else if(ps)evTo();else window.scrollTo({top:0})}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){const k=b.dataset.t==='hazop'?(evK()==='pssr'?'moc':evK()):b.dataset.t;tab(k);evHs(k)}});
-document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;if(a.dataset.nt)raC=a.dataset.nt;const h=a.getAttribute('href').slice(1);if(a.dataset.go){e.preventDefault();tab(a.dataset.tab||'cases',a.dataset.go)}else if(h.startsWith('p-')){e.preventDefault();tab('proc');sel(h.slice(2))}else if(TABS.includes(h)||SUB[h]){e.preventDefault();tab(h);try{history.replaceState(null,'','#'+h)}catch(x){}}});
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;if(a.dataset.nt)raC=a.dataset.nt;if(a.dataset.qz)qzSet(a.dataset.qz);const h=a.getAttribute('href').slice(1);if(a.dataset.go){e.preventDefault();tab(a.dataset.tab||'cases',a.dataset.go)}else if(h.startsWith('p-')){e.preventDefault();tab('proc');sel(h.slice(2))}else if(TABS.includes(h)||SUB[h]){e.preventDefault();tab(h);try{history.replaceState(null,'','#'+h)}catch(x){}}});
 $('#theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);r.dataset.theme=d?'light':'dark';LS('pingan-theme',r.dataset.theme)};
 {const t=LS('pingan-theme');if(t)document.documentElement.dataset.theme=t}
 list();psiR();judge();
-const h0=location.hash.slice(1);if(h0.startsWith('p-')){sel(h0.slice(2))}else if(h0.startsWith('q=')&&qzQ(h0.slice(2))){sel('batch');tab('quiz');try{history.replaceState(null,'','#'+h0)}catch(e){}QZ={q:[qzQ(h0.slice(2))],i:0,s:0,w:[],done:false,one:true};qzDraw();qzEv('q-in','朋友分享題目進站')}else{sel('batch');tab(h0||'proc');if(TABS.includes(h0)||SUB[h0])try{history.replaceState(null,'','#'+h0)}catch(e){}}
-window.__T={miTh,miSt,miAM,miNew,miIc,miPr,miRw,miCk,MIT,MIP,MI:()=>MI,hwG,hwRs,hwTm,hwPr,hwNew,HW:()=>HW,evK,EVG,EVF,SUB,irRp,irCk,irRs,irPr,irHi,irW,irNew,IR:()=>IR,mcJd,mcDl,psIt,psRs,mcPm,mcPp,mcNew,MC:()=>MC,wD,FT,ftSets,ftProb,ftEv,ftParse,ftOut,ftSvg,ftPrt,ftOn:()=>ftOn,N21J,ntTxt,raG,RAD,raHtml,setRa:x=>{raC=x;raR()},qzQ,qzCode,qzCard,LO,WI,FM,L,AU,sel,GM,P,setDev:v=>{dev=v;setDev()},tab};
+const h0=location.hash.slice(1);if(h0.startsWith('p-')){sel(h0.slice(2))}else if(h0.startsWith('q=')&&qzQ(h0.slice(2))){sel('batch');tab('quiz');try{history.replaceState(null,'','#'+h0)}catch(e){}QZ={q:[qzQ(h0.slice(2))],i:0,s:0,w:[],done:false,one:true};qzDraw();qzEv('q-in','朋友分享題目進站')}else if(/^quiz=\w+$/.test(h0)){qzSet(h0.slice(5));sel('batch');tab('quiz');try{history.replaceState(null,'','#'+h0)}catch(e){}}else{sel('batch');tab(h0||'proc');if(TABS.includes(h0)||SUB[h0])try{history.replaceState(null,'','#'+h0)}catch(e){}}
+window.__T={QB,QX,QMD,qzMake,qzSet,QZ:()=>QZ,C,miTh,miSt,miAM,miNew,miIc,miPr,miRw,miCk,MIT,MIP,MI:()=>MI,hwG,hwRs,hwTm,hwPr,hwNew,HW:()=>HW,evK,EVG,EVF,SUB,irRp,irCk,irRs,irPr,irHi,irW,irNew,IR:()=>IR,mcJd,mcDl,psIt,psRs,mcPm,mcPp,mcNew,MC:()=>MC,wD,FT,ftSets,ftProb,ftEv,ftParse,ftOut,ftSvg,ftPrt,ftOn:()=>ftOn,N21J,ntTxt,raG,RAD,raHtml,setRa:x=>{raC=x;raR()},qzQ,qzCode,qzCard,LO,WI,FM,L,AU,sel,GM,P,setDev:v=>{dev=v;setDev()},tab};
 }
 </script>
 <!-- pingan-goatcounter start -->
