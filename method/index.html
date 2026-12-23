@@ -53,7 +53,13 @@ a{color:var(--b)}:root[data-theme=dark] a{color:#74c0fc}
 nav{position:sticky;top:0;z-index:5;background:#1b1f24;display:flex;overflow-x:auto;gap:2px;padding:0 max(4vw,8px)}
 nav button{flex:none;background:none;border:0;color:#cfd4da;font:700 15px "Noto Sans TC",sans-serif;padding:12px 14px;min-height:46px;cursor:pointer;border-bottom:4px solid transparent}
 nav button[aria-selected=true]{color:#ffc400;border-bottom-color:#ffc400}
-nav button:focus-visible{outline:2px solid #ffc400}
+nav button:focus-visible{outline:3px solid #ffc400;outline-offset:-3px}
+button:focus-visible,a:focus-visible,summary:focus-visible,textarea:focus-visible,[tabindex="0"]:focus-visible{outline:3px solid var(--o);outline-offset:2px;border-radius:6px}
+.stage canvas:focus-visible{outline-offset:-4px}
+main>section:focus{outline:none}
+.skip{position:absolute;left:-9999px;top:0;z-index:99;background:#ffc400;color:#1b1f24;font-weight:700;padding:12px 18px;border-radius:0 0 10px 0}.skip:focus{left:0}
+.steps3{margin:0 0 10px;padding-left:1.5em;line-height:1.8}.glo{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px 18px;margin:8px 0 4px}.glo dt{font-weight:700}.glo dd{margin:0;color:var(--mute);font-size:15px;line-height:1.6}
+@media print{.skip{display:none}}
 .band{padding:clamp(20px,3vw,40px) max(5vw,16px);max-width:1240px;margin:0 auto}
 h2{font-size:clamp(22px,3.4vw,32px);line-height:1.15;margin:0 0 6px;font-weight:900;text-wrap:balance}
 h3{font-size:19px;margin:18px 0 6px}
@@ -153,7 +159,7 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
 .hbl.lft{transform:translate(calc(-100% - 22px),-50%)}
 #s2 g[data-hi].hov rect{fill:rgba(251,146,60,.28);stroke-width:2.5}
 @media (prefers-reduced-motion:reduce){.hb,.hbl{transition:none}}
-.spot{background:light-dark(#fff8f1,#1f1a14);border:2px solid var(--o);border-radius:12px;padding:12px}
+.spot{align-self:start;background:light-dark(#fff8f1,#1f1a14);border:2px solid var(--o);border-radius:12px;padding:12px}
 .spot h4{margin:0 0 6px;font-size:18px}.lv{border-radius:8px;padding:7px 10px;margin:6px 0;font-size:14.5px}
 .lv b{margin-right:4px}.l1{background:light-dark(#e7f5ff,#10263a)}.l2{background:light-dark(#fff9db,#2b2610)}.l3{background:light-dark(#ebfbee,#13261a)}
 .sev{font-size:12.5px;font-weight:700;background:#ffe3e3;color:#a61e1e;border-radius:6px;padding:1px 7px;margin-left:6px}
@@ -263,12 +269,13 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
 </style>
 </head>
 <body>
+<a class="skip" id="skip" href="#methods">跳到主要內容</a>
 <header class="top">
 <h1>營造施工工法圖解</h1>
 <p>新人 3 分鐘看懂工法與危害。點下面圖上的構造，或往下選一個工法：會動的圖告訴你怎麼施工，紅色數字告訴你哪裡危險、該怎麼防。</p>
 <div class="stats" id="stats"></div>
 <div class="guide" id="guide"><b>🧭 第一次來？從這裡開始：</b><button class="gd" data-go="methods" type="button">🏗️ 看工法動畫</button><button class="gd" data-go="hunt" type="button">🎯 玩找危害</button><button class="gd" data-go="cases" type="button">⚠️ 讀事故案例</button><button class="gd" data-go="jha" type="button">🧾 做 JHA／檢查表／TBM</button><button class="gd" data-go="d4" type="button">📋 丁類判定與通報</button><button class="gx" id="gdx" type="button" aria-label="收起導覽">✕</button></div>
-<div class="htools"><button class="gd" id="projBtn" type="button" aria-pressed="false">📽️ 投影模式</button><button class="gd" id="recBtn" type="button" aria-expanded="false">📊 我的學習紀錄</button><button class="gd" id="gdShow" type="button" hidden>🧭 顯示導覽</button><span class="khint">鍵盤：← → 換工法、1～9 看危害</span></div>
+<div class="htools"><button class="gd" id="projBtn" type="button" aria-pressed="false">📽️ 投影模式</button><button class="gd" id="recBtn" type="button" aria-expanded="false">📊 我的學習紀錄</button><button class="gd" id="gdShow" type="button" hidden>🧭 顯示導覽</button><span class="khint">鍵盤：← → 換工法、1～9 看危害、Tab 移到下一個按鈕</span></div>
 <div class="recp hidden" id="recP"></div>
 </header>
 
@@ -369,7 +376,7 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
 <main>
 <section class="band" id="p-methods">
 <h2>工法圖鑑</h2>
-<p class="lead">依施工先後展開階段挑工法。⭐ 台灣常用　⚠️ 有台灣事故案例　📋 規模大時可能屬丁類。影片按鈕開 YouTube 搜尋，請優先選工程機關、學校或廠商官方頻道。</p>
+<p class="lead">先選施工階段，再點工法。⭐ 台灣常用　⚠️ 台灣發生過事故　📋 規模大時可能要送丁類審查。影片按鈕會開 YouTube 搜尋，優先看政府機關、學校或廠商官方頻道的影片。</p>
 <div class="phbar scroll" id="phbar" aria-label="施工階段"></div>
 <div class="bar"><input type="search" id="q" placeholder="搜尋工法或危害，例如：湧水、墜落、吊籠" aria-label="搜尋工法"></div>
 <div class="tline" id="tline"></div>
@@ -386,12 +393,13 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
 <div id="qcLaw" class="note"></div><div id="qcBody"></div>
 <div class="row" style="margin-top:8px"><button class="btn" id="qcCopy" type="button">📋 複製查核清單</button><button class="btn l" id="qcJha" type="button">🧾 帶入施工前檢查表</button></div>
 </details>
-<p class="note">點紅色數字熱點，右側會顯示該危害的情境與三級對策；立體與剖面共用同一組熱點，選取或滑過任一處，兩種檢視與右側清單會同步標亮（立體熱點位置由剖面換算，屬示意）。用「上一步／下一步」可停在單一施工步驟反覆觀看（步驟與動畫時間軸等分對應，屬示意）。</p>
-<p class="note schemnote">ⓘ 本圖為<b>施工工法立體示意</b>，用來說明施工順序與危害位置，不是依設計圖繪製的工程模型；尺寸、比例、構件數量與間距不代表實際設計或法規數值，請以施工計畫、設計圖說及法規為準。</p></div>
+<p class="note">點圖上的紅色數字，就會說明那裡會出什麼事、怎麼防。立體圖可以左右拖著轉；想看清楚某一步，按「上一步／下一步」讓它停在那裡。數字位置和步驟時間都是示意。</p>
+<p class="note schemnote">ⓘ 這是<b>施工工法立體示意</b>，只用來看懂施工順序和危險位置，不是工程圖。尺寸、比例、數量和間距都不是實際設計或法規數值，施工請以施工計畫、設計圖說和法規為準。</p></div>
 <div class="spot" id="spot"></div>
 </div>
 <details open data-mclose><summary>📋 標準施工流程</summary><div id="wsteps"></div></details>
-<details><summary>🛡️ 危害辨識與三級對策總表（工程／管理／個人防護）</summary><div class="grid" id="whz" style="margin-top:8px"></div></details>
+<details id="wglo" open data-mclose><summary>📖 這頁的術語，白話解釋 <span class="note" id="wgloN"></span></summary><dl class="glo" id="wgloB"></dl></details>
+<details><summary>🛡️ 全部危害怎麼防（先工程、再管理、最後靠防護具）</summary><div class="grid" id="whz" style="margin-top:8px"></div></details>
 <details open data-mclose><summary>⚠️ 重點對策、法規、台灣案例與影片</summary><div id="wmore"></div></details>
 <details open><summary>✍️ 技師申論：常考的問法</summary><div id="wpe"></div></details>
 <details><summary>🎓 隨堂測驗</summary><div id="wquiz"></div></details>
@@ -436,7 +444,8 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
 <section class="band hidden" id="p-d4">
 <h2>我的工程要不要送丁類審查？</h2>
 <div class="n21b"><b>🆕 2027/1/1 起多一道：危險作業要評估、通報。</b>不是丁類也可能要報。<a href="#d4" data-n21>跳到通報判定 ↓</a></div>
-<p class="lead">依《危險性工作場所審查及檢查辦法》第 2 條第 4 款判定（現行條文為 109.07.17 修正版；丁類六目門檻自 105.08.11 修正後未再變動，最後核對 2026-12-01）。符合任一款就是丁類危險性工作場所，非經勞動檢查機構審查合格，不得使勞工在該場所作業（勞動檢查法第 26 條）。</p>
+<p class="lead">勾選工程項目、填幾個數字，就知道要不要送審。六項門檻只要符合一項，就是「丁類危險性工作場所」：要先經勞動檢查機構審查合格，才能讓勞工在那裡作業。</p>
+<p class="note">依據：《危險性工作場所審查及檢查辦法》第 2 條第 4 款（現行條文為 109.07.17 修正版；六目門檻自 105.08.11 修正後未再變動）、勞動檢查法第 26 條。最後核對 2026-12-01。</p>
 <div class="two">
 <form class="panel" id="dform" autocomplete="off">
 <div class="f"><b>① 本工程包含哪些項目？（可複選）</b><div class="dtypes">
@@ -465,7 +474,7 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
 <div class="f"><label for="d_fa">模板支撐面積（m²）</label><input type="number" id="d_fa" min="0" step="1" inputmode="decimal"></div></fieldset>
 <div class="row"><button type="button" class="btn l" id="dex">帶入範例</button><button type="reset" class="btn l">清除</button></div>
 </form>
-<div><div class="panel"><b>判定結果</b><div id="dres" class="res no">輸入工程資料後自動判定。</div><ul id="dwhy" class="ctrl"></ul><p class="note">判定分三種：🔴 符合門檻（列出觸發的目與數值）／🟡 資料不足（列出還缺哪些欄位）／🟢 未符合門檻（勾選項目的必要欄位都填完才會顯示）。範例：高 62 m、開挖 19 m、面積 2,400 m² 的大樓，會落入第 5 目。判定僅供教學，正式認定以勞動檢查機構為準。</p></div>
+<div><div class="panel"><b>判定結果</b><div id="dres" class="res no">輸入工程資料後自動判定。</div><ul id="dwhy" class="ctrl"></ul><p class="note">🔴 符合門檻：要送審，會列出是哪一項。🟡 資料不足：還有數字沒填，會列出缺什麼。🟢 未符合門檻：勾選的項目都填完才會出現。例如高 62 m、開挖 19 m、面積 2,400 m² 的大樓，會落入第 5 目。這裡只供教學，正式認定以勞動檢查機構為準。</p></div>
 <details class="fold" open data-mclose><summary>六目門檻與 105 年修正前對照</summary>
 <table class="stack"><thead><tr><th>款</th><th>現行（105 年修正後至今）</th><th>修正前（教學對照）</th></tr></thead><tbody id="dtab"></tbody></table>
 </details>
@@ -512,7 +521,7 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
 
 <section class="band hidden" id="p-report">
 <h2>施工安全評估報告書怎麼做</h2>
-<p class="lead">依職安署〈事業單位製作丁類危險性工作場所送審文件參考手冊〉（113 年 1 月版）整理。勾選會記在你這台裝置的瀏覽器裡，方便邊做邊對照。</p>
+<p class="lead">這裡列出送審報告書要寫的每一項內容。寫好一項勾一項，就知道還缺什麼；勾選只存在你這台裝置。整理自職安署〈事業單位製作丁類危險性工作場所送審文件參考手冊〉（113 年 1 月版）。</p>
 <p class="note">📄 官方表單：格式四（丁類工作場所審查申請書）、附件十四（施工計畫書）、附件十五（施工安全評估報告書）、附件十六（變更主要分項工程施工方法）都附在法規本文頁的「相關圖表」，可下載 ODT 檔：<a href="https://laws.mol.gov.tw/FLAW/FLAWDAT01.aspx?id=FL015049" target="_blank" rel="noopener">勞動部法令查詢系統｜危險性工作場所審查及檢查辦法</a>。送件以官方最新格式為準。</p>
 <div class="two">
 <details class="panel chk" open data-mclose><summary><b>① 施工計畫書（附件十四）</b></summary><div class="meter"><i id="m1"></i></div><div id="c1"></div></details>
@@ -527,7 +536,9 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
 
 <section class="band hidden" id="p-jha">
 <h2>JHA／施工風險評估表</h2>
-<p class="lead">選工法，就會帶入施工步驟、危害、情境和三級對策。每列可用 ▲ 上移、✕ 刪除（按兩次確認），也能在工法標題列「＋ 自訂一列」補上現場特有的危害；誤刪的預設列可按「↺ 還原」。你只要依現場調整可能性、嚴重度、現有措施和負責人，就能列印成 A4 橫式，或複製貼到 Word／Excel。資料只存在你這台裝置的瀏覽器。</p>
+<p class="lead">JHA 就是開工前先想一遍：每個步驟會出什麼事、怎麼防、誰負責。</p>
+<ol class="steps3"><li><b>選工法。</b>施工步驟、危害和對策會自動帶入。</li><li><b>照現場修改。</b>調整可能性、嚴重度、現有措施和負責人。</li><li><b>印出來用。</b>列印成 A4 橫式，或複製貼到 Word／Excel。</li></ol>
+<p class="note">每列可以按 ▲ 上移、✕ 刪除（按兩次確認）。現場特有的危害，按「＋ 自訂一列」補上；刪錯了，按「↺ 還原」。資料只存在你這台裝置的瀏覽器。</p>
 <p class="note">依據：職業安全衛生法第 5 條第 2 項（設計或施工規劃階段實施風險評估）、營造安全衛生設施標準第 6 條（作業前實施危害調查、評估並列入施工計畫）。表格欄位參考職安署〈營造工程風險評估技術指引〉的思路簡化，對策依「消除 → 降低 → 工程控制 → 管理控制 → 個人防護具」順序填寫。風險矩陣是 4×4 教學示範，正式評估請改用公司或業主規定的矩陣。</p>
 <div class="panel">
 <div class="jinfo">
@@ -540,7 +551,7 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
 <div class="jsel"><select id="jpick" aria-label="選擇要加入的工法"></select><button class="btn" id="jadd">＋ 加入工法</button></div>
 <div class="jchips" id="jchips"></div>
 <div class="row"><button class="btn" id="jprint">🖨️ 列印／存 PDF</button><button class="btn l" id="jcopy">📋 複製表格（貼到 Word／Excel）</button><button class="btn l" id="jcsv">⬇️ 下載 CSV</button><button class="btn l" id="jclear">清空重來</button></div>
-<p class="note" id="jmsg" aria-live="polite">在 Claude 預覽畫面裡列印和下載可能被擋；放上 pingan 網站後可正常列印或另存 PDF。被擋時請用「複製表格」。</p>
+<p class="note" id="jmsg" aria-live="polite">列印時可以選「另存為 PDF」。按了沒反應，就改用「複製表格」貼到 Word 或 Excel。</p>
 </div>
 <details class="panel" open data-mclose><summary><b>風險等級怎麼算（教學示範矩陣）</b></summary>
 <div class="scroll"><table class="jmx" id="jmx"></table></div>
@@ -562,7 +573,7 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
 </div>
 <div id="cklist"></div>
 <h3 style="margin-top:28px">📣 TBM／危害告知</h3>
-<p class="lead">依上面的 JHA 自動產生工具箱會議（晨會）要講的內容。可以直接朗讀、複製貼到 LINE 群組，或印出來當簽到表。</p>
+<p class="lead">TBM 就是開工前的工具箱會議（晨會）。這裡會把上面的 JHA 變成可以直接講的內容：可以朗讀、複製貼到 LINE 群組，或印出來當簽到表。</p>
 <div class="panel" id="tbmCard">
 <div class="jinfo">
 <label>緊急通報電話／對象<input id="tbP" placeholder="例如：工地主任 0912-345-678"></label>
@@ -584,7 +595,7 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
 <h3>其他參考資料</h3>
 <ul id="srcs"></ul>
 </section>
-<p class="note" style="text-align:center;margin:18px 0 0">版本 v7.15（2026-12-23 更新）｜法規最後核對 2026-12-01（第 21 條之 3：2026-12-23）｜教學示意，非法規符合性判定</p>
+<p class="note" style="text-align:center;margin:18px 0 0">版本 v7.16（2026-12-23 更新）｜法規最後核對 2026-12-01（第 21 條之 3：2026-12-23）｜教學示意，非法規符合性判定</p>
 </main>
 
 
@@ -2085,15 +2096,15 @@ case 'x-bldg':return S(`<line x1="30" y1="320" x2="610" y2="320" class="eng-line
 function extra3D(id,B,L,T,osc,osc01){
 const U=KU(),k=sp=>kf(U,sp);
 switch(id){
-case 'x-sheet':{B(-140,-90,-80,280,90,160,'rgba(180,83,9,.45)','rgba(146,64,14,.06)',true);for(let x=-90;x<=90;x+=20){B(x,-80,-42,16,95,4,'#7dd3fc','rgba(56,189,248,.2)');B(x,-80,38,16,95,4,'#7dd3fc','rgba(56,189,248,.2)')}const pd=k('70@0,70@.05,0@.8,0@1'),hy=k('85@0,85@.05,15@.8,15@.84,65@.95,85@1'),jit=kOn(U,.05,.8)?Math.sin(animTime*40)*1.5:0;L(-120,0,-42,-120,120,-42,'#7dd3fc',3);L(-120,120,-42,-90,120,-42,'#7dd3fc',3);L(-90,120,-42,-90,hy+18,-42,'#facc15',2);B(-100+jit,hy,-50,20,18,16,'#fb923c','rgba(251,146,60,.3)');if(U>.03&&U<.96)B(-98,-80+pd,-44,16,95,4,'#facc15','rgba(250,204,21,.35)',false,2);L(-150,140,60,150,140,60,'#ef4444',2,true);T(-150,148,60,'⚡ 架空線','#ef4444');W3(L,40,0,-62,{s:.75,pose:'signal',dir:-1});T(-100,hy+25,-42,'振動打樁');break}
+case 'x-sheet':{B(-140,-90,-80,280,90,160,'rgba(180,83,9,.45)','rgba(146,64,14,.06)',true);for(let x=-90;x<=90;x+=20)B(x,-80,-42,16,95,4,'#7dd3fc','rgba(56,189,248,.2)');Cr3(L,-10,0,0,{s:.8,tip:[-90,132,-42],track:0});for(let x=-90;x<=90;x+=20)B(x,-80,38,16,95,4,'#7dd3fc','rgba(56,189,248,.2)');const pd=k('70@0,70@.05,0@.8,0@1'),hy=k('85@0,85@.05,15@.8,15@.84,65@.95,85@1'),jit=kOn(U,.05,.8)?Math.sin(animTime*40)*1.5:0;L(-90,132,-42,-90,hy+18,-42,'#facc15',2);B(-100+jit,hy,-50,20,18,16,'#fb923c','rgba(251,146,60,.3)');if(U>.03&&U<.96)B(-98,-80+pd,-44,16,95,4,'#facc15','rgba(250,204,21,.35)',false,2);L(-150,140,60,150,140,60,'#ef4444',2,true);T(-150,148,60,'⚡ 架空線','#ef4444');W3(L,40,0,-62,{s:.75,pose:'signal',dir:-1});T(-100,hy+25,-42,'振動打樁');break}
 case 'x-topdown':{B(-130,-90,-80,260,90,160,'#cbd5e1','rgba(148,163,184,.08)',true);[0,-40,-80].forEach((y,i)=>B(-130,y,-80,260,6,160,'#cbd5e1','rgba(203,213,225,.18)'));B(-20,0,-20,40,8,40,'#22c55e','rgba(34,197,94,.1)',true);const by=k('20@0,20@.05,-75@.25,-75@.5,20@.7,20@1');L(0,130,0,0,by+12,0,'#facc15',2);B(-10,by,-10,20,12,20,'#facc15',U>.36&&U<.75?'rgba(161,98,7,.75)':'rgba(250,204,21,.3)');const exx=k('-70@0,-70@.2,-30@.3,-30@.46,-70@.55,-70@1');Ex3(L,B,exx+13,-90,0,{s:.7,boom:.3+.2*Math.sin(animTime*6),arm:-1.5,bk:-1.1});W3(L,38,0,-30,{s:.75,pose:'signal',dir:-1});L(-140,10,60,-100,-70,60,'#22c55e',3,true);T(-125,20,60,'強制送風','#22c55e');T(-20,20,-20,'出土口');break}
 case 'x-trench':{B(-150,0,-60,70,60,80,'#d97706','rgba(180,83,9,.15)');L(-150,60,-60,-115,90,-60,'#d97706',2);L(-80,60,-60,-115,90,-60,'#d97706',2);T(-150,100,-60,'老舊鄰房','#fb923c');B(-70,-60,-50,40,60,100,'#7dd3fc','rgba(56,189,248,.1)',true);L(-30,-60,-50,-30,0,-50,'#22c55e',3);L(-30,-60,50,-30,0,50,'#22c55e',3);const a=k('3.1@0,3.1@.3,0@.42,0@.5,3.1@.62,3.1@.7,0@.82,0@.9,3.1@1'),dg=k('0@0,-30@.15,0@.3,0@.5,-30@.6,0@.7,0@1');Ex3(L,B,65,0,0,{s:.9,yaw:a,boom:.75+dg/55,arm:-1.6-dg/70,bk:-1.2});W3(L,-50,-60,10,{s:.65,pose:'work',dir:1});B(130,0,-20,30,k('6@0,6@.42,12@.46,12@.82,18@.86,18@.95,6@1'),40,'#a16207','rgba(161,98,7,.35)');if(dg<-10)L(-150,40,-60,-80,10,-60,'#ef4444',2.5);T(-70,10,-50,'≥1.5 m 擋土支撐');break}
 case 'x-falsework':{B(-140,0,-30,24,100,60,'#cbd5e1','rgba(203,213,225,.2)');B(116,0,-30,24,100,60,'#cbd5e1','rgba(203,213,225,.2)');const fd=k('0@0,0@.3,2.5@.8,2.5@.95,0@1'),cw=k('0@0,0@.05,232@.8,232@.95,0@1');B(-116,92-fd,-34,232,10,68,'#facc15','rgba(250,204,21,.22)',false,2);if(cw>1)B(-116,102-fd,-34,cw,7,68,'#94a3b8','rgba(148,163,184,.5)');L(-116+cw,150,0,-116+cw,109-fd,0,'#7dd3fc',4);for(let x=-100;x<=100;x+=25)for(let z=-25;z<=25;z+=25)L(x,0,z,x,92-fd,z,'#7dd3fc',1.8);[30,60].forEach(y=>{for(let z=-25;z<=25;z+=25)L(-100,y,z,100,y,z,'#facc15',1.6)});if(U>.05&&U<.8){const wx=Math.max(-112,-132+cw),wy=109-fd;W3(L,wx,wy,20,{s:.75,pose:'work',dir:1});L(wx+10.8,wy+21,19,wx+16,wy+1,19,'#94a3b8',2)}W3(L,150,0,60,{s:.75,pose:'stand',dir:-1,vest:'#22c55e'});T(-100,118,-34,'場撐＋水平繫條');if(U>.2&&U<.95)T(-116+cw,130,0,'灌漿荷重傳到支撐','#ef4444');break}
 case 'x-girder':{B(-80,0,-15,22,80,30,'#cbd5e1','rgba(203,213,225,.22)');B(60,0,-15,22,80,30,'#cbd5e1','rgba(203,213,225,.22)');if(U>.95)break;const gy=k('8@0,8@.05,98@.45,98@.5,84@.7,84@1'),tilt=k('0@0,0@.1,8@.3,-3@.42,0@.5,0@1');L(-110,gy,-20+tilt,110,gy,-20-tilt,'#fb923c',6);L(-110,gy,20+tilt,110,gy,20-tilt,'#fb923c',6);if(U<.78){for(const hx of[-70,70]){L(hx-3.5,190,0,hx-3.5,gy+40,0,'#facc15',2);const hb=Hk3(L,B,hx-3.5,gy+40,0);Sl3(L,hb,[[hx,gy,-20],[hx,gy,20]])}}W3(L,-130,0,40,{s:.75,pose:'signal',dir:1});if(kOn(U,.7,.92))T(-60,120,0,'臨時固定完成→解鉤','#22c55e');B(-150,-4,-80,300,4,40,'#94a3b8','rgba(148,163,184,.1)');T(-150,8,-80,'道路封閉','#ef4444');T(-90,gy+15,0,'曲梁重心偏移→臨時固定後解鉤');break}
-case 'x-mobile':{B(-130,0,-25,90,24,50,'#38bdf8','rgba(56,189,248,.22)');[[-135,-40],[-135,40],[-45,-40],[-45,40]].forEach(([x,z])=>{B(x-8,0,z-8,16,3,16,'#facc15','rgba(250,204,21,.4)');const bx=x<-90?-130:-40,bz=z<0?-25:25;L(bx,8,bz,x,8,z,'#facc15',2.6);L(x,8,z,x,3,z,'#e2e8f0',2.6)});const bx=60,by=110;L(-80,24,0,bx,by,0,'#7dd3fc',3.5);const ly=k('0@0,0@.05,55@.4,55@.6,0@.9,0@1');L(bx,by,0,bx,ly+46,0,'#facc15',2);{const hb=Hk3(L,B,bx-3.5,ly+46,0);Sl3(L,hb,[[bx-14,ly+16,-14],[bx+14,ly+16,-14],[bx-14,ly+16,14],[bx+14,ly+16,14]])}B(bx-14,ly,-14,28,16,28,'#fb923c','rgba(251,146,60,.3)');W3(L,bx+50,0,40,{s:.75,pose:'work',dir:-1});W3(L,-20,0,62,{s:.75,pose:'signal',dir:1});L(bx+14,ly+8,14,bx+50,0,40,'#22c55e',1.5);L(-150,135,-60,150,135,-60,'#ef4444',2,true);L(-150,128,-60,150,128,-60,'#ef4444',2,true);T(-150,142,-60,'⚡ 架空線保持距離','#ef4444');T(-140,30,-25,'撐座全伸＋鋼板','#facc15');break}
+case 'x-mobile':{const bx=60,by=112;Mc3(L,-88,0,0,{s:1.12,tip:[bx,by,0]});const ly=k('0@0,0@.05,55@.4,55@.6,0@.9,0@1');L(bx,by,0,bx,ly+46,0,'#facc15',2);{const hb=Hk3(L,B,bx-3.5,ly+46,0);Sl3(L,hb,[[bx-14,ly+16,-14],[bx+14,ly+16,-14],[bx-14,ly+16,14],[bx+14,ly+16,14]])}B(bx-14,ly,-14,28,16,28,'#fb923c','rgba(251,146,60,.3)');W3(L,bx+50,0,40,{s:.75,pose:'work',dir:-1});W3(L,-20,0,62,{s:.75,pose:'signal',dir:1});L(bx+14,ly+8,14,bx+50,0,40,'#22c55e',1.5);L(-150,135,-60,150,135,-60,'#ef4444',2,true);L(-150,128,-60,150,128,-60,'#ef4444',2,true);T(-150,142,-60,'⚡ 架空線保持距離','#ef4444');T(-140,30,-25,'撐座全伸＋鋼板','#facc15');break}
 case 'x-demo':{const bh=k('110@0,82@.85,82@.95,110@1');B(-100,0,-50,120,Math.min(90,bh),100,'#cbd5e1','rgba(203,213,225,.18)');if(bh>90)B(-100,90,-50,60,bh-90,100,'#cbd5e1','rgba(203,213,225,.1)',true);const hit=Math.sin(animTime*10)*3;Ex3(L,B,100,0,0,{s:1.1,yaw:Math.PI,boom:1.22+hit*.008,arm:-1.05,bk:-1.4,bl:60,al:40});W3(L,70,0,62,{s:.75,pose:'work',dir:-1});L(81,23,61,20,Math.min(90,bh)-5,30,'#7dd3fc',1.4,true);const dy=bh-((animTime*60)%bh);B(25,dy,10,8,8,8,'#cbd5e1','rgba(203,213,225,.5)');B(-110,0,-55,4,110,110,'#22c55e','rgba(34,197,94,.12)',true);T(-20,115,0,'由上而下逐步拆除');break}
-case 'x-slope':{L(-150,110,-70,60,0,-70,'#b45309',2);L(-150,110,70,60,0,70,'#b45309',2);L(-150,110,-70,-150,110,70,'#b45309',2);L(60,0,-70,60,0,70,'#b45309',2);for(let i=0;i<4;i++){const x=-130+i*45,y=100-i*24;L(x,y,-60,x,y,60,'#cbd5e1',1.5)}L(-110,80,-70,-20,80,-70,'#facc15',3);const ty=80;B(-80+k('0@0,0@.3,12@.4,12@.9,0@1'),ty,-75,30,14,16,'#fb923c','rgba(251,146,60,.3)');if(kOn(U,.4,.9)){const rx=k('-20@.4,50@.62,50@.9');B(rx,Math.max(4,110-(rx+150)*110/210),-30,8,8,8,'#b45309','rgba(180,83,9,.8)')}L(55,0,-50,55,20,-50,'#22c55e',3);L(55,20,-50,55,20,50,'#22c55e',3);L(55,0,50,55,20,50,'#22c55e',3);L(60,0,-80,160,0,-80,'#94a3b8',2);L(60,0,-60,160,0,-60,'#94a3b8',2);if(U<.3){const tx=k('160@0,30@.3');B(tx,0,-78,40,14,16,'#38bdf8','rgba(56,189,248,.25)')}W3(L,-138,110,-30,{s:.7,pose:'signal',dir:1});W3(L,110,0,-95,{s:.7,pose:'stand',dir:-1,vest:'#22c55e'});T(-110,92,-70,'便道護欄＋停車防溜');T(70,20,-70,'營運軌道','#38bdf8');break}
-case 'x-exc':{B(-140,-60,-60,110,60,120,'#7dd3fc','rgba(56,189,248,.08)',true);const a=k('0@0,0@.35,3.1@.5,3.1@.6,0@.75,0@1');Ex3(L,B,15,0,0,{s:1,yaw:a+Math.PI,boom:.35,arm:-1.2,bk:-1.3,bl:34,al:28});W3(L,120,0,48,{s:.75,pose:'signal',dir:-1});for(let k=0;k<24;k++){const t1=k/24*Math.PI*2,t2=(k+1)/24*Math.PI*2;L(15+Math.cos(t1)*70,1,Math.sin(t1)*70,15+Math.cos(t2)*70,1,Math.sin(t2)*70,'rgba(251,146,60,.6)',1,true)}const tx=k('160@0,90@.3,90@.85,170@1');if(U<.95){B(tx,0,-20,50,26,40,'#38bdf8','rgba(56,189,248,.22)');if(U>.5)B(tx+4,26,-16,30,6,32,'#a16207','rgba(161,98,7,.6)')}T(-10,30,-20,'迴轉半徑禁入','#fb923c');T(tx,32,-20,U<.32?'倒車引導':'裝載');break}
+case 'x-slope':{L(-150,110,-70,60,0,-70,'#b45309',2);L(-150,110,70,60,0,70,'#b45309',2);L(-150,110,-70,-150,110,70,'#b45309',2);L(60,0,-70,60,0,70,'#b45309',2);for(let i=0;i<4;i++){const x=-130+i*45,y=100-i*24;L(x,y,-60,x,y,60,'#cbd5e1',1.5)}L(-110,80,-70,-20,80,-70,'#facc15',3);const ty=80;Tk3(L,-62+k('0@0,0@.3,12@.4,12@.9,0@1'),ty,-66,{s:.55,load:1});if(kOn(U,.4,.9)){const rx=k('-20@.4,50@.62,50@.9');B(rx,Math.max(4,110-(rx+150)*110/210),-30,8,8,8,'#b45309','rgba(180,83,9,.8)')}L(55,0,-50,55,20,-50,'#22c55e',3);L(55,20,-50,55,20,50,'#22c55e',3);L(55,0,50,55,20,50,'#22c55e',3);L(60,0,-80,160,0,-80,'#94a3b8',2);L(60,0,-60,160,0,-60,'#94a3b8',2);if(U<.3){const tx=k('160@0,30@.3');Tk3(L,tx+24,0,-70,{t:'train',s:.8,mv:1,yaw:Math.PI})}W3(L,-138,110,-30,{s:.7,pose:'signal',dir:1});W3(L,110,0,-95,{s:.7,pose:'stand',dir:-1,vest:'#22c55e'});T(-110,92,-70,'便道護欄＋停車防溜');T(70,20,-70,'營運軌道','#38bdf8');break}
+case 'x-exc':{B(-140,-60,-60,110,60,120,'#7dd3fc','rgba(56,189,248,.08)',true);const a=k('0@0,0@.35,3.1@.5,3.1@.6,0@.75,0@1');Ex3(L,B,15,0,0,{s:1.15,yaw:a+Math.PI,boom:.45,arm:-1.35,bk:-1.2,bl:34,al:27});W3(L,120,0,48,{s:.75,pose:'signal',dir:-1});for(let k=0;k<24;k++){const t1=k/24*Math.PI*2,t2=(k+1)/24*Math.PI*2;L(15+Math.cos(t1)*70,1,Math.sin(t1)*70,15+Math.cos(t2)*70,1,Math.sin(t2)*70,'rgba(251,146,60,.6)',1,true)}const tx=k('160@0,90@.3,90@.85,170@1');if(U<.95)Tk3(L,tx+34,0,0,{s:.95,load:U<.5?0:Math.min(1,(U-.5)*8),mv:U<.3||U>.85});T(-10,30,-20,'迴轉半徑禁入','#fb923c');T(tx,32,-20,U<.32?'倒車引導':'裝載');break}
 case 'x-curtain':{B(-120,0,-60,110,130,120,'#cbd5e1','rgba(203,213,225,.15)');[40,80].forEach(y=>B(-120,y,-60,110,4,120,'#cbd5e1','rgba(203,213,225,.25)'));L(-10,86,-60,-10,86,60,'#22c55e',2);L(-10,96,-60,-10,96,60,'#22c55e',2);L(-20,135,0,50,135,0,'#7dd3fc',3);const ux=k('40@0,40@.45,-4@.65,-4@.85,40@1'),uy=k('2@0,2@.05,85@.45,85@.65,46@.72,46@1'),hk=k('42@0,42@.05,125@.45,125@.65,86@.72,86@.8,125@.9,125@.95,42@1');B(ux-8,131,-6,16,6,12,'#facc15','rgba(250,204,21,.5)');L(ux,131,0,ux,hk,0,'#facc15',2);if(U>.03&&U<.92)B(Math.min(ux,40)-10,uy,-25,6,40,50,'#38bdf8','rgba(56,189,248,.3)',false,2);B(10,-2,-70,120,2,140,'#ef4444','rgba(239,68,68,.1)',true);W3(L,-25,84,25,{s:.7,pose:'work',dir:1,harness:[-10,96,25]});T(-10,100,-60,'樓緣護欄＋安全母索','#22c55e');T(40,8,-70,'下方警戒區','#ef4444');break}
 case 'x-bldg':{for(let y=0;y<=90;y+=45)B(-120,y,-70,240,6,140,'#cbd5e1','rgba(203,213,225,.2)');[[-120,-70],[114,-70],[-120,64],[114,64]].forEach(([x,z])=>B(x,0,z,6,96,6,'#cbd5e1','rgba(203,213,225,.3)'));B(-20,90,-20,40,7,40,'#facc15','rgba(250,204,21,.3)');for(let i=0;i<3;i++){L(-90+i*8,96,-40,-90+i*8,120,-40,'#7dd3fc',2);B(-92+i*8,120,-42,4,4,4,'#fb923c','rgba(251,146,60,.8)')}L(120,96,-70,120,112,-70,'#22c55e',2);L(120,112,-70,120,112,70,'#22c55e',2);L(120,104,-70,120,104,70,'#22c55e',1.5);const ly=k('140@0,140@.05,97@.45,97@1');L(45,170,0,45,k('150@0,150@.05,107@.45,107@.6,160@.8,160@.95,150@1'),0,'#facc15',2);if(U>.03&&U<.92)B(30,ly,-10,30,10,20,'#fb923c','rgba(251,146,60,.3)');W3(L,-70,96,25,{s:.7,pose:'kneel',dir:1});W3(L,85,96,35,{s:.7,pose:'signal',dir:-1});T(-20,100,-20,'開口加蓋');T(80,118,-70,'護欄 90 cm 以上','#22c55e');T(-95,128,-40,'鋼筋護套','#fb923c');break}
 }}
@@ -2276,21 +2287,6 @@ if(o.top!==undefined)L(ax,ay,az,ax,o.top,az,r,1.6)}// 懸吊鋼索
 }
 /* 機具造型庫（v7.5）：旋轉方塊、挖土機、吊鉤組；連接件端點都落在方塊邊線上 */
 function OB3(L,P,lx,ly,lz,w,h,d,c,lw){const p=[];for(const a of[0,w])for(const b of[0,h])for(const e of[0,d])p.push(P(lx+a,ly+b,lz+e));for(const[i,j]of[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]])L(p[i][0],p[i][1],p[i][2],p[j][0],p[j][1],p[j][2],c,lw||1.6)}
-/* 挖土機：履帶中心地面 (x,y,z)；o={s,yaw:上部迴轉角(0＝朝+x),track:履帶方向,boom:動臂仰角,arm:斗桿相對角,bk:鏟斗相對角,bl,al:臂長,mv:行走中}；回傳齒尖世界座標 */
-function Ex3(L,B,x,y,z,o={}){const s=o.s||1,yw=o.yaw||0,tr=o.track===undefined?yw:o.track,c='#fb923c',dk='#64748b',bc=4.5;
-const R=a=>(lx,ly,lz)=>[x+(lx*Math.cos(a)-lz*Math.sin(a))*s,y+ly*s,z+(lx*Math.sin(a)+lz*Math.cos(a))*s],PT=R(tr),PU=R(yw),Ln=(a,b,cl,w)=>L(a[0],a[1],a[2],b[0],b[1],b[2],cl,w);
-for(const tz of[-14,6]){OB3(L,PT,-22,0,tz,44,7,8,dk,1.8);const m=o.mv?(animTime*12)%8:0;for(let i=-22+m;i<22;i+=8)Ln(PT(i,7,tz),PT(i,7,tz+8),'#94a3b8',1)}// 履帶＋履帶板
-OB3(L,PT,-8,7,-8,16,2,16,dk,1.2);// 迴轉座
-OB3(L,PU,-16,9,-12,30,10,24,c,2);OB3(L,PU,-21,9,-11,5,9,22,'#94a3b8',1.6);// 上部車體、配重
-OB3(L,PU,2,19,-12,12,11,10,c,1.8);Ln(PU(14,21,-11),PU(14,29,-3),'#7dd3fc',1.2);// 駕駛室（坐在車體上）＋前窗
-const bl=o.bl||30,al=o.al||24,ba=o.boom===undefined?.7:o.boom,a2=ba+(o.arm===undefined?-1.9:o.arm),a3=a2+(o.bk===undefined?-1:o.bk);
-const p0=[14,14],p1=[p0[0]+bl*Math.cos(ba),p0[1]+bl*Math.sin(ba)],p2=[p1[0]+al*Math.cos(a2),p1[1]+al*Math.sin(a2)],p3=[p2[0]+10*Math.cos(a3),p2[1]+10*Math.sin(a3)],pb=[p2[0]+7*Math.cos(a3-1.3),p2[1]+7*Math.sin(a3-1.3)];
-for(const bz of[2,7])Ln(PU(p0[0],p0[1],bz),PU(p1[0],p1[1],bz),c,3);Ln(PU(p0[0],p0[1],2),PU(p0[0],p0[1],7),c,2);Ln(PU(p1[0],p1[1],2),PU(p1[0],p1[1],7),c,2);// 動臂（鉸接在車體前緣）
-const mb=[p0[0]+(p1[0]-p0[0])*.45,p0[1]+(p1[1]-p0[1])*.45];Ln(PU(11,10,bc),PU(mb[0],mb[1],bc),'#e2e8f0',1.6);// 油壓缸
-Ln(PU(p1[0],p1[1],bc),PU(p2[0],p2[1],bc),c,2.6);// 斗桿
-for(const bz of[.5,8.5]){Ln(PU(p2[0],p2[1],bz),PU(p3[0],p3[1],bz),'#facc15',1.8);Ln(PU(p2[0],p2[1],bz),PU(pb[0],pb[1],bz),'#facc15',1.8);Ln(PU(pb[0],pb[1],bz),PU(p3[0],p3[1],bz),'#facc15',1.8)}
-Ln(PU(p3[0],p3[1],.5),PU(p3[0],p3[1],8.5),'#facc15',2.2);Ln(PU(p2[0],p2[1],.5),PU(p2[0],p2[1],8.5),'#facc15',1.4);// 鏟斗
-return PU(p3[0],p3[1],bc)}
 /* 吊鉤組：鋼索下端 (x,y,z) 接在吊鉤滑輪組頂面；回傳鉤底（吊掛索具起點）。鉤底 = (x+3.5s, y-20s) */
 function Hk3(L,B,x,y,z,o={}){const s=o.s||1,r=3.5*s,hy=y-16.5*s,cw='#e2e8f0';
 B(x-4*s,y-10*s,z-3*s,8*s,10*s,6*s,'#facc15','rgba(250,204,21,.45)');ring3(L,x,y-5*s,z+3.2*s,2.6*s,cw,1.2);// 滑輪組
@@ -2299,15 +2295,100 @@ L(x+2*r,hy,z,x+2*r-s,hy+2*s,z,cw,2.2);L(x,y-12*s,z,x+2*r-s,hy+2*s,z,'#22c55e',1.
 return[x+r,hy-r,z]}
 /* 吊掛索具：鉤底 h 拉到各吊點 */
 function Sl3(L,h,pts,c){for(const q of pts)L(h[0],h[1],h[2],q[0],q[1],q[2],c||'#facc15',1.4)}
+/* ===== 實體機具庫（v7.16）=====
+   只畫朝向觀看者的面，零件依前後順序畫，看起來是實心的機具而不是透明方框。
+   L.fc(點, 填色, 線色, 線寬)、L.vd（視線方向）由 render3DLoop 提供。區域座標：+x 車頭、y 向上、z 左右。 */
+const SHD=(h,f)=>{const n=parseInt(h.slice(1),16),m=(v,b)=>Math.round(b+(v-b)*f);return `rgb(${m(n>>16,8)},${m(n>>8&255,16)},${m(n&255,30)})`};
+function Mk3(L){const S=[],v=L.vd||[1,.84,1];let T,cur;
+ const W=a=>[T.x+(a[0]*T.c-a[2]*T.s)*T.m,T.y+a[1]*T.m,T.z+(a[0]*T.s+a[2]*T.c)*T.m];
+ const nw=n=>[n[0]*T.c-n[2]*T.s,n[1],n[0]*T.s+n[2]*T.c],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+ const start=ps=>{const q=ps.map(W),bb=A=>[0,1,2].map(i=>[Math.min(...A.map(p=>p[i])),Math.max(...A.map(p=>p[i]))]);cur={T,l:bb(ps),w:bb(q),f:[],d:q.reduce((s,p)=>s+dot(p,v),0)/q.length};S.push(cur)};
+ const o={
+ at(x,y,z,m,a){T={x,y,z,m:m||1,c:Math.cos(a||0),s:Math.sin(a||0)};T.v=[v[0]*T.c+v[2]*T.s,v[1],-v[0]*T.s+v[2]*T.c];return o},
+ w:(x,y,z)=>W([x,y,z]),
+ solid(all,faces,cen,col,op={}){start(all);for(const f of faces){const p=f.p||f,q=p.map(W),a=q[0],b=q[1],c=q[2],u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],r=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];
+  let n=[u[1]*r[2]-u[2]*r[1],u[2]*r[0]-u[0]*r[2],u[0]*r[1]-u[1]*r[0]];const g=W(cen),m=q.reduce((s,k)=>[s[0]+k[0]/q.length,s[1]+k[1]/q.length,s[2]+k[2]/q.length],[0,0,0]);
+  if(dot(n,[m[0]-g[0],m[1]-g[1],m[2]-g[2]])<0)n=n.map(k=>-k);if(dot(n,v)<=0)continue;const len=Math.hypot(...n)||1,k=.2+.26*Math.max(0,n[1]/len)+.1*Math.abs(n[0]/len);cur.f.push([q,SHD(f.c||col,k*(op.k||1)),op.st||f.c||col,op.w||1.2])}return o},
+ poly(pt,z0,z1,col,op){const a=pt.map(p=>[p[0],p[1],z0]),b=pt.map(p=>[p[0],p[1],z1]),n=pt.length,cx=pt.reduce((s,p)=>s+p[0],0)/n,cy=pt.reduce((s,p)=>s+p[1],0)/n;return o.solid(a.concat(b),[a,b,...pt.map((_,i)=>[a[i],a[(i+1)%n],b[(i+1)%n],b[i]])],[cx,cy,(z0+z1)/2],col,op)},
+ box(x,y,z,w,h,d,col,op){return o.poly([[x,y],[x+w,y],[x+w,y+h],[x,y+h]],z,z+d,col,op)},
+ beam(a,b,h0,h1,z0,z1,col,op){const dx=b[0]-a[0],dy=b[1]-a[1],n=Math.hypot(dx,dy)||1,px=-dy/n/2,py=dx/n/2;return o.poly([[a[0]+px*h0,a[1]+py*h0],[a[0]-px*h0,a[1]-py*h0],[b[0]-px*h1,b[1]-py*h1],[b[0]+px*h1,b[1]+py*h1]],z0,z1,col,op)},
+ cyl(cx,cy,r,z0,z1,col,op={}){const n=op.n||12,p=[];for(let i=0;i<n;i++)p.push([cx+r*Math.cos(i/n*6.2832+(op.a||0)),cy+r*Math.sin(i/n*6.2832+(op.a||0))]);return o.poly(p,z0,z1,col,op)},
+ dec(ps,n,fill,st,w){if(dot(nw(n),v)>0)cur.f.push([ps.map(W),fill||null,st||'#7dd3fc',w||1]);return o},/* 貼在上一個零件表面的窗、線條 */
+ line(a,b,c,w){start([a,b]);cur.f.push([[a,b].map(W),null,c,w||1.6]);return o},
+ wheel(x,r,z0,z1,roll){o.cyl(x,r,r,z0,z1,'#94a3b8',{k:.7});for(const[z,n]of[[z0,-1],[z1,1]]){const p=[];for(let i=0;i<5;i++)p.push([x+r*.5*Math.cos(i*1.2566+(roll||0)),r+r*.5*Math.sin(i*1.2566+(roll||0)),z]);o.dec(p,[0,0,n],'#475569','#cbd5e1',1)}return o},
+ track(x0,x1,h,z0,z1,mv,y){y=y||0;const q=h*.4;o.poly([[x0+q,y],[x1-q,y],[x1,y+h*.4],[x1,y+h*.65],[x1-q,y+h],[x0+q,y+h],[x0,y+h*.65],[x0,y+h*.4]],z0,z1,'#94a3b8',{k:.7});const m=mv?(animTime*12)%6:0;for(let x=x0+q+m;x<x1-q;x+=6)o.dec([[x,y+h,z0],[x,y+h,z1]],[0,1,0],null,'#64748b',1);for(const[z,n]of[[z0,-1],[z1,1]])o.dec([[x0+q,y+h*.28,z],[x1-q,y+h*.28,z]],[0,0,n],null,'#64748b',1);return o},
+ end(){/* 前後順序：兩零件之間找得到分隔面就照分隔面排，找不到才比深度 */
+  const bef=(A,B)=>{let a=0,b=0;const same=A.T===B.T,p=same?A.l:A.w,q=same?B.l:B.w,vv=same?A.T.v:v;for(let i=0;i<3;i++){if(p[i][1]<=q[i][0]+.01)vv[i]>0?a=1:b=1;else if(q[i][1]<=p[i][0]+.01)vv[i]>0?b=1:a=1}return a&&!b};
+  const R=S.sort((a,b)=>a.d-b.d).slice();while(R.length){let j=R.findIndex(A=>!R.some(B=>B!==A&&bef(B,A)));if(j<0)j=0;for(const f of R.splice(j,1)[0].f)L.fc(f[0],f[1],f[2],f[3])}S.length=0;return o}};
+ return o}
+/* 桁架：a、b 為世界座標兩端，w 寬、n 節數 */
+function Lt3(L,a,b,w,n,c,lw){const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],h=Math.hypot(d[0],d[2]),len=Math.hypot(h,d[1])||1,sx=h>.5?-d[2]/h:0,sz=h>.5?d[0]/h:1,ux=h>.5?-d[1]*d[0]/h/len:1,uz=h>.5?-d[1]*d[2]/h/len:0,uy=h/len,r=w/2;
+ const P=(t,i,j)=>[a[0]+d[0]*t+sx*r*i+ux*r*j,a[1]+d[1]*t+uy*r*j,a[2]+d[2]*t+sz*r*i+uz*r*j],Q=(p,q,k)=>L(p[0],p[1],p[2],q[0],q[1],q[2],c,k),C=[[-1,-1],[1,-1],[1,1],[-1,1]];
+ C.forEach((e,m)=>{const g=C[(m+1)%4];Q(P(0,...e),P(1,...e),lw||1.6);for(let i=0;i<n;i++){const z=(i+m)%2;Q(P(i/n,...(z?e:g)),P((i+1)/n,...(z?g:e)),(lw||1.6)*.55)}Q(P(0,...e),P(0,...g),1);Q(P(1,...e),P(1,...g),1)})}
+/* 實心臂：世界座標 a→b */
+function Bm3(m,a,b,h0,h1,w,c){const dx=b[0]-a[0],dz=b[2]-a[2];return m.at(a[0],0,a[2],1,Math.atan2(dz,dx)).beam([0,a[1]],[Math.hypot(dx,dz),b[1]],h0,h1,-w/2,w/2,c)}
+const GLS='rgba(125,211,252,.55)';
+/* 車輛：t＝dump 砂石車｜mixer 混凝土攪拌車｜pump 泵送車｜car 小客車｜spray 噴凝土機｜train 列車；load 0～1；mv 行走中。原點＝車身中心地面 */
+function Tk3(L,x,y,z,o={}){const t=o.t||'dump',m=Mk3(L).at(x,y,z,o.s||1,o.yaw||0),rl=o.mv?-animTime*5:0,c=o.c||'#38bdf8';let ret=null;
+ if(t==='car'){for(const w of[-13,13])for(const q of[-10,7])m.wheel(w,4,q,q+3,rl);
+  m.poly([[-21,4],[21,4],[22,8],[20,11.5],[-20,12],[-22,9]],-7,7,c);m.dec([[21.8,8.5,-5.5],[21.8,8.5,-3]],[1,0,0],null,'#fde68a',3).dec([[21.8,8.5,3],[21.8,8.5,5.5]],[1,0,0],null,'#fde68a',3);
+  m.poly([[-16,12],[11,12],[5,19],[-11,19]],-6.5,6.5,c);for(const n of[-1,1])m.dec([[-12.5,13,6.5*n],[8,13,6.5*n],[4,18,6.5*n],[-10,18,6.5*n]],[0,0,n],GLS);m.dec([[10.2,13,-5.5],[10.2,13,5.5],[5.8,18,5.5],[5.8,18,-5.5]],[1,.8,0],GLS);return m.end()}
+ if(t==='train'){for(const w of[-22,-10,12,23])for(const q of[-7,5])m.wheel(w,3,q,q+2,rl);m.poly([[-32,6],[30,6],[35,11],[28,25],[-32,25]],-9,9,c);for(const n of[-1,1])for(let i=0;i<4;i++)m.dec([[-27+i*13,15,9*n],[-18+i*13,15,9*n],[-18+i*13,22,9*n],[-27+i*13,22,9*n]],[0,0,n],GLS);m.dec([[33.6,14,-7],[33.6,14,7],[29.3,23,7],[29.3,23,-7]],[1,.5,0],GLS);return m.end()}
+ if(t==='spray'){for(const w of[-13,13])for(const q of[-12,8])m.wheel(w,5.5,q,q+4,rl);m.box(-21,5,-7.5,42,8,15,c);m.poly([[-21,13],[-6,13],[-8,25],[-21,25]],-7.5,7.5,c);for(const n of[-1,1])m.dec([[-19,16,7.5*n],[-8.5,16,7.5*n],[-9.5,23.5,7.5*n],[-19,23.5,7.5*n]],[0,0,n],GLS);m.box(8,13,-4,9,5,8,'#facc15');ret=m.w(12.5,18,0);m.end();return ret}
+ for(const w of[24,-14,-25])for(const q of[-12,8])m.wheel(w,4.5,q,q+4,rl);
+ m.box(-35,4,-7.5,63,5,15,'#94a3b8',{k:.8});m.box(29,3,-11,4.5,6,22,'#94a3b8');m.dec([[33.5,6,-9.5],[33.5,6,-6.5]],[1,0,0],null,'#fde68a',3).dec([[33.5,6,6.5],[33.5,6,9.5]],[1,0,0],null,'#fde68a',3);
+ m.poly([[14,9],[33,9],[33.5,17],[30,28],[14,28]],-11,11,c);for(const n of[-1,1])m.dec([[17.5,17.5,11*n],[31,17.5,11*n],[28.5,26,11*n],[17.5,26,11*n]],[0,0,n],GLS);m.dec([[33.2,18,-9.5],[33.2,18,9.5],[30.6,26.5,9.5],[30.6,26.5,-9.5]],[1,.3,0],GLS);
+ if(t==='dump'){m.box(-37,10,-12,49,16,24,o.c2||'#facc15');for(const n of[-1,1])for(const q of[-27,-15,-3])m.dec([[q,10,12*n],[q,26,12*n]],[0,0,n],null,'#fde68a',1.4);m.dec([[-35,26,-10],[10,26,-10],[10,26,10],[-35,26,10]],[0,1,0],'#0b1322','#facc15',1);
+  const h=8*(o.load||0);if(h>.5){const p=[[-34,26,-9],[9,26,-9],[9,26,9],[-34,26,9],[-22,26+h,-4],[0,26+h,-4],[0,26+h,4],[-22,26+h,4]];m.solid(p,[[p[0],p[1],p[5],p[4]],[p[1],p[2],p[6],p[5]],[p[2],p[3],p[7],p[6]],[p[3],p[0],p[4],p[7]],[p[4],p[5],p[6],p[7]]],[-12,20,0],'#b45309',{k:1.5})}}
+ if(t==='mixer'){m.box(-32,9,-5,6,5,10,'#94a3b8').box(5,9,-5,6,4,10,'#94a3b8');const N=10,st=[[-35,5,28],[-25,10.5,26.5],[-6,12.5,24],[11,6.5,20.5]],rr=animTime*2.2,R=st.map(([sx,r,cy])=>{const p=[];for(let i=0;i<N;i++)p.push([sx,cy+r*Math.sin(i/N*6.2832+rr),r*Math.cos(i/N*6.2832+rr)]);return p}),fs=[];
+  for(let k=0;k<3;k++)for(let i=0;i<N;i++){const j=(i+1)%N;fs.push({p:[R[k][i],R[k][j],R[k+1][j],R[k+1][i]],c:(i+k)%5===0?'#fb923c':'#e2e8f0'})}fs.push({p:R[0],c:'#64748b'},{p:R[3],c:'#94a3b8'});m.solid([].concat(...R),fs,[-10,24.5,0],'#e2e8f0',{w:.9});
+  m.beam([-37,20],[-46,8],2.5,2,-3,3,'#facc15');m.poly([[-40,29],[-35.4,29],[-35.4,36],[-43,36]],-6,6,'#facc15');for(const q of[-5,5])m.line([-33,9,q],[-37,29,q],'#facc15',1.6);ret=m.w(-46,8,0)}
+ if(t==='pump'){m.box(-33,9,-10,32,10,20,c);for(const n of[-1,1])m.dec([[-30,14,10*n],[-4,14,10*n]],[0,0,n],null,'#e2e8f0',1.4);m.box(1,9,-6,11,15,12,'#facc15');m.poly([[-44,9],[-35.5,9],[-34,18],[-46,18]],-9,9,'#facc15');m.dec([[-44.5,18,-7.5],[-35.5,18,-7.5],[-35.5,18,7.5],[-44.5,18,7.5]],[0,1,0],'#94a3b8','#facc15',1);
+  for(const q of[-19.5,7])for(const n of[-1,1]){m.box(q-1.5,5,n>0?12.2:-25,3,3,12.8,'#facc15');m.box(q-5,0,n>0?21:-31,10,1.6,10,'#facc15');m.box(q-1,1.7,n>0?25.2:-27.2,2,7,2,'#e2e8f0')}ret=m.w(6.5,24,0)}
+ m.end();return ret}
+/* 移動式起重機：tip＝吊桿頭世界座標 */
+function Mc3(L,x,y,z,o={}){const s=o.s||1,a=o.yaw||0,c=o.c||'#facc15',m=Mk3(L).at(x,y,z,s,a),g='#94a3b8';
+ for(const w of[29,18,-12,-23])for(const q of[-13,9])m.wheel(w,4.6,q,q+4,0);
+ m.box(-37,4.8,-8.5,73,6.2,17,c);m.poly([[36.2,4],[47,4],[47.5,12],[44,20],[36.2,20]],-10,10,c);for(const n of[-1,1])m.dec([[38,12.5,10*n],[46,12.5,10*n],[43.4,18.7,10*n],[38,18.7,10*n]],[0,0,n],GLS);m.dec([[47.3,12.8,-8.5],[47.3,12.8,8.5],[44.5,19,8.5],[44.5,19,-8.5]],[1,.4,0],GLS);
+ for(const q of[3.5,-32.5])for(const n of[-1,1]){m.box(q-2,5.5,n>0?13.2:-31,4,3.4,17.8,c);m.box(q-7,0,n>0?22:-36,14,1.6,14,'#fb923c');m.box(q-1.2,1.7,n>0?28:-30.4,2.4,8,2.4,'#e2e8f0')}
+ m.box(-15,11,-7,15,2.4,14,g);const p=m.w(-7.5,0,0),tp=o.tip,ya=Math.atan2(tp[2]-p[2],tp[0]-p[0]),D=Math.hypot(tp[2]-p[2],tp[0]-p[0])/s,H=(tp[1]-y)/s;
+ m.at(p[0],y,p[2],s,ya);m.box(-22,13.5,-10,9,12,20,g);m.box(-13,13.5,-10,22,8,13,c);m.poly([[-3,13.5],[13,13.5],[13,19],[10,27],[-3,27]],3.4,11,c);for(const n of[-1,1])m.dec([[0,18.5,n>0?11:3.4],[12,18.5,n>0?11:3.4],[9.4,25.6,n>0?11:3.4],[0,25.6,n>0?11:3.4]],[0,0,n],GLS);
+ const b0=[-10,24],q=t=>[b0[0]+(D-b0[0])*t,b0[1]+(H-b0[1])*t];{const e=q(.26);m.line([5,21.5,-3.4],[e[0],e[1]-3,-3.4],'#e2e8f0',3)}m.beam(b0,q(.42),6.5,6.5,-6.4,-.4,'#fb923c');m.beam(q(.42),q(.72),5,5,-5.7,-1.1,'#fb923c');m.beam(q(.72),q(1),3.6,3.4,-5,-1.8,'#fb923c');m.end();return tp}
+/* 履帶式起重機（桁架吊桿）：tip＝吊桿頭世界座標 */
+function Cr3(L,x,y,z,o={}){const s=o.s||1,c=o.c||'#38bdf8',tp=o.tip,ya=Math.atan2(tp[2]-z,tp[0]-x),m=Mk3(L).at(x,y,z,s,o.track===undefined?ya:o.track);
+ m.track(-25,25,9,-17,-9).track(-25,25,9,9,17);m.box(-9,8,-8.8,18,3.4,17.6,'#94a3b8',{k:.8});m.at(x,y,z,s,ya);m.box(-31,11.5,-12,9,13,24,'#94a3b8');m.box(-22,11.5,-12,31,11,14,c);m.poly([[-6,11.5],[12,11.5],[12,18],[9,27],[-6,27]],2.6,12,c);for(const n of[-1,1])m.dec([[-3,18,n>0?12:2.6],[11,18,n>0?12:2.6],[8.4,25.4,n>0?12:2.6],[-3,25.4,n>0?12:2.6]],[0,0,n],GLS);
+ const f=m.w(9,14,-5),g=m.w(-17,40,-5),h1=m.w(-21,22.5,-5),h2=m.w(-6,22.5,-5);m.end();const Q=(p,q,k,w)=>L(p[0],p[1],p[2],q[0],q[1],q[2],k,w);Q(h1,g,c,2);Q(h2,g,c,2);Q(g,tp,'#cbd5e1',1.2);Lt3(L,f,tp,6*s,o.n||9,o.bc||'#fb923c',1.7);return tp}
+/* 鑽機：桅桿在車前 (x,z)，車身朝 yaw 反方向；hd＝鑽頭座高度 */
+function Dr3(L,x,y,z,o={}){const s=o.s||1,a=o.yaw||0,H=o.h||75,c=o.c||'#38bdf8',m=Mk3(L).at(x,y,z,s,a);m.track(-52,-12,8,-13,-6).track(-52,-12,8,6,13);m.box(-50,8.2,-10,36,13,14,c);m.poly([[-30,8.2],[-13,8.2],[-14.5,24],[-30,24]],4.4,12,c);for(const n of[-1,1])m.dec([[-28,15,n>0?12:4.4],[-14.5,15,n>0?12:4.4],[-15.6,22.6,n>0?12:4.4],[-28,22.6,n>0?12:4.4]],[0,0,n],GLS);
+ m.box(-12,4,-4,5,5,8,'#94a3b8');m.line([-32,21.4,0],[-7.5,H*.6/s,0],'#e2e8f0',2.4);const a0=m.w(-4.5,2,0),b0=m.w(-4.5,H/s,0);m.end();Lt3(L,a0,b0,6*s,Math.round(H/11),'#cbd5e1',1.5);const hy=Math.min(o.hd||H*.8,H-6);Mk3(L).at(x,hy,z,s,a).box(-5,0,-5,9,9,10,'#fb923c').end()}
+/* 壓路機、瀝青鋪裝機 */
+function Rl3(L,x,y,z,o={}){const m=Mk3(L).at(x,y,z,o.s||1,o.yaw||0),r=-animTime*4,c='#facc15';for(const w of[-17,17]){m.cyl(w,8.5,8.5,-11,11,'#cbd5e1',{n:14});for(const n of[-1,1])m.dec([0,1,2,3].map(i=>[w+3*Math.cos(r+i*1.57),8.5+3*Math.sin(r+i*1.57),11*n]),[0,0,n],'#475569','#e2e8f0',1)}
+ m.box(-7.5,5,-9,15,12,18,c);m.box(-26,17.4,-8.5,52,5,17,c);m.box(8,22.6,-7,16,5,14,c);m.box(-22,22.6,-5,7,9,10,'#64748b');for(const px of[-23,2])for(const pz of[-8,8])m.line([px,22.5,pz],[px,43,pz],'#e2e8f0',1.6);m.box(-26,43,-10,31,2,20,c);const p=m.w(-10,23,0);m.end();return p}
+function Pv3(L,x,y,z,o={}){const m=Mk3(L).at(x,y,z,o.s||1,o.yaw||0),c='#fb923c';m.track(-18,14,8,-11,-5,1).track(-18,14,8,5,11,1);m.box(-18,8.2,-10,26,11,20,c);m.poly([[8.3,7],[24,5],[27,18],[8.3,18]],-14,14,c);m.dec([[10,18,-12],[25,18,-12],[25,18,12],[10,18,12]],[0,1,0],'#1f2937','#fb923c',1);m.box(-31,1,-18,9,7,36,'#facc15');m.line([-22,6,-12.5],[-6,10,-12.5],'#e2e8f0',2.2);m.line([-22,6,12.5],[-6,10,12.5],'#e2e8f0',2.2);for(const px of[-16,5])for(const pz of[-9,9])m.line([px,19.3,pz],[px,40,pz],'#e2e8f0',1.6);m.box(-20,40,-12,29,2,24,c);m.end()}
+/* 工作船：船頭朝 +x；cab 駕駛艙 */
+function Bt3(L,x,y,z,o={}){const m=Mk3(L).at(x,y,z,o.s||1,o.yaw||0),c=o.c||'#38bdf8',up=[[-34,-14],[18,-14],[36,0],[18,14],[-34,14]],a=up.map(p=>[p[0],11,p[1]]),b=up.map(p=>[p[0]*.84-1,0,p[1]*.72]),n=5;m.solid(a.concat(b),[a,...up.map((_,i)=>[a[i],a[(i+1)%n],b[(i+1)%n],b[i]])],[-2,5,0],c);
+ if(o.cab!==false){m.poly([[-31,11.2],[-13,11.2],[-15,26],[-31,26]],-9,9,'#e2e8f0');for(const q of[-1,1])m.dec([[-28,18,9*q],[-15.5,18,9*q],[-16.4,24,9*q],[-28,24,9*q]],[0,0,q],GLS);m.dec([[-13.9,18,-7],[-13.9,18,7],[-14.7,24,7],[-14.7,24,-7]],[1,.1,0],GLS)}
+ const R=up.map(p=>[p[0]*.96,p[1]*.94]);R.forEach((p,i)=>{const q=R[(i+1)%n];m.line([p[0],11.2,p[1]],[p[0],19,p[1]],'#facc15',1.3);m.line([p[0],19,p[1]],[q[0],19,q[1]],'#facc15',1.2)});m.end()}
+/* 塔式起重機：塔身、迴轉座、駕駛室、桁架吊臂、塔頭拉索 */
+function Tw3(L,h,ang,R,Rc){Lt3(L,[0,0,0],[0,h-9,0],24,Math.round(h/16),'#38bdf8',1.8);const m=Mk3(L).at(0,h-9,0,1,ang);m.box(-13,0,-13,26,6,26,'#facc15');m.poly([[13.2,-4],[25,-4],[26,3],[23,11],[13.2,11]],2,13,'#facc15');for(const n of[-1,1])m.dec([[15,2.5,n>0?13:2],[25,2.5,n>0?13:2],[22.6,9.6,n>0?13:2],[15,9.6,n>0?13:2]],[0,0,n],GLS);m.box(-Rc-6,-7,-9,20,15,18,'#cbd5e1');m.end();
+ const c=Math.cos(ang),s=Math.sin(ang),P=(r,y)=>[r*c,y,r*s],Q=(p,q,k,w)=>L(p[0],p[1],p[2],q[0],q[1],q[2],k,w),t=P(0,h+34);Lt3(L,P(12,h),P(R,h),9,12,'#7dd3fc',1.8);Lt3(L,P(-12,h),P(-Rc,h),8,4,'#7dd3fc',1.8);Lt3(L,[0,h-3,0],t,8,3,'#7dd3fc',1.6);Q(t,P(R*.62,h+4),'#cbd5e1',1.4);Q(t,P(R*.93,h+4),'#cbd5e1',1.4);Q(t,P(-Rc,h+4),'#cbd5e1',1.4)}
+/* 挖土機（取代 v7.5 線框版，參數相同）：回傳齒尖世界座標 */
+function Ex3(L,B,x,y,z,o={}){const s=o.s||1,yw=o.yaw||0,tr=o.track===undefined?yw:o.track,c='#fb923c',m=Mk3(L).at(x,y,z,s,tr);
+ m.track(-23,23,8,-14,-6,o.mv).track(-23,23,8,6,14,o.mv);m.box(-8,6.5,-5.9,16,3,11.8,'#94a3b8',{k:.8});m.at(x,y,z,s,yw);
+ m.box(-22,9.6,-12,6,10.5,24,'#94a3b8');m.box(-16,9.6,-12,30,9.6,24,c);m.poly([[1,19.3],[14,19.3],[13,31],[1,31]],-12,-1.5,c);for(const n of[-1,1])m.dec([[2.8,21,n>0?-1.5:-12],[12.4,21,n>0?-1.5:-12],[11.6,29.5,n>0?-1.5:-12],[2.8,29.5,n>0?-1.5:-12]],[0,0,n],GLS);m.dec([[13.8,21,-11],[13.8,21,-2.5],[13.2,29.5,-2.5],[13.2,29.5,-11]],[1,0,0],GLS);
+ const bl=o.bl||30,al=o.al||24,ba=o.boom===undefined?.7:o.boom,a2=ba+(o.arm===undefined?-1.9:o.arm),a3=a2+(o.bk===undefined?-1:o.bk);
+ const p0=[14,14],p1=[p0[0]+bl*Math.cos(ba),p0[1]+bl*Math.sin(ba)],p2=[p1[0]+al*Math.cos(a2),p1[1]+al*Math.sin(a2)],p3=[p2[0]+11*Math.cos(a3),p2[1]+11*Math.sin(a3)],pb=[p2[0]+8.5*Math.cos(a3-1.25),p2[1]+8.5*Math.sin(a3-1.25)],pc=[p2[0]+11*Math.cos(a3-.62),p2[1]+11*Math.sin(a3-.62)];
+ const mb=[p0[0]+(p1[0]-p0[0])*.5,p0[1]+(p1[1]-p0[1])*.5];m.beam(p0,p1,6.5,4.6,1.5,7.5,c);m.line([14,11,.6],[mb[0],mb[1],.6],'#e2e8f0',2);m.line([14,11,8.4],[mb[0],mb[1],8.4],'#e2e8f0',2);m.beam(p1,p2,4.6,3.2,2.5,6.5,c);
+ m.poly([p2,p3,pc,pb],-.5,9.5,'#facc15');const e=[Math.cos(a3)*2.6,Math.sin(a3)*2.6];for(const q of[1,4.5,8])m.line([p3[0],p3[1],q],[p3[0]+e[0],p3[1]+e[1],q],'#fef3c7',2.2);const r=m.w(p3[0],p3[1],4.5);m.end();return r}
 function new3D(id,B,L,T,osc,osc01){const g=METHODS.find(x=>x.id===id);if(!g||!g._t)return;const t=g._t,o=g._o;const U=KU(),k=sp=>kf(U,sp),on=(a,b)=>U>=a&&U<b;
 const bl=(h)=>{B(-140,0,-60,90,h,120,'#cbd5e1','rgba(203,213,225,.15)');for(let y=40;y<h;y+=40)B(-140,y,-60,90,3,120,'#cbd5e1','rgba(203,213,225,.25)')};
 const gnd=()=>B(-150,-60,-80,300,60,160,'rgba(180,83,9,.4)','rgba(146,64,14,.05)',true);
 const wat=()=>B(-150,-40,-80,300,40,160,'#38bdf8','rgba(56,189,248,.12)',true);
 switch(t){
-case 'deck':{o.water?wat():gnd();for(let x=-100;x<=100;x+=50)for(const z of[-40,40])L(x,-60,z,x,50,z,'#7dd3fc',2.5);const tx=k('-170@0,-170@.05,-25@.45,-25@.85,-170@1'),sg=k('0@0,0@.2,2.5@.45,2.5@.85,0@1');B(-120,50-sg,-50,240,6,100,'#facc15','rgba(250,204,21,.22)');if(on(.05,.92))B(tx,56-sg,-20,50,24,40,'#38bdf8','rgba(56,189,248,.25)');if(on(.42,.86))T(-25,95,-20,'≤容許載重 ✔','#22c55e');W3(L,95,56-sg,30,{s:.75,pose:'signal',dir:-1});T(-120,70,-50,'容許載重標示');break}
+case 'deck':{o.water?wat():gnd();for(let x=-100;x<=100;x+=50)for(const z of[-40,40])L(x,-60,z,x,50,z,'#7dd3fc',2.5);const tx=k('-170@0,-170@.05,-25@.45,-25@.85,-170@1'),sg=k('0@0,0@.2,2.5@.45,2.5@.85,0@1');B(-120,50-sg,-50,240,6,100,'#facc15','rgba(250,204,21,.22)');if(on(.05,.92))Tk3(L,tx+25,56-sg,0,{s:.85,t:/bailey/.test(id)?'dump':'mixer',load:1,mv:on(.05,.45)||U>.85});if(on(.42,.86))T(-25,95,-20,'≤容許載重 ✔','#22c55e');W3(L,95,56-sg,30,{s:.75,pose:'signal',dir:-1});T(-120,70,-50,'容許載重標示');break}
 case 'power':{const trip=on(.43,.92);B(-120,0,-20,30,50,30,trip?'#ef4444':'#38bdf8',trip?'rgba(239,68,68,.35)':'rgba(56,189,248,.25)');L(-90,25,0,0,0,30,trip?'rgba(250,204,21,.2)':'#facc15',2.5,true);L(0,0,30,90,0,-10,trip?'rgba(250,204,21,.2)':'#facc15',2.5,true);B(80,0,-25,30,24,30,'#fb923c','rgba(251,146,60,.3)');if(on(.3,.43)){const s=Math.abs(Math.sin(animTime*12));B(-5,2,25,10*s+2,10*s+2,10*s+2,'#ef4444','rgba(239,68,68,.6)')}if(trip)T(-125,70,-20,'漏電跳脫','#ef4444');W3(L,50,0,12,{s:.75,pose:'work',dir:1});W3(L,-135,0,22,{s:.75,pose:'stand',dir:1});T(-125,60,-20,'漏電斷路器');T(0,15,30,'破皮處','#ef4444');break}
 case 'hoist':{bl(130);B(-50,0,-10,10,140,10,'#38bdf8','rgba(56,189,248,.3)');const y=k('0@0,0@.1,40@.2,40@.3,80@.4,80@.5,120@.6,120@.7,0@.92,0@1');B(-40,y,-20,30,26,30,'#facc15','rgba(250,204,21,.3)');[0,40,80,120].forEach((fy,i)=>{const open=Math.abs(y-fy)<2;L(-50,fy,-22,-50,fy+26,-22,open?'rgba(34,197,94,.25)':'#22c55e',3)});W3(L,-80,83,-22,{s:.7,pose:'stand',dir:1});W3(L,-15,0,35,{s:.7,pose:'walk',dir:-1});T(-35,y+32,-20,'搬器禁止搭人');break}
-case 'road':{B(-150,-2,-60,300,2,120,'#94a3b8','rgba(148,163,184,.15)');for(let i=0;i<4;i++)B(-110+i*30,0,-30+i*10,6,14,6,'#fb923c','rgba(251,146,60,.7)');B(10,0,-20,120,1,70,'#facc15','rgba(250,204,21,.1)',true);if(o.paver){const x=k('10@0,10@.05,90@.85,90@.95,10@1');B(10,0,10,x-10,2,30,'#334155','rgba(51,65,85,.7)');B(x,0,10,40,22,30,'#fb923c','rgba(251,146,60,.3)');B(Math.max(10,x-55),0,14,18,18,22,'#94a3b8','rgba(148,163,184,.4)')}if(U<.6){const cx=k('-170@0,150@.6');B(cx,0,-55,40,18,24,'#ef4444','rgba(239,68,68,.35)')}W3(L,-140,0,-5,{s:.75,pose:'signal',dir:1});if(o.paver){const x=k('10@0,10@.05,90@.85,90@.95,10@1');W3(L,x+18,22,25,{s:.65,pose:'stand',dir:1});W3(L,Math.max(14,x-20),0,0,{s:.7,pose:'work',dir:1})}T(10,10,-20,'作業區');break}
+case 'road':{B(-150,-2,-60,300,2,120,'#94a3b8','rgba(148,163,184,.15)');for(let i=0;i<4;i++)B(-110+i*30,0,-30+i*10,6,14,6,'#fb923c','rgba(251,146,60,.7)');B(10,0,-20,120,1,70,'#facc15','rgba(250,204,21,.1)',true);if(o.paver){const x=k('10@0,10@.05,90@.85,90@.95,10@1');B(-20,0,8,x+20,2,36,'#334155','rgba(51,65,85,.7)');Rl3(L,Math.max(-2,x-62),1,26,{s:.72});Pv3(L,x+24,0,26,{s:.85})}if(U<.6)Tk3(L,k('-150@0,170@.6'),0,-43,{t:'car',c:'#ef4444',s:1.05,mv:1});W3(L,-140,0,-5,{s:.75,pose:'signal',dir:1});if(o.paver){const x=k('10@0,10@.05,90@.85,90@.95,10@1');W3(L,x+20,16.3,26,{s:.55,pose:'stand',dir:1});W3(L,Math.max(14,x-8),0,56,{s:.7,pose:'work',dir:1})}T(10,10,-20,'作業區');break}
 case 'gondola':{bl(130);L(-60,130,-25,-30,130,-25,'#38bdf8',3);B(-62,130,-32,6,8,14,'#94a3b8','rgba(148,163,184,.5)');T(-75,150,-25,'懸吊裝置＋配重');const y=k('100@0,100@.05,8@.85,8@.92,100@1');Cg3(L,B,-62,y,-50,42,56,{top:130});W3(L,-44,y+1.5,-34,{s:.8,dir:-1,pose:'work',harness:[-20,y+20,18]});W3(L,-38,y+1.5,-6,{s:.8,dir:-1,pose:'stand',harness:[-20,y+20,18]});L(-20,130,18,-20,0,18,'#22c55e',1.5,true);T(-14,30,22,'獨立救命索','#22c55e');T(-120,y+8,-50,'吊籠','#fb923c');break}
 case 'aerial':{B(-60,0,-25,120,16,50,'#38bdf8','rgba(56,189,248,.2)');const h=k('10@0,10@.1,98@.6,98@.75,10@.95,10@1');if(on(.55,.78))T(-60,h+50,-25,'接近天花板→停止','#ef4444');for(let y=16;y<h;y+=20){L(-40,y,0,40,y+20,0,'#facc15',2);L(40,y,0,-40,y+20,0,'#facc15',2)}B(-60,h+16,-25,120,6,50,'#fb923c','rgba(251,146,60,.3)');W3(L,-10,h+22,0,{s:.85,pose:'work',dir:1,harness:[-40,h+30,0]});B(-150,130,-80,300,3,160,'#94a3b8','rgba(148,163,184,.1)',true);T(-60,h+35,-25,'注意上方擠壓');break}
 case 'ladder':{L(-30,0,0,0,90,0,'#7dd3fc',3);L(30,0,0,0,90,0,'#7dd3fc',3);L(-30,0,20,0,90,20,'#7dd3fc',3);L(30,0,20,0,90,20,'#7dd3fc',3);L(-18,35,0,18,35,0,'#22c55e',2);B(-150,130,-80,300,3,160,'#94a3b8','rgba(148,163,184,.1)',true);const my=k('0@0,0@.1,55@.5,55@.85,0@.95,0@1');if(on(.03,.95))W3(L,-14+my*0.2,my,10,{pose:on(.1,.5)||on(.85,.95)?'climb':'work',dir:1});T(5,120,0,'禁止站頂板','#ef4444');break}
@@ -2315,10 +2396,10 @@ case 'facade':{bl(130);for(let y=0;y<120;y+=40)B(-45,y,-60,24,40,120,'#7dd3fc','
 case 'interior':{B(-130,0,-80,260,120,160,'#7dd3fc','rgba(56,189,248,.04)',true);B(-130,110,-80,260,4,160,'#94a3b8','rgba(148,163,184,.2)');const x=k('-110@0,-110@.05,-10@.3,-10@1');B(x,0,-20,40,60,30,'#facc15','rgba(250,204,21,.15)');const my=U<.35?0:k('0@.35,60@.45,60@1');W3(L,U<.33?x-15:x+19,my,-5,{pose:U<.33?'walk':U<.45?'climb':'work',dir:1});for(let i=0;i<8;i++)if(U>.48+i*.05&&U<.95)B(-130+i*32,104,-80,30,4,160,'#e2e8f0','rgba(226,232,240,.4)');T(x,70,-20,U<.33?'移動中不得站人':'鎖輪後作業');break}
 case 'anchor':{gnd();B(-20,-60,-70,10,110,140,'#cbd5e1','rgba(203,213,225,.25)');for(const y of[30,0,-30])for(const z of[-40,0,40])L(-20,y,z,-110,y-30,z,'#facc15',2);const x=k('0@0,0@.1,22@.6,22@.7,0@.9,0@1');L(-10,7,0,x,7,0,'#facc15',3);B(x,0,-10,30,14,20,'#fb923c','rgba(251,146,60,.4)');if(on(.1,.72))B(x+30,0,-25,70,30,50,'#ef4444','rgba(239,68,68,.15)',true);W3(L,x+15,0,28,{s:.75,pose:'work',dir:-1});T(10,20,-10,'後方禁止站人','#ef4444');break}
 case 'coffer':{wat();B(-70,-40,-50,140,60,100,'#7dd3fc','rgba(146,64,14,.15)',false,3);const wl=k('0@0,0@.05,-36@.55,-36@.92,0@1');B(-67,-40,-47,134,40+wl,94,'#38bdf8','rgba(56,189,248,.3)');const ph=k('0@0,0@.6,70@.9,70@.92,0@1');if(ph>1)B(-15,-40,-15,30,ph,30,'#cbd5e1','rgba(203,213,225,.3)');L(50,30,0,120,30,0,U<.6?'#22c55e':'rgba(34,197,94,.3)',3,true);W3(L,-60,20,-40,{s:.7,pose:'stand',dir:1});if(U>.55&&U<.92)W3(L,35,-40,20,{s:.7,pose:'work',dir:-1});T(-70,30,-50,'圍堰：逃生梯＋警報');break}
-case 'cutcover':{gnd();B(-110,0,-60,220,6,120,'#facc15','rgba(250,204,21,.25)');for(const y of[-20,-40])L(-110,y,0,110,y,0,'#38bdf8',2.5);if(U<.5){const x=k('-170@0,130@.5');B(x,6,-20,40,18,24,'#ef4444','rgba(239,68,68,.35)')}const sd=k('0@0,0@.1,-40@.8,-40@.92,0@1');B(-108,-60,-58,216,20+40+sd,116,'#a16207','rgba(161,98,7,.2)',true);Ex3(L,B,-5,-40+sd,0,{s:.7,boom:.35+.25*Math.sin(animTime*5),arm:-1.6,bk:-1});W3(L,90,6,45,{s:.75,pose:'signal',dir:-1});if(on(.6,.95))L(-110,-60+40-36,0,110,-60+40-36,0,'#38bdf8',2.5);T(-110,30,-60,'覆工板依車載設計');break}
+case 'cutcover':{gnd();for(const y of[-20,-40])L(-110,y,0,110,y,0,'#38bdf8',2.5);const sd=k('0@0,0@.1,-40@.8,-40@.92,0@1');B(-108,-60,-58,216,20+40+sd,116,'#a16207','rgba(161,98,7,.2)',true);Ex3(L,B,-5,-40+sd,0,{s:.7,boom:.35+.25*Math.sin(animTime*5),arm:-1.6,bk:-1});B(-110,0,-60,220,6,120,'#facc15','rgba(250,204,21,.25)');if(U<.5)Tk3(L,k('-150@0,150@.5'),6,-20,{t:'car',c:'#ef4444',s:1.05,mv:1});W3(L,90,6,45,{s:.75,pose:'signal',dir:-1});if(on(.6,.95))L(-110,-60+40-36,0,110,-60+40-36,0,'#38bdf8',2.5);T(-110,30,-60,'覆工板依車載設計');break}
 case 'freeze':{gnd();B(-140,-50,-20,60,40,40,'#cbd5e1','rgba(203,213,225,.15)');B(80,-50,-20,60,40,40,'#cbd5e1','rgba(203,213,225,.15)');const f=k('.15@0,.15@.03,1@.5,1@.92,.15@1');B(-80,-30-25*f,-30*f,160,50*f,60*f,'#7dd3fc','rgba(125,211,252,.35)');const pw=k('0@0,0@.62,120@.9,120@.92,0@1');if(pw>1)B(-60,-42,-10,pw,24,20,'#facc15','rgba(7,13,23,.8)');if(on(.48,.62))T(-80,15,-30,'測溫達設計厚度 ✔','#22c55e');W3(L,-20,0,45,{s:.75,pose:'kneel',dir:1});T(-80,5,-30,'凍結壁測溫確認');break}
-case 'rwall':{L(-150,100,-60,0,0,-60,'#b45309',2);L(-150,100,60,0,0,60,'#b45309',2);B(0,0,-60,12,70,120,'#cbd5e1','rgba(203,213,225,.06)',true);const wh=k('0@0,0@.05,70@.5,70@.92,0@1');if(wh>1)B(0,0,-60,12,wh,120,'#cbd5e1','rgba(203,213,225,.35)');L(12,50,0,60,0,0,'#facc15',2.5);const x=k('-140@0,-140@.5,-80@.65,-80@.75,-140@.9,-140@1');B(x,100-(x+150)*100/150,-15,30,14,30,'#fb923c','rgba(251,146,60,.3)');if(on(.66,.88)){const r=k('-60@.66,-8@.78,-8@.88');B(r,Math.max(4,-r*100/150*0.66+4),-5,8,8,8,'#b45309','rgba(180,83,9,.8)')}W3(L,45,0,35,{s:.75,pose:'signal',dir:-1});T(15,80,-60,'擋土牆＋斜撐');break}
-case 'dive':{wat();B(-130,0,-30,80,14,60,'#38bdf8','rgba(56,189,248,.3)');const y=k('0@0,0@.05,-34@.4,-34@.7,-18@.78,-18@.86,0@.95,0@1');Dv3(L,B,30,y,10,{s:1,dir:1,hose:[-90,0,0]});W3(L,-110,14,-10,{s:.9,pose:'stand'});T(30,y+26,10,'潛水人員','#fb923c');if(on(.76,.88))T(20,y+10,10,'減壓停留','#facc15');B(70,-40,-30,40,40,60,'#cbd5e1','rgba(203,213,225,.2)');T(-130,25,-30,'水面監視＋供氣','#facc15');break}
+case 'rwall':{L(-150,100,-60,0,0,-60,'#b45309',2);L(-150,100,60,0,0,60,'#b45309',2);B(0,0,-60,12,70,120,'#cbd5e1','rgba(203,213,225,.06)',true);const wh=k('0@0,0@.05,70@.5,70@.92,0@1');if(wh>1)B(0,0,-60,12,wh,120,'#cbd5e1','rgba(203,213,225,.35)');L(12,50,0,60,0,0,'#facc15',2.5);const x=k('-140@0,-140@.5,-80@.65,-80@.75,-140@.9,-140@1');Ex3(L,B,x+14,102-(x+164)*100/150,0,{s:.7,boom:.5,arm:-1.7,bk:-1.1});if(on(.66,.88)){const r=k('-60@.66,-8@.78,-8@.88');B(r,Math.max(4,-r*100/150*0.66+4),-5,8,8,8,'#b45309','rgba(180,83,9,.8)')}W3(L,45,0,35,{s:.75,pose:'signal',dir:-1});T(15,80,-60,'擋土牆＋斜撐');break}
+case 'dive':{wat();Bt3(L,-90,0,0,{s:1.15});const y=k('0@0,0@.05,-34@.4,-34@.7,-18@.78,-18@.86,0@.95,0@1');Dv3(L,B,30,y,10,{s:1,dir:1,hose:[-90,0,0]});W3(L,-78,12.6,4,{s:.8,pose:'stand'});T(30,y+26,10,'潛水人員','#fb923c');if(on(.76,.88))T(20,y+10,10,'減壓停留','#facc15');B(70,-40,-30,40,40,60,'#cbd5e1','rgba(203,213,225,.2)');T(-130,25,-30,'水面監視＋供氣','#facc15');break}
 case 'mep':{B(-130,0,-80,260,120,160,'#7dd3fc','rgba(56,189,248,.04)',true);for(const [z,c] of[[-30,'#38bdf8'],[0,'#22c55e'],[30,'#facc15']])L(-130,105,z,130,105,z,c,4);const x=k('-110@0,-110@.05,-20@.3,-20@1');B(x,0,-20,40,60,30,'#facc15','rgba(250,204,21,.15)');const py=k('62@0,62@.48,98@.75,98@.9,62@.95,62@1');if(on(.46,.95))B(x-20,py,-35,80,5,6,'#94a3b8','rgba(148,163,184,.6)');W3(L,x+18,60,-5,{s:.7,pose:'work',dir:1});T(-130,112,-30,'管線吊架');break}
 case 'pt':{B(-120,30,-20,200,30,40,'#cbd5e1','rgba(203,213,225,.25)');L(-115,40,0,75,40,0,'#facc15',2.5,true);const jx=k('0@0,0@.1,14@.65,14@.75,0@.92,0@1');L(75,42,0,80+jx,42,0,'#facc15',2.5);B(80+jx,30,-12,24,24,24,'#fb923c','rgba(251,146,60,.35)');B(125,0,-30,4,80,60,'#22c55e','rgba(34,197,94,.2)');if(on(.1,.75))B(108,25,-25,40,35,50,'#ef4444','rgba(239,68,68,.3)',true);W3(L,90,0,38,{s:.75,pose:'work',dir:-1});T(90,70,0,'後方禁止站人','#ef4444');break}
 case 'weld':{B(-100,60,-10,200,8,20,'#38bdf8','rgba(56,189,248,.3)');const wx=k('-35@0,35@.9,-35@1'),s=Math.abs(Math.sin(animTime*14));B(wx-4,52,-4,8*s+2,8*s+2,8*s+2,'#fb923c','rgba(251,146,60,.7)');const dy=52-((animTime*90)%50);B(wx,dy,0,3,3,3,'#facc15','rgba(250,204,21,.9)');B(-40,0,-30,80,2,60,'#22c55e','rgba(34,197,94,.25)');W3(L,wx-10,68,-6,{s:.8,pose:'kneel',dir:1});B(90,0,20,10,50,10,'#fb923c','rgba(251,146,60,.4)');T(-40,10,-30,'防火毯','#22c55e');break}
@@ -2326,8 +2407,8 @@ case 'tunnel':{gnd();for(let x=-140;x<0;x+=30)B(x,-50,-30,28,60,60,'#cbd5e1','rg
 case 'shaft':{gnd();B(-30,-60,-30,60,62,60,'#7dd3fc','rgba(56,189,248,.12)',false,2);B(-36,2,-36,72,14,72,'#22c55e','rgba(34,197,94,.04)',true);const y=k('-55@0,-55@.15,40@.45,40@.6,-55@.9,-55@1');L(0,90,0,0,y+16,0,'#facc15',2);B(-10,y,-10,20,16,20,'#facc15',U<.5||U>.9?'rgba(161,98,7,.7)':'rgba(250,204,21,.35)');W3(L,on(.12,.92)?-24:9,-60,14,{pose:on(.12,.92)?'stand':'work',dir:1});T(-36,22,-36,'井口護欄','#22c55e');break}
 case 'lining':{B(-140,-40,-40,280,80,80,'#7dd3fc','rgba(56,189,248,.06)',true);const x=k('-110@0,-110@.05,-40@.3,-40@.92,-110@1');B(x,-38,-34,70,70,68,'#facc15','rgba(250,204,21,.18)',false,2);if(on(.35,.95))B(x,32,-38,70*Math.min(1,(U-.35)/.5),5,76,'#94a3b8','rgba(148,163,184,.5)');W3(L,x-15,-38,20,{s:.6,pose:'walk',dir:1});T(x,48,-34,U<.32?'移動中：前方淨空':'澆置襯砌');break}
 case 'solar':{for(const z of[-60,60])B(-100,0,z-4,8,70,8,'#38bdf8','rgba(56,189,248,.3)');L(-110,70,-70,0,100,-70,'#7dd3fc',2.5);L(110,70,-70,0,100,-70,'#7dd3fc',2.5);L(-110,70,70,0,100,70,'#7dd3fc',2.5);L(110,70,70,0,100,70,'#7dd3fc',2.5);for(let i=0;i<3;i++)if(U>.3+i*.25&&U<.95)B(20+i*28,90-i*7,-40,24,3,80,'#1e3a8a','rgba(30,58,138,.6)');const wx=k('10@0,10@.05,90@.85,90@1');if(on(.05,.92)){W3(L,wx,96-(wx-10)*.25,-55,{s:.8,pose:'walk',dir:1,harness:[0,108,-70]})}B(-60,82,-20,30,3,40,'#ef4444','rgba(239,68,68,.4)');B(-95,65,-60,190,2,120,'#22c55e','rgba(34,197,94,.12)',true);T(-70,95,-20,'採光罩踏穿','#ef4444');break}
-case 'offshore':{wat();for(const x of[-20,20])for(const z of[-20,20])L(x,-40,z,x*.6,60,z*.6,'#facc15',2.5);B(-20,60,-20,40,8,40,'#38bdf8','rgba(56,189,248,.3)');B(-5,68,-5,10,70,10,'#cbd5e1','rgba(203,213,225,.3)');const y=Math.sin(animTime*3)*4;B(-140,y,-20,60,12,40,'#38bdf8','rgba(56,189,248,.3)');const ly=k('130@0,130@.1,72@.5,72@.7,130@.95,130@1');L(60,170,0,60,ly+10,0,'#facc15',2);if(on(.05,.72))B(50,ly-6,-6,20,16,12,'#fb923c','rgba(251,146,60,.4)');const px=k('-110@0,-110@.4,-30@.55,-30@.9,-110@.95,-110@1');W3(L,px+3,on(.4,.9)&&U>.55?68:y+12,-1,{s:.8,pose:on(.4,.55)?'climb':'walk',dir:1,vest:'#f97316'});T(-140,20,-20,'人員轉乘');break}
-case 'hdd':{gnd();B(-140,0,-15,40,16,30,'#38bdf8','rgba(56,189,248,.3)');let px=-100,py=0;for(let i=1;i<=20;i++){const x=-100+i*10,y=-Math.sin(i/20*Math.PI)*50;const pr=k('0@0,1@.5,1@1'),pb=k('0@0,0@.58,1@.92,1@.95,0@1');L(px,py,0,x,y,0,1-i/20<pb?'#22c55e':(i/20<pr?'#facc15':'rgba(250,204,21,.25)'),1-i/20<pb?5:3);px=x;py=y}W3(L,-118,0,30,{s:.75,pose:'stand',dir:1});W3(L,100,0,25,{s:.75,pose:'signal',dir:-1});L(-60,-35,-40,60,-35,40,'#ef4444',3,true);T(-60,-30,-40,'既有管線','#ef4444');break}
+case 'offshore':{wat();for(const x of[-20,20])for(const z of[-20,20])L(x,-40,z,x*.6,60,z*.6,'#facc15',2.5);B(-20,60,-20,40,8,40,'#38bdf8','rgba(56,189,248,.3)');B(-5,68,-5,10,70,10,'#cbd5e1','rgba(203,213,225,.3)');const y=Math.sin(animTime*3)*4;Bt3(L,-105,y,0,{s:1});Bt3(L,118,y*.5,0,{s:1.05,yaw:Math.PI,c:'#fb923c'});{const m=Mk3(L);m.at(112,11+y*.5,0,1,0).box(-7,0,-7,14,14,14,'#facc15');Bm3(m,[112,24+y*.5,0],[60,172,0],7,3.4,5,'#facc15');m.end()}const ly=k('130@0,130@.1,72@.5,72@.7,130@.95,130@1');L(60,170,0,60,ly+10,0,'#facc15',2);if(on(.05,.72))B(50,ly-6,-6,20,16,12,'#fb923c','rgba(251,146,60,.4)');const px=k('-110@0,-110@.4,-30@.55,-30@.9,-110@.95,-110@1');W3(L,px+14*(U<.4||U>.95?1:0)+3,on(.4,.9)&&U>.55?68:y+11.5,-1,{s:.8,pose:on(.4,.55)?'climb':'walk',dir:1,vest:'#f97316'});T(-140,20,-20,'人員轉乘');break}
+case 'hdd':{gnd();{const m=Mk3(L).at(-122,0,0,.95,0);m.track(-26,14,8,-13,-6).track(-26,14,8,6,13).box(-28,8.2,-10,20,13,20,'#38bdf8');m.beam([-24,33],[24,3],5,5,-3,3,'#facc15');m.beam([-16,31],[-6,25],9,9,-4,4,'#fb923c');m.end()}let px=-100,py=0;for(let i=1;i<=20;i++){const x=-100+i*10,y=-Math.sin(i/20*Math.PI)*50;const pr=k('0@0,1@.5,1@1'),pb=k('0@0,0@.58,1@.92,1@.95,0@1');L(px,py,0,x,y,0,1-i/20<pb?'#22c55e':(i/20<pr?'#facc15':'rgba(250,204,21,.25)'),1-i/20<pb?5:3);px=x;py=y}W3(L,-118,0,30,{s:.75,pose:'stand',dir:1});W3(L,100,0,25,{s:.75,pose:'signal',dir:-1});L(-60,-35,-40,60,-35,40,'#ef4444',3,true);T(-60,-30,-40,'既有管線','#ef4444');break}
 }}
 
 M.forEach(m=>byId[m.id]=m);
@@ -3031,6 +3112,8 @@ let isoCanvas, isoCtx;
           isoCtx.fillStyle=`rgba(${c},${.12+.12*pulse})`;isoCtx.fill();isoCtx.strokeStyle=`rgba(${c},.95)`;isoCtx.lineWidth=2;isoCtx.setLineDash([6,4]);isoCtx.stroke();isoCtx.restore()}
         const p=proj(o.p[0],o.p[1],o.p[2]),b=bs[i];if(!b)return;
         const x=Math.min(w-18,Math.max(18,p.x)),y=Math.min(h-18,Math.max(18,p.y));b.style.left=x+'px';b.style.top=y+'px';if(i===hzi){const l=box.querySelector('.hbl');if(l){l.style.left=x+'px';l.style.top=y+'px';l.classList.toggle('lft',x>w*.62)}}})}
+    /* 各工法立體圖的 [放大倍率, 垂直中心]：依實際畫面範圍算出，讓機具盡量填滿畫面 */
+    const ZM = {"dwall":[1.01,0.396],"pile":[1.04,0.401],"sheet":[1,0.524],"strut":[1.13,0.398],"topdown":[1.13,0.425],"jsp":[1.12,0.37],"trench":[1.25,0.677],"shield":[1.08,0.45],"jack":[1.24,0.36],"natm":[1.1,0.543],"scaf":[1.44,0.847],"form":[1.18,0.63],"sysform":[1.44,0.729],"bldg":[1.3,0.681],"steel":[1.12,0.756],"pc":[1.04,0.681],"curtain":[1.18,0.686],"mss":[1.4,0.593],"falsework":[1.2,0.663],"cant":[1.49,0.751],"girder":[1.2,0.753],"tower":[1.5,0.7],"mobile":[1.16,0.756],"demo":[1.42,0.718],"slope":[1.25,0.764],"rebar":[1.23,0.621],"pour":[1.14,0.713],"ilm":[1.39,0.627],"caisson":[1.25,0.36],"roof":[1.45,0.663],"exc":[1.5,0.488],"deck":[1.13,0.487],"bailey":[1.23,0.509],"power":[1.5,0.662],"hoist":[1.5,0.86],"traffic":[1.5,0.521],"gondola":[1.5,0.86],"awp":[1.3,0.835],"ladder":[1.38,0.86],"facade":[1.45,0.86],"interior":[1.17,0.685],"anchor":[1.35,0.393],"coffer":[1.43,0.425],"cutcover":[1.33,0.401],"freeze":[1.35,0.393],"rwall":[1.5,0.816],"pier":[1.2,0.518],"dive":[1.43,0.425],"paving":[1.5,0.521],"mep":[1.17,0.685],"pt":[1.5,0.603],"weld":[1.5,0.622],"tbm":[1.35,0.393],"shaft":[1.35,0.393],"lining":[1.43,0.5],"solar":[1.5,0.78],"offshore":[1.19,0.521],"hdd":[1.32,0.405]};
     function render3DLoop() {
       if (isAnimPlaying && !document.hidden) {
         animTime += 0.025;
@@ -3045,9 +3128,9 @@ let isoCanvas, isoCtx;
         const yaw = userYawOffset + (is3DOrbitEnabled && isAnimPlaying ? Math.sin(animTime * 0.5) * 0.22 : 0);
         const cosY = Math.cos(yaw);
         const sinY = Math.sin(yaw);
-        const scale = Math.min(w / 620, h / 380);
+        const zm = ZM[cur] || [1, .56], scale = Math.min(w / 620, h / 380) * zm[0];
         const cx = w * 0.5;
-        const cy = h * 0.56;
+        const cy = h * zm[1];
 
         // 3D Isometric Projection Helper
         const proj = (x, y, z) => {
@@ -3124,13 +3207,24 @@ let isoCanvas, isoCtx;
           isoCtx.restore();
         };
 
+        // 實體機具：填色面與視線方向
+        drawLine3D.vd = [cosY + sinY, 0.84, cosY - sinY];
+        drawLine3D.fc = (ps, fill, st, lw) => {
+          isoCtx.beginPath();
+          ps.forEach((p, i) => { const q = proj(p[0], p[1], p[2]); i ? isoCtx.lineTo(q.x, q.y) : isoCtx.moveTo(q.x, q.y); });
+          if (fill) { isoCtx.closePath(); isoCtx.fillStyle = fill; isoCtx.fill(); }
+          if (st) { isoCtx.strokeStyle = st; isoCtx.lineWidth = lw || 1.2; isoCtx.lineJoin = 'round'; isoCtx.stroke(); }
+        };
+
         // Draw 3D Label Helper
         const drawLabel3D = (x, y, z, text, color = '#facc15') => {
           const p = proj(x, y, z);
           isoCtx.save();
           isoCtx.font = `bold ${Math.max(10, Math.round(11 * scale))}px "Noto Sans TC", sans-serif`;
+          isoCtx.lineWidth = 3; isoCtx.lineJoin = 'round'; isoCtx.strokeStyle = 'rgba(8,16,30,.85)'; const on = p.x > -20 && p.x < w && p.y > -30 && p.y < h + 10, lx = on ? Math.max(4, Math.min(p.x + 4, w - isoCtx.measureText(text).width - 6)) : p.x + 4, ly = on ? Math.max(16, Math.min(p.y - 4, h - 6)) : p.y - 4;
+          isoCtx.strokeText(text, lx, ly);
           isoCtx.fillStyle = color;
-          isoCtx.fillText(text, p.x + 4, p.y - 4);
+          isoCtx.fillText(text, lx, ly);
           isoCtx.restore();
         };
 
@@ -3150,24 +3244,25 @@ let isoCanvas, isoCtx;
             // Soil block & deep trench
             drawBox3D(-150, -110, -90, 300, 110, 180, 'rgba(180, 83, 9, 0.5)', 'rgba(146, 64, 14, 0.08)', true);
             // Guide walls
+            Cr3(drawLine3D, -62, 0, -78, { s: .62, tip: [-30, 118, 0], track: 0 }); Cr3(drawLine3D, 58, 0, -78, { s: .62, tip: [40, 142, 0], track: 0, c: '#facc15' });
             drawBox3D(-80, 0, -32, 160, 12, 10, '#cbd5e1', 'rgba(203, 213, 225, 0.2)');
             drawBox3D(-80, 0, 22, 160, 12, 10, '#cbd5e1', 'rgba(203, 213, 225, 0.2)');
             // Slurry trench
             drawBox3D(-75, -100, -22, 150, 100 + k('0@0,0@.12,4@.2,4@.26,0@.36,0@.55,8@.85,8@.9,0@1'), 44, '#38bdf8', 'rgba(56, 189, 248, 0.16)');
             drawBox3D(-140, 0, 40, 34, k('4@0,4@.42,16@.5,16@.95,4@1'), 34, '#a16207', 'rgba(161,98,7,0.35)');
-            drawLabel3D(-75, 18, -35, 'RC導溝與安全護欄');
+            drawLabel3D(30, 14, 34, 'RC導溝與安全護欄');
             // Animated Grab Bucket descending into trench
             const grabY = k('25@0,25@.04,-85@.18,-85@.24,25@.4,25@1');
-            drawLine3D(-30, 115, 0, -30, grabY + 25, 0, '#facc15', 2);
+            drawLine3D(-30, 118, 0, -30, grabY + 25, 0, '#facc15', 2);
             drawBox3D(-42, grabY, -14, 24, 25, 28, '#facc15', kOn(U,.23,.44) ? 'rgba(161,98,7,0.7)' : 'rgba(250, 204, 21, 0.25)', false, 2);
             drawLabel3D(-42, grabY + 30, 0, '抓斗挖掘');
             // Animated 3D Rebar Cage lowering
             const cageY = k('40@0,40@.48,-95@.85,-95@.9,40@1');
-            drawLine3D(40, 140, 0, 40, cageY + 85, 0, '#fb923c', 2);
+            drawLine3D(40, 142, 0, 40, cageY + 85, 0, '#fb923c', 2);
             drawBox3D(20, cageY, -16, 40, 85, 32, '#fb923c', 'rgba(251, 146, 60, 0.18)', false, 2);
             drawLine3D(40, cageY, 0, 40, cageY + 85, 0, '#fb923c', 1.2);
             drawLabel3D(62, cageY + 45, 0, '3D鋼筋籠吊放', '#fb923c');
-            W3(drawLine3D, -70, 12, -27, { s: .7, pose: 'stand', dir: 1 }); W3(drawLine3D, 110, 0, -60, { s: .75, pose: 'signal', dir: -1 });
+            W3(drawLine3D, -70, 12, -27, { s: .7, pose: 'stand', dir: 1 }); W3(drawLine3D, 118, 0, -45, { s: .75, pose: 'signal', dir: -1 });
             break;
           }
           case 'bored-pile': {
@@ -3175,8 +3270,7 @@ let isoCanvas, isoCtx;
             // Steel Plate on Ground
             drawBox3D(-130, 0, -45, 85, 4, 90, '#facc15', 'rgba(250,204,21,0.2)');
             // Crawler Crane Base & Boom
-            drawBox3D(-115, 4, -28, 55, 22, 56, '#38bdf8', 'rgba(56,189,248,0.2)');
-            drawLine3D(-70, 26, 0, 0, 130, 0, '#7dd3fc', 3);
+            Cr3(drawLine3D, -88, 4, 0, { s: .85, tip: [0, 130, 0] });
             // All-casing oscillator & steel casing pipe
             drawBox3D(-30, 0, -30, 60, 18, 60, '#facc15', 'rgba(250,204,21,0.18)');
             const cs = k('0@0,0@.16,10@.2,10@.56,20@.6,20@.95,0@1'), ca = U * 50;
@@ -3258,7 +3352,7 @@ let isoCanvas, isoCtx;
               drawLine3D(rx, 25, 20, rx, 52, 32, '#facc15', 1.8);
             }
             // Shotcrete Sprayer Robot
-            drawBox3D(10, -38, -14, 38, 18, 28, '#38bdf8', 'rgba(56,189,248,0.25)');
+            Tk3(drawLine3D, 28, -40, 0, { t: 'spray', s: .95 });
             const na = k('0@0,0@.2,-1@.35,1@.5,-1@.65,1@.8,0@.88,0@1');
             const tipX = 75, tipY = 18, tipZ = na * 20;
             drawLine3D(42, -22, 0, tipX, tipY, tipZ, '#38bdf8', 3);
@@ -3278,12 +3372,12 @@ let isoCanvas, isoCtx;
             // Grout Column
             drawBox3D(-22, -95, -22, 44, 95, 44, '#38bdf8', 'rgba(56,189,248,0.04)', true);
             // Drilling Rig & Rotating Jet
-            drawBox3D(-12, 0, -12, 24, 75, 24, '#cbd5e1', 'rgba(203,213,225,0.15)');
             const jetY = k('-85@0,-85@.08,-10@.9,-10@.95,-85@1');
+            Dr3(drawLine3D, -5, 0, 0, { s: 1, yaw: Math.PI, h: 88, hd: 20 + (jetY + 85) * .7 });
             drawBox3D(-22, -95, -22, 44, jetY + 95, 44, '#38bdf8', 'rgba(56,189,248,0.4)');
-            drawLine3D(0, 75, 0, 0, jetY, 0, '#facc15', 3);
+            drawLine3D(0, 80, 0, 0, jetY, 0, '#facc15', 3);
             drawLine3D(-24 * Math.cos(animTime * 4), jetY, -24 * Math.sin(animTime * 4), 24 * Math.cos(animTime * 4), jetY, 24 * Math.sin(animTime * 4), '#38bdf8', 3);
-            W3(drawLine3D, -60, 0, 45, { s: .75, pose: 'stand', dir: 1 }); W3(drawLine3D, 26, 0, 30, { s: .75, pose: 'work', dir: -1 });
+            W3(drawLine3D, -60, 0, 45, { s: .75, pose: 'stand', dir: 1 }); W3(drawLine3D, 24, 0, 34, { s: .75, pose: 'work', dir: -1 });
             drawLabel3D(28, jetY + 10, 0, '高壓旋轉噴射固化樁');
             break;
           }
@@ -3338,22 +3432,19 @@ let isoCanvas, isoCtx;
             drawLine3D(-150, 115, -65, 40, 115, -65, '#ef4444', 2, true);
             drawLabel3D(-145, 132, -65, '⚡ 高壓架空電線警戒區', '#ef4444');
             // Concrete Pump Truck
-            drawBox3D(-135, 0, -22, 75, 22, 44, '#38bdf8', 'rgba(56,189,248,0.22)');
+            Tk3(drawLine3D, -92, 0, 0, { t: 'pump', s: 1 }); Tk3(drawLine3D, -132, 0, 64, { t: 'mixer', s: .95, yaw: Math.PI / 2 });
             // Outriggers
-            drawLine3D(-130, 5, -22, -142, 0, -36, '#facc15', 2.5);
-            drawLine3D(-130, 5, 22, -142, 0, 36, '#facc15', 2.5);
             // Articulated Boom
             const hoseX = k('22@0,22@.05,130@.85,130@.95,22@1');
             const hoseZ = Math.sin(animTime * 3) * 6;
-            drawLine3D(-85, 22, 0, -35, 102, -15, '#7dd3fc', 3);
-            drawLine3D(-35, 102, -15, hoseX, 88, hoseZ, '#7dd3fc', 3);
-            drawLine3D(hoseX, 88, hoseZ, hoseX, 55, hoseZ, '#facc15', 2.5);
+            { const m = Mk3(drawLine3D), p0 = [-85.5, 24, 0], p1 = [-52, 118, -9], p2 = [(hoseX - 52) / 2, 120, -5], p3 = [hoseX, 92, hoseZ]; Bm3(m, p0, p1, 6, 5, 5, '#fb923c'); Bm3(m, p1, p2, 4.6, 4, 4, '#fb923c'); Bm3(m, p2, p3, 3.6, 3, 3, '#fb923c'); drawLine3D.boom = () => { m.end(); drawLine3D(hoseX, 92, hoseZ, hoseX, 58, hoseZ, '#e2e8f0', 3.4); }; }
             // Building Slab
             drawBox3D(15, 45, -55, 125, 10, 110, '#cbd5e1', 'rgba(203,213,225,0.22)');
             if (U > .05 && U < .95) drawBox3D(15, 55, -55, hoseX - 10, 5, 110, '#94a3b8', 'rgba(148,163,184,0.55)');
             drawBox3D(20, 0, -50, 115, 45, 100, '#38bdf8', 'rgba(56,189,248,0.06)', true);
+            drawLine3D.boom();
             if (U > .05 && U < .95) { const wx = Math.max(20, hoseX - 14); W3(drawLine3D, wx, 60, hoseZ + 2, { s: .75, pose: 'work', dir: 1 }); drawLine3D(wx + 10.8, 81, hoseZ + .9, hoseX, 76, hoseZ, '#fde68a', 1.6); }
-            W3(drawLine3D, -150, 0, 45, { s: .75, pose: 'signal', dir: 1 });
+            W3(drawLine3D, -88, 0, 62, { s: .75, pose: 'signal', dir: -1 });
             break;
           }
           case 'steel-erection': {
@@ -3495,7 +3586,6 @@ let isoCanvas, isoCtx;
           }
           case 'tower-crane': {
             // Mast Tower
-            drawBox3D(-15, 0, -15, 30, 125, 30, '#38bdf8', 'rgba(56,189,248,0.16)');
             // Hydraulic Climbing Cage
             const cageH = 62;
             drawBox3D(-21, cageH, -21, 42, 26, 42, '#facc15', 'rgba(250,204,21,0.25)', false, 2);
@@ -3505,8 +3595,7 @@ let isoCanvas, isoCtx;
             const jz = Math.sin(jibAngle) * 125;
             const cxj = -Math.cos(jibAngle) * 55;
             const czj = -Math.sin(jibAngle) * 55;
-            drawLine3D(cxj, 125, czj, jx, 125, jz, '#7dd3fc', 3.5);
-            drawBox3D(cxj - 10, 115, czj - 10, 20, 10, 20, '#cbd5e1', 'rgba(203,213,225,0.3)');
+            Tw3(drawLine3D, 125, jibAngle, 125, 55);
             // Hoist Cable & Load
             const rr = k('.85@0,.85@.3,.55@.55,.55@.85,.85@1'), loadY = k('0@0,0@.05,90@.3,90@.55,30@.8,30@1');
             const hookY = k('0@0,0@.05,90@.3,90@.55,30@.8,30@.84,100@.92,100@.96,0@1');
@@ -3585,12 +3674,12 @@ function peQs(m){
   {...base,t:`某工地進行「${nm}」作業時發生${h0[0]}災害，請分析可能之直接原因、間接原因（不安全狀況、不安全行為）與基本原因，並提出防止再發生對策。`,pts:[['直接原因：說明能量或危害如何傷到人（如'+h0[1].slice(0,30)+'）',5],['間接原因－不安全狀況：防護設施、機具或環境的缺失',5],['間接原因－不安全行為：人員未依程序作業、進入危險區域等',4],['基本原因：管理缺失（施工計畫、作業主管、自動檢查、教育訓練、承攬管理）',5],['防止再發生對策：對應各層原因，依消除、工程、管理、防護順序提出',6]],ref:`【直接原因】${h0[0]}：${h0[1]}。\n【間接原因】不安全狀況：未落實下列防護（${k.slice(0,3).join('；')||'防護設施不足'}）；不安全行為：未依標準作業程序施工、未經許可進入危險區域、未使用防護具。\n【基本原因】施工計畫或安全評估未涵蓋此危害、作業主管未在場指揮、作業前檢點與自動檢查不落實、教育訓練與危害告知不足、原事業單位對承攬人的協議組織與巡視不足。\n【防止再發生對策】\n${k.length?L(k):'依施工計畫設置防護設施'}\n並修訂施工計畫與標準作業程序、加強作業主管職責與教育訓練、落實承攬管理。\n【相關法規】\n${law.join('\n')}`}
  ];
 }
-function peBox(m){const qs=peQs(m);return `<div class="pebox" style="margin:10px 0;padding:10px 12px;border:2px dashed #7a3cd6;border-radius:12px;background:rgba(122,60,214,.06)"><small class="note">工業安全／職業衛生技師申論常見問法，點一下直接寫、AI 批改。</small><ol style="margin:6px 0;padding-left:20px">${qs.map((q,i)=>`<li style="margin:4px 0">${q.t}<br><a class="btn" style="margin-top:4px;display:inline-block" href="${peHref(q)}" onclick="peGc('method-${m.id}-${i+1}')">✏️ 直接練習（AI 批改）</a></li>`).join('')}</ol><small class="note">依本工法內容自動出題，非考選部原題；練習頁會附上相關歷屆原題。</small></div>`}
+function peBox(m){const qs=peQs(m);return `<div class="pebox" style="margin:10px 0;padding:10px 12px;border:2px dashed #7a3cd6;border-radius:12px;background:rgba(122,60,214,.06)"><small class="note">工業安全／職業衛生技師申論常見問法，點一下直接寫、AI 批改。</small><ol style="margin:6px 0;padding-left:20px">${qs.map((q,i)=>`<li style="margin:4px 0">${q.t}<br><a class="btn" style="margin-top:4px" href="${peHref(q)}" onclick="peGc('method-${m.id}-${i+1}')">✏️ 直接練習（AI 批改）</a></li>`).join('')}</ol><small class="note">依本工法內容自動出題，非考選部原題；練習頁會附上相關歷屆原題。</small></div>`}
 function sel(id){const m=byId[id];if(!m)return;cur=id;hzi=0;const g=GM[m.g];activeMethodId=g?g.id:'';visited.add(id);saveP();
 $('#wtags').innerHTML=tags(m);$('#wtitle').textContent=m.n;$('#wsub').textContent=g?g.title+'｜'+g.subtitle:m.s;
 stepNames=(g?g.sop.map(x=>x.replace(/^\d+\.\s*/,'')):m.st);stepN=stepNames.length;stepI=-1;stepShown=-2;$('#sall').setAttribute('aria-pressed','true');$('#stepbar').classList.toggle('hidden',!g||!stepN);$('#wsteps').innerHTML=`<ol class="steps">${stepNames.map((s,i)=>`<li data-si="${i}" tabindex="0">${s}</li>`).join('')}</ol>`;
 const cs=m.cs.map(c=>C.find(x=>x.id===c)).filter(Boolean);
-$('#wvid').href=yt(m.v||m.n+' 施工');try{drawQC(m)}catch(e){}try{drawN21(m)}catch(e){}$('#wvacc').href=yt(m.n+' 事故');$('#wmore').innerHTML=`<p>${m.s}</p>${m.d?`<p class="note">📋 丁類門檻參考：${m.d}</p>`:''}<b>危害類型速覽</b><ul class="haz" style="margin:6px 0 10px">${m.h.map(x=>x[0]==='_'?`<li><em>${x[1]}</em></li>`:`<li><em>${hn(x)}</em>${x[1]}</li>`).join('')}</ul>${m.k.length?`<b>重點對策</b><ul class="ctrl">${m.k.map(k=>`<li>${k}</li>`).join('')}</ul>`:''}<b>相關法規</b><ul class="ctrl">${m.law.map(k=>`<li>${k}</li>`).join('')}</ul>${cs.length?`<b>台灣事故案例</b><ul class="ctrl">${cs.map(c=>`<li><b>${c.d}</b> ${c.t}<br><small class="note">💡 ${c.l}</small></li>`).join('')}</ul>`:'<p class="note">目前未收錄此工法的台灣特定案例。</p>'}<div class="row"><a class="btn o" href="${yt(m.v)}" target="_blank" rel="noopener">▶ 看施工影片</a><a class="btn l" href="${yt(m.n+' 事故')}" target="_blank" rel="noopener">搜尋事故影片</a>${cs.length?'<button class="btn" data-go="cases">看事故時間軸</button>':''}</div>`;
+$('#wvid').href=yt(m.v||m.n+' 施工');try{drawQC(m)}catch(e){}try{drawN21(m)}catch(e){}try{drawGlo(m)}catch(e){}$('#wvacc').href=yt(m.n+' 事故');$('#wmore').innerHTML=`<p>${m.s}</p>${m.d?`<p class="note">📋 丁類門檻參考：${m.d}</p>`:''}<b>危害類型速覽</b><ul class="haz" style="margin:6px 0 10px">${m.h.map(x=>x[0]==='_'?`<li><em>${x[1]}</em></li>`:`<li><em>${hn(x)}</em>${x[1]}</li>`).join('')}</ul>${m.k.length?`<b>重點對策</b><ul class="ctrl">${m.k.map(k=>`<li>${k}</li>`).join('')}</ul>`:''}<b>相關法規</b><ul class="ctrl">${m.law.map(k=>`<li>${k}</li>`).join('')}</ul>${cs.length?`<b>台灣事故案例</b><ul class="ctrl">${cs.map(c=>`<li><b>${c.d}</b> ${c.t}<br><small class="note">💡 ${c.l}</small></li>`).join('')}</ul>`:'<p class="note">目前未收錄此工法的台灣特定案例。</p>'}<div class="row"><a class="btn o" href="${yt(m.v)}" target="_blank" rel="noopener">▶ 看施工影片</a><a class="btn l" href="${yt(m.n+' 事故')}" target="_blank" rel="noopener">搜尋事故影片</a>${cs.length?'<button class="btn" data-go="cases">看事故時間軸</button>':''}</div>`;
 $('#wpe').innerHTML=peBox(m);drawQuizW(m);drawStage();drawSpot();drawM();drawTL()}
 function drawStage(){const g=GM[byId[cur].g];$('#snone').classList.toggle('hidden',!!g);$('#s3').classList.toggle('hidden',!g||viewMode!=='3d');$('#s2').classList.toggle('hidden',!g||viewMode!=='2d');
 ['v3d','v2d','vanim','vhot'].forEach(i=>$('#'+i).disabled=!g);
@@ -3606,7 +3695,7 @@ if(!g){$('#spot').innerHTML=`<h4>主要危害與對策</h4><ul class="haz">${m.h
 $('#whz').innerHTML=m.h.map(x=>`<div class="hzc"><b>${hn(x)}</b><p style="margin:4px 0 0">${x[1]}</p></div>`).join('');return}
 const h=g.hazards[hzi];
 $('#spot').innerHTML=`<h4>${h.id}. ${h.type}<span class="sev">風險：${h.severity}</span></h4><p style="margin:0 0 6px;font-size:14.5px"><b style="color:var(--o)">危害情境</b> ${h.scenario}</p><div class="lv l1"><b>工程控制</b>${h.engineering}</div><div class="lv l2"><b>管理控制</b>${h.management}</div><div class="lv l3"><b>個人防護</b>${h.ppe}</div><div class="pills">${g.hazards.map((z,i)=>`<button data-hi="${i}" class="${i===hzi?'on':''}" aria-label="危害 ${z.id}">${z.id}</button>`).join('')}</div>`;
-$('#whz').innerHTML=g.hazards.map((z,i)=>`<div class="hzc${i===hzi?' on':''}" data-hi="${i}"><b>${z.id}. ${z.type}</b><span class="sev">${z.severity}</span><p style="margin:6px 0;font-size:14.5px">${z.scenario}</p><div class="lv l1"><b>工程</b>${z.engineering}</div><div class="lv l2"><b>管理</b>${z.management}</div><div class="lv l3"><b>防護具</b>${z.ppe}</div></div>`).join('')}
+$('#whz').innerHTML=g.hazards.map((z,i)=>`<div class="hzc${i===hzi?' on':''}" data-hi="${i}" tabindex="0" role="button"><b>${z.id}. ${z.type}</b><span class="sev">${z.severity}</span><p style="margin:6px 0;font-size:14.5px">${z.scenario}</p><div class="lv l1"><b>工程</b>${z.engineering}</div><div class="lv l2"><b>管理</b>${z.management}</div><div class="lv l3"><b>防護具</b>${z.ppe}</div></div>`).join('')}
 function pickHz(i){hzi=i;hz3Hover=-1;drawStage();drawSpot()}
 ['#stage','#spot','#whz'].forEach(s=>$(s).addEventListener('click',e=>{const b=e.target.closest('[data-hi]');if(b)pickHz(+b.dataset.hi)}));
 function hoverHz(i){if(i===hz3Hover)return;hz3Hover=i;document.querySelectorAll('#stage [data-hi],#spot [data-hi],#whz [data-hi]').forEach(e=>e.classList.toggle('hov',+e.dataset.hi===i))}
@@ -3676,7 +3765,7 @@ $('#dwhy').innerHTML=w.map(x=>`<li>✅ ${x}</li>`).join('')+miss.map(x=>`<li>❓
 $('#dform').addEventListener('input',judge);$('#dform').addEventListener('change',judge);$('#dform').addEventListener('reset',()=>setTimeout(judge));
 $('#dex').onclick=()=>{$('#dform').reset();['b','ex','fw'].forEach(v=>document.querySelector(`.dty[value="${v}"]`).checked=true);$('#d_h').value=62;$('#d_ed').value=19;$('#d_ea').value=2400;$('#d_fh').value=4.2;$('#d_fa').value=1800;judge()};
 /* 報告書 */
-const KEY='pingan-method-chk';let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const KEY='pingan-method-chk';let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
 const mk=(arr,p)=>arr.map((t,i)=>`<label><input type="checkbox" data-k="${p}${i}" ${saved[p+i]?'checked':''}><span>${t}</span></label>`).join('');
 $('#c1').innerHTML=mk(C1,'a');$('#c2').innerHTML=mk(C2,'b');
 function meters(){const a=$$('#c1 input'),b=$$('#c2 input');$('#m1').style.width=a.filter(x=>x.checked).length/a.length*100+'%';$('#m2').style.width=b.filter(x=>x.checked).length/b.length*100+'%'}
@@ -3749,6 +3838,12 @@ $('#jcsv').onclick=()=>{if(!J.ids.length){$('#jmsg').textContent='請先加入�
  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='JHA_'+(J.info.name||'施工風險評估')+'.csv';document.body.appendChild(a);a.click();a.remove();$('#jmsg').textContent='已送出下載；若沒有出現檔案，代表這個畫面擋下載，請用「複製表格」。'}catch(e){$('#jmsg').textContent='這個畫面不允許下載，請用「複製表格」。'}};
 $('#jclear').onclick=()=>{if($('#jclear').dataset.ok!=='1'){$('#jclear').dataset.ok='1';$('#jclear').textContent='再按一次確認清空';setTimeout(()=>{$('#jclear').dataset.ok='';$('#jclear').textContent='清空重來'},3000);return}J={info:{},ids:[],rows:{}};jSave();$('#jclear').dataset.ok='';$('#jclear').textContent='清空重來';drawJHA()};
 $('#wjha').onclick=()=>{if(!cur)return;jAdd(cur);tab('jha');$('#p-jha').scrollIntoView({behavior:'smooth'})};
+/* 讀回的資料先檢查：工法改名或資料損壞時，整頁仍可使用 */
+{const ob=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},ok=k=>/^[\w-]+$/.test(k),lv=(v,d)=>v>=1&&v<=4?Math.round(v):d;for(const k of['info','rows','order','chk','cnote','cinfo','tbm'])J[k]=ob(J[k]);
+ J.ids=[...new Set(J.ids)].filter(id=>typeof id==='string'&&ok(id)&&byId[id]);
+ for(const k of Object.keys(J.rows)){const r=J.rows[k];if(!ok(k)||!r||typeof r!=='object'){delete J.rows[k];continue}r.s=lv(+r.s,3);r.p=lv(+r.p,3);r.s2=lv(+r.s2,r.s);r.p2=lv(+r.p2,2);for(const f of['cur','add','own','due'])if(typeof r[f]!=='string')r[f]=''}
+ for(const id of Object.keys(J.order)){if(!byId[id]||!Array.isArray(J.order[id])){delete J.order[id];continue}const n=jHz(byId[id]).length;J.order[id]=[...new Set(J.order[id])].filter(k=>typeof k==='string'&&k.startsWith(id+'-')&&(jIsC(k)?J.rows[k]:+k.slice(id.length+1)>=0&&+k.slice(id.length+1)<n))}
+ for(const id of J.ids){const n=jSteps(byId[id]).length;for(const k of J.order[id]||[]){const r=J.rows[k];if(r&&!jIsC(k)&&!(+r.st>=0&&+r.st<n))r.st=0}}}
 if(!J.info.date)J.info.date=new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
 drawJHA();
 /* ===== 施工前檢查表（沿用 JHA 已加入的工法） ===== */
@@ -3773,7 +3868,7 @@ $('#creset').onclick=()=>{if($('#creset').dataset.ok!=='1'){$('#creset').dataset
 function ckTable(){const i=J.info,c=J.cinfo||{},S=ckSum(),M2={ok:'✔ 合格',ng:'✘ 不合格',na:'— 不適用'};let grp='',n=0,h='';
  ckAll().forEach(([k,t,g])=>{if(g!==grp){if(grp)h+='</tbody></table>';grp=g;h+=`<h3>${g==='共通'?'共通項目':esc(g)}</h3><table><colgroup><col style="width:5%"><col style="width:55%"><col style="width:12%"><col style="width:28%"></colgroup><thead><tr><th>#</th><th>檢查項目</th><th>結果</th><th>改善方式／備註</th></tr></thead><tbody>`}n++;h+=`<tr><td>${n}</td><td>${esc(t)}</td><td>${M2[(J.chk||{})[k]]||''}</td><td>${esc((J.cnote||{})[k]||'')}</td></tr>`});
  return `<h2>施工前檢查表</h2><p>工程名稱：${esc(i.name||'')}　作業地點：${esc(i.loc||'')}　日期：${esc(i.date||'')}　時間：${esc(c.time||'')}　天候：${esc(c.wx||'')}</p><p>結果：合格 ${S.ok}、不合格 ${S.ng}、不適用 ${S.na}、未檢 ${S.un}${S.ng?'　※不合格項目改善完成並經確認前，不得開始相關作業':''}</p>${h}</tbody></table><table style="margin-top:10px"><tr><td style="height:46px">檢查人：${esc(c.who||'')}</td><td>作業主管：${esc(c.boss||'')}</td><td>工地主任／職安人員：</td></tr></table>`}
-$('#cprint').onclick=()=>{$('#chkPrint').innerHTML=ckTable();document.body.classList.add('pc');try{window.print()}catch(e){$('#jmsg').textContent='這個畫面不允許列印，請放上 pingan 網站後再列印。'}setTimeout(()=>document.body.classList.remove('pc'),800)};
+$('#cprint').onclick=()=>{$('#chkPrint').innerHTML=ckTable();document.body.classList.add('pc');try{window.print()}catch(e){$('#jmsg').textContent='這個畫面不允許列印，請用瀏覽器打開 pingan 網站再印。'}setTimeout(()=>document.body.classList.remove('pc'),800)};
 {const _dj=drawJHA;drawJHA=function(){_dj();drawCK()}}
 if(!J.cinfo||!J.cinfo.time){J.cinfo=J.cinfo||{};J.cinfo.time=new Date(Date.now()+8*3600e3).toISOString().slice(11,16)}
 drawCK();
@@ -3917,6 +4012,28 @@ let N21H=[];
 $('#n21').addEventListener('input',n21J);$('#n21').addEventListener('change',n21J);$('#dform').addEventListener('input',n21J);$('#dform').addEventListener('change',n21J);$('#dform').addEventListener('reset',()=>setTimeout(n21J));$('#dex').addEventListener('click',()=>setTimeout(n21J));
 $('#n21C').onclick=()=>{const b=$('#n21C'),t='【危險作業評估與通報準備清單】設施規則第 21 條之 3，2027/1/1 施行\n一、本工程要通報的作業\n'+N21H.map((x,i)=>`${i+1}. ${x}`).join('\n')+'\n二、開工前要做完\n□ 依現場環境和工作內容做風險評估\n□ 採取必要的預防措施\n□ 到職安署「危險作業風險評估及通報平台」填報\n□ 存下評估與通報紀錄，保存 3 年\n□ 確認由誰通報：共同作業時，由交付承攬的雇主負責\n三、作業有變更：重新評估、重新通報\n四、查地方政府有沒有更早的通報期限\n整理：https://o4444.github.io/pingan/method/#d4';
  const ok=()=>{b.textContent='✅ 已複製';setTimeout(()=>b.textContent='📋 複製通報準備清單',1800)};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,()=>prompt('請長按複製：',t));else prompt('請長按複製：',t)};
+/* ===== 術語白話（v7.16）：只列出這個工法文字裡有出現的詞 ===== */
+const GLO=[['母索','固定在堅固結構上的繩索，讓安全帶掛上去，人移動時也一直有保護。'],['背負式安全帶','套住肩膀、胸口和大腿的全身式安全帶；萬一墜落，力量會分散到全身。','背負式'],['防墜器','像汽車安全帶，慢慢拉可以伸縮，突然下墜就鎖住。'],['作業主管','受過該項作業訓練，依法要在現場指揮、監督的人。'],['開口','樓板或地面的洞、電梯井口、管道間口；沒有護欄或護蓋就可能踩空。'],['護蓋','蓋住開口的板子，要固定好、能承重，不能一踩就移位。'],['踢腳板','工作臺邊緣底部的擋板，防止工具、材料掉下去砸到人。'],['工作臺','施工架上給人站著工作的平台。'],['壁連座','把施工架和建築物牢牢連在一起的零件；少了它，施工架可能往外倒。'],['交叉拉桿','施工架上的 X 形桿件，讓架子不歪斜。'],['安全網','張在作業處下方或外側的網子，接住掉下來的人或東西。'],
+['澆置','把混凝土倒進模板裡，工地俗稱「灌漿」。'],['灌漿','把混凝土或水泥漿灌進模板、孔洞或地層裡。'],['模板支撐','撐住模板和還沒變硬的混凝土的支柱；垮掉時上面的人會一起掉下來。'],['水平繫條','把一根根支柱橫向連起來的桿件，讓支柱不容易彎掉。'],['挫屈','細長的柱子受壓後突然彎折，常常沒有預兆。'],['可調鋼管支柱','可以調整長度的單根鋼管支撐。'],['預力','先把高強度鋼線拉緊，讓混凝土一直受壓，比較不會裂；鋼線彈開時力量很大。'],['錨碇','把鋼線或構件牢牢固定住的端點。'],['千斤頂','用油壓推、頂或拉重物的機具。'],['預鑄','先在工廠或地面做好，再吊到定位組裝。'],['無收縮水泥','硬了以後不會縮小的水泥砂漿，用來填滿接縫。','無收縮'],['續接器','把兩根鋼筋接成一根的金屬套筒。'],['斜撐','斜著頂住牆、柱或模板的桿件，防止倒下。'],
+['擋土','用牆、鋼板樁或支撐把旁邊的土擋住，不讓它垮進開挖區。'],['圍令','貼著擋土壁橫向裝的鋼梁，把土的壓力平均傳給支撐。'],['水平支撐','橫跨開挖區、頂住兩側擋土壁的鋼梁。'],['中間柱','立在開挖區中間的鋼柱，托住水平支撐。'],['監測','用儀器持續量變形、沉陷和水位；超過警戒值就要停下來處理。'],['止水','擋住地下水，不讓它流進開挖區或隧道。'],['湧砂','地下水帶著砂從底部或縫隙冒出來，會把旁邊的土掏空。'],['管湧','水在土裡沖出像水管一樣的通道，砂土跟著流走。'],['隆起','開挖底部的軟土被旁邊的土重擠壓，往上鼓起來。'],['掏空','土被水帶走，地下變成空洞，表面可能突然塌下去。'],['穩定液','灌進溝槽裡的泥水，用液體壓力頂住兩側土壁。'],['皂土','調成泥水後可以護住土壁的黏土粉。'],['導溝','挖連續壁前先做的兩道矮牆，讓抓斗對準，也防止溝口崩掉。'],['抓斗','吊在鋼索下，像爪子一樣挖土的斗。'],['鋼筋籠','先在地面綁好，再整個吊進去的鋼筋骨架。'],['特密管','伸到泥水底部灌混凝土的長管；管口要一直埋在混凝土裡，才不會混到泥水。'],['套管','壓進地下的鋼管，保護孔壁不塌。'],['逆打','先做上層樓板，再往下一層一層挖、一層一層做。'],['覆工板','鋪在開挖區上方，讓車和人通行的板子。'],['構台','搭在開挖區或水面上，給機具和車輛使用的平台。'],
+['環片','一塊一塊拼成隧道圓形牆壁的弧形塊。'],['發進','潛盾機出發開挖的地方，破鏡時容易湧水。'],['背填','把水泥漿灌進環片和土之間的縫，避免地面下陷。'],['岩栓','打進岩壁的鋼棒，把容易鬆動的岩塊鎖在穩固的岩層上。'],['噴凝土','用高壓空氣把混凝土噴在岩壁上，快速封住開挖面。'],['鋼支保','隧道裡撐住岩壁的拱形鋼架。'],['浮石','看起來還連著，其實已經鬆動、隨時會掉的石塊。'],['抽坍','隧道頂部或開挖面的土石突然大量垮下來。'],['襯砌','隧道最內層的混凝土牆壁。'],['碴','隧道開挖出來的土石。'],['壓氣','用壓縮空氣把地下水擋在外面；人出來時要慢慢減壓。'],['減壓','從高氣壓的地方慢慢回到正常氣壓；太快會得減壓症，也就是潛水夫病。'],['沉箱','像大箱子的基礎，一邊挖底下的土，一邊讓它往下沉。'],
+['頂推','用千斤頂把做好的橋梁一段一段往前推。'],['鼻梁','裝在橋梁最前端的輕型鋼梁，先搭到前面的橋墩。'],['工作車','掛在橋梁前端、會往前移動的施工平台和模板。'],['帷幕牆','掛在大樓外面的玻璃或金屬外牆。'],['採光罩','屋頂透光的塑膠板；看起來能踩，其實一踩就破。'],
+['吊掛','用鋼索、吊帶把東西綁好，再用起重機吊起來。'],['引導繩','綁在吊物上的繩子，人站遠一點拉著控制方向，不用手去扶吊物。'],['指揮手','負責打手勢指揮起重機或車輛的人；現場只聽一個人指揮。'],['額定荷重','起重機在目前的角度和長度下，扣掉吊具後最多能吊的重量。'],['過負荷','吊的東西超過能吊的重量；過負荷防止裝置會發出警報或自動停止。'],['過捲','吊鉤捲得太高，撞到吊桿頂端，鋼索可能被拉斷。'],['撐座','起重機或高空工作車伸出來的腳；要伸到位、墊好鋼板才穩。'],['配重','放在機具另一側的重物，用來保持平衡。'],['迴轉半徑','機具上半部轉一圈會掃到的範圍，人不能站進去。'],
+['局限空間','平常沒有人在裡面工作、進出不方便、空氣又不流通的地方，例如人孔、水箱、涵管。'],['硫化氫','污水、污泥會產生的毒氣；濃度高時反而聞不到臭味。'],['送風','用風機把新鮮空氣送進去；不可以用純氧代替。'],['動火','會產生火花或高溫的作業，例如電焊、切割；要先申請許可。'],['漏電斷路器','偵測到漏電就自動切斷電源的開關。'],['自動電擊防止裝置','裝在交流電焊機上；沒有在焊的時候，自動把電壓降到比較安全的範圍。','自動電擊防止'],['接地','把機具的金屬外殼接到大地；漏電時電流走地線，不走人。'],['上鎖掛牌','維修前先關掉電源或閥門，鎖住並掛牌，避免別人誤開。','上鎖'],['交通維持','施工占用道路時，怎麼改道、放標誌、保護工人和用路人的安排。'],['緩撞','放在工區前面的車或設施；車子撞上來時先吸收衝擊。']];
+function drawGlo(m){const t=JSON.stringify([m.n,m.s,m.h,m.k,m.st,GM[m.g]]),L=GLO.map(g=>[g,t.indexOf(g[2]||g[0])]).filter(x=>x[1]>=0).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);$('#wglo').classList.toggle('hidden',!L.length);$('#wgloN').textContent=`（${L.length} 個）`;$('#wgloB').innerHTML=L.map(g=>`<div><dt>${esc(g[0])}</dt><dd>${esc(g[1])}</dd></div>`).join('')}
+/* ===== 鍵盤操作與焦點（v7.16） ===== */
+{const nav=document.querySelector('nav'),tabs=()=>[...nav.querySelectorAll('[role=tab]')],sync=()=>tabs().forEach(b=>{b.tabIndex=b.getAttribute('aria-selected')==='true'?0:-1});
+ tabs().forEach(b=>{const p=$('#p-'+b.dataset.t);b.id='tab-'+b.dataset.t;b.setAttribute('aria-controls',p.id);p.setAttribute('role','tabpanel');p.setAttribute('aria-labelledby',b.id)});
+ {const _t=tab;tab=function(t){_t(t);sync()}}
+ nav.addEventListener('keydown',e=>{const L=tabs(),i=L.indexOf(document.activeElement);if(i<0||e.altKey||e.ctrlKey||e.metaKey)return;const j={ArrowRight:(i+1)%L.length,ArrowLeft:(i+L.length-1)%L.length,Home:0,End:L.length-1}[e.key];if(j===undefined)return;e.preventDefault();e.stopPropagation();tab(L[j].dataset.t);L[j].focus()});
+ const cv=$('#iso-3d-canvas');cv.tabIndex=0;cv.setAttribute('role','img');cv.setAttribute('aria-label','施工工法立體示意動畫。選取後按左右鍵可以旋轉');
+ cv.addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();e.stopPropagation();userYawOffset+=e.key==='ArrowLeft'?-.12:.12});
+ $('#whz').addEventListener('keydown',e=>{const b=e.target.closest('[data-hi]');if(!b||e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();const i=+b.dataset.hi;pickHz(i);const n=$(`#whz [data-hi="${i}"]`);if(n)n.focus({preventScroll:true})});
+ $('#skip').onclick=e=>{e.preventDefault();const p=document.querySelector('main>section:not(.hidden)');p.tabIndex=-1;p.focus()};
+ /* 表格重畫後，把焦點放回剛才按的地方 */
+ const keep=(box,key)=>$(box).addEventListener('click',e=>{const f=key(e);if(!f)return;let n=$(f);if(n&&n.disabled)n=n.closest('tr').querySelector('select,input');if(n)n.focus({preventScroll:true})});
+ let last='';$('#cklist').addEventListener('click',e=>{const b=e.target.closest('.seg button');last=b?`[data-ck="${b.closest('[data-ck]').dataset.ck}"] button[data-v="${b.dataset.v}"]`:''},true);keep('#cklist',()=>last);
+ let row='';$('#jwrap').addEventListener('click',e=>{const b=e.target.closest('.jb'),r=b&&b.closest('tr[data-jid]');row='';if(!r)return;if(b.dataset.jup)row=`tr[data-jk="${r.dataset.jk}"] [data-jup]`;else if(b.dataset.jrm&&b.dataset.ok==='1'){const n=r.nextElementSibling;row=n&&n.dataset.jk?`tr[data-jk="${n.dataset.jk}"] [data-jrm]`:`[data-jnew="${r.dataset.jid}"]`}},true);keep('#jwrap',()=>row)}
 const TABS=['methods','cases','hunt','d4','report','jha','src'];
 function tab(t){if(!TABS.includes(t))t='methods';$$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));TABS.forEach(x=>$('#p-'+x).classList.toggle('hidden',x!==t));hunting=t==='hunt';$('#hzLayer').classList.toggle('hidden',!hunting);fig.classList.toggle('hunt',hunting);$('#tip').textContent=hunting?'🎯 點出圖中的危害':'👆 點圖上的構造看工法';if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);if(t==='methods'&&cur)setTimeout(drawStage)}
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b){tab(b.dataset.t);if(b.dataset.t==='hunt')fig.scrollIntoView({behavior:'smooth'})}};
