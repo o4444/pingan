@@ -118,13 +118,11 @@ a{color:var(--b)}
 <p class="note">樣品版先收錄 5 個案例，確認格式後擴充到 100 案。法規依全國法規資料庫現行條文整理為白話重點，引用前請以官方最新條文為準；本工具不取代個案的危害評估與專業判斷。<br>溝通話術採 SBIA 四步（情境 S、行為 B、影響 I、請求 A），想先練習可玩 <a href="../sbia/">工地溝通對戰</a>；更多事故影片見 <a href="../cases/">職災案例宣導庫</a>。</p>
 </main>
 <script>
-/* 粉專影片內嵌播放：按了才載入 Facebook 官方播放器；載不出來時可改用「在 Facebook 開啟」 */
+/* 粉專影片內嵌：直接顯示 Facebook 官方播放器的影片封面，捲到才載入；按封面就播放。載不出來可改用「在 Facebook 開啟」 */
 function fbVid(u){const m=String(u||"").match(/facebook\.com\/(?:reel|[^/]+\/videos)\/(?:[^/]*\/)?(\d{8,})/);return m?m[1]:""}
-function fbEmbedHTML(u,key){const id=fbVid(u);if(!id)return"";return `<div class="fbe" data-id="${id}" data-k="${key||""}"><div class="fbe-box"></div><div class="fbe-bar"><button type="button" class="btn fbe-play">▶️ 在這裡播放影片</button><a class="btn ghost" href="https://www.facebook.com/reel/${id}/" target="_blank" rel="noopener">在 Facebook 開啟 ↗</a></div><small class="fbe-tip">影片由 Facebook 播放；手機看不到畫面時，請按「在 Facebook 開啟」。</small></div>`}
-document.addEventListener("click",function(e){const b=e.target.closest(".fbe-play");if(!b)return;const w=b.closest(".fbe"),id=w.dataset.id,box=w.querySelector(".fbe-box");
- const href=encodeURIComponent("https://www.facebook.com/61586697689031/videos/"+id+"/");
- box.innerHTML=`<iframe src="https://www.facebook.com/plugins/video.php?href=${href}&show_text=false&autoplay=true&width=360" title="粉專事故影片" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>`;
- box.classList.add("on");b.textContent="🔄 重新載入";try{goatcounter.count({path:"fb-embed"+location.pathname,title:"內嵌播放粉專影片 "+(w.dataset.k||id),event:true})}catch(x){}});
+function fbEmbedHTML(u,key){const id=fbVid(u);if(!id)return"";const href=encodeURIComponent("https://www.facebook.com/61586697689031/videos/"+id+"/");
+ return `<div class="fbe" data-id="${id}" data-k="${key||""}"><div class="fbe-box on"><iframe src="https://www.facebook.com/plugins/video.php?href=${href}&show_text=false&width=360" title="粉專事故影片" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe></div><div class="fbe-bar"><a class="btn ghost fbe-open" href="https://www.facebook.com/reel/${id}/" target="_blank" rel="noopener">在 Facebook 開啟 ↗</a></div><small class="fbe-tip">按影片封面就能播放（由 Facebook 提供）；手機看不到畫面時，請按「在 Facebook 開啟」。</small></div>`}
+document.addEventListener("click",function(e){const a=e.target.closest(".fbe-open");if(!a)return;const w=a.closest(".fbe");try{goatcounter.count({path:"fb-open"+location.pathname,title:"開啟粉專影片 "+(w.dataset.k||w.dataset.id),event:true})}catch(x){}});
 const W=(x,y,o={})=>{const s=o.s||1,c=o.c||'#f59f00',d=o.d||1,hat=o.hat||'#fff',sk='#f1c27d';
  const k=v=>v*s;let a='';
  const arm=o.arm||'down';
