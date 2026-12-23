@@ -146,7 +146,8 @@ details.ezx>summary{cursor:pointer;font-weight:700;font-size:17px;padding:4px 0}
       feed(`<div class="panel"><div class="verdict ${ok ? 'ok' : 'ng'}" style="margin-bottom:10px">${total}／${q.s} 分　${ok ? '達到六成' : '還沒到六成，照下面補上去'}</div>${j.comment ? `<p>${esc(j.comment)}</p>` : ''}${pts.map(x => `<div class="ezp"><b>${x.got}／${x.max}</b>　${sup(x.t)}${x.note ? `<span class="n">${esc(x.note)}</span>` : ''}${x.fix ? `<span class="f">→ ${esc(x.fix)}</span>` : ''}</div>`).join('')}${(j.tips || []).length ? `<p><b>💡 下次這樣寫：</b>${j.tips.map(esc).join('；')}</p>` : ''}<p class="eznote" style="margin-bottom:0">AI 批改可能有誤，只供練習參考。</p></div>` + refPanel(q));
       ev('graded', '申論題 AI 批改完成');
     } catch (e) {
-      if (CUR === q) self(`這次 AI 沒有批改成功（${esc(e && e.name === 'TimeoutError' ? '等太久沒有回應' : (e && e.message) || e)}），不會扣次數。答案已經存好，可以等一下再交卷，或先自己打分數。`); ev('fail', '申論題 AI 批改失敗');
+      const late = e && e.name === 'TimeoutError'; // 逾時是這邊先放棄，後台可能已經批完並計了一次；其他錯誤後台會退回
+      if (CUR === q) self(`這次 AI 沒有批改成功（${esc(late ? '等太久沒有回應' : (e && e.message) || e)}），${late ? '後台可能已經算一次' : '不會扣次數'}。答案已經存好，可以等一下再交卷，或先自己打分數。`); ev('fail', '申論題 AI 批改失敗');
     } finally { BUSY = false; const x = $('#ezB'); if (CUR === q && x) { x.disabled = false; x.textContent = `📤 再次交卷・AI 批改${dvPro() ? '' : `（今天剩 ${left()} 題）`}`; } }
   }
   window.EZ = { open: id => (id ? ask(id) : list()), list, ask, self: () => self(), pick, done, grade, stop, _: { QS, PS } };
