@@ -291,7 +291,7 @@ html.pg-pro .spon{display:block!important;text-align:center}html.pg-pro .spon>*{
     if (now < AT || now >= STOP || !document.body || ls.get('sync_wish') || ['mthnotice', 'spremind', 'wishntc'].some((i) => document.getElementById(i))) return;
     const b = document.createElement('div'); b.id = 'wishntc'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', '許願池公告');
     b.style.cssText = 'position:relative;z-index:9990;background:#14213d;color:#fff;font-size:15px;line-height:1.6;padding:10px 48px 10px 14px;border-bottom:3px solid #f2b705';
-    b.innerHTML = '🎁 <b>出乎意料的，有很多人大額贊助，謝謝你們！</b>我想多給一點回饋：單筆贊助 1,000 元以上可以許願新功能或題庫，3,000 元以上可以指定一種考試方向，<b style="color:#f2b705">以前贊助過的也算</b>。<a href="../wish/" id="wishgo" style="color:#f2b705;font-weight:700;display:inline-block;padding:4px 0">去許願 →</a>';
+    b.innerHTML = '🎁 <b>出乎意料的，有很多人大額贊助，謝謝你們！</b>我想多給一點回饋：大額贊助的會員可以許願，新功能、題庫、想加的考試都可以，<b style="color:#f2b705">以前贊助過的也算</b>。<a href="../wish/" id="wishgo" style="color:#f2b705;font-weight:700;display:inline-block;padding:4px 0">去許願 →</a>';
     const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', '關閉公告');
     x.style.cssText = 'position:absolute;right:0;top:0;width:44px;height:44px;background:none;border:0;color:#fff;font-size:18px;cursor:pointer';
     x.onclick = () => { ls.set('sync_wish', 'x'); b.remove(); gc('wish-close', '許願池公告關閉'); };

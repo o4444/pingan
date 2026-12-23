@@ -722,7 +722,7 @@ function bugReply(b) {
   const site = BUG_SITE[b.site] || b.site, t = String(b.text || "").replace(/\s+/g, " ");
   if (b.kind === "wish") return {
     subject: "【陪考小家教】你的許願回覆",
-    body: `你好：\n\n謝謝你的大額贊助，也謝謝你許願：\n「${t.slice(0, 120)}${t.length > 120 ? "…" : ""}」\n\n（請刪掉不用的）\n・可以做，預計○月○日前完成，進度會放在許願池。\n・要改一下做法：\n・這個沒辦法做，原因是：　　　　　。你可以換一個願望。\n\n陪考小家教`,
+    body: `你好：\n\n謝謝你的支持，也謝謝你許願：\n「${t.slice(0, 120)}${t.length > 120 ? "…" : ""}」\n\n（請刪掉不用的）\n・可以做，預計○月○日前完成，進度會放在許願池。\n・要改一下做法：\n・這個沒辦法做，原因是：　　　　　。你可以換一個願望。\n\n陪考小家教`,
   };
   return {
     subject: "【平安收工小家教】你回報的問題已處理",
