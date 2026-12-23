@@ -258,21 +258,30 @@ html.pg-pro .spon{display:block!important;text-align:center}html.pg-pro .spon>*{
   try { spRemind(false); } catch (e) { }
   // 📢 改制預告：12/25 起改每月訂閱制（12/25 零點自動消失，和 Worker 認定創始會員的截止時間一致；每天可關閉一次）
   (function subNotice() {
-    const END = new Date('2026-12-25T00:00:00+08:00').getTime();
+    const END = (window.PinganPlan && PinganPlan.AT) || new Date('2026-12-25T00:00:00+08:00').getTime();
     if (Date.now() >= END || !document.body || document.getElementById('spremind')) return;
     const day = new Date().toISOString().slice(0, 10); if (ls.get('sync_ntc') === day) return;
-    const pro = !!ls.get('pe_pro'), left = Math.max(0, Math.ceil((END - Date.now()) / 864e5));
+    const pro = !!ls.get('pe_pro');
     if (pro) return; // 贊助會員不顯示改制公告（避免誤會要付月費）
     const b = document.createElement('div'); b.id = 'subnotice';
     b.style.cssText = 'position:sticky;top:0;z-index:9990;background:#14213d;color:#fff;font-size:14px;line-height:1.5;padding:8px 36px 8px 12px;border-bottom:3px solid #f2b705';
 
     b.innerHTML = pro
       ? `🏅 <b>你是陪考小家教創始會員！</b>12/25 起改為方案制（單項 100 元／月、全包 300 元／月），<b style="color:#f2b705">創始會員全部小家教永久免費、不用月費</b>。謝謝你的支持 🙏`
-      : `📢 <b>12/25 起改為方案制：單項 100 元／月、全包 300 元／月（年繳 2,990）</b>。12/25 前贊助 200 元解鎖＝<b style="color:#f2b705">創始會員，全部小家教永久不用月費</b>。${left ? `（剩 ${left} 天）` : ''} <a href="javascript:void 0" id="subntcgo" style="color:#f2b705;font-weight:700;white-space:nowrap">現在解鎖 →</a>`;
+      : `📢 <b>12/25 起改為方案制：單項 100 元／月、全包 300 元／月（年繳 2,990）</b>。12/25 前贊助 200 元解鎖＝<b style="color:#f2b705">創始會員，全部小家教永久不用月費</b>。<span id="subntccd" role="timer" style="display:block;font-variant-numeric:tabular-nums;font-weight:700"></span><a href="javascript:void 0" id="subntcgo" style="color:#f2b705;font-weight:700;white-space:nowrap">現在解鎖 →</a>`;
     const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', '關閉公告');
     x.style.cssText = 'position:absolute;right:6px;top:6px;background:none;border:0;color:#fff;font-size:18px;cursor:pointer';
     x.onclick = () => { ls.set('sync_ntc', day); b.remove(); gc('notice-close', '改制預告關閉'); };
     b.appendChild(x); document.body.insertBefore(b, document.body.firstChild);
+    // ⏰ 即時倒數到 12/25 零點（以付款時間為準），每秒更新，時間到公告自動消失
+    const cd = document.getElementById('subntccd'), p2 = (n) => String(n).padStart(2, '0');
+    const tick = () => {
+      const t = Math.ceil((END - Date.now()) / 1000);
+      if (t <= 0 || !b.isConnected) { clearInterval(iv); b.remove(); return; }
+      const d = Math.floor(t / 86400);
+      if (cd) cd.textContent = `⏰ 付款倒數 ${d ? d + ' 天 ' : ''}${p2(Math.floor(t % 86400 / 3600))} 時 ${p2(Math.floor(t % 3600 / 60))} 分 ${p2(t % 60)} 秒`;
+    };
+    const iv = setInterval(tick, 1000); tick();
     const a = document.getElementById('subntcgo'); if (a) a.onclick = () => { gc('notice-go', '改制預告點擊解鎖'); try { if (window.goatcounter) goatcounter.count({ path: 'sponsor' + location.pathname, title: '改制預告→贊助', event: true }); } catch (e) { } PS.unlockGo(); };
     gc(pro ? 'notice-pro' : 'notice-show', pro ? '改制預告（創始會員）' : '改制預告顯示');
   })();
