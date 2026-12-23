@@ -67,7 +67,7 @@
     ITEMS = []; BY = {};
     C.bank().forEach(([unit, gen, list]) => list.forEach((c, i) => {
       const id = hash(c.q); if (BY[id]) return;
-      const it = { id, unit, gen, i, c, multi: !!c.m }; BY[id] = it; ITEMS.push(it);
+      const it = { id, unit, gen, i, c, multi: !!c.m, img: /<img/.test(c.q + (c.a || '') + JSON.stringify(c.m || c.d || '')) }; BY[id] = it; ITEMS.push(it);
     }));
   }
   // fix：選項用固定順序（考卷、分享圖卡大家看到的要一樣）；平常練習每次重新洗牌。上線後不要改這一行，舊考卷的答案會對不上
@@ -151,7 +151,7 @@
     <div class="stem">${v.q}</div><div class="opts">${v.o.map((x, j) => { const p = D.sel.includes(j); return `<button class="opt${rev ? (x.ok ? ' ok' : p ? ' ng' : '') : p ? ' ttsel' : ''}" ${rev ? 'disabled' : ''} aria-pressed="${p}" onclick="ttPick(${j})"><span class="k">${NUM[j]}</span><span>${x.t}</span></button>`; }).join('')}</div>
     ${rev ? `<div class="ttres ${Z.recite || D.ok ? 'ok' : 'ng'}">${Z.recite ? '📖' : T(D.ok ? 'ok' : 'ng')}　${T('ans')} <b>${v.o.map((x, j) => (x.ok ? `(${NUM[j]})` : '')).join('')}</b></div><p>${v.ex}</p>${bad.length ? `<details class="ttnote"${D.ok || Z.recite ? '' : ' open'}><summary>其他選項為什麼不對</summary><ul>${bad.map((x) => `<li><b>${x.t}</b>：${x.why}</li>`).join('')}</ul></details>` : ''}${law(it)}${noteBox(it.id)}` : ''}
     <div class="row">${Z.i ? `<button class="btn" onclick="TT.move(-1)">${T('prev')}</button>` : ''}${rev ? `<button class="btn pri" onclick="TT.move(1)">${T(Z.i + 1 < Z.list.length ? 'next' : 'end')}</button>` : it.multi ? `<button class="btn pri" onclick="TT.check()" ${D.sel.length ? '' : 'disabled'}>${T('check')}</button>` : ''}</div>
-    <div class="row">${favBtn(it.id)}${SO() ? TTSoc.btn(it.id) : ''}<button class="btn ghost" onclick="TT.bank()">📚 ${T('bank')}</button></div></div>` + sponsor();
+    <div class="row">${favBtn(it.id)}${SO() && !it.img ? TTSoc.btn(it.id) : ''}<button class="btn ghost" onclick="TT.bank()">📚 ${T('bank')}</button></div></div>` + sponsor();
     if (!D.rev) scrollTo(0, 0);
   }
   function pickOpt(j) {
@@ -278,7 +278,7 @@
       const was = cur && cur.chosen != null, r = a0.apply(this, arguments);
       if (!was && cur && cur.chosen != null) { // 原本的解析下面加：法規依據、收藏、筆記
         const s = C.src(cur), it = s && BY[hash(s)], box = document.querySelector('#fb > .panel');
-        if (box) box.insertAdjacentHTML('beforeend', it ? law(it) + noteBox(it.id) + `<div class="row">${favBtn(it.id)}${SO() ? TTSoc.btn(it.id) : ''}</div>` : window.TTLaw ? TTLaw.html([cur.stem, cur.formula.cond].concat(cur.steps).join('。')) : '');
+        if (box) box.insertAdjacentHTML('beforeend', it ? law(it) + noteBox(it.id) + `<div class="row">${favBtn(it.id)}${SO() && !it.img ? TTSoc.btn(it.id) : ''}</div>` : window.TTLaw ? TTLaw.html([cur.stem, cur.formula.cond].concat(cur.steps).join('。')) : '');
       }
       return r;
     };

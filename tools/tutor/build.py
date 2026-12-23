@@ -6,7 +6,7 @@
 """
 import glob, json, os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-V = 10  # tutor/ 下新檔案的版本號，改了 site.js／lib.js／pool 就加 1
+V = 11  # tutor/ 下新檔案的版本號，改了 site.js／lib.js／pool 就加 1
 BUILD = dict(ink='#4a2c12', hi='#ffb020', hi2='#fff4dc'); QC = dict(ink='#1f3a5f', hi='#6cc5ff', hi2='#e6f5ff')
 FIRE = dict(ink='#5c1414', hi='#ff9a6c', hi2='#fff0ea'); AUDIT = dict(ink='#2b2a5a', hi='#b9a7ff', hi2='#f1edff')
 U = dict(bl=['bl', '📜', '營建法規'], pc=['pc', '📑', '採購與契約'], tr=['tr', '🏛️', '建築技術規則'], dw=['dw', '📐', '圖說與測量'], gt=['gt', '⛏️', '土方與基礎'], rc=['rc', '🧱', '混凝土・鋼筋・模板'],
@@ -26,6 +26,7 @@ SAFE = ['營造安全衛生設施標準', 'https://law.moj.gov.tw/LawClass/LawAl
 FSTD = ['各類場所消防安全設備設置標準', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0120029', '全文與附表']
 SKILL = '學科 80 題：單選 60 題各 1 分、複選 20 題各 2 分，60 分及格，其中共同科目 16 題。專業各工作項目的比重是本站估計。'
 FT = '題目為作者自編練習題，不是官方題庫；'
+FO = '標示「官方原題」的題目與答案取自技能檢定中心公告題庫，其他為作者自編練習題；本站非官方網站。'
 def ex(short, rule, papers): return dict(short=short, rule=rule, papers=[dict(t=t, **{'pass': p}, secs=[dict(u=k, w=w) for k, w in s.items()]) for t, p, s in papers])
 def mk(n, mn, w, note, ps=60): return dict(n=n, min=mn, **{'pass': ps}, w=w, note=note)
 
@@ -52,21 +53,21 @@ W_AUDIT = dict(sys='管理系統文件平台', crumb='文件管理 › 程序文
   pool=[['文件管制程序', '內容現行', '附件編號待更新'], ['教育訓練程序', '內容現行', '表單改版，修訂中'], ['採購管理程序', '內容現行', '組織名稱待更新'], ['溝通程序', '內容現行', '窗口異動，更新中'], ['緊急應變程序', '內容現行', '聯絡電話待更新'], ['目標管理表', '進度已填', '一單位未回覆'], ['法規清單', '已更新', '兩項待確認適用性'], ['設備清冊', '與現場相符', '新設備待登錄'], ['承攬商名冊', '已更新', '一家資料待補'], ['會議紀錄', '已發布', '簽名頁待補'], ['訓練紀錄', '簽到完整', '測驗卷待歸檔'], ['改善通知單', '已結案', '一件待佐證'], ['校正紀錄', '已歸檔', '一份待回傳'], ['廢棄物單據', '已歸檔', '一張待核對'], ['化學品清單', '已更新', '一項待補登'], ['職務說明書', '已審閱', '新增職務待編寫'], ['意見箱彙整', '已回覆', '一件待回覆'], ['前次會議決議', '已完成', '一項進行中']])
 
 SITES = [
- dict(key='bcm', name='建築工程管理（甲級、乙級）', tag='建築工程管理 甲・乙', short='建築工管', icon='🏢', badge='技術士技能檢定', og=['建築工程管理', '法規・施工・進度・職安 一次練', '甲級、乙級學科打底，共同科目用官方題庫'], c=BUILD, common=1,
+ dict(key='bcm', name='建築工程管理（甲級、乙級）', tag='建築工程管理 甲・乙', short='建築工管', icon='🏢', badge='技術士技能檢定', og=['建築工程管理', '法規・施工・進度・職安 一次練', '甲級、乙級官方學科題庫全收錄'], c=BUILD, common=1,
   units=['bl', 'tr', 'dw', 'gt', 'rc', 'st', 'sc', 'qs', 'sf', 'com'], calc=[C1, C2], tools=['rebar', 'conc', 'evm'],
-  mock=mk(50, 60, dict(bl=5, tr=4, dw=4, gt=4, rc=6, st=3, sc=4, qs=4, sf=5, com=8, k1=2, k2=3), '比照學科單選題型出題；正式學科 80 題含複選 20 題，等官方題庫整理好會加上官方格式模擬考。'),
+  mock=mk(50, 60, dict(bl=5, tr=4, dw=4, gt=4, rc=6, st=3, sc=4, qs=4, sf=5, com=8, k1=2, k2=3), '比照學科單選題型出題；正式學科 80 題含複選 20 題，要照正式考法請選上面的「學科 80 題」。'),
   exam=ex('建築工管<br>學科', SKILL, [('學科', 60, dict(bl=9, tr=8, dw=8, gt=8, rc=13, st=6, sc=8, qs=7, sf=9, k1=4, k2=4, com=16))]),
-  links=[WDA, NLMA, SAFE, LAW], foot=FT + '「共同科目」為技能檢定中心公告題庫。正式考試範圍請以<a href="https://www.wdasec.gov.tw/" target="_blank" rel="noopener">技能檢定中心</a>公告為準，法規以全國法規資料庫現行條文為準。'),
- dict(key='ccm', name='營造工程管理（甲級、乙級）', tag='營造工程管理 甲・乙', short='營造工管', icon='🌉', badge='技術士技能檢定', og=['營造工程管理', '土方・混凝土・鋼構・進度・品管', '甲級、乙級學科打底，共同科目用官方題庫'], c=BUILD, common=1,
+  links=[WDA, NLMA, SAFE, LAW], foot=FO + '正式考試範圍請以<a href="https://www.wdasec.gov.tw/" target="_blank" rel="noopener">技能檢定中心</a>公告為準，法規以全國法規資料庫現行條文為準。'),
+ dict(key='ccm', name='營造工程管理（甲級、乙級）', tag='營造工程管理 甲・乙', short='營造工管', icon='🌉', badge='技術士技能檢定', og=['營造工程管理', '土方・混凝土・鋼構・進度・品管', '甲級、乙級官方學科題庫全收錄'], c=BUILD, common=1,
   units=['bl', 'pc', 'dw', 'gt', 'rc', 'st', 'sc', 'qs', 'qt', 'sf', 'com'], calc=[C1, C2], tools=['rebar', 'conc', 'evm'],
-  mock=mk(50, 60, dict(bl=5, pc=3, dw=4, gt=5, rc=6, st=3, sc=4, qs=3, qt=2, sf=5, com=8, k1=2, k2=3), '比照學科單選題型出題；正式學科 80 題含複選 20 題，等官方題庫整理好會加上官方格式模擬考。'),
+  mock=mk(50, 60, dict(bl=5, pc=3, dw=4, gt=5, rc=6, st=3, sc=4, qs=3, qt=2, sf=5, com=8, k1=2, k2=3), '比照學科單選題型出題；正式學科 80 題含複選 20 題，要照正式考法請選上面的「學科 80 題」。'),
   exam=ex('營造工管<br>學科', SKILL, [('學科', 60, dict(bl=8, pc=5, dw=8, gt=10, rc=13, st=6, sc=8, qs=6, qt=3, sf=9, k1=4, k2=4, com=16))]),
-  links=[WDA, PCC, SAFE, LAW], foot=FT + '「共同科目」為技能檢定中心公告題庫。正式考試範圍請以<a href="https://www.wdasec.gov.tw/" target="_blank" rel="noopener">技能檢定中心</a>公告為準，法規以全國法規資料庫現行條文為準。'),
- dict(key='idm', name='建築物室內裝修工程管理乙級', tag='室內裝修工程管理 乙級', short='室內裝修', icon='🛋️', badge='技術士技能檢定', og=['室內裝修工程管理', '裝修法規・材料工法・防火・估算', '乙級學科打底，共同科目用官方題庫'], c=BUILD, common=1,
+  links=[WDA, PCC, SAFE, LAW], foot=FO + '正式考試範圍請以<a href="https://www.wdasec.gov.tw/" target="_blank" rel="noopener">技能檢定中心</a>公告為準，法規以全國法規資料庫現行條文為準。'),
+ dict(key='idm', name='建築物室內裝修工程管理乙級', tag='室內裝修工程管理 乙級', short='室內裝修', icon='🛋️', badge='技術士技能檢定', og=['室內裝修工程管理', '裝修法規・材料工法・防火・估算', '乙級官方學科題庫全收錄'], c=BUILD, common=1,
   units=['rn', 'mt', 'tr', 'sc', 'qs', 'sf', 'com'], calc=[['k3', '🧮', '裝修估算與進度', ['tile', 'paint', 'lux', 'scale', 'cpm', 'crash']]], tools=['conc', 'evm'],
-  mock=mk(50, 60, dict(rn=9, mt=12, tr=6, sc=4, qs=3, sf=5, com=8, k3=3), '比照學科單選題型出題；正式學科 80 題含複選 20 題，等官方題庫整理好會加上官方格式模擬考。'),
+  mock=mk(50, 60, dict(rn=9, mt=12, tr=6, sc=4, qs=3, sf=5, com=8, k3=3), '比照學科單選題型出題；正式學科 80 題含複選 20 題，要照正式考法請選上面的「學科 80 題」。'),
   exam=ex('室內裝修<br>學科', SKILL, [('學科', 60, dict(rn=17, mt=25, tr=12, sc=8, qs=6, sf=10, k3=6, com=16))]),
-  links=[WDA, NLMA, ['建築物室內裝修管理辦法', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0070148', '全文'], LAW], foot=FT + '「共同科目」為技能檢定中心公告題庫。正式考試範圍請以<a href="https://www.wdasec.gov.tw/" target="_blank" rel="noopener">技能檢定中心</a>公告為準，法規以全國法規資料庫現行條文為準。'),
+  links=[WDA, NLMA, ['建築物室內裝修管理辦法', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0070148', '全文'], LAW], foot=FO + '正式考試範圍請以<a href="https://www.wdasec.gov.tw/" target="_blank" rel="noopener">技能檢定中心</a>公告為準，法規以全國法規資料庫現行條文為準。'),
  dict(key='smr', name='營造業工地主任', tag='營造業工地主任', short='工地主任', icon='👷', badge='國土管理署評定考試', og=['營造業工地主任', '法規・契約・施工・職安・應變', '220 小時訓練後的評定考試陪你練'], c=BUILD,
   units=['bl', 'pc', 'gm', 'sf', 'sc', 'qs', 'dw', 'gt', 'rc', 'st', 'el', 'hv'], calc=[C1, C2], tools=['rebar', 'conc', 'evm'],
   mock=mk(50, 90, dict(zc=3, zd=3, ze=2, zf=2, za=2, zb=2, zg=2, zh=2, zi=2, zj=2, zk=2, zl=2, zm=1, zn=1, zo=1, zp=1, zq=1, zr=1, bl=2, pc=2, gm=2, sf=2, sc=2, qs=2, dw=1, gt=1, rc=1, st=1, k1=1, k2=1), '評定考試分兩類科，每一類科 50 題、60 分及格，不能互相平均。完整模擬考是兩類科混合出題；要照正式考法，請選上面的官方原卷，一次考一個類科。'),
@@ -130,7 +131,45 @@ BANKS = dict(
        ('smr1132', '內政部國土管理署 113 年度第二次工地主任評定考試', dict(zo=('📜', '113 年第 2 次｜第一類科', '113 年第 2 次 第一類科'), zp=('📜', '113 年第 2 次｜第二類科', '113 年第 2 次 第二類科')), '📜 113 年試題'),
        ('smr1131', '內政部國土管理署 113 年度第一次工地主任評定考試', dict(zq=('📜', '113 年第 1 次｜第一類科', '113 年第 1 次 第一類科'), zr=('📜', '113 年第 1 次｜第二類科', '113 年第 1 次 第二類科')), '📜 113 年試題')])
 
+# 技能檢定官方學科題庫：站 → [(檔名, 級別, 代號, 收合組名)]。資料由 tools/bank/pdf2bank.py tech 產生；修法加註放 tools/bank/law/<檔名>.txt（題號|說明）
+OFF = dict(
+  bcm=[('069001A11', '建築工程管理甲級', 'a', '🏛️ 甲級官方題庫'), ('069002A11', '建築工程管理乙級', 'b', '🏛️ 乙級官方題庫')],
+  ccm=[('180001A14', '營造工程管理甲級', 'a', '🏛️ 甲級官方題庫'), ('180002A14', '營造工程管理乙級', 'b', '🏛️ 乙級官方題庫')],
+  idm=[('126002A12', '室內裝修工程管理乙級', 'b', '🏛️ 乙級官方題庫')])
+OFFW = dict(wem=[('224002A15', '化學性因子作業環境監測乙級', 'c', '化學性'), ('223002A14', '物理性因子作業環境監測乙級', 'p', '物理性')])  # 環測不是用 site.js，但題庫格式一樣
+SECN = {('223002A14', 1): '監測法規', ('223002A14', 2): '熱環境測定', ('223002A14', 3): '噪音測定', ('224002A15', 1): '監測法規', ('069001A11', 5): '高層建築與廠房'}
+def off(f): return json.load(open(os.path.join(ROOT, 'tools/bank/out', f + '.json'), encoding='utf-8'))
+def offn(key): return sum(len(off(f)['q']) for f, *_ in OFF.get(key, []))
+def laws(f):
+    p = os.path.join(ROOT, 'tools/bank/law', f + '.txt')
+    return dict(l.rstrip('\n').split('|', 1) for l in open(p, encoding='utf-8') if '|' in l and l[0] != '#') if os.path.exists(p) else {}
+def offbank(key):
+    out, seen = [], {}
+    for f, lv, p, fold in {**OFF, **OFFW}[key]:
+        B = off(f); X = laws(f); q = []
+        assert not set(X) - {r[0] for r in B['q']}, (f, '加註的題號不存在', set(X) - {r[0] for r in B['q']})
+        for r in B['q']:
+            t = r[2]; seen[t] = seen.get(t, 0) + 1
+            if seen[t] > 1: t += f'<!--{p}{r[0]}-->'  # 題目文字相同、選項不同的題：加一個看不見的記號，複習紀錄才不會混在一起
+            q.append([f"{p}{r[0]}", r[1], t, *r[3:7], *([X[r[0]]] if r[0] in X else [])])
+        out.append(dict(src=f"技能檢定中心公告{lv}學科題庫（{B['meta']['date'].split('年')[0].strip()} 年 {re.search(r'年 *0?([0-9]+) *月', B['meta']['date'])[1]} 月版）", all=1, lv=lv, fold=fold,
+                        units=[[f'{p}{n}', '🏛️', f"{(re.search('[甲乙]', fold) or [''])[0]}{n:02d} {SECN.get((f, n), nm)}"] for n, nm in B['secs']], q=q))
+    return '/* 由 tools/tutor/build.py 產生，原始資料在 tools/bank/out/ */\n// 依著作權法第 9 條，依法令舉行之各類考試試題不受著作權保護；答案以技能檢定中心公告為準。\nwindow.SITE_BANK = [\n' + ',\n'.join('{"src":%s,"all":1,"lv":%s,"fold":%s,"units":%s,"q":[\n%s\n]}' % (*(json.dumps(b[k], ensure_ascii=False) for k in ('src', 'lv', 'fold', 'units')), ',\n'.join(json.dumps(x, ensure_ascii=False, separators=(',', ':')) for x in b['q'])) for b in out) + '\n];\n'
+
+def offexam(key, ex):
+    """及格預測的比重：官方題庫各工作項目照題庫比例（單選 44 分、複選 40 分），占專業科目七成；自編單元占三成；共同科目 16 分"""
+    base = {x['u']: x['w'] for x in ex['papers'][0]['secs']}; com = base.pop('com'); bs = sum(base.values()); P = []
+    for f, lv, p, _ in OFF[key]:
+        B = off(f); c = {n: [0, 0] for n, _ in B['secs']}
+        for r in B['q']: c[int(r[0].split('-')[0])][len(r[1]) > 1] += 1
+        S, M = (sum(v[i] for v in c.values()) for i in (0, 1))
+        secs = {f'{p}{n}': round((44 * a / S + 40 * b / M) * .7, 1) for n, (a, b) in c.items()}
+        secs.update({u: round(w / bs * 84 * .3, 1) for u, w in base.items()}, com=com)
+        P.append(dict(t=lv[-2:] + '學科', secs=[dict(u=u, w=w) for u, w in secs.items()], **{'pass': 60}))
+    return dict(ex, papers=P, rule='學科 80 題：單選 60 題各 1 分、複選 20 題各 2 分，60 分及格，其中共同科目 16 題。各工作項目的比重照官方題庫題數估計。')
+
 def bank(key):
+    if key in OFF: return offbank(key)
     out = []
     for raw, src, us, *fold in BANKS[key]:
         u, q = None, []
@@ -145,7 +184,7 @@ def bank(key):
 
 POOLS = dict(build='bl pc tr dw gt rc st sc sf gm rn mt'.split(), qc='qs qt el hv'.split(), fire='ff fl fw fc fa fe fm'.split(), iso='ig ia ih ie'.split())
 WORK = {BUILD['ink']: W_BUILD, QC['ink']: W_QC, FIRE['ink']: W_FIRE, AUDIT['ink']: W_AUDIT}
-NOTE = {1: '專業科目為作者自編練習題；共同科目為技能檢定中心公告題庫。', 0: '作者自編練習題，不是官方題庫。',
+NOTE = {1: '標示「官方原題」的是技能檢定中心公告的學科題庫；其他為作者自編練習題。', 0: '作者自編練習題，不是官方題庫。',
   'fse': '標示「官方原題」的是考選部 114、115 年試題與更正後答案；其他為作者自編練習題。', 'fsp': '標示「官方原題」的是考選部 114、115 年試題與更正後答案；其他為作者自編練習題。',
   'smr': '標示「官方原題」的是國土管理署 113～115 年評定考試試題與公告答案；其他為作者自編練習題。'}
 
@@ -196,12 +235,12 @@ def essay_js(papers):
 
 def page(s, tail):
     c, k = s['c'], s['key']; url = f'https://o4444.github.io/pingan/{k}/'
-    yr = '114、115 年' if k in ('fse', 'fsp') else '113～115 年共九次'
-    desc = f"{s['name']}免費陪考網頁：{f'收錄 {yr}官方試題與原卷模擬考；' if k in BANKS else ''}{s['og'][1]}。{'申論題附參考答案、評分要點與 AI 批改；' if k in ESSAY else ''}觀念題、法規數字速記表、隨機計算題、模擬考、行車模式，答錯會告訴你錯在哪。"
-    site = dict(key=k, name=s['name'], intro=f'收錄 {yr}官方試題，也能整份照原卷作答。' if k in BANKS else '', units=[U[x] for x in s['units']], calc=s['calc'], tools=s['tools'], **({'essay': s['essay']} if 'essay' in s else {}), common=s.get('common', 0), mock=s['mock'], links=s['links'], foot=s['foot'])
+    n = f'{offn(k):,}'; yr = '114、115 年' if k in ('fse', 'fsp') else '113～115 年共九次'
+    desc = f"{s['name']}免費陪考網頁：{f'收錄 {yr}官方試題與原卷模擬考；' if k in BANKS else f'收錄官方學科題庫 {n} 題（含複選與看圖題）與 80 題模擬考；' if k in OFF else ''}{s['og'][1]}。{'申論題附參考答案、評分要點與 AI 批改；' if k in ESSAY else ''}觀念題、法規數字速記表、隨機計算題、模擬考、行車模式，答錯會告訴你錯在哪。"
+    site = dict(key=k, name=s['name'], intro=f'收錄 {yr}官方試題，也能整份照原卷作答。' if k in BANKS else f'🏛️ 收錄官方學科題庫 <b>{n} 題</b>（含複選與看圖題）、共同科目，還有照考試格式的 80 題模擬考。' if k in OFF else '', units=[U[x] for x in s['units']], calc=s['calc'], tools=s['tools'], **({'essay': s['essay']} if 'essay' in s else {}), common=s.get('common', 0), mock=s['mock'], links=s['links'], foot=s['foot'])
     pools = [p for p, us in POOLS.items() if any(x in us for x in s['units'])]
     js = ''.join(f'<script src="../tutor/pool/{p}.js?v={V}"></script>\n' for p in pools)
-    ex_ = json.dumps(s['exam'], ensure_ascii=False)
+    ex_ = json.dumps(offexam(k, s['exam']) if k in OFF else s['exam'], ensure_ascii=False)
     return f'''<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -222,6 +261,7 @@ def page(s, tail):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="../tutor/site.css?v={V}">
+<link rel="stylesheet" href="../tutor/off.css?v={V}">
 <style>:root{{--ink:{c['ink']};--hi:{c['hi']};--hi2:{c['hi2']}}}</style>
 </head>
 <body>
@@ -236,11 +276,12 @@ const SITE = {json.dumps(site, ensure_ascii=False)};</script>
 <script src="../tutor/lib.js?v={V}"></script>
 {'<script src="../oshb/bank116.js"></script>' + chr(10) if s.get('common') else ''}{js}<script src="../tutor/pool/calc.js?v={V}"></script>{chr(10) + '<script src="bank.js?v=' + str(V) + '"></script>' if os.path.exists(os.path.join(ROOT, k, 'bank.js')) else ''}
 <script src="../tutor/law.js?v=1"></script>
+<script src="../tutor/off.js?v={V}"></script>
 <script src="../tutor/site.js?v={V}"></script>
 <script src="../tutor/stat.js?v=1"></script>
-<script src="../tutor/work.js?v=1"></script>
+<script src="../tutor/work.js?v=2"></script>
 <script src="../tutor/social.js?v=1"></script>
-<script src="../tutor/core.js?v=6"></script>
+<script src="../tutor/core.js?v=7"></script>
 <script>TT.init({{
   P: SITE.key, name: SITE.name, note: '{NOTE.get(s['key']) or NOTE[s.get('common', 0)]}',
   bank: () => SITE.units.filter(([k]) => UNITS[k]).map(([k]) => [k, 'c_' + k, CB[k]]), src: (q) => (q.isCon ? q.stem : null),
@@ -257,9 +298,10 @@ def main():
         papers = essay(name); open(os.path.join(ROOT, 'tutor/pool', name + '.js'), 'w', encoding='utf-8').write(essay_js(papers))
         for k, (n, own, ext) in ESSAY.items():
             if n == name: next(s for s in SITES if s['key'] == k)['essay'] = dict(file=name, own=own, ext=ext, n=sum(len(p['q']) for p in papers if p['r'] in own), yr='、'.join(map(str, sorted({p['y'] for p in papers}))) + ' 年', v=V)
+    for k in OFFW: open(os.path.join(ROOT, k, 'bank.js'), 'w', encoding='utf-8').write(offbank(k))
     for s in SITES:
         d = os.path.join(ROOT, s['key']); os.makedirs(d, exist_ok=True)
-        if s['key'] in BANKS: open(os.path.join(d, 'bank.js'), 'w', encoding='utf-8').write(bank(s['key']))
+        if s['key'] in BANKS or s['key'] in OFF: open(os.path.join(d, 'bank.js'), 'w', encoding='utf-8').write(bank(s['key']))
         open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(page(s, tail))
         m = dict(name='陪考小家教｜' + s['name'], short_name='陪考・' + s['short'], description=s['name'] + '陪考：觀念題庫、數字速記表、今日該複習、口訣閃卡、模擬考、行車模式', start_url='./?src=pwa', scope='./', display='standalone',
                  background_color='#f6f4ee', theme_color=s['c']['ink'], lang='zh-Hant-TW', icons=[dict(src=f'icon-{n}.png', sizes=f'{n}x{n}', type='image/png', purpose='any maskable') for n in (192, 512)])

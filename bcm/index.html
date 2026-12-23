@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- 這頁由 tools/tutor/build.py 產生：站別設定改那支；功能在 tutor/site.js；題目在 tutor/pool/ -->
-<meta name="description" content="建築工程管理（甲級、乙級）免費陪考網頁：法規・施工・進度・職安 一次練。觀念題、法規數字速記表、隨機計算題、模擬考、行車模式，答錯會告訴你錯在哪。">
+<meta name="description" content="建築工程管理（甲級、乙級）免費陪考網頁：收錄官方學科題庫 1,302 題（含複選與看圖題）與 80 題模擬考；法規・施工・進度・職安 一次練。觀念題、法規數字速記表、隨機計算題、模擬考、行車模式，答錯會告訴你錯在哪。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="建築工程管理（甲級、乙級） 陪考小家教">
-<meta property="og:description" content="建築工程管理（甲級、乙級）免費陪考網頁：法規・施工・進度・職安 一次練。觀念題、法規數字速記表、隨機計算題、模擬考、行車模式，答錯會告訴你錯在哪。">
+<meta property="og:description" content="建築工程管理（甲級、乙級）免費陪考網頁：收錄官方學科題庫 1,302 題（含複選與看圖題）與 80 題模擬考；法規・施工・進度・職安 一次練。觀念題、法規數字速記表、隨機計算題、模擬考、行車模式，答錯會告訴你錯在哪。">
 <meta property="og:url" content="https://o4444.github.io/pingan/bcm/">
 <meta property="og:image" content="https://o4444.github.io/pingan/bcm/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -17,7 +17,8 @@
 <title>陪考小家教｜建築工程管理（甲級、乙級）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="../tutor/site.css?v=10">
+<link rel="stylesheet" href="../tutor/site.css?v=11">
+<link rel="stylesheet" href="../tutor/off.css?v=11">
 <style>:root{--ink:#4a2c12;--hi:#ffb020;--hi2:#fff4dc}</style>
 </head>
 <body>
@@ -27,25 +28,27 @@
 <div class="tutor" id="tutor"><div class="tbub" id="tbub"></div><div class="tcol"><img id="timg" alt="安安老師" title="點我收合／展開"><div class="tsw" role="group" aria-label="選擇老師"><button data-g="f" onclick="setTeacher('f')">女老師</button><button data-g="m" onclick="setTeacher('m')">男老師</button></div></div></div>
 <script src="../plan.js?v=1"></script>
 <script>window.PGT = window.PGT || function (k, d) { return d == null ? "" : d; };
-const SITE = {"key": "bcm", "name": "建築工程管理（甲級、乙級）", "intro": "", "units": [["bl", "📜", "營建法規"], ["tr", "🏛️", "建築技術規則"], ["dw", "📐", "圖說與測量"], ["gt", "⛏️", "土方與基礎"], ["rc", "🧱", "混凝土・鋼筋・模板"], ["st", "🔩", "鋼構・瀝青・防水・泥作"], ["sc", "📅", "進度・成本・施工計畫"], ["qs", "✅", "品質管理制度"], ["sf", "🦺", "營造安全衛生"], ["com", "📚", "共同科目（官方題庫）"]], "calc": [["k1", "📈", "進度與成本計算", ["cpm", "tf", "pert", "crash", "evm"]], ["k2", "🧮", "測量與數量計算", ["level", "scale", "earth", "compact", "rebar", "vol", "form", "fc", "wc"]]], "tools": ["rebar", "conc", "evm"], "common": 1, "mock": {"n": 50, "min": 60, "pass": 60, "w": {"bl": 5, "tr": 4, "dw": 4, "gt": 4, "rc": 6, "st": 3, "sc": 4, "qs": 4, "sf": 5, "com": 8, "k1": 2, "k2": 3}, "note": "比照學科單選題型出題；正式學科 80 題含複選 20 題，等官方題庫整理好會加上官方格式模擬考。"}, "links": [["技能檢定中心", "https://www.wdasec.gov.tw/", "學科測試參考資料、術科參考資料、簡章"], ["內政部國土管理署", "https://www.nlma.gov.tw/", "營造業工地主任評定、室內裝修、建築法規"], ["營造安全衛生設施標準", "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060014", "全文"], ["全國法規資料庫", "https://law.moj.gov.tw/", "查現行條文"]], "foot": "題目為作者自編練習題，不是官方題庫；「共同科目」為技能檢定中心公告題庫。正式考試範圍請以<a href=\"https://www.wdasec.gov.tw/\" target=\"_blank\" rel=\"noopener\">技能檢定中心</a>公告為準，法規以全國法規資料庫現行條文為準。"};</script>
+const SITE = {"key": "bcm", "name": "建築工程管理（甲級、乙級）", "intro": "🏛️ 收錄官方學科題庫 <b>1,302 題</b>（含複選與看圖題）、共同科目，還有照考試格式的 80 題模擬考。", "units": [["bl", "📜", "營建法規"], ["tr", "🏛️", "建築技術規則"], ["dw", "📐", "圖說與測量"], ["gt", "⛏️", "土方與基礎"], ["rc", "🧱", "混凝土・鋼筋・模板"], ["st", "🔩", "鋼構・瀝青・防水・泥作"], ["sc", "📅", "進度・成本・施工計畫"], ["qs", "✅", "品質管理制度"], ["sf", "🦺", "營造安全衛生"], ["com", "📚", "共同科目（官方題庫）"]], "calc": [["k1", "📈", "進度與成本計算", ["cpm", "tf", "pert", "crash", "evm"]], ["k2", "🧮", "測量與數量計算", ["level", "scale", "earth", "compact", "rebar", "vol", "form", "fc", "wc"]]], "tools": ["rebar", "conc", "evm"], "common": 1, "mock": {"n": 50, "min": 60, "pass": 60, "w": {"bl": 5, "tr": 4, "dw": 4, "gt": 4, "rc": 6, "st": 3, "sc": 4, "qs": 4, "sf": 5, "com": 8, "k1": 2, "k2": 3}, "note": "比照學科單選題型出題；正式學科 80 題含複選 20 題，要照正式考法請選上面的「學科 80 題」。"}, "links": [["技能檢定中心", "https://www.wdasec.gov.tw/", "學科測試參考資料、術科參考資料、簡章"], ["內政部國土管理署", "https://www.nlma.gov.tw/", "營造業工地主任評定、室內裝修、建築法規"], ["營造安全衛生設施標準", "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060014", "全文"], ["全國法規資料庫", "https://law.moj.gov.tw/", "查現行條文"]], "foot": "標示「官方原題」的題目與答案取自技能檢定中心公告題庫，其他為作者自編練習題；本站非官方網站。正式考試範圍請以<a href=\"https://www.wdasec.gov.tw/\" target=\"_blank\" rel=\"noopener\">技能檢定中心</a>公告為準，法規以全國法規資料庫現行條文為準。"};</script>
 <script src="../tutor/teacher.js?v=2"></script>
-<script src="../tutor/lib.js?v=10"></script>
+<script src="../tutor/lib.js?v=11"></script>
 <script src="../oshb/bank116.js"></script>
-<script src="../tutor/pool/build.js?v=10"></script>
-<script src="../tutor/pool/qc.js?v=10"></script>
-<script src="../tutor/pool/calc.js?v=10"></script>
+<script src="../tutor/pool/build.js?v=11"></script>
+<script src="../tutor/pool/qc.js?v=11"></script>
+<script src="../tutor/pool/calc.js?v=11"></script>
+<script src="bank.js?v=11"></script>
 <script src="../tutor/law.js?v=1"></script>
-<script src="../tutor/site.js?v=10"></script>
+<script src="../tutor/off.js?v=11"></script>
+<script src="../tutor/site.js?v=11"></script>
 <script src="../tutor/stat.js?v=1"></script>
-<script src="../tutor/work.js?v=1"></script>
+<script src="../tutor/work.js?v=2"></script>
 <script src="../tutor/social.js?v=1"></script>
-<script src="../tutor/core.js?v=6"></script>
+<script src="../tutor/core.js?v=7"></script>
 <script>TT.init({
-  P: SITE.key, name: SITE.name, note: '專業科目為作者自編練習題；共同科目為技能檢定中心公告題庫。',
+  P: SITE.key, name: SITE.name, note: '標示「官方原題」的是技能檢定中心公告的學科題庫；其他為作者自編練習題。',
   bank: () => SITE.units.filter(([k]) => UNITS[k]).map(([k]) => [k, 'c_' + k, CB[k]]), src: (q) => (q.isCon ? q.stem : null),
   work: {"sys": "工程管理系統", "crumb": "工務管理 › 施工日報 › 現場查核", "form": "現場施工查核紀錄表", "no": "CON-R-0", "f": ["查核日期", "施工區域", "查核人", "查核項目"], "res": ["符合", "待改善"], "file": "工區查核統計", "tabs": ["查核紀錄", "缺失追蹤", "廠商名冊"], "meet": "工務協調會議", "chair": "工地主任", "gantt": "施工進度表", "from": ["工務所", "工程部", "品管組", "安衛組", "測量組", "採購部", "機電組", "總公司工務處"], "area": ["A 棟", "B 棟", "地下室", "一樓大廳", "標準層", "屋頂", "東側圍籬", "材料堆置區"], "job": ["放樣", "基礎開挖", "鋼筋綁紮", "模板組立", "混凝土澆置", "砌磚", "水電配管", "外牆打底", "防水施作", "門窗安裝", "地坪鋪貼", "油漆粉刷", "清潔整理"], "pool": [["放樣尺寸複核", "與圖說相符", "一處偏差，已重新放樣"], ["鋼筋進場點收", "數量正確", "一批標籤脫落，待確認"], ["模板清潔", "表面乾淨", "殘留水泥，已清除"], ["預埋管線位置", "已核對", "一處移位，修正中"], ["混凝土澆置準備", "人員機具到齊", "備用振動棒待補"], ["磚牆砌築", "灰縫整齊", "一段平整度不足，修整中"], ["材料堆置", "整齊並標示", "通道旁有餘料，已移除"], ["施工圖版次", "現場為最新版", "一份舊版已回收"], ["送審資料", "已核定", "型錄缺一頁，補件中"], ["樣品確認", "業主已簽認", "顏色待確認"], ["水電套圖", "已完成", "一處高程衝突，協調中"], ["防水試水", "無滲漏", "角落滲水，補強中"], ["門窗安裝", "開關順暢", "一樘五金鬆動，已調整"], ["工區清潔", "已清掃", "廢料未分類，已改善"], ["協力廠商出工", "人數與日報相符", "一家缺工，已聯繫"], ["吊料時段安排", "已公告", "兩家時段重疊，已協調"], ["竣工文件整理", "已歸檔", "照片說明待補"], ["前次缺失改善", "已複查", "一項改善中"]]},
-  social: {"pass": 60, "short": "建築工程管理", "note": "專業科目為作者自編練習題；共同科目為技能檢定中心公告題庫。"},
-  exam: () => ({"short": "建築工管<br>學科", "rule": "學科 80 題：單選 60 題各 1 分、複選 20 題各 2 分，60 分及格，其中共同科目 16 題。專業各工作項目的比重是本站估計。", "papers": [{"t": "學科", "pass": 60, "secs": [{"u": "bl", "w": 9}, {"u": "tr", "w": 8}, {"u": "dw", "w": 8}, {"u": "gt", "w": 8}, {"u": "rc", "w": 13}, {"u": "st", "w": 6}, {"u": "sc", "w": 8}, {"u": "qs", "w": 7}, {"u": "sf", "w": 9}, {"u": "k1", "w": 4}, {"u": "k2", "w": 4}, {"u": "com", "w": 16}]}]}),
+  social: {"pass": 60, "short": "建築工程管理", "note": "標示「官方原題」的是技能檢定中心公告的學科題庫；其他為作者自編練習題。"},
+  exam: () => ({"short": "建築工管<br>學科", "rule": "學科 80 題：單選 60 題各 1 分、複選 20 題各 2 分，60 分及格，其中共同科目 16 題。各工作項目的比重照官方題庫題數估計。", "papers": [{"t": "甲級學科", "secs": [{"u": "a1", "w": 6.6}, {"u": "a2", "w": 9.8}, {"u": "a3", "w": 7.4}, {"u": "a4", "w": 5.9}, {"u": "a5", "w": 4.5}, {"u": "a6", "w": 5.8}, {"u": "a7", "w": 9.2}, {"u": "a8", "w": 5.4}, {"u": "a9", "w": 4.3}, {"u": "bl", "w": 2.7}, {"u": "tr", "w": 2.4}, {"u": "dw", "w": 2.4}, {"u": "gt", "w": 2.4}, {"u": "rc", "w": 3.9}, {"u": "st", "w": 1.8}, {"u": "sc", "w": 2.4}, {"u": "qs", "w": 2.1}, {"u": "sf", "w": 2.7}, {"u": "k1", "w": 1.2}, {"u": "k2", "w": 1.2}, {"u": "com", "w": 16}], "pass": 60}, {"t": "乙級學科", "secs": [{"u": "b1", "w": 6.6}, {"u": "b2", "w": 8.3}, {"u": "b3", "w": 6.2}, {"u": "b4", "w": 4.7}, {"u": "b5", "w": 3.9}, {"u": "b6", "w": 6.5}, {"u": "b7", "w": 7.1}, {"u": "b8", "w": 7.3}, {"u": "b9", "w": 8.3}, {"u": "bl", "w": 2.7}, {"u": "tr", "w": 2.4}, {"u": "dw", "w": 2.4}, {"u": "gt", "w": 2.4}, {"u": "rc", "w": 3.9}, {"u": "st", "w": 1.8}, {"u": "sc", "w": 2.4}, {"u": "qs", "w": 2.1}, {"u": "sf", "w": 2.7}, {"u": "k1", "w": 1.2}, {"u": "k2", "w": 1.2}, {"u": "com", "w": 16}], "pass": 60}]}),
 });</script>
 <!-- pingan-fb-card start -->
 <style>

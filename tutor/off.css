@@ -1,0 +1,4 @@
+/* 官方題庫：複選題與附圖 */
+.bd.mul{background:var(--blue);color:#fff}.opt.ok.miss{border-style:dashed}
+.qf{width:calc(var(--w)*1.15em);max-width:100%;height:auto;vertical-align:middle;background:#fff}.qfb{display:block;margin:10px 0 0}.qfb .qf{display:block;margin:0 0 8px}.stem sub,.stem sup,.opt sub,.opt sup,.verdict sub,.verdict sup,.sc sub,.sc sup,.stage sub,.stage sup{font-size:.72em;line-height:0}
+.opt.sel{border-color:var(--blue);background:var(--bluebg)}.opt.sel .k{background:var(--blue);color:#fff}
