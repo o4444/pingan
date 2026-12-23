@@ -77,6 +77,15 @@ label.q input[type=checkbox]{width:22px;height:22px;flex:0 0 auto;margin-top:2px
 input,select,textarea{font:15px "Noto Sans TC",sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:7px 9px;min-height:40px;max-width:100%}
 textarea{width:100%;min-height:60px;resize:vertical}
 .case{border-left:5px solid var(--r)}
+.vd{margin:12px 0;max-width:680px}.vdb,.vd iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#0b3b45,#10212b)}
+.vdb{position:relative;padding:0;cursor:pointer;color:#fff;font:600 16px "Noto Sans TC",sans-serif}.vdb img,.vg img,.vl img,.vds img{width:100%;height:100%;object-fit:cover;display:block}
+.vdb::after{content:"▶";position:absolute;left:50%;top:50%;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;background:rgba(201,42,42,.92);box-shadow:0 4px 16px rgba(0,0,0,.45);display:grid;place-items:center;font-size:26px;padding-left:5px;box-sizing:border-box}
+.vd.nop .vdb::before{content:"按這裡看影片";position:absolute;left:0;right:0;bottom:14px}.vd.nop .vdb img{display:none}.vdb:focus-visible,.vg button:focus-visible,.vds button:focus-visible{outline:3px solid #fab005;outline-offset:2px}
+.vdt{margin:6px 0 0;font-size:14px}.vds{display:grid;gap:8px;margin-top:8px}.vds button{display:grid;grid-template-columns:112px 1fr;gap:10px;align-items:center;text-align:left;padding:0 10px 0 0;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card);color:var(--ink);font:500 14px "Noto Sans TC",sans-serif;cursor:pointer}.vds img{aspect-ratio:16/9}
+.vg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}.vg button{position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:0;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);color:var(--ink);text-align:left;cursor:pointer;font:600 14px "Noto Sans TC",sans-serif}
+.vg i,.vl i{position:relative;display:block;aspect-ratio:16/9;background:linear-gradient(135deg,#0b3b45,#10212b);overflow:hidden;font-style:normal}.vg em{position:absolute;left:6px;top:6px;padding:2px 8px;border-radius:99px;background:rgba(0,0,0,.72);color:#fff;font:600 12px "Noto Sans TC",sans-serif}.vg b,.vg small{display:block;padding:0 8px}.vg b{padding-top:6px}.vg small{padding-bottom:8px;font-weight:400;color:var(--mute)}
+.vl{display:block;max-width:360px;border-radius:12px;overflow:hidden;margin:8px 0}.vl i::after{content:"▶";position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(201,42,42,.92);color:#fff;display:grid;place-items:center;font-size:20px;padding-left:4px;box-sizing:border-box}
+@media print{.vd,.vg,.vl{display:none!important}}
 .pill{display:inline-block;font-size:12px;border-radius:999px;padding:1px 9px;margin:2px 3px 2px 0;background:light-dark(#e3fafc,#0b2a30);color:light-dark(#0b7285,#66d9e8);border:1px solid light-dark(#99e9f2,#155e6b)}
 .st{font-size:12px;border-radius:6px;padding:1px 7px;background:#e7f5ff;color:#1864ab}
 .hzrow{border:1.5px solid var(--line);border-radius:12px;padding:10px;margin:0 0 10px;background:var(--bg)}
@@ -389,6 +398,7 @@ button.ftn{cursor:pointer;border-radius:22px;font-weight:500}.ftn.on{border-colo
 <h2>🔧 設備檢查計畫：壞掉之前，先發現</h2>
 <p class="sm">管壁會慢慢變薄，安全閥會慢慢卡住，從外面看不出來。把設備列出來，訂好多久查一次，到期會提醒你。這就是 PSM 的「機械完整性」。資料只存在這台裝置。</p>
 <div class="box"><p class="sm" style="margin:0">💡 2014 年高雄氣爆的管線、2025 年遠東新的壓力表導管，出事前都<b>沒有好好檢查，或根本沒列進計畫</b>。</p></div>
+<details style="margin-top:10px"><summary>🎬 看動畫：管壁變薄到破掉，會怎麼樣？</summary><div data-vdk="c15"></div></details>
 <div id="miTop"></div>
 </div>
 <div id="miBox"></div>
@@ -413,6 +423,7 @@ button.ftn{cursor:pointer;border-radius:22px;font-weight:500}.ftn.on{border-colo
 <h2>🧯 動火許可：簽名之前，先確認真的安全</h2>
 <p class="sm">焊接、切割、研磨，只要會有火花或高溫，都算動火。最危險的是<b>裝過油氣的槽和管線</b>：看起來空了，裡面的蒸氣還是會爆。資料只存在這台裝置。</p>
 <div class="box"><p class="sm" style="margin:0">💡 美國化學安全委員會（CSB）整理過 11 件槽區動火事故，其中 <b>7 件從頭到尾都沒有測過氣體</b>。</p></div>
+<details style="margin-top:10px"><summary>🎬 看動畫：有許可證，為什麼還是爆炸？</summary><div data-vdk="c14" data-vdf="1"></div></details>
 <div id="hwTop"></div>
 </div>
 <div id="hwBox"></div>
@@ -525,7 +536,7 @@ button.ftn{cursor:pointer;border-radius:22px;font-weight:500}.ftn.on{border-colo
 </div>
 </section>
 <section class="tab" id="cases">
-<div class="card"><h2>⚠️ 製程事故案例</h2><p class="sm mute">每件都對照「如果 PSM 哪一個要素做好，可能就不會發生」。資料狀態標示來源層級；原因以已公開的判決、監察院調查或主管機關說明為準，調查未完的以「初判」標示，國外案例另外標明。</p><div class="row"><a class="btn" href="#quiz" data-qz="case">🎯 用這些事故考 10 題</a></div></div>
+<div class="card"><h2>⚠️ 製程事故案例</h2><p class="sm mute">每件都對照「如果 PSM 哪一個要素做好，可能就不會發生」。資料狀態標示來源層級；原因以已公開的判決、監察院調查或主管機關說明為準，調查未完的以「初判」標示，國外案例另外標明。</p><div class="row"><a class="btn" href="#quiz" data-qz="case">🎯 用這些事故考 10 題</a></div><p style="margin:14px 0 0"><b>先看畫面，挑一件來看</b></p><div class="vg" id="cgal"></div><p class="sm mute" style="margin:10px 0 0">影片和畫面都由各頻道在 YouTube 提供，版權屬於原頻道，這裡只是連過去播放。</p></div>
 <div id="clist"></div>
 </section>
 
@@ -542,7 +553,7 @@ button.ftn{cursor:pointer;border-radius:22px;font-weight:500}.ftn.on{border-colo
 </section>
 </main>
 <div id="hzPrint"></div><div id="jhaPrint"></div><div id="chkPrint"></div><div id="tbmPrint"></div>
-<footer class="ft">化工製程安全圖解 v2.9（2026-12-23）・平安收工 製作</footer>
+<footer class="ft">化工製程安全圖解 v3.0（2026-12-23）・平安收工 製作</footer>
 <!-- pingan-tools start -->
 <!-- 這一塊由 tools/tools_list.py 產生，要改請改那支再執行 -->
 <style>
@@ -1058,7 +1069,7 @@ $('#whzs').innerHTML=p.hz.map((h,i)=>`<div class="hzc" data-i="${i}" tabindex="0
 $('#wdev').innerHTML='<tr><th>偏離</th><th>可能原因</th><th>後果</th><th>防護措施</th></tr>'+p.dev.map(d=>`<tr><td><b>${esc(d.g)}</b> ${esc(d.p)}</td><td>${esc(d.c)}</td><td>${esc(d.q)}</td><td>${esc(d.sf)}</td></tr>`).join('');
 $('#wlaw').innerHTML=p.law.map(k=>`<li>${esc(L[k])}${k==='n21'?' <a href="#notify" data-nt="'+(cur==='wwt'?'conf':'petro')+'">做評估與通報清單 →</a>':/^n\d$/.test(k)?` <a href="#judge" data-tab="judge" data-go="nvCard">做檢核表 →</a>`:''}</li>`).join('');
 $('#wauto').innerHTML=(AU[id]||[]).map(k=>`<li>${AT[k][0]}：<b>${AT[k][1]}</b>（職業安全衛生管理辦法${AT[k][2]}）</li>`).join('');
-$('#wpe').innerHTML=peBox(p);const c=GC[p.cs];$('#wcase').innerHTML=c?`<div class="box case" style="margin-top:10px"><b>📰 相關事故：${esc(c.t)}</b><p class="sm" style="margin:4px 0">${esc(c.dc)}</p><a href="#cases" data-go="${c.id}" class="btn">看案例分析 →</a></div>`:'';
+$('#wpe').innerHTML=peBox(p);const c=GC[p.cs];$('#wcase').innerHTML=c?`<div class="box case" style="margin-top:10px"><b>📰 相關事故：${esc(c.t)}</b>${VD[c.id]&&!VD[c.id][0][5]?`<a class="vl" href="#cases" data-go="${c.id}" aria-label="看事故影片和分析"><i>${vdI(VD[c.id][0],'mqdefault')}</i></a>`:''}<p class="sm" style="margin:4px 0">${esc(c.dc)}</p><a href="#cases" data-go="${c.id}" class="btn">看影片和案例分析 →</a></div>`:'';
 bindHs();try{history.replaceState(null,'','#p-'+id)}catch(e){}}
 function setDev(){const st=$('#stage');st.classList.toggle('dev',dev);$('#dvbar').classList.toggle('on',dev);const b=$('#bdev');b.classList.toggle('dev-on',dev);b.textContent=dev?'✅ 恢復正常':'⚠ 模擬偏離';$$('#stage .ndl').forEach(n=>n.style.transform=dev?`rotate(${n.dataset.dg}deg)`:'')}
 function pick(i){hzi=hzi===i?-1:i;$$('#stage .hs').forEach(g=>g.classList.toggle('on',+g.dataset.i===hzi));$$('#whzs .hzc').forEach(c=>c.classList.toggle('on',+c.dataset.i===hzi));if(hzi>=0){const c=$(`#whzs .hzc[data-i="${hzi}"]`);c&&c.scrollIntoView({block:'nearest',behavior:'smooth'})}}
@@ -1768,7 +1779,40 @@ $('#raMx').innerHTML='<tr><th>S＼P</th><th>5</th><th>4</th><th>3</th><th>2</th>
 nvR();
 
 /* ===== 事故案例 ===== */
-$('#clist').innerHTML=C.map(c=>`<div class="card case" id="${c.id}"><h3 style="margin-top:0">${esc(c.t)}</h3><p class="sm mute" style="margin:0">${c.d}｜${esc(c.x)}　<span class="st">${esc(c.st)}</span></p><p>${esc(c.s)}</p><div class="grid2"><div class="box"><b>直接原因</b><p class="sm" style="margin:4px 0 0">${esc(c.dc)}</p></div><div class="box"><b>根本原因（管理面）</b><p class="sm" style="margin:4px 0 0">${esc(c.rc)}</p></div></div><p class="sm" style="margin:10px 0 4px"><b>對應 PSM 要素：</b>${c.e.map(x=>`<span class="pill">${x}</span>`).join('')}</p><p class="sm" style="margin:4px 0">${c.li||'⚖️'} ${esc(c.l)}</p><p class="sm" style="margin:4px 0">相關製程：${P.filter(p=>p.cs===c.id||(c.pp||[]).includes(p.id)).map(p=>`<a href="#p-${p.id}">${p.i} ${p.n}</a>`).join('、')||'—'}</p><div class="row sm">${c.src.map(s=>`<a class="btn" href="${s[1]}" target="_blank" rel="noopener">📄 ${esc(s[0])}</a>`).join('')}<a class="btn" href="${yt(c.v)}" target="_blank" rel="noopener">🎥 新聞影片</a></div></div>`).join('');
+/* 事故影片：[YouTube 代碼, 標題, 頻道, 用哪張畫面（空＝封面；1～3＝影片中的畫面）, 補充, 是否為類似事故]。用 YouTube 官方封面與內嵌播放，不下載、不轉存；2026-12-23 逐部確認可內嵌、內容與案例相符 */
+const VD={c1:[['CGlPp3e5jZQ','還原高雄氣爆關鍵 193 分鐘','公共電視－我們的島'],['an085aQM0Fg','空拍：炸開的馬路','三立新聞網']],
+c2:[['40HWjWvYVLA','六輕濃煙竄天際','非凡電視'],['qaMmzqnxom8','驚爆六輕：石化安全誰來把關','公共電視－我們的島']],
+c3:[['3sALf-elnP0','爆炸瞬間的畫面','台視新聞'],['E1yzV8Kf178','縣府公布工廠的三大違失','公視新聞網']],
+c4:[['1v8fikv55Bk','新埔化纖廠氣爆現場','中央社']],
+c5:[['FdavCCTU9ak','台中粉塵爆炸，濃煙竄上天空','TVBS 新聞','','勞檢災例沒有寫公司名稱。日期、地點、事故類型都相同，應該是同一件。']],
+c6:[['y65jR6y6drU','烈焰的指引：敬鵬大火','公共電視－我們的島']],
+c7:[['GHZtvjlrsCc','煉油廠清晨爆炸，百名消防員滅火','原視新聞']],
+c8:[['4--mTJJIFmY','事故後的空拍畫面（英文）','美國 KHOU 11 電視台']],
+c9:[['ZwCN9Qi_ndM','瓦斯行氣爆，鋼瓶噴飛','TVBS 新聞','','找不到花蓮這件的新聞影片。這是 2024 年桃園平鎮一家瓦斯行的類似事故。',1]],
+c10:[['M_1xcDlOT6E','廢水槽底部硫化氫約 150 ppm','民視新聞網',3]],
+c11:[['Ot9I2Y4c30k','6 人受困地下儲槽','公視新聞網','','新聞說的一氧化碳是當天初判，後來勞檢災例寫的是疑似硫化氫。']],
+c12:[['Wbu0p-nA-tM','深夜火警，傳出爆炸聲','台視新聞'],['VexH9d-tEAs','爆炸大火，居民驚恐難眠','TVBS 新聞']],
+c13:[['zWkcuR0adeI','動火的危險（英文動畫）','美國化學安全委員會 USCSB','','找不到這件的新聞影片。這是美國官方做的動火教學動畫。',1]],
+c14:[['PqskpvPejeU','槽頂焊接爆炸，3D 動畫還原（英文）','美國化學安全委員會 USCSB']],
+c15:[['QiILbGbk8Qk','管線破裂到起火，3D 動畫還原（英文）','美國化學安全委員會 USCSB']]};
+/* 粉專相關短片：[標題, reel 代碼] */
+const FBV={c9:[['鋼瓶閥門撞斷噴射','1735738547618579']],c10:[['局限空間缺氧與盲目救援','1933547330597419']],c11:[['局限空間缺氧與盲目救援','1933547330597419']],c13:[['空油桶切割爆炸','1529726258868651'],['容器切割氣爆','954845710608417']],c14:[['空油桶切割爆炸','1529726258868651'],['氣體洩漏動火爆炸','1601481210736307']]};
+const VGN={c1:'2014 高雄氣爆',c2:'2019 台化麥寮氣爆',c3:'2023 屏東明揚大火',c4:'2025 遠東新氣爆',c5:'2021 台中粉塵爆炸',c6:'2018 敬鵬大火',c7:'2018 桃園煉油廠氣爆',c8:'2022 美國 LNG 爆炸',c9:'2018 花蓮瓦斯鋼瓶火災',c10:'2017 燿華硫化氫中毒',c11:'2025 台中放流槽中毒',c12:'2022 大林煉油廠氣爆',c13:'2017 下水道箱涵爆炸',c14:'2010 美國杜邦槽頂爆炸',c15:'2012 美國雪佛龍大火'};
+const vdU=(v,q)=>`https://i.ytimg.com/vi/${v[0]}/${v[3]?q.replace('default','')+v[3]:q}.jpg`,vdI=(v,q,a='')=>`<img class="vdi" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="${esc(a)}" src="${vdU(v,q)}"${q==='maxresdefault'?` data-hq="${vdU(v,'hqdefault')}"`:''}>`;
+const vdM=(k,i)=>{const v=VD[k][i];return`<button class="vdb" type="button" data-vp="${k}.${i}" aria-label="播放影片：${esc(v[1])}">${vdI(v,'maxresdefault')}</button><p class="vdt"><b>${esc(v[1])}</b>　<span class="mute">影片：${esc(v[2])}</span>　<a href="https://www.youtube.com/watch?v=${v[0]}" target="_blank" rel="noopener">在 YouTube 看 ↗</a>${v[4]?`<br><span class="sm mute">💡 ${esc(v[4])}</span>`:''}</p>`};
+/* one＝只放第一部 */
+const vdH=(k,one)=>VD[k]?`<div class="vd" data-vk="${k}"><div class="vdm">${vdM(k,0)}</div>${!one&&VD[k].length>1?`<div class="vds">${VD[k].slice(1).map((v,i)=>`<button type="button" data-vs="${k}.${i+1}">${vdI(v,'mqdefault')}<span>▶ ${esc(v[1])}<br><small class="mute">${esc(v[2])}</small></span></button>`).join('')}</div>`:''}</div>`:'';
+const fbH=k=>(FBV[k]||[]).map(x=>`<a class="btn" href="https://www.facebook.com/reel/${x[1]}/" target="_blank" rel="noopener" data-fb="${k}">📱 粉專短片：${esc(x[0])}</a>`).join('');
+/* 大圖沒有就換小圖；都載不到就只留播放鈕，點了到 YouTube */
+document.addEventListener('load',e=>{const t=e.target;if(t.classList&&t.classList.contains('vdi')&&t.dataset.hq&&t.naturalWidth<=120){t.src=t.dataset.hq;delete t.dataset.hq}},true);
+document.addEventListener('error',e=>{const t=e.target;if(!t.classList||!t.classList.contains('vdi'))return;if(t.dataset.hq){t.src=t.dataset.hq;delete t.dataset.hq}else{const v=t.closest('.vd');if(v&&t.closest('.vdb'))v.classList.add('nop');else t.style.visibility='hidden'}},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-vp],[data-vs],[data-cg],[data-fb]');if(!b)return;const d=b.dataset;if(d.fb){qzEv('fb-'+d.fb,'看粉專短片');return}if(d.cg){tab('cases',d.cg);return}
+const [k,i]=(d.vp||d.vs).split('.'),v=VD[k][i],w=b.closest('.vd');qzEv('video-'+k,'播放事故影片');if(w.classList.contains('nop')){window.open('https://www.youtube.com/watch?v='+v[0],'_blank','noopener');return}
+if(d.vs)w.querySelector('.vdm').innerHTML=vdM(k,i);const o=w.querySelector('.vdb'),f=document.createElement('iframe');f.src=`https://www.youtube-nocookie.com/embed/${v[0]}?autoplay=1&rel=0&playsinline=1`;f.title=v[1];f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';(o||w.querySelector('iframe')).replaceWith(f);f.focus()});
+$('#clist').innerHTML=C.map(c=>`<div class="card case" id="${c.id}"><h3 style="margin-top:0">${esc(c.t)}</h3><p class="sm mute" style="margin:0">${c.d}｜${esc(c.x)}　<span class="st">${esc(c.st)}</span></p>${vdH(c.id)}<p>${esc(c.s)}</p><div class="grid2"><div class="box"><b>直接原因</b><p class="sm" style="margin:4px 0 0">${esc(c.dc)}</p></div><div class="box"><b>根本原因（管理面）</b><p class="sm" style="margin:4px 0 0">${esc(c.rc)}</p></div></div><p class="sm" style="margin:10px 0 4px"><b>對應 PSM 要素：</b>${c.e.map(x=>`<span class="pill">${x}</span>`).join('')}</p><p class="sm" style="margin:4px 0">${c.li||'⚖️'} ${esc(c.l)}</p><p class="sm" style="margin:4px 0">相關製程：${P.filter(p=>p.cs===c.id||(c.pp||[]).includes(p.id)).map(p=>`<a href="#p-${p.id}">${p.i} ${p.n}</a>`).join('、')||'—'}</p><div class="row sm">${c.src.map(s=>`<a class="btn" href="${s[1]}" target="_blank" rel="noopener">📄 ${esc(s[0])}</a>`).join('')}<a class="btn" href="${yt(c.v)}" target="_blank" rel="noopener">🔎 更多影片</a>${fbH(c.id)}<button class="btn" type="button" data-cl="${c.id}">🔗 複製這件的連結</button></div></div>`).join('');
+$('#cgal').innerHTML=C.map(c=>`<button type="button" data-cg="${c.id}"><i>${vdI(VD[c.id][0],'mqdefault')}${VD[c.id][0][5]?'<em>類似事故畫面</em>':''}</i><b>${VGN[c.id]}</b><small>${esc(c.x.split('；')[0].split('（')[0])}</small></button>`).join('');
+$('#clist').addEventListener('click',e=>{const b=e.target.closest('[data-cl]');if(b)cpy(C.find(x=>x.id===b.dataset.cl).t+'\nhttps://o4444.github.io/pingan/psm/#case='+b.dataset.cl,b)});
+$$('[data-vdk]').forEach(x=>{const k=x.dataset.vdk;x.innerHTML=vdH(k,1)+(x.dataset.vdf?`<div class="row sm">${fbH(k)}</div>`:'')});
 
 /* ===== 法規來源 ===== */
 const LAWS=[['職業安全衛生法','第 15 條：石油裂解石化工業、危害性化學品達規定量者，定期實施製程安全評估、製程修改時亦同，報請勞動檢查機構備查','https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060001'],['勞動檢查法','第 26 條：危險性工作場所非經審查或檢查合格，不得使勞工作業','https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0070001'],['危險性工作場所審查及檢查辦法（109.07.17）','第 2 條分類、第 4 條申請期限、第 5～8 條甲類、第 9～12 條乙類、第 13～15 條丙類','https://laws.mol.gov.tw/FLAW/FLAWDAT01.aspx?id=FL015049'],['製程安全評估定期實施辦法','第 2 條適用、第 3 條定義、第 4 條評估事項（附表一至十四）、第 5 條方法、第 7 條評估小組、第 8 條 30 日前報備、第 10 條事故後檢討','https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060071'],['職業安全衛生設施規則','115.06.30 修正。第 21 條之 3（危險作業評估與通報，116.01.01 施行）、第 107、108 條（高壓氣體容器）、第 178 條（腐蝕性液體軟管輸送）、第 184 條、第 184 條之 1（危險物）、第 185 條之 1～之 4（矽甲烷、硝酸銨、有機過氧化物、熱媒油，116.01.01 施行）、第 188 條（防爆通風）、第 195～198 條（化學設備）、第 295 條（自然換氣不充分場所）','https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060009'],['缺氧症預防規則','第 4 條測定、第 5 條換氣（氧氣 18% 以上、不得用純氧）、第 18 條公告禁止進入、第 20 條作業主管、第 21 條監視人員','https://laws.mol.gov.tw/FLAW/FLAWDAT0201.aspx?id=FL015032'],['有機溶劑中毒預防規則（114.05.14 修正）','第 6 條密閉設備或局部排氣、第 17 條換氣裝置設計與維持性能','https://laws.mol.gov.tw/FLAW/FLAWDAT0201.aspx?id=FL015029'],['粉塵危害預防標準','第 15 條局部排氣導管','https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060021'],
@@ -1957,7 +2001,7 @@ function qzStart(){window.startPsmQuiz();QZ={q:qzMake(),i:0,s:0,w:[],done:false,
 $('#qzGo').onclick=qzStart;$('#qzMd').addEventListener('click',e=>{const b=e.target.closest('[data-qm]');if(b)qzSet(b.dataset.qm)});
 $('#qzBox').addEventListener('click',e=>{const bt=e.target.closest('.qza');if(!bt||!QZ||QZ.done)return;window.ttAnswer();const x=QZ.q[QZ.i],ok=x.a[+bt.dataset.i]===x.c;QZ.done=true;if(ok)QZ.s++;else QZ.w.push(x);
 $$('#qzBox .qza').forEach(b=>{const t=x.a[+b.dataset.i];if(t===x.c){b.style.background='#2b8a3e';b.style.color='#fff';b.style.borderColor='#2b8a3e'}else if(b===bt){b.style.background='#c92a2a';b.style.color='#fff';b.style.borderColor='#c92a2a'}});
-$('#qzEx').innerHTML=`<div class="box" style="margin-top:10px"><b>${ok?'✅ 答對了':'❌ 再想想'}</b><p class="sm" style="margin:4px 0 8px">${esc(x.ex)}</p><div class="row"><button class="btn p" id="qzNext" type="button">${QZ.one?'我也來考 10 題':QZ.i<QZ.q.length-1?'下一題':'看成績'}</button><button class="btn" id="qzSh" type="button">📤 拿這題考朋友</button>${qzA(x.lk,x.lk[2],'btn')}</div></div>`;
+$('#qzEx').innerHTML=`<div class="box" style="margin-top:10px"><b>${ok?'✅ 答對了':'❌ 再想想'}</b><p class="sm" style="margin:4px 0 8px">${esc(x.ex)}</p>${x.lk[1]?vdH(x.lk[1],1):''}<div class="row"><button class="btn p" id="qzNext" type="button">${QZ.one?'我也來考 10 題':QZ.i<QZ.q.length-1?'下一題':'看成績'}</button><button class="btn" id="qzSh" type="button">📤 拿這題考朋友</button>${qzA(x.lk,x.lk[2],'btn')}</div></div>`;
 $('#qzSh').onclick=()=>qzShare(x);
 $('#qzNext').onclick=()=>{if(QZ.one){try{history.replaceState(null,'','#quiz')}catch(z){}qzStart();return}QZ.i++;QZ.done=false;qzDraw()}});
 qzMdR();
@@ -1983,8 +2027,8 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');i
 $('#theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);r.dataset.theme=d?'light':'dark';LS('pingan-theme',r.dataset.theme)};
 {const t=LS('pingan-theme');if(t)document.documentElement.dataset.theme=t}
 list();psiR();judge();
-const h0=location.hash.slice(1);if(h0.startsWith('p-')){sel(h0.slice(2))}else if(h0.startsWith('q=')&&qzQ(h0.slice(2))){sel('batch');tab('quiz');try{history.replaceState(null,'','#'+h0)}catch(e){}QZ={q:[qzQ(h0.slice(2))],i:0,s:0,w:[],done:false,one:true};qzDraw();qzEv('q-in','朋友分享題目進站')}else if(/^quiz=\w+$/.test(h0)){qzSet(h0.slice(5));sel('batch');tab('quiz');try{history.replaceState(null,'','#'+h0)}catch(e){}}else{sel('batch');tab(h0||'proc');if(TABS.includes(h0)||SUB[h0])try{history.replaceState(null,'','#'+h0)}catch(e){}}
-window.__T={QB,QX,QMD,qzMake,qzSet,QZ:()=>QZ,C,miTh,miSt,miAM,miNew,miIc,miPr,miRw,miCk,MIT,MIP,MI:()=>MI,hwG,hwRs,hwTm,hwPr,hwNew,HW:()=>HW,evK,EVG,EVF,SUB,irRp,irCk,irRs,irPr,irHi,irW,irNew,IR:()=>IR,mcJd,mcDl,psIt,psRs,mcPm,mcPp,mcNew,MC:()=>MC,wD,FT,ftSets,ftProb,ftEv,ftParse,ftOut,ftSvg,ftPrt,ftOn:()=>ftOn,N21J,ntTxt,raG,RAD,raHtml,setRa:x=>{raC=x;raR()},qzQ,qzCode,qzCard,LO,WI,FM,L,AU,sel,GM,P,setDev:v=>{dev=v;setDev()},tab};
+const h0=location.hash.slice(1);if(h0.startsWith('p-')){sel(h0.slice(2))}else if(h0.startsWith('q=')&&qzQ(h0.slice(2))){sel('batch');tab('quiz');try{history.replaceState(null,'','#'+h0)}catch(e){}QZ={q:[qzQ(h0.slice(2))],i:0,s:0,w:[],done:false,one:true};qzDraw();qzEv('q-in','朋友分享題目進站')}else if(/^case=c\d+$/.test(h0)&&VD[h0.slice(5)]){sel('batch');tab('cases',h0.slice(5));addEventListener('load',()=>setTimeout(()=>$('#'+h0.slice(5)).scrollIntoView(),500));try{history.replaceState(null,'','#'+h0)}catch(e){}}else if(/^quiz=\w+$/.test(h0)){qzSet(h0.slice(5));sel('batch');tab('quiz');try{history.replaceState(null,'','#'+h0)}catch(e){}}else{sel('batch');tab(h0||'proc');if(TABS.includes(h0)||SUB[h0])try{history.replaceState(null,'','#'+h0)}catch(e){}}
+window.__T={VD,FBV,VGN,vdH,QB,QX,QMD,qzMake,qzSet,QZ:()=>QZ,C,miTh,miSt,miAM,miNew,miIc,miPr,miRw,miCk,MIT,MIP,MI:()=>MI,hwG,hwRs,hwTm,hwPr,hwNew,HW:()=>HW,evK,EVG,EVF,SUB,irRp,irCk,irRs,irPr,irHi,irW,irNew,IR:()=>IR,mcJd,mcDl,psIt,psRs,mcPm,mcPp,mcNew,MC:()=>MC,wD,FT,ftSets,ftProb,ftEv,ftParse,ftOut,ftSvg,ftPrt,ftOn:()=>ftOn,N21J,ntTxt,raG,RAD,raHtml,setRa:x=>{raC=x;raR()},qzQ,qzCode,qzCard,LO,WI,FM,L,AU,sel,GM,P,setDev:v=>{dev=v;setDev()},tab};
 }
 </script>
 <!-- pingan-goatcounter start -->
