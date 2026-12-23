@@ -82,6 +82,8 @@
         disc: '依所選方案付款（單項 100 元／月起）',
         uconf: '依方案開通：<b>單項 100 元／月</b>（3 個月 249）、<b>全包 300 元／月</b>（3 個月 749、1 年 2,990），到期前再付一次就往後延',
         uconf2: '依方案的有效期限使用；Portaly 每月定額可隨時取消，到期自動回到免費版。',
+        tab: '<div id="utab" style="margin:8px 0;background:#fdecea;border:2px solid #b42318;border-radius:10px;padding:8px 12px;font-size:16px;line-height:1.6;color:#7a1c12">⚠️ <b>Portaly 付款頁一打開是「每月定額贊助」，每個月都會自動扣款。</b><br>付 3 個月、1 年方案，或只想先付一個月，<b>一定要改點「單筆贊助」</b>。</div>',
+        tabw: '單筆贊助」或「每月定額',
         uprice: '<div class="up1"><b>100 元</b><span>起／月</span></div><div class="up2"><b>單項 100、全包 300 元／月</b><br>3 個月、1 年另有優惠，看下方價格表</div>',
         ugo: '🔓 選好方案，前往付款',
         dvall: '（單項：這一科；全包：全部小家教）',

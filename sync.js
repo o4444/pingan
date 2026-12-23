@@ -285,6 +285,24 @@ html.pg-pro .spon{display:block!important;text-align:center}html.pg-pro .spon>*{
     const a = document.getElementById('subntcgo'); if (a) a.onclick = () => { gc('notice-go', '改制預告點擊解鎖'); try { if (window.goatcounter) goatcounter.count({ path: 'sponsor' + location.pathname, title: '改制預告→贊助', event: true }); } catch (e) { } PS.unlockGo(); };
     gc(pro ? 'notice-pro' : 'notice-show', pro ? '改制預告（創始會員）' : '改制預告顯示');
   })();
+  // 👑 12/25 零點起提醒創始會員：贊助時若選到 Portaly「每月定額」，要自己從信裡的連結取消（2026-12-23 使用者要求）
+  // 只給創始會員看（方案會員可能是刻意選每月定額）；按「單筆或已取消」不再出現，按「明天再提醒」隔天再出現；最後一批 12/24 付款的人 1/24 才扣第二次，所以提醒到 2027/1/31
+  (function founderMonthly() {
+    const P = window.PinganPlan, now = Date.now(), AT = (P && P.AT) || Date.parse('2026-12-25T00:00:00+08:00');
+    if (now < AT || now >= Date.parse('2027-02-01T00:00:00+08:00') || !document.body) return;
+    const founder = P && P.life ? P.life() : ls.get('pe_pro') === '1' && !ls.get('sync_pm');
+    const day = new Date(now + 288e5).toISOString().slice(0, 10); // 台灣日期
+    if (!founder || ls.get('sync_mth') === 'ok' || ls.get('sync_mth') === day) return;
+    const b = document.createElement('div'); b.id = 'mthnotice'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', '創始會員提醒');
+    b.style.cssText = 'position:relative;z-index:9990;background:#fff4d6;color:#4a2c12;font-size:15px;line-height:1.6;padding:12px 14px;border-bottom:3px solid #b42318';
+    b.innerHTML = `<div style="max-width:760px;margin:0 auto">👑 <b>創始會員請確認：你贊助時選的是「單筆」還是「每月定額」？</b><br>如果選到<b>「每月定額贊助」</b>，Portaly 每個月都會自動扣款。請到信箱找 <b>Portaly 寄的信</b>，點信裡的<b>取消連結</b>。取消後創始會員資格不變，一樣永久不用月費。
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" id="mthok" style="background:#14213d;color:#fff;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer">我是單筆，或已經取消了</button><button type="button" id="mthlater" style="background:#fff;color:#4a2c12;border:1px solid #8a6b3a;border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer">明天再提醒我</button></div></div>`;
+    document.body.insertBefore(b, document.body.firstChild);
+    const bye = (v, e, t) => () => { ls.set('sync_mth', v); b.remove(); gc(e, t); };
+    document.getElementById('mthok').onclick = bye('ok', 'founder-monthly-ok', '創始會員每月扣款提醒：已確認');
+    document.getElementById('mthlater').onclick = bye(day, 'founder-monthly-later', '創始會員每月扣款提醒：明天再說');
+    gc('founder-monthly-show', '創始會員每月扣款提醒顯示');
+  })();
   // 已登入：開頁時拉一次雲端資料（每 10 分鐘最多一次），之後每 5 分鐘、離開頁面時上傳
   if (PS.on()) {
     const last = +ls.get('sync_pull') || 0;
