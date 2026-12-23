@@ -124,12 +124,12 @@ details.ezx>summary{cursor:pointer;font-weight:700;font-size:17px;padding:4px 0}
     if (ans.length < 20) { alert('答案太短了，先寫幾個重點再交卷。'); a.focus(); return; }
     if (left() <= 0) { ev('quota', '申論題免費額度用完'); return self(`今天免費 ${FREE} 題 AI 批改用完了，明天會恢復。先對照評分要點自己打分數。<br><a href="../oshb/#unlock-${SITE.key}">解鎖後不限題數 ›</a>`); }
     if (navigator.onLine === false) return self('現在沒有網路，AI 不能批改。答案已經存好，先對照評分要點自己打分數。');
-    BUSY = true; b.disabled = true; b.textContent = '⏳ AI 批改中…（約 10～40 秒）'; feed('<div class="panel">⏳ 正在逐點批改，請稍等…</div>');
+    BUSY = true; b.disabled = true; b.textContent = '⏳ AI 批改中…（約 10～60 秒）'; feed('<div class="panel">⏳ 正在逐點批改，請稍等…</div>');
     try {
       await redeem();
       const title = q.q + (q.g && q.gt ? `\n（附圖：${q.gt}）` : '');
       const r = await fetch(API + '/grade', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout ? AbortSignal.timeout(75000) : undefined,
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout ? AbortSignal.timeout(120000) : undefined,
         body: JSON.stringify({ q: { title, score: q.s, points: q.pt.map(x => ({ t: x[1], s: x[0] })), ref: q.a + '\n出處：' + q.src, laws: (q.l || []).map(k => B.laws[k] && B.laws[k][0]).filter(x => x && x.length <= 60), exam: q.p.r === 'S' ? 'fireS' : 'fireP' }, answer: ans, dev: dev(), batch: rnd(), tok: get('pe_tok') || undefined })
       });
       const j = await r.json().catch(() => ({}));

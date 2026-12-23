@@ -105,11 +105,11 @@ async function qaGrade() {
   const ans = t.value.trim(); qaDraft(q.id, t.value);
   if (ans.length < 15) { alert('答案太短了，至少寫幾個重點再交卷喔！'); t.focus(); return; }
   if (qaLeft() <= 0) { gcEv('qa-quota', '乙級術科問答免費額度用完'); return qaSelf(`今天免費 ${QA_FREE} 題 AI 批改已用完（明天恢復），先對照參考答案自己評分。<a onclick="unlockView('贊助解鎖後，術科問答 AI 批改不限題數。')" style="cursor:pointer">贊助解鎖不限題數 ›</a>`); }
-  const btn = $('#qaBtn'); btn.disabled = true; btn.textContent = '⏳ AI 批改中…（約 10～40 秒）';
+  const btn = $('#qaBtn'); btn.disabled = true; btn.textContent = '⏳ AI 批改中…（約 10～60 秒）';
   $('#qaFb').innerHTML = '<div class="panel">⏳ AI 閱卷老師正在逐點批改…</div>';
   try {
     const r = await fetch(gradeApi() + '/grade', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout ? AbortSignal.timeout(75000) : undefined,
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout ? AbortSignal.timeout(120000) : undefined,
       body: JSON.stringify({ q: { title: q.t, score: q.score, points: q.pts.map(p => ({ t: p[0], s: p[1] })), ref: q.ref + '\n法源：' + q.src, laws: q.law.map(k => QA_LAW[k][0]), exam: 'skillB' }, answer: ans, dev: devId(), tok: localStorage.getItem('pe_tok') || undefined })
     });
     const j = await r.json().catch(() => ({}));
