@@ -97,6 +97,10 @@ a{color:var(--b)}
  .loc.hot,table.f tr.hot td{background:none}
  a{color:#000;text-decoration:none}
 }
+.fbe{margin:10px 0}.fbe-box{display:none;width:100%;max-width:360px;aspect-ratio:9/16;background:#000;border-radius:12px;overflow:hidden;margin-bottom:8px}
+.fbe-box.on{display:block}.fbe-box iframe{width:100%;height:100%;border:0;display:block}
+.fbe-bar{display:flex;flex-wrap:wrap;gap:8px}.fbe-tip{display:block;color:var(--mute,#666);font-size:12px;margin-top:4px}
+@media print{.fbe{display:none!important}}
 </style>
 </head>
 <body>
@@ -114,6 +118,13 @@ a{color:var(--b)}
 <p class="note">樣品版先收錄 5 個案例，確認格式後擴充到 100 案。法規依全國法規資料庫現行條文整理為白話重點，引用前請以官方最新條文為準；本工具不取代個案的危害評估與專業判斷。<br>溝通話術採 SBIA 四步（情境 S、行為 B、影響 I、請求 A），想先練習可玩 <a href="../sbia/">工地溝通對戰</a>；更多事故影片見 <a href="../cases/">職災案例宣導庫</a>。</p>
 </main>
 <script>
+/* 粉專影片內嵌播放：按了才載入 Facebook 官方播放器；載不出來時可改用「在 Facebook 開啟」 */
+function fbVid(u){const m=String(u||"").match(/facebook\.com\/(?:reel|[^/]+\/videos)\/(?:[^/]*\/)?(\d{8,})/);return m?m[1]:""}
+function fbEmbedHTML(u,key){const id=fbVid(u);if(!id)return"";return `<div class="fbe" data-id="${id}" data-k="${key||""}"><div class="fbe-box"></div><div class="fbe-bar"><button type="button" class="btn fbe-play">▶️ 在這裡播放影片</button><a class="btn ghost" href="https://www.facebook.com/reel/${id}/" target="_blank" rel="noopener">在 Facebook 開啟 ↗</a></div><small class="fbe-tip">影片由 Facebook 播放；手機看不到畫面時，請按「在 Facebook 開啟」。</small></div>`}
+document.addEventListener("click",function(e){const b=e.target.closest(".fbe-play");if(!b)return;const w=b.closest(".fbe"),id=w.dataset.id,box=w.querySelector(".fbe-box");
+ const href=encodeURIComponent("https://www.facebook.com/61586697689031/videos/"+id+"/");
+ box.innerHTML=`<iframe src="https://www.facebook.com/plugins/video.php?href=${href}&show_text=false&autoplay=true&width=360" title="粉專事故影片" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>`;
+ box.classList.add("on");b.textContent="🔄 重新載入";try{goatcounter.count({path:"fb-embed"+location.pathname,title:"內嵌播放粉專影片 "+(w.dataset.k||id),event:true})}catch(x){}});
 const W=(x,y,o={})=>{const s=o.s||1,c=o.c||'#f59f00',d=o.d||1,hat=o.hat||'#fff',sk='#f1c27d';
  const k=v=>v*s;let a='';
  const arm=o.arm||'down';
@@ -275,7 +286,7 @@ function detail(){const c=D.find(x=>x.id===cur),el=$('#detail');if(!c){el.classN
  el.innerHTML=`<div class="bar"><button class="btn ghost" id="back">← 回案例列表</button><button class="btn" id="prt">🖨️ 列印這個案例（A4）</button><button class="btn ghost" id="prev">上一案</button><button class="btn ghost" id="next">下一案</button></div>
  <div class="dh"><h2>案例 ${i}｜${esc(c.title)}</h2><span class="tag">${c.hz}</span><span class="tag">${esc(c.place)}</span></div>
  <div class="scene"><div class="pic">${c.svg()}<div class="hint">點紅色數字，看對應的危害位置與分析</div></div>
- <div><div class="sec" style="margin-top:0;border:0;padding-top:0"><h3><i>①</i>現場情境</h3><p>${esc(c.scene)}</p>${c.fb?`<p><a class="btn fbv" href="${c.fb}" target="_blank" rel="noopener" data-fb="${c.id}">▶️ 看粉專的事故影片</a></p>`:""}</div>
+ <div><div class="sec" style="margin-top:0;border:0;padding-top:0"><h3><i>①</i>現場情境</h3><p>${esc(c.scene)}</p>${c.fb?fbEmbedHTML(c.fb,c.id):""}</div>
  <div class="sec"><h3><i>②</i>危害位置標示</h3>${c.locs.map(([n,t])=>`<div class="loc" data-n="${n}"><span class="num">${n}</span><span>${esc(t)}</span></div>`).join('')}</div></div></div>
  <div class="sec"><h3><i>③</i>危害因素分析</h3><table class="f"><thead><tr><th>因素</th><th>類型</th><th>說明</th><th>位置</th></tr></thead><tbody>${c.factors.map(([m,t,s,n])=>`<tr data-n="${n}"><th>${m}</th><td><span class="ty ${t}">${t==='a'?'不安全行為':'不安全狀況'}</span></td><td>${esc(s)}</td><td><span class="num">${n}</span></td></tr>`).join('')}</tbody></table></div>
  <div class="sec"><h3><i>④</i>可能造成的事故</h3><div class="acc">${c.acc.map(([t,s])=>`<div><b>${esc(t)}</b>${esc(s)}</div>`).join('')}</div></div>
