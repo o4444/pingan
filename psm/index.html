@@ -396,6 +396,18 @@ button.ftn{cursor:pointer;border-radius:22px;font-weight:500}.ftn.on{border-colo
 <ul class="sm" style="padding-left:20px"><li><b>職業安全衛生法第 37 條</b>：發生職業災害要立即急救、搶救，並會同勞工代表調查、分析、作成紀錄。有人死亡、罹災 3 人以上、1 人以上要住院，雇主要在 8 小時內通報勞動檢查機構；除了急救、搶救，未經司法機關或勞動檢查機構許可，不得移動或破壞現場。</li><li><b>施行細則第 46 條之 1、第 47 條、第 48 條</b>（115.06.26 修正）：急救搶救要做的事；8 小時從「知道或應該知道」時起算；3 人以上是指要休息 1 天以上和永久失能的人數。</li><li><a href="https://www.doli.taichung.gov.tw/media/778039/1001264a00_attch2.pdf" target="_blank" rel="noopener">職安署《製程安全管理程序參考手冊》</a>（111 年 2 月）「事故調查」：虛驚事故 24 小時內填紀錄、48 小時內組成調查小組、原因分三層、報告至少保存 5 年。手冊是行政指導，依你們廠的規定調整。</li></ul>
 <p class="sm mute">火災、毒性化學物質、環境污染事故，另有消防、環保的通報規定，時間可能更短，要分開確認。</p></details>
 </div>
+<div id="ev-hw" hidden>
+<div class="card">
+<h2>🧯 動火許可：簽名之前，先確認真的安全</h2>
+<p class="sm">焊接、切割、研磨，只要會有火花或高溫，都算動火。最危險的是<b>裝過油氣的槽和管線</b>：看起來空了，裡面的蒸氣還是會爆。資料只存在這台裝置。</p>
+<div class="box"><p class="sm" style="margin:0">💡 美國化學安全委員會（CSB）整理過 11 件槽區動火事故，其中 <b>7 件從頭到尾都沒有測過氣體</b>。</p></div>
+<div id="hwTop"></div>
+</div>
+<div id="hwBox"></div>
+<details class="card"><summary>✋ 練習：這樣可以動火嗎？</summary><div id="hwQ"></div></details>
+<details class="card"><summary>📚 依據和來源</summary>
+<ul class="sm" style="padding-left:20px"><li><b>職業安全衛生設施規則第 173 條</b>：裝過危險物、油類的配管、儲槽、油桶，動火前要先清除，並確認沒有危險。<b>第 174 條</b>：動火時不能用氧氣通風。<b>第 177 條</b>：有可燃性氣體之虞，要指定專人在作業前測定；達到爆炸下限 30% 以上，要立即退避、停止火源、加強通風。<b>第 189 條</b>：氣焊軟管、接頭和收工關閥。</li><li><b>設施規則第 29 條之 6</b>：局限空間裡動火，要指定專人確認，並由雇主、工作場所負責人或現場作業主管另外簽署動火許可。</li><li><a href="https://www.doli.taichung.gov.tw/media/778039/1001264a00_attch2.pdf" target="_blank" rel="noopener">職安署《製程安全管理程序參考手冊》</a>（111 年 2 月）「動火許可」：許可以當班為限、每 2 小時測一次、午休後上工前再測、監火員離開就停工、許可證保存 3 年。屬於行政指導。</li><li><b>美國的做法，供參考</b>：<a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.252" target="_blank" rel="noopener">OSHA 1910.252</a> 要求可燃物移到 11 公尺（35 呎）外、完工後至少監看半小時；NFPA 326 規定爆炸下限升到 10% 就要全部停工。台灣的手冊沒有寫距離和監看時間。</li><li><b>這頁採用的較嚴做法</b>：測到 0 才動火、10% 停工、監火員不由施工負責人兼任。這三項不是台灣法規的數字，廠內規定更嚴就照廠內的。</li></ul></details>
+</div>
 <div id="ev-ra" hidden>
 <div class="card">
 <h2 id="raTop">📄 風險評估報告與通報清單草稿</h2>
@@ -518,7 +530,7 @@ button.ftn{cursor:pointer;border-radius:22px;font-weight:500}.ftn.on{border-colo
 </section>
 </main>
 <div id="hzPrint"></div><div id="jhaPrint"></div><div id="chkPrint"></div><div id="tbmPrint"></div>
-<footer class="ft">化工製程安全圖解 v2.6（2026-12-23）・平安收工 製作</footer>
+<footer class="ft">化工製程安全圖解 v2.7（2026-12-23）・平安收工 製作</footer>
 <!-- pingan-tools start -->
 <!-- 這一塊由 tools/tools_list.py 產生，要改請改那支再執行 -->
 <style>
@@ -895,7 +907,19 @@ s:'第三重油加氫脫硫工場歲修後準備開爐，升壓到約 130 公斤
 dc:'開爐升壓中設備洩漏，氫氣起火（初步說明）',rc:'未見公開調查報告，根本原因不明',
 e:['啟動前安全檢查','機械完整性','緊急應變'],
 l:'市府要求該工場全面停工檢查，並宣布最重裁罰。同一座煉油廠 2025 年 6 月停爐準備歲修時，法蘭盲封作業又起火，1 名外包人員灼傷。重點：停爐加盲板、開爐升壓，是歲修最危險的兩頭。',
-src:[['中央社：停工與裁罰','https://www.cna.com.tw/news/asoc/202210280006.aspx'],['工商時報：開爐升壓經過','https://www.ctee.com.tw/news/20221028700360-430104'],['Yahoo 新聞：2025 年盲封作業起火','https://tw.news.yahoo.com/%E9%AB%98%E9%9B%84-%E5%85%A9%E5%B7%A5%E5%AE%89%E6%84%8F%E5%A4%96-%E5%B7%A5%E4%BA%BA%E9%8B%BC%E7%93%B6%E7%A0%B8%E9%A0%AD%E5%91%BD%E5%8D%B1-201000847.html']],v:'大林煉油廠 氣爆 2022'}
+src:[['中央社：停工與裁罰','https://www.cna.com.tw/news/asoc/202210280006.aspx'],['工商時報：開爐升壓經過','https://www.ctee.com.tw/news/20221028700360-430104'],['Yahoo 新聞：2025 年盲封作業起火','https://tw.news.yahoo.com/%E9%AB%98%E9%9B%84-%E5%85%A9%E5%B7%A5%E5%AE%89%E6%84%8F%E5%A4%96-%E5%B7%A5%E4%BA%BA%E9%8B%BC%E7%93%B6%E7%A0%B8%E9%A0%AD%E5%91%BD%E5%8D%B1-201000847.html']],v:'大林煉油廠 氣爆 2022'},
+{id:'c13',pp:['wwt'],t:'2017 下水道工程箱涵內切割鋼筋爆炸',d:'2017-03',x:'1 人灼傷住院',st:'勞動檢查機構災例',
+s:'勞工下到約 1.8 公尺深的箱涵，用砂輪機切割洗孔裡的鋼筋，火花點燃裡面累積的可燃性氣體，發生爆炸，雙手、大腿和胸部灼傷。',
+dc:'砂輪機切割產生火花，引爆箱涵內的可燃性氣體',rc:'沒有連續測定氣體濃度；切割前，現場作業主管沒有確認安全並簽署動火許可；沒有訂局限空間危害防止計畫',
+e:['動火許可','標準作業程序','教育訓練'],
+l:'重點：砂輪機切割也是動火。在下水道、箱涵這類局限空間裡，要連續測定，並另外簽動火許可（設施規則第 29 條之 4、之 6）。',
+src:[['彰化縣勞工處災例（ODT）','https://labor.chcg.gov.tw/files/9_1060426_%E5%BE%9E%E4%BA%8B%E9%8B%BC%E7%AD%8B%E5%88%87%E5%89%B2%E4%BD%9C%E6%A5%AD%E7%99%BC%E7%94%9F%E7%88%86%E7%82%B8%E5%8F%97%E5%82%B7%E7%81%BD%E5%AE%B3_9_1060623.odt']],v:'下水道 動火 爆炸'},
+{id:'c14',pp:['tank'],t:'【國外】2010 美國杜邦水牛城廠槽頂焊接爆炸',d:'2010-11-09',x:'1 人死亡、1 人受傷（承攬商）',st:'美國化學安全委員會調查',
+s:'承攬商在漿料槽頂上焊接攪拌器支架，也拿到了動火許可證。但沒有人知道，可燃的氟乙烯氣體已經從隔壁運轉中的槽，經過溢流管流進這個槽。焊接的火花和高溫引爆槽內氣體，槽頂幾乎整個炸開。',
+dc:'焊接的火花、高溫引爆槽內累積的氟乙烯',rc:'動火前沒有測槽內的氣體；相連的槽沒有完全隔離；製程危害分析誤以為濃度不會到達危險範圍；簽許可的人不知道槽內有氣體',
+e:['動火許可','製程危害控制','承攬管理'],li:'💡',
+l:'重點：有許可證，不代表安全。要測的不只是動火的地方，槽裡面、相連的管線和槽都要測。同一年 3 月，這個委員會才剛發布槽區動火的安全公告。',
+src:[['CSB 調查頁（英文）','https://www.csb.gov/e-i-dupont-de-nemours-co-fatal-hotwork-explosion/'],['CSB 調查報告（英文）','https://www.csb.gov/assets/1/20/FINAL_BUFFALO_DUPONT_.pdf?13674'],['CSB 動火七大教訓（英文）','https://www.csb.gov/assets/1/6/CSB_CDL_Factsheet_-_Hot_Work.pdf?16214'],['AIChE Beacon（繁體中文）','https://www.aiche.org/sites/default/files/2012-08-Beacon-Chinese%20%28Traditional%29.pdf']],v:'CSB Hot Work Hidden Hazards DuPont'}
 ];
 const GC={};C.forEach(c=>GC[c.id]=c);
 
@@ -1065,13 +1089,13 @@ const PSM=[['製程安全資訊','附表一','把化學品危害、製程技術�
 ['承攬管理','附表六','承攬商進廠前要評估其安全績效、告知危害，並監督。','承攬商知道這個製程的危害與緊急應變嗎？',''],
 ['啟動前安全檢查','附表七','新設或修改後的設施，啟動前確認依設計施工、程序與訓練都完成。','盲板拆了嗎？安全裝置有沒有恢復？','c7'],
 ['機械完整性','附表八','壓力容器、管線、釋壓、緊急停車、控制系統要有檢查、測試與維修制度。','管線有沒有列入檢查計畫？保溫層下怎麼查？','c4'],
-['動火許可','附表九','在製程區動火前要許可、測定、隔離與監視。','動火前可燃氣體測定與監火人員有沒有落實？',''],
+['動火許可','附表九','在製程區動火前要許可、測定、隔離與監視。','動火前可燃氣體測定與監火人員有沒有落實？','c14'],
 ['變更管理','附表十','製程化學品、技術、設備、程序的任何變更，都要先評估再實施。','臨時變更有期限嗎？改了之後資料、訓練更新了嗎？','c2'],
 ['事故調查','附表十一','事故與虛驚事件都要調查根本原因並追蹤改善。','同類事故是否一再發生？','c4'],
 ['緊急應變','附表十二','緊急應變計畫、通報、演練、提供救災資訊。','消防人員到場時，化學品種類、數量、位置能馬上給嗎？','c3'],
 ['符合性稽核','附表十三','定期稽核 PSM 各要素是否確實執行。','稽核發現有沒有改善追蹤？','c3'],
 ['商業機密','附表十四','可保護商業機密，但仍要提供評估與應變所需資訊給相關人員。','評估人員、應變人員能不能拿到需要的資料？','']];
-$('#psm').innerHTML=PSM.map((p,i)=>`<details><summary>${i+1}. ${p[0]} <span class="sm mute">（${p[1]}）</span></summary><p class="sm" style="margin:0 0 6px">${p[2]}</p><p class="sm" style="margin:0 0 6px">🔎 <b>現場看什麼：</b>${p[3]}</p>${p[0]==='變更管理'?'<p class="sm" style="margin:0 0 6px"><a href="#moc">🔄 填變更申請單 →</a></p>':p[0]==='事故調查'?'<p class="sm" style="margin:0 0 6px"><a href="#incident">🔍 做事故調查練習 →</a></p>':p[0]==='啟動前安全檢查'?'<p class="sm" style="margin:0 0 6px"><a href="#pssr">✅ 做啟動前安全檢查 →</a></p>':''}${p[4]?`<p class="sm" style="margin:0 0 10px">📰 相關事故：<a href="#cases" data-go="${p[4]}">${GC[p[4]].t}</a></p>`:''}</details>`).join('');
+$('#psm').innerHTML=PSM.map((p,i)=>`<details><summary>${i+1}. ${p[0]} <span class="sm mute">（${p[1]}）</span></summary><p class="sm" style="margin:0 0 6px">${p[2]}</p><p class="sm" style="margin:0 0 6px">🔎 <b>現場看什麼：</b>${p[3]}</p>${p[0]==='變更管理'?'<p class="sm" style="margin:0 0 6px"><a href="#moc">🔄 填變更申請單 →</a></p>':p[0]==='動火許可'?'<p class="sm" style="margin:0 0 6px"><a href="#hotwork">🧯 填動火許可 →</a></p>':p[0]==='事故調查'?'<p class="sm" style="margin:0 0 6px"><a href="#incident">🔍 做事故調查練習 →</a></p>':p[0]==='啟動前安全檢查'?'<p class="sm" style="margin:0 0 6px"><a href="#pssr">✅ 做啟動前安全檢查 →</a></p>':''}${p[4]?`<p class="sm" style="margin:0 0 10px">📰 相關事故：<a href="#cases" data-go="${p[4]}">${GC[p[4]].t}</a></p>`:''}</details>`).join('');
 const PSI=[['高度危險化學品之危害資訊',['毒性資訊','容許暴露濃度','物理數據','反應性數據','腐蝕性數據','熱和化學安定性數據','可能與其他物質不慎混合之危害後果']],['製程技術相關資訊',['方塊流程圖或簡化製程流程圖','製程化學反應資料（含副反應、異常或失控反應）','預期最大存量','溫度、壓力、流量或組成等之安全上、下限','製程偏移後果評估']],['製程設備相關資訊',['建造材料','管線與儀表圖（P&ID）','防爆區域劃分','釋壓系統設計及設計依據','通風系統設計','使用之設計規範及標準','質能平衡資料','安全系統（安全連鎖、偵測或抑制系統）','設計、製造及操作符合法令之證明文件']]];
 let psiS=LS('pingan-psm-psi')||{};
 function psiR(){let k=0,t=0;$('#psi').innerHTML=PSI.map((g,gi)=>`<h3>${g[0]}</h3>`+g[1].map((x,xi)=>{const id=gi+'-'+xi;t++;if(psiS[id])k++;return `<label class="q"><input type="checkbox" data-k="${id}" ${psiS[id]?'checked':''}><span>${x}</span></label>`}).join('')).join('');$('#psiBar').style.width=(k/t*100)+'%';$('#psiTxt').textContent=`已準備 ${k} / ${t} 項`}
@@ -1409,18 +1433,83 @@ const IRZ=[['壓力表的小導管斷裂，高溫熱媒油噴出來。','d','當
 let iqI=0,iqS=0,iqA=null;
 function iqR(){const q=IRZ[iqI];$('#irQ').innerHTML=!q?`<div class="res ${iqS>=5?'ok':'hit'}" style="margin:0"><b style="font-size:17px">答對 ${iqS} / ${IRZ.length} 題</b><p class="sm" style="margin:4px 0 0">記一句：改了它，<b>別的地方也會跟著變安全</b>，那就是根本原因。</p></div><div class="row" style="margin:10px 0"><button class="btn p" type="button" data-jn="r">↺ 再練一次</button></div>`:`<p class="sm mute" style="margin:0">第 ${iqI+1} / ${IRZ.length} 題</p><p style="margin:4px 0 10px"><b>${q[0]}</b></p><div class="row">${Object.entries(IRK).map(([k,v])=>`<button class="btn" type="button" data-ja="${k}" ${iqA?'disabled':''} style="flex:1 1 96px;justify-content:center;${iqA?(k===q[1]?'border-color:var(--g);border-width:2.5px':k===iqA?'border-color:var(--r);border-width:2.5px':''):''}">${v[0]}</button>`).join('')}</div>${iqA?`<div class="res ${iqA===q[1]?'ok':'hit'}"><b>${iqA===q[1]?'⭕ 答對了':'❌ 應該是「'+IRK[q[1]][0]+'」'}</b><p class="sm" style="margin:4px 0 0">${q[2]}</p></div><button class="btn p" type="button" data-jn="n" style="margin:10px 0">${iqI+1<IRZ.length?'下一題 →':'看結果'}</button>`:''}`}
 function irDraw(){irR();iqR()}
+/* ===== 動火許可 =====（設施規則第 29-6、173、174、177、189 條；職安署《製程安全管理程序參考手冊》111.02；OSHA 1910.252、NFPA 326 為國外參考；2026-12-23 查核） */
+const HWT=['電焊','氣焊、氣切','研磨、切割機','電動工具','其他'];
+const HWA=[['mv','可以搬到安全的地方做嗎？','例如把管段拆下來，拿到修護工場焊。'],['al','可以改用不會起火花的方法嗎？','例如冷切、螺栓或法蘭連接、預先做好再組裝。']];
+const HWS=[['vs','在裝過油、氣、化學品的槽、管線、桶子上動火'],['cf','在局限空間裡動火'],['fs','會關掉消防水、偵測器或警報'],['up','在高處動火，火花會往下掉']];
+/* [代碼, 項目, 提示, 適用狀況（空＝全部）, 案例] */
+const HWC=[['a0','11 公尺內的可燃物都搬走；搬不走的，用防火毯蓋好','11 公尺是美國的做法。廠內另有規定，照廠內的。'],['a1','水溝蓋、地面孔洞、牆面開口都封好','火花會掉進水溝，點燃裡面的油氣。'],['a2','樓上、樓下、牆的另一邊都看過','熱會沿著金屬傳到隔壁。'],['a3','附近沒有人同時在開設備、排放、取樣',''],['a4','滅火器、消防水放在旁邊，馬上拿得到',''],['a5','焊機、電線、軟管、接頭檢查過，沒有破損漏氣','設施規則第 189 條。'],['a6','通風良好，沒有用氧氣來通風','設施規則第 174 條。氧氣太多，衣服一碰火花就燒起來。'],['a7','焊接面罩、手套、防火衣穿戴好',''],
+['v0','裡面的東西清空、清洗過，並確認沒有危險','設施規則第 173 條。',['vs']],['v1','所有進出管線都加盲板或拆開','只關閥門不夠，閥會內漏。',['vs']],['v2','相連的槽和管線也都查過、測過','2010 年美國杜邦：可燃氣體從溢流管跑進隔壁的空槽，焊接時爆炸。',['vs'],'c14'],
+['c0','局限空間的進入許可已經簽好','設施規則第 29 條之 6：動火許可要另外簽。氧氣、硫化氫、一氧化碳照進入許可測。',['cf'],'c13'],['c1','氣瓶留在外面，不帶進去','軟管漏氣，裡面很快就會累積。',['cf']],
+['f0','消防系統停用已經另外申請，並準備替代的滅火設備','寫清楚什麼時候恢復。',['fs']],['u0','下方圍起來，並用防火毯或接火盤接住火花','',['up']]];
+const HWD=[['d0','監火員全程在場，不兼做別的事','監火員離開就要停工，回來才能繼續。'],['d1','風向、味道、天氣有變，或隔壁在排放：先停，重新測',''],['d2','完工後關閉氣瓶、拆下軟管','設施規則第 189 條。'],['d3','完工後留人監看，至少 30 分鐘，確認沒有悶燒','悶燒可能過一陣子才起火。30 分鐘是美國的做法，廠內規定更久就照廠內的。'],['d4','消防系統已經恢復','','fs'],['d5','許可證收回歸檔','手冊建議保存 3 年。']];
+let HW=LS('pingan-psm-hw');if(!HW||!Array.isArray(HW.l))HW={c:0,l:[]};let hwO=new Set(['a','b']);const hwSv=()=>LS('pingan-psm-hw',HW),hwC=()=>HW.l[HW.c];
+const hwNew=(o={})=>({n:'',pl:'',con:'',ty:[],s:'',e:'',ap:'',fw:'',ts:'',bo:'',al:{},sc:{},ck:{},g:[],dn:{},fin:'',...o});
+const hwCk=c=>HWC.filter(x=>!x[3]||x[3].some(k=>c.sc[k]==='y')),hwDn=c=>HWD.filter(x=>!x[3]||c.sc[x[3]]==='y');
+/* 單筆測定：回傳 [等級, 說明]；ok 可以、ng 不行 */
+function hwG(r){const has=k=>r[k]!==undefined&&r[k]!=='',l=parseFloat(r.lel),o=parseFloat(r.o2);if(!has('lel')||isNaN(l))return['','填入測定值。'];
+if(l>=30)return['ng','達到爆炸下限 30%：<b>人員立刻退避、停止所有火源、加強通風</b>（設施規則第 177 條）。'];if(l>=10)return['ng','已經 10% 以上：<b>不能動火，停工</b>。先找出氣體從哪裡來。'];if(l>0)return['ng','測得到可燃性氣體：<b>先不要動火</b>。找出來源、清除、通風，測到 0 再說。'];
+if(has('o2')&&o>23)return['ng','氧氣超過 23%：<b>不能動火</b>。可能有氧氣外洩，衣服和頭髮都會很容易燒起來。'];if(has('o2')&&o<18)return['ng','氧氣低於 18%：缺氧，人員不能進入。'];return['ok','沒有測到可燃性氣體。']}
+/* 每個位置各取最近一筆：任何一個位置不合格就不能動火 */
+const hwLs=c=>{const m={};c.g.filter(r=>r.t&&r.lel!==''&&r.lel!==undefined).forEach(r=>{const k=(r.p||'').trim();if(!m[k]||dT(r.t)>=dT(m[k].t))m[k]=r});return Object.values(m).sort((a,b)=>dT(a.t)-dT(b.t))},hwPn=r=>(r.p||'').trim()?`「${esc(r.p.trim())}」`:'';
+/* 時間提醒 */
+function hwTm(c,now=new Date()){const o=[],S=c.s?dT(c.s):null,E=c.e?dT(c.e):null,g=hwLs(c),run=S&&E&&now>=S&&now<=E&&!c.fin;if(S&&E){const h=(E-S)/36e5;if(h<=0)o.push(['ng','結束時間要在開始時間之後。']);else if(h>12)o.push(['ng',`許可長達 ${+h.toFixed(1)} 小時，超過一個班。手冊規定以當班為限，跨班要重新申請。`]);else if(h>8)o.push(['',`許可長達 ${+h.toFixed(1)} 小時，確認沒有跨班。跨班要重新申請。`]);if(now>E&&!c.fin&&h>0)o.push(['ng','許可時間已經過了。還沒做完就停工，重新申請。'])}
+if(g.length&&!c.fin){const f=g[0],n=hr(dT(f.t),2),bad=g.filter(r=>hwG(r)[0]==='ng');if(bad.length)o.push(['ng',`${bad.map(hwPn).join('')}測定不合格，要停工，改善後在同一個位置重新測。`]);else if(S&&dT(f.t)<hr(S,-2))o.push(['ng',`${hwPn(f)||'最近一次'}的測定，離開工超過 2 小時，開工前要再測一次。`]);else if(!E||now<=E)o.push([now>n?'ng':'ok',`${hwPn(f)}下一次測定：<b>${fT(n)} 前</b>（每 2 小時一次）。午休、中斷後，上工前也要重測。${now>n&&run?'已經超過，先停工重測。':''}`])}
+if(c.fin){const w=new Date(+dT(c.fin)+18e5);o.push([now<w?'ng':'ok',`完工後要監看到 <b>${fT(w)}</b>（至少 30 分鐘）${now<w?'，還不能離開。':'。'}`])}return o}
+/* 能不能送簽 */
+function hwRs(c,now=new Date()){const a=[],A=HWA.map(x=>c.al[x[0]]);if(A.some(x=>x==='y'))return{cls:'ok',stop:1,t:'🟢 有更安全的做法，不用在這裡動火',a:['改用替代的方法，就少一次爆炸的機會。做不到，再回來申請。']};
+if(A.some(x=>!x))a.push('還沒確認有沒有替代的做法');[['n','作業內容'],['pl','地點'],['s','開始時間'],['e','結束時間'],['ap','施工負責人'],['fw','監火員'],['ts','測定人員'],['bo','轄區主管']].forEach(x=>{if(!(c[x[0]]||'').trim())a.push(`還沒填${x[1]}`)});if(!c.ty.length)a.push('還沒選動火方式');
+if(c.fw.trim()&&c.fw.trim()===c.ap.trim())a.push('監火員不能由施工負責人兼任');const u=HWS.filter(x=>!c.sc[x[0]]).length;if(u)a.push(`現場狀況還有 ${u} 題沒答`);const k=hwCk(c),n=k.filter(x=>c.ck[x[0]]==='n').length,m=k.filter(x=>!c.ck[x[0]]).length;if(n)a.push(`${n} 項檢查還沒做到`);if(m)a.push(`${m} 項檢查還沒確認`);
+const na=k.filter(x=>x[3]&&c.ck[x[0]]==='x');na.forEach(x=>a.push(`「${x[1]}」不能選不適用`));const g=hwLs(c),bg=g.filter(r=>hwG(r)[0]!=='ok');if(!g.length)a.push('還沒測定可燃性氣體');else{bg.forEach(r=>a.push(`${(r.p||'').trim()?`「${r.p.trim()}」`:''}氣體測定不合格`));if(c.sc.cf==='y'&&g.some(r=>r.o2===''||r.o2===undefined))a.push('在局限空間裡，每個位置都要測氧氣');if(c.s&&dT(g[0].t)<hr(dT(c.s),-2))a.push('測定時間離開工超過 2 小時')}
+if(c.s&&c.e){const h=(dT(c.e)-dT(c.s))/36e5;if(h<=0)a.push('結束時間要在開始時間之後');else if(h>12)a.push('許可時間超過一個班');else if(now>dT(c.e)&&!c.fin)a.push('許可時間已經過了')}
+return{cls:n||bg.length?'hit':a.length?'':'ok',a,t:a.length?(n||bg.length?'🔴 不能動火':'⏳ 還不能送簽'):'🟢 條件都確認了，可以送轄區主管到現場複查、簽核'}}
+const hwRh=c=>{const r=hwRs(c);return`<b style="font-size:17px">${r.t}</b>${r.a.length?`<ul class="sm" style="margin:6px 0 0;padding-left:20px">${r.a.map(x=>`<li>${r.stop?'':'⚠️ '}${esc(x)}</li>`).join('')}</ul>`:'<p class="sm" style="margin:4px 0 0">簽核後，作業人員和監火員都要看過許可內容，才能開始。</p>'}`};
+function hwR(){const c=hwC();$('#hwTop').innerHTML=`<div style="height:10px"></div>${HW.l.length?`<label class="sm mute" for="hwSel">動火許可（${HW.l.length} 件）</label><select id="hwSel" style="width:100%">${HW.l.map((x,i)=>`<option value="${i}" ${i===HW.c?'selected':''}>${esc(x.n||'（還沒命名）')}</option>`).join('')}</select>`:''}<div class="row" style="margin-top:10px"><button class="btn p" type="button" data-hx="new">＋ 新增許可</button><button class="btn" type="button" data-hx="ex">📖 看範例</button>${c?'<button class="btn" type="button" data-hx="del">🗑 刪除這件</button>':''}</div>`;
+if(!c){$('#hwBox').innerHTML='';return}
+const D=(k,h,b)=>`<details class="card" data-ho="${k}"${hwO.has(k)?' open':''}><summary>${h}</summary>${b}</details>`,yn=(a,k,o,v)=>`<div class="yn">${o.map(([x,t,cl])=>`<button type="button" class="${v===x?'on '+(cl||''):''}" data-${a}="${k}" data-v="${x}" aria-pressed="${v===x}">${t}</button>`).join('')}</div>`,inp=(k,l,t='text',ph='')=>`<div><label class="sm mute">${l}</label><input data-hf="${k}" type="${t}" value="${esc(c[k]||'')}" placeholder="${ph}" aria-label="${l}" style="width:100%"></div>`;
+const st=HWA.some(x=>c.al[x[0]]==='y'),k=hwCk(c),dn=hwDn(c);
+let h=D('a','1️⃣ 一定要在這裡動火嗎？',HWA.map(x=>`<div class="mcq"><b>${x[1]}</b><br><span class="sm mute">${x[2]}</span>${yn('ha',x[0],[['y','可以','good'],['n','不行']],c.al[x[0]])}</div>`).join('')+(st?`<div class="res ok">${hwRh(c)}</div>`:''));
+if(!st){h+=D('b','2️⃣ 許可資料',`<div class="grid2">${inp('n','作業內容','text','例：T-101 槽頂支架補焊')}${inp('pl','地點')}${inp('con','施工單位／承攬商')}</div><p style="margin:12px 0 4px"><b>動火方式</b><span class="sm mute">　可以複選</span></p><div class="chips">${HWT.map((t,i)=>`<button class="chip" type="button" data-ht="${i}" aria-pressed="${c.ty.includes(i)}">${t}</button>`).join('')}</div>
+<div class="grid2" style="margin-top:12px">${inp('s','開始時間','datetime-local')}${inp('e','結束時間（不超過一個班）','datetime-local')}</div><div class="grid2" style="margin-top:8px">${inp('ap','施工負責人')}${inp('fw','監火員（要會用滅火器）')}${inp('ts','測定人員')}${inp('bo','轄區主管')}</div>
+<p style="margin:14px 0 0"><b>現場狀況</b></p>${HWS.map(x=>`<div class="mcq">${x[1]}${yn('hs',x[0],[['y','是','mid'],['n','不是','good']],c.sc[x[0]])}</div>`).join('')}`);
+h+=D('c',`3️⃣ 動火前檢查（${k.filter(x=>c.ck[x[0]]==='y'||(c.ck[x[0]]==='x'&&!x[3])).length}／${k.length}）`,`<p class="sm">走到現場，一項一項看過再選。不要在辦公室打勾。</p>${k.map(x=>`<div class="mcq"><b>${x[1]}</b>${x[2]?`<br><span class="sm mute">💡 ${x[2]}${x[4]?` <a href="#cases" data-go="${x[4]}">看案例</a>`:''}</span>`:''}${yn('hk',x[0],[['y','做到了','good'],['n','還沒','bad'],...(x[3]?[]:[['x','不適用','off']])],c.ck[x[0]])}</div>`).join('')}`);
+h+=D('g',`4️⃣ 氣體測定（${c.g.length} 筆）`,`<p class="sm">動火點、槽內、水溝、低窪處都要測，每個位置記一筆。只要一個位置不合格，就不能動火。<b>30% 是逃命線，不是可以動火的線。</b>動火要測到 0。</p>${c.g.map((r,i)=>`<div class="hzrow"><div class="g"><div><label>時間</label><input type="datetime-local" data-hg="${i}.t" value="${esc(r.t)}" style="width:100%"></div><div><label>位置</label><input data-hg="${i}.p" value="${esc(r.p||'')}" style="width:100%"></div><div><label>可燃性氣體（%LEL）</label><input type="number" min="0" step="any" inputmode="decimal" data-hg="${i}.lel" value="${esc(r.lel??'')}" style="width:100%"></div><div><label>氧氣（%）</label><input type="number" min="0" step="any" inputmode="decimal" data-hg="${i}.o2" value="${esc(r.o2??'')}" style="width:100%"></div></div><div data-hr="${i}">${mcLn([hwG(r)])}</div><button class="btn" type="button" data-hd="${i}" style="min-height:40px">🗑 刪除這筆</button></div>`).join('')}<button class="btn" type="button" data-hx="g">＋ 加一筆測定</button><div id="hwTm" style="margin-top:8px">${mcLn(hwTm(c))}</div>`);
+h+=`<div class="card"><h2 style="margin-top:0">5️⃣ 可以送簽了嗎？</h2><div class="res ${hwRs(c).cls}" id="hwRs" role="status" style="margin:0">${hwRh(c)}</div><div class="row" style="margin-top:10px"><button class="btn p" type="button" data-hx="pr">🖨 列印許可證</button><button class="btn" type="button" data-hx="wd">⬇ 下載 Word</button></div></div>`;
+h+=D('d',`6️⃣ 作業中和收工（${dn.filter(x=>c.dn[x[0]]).length}／${dn.length}）`,`${inp('fin','完工時間','datetime-local')}<div id="hwT2">${c.fin?mcLn(hwTm(c).slice(-1)):''}</div>${dn.map(x=>`<label class="q"><input type="checkbox" data-hn="${x[0]}" ${c.dn[x[0]]?'checked':''}><span>${x[1]}${x[2]?`<br><span class="sm mute">💡 ${x[2]}</span>`:''}</span></label>`).join('')}`)}
+$('#hwBox').innerHTML=h}
+const hwBk=()=>{const c=hwC(),q=$('#hwRs'),t=$('#hwTm'),u=$('#hwT2');if(q){q.className='res '+hwRs(c).cls;q.innerHTML=hwRh(c)}if(t)t.innerHTML=mcLn(hwTm(c));if(u)u.innerHTML=c.fin?mcLn(hwTm(c).slice(-1)):'';c.g.forEach((r,i)=>{const e=$(`[data-hr="${i}"]`);if(e)e.innerHTML=mcLn([hwG(r)])})};
+function hwPr(c){const L=t=>[t],v=k=>(c[k]||'').replace('T',' '),r=hwRs(c),V={y:'☑ 做到',n:'✕ 還沒',x:'— 不適用'};return`<h2 style="margin:0 0 6px">動火許可證</h2>${mcTb(null,[[L('作業內容'),c.n,L('地點'),c.pl],[L('施工單位'),c.con,L('動火方式'),c.ty.map(i=>HWT[i]).join('、')],[L('許可時間'),`${v('s')} ～ ${v('e')}`,L('現場狀況'),HWS.filter(x=>c.sc[x[0]]==='y').map(x=>x[1]).join('；')||'一般'],[L('施工負責人'),c.ap,L('監火員'),c.fw],[L('測定人員'),c.ts,L('目前狀態'),r.t.replace(/^\S+ /,'')]])}
+<h3 style="margin:10px 0 4px">動火前檢查</h3>${mcTb(['檢查項目','結果','檢查項目','結果'],(l=>{const o=[];for(let i=0;i<l.length;i+=2){const q=x=>x?[x[1],V[c.ck[x[0]]]||'☐']:['',''];o.push([...q(l[i]),...q(l[i+1])])}return o})(hwCk(c)))}
+<h3 style="margin:10px 0 4px">氣體測定（每 2 小時一次；午休、中斷後，上工前重測）</h3>${mcTb(['時間','位置','可燃性氣體 %LEL','氧氣 %','測定人簽名'],[...c.g.map(g=>[(g.t||'').replace('T',' '),g.p||'',g.lel??'',g.o2??'','']),...Array(Math.max(0,5-c.g.length)).fill(['　','','','',''])])}
+<p style="margin:6px 0 0;font-size:9pt">可燃性氣體要測到 0 才動火。10% 以上停工；30% 以上人員立即退避、停止火源。監火員離開就停工。完工後至少監看 30 分鐘。條件改變或超過許可時間，要重新申請。許可證保存 3 年。</p>
+<div style="height:6px"></div>${mcTb(['施工負責人','監火員','轄區主管（現場複查後）','高層主管（易燃物管線、儲槽、防溢堤內）','完工監看到','收工確認'],[['　','','','','','']]).replace('<tbody><tr>','<tbody><tr style="height:44px">')}`}
+const hwEx=()=>{const n=new Date(),z=x=>String(x).padStart(2,'0'),D=m=>{const d=new Date(+n+m*6e4);return`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`};return hwNew({n:'【虛構範例】T-101 槽頂支架補焊',pl:'儲槽區 T-101 槽頂',con:'甲工程行',ty:[0],s:D(30),e:D(270),ap:'陳領班',fw:'林監火',ts:'王測定',bo:'張主任',al:{mv:'n',al:'n'},sc:{vs:'y',cf:'n',fs:'n',up:'y'},ck:{a0:'y',a1:'y',a2:'y',a3:'y',a4:'y',a5:'y',a6:'y',a7:'y',v0:'y',v1:'y',v2:'n',u0:'y'},g:[{t:D(-20),p:'槽頂動火點',lel:'0',o2:'20.9'},{t:D(-15),p:'相連的 T-102 溢流管',lel:'12',o2:'20.9'}]})};
+let hwDt=0;
+$('#ev-hw').addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.ho;if(k)e.target.open?hwO.add(k):hwO.delete(k)},true);
+const hwCh=e=>{const t=e.target,d=t.dataset,c=hwC();if(t.id==='hwSel'){HW.c=+t.value;hwSv();hwR();return}if(!c)return;if(d.hf){c[d.hf]=t.value;if(d.hf==='n'){const o=$('#hwSel').selectedOptions[0];if(o)o.textContent=t.value||'（還沒命名）'}}else if(d.hg){const [i,k]=d.hg.split('.');c.g[i][k]=t.value}else if(d.hn)c.dn[d.hn]=t.checked?1:0;else return;hwSv();hwBk()};
+$('#ev-hw').addEventListener('change',hwCh);$('#ev-hw').addEventListener('input',e=>{if(e.target.matches(txIn))hwCh(e)});
+$('#ev-hw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,c=hwC(),y=scrollY,re=()=>{hwSv();hwR();scrollTo(0,y)},tg=(o,k)=>{o[k]===d.v?delete o[k]:o[k]=d.v};
+if(d.hx==='new'||d.hx==='ex'){HW.l.push(d.hx==='ex'?hwEx():hwNew());HW.c=HW.l.length-1;hwO=new Set(d.hx==='ex'?['c','g']:['a','b']);hwSv();hwR();$('#hwBox').scrollIntoView({behavior:'smooth',block:'start'})}
+else if(d.hx==='del'){if(!hwDt){hwDt=1;b.textContent='再按一次確認刪除';setTimeout(()=>{hwDt=0;if(b.isConnected)b.textContent='🗑 刪除這件'},3000);return}hwDt=0;HW.l.splice(HW.c,1);HW.c=Math.max(0,HW.c-1);re()}
+else if(d.hx==='g'){const n=new Date(),z=x=>String(x).padStart(2,'0');c.g.push({t:`${n.getFullYear()}-${z(n.getMonth()+1)}-${z(n.getDate())}T${z(n.getHours())}:${z(n.getMinutes())}`,p:'',lel:'',o2:''});re()}else if(d.hd!==undefined){c.g.splice(+d.hd,1);re()}
+else if(d.hx==='pr')mcPr(hwPr(c));else if(d.hx==='wd')dcDl(hwPr(c),'動火許可證.doc');else if(d.ha){tg(c.al,d.ha);re()}else if(d.hs){tg(c.sc,d.hs);re()}else if(d.hk){tg(c.ck,d.hk);re()}else if(d.ht!==undefined){const i=c.ty.indexOf(+d.ht);i<0?c.ty.push(+d.ht):c.ty.splice(i,1);re()}
+else if(d.wa1){wqA=d.wa1;if(d.wa1===HWQ[wqI][1])wqS++;hwQr()}else if(d.wn1){if(d.wn1==='r'){wqI=0;wqS=0}else wqI++;wqA=null;hwQr()}});
+const HWQ=[['測到爆炸下限 25%，還沒到 30%。','n','30% 是要逃命的線，不是可以動火的線。測得到可燃性氣體，就要先找出來源、清除掉。'],['油槽三天前就抽空了，人孔蓋一直開著，沒有清洗。','n','槽壁的油垢、底部的殘油會繼續揮發。要清洗、測定，確認沒有危險才行。'],['11 公尺內清空、溝蓋封好、盲板加好、測定是 0，監火員在旁邊，許可當班有效。','y','條件都到齊了。每 2 小時再測一次，有變化就停。'],['監火員去接電話，5 分鐘就回來，先把這一道焊完。','n','監火員離開就要停工。火花掉下去，幾秒鐘就燒起來。'],['早上測過是 0，吃完午飯回來，接著焊。','n','中午可能有氣體漏進來。上工前要再測一次。'],['焊完了，看一下沒有火星，收工具走人。','n','悶燒可能幾十分鐘後才起火。至少留 30 分鐘監看。']];
+let wqI=0,wqS=0,wqA=null;
+function hwQr(){const q=HWQ[wqI];$('#hwQ').innerHTML=!q?`<div class="res ${wqS>=5?'ok':'hit'}" style="margin:0"><b style="font-size:17px">答對 ${wqS} / ${HWQ.length} 題</b><p class="sm" style="margin:4px 0 0">記一句：<b>有許可證，不代表安全</b>。2010 年杜邦的焊工也有許可證，但沒有人去測槽裡面。</p></div><div class="row" style="margin:10px 0"><button class="btn p" type="button" data-wn1="r">↺ 再練一次</button></div>`:`<p class="sm mute" style="margin:0">第 ${wqI+1} / ${HWQ.length} 題</p><p style="margin:4px 0 10px"><b>${q[0]}</b></p><div class="row">${[['y','可以'],['n','不可以']].map(([k,t])=>`<button class="btn" type="button" data-wa1="${k}" ${wqA?'disabled':''} style="flex:1 1 120px;justify-content:center;${wqA?(k===q[1]?'border-color:var(--g);border-width:2.5px':k===wqA?'border-color:var(--r);border-width:2.5px':''):''}">${t}</button>`).join('')}</div>${wqA?`<div class="res ${wqA===q[1]?'ok':'hit'}"><b>${wqA===q[1]?'⭕ 答對了':'❌ 不對'}</b><p class="sm" style="margin:4px 0 0">${q[2]}</p></div><button class="btn p" type="button" data-wn1="n" style="margin:10px 0">${wqI+1<HWQ.length?'下一題 →':'看結果'}</button>`:''}`}
+function hwDraw(){hwR();hwQr()}
 /* 分兩組：[深連結, 名稱, 什麼時候用]。之後加新表，在這裡加一行 */
 const EVG=[['🧪 評估方法',[['hazop','📝 HazOp','想有系統地找出：溫度、壓力、流量不對時，會出什麼事。'],['whatif','❓ What-if','剛開始評估，或只是小改動，用「如果…會怎樣」快速想一遍。'],['fmea','🔩 FMEA','想知道某個零件會怎麼壞、壞了能不能提早發現。'],['lopa','🧅 LOPA 保護層','已經知道會出什麼事，想確認保護夠不夠。'],['fta','🌳 故障樹 FTA','從一個事故往回找，要湊齊哪些原因才會發生。']]],
-['📋 管理表單',[['moc','🔄 變更管理 MOC','要改原料、設備、操作條件或步驟之前。'],['pssr','✅ 開車前檢查 PSSR','設備停過、改過，要重新啟動之前。'],['incident','🔍 事故調查','出事了，或差點出事之後。'],['notify','📣 危險作業通報','石化業歲修、廢水槽清理，開工之前。'],['rareport','📄 四類物質評估報告','使用熱媒油、有機過氧化物、矽甲烷、硝酸銨之前。']]]];
+['📋 管理表單',[['moc','🔄 變更管理 MOC','要改原料、設備、操作條件或步驟之前。'],['pssr','✅ 開車前檢查 PSSR','設備停過、改過，要重新啟動之前。'],['hotwork','🧯 動火許可','焊接、切割、研磨，會有火花或高溫之前。'],['incident','🔍 事故調查','出事了，或差點出事之後。'],['notify','📣 危險作業通報','石化業歲修、廢水槽清理，開工之前。'],['rareport','📄 四類物質評估報告','使用熱媒油、有機過氧化物、矽甲烷、硝酸銨之前。']]]];
 /* 不知道用哪一張：[狀況, 名稱, 連結, data-go] */
-const EVF=[['想找出製程哪裡會出錯','HazOp','hazop'],['時間不多，先快速想一遍','What-if','whatif'],['想知道零件壞了會怎樣','FMEA','fmea'],['想知道保護夠不夠','LOPA','lopa'],['想知道哪些原因湊齊會出事','故障樹','fta'],['要改原料、設備、溫度、步驟','變更管理','moc'],['停過的設備要重新開車','開車前檢查','pssr'],['出事了，或差點出事','事故調查','incident'],['歲修、廢水槽清理要開工','危險作業通報','notify'],['廠裡有熱媒油、過氧化物、矽甲烷、硝酸銨','評估報告','rareport'],['要寫作業步驟和危害','JHA','jha'],['今天開工前逐項檢查','作業前檢查表','jha','ckCard'],['晨會要講什麼','TBM','jha','tbmCard']];
-const EV=['hz','wi','fm','lo','ft','mc','ir','ra'];let evC='hz',mcP=false,evL=['hazop','moc'],evFo=false;
+const EVF=[['想找出製程哪裡會出錯','HazOp','hazop'],['時間不多，先快速想一遍','What-if','whatif'],['想知道零件壞了會怎樣','FMEA','fmea'],['想知道保護夠不夠','LOPA','lopa'],['想知道哪些原因湊齊會出事','故障樹','fta'],['要改原料、設備、溫度、步驟','變更管理','moc'],['停過的設備要重新開車','開車前檢查','pssr'],['要焊接、切割、研磨','動火許可','hotwork'],['出事了，或差點出事','事故調查','incident'],['歲修、廢水槽清理要開工','危險作業通報','notify'],['廠裡有熱媒油、過氧化物、矽甲烷、硝酸銨','評估報告','rareport'],['要寫作業步驟和危害','JHA','jha'],['今天開工前逐項檢查','作業前檢查表','jha','ckCard'],['晨會要講什麼','TBM','jha','tbmCard']];
+const EV=['hz','wi','fm','lo','ft','mc','hw','ir','ra'];let evC='hz',mcP=false,evL=['hazop','moc'],evFo=false;
 const evK=()=>evC==='ra'?(isN()?'notify':'rareport'):evC==='mc'?(mcP?'pssr':'moc'):Object.keys(SUB).find(k=>SUB[k]===evC),evHs=k=>{try{history.replaceState(null,'','#'+k)}catch(x){}};
 /* 切換前的準備：決定報告類型、開車前檢查要打開的段落 */
 function evP(k){mcP=k==='pssr';if(mcP){mcO.add('p');if(!MC.l.length)MC.l.push(mcNew())}if(k==='notify'&&!isN())raC='petro';if(k==='rareport'&&isN())raC='htf'}
 const evTo=()=>setTimeout(()=>{const x=$('[data-mo=p]');x&&x.scrollIntoView({block:'start'})},30);
 function evM(){const k=evK(),g=EVG.findIndex(x=>x[1].some(q=>q[0]===k)),it=EVG[g][1].find(q=>q[0]===k);evL[g]=k;$('#evSeg').innerHTML=`<div class="evg" role="group" aria-label="選擇類別">${EVG.map((x,i)=>`<button type="button" data-eg="${i}" aria-pressed="${i===g}">${x[0]}</button>`).join('')}</div><div class="evi" role="group" aria-label="${EVG[g][0]}">${EVG[g][1].map(q=>`<button type="button" data-ek="${q[0]}" aria-pressed="${q[0]===k}">${q[1]}</button>`).join('')}<button type="button" data-ef="1" aria-expanded="${evFo}" aria-controls="evFd" style="border-style:dashed">🧭 用哪一張？ ${evFo?'▴':'▾'}</button></div><p class="sm" style="margin:10px 0 0"><b>什麼時候用：</b>${it[2]}</p><div id="evFd"${evFo?'':' hidden'}><p style="margin:12px 0 2px"><b>你現在遇到哪一種狀況？</b></p><ul class="fnd sm">${EVF.map(q=>`<li><a href="#${q[2]}"${q[3]?` data-tab="${q[2]}" data-go="${q[3]}"`:''}><span>${q[0]}</span><b>${q[1]} →</b></a></li>`).join('')}</ul></div>`}
-function ev(v){evC=EV.includes(v)?v:'hz';EV.forEach(x=>{$('#ev-'+x).hidden=x!==evC});({hz:hR,wi:SW.draw,fm:SF.draw,lo:loR,ft:ftDraw,mc:mcDraw,ir:irDraw,ra:raR})[evC]();evM()}
+function ev(v){evC=EV.includes(v)?v:'hz';EV.forEach(x=>{$('#ev-'+x).hidden=x!==evC});({hz:hR,wi:SW.draw,fm:SF.draw,lo:loR,ft:ftDraw,mc:mcDraw,hw:hwDraw,ir:irDraw,ra:raR})[evC]();evM()}
 const evGo=k=>{evP(k);ev(SUB[k]);evHs(k);if(mcP)evTo()};
 $('#evSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ef){evFo=!evFo;evM()}else if(b.dataset.ek)evGo(b.dataset.ek);else if(b.dataset.eg!==undefined)evGo(evL[+b.dataset.eg]==='pssr'?'moc':evL[+b.dataset.eg])});
 $('#evSeg').addEventListener('click',e=>{if(e.target.closest('.fnd a'))evFo=false},true);
@@ -1520,7 +1609,7 @@ const N21J=[
 {id:'petro',i:'🔥',n:'石化業歲修',a:'第 21 條之 3',st:[
  ['開工前',[['風險評估寫完，承攬商一起參與','交付承攬前就要評估，結果要告知承攬商。'],['到平台通報，留下通報紀錄','建議最晚開工 3 天前。'],['盲板清單、上鎖掛牌點清單做好，標在圖面上','設施規則第 198 條：閥要雙重關閉或加盲板，並上鎖、鉛封或派人監視。'],['每個局限空間都有危害防止計畫','設施規則第 29 條之 1，內容 9 項。'],['機械修理、調整有危害防止計畫','設施規則第 57 條，2027/1/1 起新增。'],['開協議組織會議，排好同一區的作業先後','動火和開設備一定要錯開。'],['承攬商的危害告知、教育訓練、進場管制完成','']]],
  ['每天開工前',[['測定可燃性氣體、氧氣、有害氣體，數值寫在許可上',''],['進入許可由雇主、工作場所負責人或現場作業主管簽署','設施規則第 29 條之 6。局限空間裡要動火，還要另外簽動火許可。'],['盲板、上鎖掛牌都還在',''],['當天作業衝突表公布，各承攬商領班確認','']]],
- ['作業中',[['局限空間持續送風、連續測定','設施規則第 29 條之 4、之 5。'],['監視人員留在外面，不兼做別的事',''],['監火人員就位，消防水、滅火器備好',''],['進出人員點名登記','設施規則第 29 條之 6。'],['工法、範圍、期程有變：先停，重新評估與通報','']]],
+ ['作業中',[['局限空間持續送風、連續測定','設施規則第 29 條之 4、之 5。'],['監視人員留在外面，不兼做別的事',''],['監火人員就位，消防水、滅火器備好','<a href="#hotwork">打開動火許可 →</a>'],['進出人員點名登記','設施規則第 29 條之 6。'],['工法、範圍、期程有變：先停，重新評估與通報','']]],
  ['復歸、開爐前',[['盲板逐片拆除核銷，拆之前確認裡面沒有殘留','設施規則第 198 條。'],['清點人員與工具，槽內沒有遺留物',''],['洩漏試驗、控制閥、連鎖、安全閥都確認正常','2018 年桃園煉油廠氣爆，就是控制閥異常沒確認修好就進料。'],['啟動前安全檢查表簽完才進料','<a href="#pssr">打開啟動前安全檢查表 →</a>'],['評估、通報、許可、測定紀錄歸檔','評估紀錄留存 3 年。']]]]},
 {id:'conf',i:'🚰',n:'廢水槽清理',a:'第 21 條之 3',st:[
  ['開工前',[['先想能不能不進槽','用吸泥車、高壓水從外面清，最安全。'],['風險評估寫完，承攬商一起參與',''],['到平台通報，留下通報紀錄','建議最晚開工 3 天前。'],['危害防止計畫 9 項寫齊','設施規則第 29 條之 1：危害確認、測定、通風、隔離、作業方法、進入許可、設備檢點、安全檢點、緊急應變。'],['講定由誰負責通報','共同作業時，由交付承攬的雇主辦理。'],['指定缺氧作業主管，作業人員受過訓練','設施規則第 29 條之 7、缺氧症預防規則。'],['切斷進流，泵和攪拌機上鎖掛牌','']]],
@@ -1733,7 +1822,7 @@ const old=$('#qzDlg');if(old)old.remove();const d=document.createElement('div');
 d.innerHTML=`<div class="dlg"><img src="${c.toDataURL('image/png')}" alt="題目圖卡：${esc(x.q)}"><p class="sm" style="margin:8px 0">${can?'':'長按圖片可以儲存或傳送。'}圖上沒有答案，朋友掃碼就能作答、看解析。</p><div class="row">${can?'<button class="btn p" data-s="send" type="button">📤 傳給朋友</button>':''}<button class="btn" data-s="save" type="button">⬇ 存圖片</button><button class="btn" data-s="link" type="button">📋 複製題目連結</button><button class="btn" data-s="x" type="button">關閉</button></div></div>`;
 d.onclick=e=>{const b=e.target.closest('[data-s]'),k=b&&b.dataset.s;if(e.target===d||k==='x')d.remove();else if(k==='send')navigator.share({files:[f],text:tx+u}).then(()=>{qzEv('share-q-send','考考朋友圖卡送出');d.remove()},()=>{});else if(k==='save'){qzEv('share-q-save','考考朋友圖卡存圖');const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}else if(k==='link'){qzEv('share-q-link','考考朋友題目連結');cpy(tx+u,b)}};
 document.body.appendChild(d);const b=d.querySelector('button');if(b)b.focus()}
-const TABS=['proc','judge','psa','hazop','jha','quiz','cases','src'],SUB={hazop:'hz',whatif:'wi',fmea:'fm',lopa:'lo',fta:'ft',moc:'mc',pssr:'mc',incident:'ir',rareport:'ra',notify:'ra'};
+const TABS=['proc','judge','psa','hazop','jha','quiz','cases','src'],SUB={hazop:'hz',whatif:'wi',fmea:'fm',lopa:'lo',fta:'ft',moc:'mc',pssr:'mc',hotwork:'hw',incident:'ir',rareport:'ra',notify:'ra'};
 function tab(t,go){const sb=SUB[t],ps=t==='pssr';if(sb){evP(t);t='hazop'}if(!TABS.includes(t))t='proc';$$('section.tab').forEach(s=>s.classList.toggle('on',s.id===t));$$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));if(t==='hazop')ev(sb);if(t==='jha')jR();const nb=$(`nav button[data-t="${t}"]`);nb&&nb.scrollIntoView({inline:'center',block:'nearest'});if(go){const el=$('#'+go);el&&setTimeout(()=>el.scrollIntoView({behavior:'smooth'}),30)}else if(ps)evTo();else window.scrollTo({top:0})}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){const k=b.dataset.t==='hazop'?(evK()==='pssr'?'moc':evK()):b.dataset.t;tab(k);evHs(k)}});
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;if(a.dataset.nt)raC=a.dataset.nt;const h=a.getAttribute('href').slice(1);if(a.dataset.go){e.preventDefault();tab(a.dataset.tab||'cases',a.dataset.go)}else if(h.startsWith('p-')){e.preventDefault();tab('proc');sel(h.slice(2))}else if(TABS.includes(h)||SUB[h]){e.preventDefault();tab(h);try{history.replaceState(null,'','#'+h)}catch(x){}}});
@@ -1741,7 +1830,7 @@ $('#theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme==='d
 {const t=LS('pingan-theme');if(t)document.documentElement.dataset.theme=t}
 list();psiR();judge();
 const h0=location.hash.slice(1);if(h0.startsWith('p-')){sel(h0.slice(2))}else if(h0.startsWith('q=')&&qzQ(h0.slice(2))){sel('batch');tab('quiz');try{history.replaceState(null,'','#'+h0)}catch(e){}QZ={q:[qzQ(h0.slice(2))],i:0,s:0,w:[],done:false,one:true};qzDraw();qzEv('q-in','朋友分享題目進站')}else{sel('batch');tab(h0||'proc');if(TABS.includes(h0)||SUB[h0])try{history.replaceState(null,'','#'+h0)}catch(e){}}
-window.__T={evK,EVG,EVF,SUB,irRp,irCk,irRs,irPr,irHi,irW,irNew,IR:()=>IR,mcJd,mcDl,psIt,psRs,mcPm,mcPp,mcNew,MC:()=>MC,wD,FT,ftSets,ftProb,ftEv,ftParse,ftOut,ftSvg,ftPrt,ftOn:()=>ftOn,N21J,ntTxt,raG,RAD,raHtml,setRa:x=>{raC=x;raR()},qzQ,qzCode,qzCard,LO,WI,FM,L,AU,sel,GM,P,setDev:v=>{dev=v;setDev()},tab};
+window.__T={hwG,hwRs,hwTm,hwPr,hwNew,HW:()=>HW,evK,EVG,EVF,SUB,irRp,irCk,irRs,irPr,irHi,irW,irNew,IR:()=>IR,mcJd,mcDl,psIt,psRs,mcPm,mcPp,mcNew,MC:()=>MC,wD,FT,ftSets,ftProb,ftEv,ftParse,ftOut,ftSvg,ftPrt,ftOn:()=>ftOn,N21J,ntTxt,raG,RAD,raHtml,setRa:x=>{raC=x;raR()},qzQ,qzCode,qzCard,LO,WI,FM,L,AU,sel,GM,P,setDev:v=>{dev=v;setDev()},tab};
 }
 </script>
 <!-- pingan-goatcounter start -->
