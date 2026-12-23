@@ -383,7 +383,7 @@ function toolsView() { mock = null; drill = null; setNav('tools'); $('#app').inn
 function essayRec() { try { return JSON.parse(localStorage.getItem(SITE.key + '_essay') || '{}') || {}; } catch (e) { return {}; } }
 function essayCard() {
   const E = SITE.essay; if (!E) return ''; const n = Object.keys(essayRec()).length;
-  return `<button class="ucard" onclick="startEssay()" style="border:2px solid var(--ink)"><span class="ic">✍️</span><b>申論題練習</b><small>115 年官方原題 ${E.n} 題，附參考答案、評分要點和 AI 批改${n ? `・已寫 ${n} 題` : ''}</small></button>`;
+  return `<button class="ucard" onclick="startEssay()" style="border:2px solid var(--ink)"><span class="ic">✍️</span><b>申論題練習</b><small>${E.yr}官方原題 ${E.n} 題，附參考答案、評分要點和 AI 批改${n ? `・已寫 ${n} 題` : ''}</small></button>`;
 }
 function startEssay(id) { // 名稱固定：track.js 用 start 開頭的函式記「開始練習」
   const E = SITE.essay; if (!E) return home();
