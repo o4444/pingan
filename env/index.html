@@ -168,7 +168,7 @@ main{padding-bottom:250px}
 </head>
 <body>
 <header><div class="hwrap"><div class="logo" onclick="go('home')">🌏 <b class="brand">陪考小家教</b> <span class="tag">環保專責 空水廢毒</span></div>
-<nav><button data-v="home" onclick="go('home')">練習</button><button data-v="mock" onclick="startMock()">模擬考</button><button data-v="drive" onclick="driveHome();dvGc('nav-drive','導覽列行車模式')">🚗 行車</button><button data-v="work" onclick="wkHome();dvGc('nav-work','導覽列認真工作')">💼 認真工作</button><button data-v="tools" onclick="go('tools')">計算工具</button><button data-v="rec" onclick="go('rec')">學習紀錄</button></nav></div><div class="stripe"></div></header>
+<nav><button data-v="home" onclick="go('home')">練習</button><button data-v="mock" onclick="startMock()">模擬考</button><button data-v="drive" onclick="driveHome();dvGc('nav-drive','導覽列行車模式')">🚗 行車</button><button data-v="work" onclick="wkHome();dvGc('nav-work','導覽列認真工作')">💼 認真工作</button><button data-v="sleep" onclick="TT.sleep();dvGc('nav-sleep','導覽列睡前故事')">🌙 睡前</button><button data-v="tools" onclick="go('tools')">計算工具</button><button data-v="rec" onclick="go('rec')">學習紀錄</button></nav></div><div class="stripe"></div></header>
 <main id="app"></main>
 <!--SERIES-START-->
 <!--SERIES-END-->
@@ -2270,6 +2270,7 @@ TT.init({
     pool: [['洗滌塔循環水泵', '運轉正常', '軸封滲水，已報修'], ['洗滌液酸鹼度', '在設定範圍內', '偏低，已調整加藥量'], ['袋式集塵器壓差', '在設定範圍內', '壓差偏高，已安排清袋'], ['活性碳更換紀錄', '依期限更換', '下週到期，已叫料'], ['風管及氣罩', '無破損洩漏', '接縫鬆脫，已貼補'], ['加藥桶存量', '存量足夠', '混凝劑偏低，已請購'], ['曝氣池狀況', '曝氣均勻', '一處曝氣盤阻塞，待更換'], ['沉澱池', '污泥無上浮', '浮渣較多，已清除'], ['污泥脫水機', '運轉正常', '濾布髒污，已沖洗'], ['放流口外觀', '無異味、無泡沫', '有少量泡沫，已取樣確認'], ['流量計讀數', '已登錄', '漏抄一筆，已補登'], ['廢棄物貯存區標示', '標示清楚', '一面標示脫落，已補貼'], ['廢棄物清運聯單', '已核對存查', '一張待廠商回傳'], ['貯存容器', '加蓋完整、無滲漏', '一桶蓋子未鎖緊，已鎖緊'], ['化學物質運作紀錄', '數量相符', '一筆領用未簽名，已補簽'], ['應變器材櫃', '數量齊全', '吸液棉不足，已補充'], ['緊急沖淋設備', '出水正常', '水量偏小，已清濾網'], ['雨水溝', '無油污', '落葉阻塞，已清除']],
   },
   social: { note: '題目是作者自編練習題，不是國家環境研究院官方題庫。' },
+  sleep: { intro: '每篇都是真實發生過的歷史，空、水、廢、毒都有：先聽故事，再聽背後的原理，最後是考點、法規和一句口訣。' },
   exam: () => ({ // 結訓測驗分科考，每科都要 60 分；這裡把題目分成「法規」「技術與計算」兩塊
     short: curCert === 'all' ? '空水<br>廢毒' : CERTS[curCert].icon + ' ' + CERTS[curCert].n + '<br>專責', rule: '環保專責人員結訓測驗每科滿分 100，各科都要 60 分以上才合格（環境保護專責及技術人員訓練管理辦法第 18 條）。這裡把題目分成「法規」和「技術與計算」兩塊各自估分，其中技術 70%、計算 30% 是本站估計；實際科目以訓練班簡章為準。',
     papers: ['air', 'water', 'waste', 'toxic'].filter((c) => curCert === 'all' || c === curCert).flatMap((c) => { const n = curCert === 'all' ? CERTS[c].n + '・' : ''; return [{ t: n + '法規', pass: 60, secs: [{ u: c + 'L', w: 100 }] }, { t: n + '技術計算', pass: 60, secs: [{ u: c + 'T', w: 70 }, { u: c + 'K', w: 30 }] }]; }),

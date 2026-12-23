@@ -4,7 +4,7 @@ from asr import R,pcer,clean
 W,N=int(sys.argv[1]),int(sys.argv[2]); OUT='/home/claude/tts/out/'; NUM=re.compile('[零一二三四五六七八九十百千万半]')
 def spk(t):
     t=t.replace('WBGT','達不溜，逼，雞，踢').replace('PPM','批批欸姆').replace(' A 權衡','欸權衡')
-    t=re.sub('[「」『』]','',t); return re.sub(r'\s+','',cc.convert(t).replace('〇','零').replace('石绵','石棉').replace('著','着'))
+    t=re.sub('[「」『』《》・]','',t); return re.sub(r'\s+','',cc.convert(t).replace('〇','零').replace('石绵','石棉').replace('著','着'))
 def ref(t): return re.sub('[达批逼鸡踢姆欸]|不溜','',spk(t))
 def split(t):
     o=[]
