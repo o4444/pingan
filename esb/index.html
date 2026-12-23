@@ -173,6 +173,8 @@ main{padding-bottom:250px}
 <!--SERIES-END-->
 <div class="tutor" id="tutor"><div class="tbub" id="tbub"></div><div class="tcol"><img id="timg" alt="安安老師" title="點我收合／展開"><div class="tsw" id="tsw" role="group" aria-label="選擇老師"><button data-g="f" onclick="setTeacher('f')">👩‍🏫 女老師</button><button data-g="m" onclick="setTeacher('m')">👨‍🏫 男老師</button></div></div></div>
 <script src="../plan.js?v=1"></script>
+<script src="../tutor/pool/common116.js?v=1"></script>
+<script src="bank.js?v=1"></script>
 <script>window.PGT = window.PGT || function (k, d) { return d == null ? "" : d; };</script>
 <script>
 // ===== 就服乙級陪考：多語題目產生器（純邏輯，無 DOM） =====
@@ -571,6 +573,7 @@ Object.assign(STR, {
 "un.equity": ["特定對象就業", "Employment of target groups", "Trabaho para sa target na grupo", "Pekerjaan kelompok sasaran", "Việc làm cho nhóm đối tượng", "การจ้างงานกลุ่มเป้าหมาย"],
 "un.market": ["就業市場資訊", "Labor market information", "Impormasyon sa labor market", "Informasi pasar kerja", "Thông tin thị trường lao động", "ข้อมูลตลาดแรงงาน"],
 "un.recruit": ["招募甄選", "Recruitment & selection", "Recruitment at selection", "Rekrutmen & seleksi", "Tuyển dụng & tuyển chọn", "การสรรหาและคัดเลือก"],
+"un.com": ["共同科目", "Common subjects", "Karaniwang asignatura", "Materi umum", "Môn chung", "วิชาร่วม"],
 "un.career": ["職涯諮詢・心理測驗", "Career counseling & testing", "Career counseling at testing", "Konseling karier & tes", "Tư vấn nghề nghiệp & trắc nghiệm", "การให้คำปรึกษาอาชีพและแบบทดสอบ"]
 });
 
@@ -750,7 +753,7 @@ Object.assign(STR, {
 "r.sayE": ["最該加強的是「<b>{t}</b>」。", "Focus on “<b>{t}</b>”.", "Pagtuunan ang “<b>{t}</b>”.", "Fokus pada “<b>{t}</b>”.", "Nên tập trung vào “<b>{t}</b>”.", "ควรฝึก “<b>{t}</b>”"],
 "r.sayNone": ["還沒有紀錄喔，先去練幾題吧！", "No records yet—go practice a few!", "Wala pang record—mag-ensayo muna!", "Belum ada catatan—ayo latihan!", "Chưa có dữ liệu—luyện vài câu nhé!", "ยังไม่มีบันทึก ไปฝึกก่อน!"],
 "r.aDrill": ["🎯 針對特訓", "🎯 Drill it", "🎯 I-drill", "🎯 Latih", "🎯 Luyện", "🎯 ฝึก"],
-"ft.text": ["計算題由程式依公式隨機產生、觀念題為自編練習題，非官方題庫；法規條文請以{law}現行版本為準。參考：{wda}、{sec}。快捷鍵：作答時可按 1–4 或 A–D；複選題按 Enter 送出。", "Calculation questions are randomly generated; concept questions are self-written practice, not the official bank. Check current law on the {law}. References: {wda}, {sec}. Shortcuts: 1–4 or A–D; Enter submits multi-select.", "Random ang kalkulasyon; sariling gawa ang konsepto, hindi opisyal. Suriin ang batas sa {law}. Sanggunian: {wda}, {sec}. Shortcut: 1–4 o A–D; Enter para sa multi-select.", "Soal hitung dibuat acak; soal konsep buatan sendiri, bukan bank soal resmi. Cek hukum terbaru di {law}. Referensi: {wda}, {sec}. Pintasan: 1–4 atau A–D; Enter kirim pilihan ganda.", "Bài tính tạo ngẫu nhiên; câu lý thuyết tự biên soạn, không phải ngân hàng đề chính thức. Đối chiếu luật hiện hành tại {law}. Tham khảo: {wda}, {sec}. Phím tắt: 1–4 hoặc A–D; Enter để nộp câu nhiều đáp án.", "โจทย์คำนวณสุ่มสร้าง ข้อแนวคิดเขียนเอง ไม่ใช่คลังข้อสอบทางการ ตรวจกฎหมายปัจจุบันที่{law} อ้างอิง: {wda}, {sec} ปุ่มลัด: 1–4 หรือ A–D; Enter ส่งข้อหลายคำตอบ"],
+"ft.text": ["計算題由程式依公式隨機產生；標「官方原題」的題目與答案取自技能檢定中心 116 年版題庫，其他觀念題為自編練習題，本站非官方網站；法規條文請以{law}現行版本為準。參考：{wda}、{sec}。快捷鍵：作答時可按 1–4 或 A–D；複選題按 Enter 送出。", "Calculation questions are randomly generated; concept questions are self-written practice, not the official bank. Check current law on the {law}. References: {wda}, {sec}. Shortcuts: 1–4 or A–D; Enter submits multi-select.", "Random ang kalkulasyon; sariling gawa ang konsepto, hindi opisyal. Suriin ang batas sa {law}. Sanggunian: {wda}, {sec}. Shortcut: 1–4 o A–D; Enter para sa multi-select.", "Soal hitung dibuat acak; soal konsep buatan sendiri, bukan bank soal resmi. Cek hukum terbaru di {law}. Referensi: {wda}, {sec}. Pintasan: 1–4 atau A–D; Enter kirim pilihan ganda.", "Bài tính tạo ngẫu nhiên; câu lý thuyết tự biên soạn, không phải ngân hàng đề chính thức. Đối chiếu luật hiện hành tại {law}. Tham khảo: {wda}, {sec}. Phím tắt: 1–4 hoặc A–D; Enter để nộp câu nhiều đáp án.", "โจทย์คำนวณสุ่มสร้าง ข้อแนวคิดเขียนเอง ไม่ใช่คลังข้อสอบทางการ ตรวจกฎหมายปัจจุบันที่{law} อ้างอิง: {wda}, {sec} ปุ่มลัด: 1–4 หรือ A–D; Enter ส่งข้อหลายคำตอบ"],
 "ft.law": ["全國法規資料庫", "National Laws & Regulations Database", "National Laws Database", "Basis Data Hukum Nasional", "Cơ sở dữ liệu pháp luật quốc gia", "ฐานข้อมูลกฎหมายแห่งชาติ"],
 "ft.wda": ["勞動力發展署", "Workforce Development Agency", "Workforce Development Agency", "Badan Pengembangan Tenaga Kerja", "Cục Phát triển lực lượng lao động", "กรมพัฒนากำลังแรงงาน"],
 "ft.sec": ["技能檢定中心", "Skill Evaluation Center", "Skill Evaluation Center", "Pusat Uji Keterampilan", "Trung tâm Kiểm định kỹ năng", "ศูนย์ทดสอบฝีมือ"],
@@ -1702,12 +1705,30 @@ career: [
 };
 
 
+/* 🏛️ 官方題庫（bank.js：技能檢定中心 19500 就業服務乙級；common116.js：共同科目）接在各單元自編題後面。
+   自編題有六種語言，順序不能動；官方題只有中文，切到外語時只出自編題（bankN）。 */
+CB.com = [];
+const N0 = Object.fromEntries(Object.keys(CB).map(k => [k, CB[k].length]));
+const bankN = k => LANG === 'zh' ? CB[k].length : N0[k];
+(() => {
+  const add = (k, r, src) => {
+    const o = r.slice(3, 7), ok = o.map((_, i) => r[1].includes(i + 1)), a = o.filter((_, i) => ok[i]);
+    const ex = `官方答案是「${a.join('」「')}」。<br><small style="opacity:.75">${src}</small>`;
+    CB[k].push(r[1].length > 1 ? { of: r[0], q: r[2] + '（複選）', m: o.map((t, i) => ok[i] ? [t, true] : [t, false, ERR.concept, '官方答案沒有這一項。']), ex }
+      : { of: r[0], q: r[2], a: a[0], d: o.filter((_, i) => !ok[i]).map(t => [t, ERR.concept, `官方答案是「${a[0]}」。`]), ex });
+  };
+  const B = window.BANK_OFF;
+  if (B) B.q.forEach(r => { const [x, n] = r[0].split('-'); add(r[7], r, `技能檢定中心 19500 就業服務乙級・工作項目 0${x} 第 ${n} 題（116/01/01 起報檢者適用）`); });
+  const C4 = { c1: '90006 職業安全衛生', c2: '90007 工作倫理與職業道德', c3: '90008 環境保護', c4: '90009 節能減碳' };
+  (window.COMMON116 || []).forEach(r => { const [x, n] = r[0].split('-'); add('com', r, `技能檢定共同科目 ${C4[x]} 第 ${n} 題（116/01/01 起報檢者適用）`); CB.com[CB.com.length - 1].off = 1; });
+})();
+
 const RECENT = {};
 function conceptGen(k) {
   return () => {
-    const bank = CB[k], rc = RECENT[k] = RECENT[k] || [];
-    let idx, tries = 0; do { idx = Math.floor(Math.random() * bank.length); } while (rc.includes(idx) && ++tries < 30);
-    rc.push(idx); if (rc.length > Math.min(5, bank.length - 1)) rc.shift();
+    const len = bankN(k), rc = RECENT[k] = RECENT[k] || [];
+    let idx, tries = 0; do { idx = Math.floor(Math.random() * len); } while (rc.includes(idx) && ++tries < 30);
+    rc.push(idx); if (rc.length > Math.min(40, len - 1)) rc.shift();
     return conceptQ(k, idx);
   };
 }
@@ -1719,7 +1740,7 @@ function conceptQ(k, idx) {
   else opts = textOptions(tr ? tr.a : c.a, c.d.map((x, i) => { const t = tr && tr.d && tr.d[i]; return { text: t ? t[0] : x[0], type: x[1], why: t ? t[1] : x[2] }; }));
   const card = {}; for (const e of Object.keys(ERR)) card[e] = ex;
   return {
-    unit: k, level: 0, calc: false, multi, cid: idx, title: L(multi ? 'c.multi' : 'c.single') + L('un.' + k), stem: q,
+    unit: k, level: 0, calc: false, multi, of: c.of, cid: idx, title: L(multi ? 'c.multi' : 'c.single') + L('un.' + k), stem: q,
     known: [L(multi ? 'c.knownM' : 'c.knownS')],
     formula: { expr: '—', vars: '—', cond: '—', plain: ex, mnemonic: L(multi ? 'c.mnM' : 'c.mnS') },
     steps: [ex], check: L('c.check'), answer: null, opts, card
@@ -1727,14 +1748,15 @@ function conceptQ(k, idx) {
 }
 for (const k of Object.keys(CB)) G['c_' + k] = conceptGen(k);
 
-const UNIT_ICON = { job: '🏢', mig: '🌏', ei: '🛟', labor: '⚖️', equity: '♿', market: '📈', recruit: '🧑‍💼', career: '🧭' };
+const UNIT_ICON = { job: '🏢', mig: '🌏', ei: '🛟', labor: '⚖️', equity: '♿', market: '📈', recruit: '🧑‍💼', career: '🧭', com: '📚' };
 const UNITS = {
   job: { gens: ['c_job'] }, mig: { gens: ['c_mig'] },
   ei: { gens: ['eiUnemp', 'eiTotal', 'eiEarly', 'eiParental', 'eiIncome', 'c_ei'] },
   labor: { gens: ['sevNew', 'notice', 'annual', 'otPay', 'restOT', 'c_labor'] },
   equity: { gens: ['quota', 'quotaFee', 'c_equity'] },
   market: { gens: ['unempRate', 'lfpr', 'jobRatio', 'c_market'] },
-  recruit: { gens: ['c_recruit'] }, career: { gens: ['c_career'] }
+  recruit: { gens: ['c_recruit'] }, career: { gens: ['c_career'] },
+  com: { gens: ['c_com'] }
 };
 for (const k of Object.keys(UNITS)) { UNITS[k].icon = UNIT_ICON[k]; Object.defineProperty(UNITS[k], 'name', { get: () => L('un.' + k), enumerable: true }); }
 
@@ -1830,19 +1852,21 @@ function weakGens() {
 }
 function topErr() { const es = Object.entries(S.errs).filter(([k]) => ERR[k]).sort((a, b) => b[1] - a[1]); return es.length ? es[0] : null; }
 function sponsor() { const pro = (() => { try { return localStorage.getItem('pe_pro') === '1'; } catch (e) { return false; } })(); return `<div class="spon"><p>${'<b>' + L('sp.title') + '</b>'}<br><small style="color:var(--mute)">${L('sp.sub')}</small></p><a class="spu" href="../oshb/#unlock-esb">🔓 ${pro ? '解鎖碼' : '上傳截圖・輸入解鎖碼'}</a><a href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored">${L('sp.btn')}</a></div>`; }
-function unitDesc(k) { const u = UNITS[k], nc = u.gens.filter(g => !g.startsWith('c_')).length, cc = u.gens.filter(g => g.startsWith('c_')).reduce((s, g) => s + CB[g.slice(2)].length, 0); return [nc ? L('h.nCalc', { n: nc }) : '', cc ? L('h.nCon', { n: cc }) : ''].filter(Boolean).join(' + '); }
+function unitDesc(k) { const u = UNITS[k], nc = u.gens.filter(g => !g.startsWith('c_')).length, cc = u.gens.filter(g => g.startsWith('c_')).reduce((s, g) => s + bankN(g.slice(2)), 0); return [nc ? L('h.nCalc', { n: nc }) : '', cc ? L('h.nCon', { n: cc }) : ''].filter(Boolean).join(' + '); }
 
 function home() {
   view = 'home'; setNav('home');
-  const wk = weakGens(), nCalc = ALLGENS.filter(g => !g.startsWith('c_')).length, nCon = Object.values(CB).reduce((s, b) => s + b.length, 0);
-  let h = `<h1>${L('h.h1')}</h1><p class="sub">${L('h.sub', { c: nCalc, n: nCon })}</p>${zhNote()}<div class="grid">`;
+  const wk = weakGens(), nCalc = ALLGENS.filter(g => !g.startsWith('c_')).length, nCon = Object.keys(CB).reduce((s, k) => s + bankN(k), 0);
+  let h = `<h1>${L('h.h1')}</h1><p class="sub">${LANG === 'zh' && window.BANK_OFF ? `🏛️ 收錄 116 年版官方學科題庫 <b>${BANK_OFF.q.length.toLocaleString()} 題</b>（全收）與共同科目 ${CB.com.length} 題。` : ''}${L('h.sub', { c: nCalc, n: nCon.toLocaleString() })}</p>${zhNote()}<div class="grid">`;
   if (wk.length) h += `<button class="ucard" style="border:2px solid #7a3cd6" onclick="startDrill()"><span class="ic">🎯</span><b>${L('h.drill')}</b><small>${L('h.drillSub', { n: wk.length })}</small></button>`;
   for (const [k, u] of Object.entries(UNITS)) {
+    if (k === 'com' && !bankN(k)) continue; // 共同科目只有中文
     const p = pct(S.units[k]);
     h += `<button class="ucard" onclick="startUnit('${k}')"><span class="ic">${u.icon}</span><b>${u.name}</b><small>${unitDesc(k)}${p !== null ? L('h.acc', { p, n: S.units[k].n }) : L('h.none')}</small><div class="bar"><i style="width:${p || 0}%"></i></div></button>`;
   }
   h += `<button class="ucard yel" onclick="startUnit('all')"><span class="ic">🎲</span><b>${L('h.mix')}</b><small>${L('h.mixSub')}</small></button>
-  <button class="ucard dark" onclick="startMock()"><span class="ic">📝</span><b>${L('h.mock', { n: 20 })}</b><small>${L('h.mockSub')}</small></button>
+  <button class="ucard dark" onclick="startMock()"><span class="ic">📝</span><b>${L('h.mock', { n: 20 })}</b><small>${L('h.mockSub')}</small></button>${LANG === 'zh' && window.BANK_OFF ? `
+  <button class="ucard dark" onclick="startMock80()"><span class="ic">🏛️</span><b>學科模擬考 80 題</b><small>官方題庫、照考試比例：單選 60＋複選 20，限時 100 分鐘</small></button>` : ''}
   <button class="ucard" onclick="driveHome()" style="border:2px solid #f5b700"><span class="ic">🚗</span><b>行車模式</b><small>用聽的練觀念題，開口作答・每天免費 40 題</small></button></div>`;
   const w = weakHtml(); if (w) h += `<div class="panel" style="margin-top:16px"><h2>${L('h.review')}</h2>${w}</div>`;
   h += toolsHtml() + sponsor() + foot(); $('#app').innerHTML = h; calcRun();
@@ -1861,7 +1885,7 @@ function weakHtml() {
 }
 function startUnit(k) { curUnit = k; isVariant = false; drill = null; next(); }
 function startGen(g) { curUnit = Object.keys(UNITS).find(k => UNITS[k].gens.includes(g)); isVariant = false; drill = null; mock = null; ask(makeQuestion(g)); }
-function next() { const pool = curUnit === 'all' || !UNITS[curUnit] ? ALLGENS : UNITS[curUnit].gens; ask(makeQuestion(pick(pool))); }
+function next() { const pool = (curUnit === 'all' || !UNITS[curUnit] ? ALLGENS : UNITS[curUnit].gens).filter(g => g !== 'c_com' || bankN('com')); ask(makeQuestion(pick(pool))); }
 function variant() { isVariant = true; ask(makeQuestion(cur.gen)); }
 
 // ---------- 錯題特訓 ----------
@@ -1896,7 +1920,7 @@ function drillEnd() {
 }
 
 // ---------- 作答 ----------
-function qHead(q, extra = '') { return `<div class="badges"><span class="bd lv">${q.level ? 'Level ' + q.level : L('q.concept')}</span>${q.multi ? `<span class="bd mul">${L('q.multi')}</span>` : ''}<span class="bd">${UNITS[q.unit].icon} ${UNITS[q.unit].name}</span><span class="bd">${q.title}</span>${extra}</div><div class="stem">${q.stem}</div>`; }
+function qHead(q, extra = '') { return `<div class="badges"><span class="bd lv">${q.level ? 'Level ' + q.level : q.of ? '🏛️ 官方原題' : L('q.concept')}</span>${q.multi ? `<span class="bd mul">${L('q.multi')}</span>` : ''}<span class="bd">${UNITS[q.unit].icon} ${UNITS[q.unit].name}</span><span class="bd">${q.title}</span>${extra}</div><div class="stem">${q.stem}</div>`; }
 function optsHtml(q, fn) {
   if (q.multi) return `<div class="opts">${q.opts.map((o, i) => `<button class="opt" data-i="${i}" onclick="toggleOpt(${i})"><span class="k">${LT[i]}</span><span class="num">${o.text}</span></button>`).join('')}</div><div class="row" id="msubrow"><button class="btn pri" onclick="${fn}(-1)">${L('q.submit', { n: '<span id="mcnt">0</span>' })}</button></div>`;
   return `<div class="opts">${q.opts.map((o, i) => `<button class="opt" data-i="${i}" onclick="${fn}(${i})"><span class="k">${LT[i]}</span><span class="num">${o.text}</span></button>`).join('')}</div>`;
@@ -1991,9 +2015,19 @@ function startMock() {
   mock = { list: shuffle(calc.concat(MOCK_CON).map(makeQuestion)), i: 0 }; mockQ();
   say('cross', L('m.start', { n: mock.list.length }));
 }
+// 🏛️ 學科 80 題：單選 60（工作項目一 28、二 8、三 8、共同科目四科各 4）＋複選 20（10、5、5），單選 1 分、複選 2 分，滿分 100
+function startMock80() {
+  setNav('mock'); drill = null; view = 'mock';
+  const P = {}; Object.keys(CB).forEach(k => CB[k].forEach((c, i) => { if (c.of) { const x = c.of.split('-')[0] + (c.m ? 'm' : ''); (P[x] = P[x] || []).push([k, i]); } }));
+  const take = o => shuffle(Object.entries(o).flatMap(([x, n]) => shuffle((P[x] || []).slice()).slice(0, n))).map(([k, i]) => { const q = conceptQ(k, i); q.gen = 'c_' + k; return q; });
+  mock = { list: take({ 1: 28, 2: 8, 3: 8, c1: 4, c2: 4, c3: 4, c4: 4 }).concat(take({ '1m': 10, '2m': 5, '3m': 5 })), i: 0, full: Date.now() }; mockQ();
+  clearInterval(startMock80.t); startMock80.t = setInterval(() => { const e = $('#mclock'); if (!mock || !mock.full) return clearInterval(startMock80.t); if (e) e.textContent = mockLeft(); }, 1000);
+  say('cross', '學科模擬考開始！單選 60 題、複選 20 題，<b>全部作答完才公布答案</b>。');
+}
+function mockLeft() { const s = Math.round(6000 - (Date.now() - mock.full) / 1000), a = Math.abs(s); return (s < 0 ? '⏰ 超過 ' : '⏱ 剩 ') + Math.floor(a / 60) + ':' + String(a % 60).padStart(2, '0'); }
 function mockQ() {
   const q = mock.list[mock.i], n = mock.list.length; cur = q; q.sel = [];
-  $('#app').innerHTML = `<div class="prog"><i style="width:${mock.i / n * 100}%"></i></div><div class="panel"><div class="badges"><span class="bd lv">${L('m.qn', { i: mock.i + 1, n })}</span></div>${qHead(q)}${optsHtml(q, 'mockAns')}${q.calc ? calcBox() : ''}<div class="row"><button class="btn ghost" onclick="go('home')">${L('m.quit')}</button></div></div>` + sponsor();
+  $('#app').innerHTML = `<div class="prog"><i style="width:${mock.i / n * 100}%"></i></div><div class="panel"><div class="badges"><span class="bd lv">${L('m.qn', { i: mock.i + 1, n })}</span>${mock.full ? `<span class="bd" id="mclock">${mockLeft()}</span>` : ''}</div>${qHead(q)}${optsHtml(q, 'mockAns')}${q.calc ? calcBox() : ''}<div class="row"><button class="btn ghost" onclick="go('home')">${L('m.quit')}</button></div></div>` + sponsor();
   window.scrollTo(0, 0);
 }
 function mockAns(i) {
@@ -2009,18 +2043,18 @@ function mockAns(i) {
   setTimeout(() => { mock.i++; mock.i < mock.list.length ? mockQ() : mockEnd(); }, 250);
 }
 function mockEnd() {
-  view = 'mockEnd'; const l = mock.list, n = l.length, sc = l.filter(q => q.res.ok).length, score = Math.round(sc / n * 100); const et = {};
+  view = 'mockEnd'; const l = mock.list, n = l.length, sc = l.filter(q => q.res.ok).length, full = mock.full, mins = full ? Math.round((Date.now() - full) / 60000) : 0, score = full ? l.reduce((a, q) => a + (q.res.ok ? (q.multi ? 2 : 1) : 0), 0) : Math.round(sc / n * 100); const et = {};
   const wrongGens = [...new Set(l.filter(q => !q.res.ok).map(q => q.gen))];
   l.forEach(q => { if (!q.res.ok) et[q.res.type] = (et[q.res.type] || 0) + 1; });
   const wu = {}; l.forEach(q => { if (!q.res.ok) wu[q.unit] = (wu[q.unit] || 0) + 1; });
   const wuS = Object.entries(wu).sort((a, b) => b[1] - a[1]);
-  let h = `<h1>${L('m.score', { s: score })}</h1><p class="sub">${score >= 60 ? L('m.pass') : L('m.almost')}${L('m.note')}</p>`;
+  let h = `<h1>${L('m.score', { s: score })}</h1><p class="sub">${score >= 60 ? L('m.pass') : L('m.almost')}${full ? `單選每題 1 分、複選每題 2 分，60 分及格；這次用了 ${mins} 分鐘（考試限時 100 分鐘）。答錯的題目點開可以看答案。` : L('m.note')}</p>`;
   h += `<div class="stat"><div><b>${sc}/${n}</b><small>${L('m.right')}</small></div>${Object.entries(et).map(([k, v]) => `<div><b>${v}</b><small>${errName(k)}</small></div>`).join('')}</div>`;
   const wg = JSON.stringify(wrongGens).replace(/"/g, '&quot;');
   if (wrongGens.length) h += `<div class="panel" style="border:2px solid #7a3cd6"><h2>${L('m.drillH')}</h2><p style="margin-top:0">${L('m.reviewFirst')}${wuS.map(([u, c]) => `<b>${UNITS[u].icon} ${UNITS[u].name}</b>${L('m.wrongN', { n: c })}`).join(L('p.s'))}<br>${L('m.drillDesc', { n: wrongGens.length })}</p><div class="row"><button class="btn pri" onclick="startDrill(${wg})">${L('m.drillBtn', { n: Math.max(Math.min(wrongGens.length, 6) * 2, 6) })}</button></div></div>`;
   h += `<div class="panel">`;
   l.forEach((q, k) => { const r = q.res; h += `<details class="rv"><summary>${r.ok ? '✔' : '✘'} ${L('m.qk', { k: k + 1 })}${q.title}${r.ok ? '' : `<span class="bd" style="margin-left:6px;background:var(--ngbg);color:var(--ng)">${errName(r.type)}</span>`}</summary><div style="margin-top:10px">${qHead(q)}${feedback(q)}<button class="btn yel" onclick="startGen('${q.gen}')">${L('m.practice')}</button></div></details>`; });
-  h += `</div><div class="row"><button class="btn" onclick="startMock()">${L('m.again')}</button><button class="btn ghost" onclick="go('rec')">${L('m.toRec')}</button></div>` + sponsor() + foot();
+  h += `</div><div class="row"><button class="btn" onclick="${full ? 'startMock80' : 'startMock'}()">${L('m.again')}</button><button class="btn ghost" onclick="go('rec')">${L('m.toRec')}</button></div>` + sponsor() + foot();
   $('#app').innerHTML = h; mock = null; window.scrollTo(0, 0);
   if (wrongGens.length) say('desk', L('m.sayEnd', { s: score, u: UNITS[wuS[0][0]].name, n: wrongGens.length }), [[L('m.aDrill'), `startDrill(${wg})`]]);
   else say('clap', L('m.perfect'), [[L('m.aAgain'), 'startMock()']]);
@@ -2461,11 +2495,12 @@ home();
 <script src="../tutor/stat.js?v=1"></script>
 <script src="../tutor/work.js?v=1"></script>
 <script src="../tutor/social.js?v=1"></script>
-<script src="../tutor/core.js?v=5"></script>
+<script src="../tutor/core.js?v=6"></script>
 <script>/* 共用模組設定（說明見 tutor/core.js） */
 TT.init({
   P: 'esb', name: '就業服務乙級',
   bank: () => Object.keys(CB).map((k) => [k, 'c_' + k, CB[k]]), miss: ERR.miss,
+  note: '標「🏛️ 官方原題」的是技能檢定中心 116 年版題庫（就業服務乙級全收＋共同科目），答案照官方公告；其他是作者自編練習題。',
   tr: (k, i) => (CBT[LANG] && CBT[LANG][k] && CBT[LANG][k][i]) || null, src: (q) => (q.cid != null ? CB[q.unit][q.cid].q : null),
   work: {
     sys: '就業服務管理系統', crumb: '業務管理 › 求職求才 › 服務紀錄', form: '求職求才服務紀錄表', no: 'ES-R-0', f: ['受理日期', '服務據點', '承辦人', '辦理項目'], res: ['已完成', '待補件'],
@@ -2474,11 +2509,11 @@ TT.init({
     job: ['求才需求訪談', '職缺刊登', '履歷篩選', '面試安排', '錄取通知', '徵才活動籌備', '文件翻譯', '送件申請', '接機及入住安排', '健康檢查安排', '到期案件清查', '雇主滿意度電訪', '服務品質檢討'],
     pool: [['求職登記表', '資料填寫完整', '缺學經歷資料，已通知補件'], ['求才登記表', '職缺條件清楚', '工作地點未填，已電洽雇主'], ['職缺刊登內容', '用語已檢查', '一則用語不妥，已請雇主修正'], ['面試安排', '時間已通知雙方', '一人改期，重新安排'], ['面試結果回報', '雇主已回覆', '兩家尚未回覆，追蹤中'], ['委任契約', '雙方已簽名', '缺一頁附件，已補寄'], ['收費收據', '已開立並存查', '一張抬頭有誤，重開中'], ['聘僱到期清冊', '已逐筆核對', '三件即將到期，已提醒雇主'], ['健康檢查安排', '已預約', '一人未到檢，重新預約'], ['居留證件影本', '已建檔', '一份影本模糊，請對方重傳'], ['宿舍訪視紀錄', '環境良好', '熱水器故障，已請雇主報修'], ['薪資明細翻譯', '已完成', '印尼文版校對中'], ['雇主電話訪問', '已完成', '兩家未接，改日再撥'], ['就業諮詢預約', '時段已確認', '一人取消，釋出時段'], ['職業訓練轉介', '已送出名單', '一人報名表未簽名'], ['個人資料保管', '櫃體已上鎖', '一份文件未歸檔，已收妥'], ['徵才活動攤位', '廠商名單確認', '一家更換聯絡人'], ['公告欄資訊', '已更新', '一張過期公告已撤下']],
   },
-  social: { note: '題目是作者自編練習題，不是技能檢定中心官方題庫。' },
+  social: { note: '題目取自技能檢定中心 116 年版官方題庫與作者自編練習題；本站不是官方網站。' },
   sleep: { get intro() { return L('sl.intro'); } }, // 故事只有中文，外語版說明會寫明
   exam: () => ({
-    short: '就服<br>乙級', rule: '學科滿分 100、60 分及格：專業科目 84 分，依 114 年第 1 梯次考卷的配分（職業介紹與仲介 48 分、招募 18 分、職涯諮詢輔導 18 分；第一項裡的六個單元平均分配）。共同科目 16 分這裡還沒有題目，先用五成估；想練可以到<a href="../oshb/">職安乙級小家教</a>的官方題庫，共同科目是同一份。只估學科，不含術科。',
-    papers: [{ t: '學科', pass: 60, secs: ['job', 'mig', 'ei', 'labor', 'equity', 'market'].map((u) => ({ u, w: 8 })).concat([{ u: 'recruit', w: 18 }, { u: 'career', w: 18 }, { t: '共同科目', w: 16 }]) }],
+    short: '就服<br>乙級', rule: '學科滿分 100、60 分及格：專業科目 84 分，依 114 年第 1 梯次考卷的配分（職業介紹與仲介 48 分、招募 18 分、職涯諮詢輔導 18 分；第一項裡的六個單元平均分配）。共同科目 16 分。只估學科，不含術科。',
+    papers: [{ t: '學科', pass: 60, secs: ['job', 'mig', 'ei', 'labor', 'equity', 'market'].map((u) => ({ u, w: 8 })).concat([{ u: 'recruit', w: 18 }, { u: 'career', w: 18 }, { u: 'com', w: 16 }]) }],
   }),
 });</script>
 <!-- pingan-fb-card start -->
