@@ -1,5 +1,7 @@
 """技能檢定中心「學科測試參考資料」PDF → 各站題庫檔。
 用法：python3 tools/bank/pdf2bank.py esb <195002A18.pdf>
+      python3 tools/bank/pdf2bank.py tech <069001A11.pdf> …（營造、環測：保留附圖與上下標，產生 tools/bank/out/<檔名>.json 與 tutor/fig/*.webp；
+        再由 tools/tutor/build.py 的 OFF 或 wem 頁面使用。題目最後半句黏在第 4 個選項的，列在 tails.txt）
       python3 tools/bank/pdf2bank.py common            （共同科目：從 oshb/bank116.js 取 c1～c4，產生 tutor/pool/common116.js）
 PDF 來源：https://owinform.wdasec.gov.tw/ （檔名＝職類 5 碼＋級別 1 甲 2 乙 3 丙＋A 學科＋版次）
 每次都會檢查：題號連續、四個選項、選項不重複、沒有「以上皆…」（選項會打亂，不能收）；有問題就停下來。"""
@@ -72,12 +74,32 @@ def w(path, head, var, data):
     print('寫入', path, os.path.getsize(os.path.join(ROOT, path)) // 1024, 'KB')
 NOTE = '// 依著作權法第 9 條，依法令舉行之各類考試試題不受著作權保護；答案以技能檢定中心公告為準。由 tools/bank/pdf2bank.py 產生，不要直接改。\n'
 
+def tech(pdfs):
+    import html, layout
+    fig = os.path.join(ROOT, 'tutor/fig'); out_ = os.path.join(ROOT, 'tools/bank/out'); os.makedirs(fig, exist_ok=True); os.makedirs(out_, exist_ok=True)
+    z = lambda s: re.sub(r'[\s。]', '', html.unescape(re.sub(r'\{\{\w+\}\}|</?su[pb]>', '', s))).replace('｣', '」').replace('｢', '「')
+    for pdf in pdfs:
+        meta, secs, qs, figs = layout.parse(pdf); A = {(q['s'], q['n']): q for q in qs}; _, _, plain, _ = parse(pdf)
+        # 用另一套抽字工具（pdftotext）的結果逐題對照：題數、答案、文字、順序都要一樣
+        assert len(A) == len(plain) == len(qs)
+        for b in plain: a = A[b['s'], b['n']]; assert a['a'] == b['a'] and z(a['raw']) == z(b['q'] + ''.join(NUM[i] + b['o'][i] for i in range(4))), (meta['file'], b['s'], b['n'])
+        for s, _ in secs: ns = [q['n'] for q in qs if q['s'] == s]; assert ns == list(range(1, len(ns) + 1)), (meta['file'], s, '題號不連續')
+        ref = lambda t: re.sub(r'\{\{(\w+)\}\}', lambda m: '{{%s:%s:%s}}' % (m[1], figs[m[1]][1], figs[m[1]][2]), t)
+        rows, skip = [], []
+        for q in qs:
+            if len(set(q['o'])) < 4 or '本題刪題' in q['q']: skip.append(f"{q['s']}-{q['n']}"); continue  # 官方已刪的題；官方選項重複，打亂後會有兩個一樣的
+            assert q['q'] and all(q['o']); rows.append([f"{q['s']}-{q['n']}", q['a'], ref(q['q']), *map(ref, q['o'])])
+        for k in sorted(set(re.findall(r'\{\{(\w+):', json.dumps(rows)))): figs[k][0].save(os.path.join(fig, k + '.webp'), 'WEBP', lossless=True, method=6)
+        json.dump(dict(meta=meta, secs=secs, skip=skip, q=rows), open(os.path.join(out_, meta['file'] + '.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
+        print(meta['file'], meta['ver'], meta['apply'], len(rows), '題，複選', sum(len(r[1]) > 1 for r in rows), '，有圖', sum('{{' in ''.join(r) for r in rows), '，沒收', skip)
+
 if __name__ == '__main__':
     what = sys.argv[1]
     if what == 'common':
         B = json.loads(re.search(r'window\.BANK116\s*=\s*(\{.*\})', open(os.path.join(ROOT, 'oshb/bank116.js'), encoding='utf-8').read(), re.S)[1])
         q = [r[:7] for r in B['q'] if r[0][0] == 'c' and not any(re.search(r'以上皆|皆是|皆非|以上都', x) for x in r[3:7])]
         w('tutor/pool/common116.js', '// 技能檢定共同科目 90006～90009（116 年 1 月 1 日起報檢者適用）。欄位：[編號, 答案, 題目, 選項1～4]\n' + NOTE, 'COMMON116', q); print(len(q), '題'); sys.exit()
+    if what == 'tech': tech(sys.argv[2:]); sys.exit()
     meta, secs, out, bad = parse(sys.argv[2]); print(meta)
     for s, n in secs: print('  項目', s, n, sum(q['s'] == s for q in out), '題，複選', sum(q['s'] == s and len(q['a']) > 1 for q in out))
     if bad: print('有問題，先處理：'); [print('  ', b) for b in bad]; sys.exit(1)

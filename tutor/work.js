@@ -57,8 +57,8 @@ window.TTWork = (function () {
   const wrongIds = () => new Set(Object.keys(lsGet(wkey(), {})).concat(X.wrongs().map((x) => x.id)));
   const cust = () => (X.pro() ? lsGet('wk_custom', {}) : {});
   function calcs() { const con = new Set(X.items().map((x) => x.gen)), us = C.units && C.units(), out = []; Object.entries(UNITS).forEach(([k, u]) => { if (!us || us.includes(k)) u.gens.forEach((g) => { if (!con.has(g)) out.push({ id: 'g_' + g, unit: k, gen: g, calc: true }); }); }); return out; }
-  function pool(src) { const a = X.here(), b = calcs(); return src === 'con' ? a : src === 'calc' ? b : a.concat(b).filter((x) => x.unit === src); }
-  function sources() { const all = X.here().concat(calcs()), ks = Object.keys(UNITS).filter((k) => all.some((x) => x.unit === k)); return [['con', T('con')], ['calc', T('calc')]].concat(ks.map((k) => [k, UNITS[k].name])).map(([k, n]) => [k, n, pool(k).length]).filter((x) => x[2]); }
+  function pool(src) { const a = X.here().filter((x) => !x.img), b = calcs(); /* 要看圖的題目放不進表單版面 */ return src === 'con' ? a : src === 'calc' ? b : a.concat(b).filter((x) => x.unit === src); }
+  function sources() { const all = X.here().filter((x) => !x.img).concat(calcs()), ks = Object.keys(UNITS).filter((k) => all.some((x) => x.unit === k)); return [['con', T('con')], ['calc', T('calc')]].concat(ks.map((k) => [k, UNITS[k].name])).map(([k, n]) => [k, n, pool(k).length]).filter((x) => x[2]); }
   function take(src, n, wf) {
     const m = X.get('wkn', {}), c = (x) => m[x.id] || 0, L = X.shuf(pool(src)).sort((a, b) => c(a) - c(b)); // 先洗牌再依練過次數排，同次數的維持隨機
     if (!wf) return L.slice(0, n);
