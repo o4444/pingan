@@ -8,9 +8,10 @@ const offQ = (L, src) => L.filter(x => x[1].length === 1 && !x.slice(3, 7).some(
 if (SITE.common && window.BANK116) CB.com = offQ(window.BANK116.q.filter(x => /^c/.test(x[0])), '技能檢定中心公告共同科目題庫'); // 90006～90009，與職安乙級共用同一份
 // <站>/bank.js（tools/tutor/raw/*.txt 由 build.py 轉出）：SITE_BANK = [{ src:'題目來源', units:[[代號, 圖示, 名稱, 整份原卷的名稱（可省略）]], q:[['代號-題號', '2', 題目, 選項1～4, 解析]] }]
 const PAPERS = [];
+const FOLD = {}, FOLDO = {}; // 單元 → 收合組名（bank.js 的 fold）；FOLDO＝這次開著的組
 if (window.SITE_BANK) {
   const add = [];
-  [].concat(window.SITE_BANK).forEach(B => B.units.forEach(u => { CB[u[0]] = offQ(B.q.filter(x => x[0].startsWith(u[0] + '-')), B.src).map(x => { delete x.off; x.of = u[3] || u[2]; return x; }); add.push(u.slice(0, 3)); if (u[3]) PAPERS.push([u[0], u[1], u[3], B.src]); }));
+  [].concat(window.SITE_BANK).forEach(B => B.units.forEach(u => { if (B.fold) FOLD[u[0]] = B.fold; CB[u[0]] = offQ(B.q.filter(x => x[0].startsWith(u[0] + '-')), B.src).map(x => { delete x.off; x.of = u[3] || u[2]; return x; }); add.push(u.slice(0, 3)); if (u[3]) PAPERS.push([u[0], u[1], u[3], B.src]); }));
   SITE.units.unshift(...add);
 }
 const UNITS = {};
@@ -93,16 +94,24 @@ function weakGens() {
 function topErr() { const es = Object.entries(S.errs).sort((a, b) => b[1] - a[1]); return es.length ? es[0] : null; }
 function sponsor() { const pro = (() => { try { return localStorage.getItem('pe_pro') === '1'; } catch (e) { return false; } })(); return `<div class="spon"><p>☕ <b>${pro ? '已贊助解鎖，感謝支持！' : '贊助解鎖・支持新增功能與考題'}</b><br><small style="color:var(--mute)">${pro ? '這台裝置已解鎖；換手機或清除資料後，再輸入一次解鎖碼即可。' : PGT('spon', '200 元起一次贊助，用來新增功能與考題；沒有使用期限，已贊助請按「輸入解鎖碼」。')}</small></p><a class="spu" href="../oshb/#unlock-${SITE.key}">🔓 ${pro ? '解鎖碼' : '上傳截圖・輸入解鎖碼'}</a><a href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored">贊助支持</a></div>`; }
 
+function foldCards(list, key, card) { // 有設收合組的卡片收成一條，點開才列出；其他照常
+  const done = {};
+  return list.map(x => {
+    const g = FOLD[key(x)]; if (!g) return card(x); if (done[g]) return ''; done[g] = 1;
+    const L = list.filter(y => FOLD[key(y)] === g), n = L.reduce((a, y) => a + CB[key(y)].length, 0), d = L.filter(y => S.units[key(y)] && S.units[key(y)].n).length;
+    return `<details class="ufold"${FOLDO[g] ? ' open' : ''} ontoggle="FOLDO['${g}']=this.open"><summary><b>${g}</b><small>${L.length} 份、${n} 題${d ? ` · 練過 ${d} 份` : ''}</small></summary><div class="grid">${L.map(card).join('')}</div></details>`;
+  }).join('');
+}
 function home() {
   setNav('home');
   const wk = weakGens(), nCalc = ALLGENS.filter(g => !/^c_/.test(g)).length, nCon = CONCEPTS.length;
   let h = `<h1>今天想練哪一單元？</h1><p class="sub">${SITE.intro}觀念與法規數字 ${nCon} 題${nCalc ? `、計算題 ${nCalc} 種（數字每次隨機）` : ''}。答錯會告訴你錯在哪，再出同考點的題目讓你驗證。</p><div class="grid">`;
   if (wk.length) h += `<button class="ucard" style="border:2px solid #7a3cd6" onclick="startDrill()"><span class="ic">🎯</span><b>錯題特訓</b><small>${wk.length} 個考點待加強 · 連續答對 2 次才算精熟</small></button>`;
   h += essayCard();
-  for (const [k, u] of Object.entries(UNITS)) {
+  h += foldCards(Object.entries(UNITS), ([k]) => k, ([k, u]) => {
     const p = pct(S.units[k]);
-    h += `<button class="ucard" onclick="startUnit('${k}')"><span class="ic">${u.icon}</span><b>${u.name}</b><small>${u.con ? u.con + ' 題' : u.gens.length + ' 種計算題'}${p !== null ? ` · 正確率 ${p}%（${S.units[k].n} 題）` : ' · 尚未練習'}</small><div class="bar"><i style="width:${p || 0}%"></i></div></button>`;
-  }
+    return `<button class="ucard" onclick="startUnit('${k}')"><span class="ic">${u.icon}</span><b>${u.name}</b><small>${u.con ? u.con + ' 題' : u.gens.length + ' 種計算題'}${p !== null ? ` · 正確率 ${p}%（${S.units[k].n} 題）` : ' · 尚未練習'}</small><div class="bar"><i style="width:${p || 0}%"></i></div></button>`;
+  });
   h += `<button class="ucard yel" onclick="startUnit('all')"><span class="ic">🎲</span><b>綜合隨機</b><small>所有考點混著出</small></button>
   <button class="ucard dark" onclick="startMock()"><span class="ic">📝</span><b>模擬考</b><small>快速 10 題，或完整 ${SITE.mock.n} 題計時</small></button>${memoN() ? `<button class="ucard" onclick="go('tools')"><span class="ic">📏</span><b>數字速記表</b><small>${memoN()} 個必背數字，考前一次看完</small></button>` : ''}
   <button class="ucard" onclick="driveHome()" style="border:2px solid #f5b700"><span class="ic">🚗</span><b>行車模式</b><small>用聽的練觀念題，開口作答・每天免費 40 題</small></button></div>`;
@@ -240,7 +249,7 @@ function startMock(n) {
   if (!n) {
     $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">📝 模擬考</h1><p class="sub">作答中不會顯示對錯，可以回上一題；交卷才公布成績與解析。免費，不限次數。</p>
     <div class="grid"><button class="ucard yel" onclick="startMock(10)"><span class="ic">⚡</span><b>快速 10 題</b><small>約 8 分鐘，隨時測一下</small></button><button class="ucard dark" onclick="startMock(${M.n})"><span class="ic">📝</span><b>完整 ${M.n} 題</b><small>限時 ${M.min} 分鐘，${M.pass} 分及格</small></button></div>
-    ${PAPERS.length ? `<h2 style="margin:18px 0 6px">📄 官方原卷</h2><p style="font-size:14px;color:var(--mute);margin:0 0 8px">照原卷題號與選項順序作答，不限時、會記錄花了多久。送分、多重答案和一定要看圖的題目已拿掉。</p><div class="grid">${PAPERS.map(([k, ic, nm]) => `<button class="ucard" onclick="startPaper('${k}')"><span class="ic">${ic}</span><b>${nm}</b><small>${CB[k].length} 題</small></button>`).join('')}</div>` : ''}
+    ${PAPERS.length ? `<h2 style="margin:18px 0 6px">📄 官方原卷</h2><p style="font-size:14px;color:var(--mute);margin:0 0 8px">照原卷題號與選項順序作答，不限時、會記錄花了多久。送分、多重答案和一定要看圖的題目已拿掉。</p><div class="grid">${foldCards(PAPERS, p => p[0], ([k, ic, nm]) => `<button class="ucard" onclick="startPaper('${k}')"><span class="ic">${ic}</span><b>${nm}</b><small>${CB[k].length} 題</small></button>`)}</div>` : ''}
     ${SITE.essay ? `<h2 style="margin:18px 0 6px">✍️ 申論題</h2><div class="grid">${essayCard()}</div>` : ''}
     <p style="font-size:14px;color:var(--mute);margin-bottom:0">${M.note}</p></div>` + sponsor() + foot(); window.scrollTo(0, 0); return;
   }
