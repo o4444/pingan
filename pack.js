@@ -1,11 +1,12 @@
 /* 🔒 實作包付費鎖（工法圖解 method、製程圖解 psm 共用；要先載入 plan.js）
  * 使用者 2026-12-23 決定：實作包只含在全包，每個工具開放少量試看。12/25 00:00 前全部開放。
  * 用法：PinganPack.pro() 是否解鎖；box() 說明框；ask() 跳出說明；gate() 擋下列印、下載等按鈕；banner() 頁首橫幅；watch() 開通後不用重新整理。
- * 這支載不到時（例如 Artifact 版），各頁一律當成已解鎖。測試 12/25 後畫面：localStorage.setItem('pg_sub_test','1')
+ * 這支載不到時（例如 Artifact 版），各頁一律當成已解鎖。
+ * 預覽 12/25 後、沒開通的畫面：網址加 ?pk=1225（只影響那一頁，不會存）；完整測試：localStorage.setItem('pg_sub_test','1')
  */
 (function () {
-  const P = window.PinganPlan, U = '../oshb/#unlock-all', G = [];
-  const pro = () => !P || !P.pack || P.pack();
+  const P = window.PinganPlan, U = '../oshb/#unlock-all', G = [], PV = /[?&]pk=1225/.test(location.search);
+  const pro = () => !PV && (!P || !P.pack || P.pack());
   const ev = (k) => { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: 'pack-' + k + location.pathname, title: '實作包付費鎖', event: true }); } catch (e) { } };
   const css = document.createElement('style');
   css.textContent = `.pk-box{border:2px dashed #f2b705;border-radius:14px;padding:16px;margin:12px 0;background:#fff9db;color:#1b1f24;font-size:15.5px;line-height:1.7}.pk-box h3{margin:0 0 6px;font-size:18px;color:#1b1f24}.pk-box p{margin:6px 0;color:#1b1f24}.pk-box small{display:block;color:#5c5333;font-size:13.5px;margin-top:6px}
@@ -41,7 +42,7 @@
     /** pre：12/25 前的預告；free：之後的試看說明；已解鎖就清空 */
     banner(el, pre, free) {
       if (!el) return;
-      const wait = P && P.pack && !P.on() && !P.life();
+      const wait = !PV && P && P.pack && !P.on() && !P.life();
       el.innerHTML = wait ? `<div class="pk-ban">📢 ${pre}　<a href="${U}" data-pk="go">看方案 ›</a></div>` : pro() ? '' : `<div class="pk-ban">🔒 ${free}　<a href="${U}" data-pk="go">開通全包 ›</a></div>`;
     },
     /** 狀態改變（到了 12/25、在別的分頁開通）就重畫 */
