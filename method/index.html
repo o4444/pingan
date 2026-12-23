@@ -116,6 +116,17 @@ html.proj body{zoom:1.22}html.proj .guide,html.proj .htools .khint{display:none}
 .tl .c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:4px}
 .tl .c p{margin:4px 0}.tl .src{font-size:13.5px}
 .tl .lesson{background:light-dark(#ebfbee,#13261a);border-radius:8px;padding:6px 10px;font-size:14.5px}
+/* 事故影片（v7.17） */
+.tl li{scroll-margin-top:64px}
+.vd{margin:10px 0;max-width:680px}.vdb,.vd iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#3a2a10,#1b1f24)}
+.vdb{position:relative;padding:0;cursor:pointer;color:#fff;font:700 16px "Noto Sans TC",sans-serif}.vdb img,.vg img,.vl img,.vds img{width:100%;height:100%;object-fit:cover;display:block}
+.vdb::after{content:"▶";position:absolute;left:50%;top:50%;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;background:rgba(201,42,42,.92);box-shadow:0 4px 16px rgba(0,0,0,.45);display:grid;place-items:center;font-size:26px;padding-left:5px;box-sizing:border-box}
+.vd.nop .vdb::before{content:"按這裡看影片";position:absolute;left:0;right:0;bottom:14px}.vd.nop .vdb img{display:none}.vdb:focus-visible,.vg button:focus-visible,.vds button:focus-visible,.vl:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+.vdt{font-size:14px}.vds{display:grid;gap:8px;margin-top:8px}.vds button{display:grid;grid-template-columns:112px 1fr;gap:10px;align-items:center;text-align:left;padding:0 10px 0 0;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card);color:var(--ink);font:500 14px "Noto Sans TC",sans-serif;cursor:pointer;min-height:63px}.vds img,.vds i{aspect-ratio:16/9}.vds i{display:block;background:linear-gradient(135deg,#3a2a10,#1b1f24)}
+.vg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0 16px}.vg button{position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:0;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);color:var(--ink);text-align:left;cursor:pointer;font:700 14px "Noto Sans TC",sans-serif}
+.vg i,.vl i{position:relative;display:block;aspect-ratio:16/9;background:linear-gradient(135deg,#3a2a10,#1b1f24);overflow:hidden;font-style:normal}.vg em,.vdb em{position:absolute;left:6px;top:6px;padding:2px 8px;border-radius:99px;background:rgba(0,0,0,.76);color:#fff;font:700 12px "Noto Sans TC",sans-serif}.vg b,.vg small{display:block;padding:0 8px}.vg b{padding-top:6px}.vg small{padding-bottom:8px;font-weight:400;color:var(--mute)}
+.vl{display:block;max-width:300px;border-radius:12px;overflow:hidden;margin:6px 0}.vl i::after{content:"▶";position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:rgba(201,42,42,.92);color:#fff;display:grid;place-items:center;font-size:19px;padding-left:4px;box-sizing:border-box}
+@media print{.vd,.vg,.vl{display:none!important}}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
 @media(max-width:800px){.two{grid-template-columns:1fr}}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
@@ -411,9 +422,12 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
 
 <section class="band hidden" id="p-cases">
 <h2>台灣營造事故：每一件都對應到工法</h2>
-<p class="lead">整理自監察院、勞動部、運安會資料與新聞報導。只寫事實與教訓，不寫業者名稱。點「看工法」可回到該工法的危害與對策。</p>
+<p class="lead">整理自監察院、勞動部、運安會資料與新聞報導。文字只寫事實與教訓，不寫業者名稱。點「看工法」可回到該工法的危害與對策。</p>
 <p class="note">資料狀態：<span class="stt st-o">官方調查</span> 監察院、運安會等正式報告／<span class="stt st-p">官方初步說明</span> 勞動部新聞稿等事發初期說明／<span class="stt st-n">新聞報導</span> 媒體報導（可能引述機關初步認定）／<span class="stt st-a">學術文獻</span>。原因欄只寫來源明載的內容，最終以官方調查與判決為準。最後核對 2026-12-01。</p>
 <div class="bar" id="cfilter"></div>
+<p style="margin:12px 0 0"><b>🎬 先看畫面，挑一件來看</b></p>
+<div class="vg" id="cgal"></div>
+<p class="note" style="margin:-6px 0 14px">影片和畫面都由各新聞台在 YouTube 提供，版權屬於原頻道，這裡只是連過去播放。新聞內容可能提到業者名稱或家屬受訪。</p>
 <ol class="tl" id="tl"></ol>
 <div class="panel"><b>營造業為什麼要特別小心？</b><p style="margin:6px 0 0">勞動部引用 111 年勞動檢查年報：營造業重大職災死亡人數約占全產業 48%，類型多為墜落及倒崩塌，倒崩塌中又以模板支撐倒塌危害最大。110 年年報也指出，施工架、模板支撐、擋土支撐及工作臺等臨時構造物是主要媒介物。</p></div>
 </section>
@@ -595,7 +609,7 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
 <h3>其他參考資料</h3>
 <ul id="srcs"></ul>
 </section>
-<p class="note" style="text-align:center;margin:18px 0 0">版本 v7.16（2026-12-23 更新）｜法規最後核對 2026-12-01（第 21 條之 3：2026-12-23）｜教學示意，非法規符合性判定</p>
+<p class="note" style="text-align:center;margin:18px 0 0">版本 v7.17（2026-12-23 更新）｜法規最後核對 2026-12-01（第 21 條之 3：2026-12-23）｜教學示意，非法規符合性判定</p>
 </main>
 
 
@@ -3680,7 +3694,7 @@ function sel(id){const m=byId[id];if(!m)return;cur=id;hzi=0;const g=GM[m.g];acti
 $('#wtags').innerHTML=tags(m);$('#wtitle').textContent=m.n;$('#wsub').textContent=g?g.title+'｜'+g.subtitle:m.s;
 stepNames=(g?g.sop.map(x=>x.replace(/^\d+\.\s*/,'')):m.st);stepN=stepNames.length;stepI=-1;stepShown=-2;$('#sall').setAttribute('aria-pressed','true');$('#stepbar').classList.toggle('hidden',!g||!stepN);$('#wsteps').innerHTML=`<ol class="steps">${stepNames.map((s,i)=>`<li data-si="${i}" tabindex="0">${s}</li>`).join('')}</ol>`;
 const cs=m.cs.map(c=>C.find(x=>x.id===c)).filter(Boolean);
-$('#wvid').href=yt(m.v||m.n+' 施工');try{drawQC(m)}catch(e){}try{drawN21(m)}catch(e){}try{drawGlo(m)}catch(e){}$('#wvacc').href=yt(m.n+' 事故');$('#wmore').innerHTML=`<p>${m.s}</p>${m.d?`<p class="note">📋 丁類門檻參考：${m.d}</p>`:''}<b>危害類型速覽</b><ul class="haz" style="margin:6px 0 10px">${m.h.map(x=>x[0]==='_'?`<li><em>${x[1]}</em></li>`:`<li><em>${hn(x)}</em>${x[1]}</li>`).join('')}</ul>${m.k.length?`<b>重點對策</b><ul class="ctrl">${m.k.map(k=>`<li>${k}</li>`).join('')}</ul>`:''}<b>相關法規</b><ul class="ctrl">${m.law.map(k=>`<li>${k}</li>`).join('')}</ul>${cs.length?`<b>台灣事故案例</b><ul class="ctrl">${cs.map(c=>`<li><b>${c.d}</b> ${c.t}<br><small class="note">💡 ${c.l}</small></li>`).join('')}</ul>`:'<p class="note">目前未收錄此工法的台灣特定案例。</p>'}<div class="row"><a class="btn o" href="${yt(m.v)}" target="_blank" rel="noopener">▶ 看施工影片</a><a class="btn l" href="${yt(m.n+' 事故')}" target="_blank" rel="noopener">搜尋事故影片</a>${cs.length?'<button class="btn" data-go="cases">看事故時間軸</button>':''}</div>`;
+$('#wvid').href=yt(m.v||m.n+' 施工');try{drawQC(m)}catch(e){}try{drawN21(m)}catch(e){}try{drawGlo(m)}catch(e){}$('#wvacc').href=yt(m.n+' 事故');$('#wmore').innerHTML=`<p>${m.s}</p>${m.d?`<p class="note">📋 丁類門檻參考：${m.d}</p>`:''}<b>危害類型速覽</b><ul class="haz" style="margin:6px 0 10px">${m.h.map(x=>x[0]==='_'?`<li><em>${x[1]}</em></li>`:`<li><em>${hn(x)}</em>${x[1]}</li>`).join('')}</ul>${m.k.length?`<b>重點對策</b><ul class="ctrl">${m.k.map(k=>`<li>${k}</li>`).join('')}</ul>`:''}<b>相關法規</b><ul class="ctrl">${m.law.map(k=>`<li>${k}</li>`).join('')}</ul>${cs.length?`<b>台灣事故案例</b><ul class="ctrl">${cs.map(c=>`<li><b>${c.d}</b> ${c.t}<br><small class="note">💡 ${c.l}</small>${VD[c.id][0][5]?`<br><a href="#cases" data-cg="${c.id}">看案例說明和類似事故影片 →</a>`:`<a class="vl" href="#cases" data-cg="${c.id}" aria-label="看事故影片和說明：${VGN[c.id]}"><i>${vdI(VD[c.id][0],'mqdefault')}</i></a>`}</li>`).join('')}</ul>`:'<p class="note">目前未收錄此工法的台灣特定案例。</p>'}<div class="row"><a class="btn o" href="${yt(m.v)}" target="_blank" rel="noopener">▶ 看施工影片</a><a class="btn l" href="${yt(m.n+' 事故')}" target="_blank" rel="noopener">搜尋事故影片</a>${cs.length?'<button class="btn" data-go="cases">看事故時間軸</button>':''}</div>`;
 $('#wpe').innerHTML=peBox(m);drawQuizW(m);drawStage();drawSpot();drawM();drawTL()}
 function drawStage(){const g=GM[byId[cur].g];$('#snone').classList.toggle('hidden',!!g);$('#s3').classList.toggle('hidden',!g||viewMode!=='3d');$('#s2').classList.toggle('hidden',!g||viewMode!=='2d');
 ['v3d','v2d','vanim','vhot'].forEach(i=>$('#'+i).disabled=!g);
@@ -3722,11 +3736,46 @@ $('#tline').addEventListener('click',e=>{const b=e.target.closest('.mchip');if(b
 $('#phbar').addEventListener('click',e=>{const b=e.target.closest('[data-ph]');if(!b)return;const d=document.querySelector(`.ph[data-ph="${b.dataset.ph}"]`);if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'center'})}});
 $('#q').addEventListener('input',()=>{drawTL();if($('#q').value.trim())$('#allm').open=true});
 /* 事故 */
+/* 事故影片（v7.17）：[YouTube 代碼, 標題, 頻道, 用哪張畫面（空＝封面；1～3＝影片中的畫面；x＝不放畫面）, 補充, 類似事故填 1]
+   用 YouTube 官方封面與內嵌播放，不下載、不轉存。2026-12-23 在正式網址逐部測過可以內嵌。加新影片要在 github.io 上實際測（台視擋外站播放，查不出來，只能實測）；不用拍到傷者、家屬的畫面當封面 */
+const VD={c1:[['H53cLsDXMTM','回顧：高捷施工期間的多起坍陷','華視新聞',2,'這是 2015 年的回顧報導，一次講好幾起，不只這一件。']],
+c2:[['H53cLsDXMTM','回顧：高捷施工期間的多起坍陷','華視新聞','','這是 2015 年的回顧報導，一次講好幾起，也提到 2005 年 12 月橘線的坍陷。'],['5T_ZI9BgMHk','類似事故：潛盾工程旁路面坍塌 40 公尺','三立新聞',1,'2015 年 9 月，高雄小港。',1]],
+c3:[['H53cLsDXMTM','回顧：高捷施工期間的多起坍陷','華視新聞',3,'找不到只講這件的影片。這支 2015 年的回顧提到橘線在中正地下道下方施工時的坍陷，和論文寫的情況相近。']],
+c4:[['xRcMuP_J8X4','台中工地灌漿崩塌，4 名工人受困','民視新聞','','找不到 2006 年這件的新聞影片。這是 2019 年台中的類似事故，也是灌漿時倒塌。',1]],
+c5:[['wXKX3GHdvls','台南工地灌漿後傾斜，靠灌漿車撐住','民視新聞','','找不到 2007 年這件的新聞影片。這是 2025 年台南的類似事故，疑似模板灌漿後傾倒，沒有人傷亡。',1]],
+c6:[['H2MGtS28IRI','鋼梁掉落路口的現場','中視新聞'],['Dd0DkGnOd1Q','行車紀錄器：鋼梁掉下來的瞬間','TVBS 新聞']],
+c7:[['G9mHmYcwu4Q','台東工地外牆灌漿爆模，鷹架歪斜','原視新聞網','','這是 2026 年 11 月台東的類似事故，沒有人受傷。桃園這件的新聞有家屬受訪，所以放在下面。',1],['3eY_HiunCU0','桃園這件：監視器拍到倒塌瞬間','民視新聞','x','內容有罹難者家屬受訪。']],
+c8:[['MPvqwvg7L04','沒等吊車就鬆螺絲，鋼模掉落','三立新聞',1],['5V2rKo89bfg','鋼模倒塌的現場','年代新聞']],
+c9:[['hnt959gEAPE','最終調查報告點出 5 大肇因','公視新聞網'],['9UzfoJMGXlA','運安會公布的模擬動畫','八大民生新聞',1]],
+c10:[['EdL0lg3elUM','三峽捷運工地灌漿坍塌','TVBS 新聞']],
+c11:[['HKzBmnSpgaQ','老屋倒塌 3 死，現場與調查','公視新聞網']],
+c12:[['80zLPXfn3eI','吊臂從 31 樓掉落，砸中捷運','華視新聞'],['cgObkoTFox8','圖解：吊臂怎麼掉到軌道上','華視新聞',2,'當天新聞說疑似繩索斷裂；運安會後來查出是斜拉讓桿件變形斷裂。']],
+c13:[['8JuUcxdH4aA','民宅下陷的瞬間，一樓變地下室','鏡新聞',2],['ASGqH47P6ZM','事件之後，工安問題出在哪裡','公共電視－獨立特派員',3]]};
+/* 粉專相關短片：[標題, reel 代碼] */
+const FBM=['模板支撐倒塌','957635607007754'],FBV={c4:[FBM],c5:[FBM],c6:[['鋼構未固定，遭撞倒下','1986460055598361']],c7:[FBM,['施工架連鎖倒塌','4424431651167798']],c8:[['開口邊緣拆模墜落','1535003968333247']],c10:[FBM],c11:[['溝壁崩塌','1198200379561270'],['露天開挖未設支撐','2400227307089397']],c12:[['結構拆除吊裝','820291327393629']]};
+const VGN={c1:'2004 高捷連續壁破裂',c2:'2005 高捷潛盾坍陷',c3:'高捷聯絡通道湧砂水',c4:'2006 林口灌漿倒塌',c5:'2007 內湖「菜瓜棚」倒塌',c6:'2015 台中捷運鋼梁掉落',c7:'2016 桃園學校灌漿倒塌',c8:'2017 基隆橋墩鋼模滑落',c9:'2021 太魯閣號事故',c10:'2021 三峽捷運灌漿倒塌',c11:'2023 台中老屋倒塌',c12:'2023 塔吊墜落捷運軌道',c13:'2023 大直民宅下陷'};
+const vdEv=(k,t)=>{try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'method-'+k,title:t,event:true})}catch(e){}};
+const vdU=(v,q)=>`https://i.ytimg.com/vi/${v[0]}/${v[3]?q.replace('default','')+v[3]:q}.jpg`,vdI=(v,q)=>v[3]==='x'?'':`<img class="vdi" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" src="${vdU(v,q)}"${q==='maxresdefault'?` data-hq="${vdU(v,'hqdefault')}"`:''}>`;
+const vdS=v=>v[5]?'<em>類似事故畫面</em>':'';
+const vdM=(k,i)=>{const v=VD[k][i];return`<button class="vdb" type="button" data-vp="${k}.${i}" aria-label="播放影片：${esc(v[1])}">${vdI(v,'maxresdefault')}${vdS(v)}</button><p class="vdt"><b>${esc(v[1])}</b>　<small class="note">影片：${esc(v[2])}</small>　<a href="https://www.youtube.com/watch?v=${v[0]}" target="_blank" rel="noopener">在 YouTube 看 ↗</a>${v[4]?`<br><small class="note">💡 ${esc(v[4])}</small>`:''}</p>`};
+const vdH=k=>VD[k]?`<div class="vd" data-vk="${k}"><div class="vdm">${vdM(k,0)}</div>${VD[k].length>1?`<div class="vds">${VD[k].slice(1).map((v,i)=>`<button type="button" data-vs="${k}.${i+1}">${vdI(v,'mqdefault')||'<i></i>'}<span>▶ ${esc(v[1])}<br><small class="note">${esc(v[2])}${v[3]==='x'?'。'+esc(v[4]):''}</small></span></button>`).join('')}</div>`:''}</div>`:'';
+const fbH=k=>(FBV[k]||[]).map(x=>`<a class="btn l" href="https://www.facebook.com/reel/${x[1]}/" target="_blank" rel="noopener" data-fb="${k}">📱 粉專短片：${esc(x[0])}</a>`).join('');
+/* 停掉正在播的影片（換影片、收合、換分頁時用），換回畫面 */
+function vdStop(root){(root||document).querySelectorAll('.vd iframe').forEach(f=>{const w=f.closest('.vd');w.querySelector('.vdm').innerHTML=vdM(w.dataset.vk,w.dataset.vi||0)})}
+/* 大圖沒有就換小圖；都載不到就只留播放鈕，點了到 YouTube */
+document.addEventListener('load',e=>{const t=e.target;if(t.classList&&t.classList.contains('vdi')&&t.dataset.hq&&t.naturalWidth<=120){t.src=t.dataset.hq;delete t.dataset.hq}},true);
+document.addEventListener('error',e=>{const t=e.target;if(!t.classList||!t.classList.contains('vdi'))return;if(t.dataset.hq){t.src=t.dataset.hq;delete t.dataset.hq}else{const v=t.closest('.vd');if(v&&t.closest('.vdb'))v.classList.add('nop');else t.style.visibility='hidden'}},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-vp],[data-vs],[data-cg],[data-fb]');if(!b)return;const d=b.dataset;if(d.fb){vdEv('fb-'+d.fb,'看粉專短片');return}if(d.cg){e.preventDefault();goCase(d.cg);return}
+const [k,i]=(d.vp||d.vs).split('.'),v=VD[k][i],w=b.closest('.vd');vdEv('video-'+k,'播放事故影片');if(w.classList.contains('nop')){window.open('https://www.youtube.com/watch?v='+v[0],'_blank','noopener');return}
+vdStop();w.dataset.vi=i;if(d.vs)w.querySelector('.vdm').innerHTML=vdM(k,i);const o=w.querySelector('.vdb'),f=document.createElement('iframe');f.src=`https://www.youtube-nocookie.com/embed/${v[0]}?autoplay=1&rel=0&playsinline=1`;f.title=v[1];f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';o.replaceWith(f);f.focus({preventScroll:true});if(d.vs)f.scrollIntoView({block:'nearest'})});
+/* 跳到某一件：清掉篩選、打開、捲過去 */
+function goCase(k){const c=C.find(x=>x.id===k);if(!c)return;if(cm){cm='';$$('#cfilter .chip').forEach(x=>x.setAttribute('aria-pressed',!x.dataset.m));drawC()}tab('cases');const d=$('#case-'+k+' details');d.open=true;$('#case-'+k).scrollIntoView()}
 let cm='';const cms=[...new Set(C.flatMap(c=>c.m))];
 $('#cfilter').innerHTML=`<button class="chip" data-m="" aria-pressed="true">全部</button>`+cms.map(id=>`<button class="chip" data-m="${id}" aria-pressed="false">${byId[id].n}</button>`).join('');
-function drawC(){$('#tl').innerHTML=C.filter(c=>!cm||c.m.includes(cm)).map(c=>`<li><span class="d">${c.d}・${c.p}</span><details class="c"><summary><b>${c.t}</b></summary><p><span class="stt st-${({'官方調查':'o','官方初步說明':'p','新聞報導':'n','學術文獻':'a'})[c.st]||'n'}">${c.st||'新聞報導'}</span> <small class="note">${c.ty?`工程類型：${c.ty}｜施工階段：${c.sg}`:''}</small></p><p><b>經過</b>：${c.f}</p>${c.dc?`<p><b>直接原因</b>：${c.dc}</p>`:''}${c.ic?`<p><b>間接原因</b>：${c.ic}</p>`:''}<p class="lesson">💡 教訓：${c.l}</p><p class="src">來源：${c.src.map(s=>`<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join('、')}</p><div class="row">${c.m.map(id=>`<button class="btn l" data-om="${id}">看工法：${byId[id].n}</button>`).join('')}<a class="btn l" href="${yt(c.p+' '+c.t.slice(0,14))}" target="_blank" rel="noopener">▶ 新聞影片</a></div></details></li>`).join('')}
+function drawC(){const L=C.filter(c=>!cm||c.m.includes(cm));$('#cgal').innerHTML=L.map(c=>`<button type="button" data-cg="${c.id}"><i>${vdI(VD[c.id][0],'mqdefault')}${vdS(VD[c.id][0])}</i><b>${VGN[c.id]}</b><small>${c.sg}</small></button>`).join('');$('#tl').innerHTML=L.map(c=>`<li id="case-${c.id}"><span class="d">${c.d}・${c.p}</span><details class="c"><summary><b>${c.t}</b></summary><p><span class="stt st-${({'官方調查':'o','官方初步說明':'p','新聞報導':'n','學術文獻':'a'})[c.st]||'n'}">${c.st||'新聞報導'}</span> <small class="note">${c.ty?`工程類型：${c.ty}｜施工階段：${c.sg}`:''}</small></p>${vdH(c.id)}<p><b>經過</b>：${c.f}</p>${c.dc?`<p><b>直接原因</b>：${c.dc}</p>`:''}${c.ic?`<p><b>間接原因</b>：${c.ic}</p>`:''}<p class="lesson">💡 教訓：${c.l}</p><p class="src">來源：${c.src.map(s=>`<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join('、')}</p><div class="row">${c.m.map(id=>`<button class="btn l" data-om="${id}">看工法：${byId[id].n}</button>`).join('')}<a class="btn l" href="${yt(c.p+' '+c.t.slice(0,14))}" target="_blank" rel="noopener">🔎 更多影片</a>${fbH(c.id)}<button class="btn l" type="button" data-cl="${c.id}">🔗 複製這件的連結</button></div></details></li>`).join('')}
 $('#cfilter').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;cm=b.dataset.m;$$('#cfilter .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));drawC()};
-$('#tl').onclick=e=>{const b=e.target.closest('[data-om]');if(b)openM(b.dataset.om)};
+$('#tl').onclick=e=>{const b=e.target.closest('[data-om]');if(b)openM(b.dataset.om);const l=e.target.closest('[data-cl]');if(l){const c=C.find(x=>x.id===l.dataset.cl),t=`${c.d}・${c.p}　${c.t}\nhttps://o4444.github.io/pingan/method/#case=${c.id}`,ok=()=>{l.textContent='✅ 已複製';setTimeout(()=>l.textContent='🔗 複製這件的連結',1800)};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,()=>prompt('請長按複製：',t));else prompt('請長按複製：',t)}};
+$('#tl').addEventListener('toggle',e=>{if(!e.target.open)vdStop(e.target)},true);
 /* 剖面圖 */
 const fig=$('#fig');let hunting=false,found=new Set(),miss=0;
 fig.addEventListener('click',e=>{if(hunting){const h=e.target.closest('.hz');if(h){found.add(+h.dataset.h);h.classList.add('found')}else{miss++}drawH();return}const p=e.target.closest('.pick');if(p)openM(p.dataset.m)});
@@ -4036,10 +4085,10 @@ function drawGlo(m){const t=JSON.stringify([m.n,m.s,m.h,m.k,m.st,GM[m.g]]),L=GLO
  let last='';$('#cklist').addEventListener('click',e=>{const b=e.target.closest('.seg button');last=b?`[data-ck="${b.closest('[data-ck]').dataset.ck}"] button[data-v="${b.dataset.v}"]`:''},true);keep('#cklist',()=>last);
  let row='';$('#jwrap').addEventListener('click',e=>{const b=e.target.closest('.jb'),r=b&&b.closest('tr[data-jid]');row='';if(!r)return;if(b.dataset.jup)row=`tr[data-jk="${r.dataset.jk}"] [data-jup]`;else if(b.dataset.jrm&&b.dataset.ok==='1'){const n=r.nextElementSibling;row=n&&n.dataset.jk?`tr[data-jk="${n.dataset.jk}"] [data-jrm]`:`[data-jnew="${r.dataset.jid}"]`}},true);keep('#jwrap',()=>row)}
 const TABS=['methods','cases','hunt','d4','report','jha','src'];
-function tab(t){if(!TABS.includes(t))t='methods';$$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));TABS.forEach(x=>$('#p-'+x).classList.toggle('hidden',x!==t));hunting=t==='hunt';$('#hzLayer').classList.toggle('hidden',!hunting);fig.classList.toggle('hunt',hunting);$('#tip').textContent=hunting?'🎯 點出圖中的危害':'👆 點圖上的構造看工法';if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);if(t==='methods'&&cur)setTimeout(drawStage)}
+function tab(t){if(!TABS.includes(t))t='methods';vdStop();$$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));TABS.forEach(x=>$('#p-'+x).classList.toggle('hidden',x!==t));hunting=t==='hunt';$('#hzLayer').classList.toggle('hidden',!hunting);fig.classList.toggle('hunt',hunting);$('#tip').textContent=hunting?'🎯 點出圖中的危害':'👆 點圖上的構造看工法';if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);if(t==='methods'&&cur)setTimeout(drawStage)}
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b){tab(b.dataset.t);if(b.dataset.t==='hunt')fig.scrollIntoView({behavior:'smooth'})}};
-window.addEventListener('hashchange',()=>tab(location.hash.slice(1)));
-if(innerWidth<700)document.querySelectorAll('details[data-mclose]').forEach(d=>d.open=false);init3DCanvasEngine();sel('dwall');try{if(matchMedia('(prefers-reduced-motion: reduce)').matches&&isAnimPlaying)$('#vanim').click()}catch(e){}drawC();drawH();drawQ();judge();meters();{const h0=location.hash.slice(1);if(h0.startsWith('m-')&&byId[h0.slice(2)])setTimeout(()=>openM(h0.slice(2)),50);else tab(h0)}
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(/^case=c\d+$/.test(h))goCase(h.slice(5));else tab(h)});
+if(innerWidth<700)document.querySelectorAll('details[data-mclose]').forEach(d=>d.open=false);init3DCanvasEngine();sel('dwall');try{if(matchMedia('(prefers-reduced-motion: reduce)').matches&&isAnimPlaying)$('#vanim').click()}catch(e){}drawC();drawH();drawQ();judge();meters();{const h0=location.hash.slice(1);if(h0.startsWith('m-')&&byId[h0.slice(2)])setTimeout(()=>openM(h0.slice(2)),50);else if(/^case=c\d+$/.test(h0)&&VD[h0.slice(5)]){const j=()=>goCase(h0.slice(5));j();addEventListener('load',()=>{const el=$('#case-'+h0.slice(5));el.scrollIntoView();setTimeout(()=>el.scrollIntoView(),700)});try{history.replaceState(null,'','#'+h0)}catch(e){}}else tab(h0)}
 }
 </script>
 <!-- pingan-goatcounter start -->
