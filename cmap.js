@@ -1,11 +1,12 @@
 /* 平安收工｜職安衛職涯地圖（各小家教頁最下面共用）
-   從乙員一路往上考，也往監測、環保、淨零、就服、營造、品管擴張。
+   從乙員一路往上考，也往監測、環保、淨零、就服、營造、品管、公職國營擴張。
    已上線的是連結，還沒做的標「即將推出」。點擊送 GoatCounter 事件 cmap-<key>。 */
 (function () {
   if (document.getElementById('pgCmap')) return;
   var me = document.currentScript;
   var base = me ? new URL('.', me.src).href : '/pingan/';
-  var here = (location.pathname.match(/\/(oshb|pe|ja|wem|esb|env|netzero|career|method|psm|bcm|ccm|idm|smr|qcc|qcm|fse|fsp|fpm|isoh|isoe)\//) || [])[1] || '';
+  var here = (location.pathname.match(/\/(oshb|pe|ja|wem|esb|env|netzero|career|method|psm|bcm|ccm|idm|smr|qcc|qcm|fse|fsp|fpm|isoh|isoe|gov)\//) || [])[1] || '';
+  if (/\/gov\/exam/.test(location.pathname)) here = 'gov/exam.html';
 
   // [key, 名稱, 說明]；key 空字串＝即將推出
   var MAIN = [
@@ -23,10 +24,14 @@
     { c: 'qc', t: '📐 公共工程品管', sh: '📐 品管', it: [['qcc', '品管人員（土木）', '工程會品管訓練', '品管・土木'], ['qcm', '品管人員（機電）', '工程會品管訓練', '品管・機電']] },
     { c: 'nz', t: '🌱 淨零碳', sh: '🌱 淨零', it: [['netzero', '淨零碳規劃管理師', '經濟部 iPAS', '淨零規劃']] },
     { c: 'fire', t: '🧯 消防', sh: '🧯 消防', it: [['fse', '消防設備士', '專技普考', '設備士'], ['fsp', '消防設備師', '專技高考', '設備師'], ['fpm', '防火管理人', '訓練取得', '防火管理人']] },
-    { c: 'audit', t: '📋 管理系統稽核', sh: '📋 稽核', it: [['isoh', 'ISO 45001 稽核員', '職安衛管理系統', 'ISO 45001'], ['isoe', 'ISO 14001 稽核員', '環境管理系統', 'ISO 14001']] }
+    { c: 'audit', t: '📋 管理系統稽核', sh: '📋 稽核', it: [['isoh', 'ISO 45001 稽核員', '職安衛管理系統', 'ISO 45001'], ['isoe', 'ISO 14001 稽核員', '環境管理系統', 'ISO 14001']] },
+    { c: 'gov', t: '🏛️ 公職・國營職安類', sh: '🏛️ 公職・國營', s: '另一條出路', it: [['gov', '公職・國營小家教', '115 年申論題＋同範圍題庫', '開始練題'], ['gov/exam.html', '我能考哪一種？', '勾學歷、證照看資格', '我能考哪種'],
+      ['gov/exam.html#civil', '高普考・地方特考', '職業安全衛生類科', '高普考地特'], ['gov/exam.html#moea', '經濟部聯招', '台電、中油、台水、台糖', '經濟部聯招'], ['gov/exam.html#port', '臺灣港務公司', '員級・職安衛', '港務公司'], ['gov/exam.html#tra', '臺鐵公司', '第 8、9 階職安管理', '臺鐵公司'], ['gov/exam.html#cht', '中華電信', '具工作經驗遴選', '中華電信']] }
   ];
+  // key 可以是資料夾（自動補 /），也可以是「資料夾/頁面.html#錨點」
   // 12/25 起工法圖解、製程圖解要全包（只留部分試看），所以零點後只有工安入門標「免費」
   var FREE = Date.now() < Date.parse('2026-12-25T00:00:00+08:00') ? { career: 1, method: 1, psm: 1 } : { career: 1 };
+  FREE['gov/exam.html'] = 1;
   // 各路線對應的工具（賈維斯、工法圖解、製程圖解 12/25 起要全包，所以不寫免費）：[網址, 名稱, 手機短名]；網址空字串＝平安收工首頁。新增工具時在 TOOL 加一行、再放進 FOR
   var TOOL = {
     game: ['', '平安收工模擬遊戲', '模擬遊戲'], cases: ['cases/', '職災案例宣導庫', '職災案例'], sbia: ['sbia/', '工地溝通對戰', '溝通練習'],
@@ -37,7 +42,7 @@
   };
   var FOR = {
     learn: ['game', 'cases'], main: ['size', 'cases', 'hazard', 'jarvis'], wem: ['calc'], esb: ['sbia'], env: ['chem', 'psm'],
-    build: ['method', 'size', 'hazard', 'f25'], qc: ['method', 'defect'], fire: ['emerg', 'psm'], audit: ['aud', 'law']
+    build: ['method', 'size', 'hazard', 'f25'], qc: ['method', 'defect'], fire: ['emerg', 'psm'], audit: ['aud', 'law'], gov: ['law', 'calc', 'size']
   };
   var wide = !window.matchMedia || !matchMedia('(max-width:720px)').matches;
 
@@ -49,7 +54,7 @@
     if (!k) return '<span class="cm-i cm-soon"><b>' + nm(x[1], x[3]) + '</b><small>' + esc(x[2]) + '</small></span>';
     if (k === here) tag = '<em class="cm-here">你在這裡</em>';
     else if (FREE[k]) tag = '<em class="cm-free">免費</em>';
-    return '<a class="cm-i' + (k === here ? ' cm-on' : '') + '" href="' + base + k + '/" data-k="' + k + '" title="' + esc(x[1]) + '"><b>' + nm(x[1], x[3]) + tag + '</b><small>' + esc(x[2]) + '</small></a>';
+    return '<a class="cm-i' + (k === here ? ' cm-on' : '') + '" href="' + base + k + (/\.html/.test(k) ? '' : '/') + '" data-k="' + k.replace('/exam.html', '-exam').replace('#', '-') + '" title="' + esc(x[1]) + '"><b>' + nm(x[1], x[3]) + tag + '</b><small>' + esc(x[2]) + '</small></a>';
   }
   function node(n) {
     // 主線由下往上：乙級 → 甲級 → 技師
@@ -69,7 +74,7 @@
     '#pgCmap .cm-sub{margin:6px 0 14px;text-align:center;font-size:16px;color:#52606d}' +
     '#pgCmap .cm-wrap{position:relative}' +
     '#pgCmap svg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}' +
-    '#pgCmap .cm-g{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 40px;align-items:center;grid-template-areas:"learn main wem" "esb core env" "build core nz" "fire qc audit"}' +
+    '#pgCmap .cm-g{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 40px;align-items:center;grid-template-areas:"learn main wem" "esb core env" "build core nz" "fire qc audit" "gov gov gov"}' +
     '#pgCmap .cm-core{grid-area:core;justify-self:center;text-align:center;padding:18px 20px;border-radius:999px;background:#e8590c;color:#fff;box-shadow:0 6px 18px rgba(232,89,12,.25);z-index:1}' +
     '#pgCmap .cm-core b{display:block;font-size:22px}#pgCmap .cm-core small{display:block;font-size:14px;opacity:.9;margin-top:2px}' +
     '#pgCmap .cm-n{position:relative;z-index:1;background:#fff;border:1.5px solid #e4e7eb;border-radius:14px;padding:10px 10px 8px}' +
@@ -89,7 +94,7 @@
     '#pgCmap .cm-t div{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 4px}' +
     '#pgCmap .cm-t a{display:flex;align-items:center;box-sizing:border-box;min-height:36px;padding:4px 10px;border-radius:9px;background:#e6fcf5;color:#087f5b;font-size:14.5px;font-weight:700;line-height:1.25;text-decoration:none}#pgCmap .cm-t a:hover{background:#c3fae8}#pgCmap .cm-t a.cm-ton{background:#087f5b;color:#fff}' +
     '#pgCmap .cm-up{align-self:center;font-size:12px;color:#e8590c;line-height:1}' +
-    '#pgCmap .cm-learn{grid-area:learn}#pgCmap .cm-main{grid-area:main;border-color:#e8590c;border-width:2px}#pgCmap .cm-wem{grid-area:wem}#pgCmap .cm-esb{grid-area:esb}#pgCmap .cm-env{grid-area:env}#pgCmap .cm-build{grid-area:build}#pgCmap .cm-qc{grid-area:qc}#pgCmap .cm-nz{grid-area:nz}#pgCmap .cm-fire{grid-area:fire}#pgCmap .cm-audit{grid-area:audit}' +
+    '#pgCmap .cm-learn{grid-area:learn}#pgCmap .cm-main{grid-area:main;border-color:#e8590c;border-width:2px}#pgCmap .cm-wem{grid-area:wem}#pgCmap .cm-esb{grid-area:esb}#pgCmap .cm-env{grid-area:env}#pgCmap .cm-build{grid-area:build}#pgCmap .cm-qc{grid-area:qc}#pgCmap .cm-nz{grid-area:nz}#pgCmap .cm-fire{grid-area:fire}#pgCmap .cm-audit{grid-area:audit}#pgCmap .cm-gov{grid-area:gov}#pgCmap .cm-gov .cm-b{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}' +
     '#pgCmap .cm-ext{border-style:dotted;color:#7b8794;background:transparent}' +
     '#pgCmap .cm-note{margin:16px 0 0;text-align:center;font-size:15px;color:#52606d}' +
     '#pgCmap .cm-s{display:none}' +
@@ -99,7 +104,7 @@
     '#pgCmap .cm-g{gap:22px 7px}' +
     '#pgCmap .cm-n{padding:6px 4px 4px;border-radius:11px}#pgCmap .cm-main{border-width:2px}' +
     '#pgCmap .cm-h{font-size:16.5px;margin:0 0 5px;flex-wrap:wrap;gap:2px 4px;line-height:1.25}' +
-    '#pgCmap .cm-b{gap:4px}#pgCmap .cm-i{min-height:44px;padding:5px 4px;border-radius:8px;display:flex;align-items:center}' +
+    '#pgCmap .cm-gov .cm-b{grid-template-columns:repeat(2,minmax(0,1fr))}#pgCmap .cm-b{gap:4px}#pgCmap .cm-i{min-height:44px;padding:5px 4px;border-radius:8px;display:flex;align-items:center}' +
     '#pgCmap .cm-i b{font-size:17.5px;line-height:1.25;display:block}#pgCmap .cm-i small,#pgCmap .cm-i em{display:none}' +
     '#pgCmap .cm-on{background:#e8590c;border-color:#e8590c;color:#fff}' +
     '#pgCmap .cm-up{font-size:11px}' +
@@ -116,11 +121,11 @@
     // DOM 順序（讀屏、鍵盤）：主線 → 已上線 → 即將推出；畫面位置由 grid 決定
     var soon = function (n) { return n.s === '即將推出'; }, ext = function (n) { return !!n.ext; };
     var order = [NODES[1]].concat(NODES.filter(function (n) { return !n.main && !soon(n) && !ext(n); }), NODES.filter(soon), NODES.filter(ext));
-    s.innerHTML = '<h2>🗺️ 職安衛職涯地圖</h2><p class="cm-sub">' + nm('從職安乙級一路往上考，也能往監測、環保、淨零、營造、品管、消防、稽核擴張。點方框就能開始練，綠色是對應的工具。', '點方框就能開始練，點「🧰 工具」看對應工具') + '</p>' +
+    s.innerHTML = '<h2>🗺️ 職安衛職涯地圖</h2><p class="cm-sub">' + nm('從職安乙級一路往上考，也能往監測、環保、淨零、營造、品管、消防、稽核擴張，或考公職、國營職安職缺。點方框就能開始練，綠色是對應的工具。', '點方框就能開始練，點「🧰 工具」看對應工具') + '</p>' +
       '<p class="cm-legend"><i style="background:#e8590c"></i>你在這裡<i style="border:1px solid #e4e7eb;background:#fff"></i>可以練</p>' +
       '<div class="cm-wrap"><svg aria-hidden="true"></svg><div class="cm-g"><div class="cm-core"><b>' + nm('🦺 職安衛職涯', '🦺 職涯') + '</b><small>' + nm('你的下一張證照', '下一張證照') + '</small></div>' +
       order.map(node).join('') + '</div></div>' +
-      '<p class="cm-note">每天都能免費練；完整功能單項 100 元／月、全包 300 元／月一次解鎖全部小家教。職安、就服、環測乙級，建築與營造工程管理甲乙級、室內裝修乙級都已收錄技能檢定中心官方學科題庫；消防設備士／師收錄 114、115 年官方試題，工地主任收錄 113～115 年共九次；品管、稽核等先提供自編練習題。</p>';
+      '<p class="cm-note">每天都能免費練；完整功能單項 100 元／月、全包 300 元／月一次解鎖全部小家教。職安、就服、環測乙級，建築與營造工程管理甲乙級、室內裝修乙級都已收錄技能檢定中心官方學科題庫；消防設備士／師收錄 114、115 年官方試題，工地主任收錄 113～115 年共九次；公職國營收錄 115 年高普考、地方特考申論題；品管、稽核等先提供自編練習題。</p>';
     var foot = document.getElementById('pinganTools');
     if (foot && foot.parentNode) foot.parentNode.insertBefore(s, foot); else { s.style.marginBottom = '110px'; document.body.appendChild(s); } // 頁面最後一塊：留空間給右下角浮動按鈕
     s.addEventListener('click', function (e) {
