@@ -1268,7 +1268,7 @@ function home() {
   setNav('home');
   const wk = weakGens(), us = certUnits();
   const nGen = us.filter(([k, u]) => !u.con).reduce((s, [k, u]) => s + u.gens.length, 0), nCon = us.reduce((s, [k, u]) => s + (u.con || 0), 0);
-  let h = `<h1>今天想練哪一科？</h1>${certBar()}<p class="sub" style="margin-top:-4px">一般只會報考其中一類，選你要考的就好；共同科目兩類都會考。</p><p class="sub">目前：<b>${certName()}</b>　${nGen} 種計算題型（數據每次隨機）＋ 觀念題 ${nCon.toLocaleString()} 題，其中 🏛️ 官方學科題庫 <b>${us.filter(([k]) => LV[k]).reduce((a, [, u]) => a + u.con, 0)} 題</b>（全收，含複選）、共同科目 ${CB.com.length} 題。答錯會找出錯在哪，再出一題同考點的變形題給你驗證。</p><div class="grid">`;
+  let h = `<h1>今天想練哪一科？</h1>${certBar()}<p class="sub" style="margin-top:-4px">一般只會報考其中一類，選你要考的就好；共同科目兩類都會考。</p><p class="sub">目前：<b>${certName()}</b>　${nGen} 種計算題型（數據每次隨機）＋ 觀念題 ${nCon.toLocaleString()} 題，其中 🏛️ 官方學科題庫 <b>${us.filter(([k]) => LV[k]).reduce((a, [, u]) => a + u.con, 0)} 題</b>（含複選）、共同科目 ${CB.com.length} 題。答錯會找出錯在哪，再出一題同考點的變形題給你驗證。</p><div class="grid">`;
   if (wk.length) h += `<button class="ucard" style="border:2px solid #7a3cd6" onclick="startDrill()"><span class="ic">🎯</span><b>錯題特訓</b><small>${wk.length} 個考點待加強 · 連續答對 2 次才算精熟</small></button>`;
   for (const [k, u] of us) {
     const p = pct(S.units[k]);
@@ -1647,7 +1647,7 @@ function records() {
   const te = topErr();
   say('present', t.n ? `你已經練了 <b>${t.n}</b> 題，正確率 ${pct(t)}%。${te ? `最該加強的是「<b>${te[0]}</b>」。` : ''}` : '還沒有紀錄喔，先去練幾題吧！', te ? [['🎯 針對特訓', `startDrillType('${te[0]}')`]] : []);
 }
-function foot() { return `<div class="foot">題目由程式依公式隨機產生並依技能檢定範圍改寫，作為練習用途，並非技能檢定中心官方學科題庫；正式題庫請至<a href="https://www.wdasec.gov.tw/" target="_blank" rel="noopener">技能檢定中心</a>查詢。勞工作業環境監測實施辦法已於 115 年 6 月修正（部分條文 116 年 1 月 1 日施行），法規數值請以<a href="https://law.moj.gov.tw/" target="_blank" rel="noopener">全國法規資料庫</a>現行條文為準。快捷鍵：作答時可按 1–4 或 A–D。　<a href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored">☕ 贊助作者</a></div>`; }
+function foot() { return `<div class="foot">計算題由程式依公式隨機產生；標「官方原題」的題目與答案取自技能檢定中心公告的學科題庫，其他觀念題為自編練習題，本站非官方網站。最新題庫請至<a href="https://www.wdasec.gov.tw/" target="_blank" rel="noopener">技能檢定中心</a>查詢。勞工作業環境監測實施辦法已於 115 年 6 月修正（部分條文 116 年 1 月 1 日施行），法規數值請以<a href="https://law.moj.gov.tw/" target="_blank" rel="noopener">全國法規資料庫</a>現行條文為準。快捷鍵：作答時可按 1–4 或 A–D。　<a href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored">☕ 贊助作者</a></div>`; }
 
 // ---------- 🚗 行車模式（共用版）：手機比對答案，不連 AI，免費不限 ----------
 const DV_P = 'wem';
