@@ -305,7 +305,7 @@ async function handle(req, env) {
       const str = (v, n) => (typeof v === "string" ? v.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, " ").trim().slice(0, n) : "");
       const text = str(body.text, 1000);
       if (text.length < 2) return json({ error: "bad bug", detail: "請描述問題" }, 400);
-      const kind = ["q", "ui", "fn", "ai", "pay", "etc"].includes(body.kind) ? body.kind : "etc";
+      const kind = ["q", "ui", "fn", "ai", "pay", "etc", "wish"].includes(body.kind) ? body.kind : "etc";
       const ok = await q.addBug({
         ip: await sha(ipKey(req.headers.get("CF-Connecting-IP") || "unknown")), site: str(body.site, 12), kind, text,
         contact: str(body.contact, 80), page: str(body.page, 80), ctx: str(body.ctx, 400), url: str(body.url, 200), vw: str(body.vw, 20), ua: str(body.ua, 160), err: str(body.err, 800),
