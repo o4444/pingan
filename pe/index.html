@@ -9123,12 +9123,12 @@ async function essayGrade() {
   if (!api) return essaySelf('AI 批改服務尚未設定，先對照評分要點自己評分。');
   if (!isPro() && aiLeft() <= 0) return essaySelf(`${SPON_MSG}<a onclick="unlockView()">前往贊助 ›</a><br><small>免費版今天 ${FREE_AI} 題 AI 批改已用完（明天恢復），也可以先對照評分要點自己評分。</small>`);
   aiTake('單題批改');
-  const btn = $('#egrade'); btn.disabled = true; btn.textContent = '⏳ AI 批改中…（約 10～40 秒）';
+  const btn = $('#egrade'); btn.disabled = true; btn.textContent = '⏳ AI 批改中…（約 10～60 秒）';
   $('#efb').innerHTML = explainWait + explainOne(q);
   say('tablet', 'AI 閱卷老師正在逐點批改，可以先往下看解析。');
   try {
     const r = await fetch(api + '/grade', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout ? AbortSignal.timeout(75000) : undefined,
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout ? AbortSignal.timeout(120000) : undefined,
       body: aiBody({ q: { title: q.title, score: q.score, points: ptPts(q), ref: q.ref.replace(/<br>/g, '\n'), type: qTypeForGrade(q), ...lawForAI(q) }, answer: ans, image: (await photoMerged('eans', ans, 'E_' + q.id)) || undefined })
     });
     essayLast = { q, ans };
@@ -9557,7 +9557,7 @@ async function gradeOne(q, ans, image) {
   if (aiLeft() <= 0) throw Object.assign(new Error('今天的免費 AI 次數已用完'), { status: 429, quota: 'device' });
   for (let tries = 0; ; tries++) {
     const r = await fetch(api + '/grade', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout ? AbortSignal.timeout(75000) : undefined,
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout ? AbortSignal.timeout(120000) : undefined,
       body: aiBody({ q: { title: q.title, score: q.score, points: ptPts(q), ref: q.ref.replace(/<br>/g, '\n'), type: qTypeForGrade(q), ...lawForAI(q) }, answer: ans, image: image || undefined })
     });
     const j = await r.json().catch(() => ({}));
