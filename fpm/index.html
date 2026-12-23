@@ -37,7 +37,7 @@ const SITE = {"key": "fpm", "name": "防火管理人（初訓、複訓測驗）"
 <script src="../tutor/stat.js?v=1"></script>
 <script src="../tutor/work.js?v=1"></script>
 <script src="../tutor/social.js?v=1"></script>
-<script src="../tutor/core.js?v=5"></script>
+<script src="../tutor/core.js?v=6"></script>
 <script>TT.init({
   P: SITE.key, name: SITE.name, note: '作者自編練習題，不是官方題庫。',
   bank: () => SITE.units.filter(([k]) => UNITS[k]).map(([k]) => [k, 'c_' + k, CB[k]]), src: (q) => (q.isCon ? q.stem : null),

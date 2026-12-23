@@ -78,7 +78,7 @@
       : [{ t: t ? t.a : c.a, ok: true }].concat(c.d.map((x, i) => { const y = t && t.d && t.d[i]; return { t: y ? y[0] : x[0], ok: false, type: x[1], why: y ? y[1] : x[2] }; }));
     return { q: t ? t.q : c.q, ex: t ? t.ex : c.ex, o: fix ? order(it.id, o) : shuf(o) };
   }
-  const here = () => { const u = C.units && C.units(); return u ? ITEMS.filter((x) => u.includes(x.unit)) : ITEMS; };
+  const here = () => { const u = C.units && C.units(), L = u ? ITEMS.filter((x) => u.includes(x.unit)) : ITEMS; if (!C.tr || lang() === 'zh') return L; const M = L.filter((x) => C.tr(x.unit, x.i)); return M.length ? M : L; }; // 外語版只出有翻譯的題（官方題庫只有中文）
   const law = (it) => (window.TTLaw ? TTLaw.html(it.c.q + '。' + (it.c.a || '') + '。' + it.c.ex) : '');
 
   /* ---------- 紀錄、間隔複習、熟悉度 ---------- */

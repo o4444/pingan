@@ -38,7 +38,7 @@ const SITE = {"key": "fsp", "name": "消防設備師（專技高考）", "intro"
 <script src="../tutor/stat.js?v=1"></script>
 <script src="../tutor/work.js?v=1"></script>
 <script src="../tutor/social.js?v=1"></script>
-<script src="../tutor/core.js?v=5"></script>
+<script src="../tutor/core.js?v=6"></script>
 <script>TT.init({
   P: SITE.key, name: SITE.name, note: '標示「官方原題」的是考選部 114、115 年試題與更正後答案；其他為作者自編練習題。',
   bank: () => SITE.units.filter(([k]) => UNITS[k]).map(([k]) => [k, 'c_' + k, CB[k]]), src: (q) => (q.isCon ? q.stem : null),

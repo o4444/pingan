@@ -119,7 +119,7 @@
       '<p class="cm-legend"><i style="background:#e8590c"></i>你在這裡<i style="border:1px solid #e4e7eb;background:#fff"></i>可以練</p>' +
       '<div class="cm-wrap"><svg aria-hidden="true"></svg><div class="cm-g"><div class="cm-core"><b>' + nm('🦺 職安衛職涯', '🦺 職涯') + '</b><small>' + nm('你的下一張證照', '下一張證照') + '</small></div>' +
       order.map(node).join('') + '</div></div>' +
-      '<p class="cm-note">每天都能免費練；完整功能單項 100 元／月、全包 300 元／月一次解鎖全部小家教。消防設備士／師已收錄 114、115 年官方試題，工地主任收錄 113～115 年共九次；其他營造、品管、稽核先提供自編練習題，官方題庫整理好會陸續換上。</p>';
+      '<p class="cm-note">每天都能免費練；完整功能單項 100 元／月、全包 300 元／月一次解鎖全部小家教。職安乙級、就服乙級已收錄 116 年版官方學科題庫，消防設備士／師收錄 114、115 年官方試題，工地主任收錄 113～115 年共九次；其他營造、品管、稽核等先提供自編練習題，官方題庫整理好會陸續換上。</p>';
     var foot = document.getElementById('pinganTools');
     if (foot && foot.parentNode) foot.parentNode.insertBefore(s, foot); else { s.style.marginBottom = '110px'; document.body.appendChild(s); } // 頁面最後一塊：留空間給右下角浮動按鈕
     s.addEventListener('click', function (e) {
