@@ -116,6 +116,8 @@ html.proj body{zoom:1.22}html.proj .guide,html.proj .htools .khint{display:none}
 .tl .c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:4px}
 .tl .c p{margin:4px 0}.tl .src{font-size:13.5px}
 .tl .lesson{background:light-dark(#ebfbee,#13261a);border-radius:8px;padding:6px 10px;font-size:14.5px}
+/* 付費鎖（v7.18） */
+#wb.lk #wqc,#wb.lk .lkh{display:none}body.pkl #c1>*:nth-child(n+4),body.pkl #c2>*:nth-child(n+4){display:none}.mchip .pk-tag,.card .pk-tag{margin-left:4px;line-height:18px;vertical-align:middle}#pk{max-width:1120px;margin:14px auto 0;padding:0 16px}#pk:empty{display:none}#pk .pk-ban{margin:0}
 /* 事故影片（v7.17） */
 .tl li{scroll-margin-top:64px}
 .vd{margin:10px 0;max-width:680px}.vdb,.vd iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#3a2a10,#1b1f24)}
@@ -385,6 +387,7 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
 </nav>
 
 <main>
+<div id="pk"></div>
 <section class="band" id="p-methods">
 <h2>工法圖鑑</h2>
 <p class="lead">先選施工階段，再點工法。⭐ 台灣常用　⚠️ 台灣發生過事故　📋 規模大時可能要送丁類審查。影片按鈕會開 YouTube 搜尋，優先看政府機關、學校或廠商官方頻道的影片。</p>
@@ -408,12 +411,13 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
 <p class="note schemnote">ⓘ 這是<b>施工工法立體示意</b>，只用來看懂施工順序和危險位置，不是工程圖。尺寸、比例、數量和間距都不是實際設計或法規數值，施工請以施工計畫、設計圖說和法規為準。</p></div>
 <div class="spot" id="spot"></div>
 </div>
+<div id="wlock"></div>
 <details open data-mclose><summary>📋 標準施工流程</summary><div id="wsteps"></div></details>
 <details id="wglo" open data-mclose><summary>📖 這頁的術語，白話解釋 <span class="note" id="wgloN"></span></summary><dl class="glo" id="wgloB"></dl></details>
-<details><summary>🛡️ 全部危害怎麼防（先工程、再管理、最後靠防護具）</summary><div class="grid" id="whz" style="margin-top:8px"></div></details>
+<details class="lkh"><summary>🛡️ 全部危害怎麼防（先工程、再管理、最後靠防護具）</summary><div class="grid" id="whz" style="margin-top:8px"></div></details>
 <details open data-mclose><summary>⚠️ 重點對策、法規、台灣案例與影片</summary><div id="wmore"></div></details>
 <details open><summary>✍️ 技師申論：常考的問法</summary><div id="wpe"></div></details>
-<details><summary>🎓 隨堂測驗</summary><div id="wquiz"></div></details>
+<details class="lkh"><summary>🎓 隨堂測驗</summary><div id="wquiz"></div></details>
 </div>
 <details class="allm" id="allm"><summary>🗂️ 全部工法卡片與篩選</summary><div class="bar" id="cats" style="margin-top:8px"></div>
 <div class="bar" id="flags"></div>
@@ -541,6 +545,7 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
 <details class="panel chk" open data-mclose><summary><b>① 施工計畫書（附件十四）</b></summary><div class="meter"><i id="m1"></i></div><div id="c1"></div></details>
 <details class="panel chk" open data-mclose><summary><b>② 施工安全評估報告書（附件十五）</b></summary><div class="meter"><i id="m2"></i></div><div id="c2"></div></details>
 </div>
+<div id="rplock"></div>
 <details class="fold" open data-mclose><summary>評估小組成員（辦法第 18 條，以下 5 種都是法定成員）</summary><div class="grid" id="team"></div></details>
 <details class="fold" open data-mclose><summary>特有災害評估要看的 7 類</summary><div class="tags" id="spec" style="gap:8px"></div></details>
 <h3>施工安全評估人員資格</h3>
@@ -609,7 +614,7 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
 <h3>其他參考資料</h3>
 <ul id="srcs"></ul>
 </section>
-<p class="note" style="text-align:center;margin:18px 0 0">版本 v7.17.1（2026-12-23 更新）｜法規最後核對 2026-12-01（第 21 條之 3：2026-12-23）｜教學示意，非法規符合性判定</p>
+<p class="note" style="text-align:center;margin:18px 0 0">版本 v7.18（2026-12-23 更新）｜法規最後核對 2026-12-01（第 21 條之 3：2026-12-23）｜教學示意，非法規符合性判定</p>
 </main>
 
 
@@ -660,10 +665,15 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
 
 <!-- pingan-fb-card end -->
 
+<script src="../plan.js?v=2"></script>
+<script src="../pack.js?v=1"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* 付費鎖（v7.18）：12/25 起全包才有完整內容，這裡是免費試看的清單（每個施工階段 1 個工法、事故分析 3 件）。要改開放範圍改這兩行就好 */
+const FREEM=['scaf','pile','exc','natm','form','girder','roof','power','traffic','demo'],FREEC=['c6','c7','c10'];
+const PK=window.PinganPack,PRO=()=>!PK||PK.pro(),LKM=id=>!PRO()&&!FREEM.includes(id),LKC=id=>!PRO()&&!FREEC.includes(id);
 const yt=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
 const CATS=['基礎與擋土','開挖與支撐','隧道與地下','結構與假設工程','橋梁','起重吊裝','拆除與邊坡','外牆與裝修','機電與管線','道路、水利與海事'];
 const H={fall:'墜落',col:'倒崩塌',fly:'物體飛落',pin:'被夾被捲',ele:'感電',oxy:'缺氧中毒',wat:'湧水湧砂',hit:'被撞',fire:'火災爆炸',air:'異常氣壓'};
@@ -2440,7 +2450,7 @@ $('#cats').innerHTML=['全部',...CATS].map((c,i)=>`<button class="chip" data-c=
 $('#flags').innerHTML=[['','不限'],['tw','⭐ 台灣常用'],['acc','⚠️ 有事故案例'],['d','📋 可能屬丁類']].map(([k,t],i)=>`<button class="chip" data-f="${k}" aria-pressed="${i===0}">${t}</button>`).join('');
 const tags=m=>`<span class="tag t-cat">${CATS[m.c]}</span>${m.tw?'<span class="tag t-tw">⭐ 台灣常用</span>':''}${m.cs.length?`<span class="tag t-acc">⚠️ 案例 ${m.cs.length}</span>`:''}${m.d?'<span class="tag t-d">📋 丁類</span>':''}`;
 function drawM(){const q=$('#q').value.trim();const L=M.filter(m=>(cat<0||m.c===cat)&&(!flag||(flag==='tw'&&m.tw)||(flag==='acc'&&m.cs.length)||(flag==='d'&&m.d))&&(!q||(m.n+m.s+m.h.map(x=>hn(x)+x[1]).join('')+(GM[m.g]?GM[m.g].keywords.join(''):'')).includes(q)));
-$('#mgrid').innerHTML=L.length?L.map(m=>`<button class="card${m.id===cur?' cur':''}" data-m="${m.id}"><b>${m.n}</b><div class="tags">${tags(m)}${GM[m.g]?'<span class="tag t-cat">🎬 動畫</span>':''}</div><small>${m.s.slice(0,58)}…</small><small>主要危害：${[...new Set(m.h.map(hn))].join('、')}</small></button>`).join(''):'<p class="note">找不到符合的工法，換個關鍵字試試。</p>'}
+$('#mgrid').innerHTML=L.length?L.map(m=>`<button class="card${m.id===cur?' cur':''}" data-m="${m.id}"><b>${m.n}</b><div class="tags">${tags(m)}${GM[m.g]?'<span class="tag t-cat">🎬 動畫</span>':''}${pkT(m.id)}</div><small>${m.s.slice(0,58)}…</small><small>主要危害：${[...new Set(m.h.map(hn))].join('、')}</small></button>`).join(''):'<p class="note">找不到符合的工法，換個關鍵字試試。</p>'}
 $('#cats').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;cat=+b.dataset.c;$$('#cats .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));drawM()};
 $('#flags').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;flag=b.dataset.f;$$('#flags .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));drawM()};
 $('#q').oninput=drawM;
@@ -3694,8 +3704,8 @@ function sel(id){const m=byId[id];if(!m)return;cur=id;hzi=0;const g=GM[m.g];acti
 $('#wtags').innerHTML=tags(m);$('#wtitle').textContent=m.n;$('#wsub').textContent=g?g.title+'｜'+g.subtitle:m.s;
 stepNames=(g?g.sop.map(x=>x.replace(/^\d+\.\s*/,'')):m.st);stepN=stepNames.length;stepI=-1;stepShown=-2;$('#sall').setAttribute('aria-pressed','true');$('#stepbar').classList.toggle('hidden',!g||!stepN);$('#wsteps').innerHTML=`<ol class="steps">${stepNames.map((s,i)=>`<li data-si="${i}" tabindex="0">${s}</li>`).join('')}</ol>`;
 const cs=m.cs.map(c=>C.find(x=>x.id===c)).filter(Boolean);
-$('#wvid').href=yt(m.v||m.n+' 施工');try{drawQC(m)}catch(e){}try{drawN21(m)}catch(e){}try{drawGlo(m)}catch(e){}$('#wvacc').href=yt(m.n+' 事故');$('#wmore').innerHTML=`<p>${m.s}</p>${m.d?`<p class="note">📋 丁類門檻參考：${m.d}</p>`:''}<b>危害類型速覽</b><ul class="haz" style="margin:6px 0 10px">${m.h.map(x=>x[0]==='_'?`<li><em>${x[1]}</em></li>`:`<li><em>${hn(x)}</em>${x[1]}</li>`).join('')}</ul>${m.k.length?`<b>重點對策</b><ul class="ctrl">${m.k.map(k=>`<li>${k}</li>`).join('')}</ul>`:''}<b>相關法規</b><ul class="ctrl">${m.law.map(k=>`<li>${k}</li>`).join('')}</ul>${cs.length?`<b>台灣事故案例</b><ul class="ctrl">${cs.map(c=>`<li><b>${c.d}</b> ${c.t}<br><small class="note">💡 ${c.l}</small>${VD[c.id][0][5]?`<br><a href="#cases" data-cg="${c.id}">看案例說明和類似事故影片 →</a>`:`<a class="vl" href="#cases" data-cg="${c.id}" aria-label="看事故影片和說明：${VGN[c.id]}"><i>${vdI(VD[c.id][0],'mqdefault')}</i></a>`}</li>`).join('')}</ul>`:'<p class="note">目前未收錄此工法的台灣特定案例。</p>'}<div class="row"><a class="btn o" href="${yt(m.v)}" target="_blank" rel="noopener">▶ 看施工影片</a><a class="btn l" href="${yt(m.n+' 事故')}" target="_blank" rel="noopener">搜尋事故影片</a>${cs.length?'<button class="btn" data-go="cases">看事故時間軸</button>':''}</div>`;
-$('#wpe').innerHTML=peBox(m);drawQuizW(m);drawStage();drawSpot();drawM();drawTL()}
+$('#wvid').href=yt(m.v||m.n+' 施工');try{drawQC(m)}catch(e){}try{drawN21(m)}catch(e){}try{drawGlo(m)}catch(e){}$('#wvacc').href=yt(m.n+' 事故');$('#wmore').innerHTML=`<p>${m.s}</p>${m.d?`<p class="note">📋 丁類門檻參考：${m.d}</p>`:''}<b>危害類型速覽</b><ul class="haz" style="margin:6px 0 10px">${m.h.map(x=>x[0]==='_'?`<li><em>${x[1]}</em></li>`:`<li><em>${hn(x)}</em>${x[1]}</li>`).join('')}</ul>${m.k.length&&!LKM(m.id)?`<b>重點對策</b><ul class="ctrl">${m.k.map(k=>`<li>${k}</li>`).join('')}</ul>`:''}${LKM(m.id)?'':`<b>相關法規</b><ul class="ctrl">${m.law.map(k=>`<li>${k}</li>`).join('')}</ul>`}${cs.length?`<b>台灣事故案例</b><ul class="ctrl">${cs.map(c=>`<li><b>${c.d}</b> ${c.t}${LKC(c.id)?'':`<br><small class="note">💡 ${c.l}</small>`}${VD[c.id][0][5]?`<br><a href="#cases" data-cg="${c.id}">看案例說明和類似事故影片 →</a>`:`<a class="vl" href="#cases" data-cg="${c.id}" aria-label="看事故影片和說明：${VGN[c.id]}"><i>${vdI(VD[c.id][0],'mqdefault')}</i></a>`}</li>`).join('')}</ul>`:'<p class="note">目前未收錄此工法的台灣特定案例。</p>'}<div class="row"><a class="btn o" href="${yt(m.v)}" target="_blank" rel="noopener">▶ 看施工影片</a><a class="btn l" href="${yt(m.n+' 事故')}" target="_blank" rel="noopener">搜尋事故影片</a>${cs.length?'<button class="btn" data-go="cases">看事故時間軸</button>':''}</div>`;
+$('#wpe').innerHTML=peBox(m);drawQuizW(m);drawStage();drawSpot();drawM();drawTL();pkWb()}
 function drawStage(){const g=GM[byId[cur].g];$('#snone').classList.toggle('hidden',!!g);$('#s3').classList.toggle('hidden',!g||viewMode!=='3d');$('#s2').classList.toggle('hidden',!g||viewMode!=='2d');
 ['v3d','v2d','vanim','vhot'].forEach(i=>$('#'+i).disabled=!g);
 $('#v3d').setAttribute('aria-pressed',viewMode==='3d');$('#v2d').setAttribute('aria-pressed',viewMode==='2d');
@@ -3705,12 +3715,16 @@ $('#s2').innerHTML=(generateMethodSVG(g.id)||extraSVG(g.id)||newSVG(g.id)).repla
 $('#hot3').innerHTML=showHot?g.hazards.map((h,i)=>`<button class="hb${i===hzi?' on':''}" data-hi="${i}" style="left:${Math.min(88,Math.max(12,h.x/6.4))}%;top:${Math.min(85,Math.max(15,h.y/3.6))}%" title="${h.id}. ${h.type}" aria-label="危害 ${h.id}：${h.type}">${h.id}</button>`).join('')+(g.hazards[hzi]?`<span class="hbl">${g.hazards[hzi].id}. ${g.hazards[hzi].type}</span>`:''):'';
 buildHz3(g);
 if(viewMode==='3d')resize3DCanvas()}
-function drawSpot(){const m=byId[cur],g=GM[m.g];
-if(!g){$('#spot').innerHTML=`<h4>主要危害與對策</h4><ul class="haz">${m.h.map(x=>`<li><em>${hn(x)}</em>${x[1]}</li>`).join('')}</ul><b>控制對策</b><ul class="ctrl">${m.k.map(k=>`<li>${k}</li>`).join('')}</ul>`;
-$('#whz').innerHTML=m.h.map(x=>`<div class="hzc"><b>${hn(x)}</b><p style="margin:4px 0 0">${x[1]}</p></div>`).join('');return}
+const pkL=()=>PK.line('怎麼防（工程、管理、防護具）是全包內容。');
+/* 未解鎖的工法：動畫、危害位置、施工步驟、影片照看；對策、查核、法規、測驗換成說明 */
+function pkWb(){const lk=LKM(cur);$('#wb').classList.toggle('lk',lk);$('#wlock').innerHTML=lk?PK.box('這個工法的完整內容要全包','每個危害怎麼防、現場查核重點、相關法規、隨堂測驗、列印講義、帶入 JHA。','免費試看的 '+FREEM.length+' 個工法：'+FREEM.map(i=>`<a href="#m-${i}" data-pm="${i}">${byId[i].n}</a>`).join('、')):'';if(lk)['#whz','#wquiz','#qcBody','#qcLaw'].forEach(x=>$(x).innerHTML='')}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-pm]');if(a){e.preventDefault();openM(a.dataset.pm)}});
+function drawSpot(){const m=byId[cur],g=GM[m.g],lk=LKM(cur);
+if(!g){$('#spot').innerHTML=`<h4>主要危害與對策</h4><ul class="haz">${m.h.map(x=>`<li><em>${hn(x)}</em>${x[1]}</li>`).join('')}</ul>${lk?pkL():''}<b ${lk?'hidden':''}>控制對策</b><ul class="ctrl">${lk?'':m.k.map(k=>`<li>${k}</li>`).join('')}</ul>`;
+$('#whz').innerHTML=lk?'':m.h.map(x=>`<div class="hzc"><b>${hn(x)}</b><p style="margin:4px 0 0">${x[1]}</p></div>`).join('');return}
 const h=g.hazards[hzi];
-$('#spot').innerHTML=`<h4>${h.id}. ${h.type}<span class="sev">風險：${h.severity}</span></h4><p style="margin:0 0 6px;font-size:14.5px"><b style="color:var(--o)">危害情境</b> ${h.scenario}</p><div class="lv l1"><b>工程控制</b>${h.engineering}</div><div class="lv l2"><b>管理控制</b>${h.management}</div><div class="lv l3"><b>個人防護</b>${h.ppe}</div><div class="pills">${g.hazards.map((z,i)=>`<button data-hi="${i}" class="${i===hzi?'on':''}" aria-label="危害 ${z.id}">${z.id}</button>`).join('')}</div>`;
-$('#whz').innerHTML=g.hazards.map((z,i)=>`<div class="hzc${i===hzi?' on':''}" data-hi="${i}" tabindex="0" role="button"><b>${z.id}. ${z.type}</b><span class="sev">${z.severity}</span><p style="margin:6px 0;font-size:14.5px">${z.scenario}</p><div class="lv l1"><b>工程</b>${z.engineering}</div><div class="lv l2"><b>管理</b>${z.management}</div><div class="lv l3"><b>防護具</b>${z.ppe}</div></div>`).join('')}
+$('#spot').innerHTML=`<h4>${h.id}. ${h.type}<span class="sev">風險：${h.severity}</span></h4><p style="margin:0 0 6px;font-size:14.5px"><b style="color:var(--o)">危害情境</b> ${h.scenario}</p>${lk?pkL():`<div class="lv l1"><b>工程控制</b>${h.engineering}</div><div class="lv l2"><b>管理控制</b>${h.management}</div><div class="lv l3"><b>個人防護</b>${h.ppe}</div>`}<div class="pills">${g.hazards.map((z,i)=>`<button data-hi="${i}" class="${i===hzi?'on':''}" aria-label="危害 ${z.id}">${z.id}</button>`).join('')}</div>`;
+$('#whz').innerHTML=lk?'':g.hazards.map((z,i)=>`<div class="hzc${i===hzi?' on':''}" data-hi="${i}" tabindex="0" role="button"><b>${z.id}. ${z.type}</b><span class="sev">${z.severity}</span><p style="margin:6px 0;font-size:14.5px">${z.scenario}</p><div class="lv l1"><b>工程</b>${z.engineering}</div><div class="lv l2"><b>管理</b>${z.management}</div><div class="lv l3"><b>防護具</b>${z.ppe}</div></div>`).join('')}
 function pickHz(i){hzi=i;hz3Hover=-1;drawStage();drawSpot()}
 ['#stage','#spot','#whz'].forEach(s=>$(s).addEventListener('click',e=>{const b=e.target.closest('[data-hi]');if(b)pickHz(+b.dataset.hi)}));
 function hoverHz(i){if(i===hz3Hover)return;hz3Hover=i;document.querySelectorAll('#stage [data-hi],#spot [data-hi],#whz [data-hi]').forEach(e=>e.classList.toggle('hov',+e.dataset.hi===i))}
@@ -3718,7 +3732,7 @@ function hoverHz(i){if(i===hz3Hover)return;hz3Hover=i;document.querySelectorAll(
 let qm=null;
 function drawQuizW(m){qm=m;const g=GM[m.g];const q=g?g.quiz:null;
 $('#wquiz').innerHTML=(q?`<div class="q" id="wq"><b>${q.question}</b>${q.options.map((o,j)=>`<button data-j="${j}">${String.fromCharCode(65+j)}. ${o}</button>`).join('')}<p class="why">${q.explanation}</p></div>`:'<p class="note">這個工法還沒有專屬題目。</p>')+'<button class="btn l" id="wqr">🔀 隨機換一個工法的題目</button>'}
-$('#wquiz').addEventListener('click',e=>{if(e.target.id==='wqr'){const L=M.filter(x=>GM[x.g]&&x.id!==(qm&&qm.id));drawQuizW(L[Math.floor(Math.random()*L.length)]);const t=$('#wquiz').previousElementSibling;return}
+$('#wquiz').addEventListener('click',e=>{if(e.target.id==='wqr'){const L=M.filter(x=>GM[x.g]&&x.id!==(qm&&qm.id)&&!LKM(x.id));drawQuizW(L[Math.floor(Math.random()*L.length)]);const t=$('#wquiz').previousElementSibling;return}
 const b=e.target.closest('#wq button');if(!b)return;const box=$('#wq');if(box.classList.contains('done'))return;const q=GM[qm.g].quiz,j=+b.dataset.j;box.classList.add('done');box.querySelectorAll('button')[q.answer].classList.add('ok');if(j!==q.answer)b.classList.add('ng');else{passed.add(qm.id);saveP()}});
 $('#wmore').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)tab(g.dataset.go)});
 $('#v3d').onclick=()=>{viewMode='3d';drawStage()};$('#v2d').onclick=()=>{viewMode='2d';drawStage()};
@@ -3727,7 +3741,8 @@ $('#vanim').onclick=()=>{isAnimPlaying=!isAnimPlaying;$('#vanim').textContent=is
 $('#vhot').onclick=()=>{showHot=!showHot;$('#vhot').textContent=showHot?'隱藏熱點':'顯示熱點';drawStage()};
 $('#wprev').onclick=()=>sel(ORDER[(ORDER.indexOf(cur)-1+ORDER.length)%ORDER.length]);$('#wnext').onclick=()=>sel(ORDER[(ORDER.indexOf(cur)+1)%ORDER.length]);
 $('#mgrid').onclick=e=>{const b=e.target.closest('.card');if(b)openM(b.dataset.m)};
-const chipT=m=>`${m.n}${m.tw?'<i>⭐</i>':''}${m.cs.length?'<i>⚠️</i>':''}${m.d?'<i>📋</i>':''}`;
+const pkT=id=>PRO()?'':FREEM.includes(id)?'<em class="pk-tag f">試看</em>':'<em class="pk-tag">🔒</em>';
+const chipT=m=>`${m.n}${pkT(m.id)}${m.tw?'<i>⭐</i>':''}${m.cs.length?'<i>⚠️</i>':''}${m.d?'<i>📋</i>':''}`;
 function drawTL(){const q=$('#q').value.trim();const hit=m=>!q||(m.n+m.s+m.h.map(x=>hn(x)+x[1]).join('')).includes(q);
 $('#phbar').innerHTML=PH.map((p,i)=>`<button data-ph="${i}"><span>${i+1}</span>${p}</button>`).join('');
 const open=[...document.querySelectorAll('.ph[open]')].map(d=>+d.dataset.ph);
@@ -3772,7 +3787,7 @@ vdStop();w.dataset.vi=i;if(d.vs)w.querySelector('.vdm').innerHTML=vdM(k,i);const
 function goCase(k){const c=C.find(x=>x.id===k);if(!c)return;if(cm){cm='';$$('#cfilter .chip').forEach(x=>x.setAttribute('aria-pressed',!x.dataset.m));drawC()}tab('cases');const d=$('#case-'+k+' details');d.open=true;$('#case-'+k).scrollIntoView()}
 let cm='';const cms=[...new Set(C.flatMap(c=>c.m))];
 $('#cfilter').innerHTML=`<button class="chip" data-m="" aria-pressed="true">全部</button>`+cms.map(id=>`<button class="chip" data-m="${id}" aria-pressed="false">${byId[id].n}</button>`).join('');
-function drawC(){const L=C.filter(c=>!cm||c.m.includes(cm));$('#cgal').innerHTML=L.map(c=>`<button type="button" data-cg="${c.id}"><i>${vdI(VD[c.id][0],'mqdefault')}${vdS(VD[c.id][0])}</i><b>${VGN[c.id]}</b><small>${c.sg}</small></button>`).join('');$('#tl').innerHTML=L.map(c=>`<li id="case-${c.id}"><span class="d">${c.d}・${c.p}</span><details class="c"><summary><b>${c.t}</b></summary><p><span class="stt st-${({'官方調查':'o','官方初步說明':'p','新聞報導':'n','學術文獻':'a'})[c.st]||'n'}">${c.st||'新聞報導'}</span> <small class="note">${c.ty?`工程類型：${c.ty}｜施工階段：${c.sg}`:''}</small></p>${vdH(c.id)}<p><b>經過</b>：${c.f}</p>${c.dc?`<p><b>直接原因</b>：${c.dc}</p>`:''}${c.ic?`<p><b>間接原因</b>：${c.ic}</p>`:''}<p class="lesson">💡 教訓：${c.l}</p><p class="src">來源：${c.src.map(s=>`<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join('、')}</p><div class="row">${c.m.map(id=>`<button class="btn l" data-om="${id}">看工法：${byId[id].n}</button>`).join('')}<a class="btn l" href="${yt(c.p+' '+c.t.slice(0,14))}" target="_blank" rel="noopener">🔎 更多影片</a>${fbH(c.id)}<button class="btn l" type="button" data-cl="${c.id}">🔗 複製這件的連結</button></div></details></li>`).join('')}
+function drawC(){const L=C.filter(c=>!cm||c.m.includes(cm));$('#cgal').innerHTML=L.map(c=>`<button type="button" data-cg="${c.id}"><i>${vdI(VD[c.id][0],'mqdefault')}${vdS(VD[c.id][0])}</i><b>${VGN[c.id]}</b><small>${c.sg}</small></button>`).join('');$('#tl').innerHTML=L.map(c=>`<li id="case-${c.id}"><span class="d">${c.d}・${c.p}${PRO()?'':FREEC.includes(c.id)?' <em class="pk-tag f">分析試看</em>':''}</span><details class="c"><summary><b>${c.t}</b></summary><p><span class="stt st-${({'官方調查':'o','官方初步說明':'p','新聞報導':'n','學術文獻':'a'})[c.st]||'n'}">${c.st||'新聞報導'}</span> <small class="note">${c.ty?`工程類型：${c.ty}｜施工階段：${c.sg}`:''}</small></p>${vdH(c.id)}<p><b>經過</b>：${c.f}</p>${LKC(c.id)?PK.line('直接原因、間接原因和教訓是全包內容。'):`${c.dc?`<p><b>直接原因</b>：${c.dc}</p>`:''}${c.ic?`<p><b>間接原因</b>：${c.ic}</p>`:''}<p class="lesson">💡 教訓：${c.l}</p>`}<p class="src">來源：${c.src.map(s=>`<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join('、')}</p><div class="row">${c.m.map(id=>`<button class="btn l" data-om="${id}">看工法：${byId[id].n}</button>`).join('')}<a class="btn l" href="${yt(c.p+' '+c.t.slice(0,14))}" target="_blank" rel="noopener">🔎 更多影片</a>${fbH(c.id)}<button class="btn l" type="button" data-cl="${c.id}">🔗 複製這件的連結</button></div></details></li>`).join('')}
 $('#cfilter').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;cm=b.dataset.m;$$('#cfilter .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));drawC()};
 $('#tl').onclick=e=>{const b=e.target.closest('[data-om]');if(b)openM(b.dataset.om);const l=e.target.closest('[data-cl]');if(l){const c=C.find(x=>x.id===l.dataset.cl),t=`${c.d}・${c.p}　${c.t}\nhttps://o4444.github.io/pingan/method/#case=${c.id}`,ok=()=>{l.textContent='✅ 已複製';setTimeout(()=>l.textContent='🔗 複製這件的連結',1800)};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,()=>prompt('請長按複製：',t));else prompt('請長按複製：',t)}};
 $('#tl').addEventListener('toggle',e=>{if(!e.target.open)vdStop(e.target)},true);
@@ -3846,7 +3861,7 @@ function jOrd(id){J.order=J.order||{};if(!J.order[id])J.order[id]=jHz(byId[id]).
 function jGet(id,k){return jIsC(k)?J.rows[k]:jRow(id,+k.slice(id.length+1))}
 function jMeta(id,k){const m=byId[id],r=jGet(id,k);if(jIsC(k))return{c:1,step:r.stx||'',type:r.ty||'',sc:r.sc||''};const z=jHz(m)[+k.slice(id.length+1)],st=jSteps(m);return{c:0,step:(+r.st+1)+'. '+st[r.st],type:z.type,sc:z.sc}}
 function drawJHA(){
- $('#jpick').innerHTML='<option value="">— 選擇工法（依施工階段）—</option>'+PH.map((ph,pi)=>`<optgroup label="${esc(ph)}">${M.filter(m=>m.ph===pi).map(m=>`<option value="${m.id}"${J.ids.includes(m.id)?' disabled':''}>${esc(m.n)}</option>`).join('')}</optgroup>`).join('');
+ $('#jpick').innerHTML='<option value="">— 選擇工法（依施工階段）—</option>'+PH.map((ph,pi)=>`<optgroup label="${esc(ph)}">${M.filter(m=>m.ph===pi).map(m=>`<option value="${m.id}"${J.ids.includes(m.id)?' disabled':''}>${LKM(m.id)?'🔒 ':''}${esc(m.n)}</option>`).join('')}</optgroup>`).join('');
  $('#jchips').innerHTML=J.ids.length?J.ids.map(id=>`<button class="chip" data-jdel="${id}" aria-label="移除 ${esc(byId[id].n)}">${esc(byId[id].n)} ✕</button>`).join(''):'<span class="note">還沒有加入工法。可在上方選擇，或在工法圖鑑按「🧾 加入 JHA」。</span>';
  ['name','loc','date','who','chk'].forEach(f=>{const el=$('#ji-'+f);if(el&&document.activeElement!==el)el.value=J.info[f]||''});
  let mx='<tr><th>S＼P</th>'+[1,2,3,4].map(p=>`<th>${p} ${JS_P[p]}</th>`).join('')+'</tr>';for(let S=4;S>=1;S--)mx+=`<tr><th style="text-align:left">${S} ${JS_S[S]}</th>`+[1,2,3,4].map(p=>`<td>${rkTag(S*p)}</td>`).join('')+'</tr>';$('#jmx').innerHTML=mx;
@@ -3875,7 +3890,8 @@ $('#jwrap').addEventListener('click',e=>{const b=e.target.closest('.jb');if(!b)r
   const k=O.splice(+b.dataset.jrm,1)[0];if(jIsC(k))delete J.rows[k];jSave();drawJHA()}});
 const JHEAD=['#','工法','作業步驟','危害類型','危害情境／可能後果','現有控制措施','S','P','初始風險','降低風險對策','殘餘S','殘餘P','殘餘風險','負責人','完成期限'],JPH=['#','工法','作業步驟','危害類型','危害情境／可能後果','現有措施','S','P','初始','降低風險對策','S','P','殘餘','負責人','期限'],JW=[3,4,9,7,17,9,3,3,5,19,3,3,5,5,6];
 function jTable(){const i=J.info;return `<h2>施工風險評估表（JHA）</h2><p>工程名稱：${esc(i.name||'')}　作業地點：${esc(i.loc||'')}　評估日期：${esc(i.date||'')}</p><table style="table-layout:fixed"><colgroup>${JW.map(w=>`<col style="width:${w}%">`).join('')}</colgroup><thead><tr>${JPH.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${jFlat().map(r=>`<tr>${r.map(c=>`<td>${esc(c).replace(/\n/g,'<br>')}</td>`).join('')}</tr>`).join('')}</tbody></table><p style="margin-top:6px;font-size:9pt">風險 R＝S×P（4×4 示範矩陣）：1～2 低、3～4 中、6～8 高、9～16 極高。S：1 輕微 2 中度 3 嚴重 4 重大；P：1 極少 2 偶爾 3 可能 4 經常。</p><table style="margin-top:10px"><tr><td style="height:46px;width:33%">評估人員：${esc(i.who||'')}</td><td style="width:33%">審核：${esc(i.chk||'')}</td><td>核准：</td></tr></table>`}
-function jAdd(id){if(!id||!byId[id]||J.ids.includes(id))return;J.ids.push(id);jSave();drawJHA()}
+const pkJ=()=>PK.ask('這個工法要全包才能帶入','免費試看的 '+FREEM.length+' 個工法可以先帶進 JHA 練習：'+FREEM.map(i=>byId[i].n).join('、')+'。');
+function jAdd(id){if(!id||!byId[id]||J.ids.includes(id))return;if(LKM(id)){pkJ();return}J.ids.push(id);jSave();drawJHA()}
 $('#jadd').onclick=()=>jAdd($('#jpick').value);
 $('#jchips').onclick=e=>{const b=e.target.closest('[data-jdel]');if(!b)return;const id=b.dataset.jdel;J.ids=J.ids.filter(x=>x!==id);Object.keys(J.rows).forEach(k=>{if(k.startsWith(id+'-'))delete J.rows[k]});if(J.order)delete J.order[id];jSave();drawJHA()};
 $('#p-jha').addEventListener('input',e=>{const t=e.target;if(t.id&&t.id.startsWith('ji-')){J.info[t.id.slice(3)]=t.value;jSave();return}
@@ -3887,7 +3903,7 @@ $('#jcopy').onclick=async()=>{if(!J.ids.length){$('#jmsg').textContent='請先�
 $('#jcsv').onclick=()=>{if(!J.ids.length){$('#jmsg').textContent='請先加入至少一個工法。';return}const q=c=>'"'+String(c).replace(/"/g,'""')+'"',csv='﻿'+[JHEAD,...jFlat()].map(r=>r.map(q).join(',')).join('\r\n');
  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='JHA_'+(J.info.name||'施工風險評估')+'.csv';document.body.appendChild(a);a.click();a.remove();$('#jmsg').textContent='已送出下載；若沒有出現檔案，代表這個畫面擋下載，請用「複製表格」。'}catch(e){$('#jmsg').textContent='這個畫面不允許下載，請用「複製表格」。'}};
 $('#jclear').onclick=()=>{if($('#jclear').dataset.ok!=='1'){$('#jclear').dataset.ok='1';$('#jclear').textContent='再按一次確認清空';setTimeout(()=>{$('#jclear').dataset.ok='';$('#jclear').textContent='清空重來'},3000);return}J={info:{},ids:[],rows:{}};jSave();$('#jclear').dataset.ok='';$('#jclear').textContent='清空重來';drawJHA()};
-$('#wjha').onclick=()=>{if(!cur)return;jAdd(cur);tab('jha');$('#p-jha').scrollIntoView({behavior:'smooth'})};
+$('#wjha').onclick=()=>{if(!cur)return;if(LKM(cur)){pkJ();return}jAdd(cur);tab('jha');$('#p-jha').scrollIntoView({behavior:'smooth'})};
 /* 讀回的資料先檢查：工法改名或資料損壞時，整頁仍可使用 */
 {const ob=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},ok=k=>/^[\w-]+$/.test(k),lv=(v,d)=>v>=1&&v<=4?Math.round(v):d;for(const k of['info','rows','order','chk','cnote','cinfo','tbm'])J[k]=ob(J[k]);
  J.ids=[...new Set(J.ids)].filter(id=>typeof id==='string'&&ok(id)&&byId[id]);
@@ -4084,11 +4100,18 @@ function drawGlo(m){const t=JSON.stringify([m.n,m.s,m.h,m.k,m.st,GM[m.g]]),L=GLO
  const keep=(box,key)=>$(box).addEventListener('click',e=>{const f=key(e);if(!f)return;let n=$(f);if(n&&n.disabled)n=n.closest('tr').querySelector('select,input');if(n)n.focus({preventScroll:true})});
  let last='';$('#cklist').addEventListener('click',e=>{const b=e.target.closest('.seg button');last=b?`[data-ck="${b.closest('[data-ck]').dataset.ck}"] button[data-v="${b.dataset.v}"]`:''},true);keep('#cklist',()=>last);
  let row='';$('#jwrap').addEventListener('click',e=>{const b=e.target.closest('.jb'),r=b&&b.closest('tr[data-jid]');row='';if(!r)return;if(b.dataset.jup)row=`tr[data-jk="${r.dataset.jk}"] [data-jup]`;else if(b.dataset.jrm&&b.dataset.ok==='1'){const n=r.nextElementSibling;row=n&&n.dataset.jk?`tr[data-jk="${n.dataset.jk}"] [data-jrm]`:`[data-jnew="${r.dataset.jid}"]`}},true);keep('#jwrap',()=>row)}
+/* ===== 付費鎖（v7.18）：全頁狀態、擋下列印和複製 ===== */
+function pkPage(){document.body.classList.toggle('pkl',!PRO());$('#rplock').innerHTML=PRO()?'':PK.box('完整的報告書檢核表要全包','上面先看前 3 項。全包可以看到施工計畫書和安全評估報告書的每一項，逐項勾選，還能複製目錄。');
+if(PK)PK.banner($('#pk'),`12/25 起，工法圖解改成<b>全包會員</b>專用，沒開通可以免費試看 ${FREEM.length} 個工法。12/25 前全部開放；<b>這段期間贊助就是創始會員，永久解鎖</b>。做好的 JHA、檢查表，請先列印或下載。`,`你現在是<b>免費試看</b>：標「試看」的 ${FREEM.length} 個工法可以看完整內容，其他工法可以看動畫、施工步驟和危害位置。`)}
+if(PK){PK.gate('#wprint','列印這個工法的講義要全包','免費試看的工法可以列印講義，這個工法要開通全包。',()=>LKM(cur));
+PK.gate('#jprint,#jcopy,#jcsv,#cprint,#tbCopy,#tbPrint','列印、複製、下載要全包','你可以先在畫面上試做。資料會留在這台裝置，開通後就能直接印出來用。');
+PK.gate('#copyOutline','複製報告書目錄要全包');PK.gate('#hcGo','工法隨機挑戰要全包','這個挑戰會從 58 種工法隨機出題。上面的「找出 7 個危害」和小測驗可以免費玩。');
+PK.watch(()=>{sel(cur);drawC();drawJHA();pkPage()})}
 const TABS=['methods','cases','hunt','d4','report','jha','src'];
 function tab(t){if(!TABS.includes(t))t='methods';vdStop();$$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));TABS.forEach(x=>$('#p-'+x).classList.toggle('hidden',x!==t));hunting=t==='hunt';$('#hzLayer').classList.toggle('hidden',!hunting);fig.classList.toggle('hunt',hunting);$('#tip').textContent=hunting?'🎯 點出圖中的危害':'👆 點圖上的構造看工法';if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);if(t==='methods'&&cur)setTimeout(drawStage)}
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b){tab(b.dataset.t);if(b.dataset.t==='hunt')fig.scrollIntoView({behavior:'smooth'})}};
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(/^case=c\d+$/.test(h))goCase(h.slice(5));else tab(h)});
-if(innerWidth<700)document.querySelectorAll('details[data-mclose]').forEach(d=>d.open=false);init3DCanvasEngine();sel('dwall');try{if(matchMedia('(prefers-reduced-motion: reduce)').matches&&isAnimPlaying)$('#vanim').click()}catch(e){}drawC();drawH();drawQ();judge();meters();{const h0=location.hash.slice(1);if(h0.startsWith('m-')&&byId[h0.slice(2)])setTimeout(()=>openM(h0.slice(2)),50);else if(/^case=c\d+$/.test(h0)&&VD[h0.slice(5)]){const j=()=>goCase(h0.slice(5));j();addEventListener('load',()=>{const el=$('#case-'+h0.slice(5));el.scrollIntoView();setTimeout(()=>el.scrollIntoView(),700)});try{history.replaceState(null,'','#'+h0)}catch(e){}}else tab(h0)}
+if(innerWidth<700)document.querySelectorAll('details[data-mclose]').forEach(d=>d.open=false);init3DCanvasEngine();sel(PRO()?'dwall':'exc');pkPage();try{if(matchMedia('(prefers-reduced-motion: reduce)').matches&&isAnimPlaying)$('#vanim').click()}catch(e){}drawC();drawH();drawQ();judge();meters();{const h0=location.hash.slice(1);if(h0.startsWith('m-')&&byId[h0.slice(2)])setTimeout(()=>openM(h0.slice(2)),50);else if(/^case=c\d+$/.test(h0)&&VD[h0.slice(5)]){const j=()=>goCase(h0.slice(5));j();addEventListener('load',()=>{const el=$('#case-'+h0.slice(5));el.scrollIntoView();setTimeout(()=>el.scrollIntoView(),700)});try{history.replaceState(null,'','#'+h0)}catch(e){}}else tab(h0)}
 }
 </script>
 <!-- pingan-goatcounter start -->

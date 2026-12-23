@@ -76,7 +76,7 @@ label.q input[type=checkbox]{width:22px;height:22px;flex:0 0 auto;margin-top:2px
 .num input{width:120px}
 input,select,textarea{font:15px "Noto Sans TC",sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:7px 9px;min-height:40px;max-width:100%}
 textarea{width:100%;min-height:60px;resize:vertical}
-.case{border-left:5px solid var(--r)}
+.case{border-left:5px solid var(--r)}#wb.lk .lkh{display:none}#pk:empty{display:none}.chip .pk-tag{margin-left:6px;line-height:18px;vertical-align:middle}
 .vd{margin:12px 0;max-width:680px}.vdb,.vd iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#0b3b45,#10212b)}
 .vdb{position:relative;padding:0;cursor:pointer;color:#fff;font:600 16px "Noto Sans TC",sans-serif}.vdb img,.vg img,.vl img,.vds img{width:100%;height:100%;object-fit:cover;display:block}
 .vdb::after{content:"▶";position:absolute;left:50%;top:50%;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;background:rgba(201,42,42,.92);box-shadow:0 4px 16px rgba(0,0,0,.45);display:grid;place-items:center;font-size:26px;padding-left:5px;box-sizing:border-box}
@@ -200,6 +200,7 @@ button.ftn{cursor:pointer;border-radius:22px;font-weight:500}.ftn.on{border-colo
 </div></nav>
 <main>
 
+<div id="pk"></div>
 <section class="tab on" id="proc">
 <a class="nvb" href="#judge" data-tab="judge" data-go="nvCard"><b>🆕 2027/1/1 新規定：先評估，才能作業</b><br><span class="sm">熱媒油、有機過氧化物、矽甲烷、硝酸銨要有風險評估報告；石化歲修、廢水槽局限空間要先評估再通報。點這裡檢核，還能產生報告草稿 →</span></a>
 <div class="card">
@@ -226,12 +227,13 @@ button.ftn{cursor:pointer;border-radius:22px;font-weight:500}.ftn.on{border-colo
 </div>
 <h3>主要危害（點卡片可對照畫面位置）</h3>
 <div class="hzs" id="whzs"></div>
-<h3>HazOp 典型偏離</h3>
+<div id="wlock"></div>
+<div class="lkh"><h3>HazOp 典型偏離</h3>
 <div class="tw"><table id="wdev"></table></div>
 <h3>相關法規</h3>
 <ul id="wlaw" class="sm"></ul>
 <h3>這個製程的自動檢查</h3>
-<ul id="wauto" class="sm"></ul>
+<ul id="wauto" class="sm"></ul></div>
 <div id="wcase"></div><div id="wpe"></div>
 </div>
 </section>
@@ -319,6 +321,7 @@ button.ftn{cursor:pointer;border-radius:22px;font-weight:500}.ftn.on{border-colo
 
 <section class="tab" id="hazop">
 <div class="card" id="evSeg"></div>
+<div id="evLock"></div>
 <div id="ev-hz">
 <div class="card">
 <h2>📝 HazOp 練習表</h2>
@@ -553,7 +556,7 @@ button.ftn{cursor:pointer;border-radius:22px;font-weight:500}.ftn.on{border-colo
 </section>
 </main>
 <div id="hzPrint"></div><div id="jhaPrint"></div><div id="chkPrint"></div><div id="tbmPrint"></div>
-<footer class="ft">化工製程安全圖解 v3.0.1（2026-12-23）・平安收工 製作</footer>
+<footer class="ft">化工製程安全圖解 v3.1（2026-12-23）・平安收工 製作</footer>
 <!-- pingan-tools start -->
 <!-- 這一塊由 tools/tools_list.py 產生，要改請改那支再執行 -->
 <style>
@@ -601,10 +604,15 @@ button.ftn{cursor:pointer;border-radius:22px;font-weight:500}.ftn.on{border-colo
 
 <!-- pingan-fb-card end -->
 
+<script src="../plan.js?v=2"></script>
+<script src="../pack.js?v=1"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* 付費鎖（v3.1）：12/25 起全包才有完整內容，這裡是免費試看的清單（每類 1 個製程、事故分析 3 件、表單 2 張）。要改開放範圍改這三行就好 */
+const FREEP=['load','batch','pipe','dust','boiler','wwt'],FREEC=['c1','c3','c10'],FREEF=['hazop','hotwork'];
+const PK=window.PinganPack,PRO=()=>!PK||PK.pro(),LKP=id=>!PRO()&&!FREEP.includes(id),LKC=id=>!PRO()&&!FREEC.includes(id),LKF=k=>!PRO()&&!FREEF.includes(k);
 const yt=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
 const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
 
@@ -1040,7 +1048,7 @@ const AU={tank:['a39','a72'],load:['a39','a72'],perox:['a72'],batch:['a33','a39'
 
 /* ===== 工作台 ===== */
 let cur='batch',dev=false,paused=false,hzi=-1;
-function list(){let h='';CATS.forEach((c,ci)=>{h+=`<div class="cat">${c}</div><div class="chips">`+P.filter(p=>p.c===ci).map(p=>`<button class="chip" data-p="${p.id}" aria-pressed="${p.id===cur}">${p.i} ${p.n}${p.k!=='一般'?`<span class="tag t${p.k}">${p.k}類</span>`:''}</button>`).join('')+'</div>'});$('#plist').innerHTML=h}
+function list(){let h='';CATS.forEach((c,ci)=>{h+=`<div class="cat">${c}</div><div class="chips">`+P.filter(p=>p.c===ci).map(p=>`<button class="chip" data-p="${p.id}" aria-pressed="${p.id===cur}">${p.i} ${p.n}${p.k!=='一般'?`<span class="tag t${p.k}">${p.k}類</span>`:''}${PRO()?'':LKP(p.id)?'<em class="pk-tag">🔒</em>':'<em class="pk-tag f">試看</em>'}</button>`).join('')+'</div>'});$('#plist').innerHTML=h}
 /* ✍️ 技師申論練習連結：每個製程自動產生 3 種常考問法，點了到技師小家教（../pe/#px=…）直接寫、AI 批改 */
 function peHref(o){return '../pe/#px='+encodeURIComponent(JSON.stringify(o))}
 function peGc(k){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'pe-link-'+k,title:'工具→技師申論練習',event:true})}catch(e){}}
@@ -1058,18 +1066,18 @@ function peQs(p){
  ];
 }
 function peBox(p){const qs=peQs(p);return `<div class="box" style="margin-top:10px;border:2px dashed #7a3cd6;background:rgba(122,60,214,.06)"><b>✍️ 常考的申論題問法</b> <span class="sm">（工業安全／職業衛生技師）</span><ol style="margin:6px 0;padding-left:20px">${qs.map((q,i)=>`<li style="margin:4px 0">${esc(q.t)}<br><a class="btn" style="margin-top:4px;display:inline-block" href="${peHref(q)}" onclick="peGc('psm-${p.id}-${i+1}')">✏️ 直接練習（AI 批改）</a></li>`).join('')}</ol><span class="sm">依本製程內容自動出題，非考選部原題；練習頁會附上相關歷屆原題。</span></div>`}
-function sel(id){if(!GM[id])id='batch';cur=id;$('#wft').hidden=!FT.some(x=>x.p.includes(id));const p=GM[id];hzi=-1;dev=false;
+function sel(id){if(!GM[id])id='batch';cur=id;$('#wft').hidden=!FT.some(x=>x.p.includes(id));const p=GM[id],lk=LKP(id);hzi=-1;dev=false;
 $$('#plist .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===id));
 $('#wname').innerHTML=`${p.i} ${esc(p.n)} <span class="tag t${p.k}">${p.k==='一般'?'一般場所':p.k+'類可能'}</span>`;
 $('#wdesc').textContent=p.d;
 const st=$('#stage');st.innerHTML=p.svg();st.classList.remove('dev');setDev();
 $('#dvbar').textContent='⚠ 偏離情境：'+p.dvt;
 $('#wvid').href=yt(p.v);$('#wacc').href=yt(p.va);
-$('#whzs').innerHTML=p.hz.map((h,i)=>`<div class="hzc" data-i="${i}" tabindex="0"><div><b class="n">${i+1}</b><b>${esc(h.t)}</b><span class="ty">${HT[h.y]}</span></div><ul><li>🔧 工程：${esc(h.e)}</li><li>📋 管理：${esc(h.m)}</li><li>🦺 防護：${esc(h.p)}</li></ul></div>`).join('');
-$('#wdev').innerHTML='<tr><th>偏離</th><th>可能原因</th><th>後果</th><th>防護措施</th></tr>'+p.dev.map(d=>`<tr><td><b>${esc(d.g)}</b> ${esc(d.p)}</td><td>${esc(d.c)}</td><td>${esc(d.q)}</td><td>${esc(d.sf)}</td></tr>`).join('');
-$('#wlaw').innerHTML=p.law.map(k=>`<li>${esc(L[k])}${k==='n21'?' <a href="#notify" data-nt="'+(cur==='wwt'?'conf':'petro')+'">做評估與通報清單 →</a>':/^n\d$/.test(k)?` <a href="#judge" data-tab="judge" data-go="nvCard">做檢核表 →</a>`:''}</li>`).join('');
-$('#wauto').innerHTML=(AU[id]||[]).map(k=>`<li>${AT[k][0]}：<b>${AT[k][1]}</b>（職業安全衛生管理辦法${AT[k][2]}）</li>`).join('');
-$('#wpe').innerHTML=peBox(p);const c=GC[p.cs];$('#wcase').innerHTML=c?`<div class="box case" style="margin-top:10px"><b>📰 相關事故：${esc(c.t)}</b>${VD[c.id]&&!VD[c.id][0][5]?`<a class="vl" href="#cases" data-go="${c.id}" aria-label="看事故影片和分析"><i>${vdI(VD[c.id][0],'mqdefault')}</i></a>`:''}<p class="sm" style="margin:4px 0">${esc(c.dc)}</p><a href="#cases" data-go="${c.id}" class="btn">看影片和案例分析 →</a></div>`:'';
+$('#whzs').innerHTML=p.hz.map((h,i)=>`<div class="hzc" data-i="${i}" tabindex="0"><div><b class="n">${i+1}</b><b>${esc(h.t)}</b><span class="ty">${HT[h.y]}</span></div>${lk?'':`<ul><li>🔧 工程：${esc(h.e)}</li><li>📋 管理：${esc(h.m)}</li><li>🦺 防護：${esc(h.p)}</li></ul>`}</div>`).join('');$('#wb').classList.toggle('lk',lk);$('#wlock').innerHTML=lk?PK.box('這個製程的完整內容要全包','每個危害怎麼防、HazOp 典型偏離、相關法規、自動檢查週期，還有帶入 HazOp、JHA、What-if、FMEA。','免費試看的 '+FREEP.length+' 個製程：'+FREEP.map(i=>`<a href="#p-${i}">${GM[i].n}</a>`).join('、')):'';
+$('#wdev').innerHTML=lk?'':'<tr><th>偏離</th><th>可能原因</th><th>後果</th><th>防護措施</th></tr>'+p.dev.map(d=>`<tr><td><b>${esc(d.g)}</b> ${esc(d.p)}</td><td>${esc(d.c)}</td><td>${esc(d.q)}</td><td>${esc(d.sf)}</td></tr>`).join('');
+$('#wlaw').innerHTML=lk?'':p.law.map(k=>`<li>${esc(L[k])}${k==='n21'?' <a href="#notify" data-nt="'+(cur==='wwt'?'conf':'petro')+'">做評估與通報清單 →</a>':/^n\d$/.test(k)?` <a href="#judge" data-tab="judge" data-go="nvCard">做檢核表 →</a>`:''}</li>`).join('');
+$('#wauto').innerHTML=lk?'':(AU[id]||[]).map(k=>`<li>${AT[k][0]}：<b>${AT[k][1]}</b>（職業安全衛生管理辦法${AT[k][2]}）</li>`).join('');
+$('#wpe').innerHTML=peBox(p);const c=GC[p.cs];$('#wcase').innerHTML=c?`<div class="box case" style="margin-top:10px"><b>📰 相關事故：${esc(c.t)}</b>${VD[c.id]&&!VD[c.id][0][5]?`<a class="vl" href="#cases" data-go="${c.id}" aria-label="看事故影片和分析"><i>${vdI(VD[c.id][0],'mqdefault')}</i></a>`:''}${LKC(c.id)?'':`<p class="sm" style="margin:4px 0">${esc(c.dc)}</p>`}<a href="#cases" data-go="${c.id}" class="btn">看影片和案例${LKC(c.id)?'':'分析'} →</a></div>`:'';
 bindHs();try{history.replaceState(null,'','#p-'+id)}catch(e){}}
 function setDev(){const st=$('#stage');st.classList.toggle('dev',dev);$('#dvbar').classList.toggle('on',dev);const b=$('#bdev');b.classList.toggle('dev-on',dev);b.textContent=dev?'✅ 恢復正常':'⚠ 模擬偏離';$$('#stage .ndl').forEach(n=>n.style.transform=dev?`rotate(${n.dataset.dg}deg)`:'')}
 function pick(i){hzi=hzi===i?-1:i;$$('#stage .hs').forEach(g=>g.classList.toggle('on',+g.dataset.i===hzi));$$('#whzs .hzc').forEach(c=>c.classList.toggle('on',+c.dataset.i===hzi));if(hzi>=0){const c=$(`#whzs .hzc[data-i="${hzi}"]`);c&&c.scrollIntoView({block:'nearest',behavior:'smooth'})}}
@@ -1079,7 +1087,8 @@ $('#whzs').addEventListener('click',e=>{const c=e.target.closest('.hzc');if(c)pi
 $('#bdev').onclick=()=>{dev=!dev;setDev()};
 $('#bplay').onclick=()=>{paused=!paused;$('#stage').classList.toggle('paused',paused);$('#bplay').textContent=paused?'▶ 播放':'⏸ 暫停'};
 document.addEventListener('visibilitychange',()=>$('#stage').classList.toggle('paused',document.hidden||paused));
-$('#whz').onclick=()=>{addFrom(cur);tab('hazop')};
+const pkP=()=>PK.ask('這個製程要全包才能帶入','免費試看的 '+FREEP.length+' 個製程可以帶進 HazOp 和 JHA 練習：'+FREEP.map(i=>GM[i].n).join('、')+'。');
+$('#whz').onclick=()=>{if(LKP(cur)){pkP();return}addFrom(cur);tab('hazop')};
 
 /* ===== 甲乙丙判定 ===== */
 function judge(){const v=id=>$('#'+id).checked,n=id=>parseFloat($('#'+id).value)||0;const r=[];
@@ -1623,13 +1632,15 @@ const evK=()=>evC==='ra'?(isN()?'notify':'rareport'):evC==='mc'?(mcP?'pssr':'moc
 /* 切換前的準備：決定報告類型、開車前檢查要打開的段落 */
 function evP(k){mcP=k==='pssr';if(mcP){mcO.add('p');if(!MC.l.length)MC.l.push(mcNew())}if(k==='notify'&&!isN())raC='petro';if(k==='rareport'&&isN())raC='htf'}
 const evTo=()=>setTimeout(()=>{const x=$('[data-mo=p]');x&&x.scrollIntoView({block:'start'})},30);
-function evM(){const k=evK(),g=EVG.findIndex(x=>x[1].some(q=>q[0]===k)),it=EVG[g][1].find(q=>q[0]===k);evL[g]=k;$('#evSeg').innerHTML=`<div class="evg" role="group" aria-label="選擇類別">${EVG.map((x,i)=>`<button type="button" data-eg="${i}" aria-pressed="${i===g}">${x[0]}</button>`).join('')}</div><div class="evi" role="group" aria-label="${EVG[g][0]}">${EVG[g][1].map(q=>`<button type="button" data-ek="${q[0]}" aria-pressed="${q[0]===k}">${q[1]}</button>`).join('')}<button type="button" data-ef="1" aria-expanded="${evFo}" aria-controls="evFd" style="border-style:dashed">🧭 用哪一張？ ${evFo?'▴':'▾'}</button></div><p class="sm" style="margin:10px 0 0"><b>什麼時候用：</b>${it[2]}</p><div id="evFd"${evFo?'':' hidden'}><p style="margin:12px 0 2px"><b>你現在遇到哪一種狀況？</b></p><ul class="fnd sm">${EVF.map(q=>`<li><a href="#${q[2]}"${q[3]?` data-tab="${q[2]}" data-go="${q[3]}"`:''}><span>${q[0]}</span><b>${q[1]} →</b></a></li>`).join('')}</ul></div>`}
-function ev(v){evC=EV.includes(v)?v:'hz';EV.forEach(x=>{$('#ev-'+x).hidden=x!==evC});({hz:hR,wi:SW.draw,fm:SF.draw,lo:loR,ft:ftDraw,mc:mcDraw,hw:hwDraw,mi:miDraw,ir:irDraw,ra:raR})[evC]();evM()}
+function evM(){const k=evK(),g=EVG.findIndex(x=>x[1].some(q=>q[0]===k)),it=EVG[g][1].find(q=>q[0]===k);evL[g]=k;$('#evSeg').innerHTML=`<div class="evg" role="group" aria-label="選擇類別">${EVG.map((x,i)=>`<button type="button" data-eg="${i}" aria-pressed="${i===g}">${x[0]}</button>`).join('')}</div><div class="evi" role="group" aria-label="${EVG[g][0]}">${EVG[g][1].map(q=>`<button type="button" data-ek="${q[0]}" aria-pressed="${q[0]===k}">${q[1]}${LKF(q[0])?' 🔒':''}</button>`).join('')}<button type="button" data-ef="1" aria-expanded="${evFo}" aria-controls="evFd" style="border-style:dashed">🧭 用哪一張？ ${evFo?'▴':'▾'}</button></div><p class="sm" style="margin:10px 0 0"><b>什麼時候用：</b>${it[2]}</p><div id="evFd"${evFo?'':' hidden'}><p style="margin:12px 0 2px"><b>你現在遇到哪一種狀況？</b></p><ul class="fnd sm">${EVF.map(q=>`<li><a href="#${q[2]}"${q[3]?` data-tab="${q[2]}" data-go="${q[3]}"`:''}><span>${q[0]}</span><b>${q[1]} →</b></a></li>`).join('')}</ul></div>`}
+function ev(v){evC=EV.includes(v)?v:'hz';EV.forEach(x=>{$('#ev-'+x).hidden=x!==evC});({hz:hR,wi:SW.draw,fm:SF.draw,lo:loR,ft:ftDraw,mc:mcDraw,hw:hwDraw,mi:miDraw,ir:irDraw,ra:raR})[evC]();evM();pkEv()}
+/* 未解鎖的表單：換成說明，已經填過的資料留在這台裝置，不會刪 */
+function pkEv(){const k=evK(),lk=LKF(k);$('#ev-'+evC).hidden=lk;const q=lk&&EVG.flatMap(x=>x[1]).find(x=>x[0]===k);$('#evLock').innerHTML=lk?PK.box(q[1].replace(/^\S+\s/,'')+'要全包','什麼時候用：'+q[2]+'全包可以線上填寫、自動檢查有沒有漏、列印和下載 Word。','免費試看：<a href="#hazop">HazOp 練習表</a>、<a href="#hotwork">動火許可</a>。之前填過的資料還在這台裝置，開通後就會回來。'):''}
 const evGo=k=>{evP(k);ev(SUB[k]);evHs(k);if(mcP)evTo()};
 $('#evSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ef){evFo=!evFo;evM()}else if(b.dataset.ek)evGo(b.dataset.ek);else if(b.dataset.eg!==undefined)evGo(evL[+b.dataset.eg]==='pssr'?'moc':evL[+b.dataset.eg])});
 $('#evSeg').addEventListener('click',e=>{if(e.target.closest('.fnd a'))evFo=false},true);
-$('#wwi').onclick=()=>{SW.imp(cur);tab('whatif');evHs('whatif')};
-$('#wfm').onclick=()=>{SF.imp(cur);tab('fmea');evHs('fmea')};
+$('#wwi').onclick=()=>{if(LKF('whatif')){PK.ask('What-if 練習表要全包');return}SW.imp(cur);tab('whatif');evHs('whatif')};
+$('#wfm').onclick=()=>{if(LKF('fmea')){PK.ask('FMEA 練習表要全包');return}SF.imp(cur);tab('fmea');evHs('fmea')};
 $('#wft').onclick=()=>{ftI=Math.max(0,FT.findIndex(x=>x.p.includes(cur)));ftOn=ftB(ftC());tab('fta');try{history.replaceState(null,'','#fta')}catch(x){}};
 
 /* ===== 116.01.01 新規定自我檢核 ===== */
@@ -1811,7 +1822,7 @@ document.addEventListener('error',e=>{const t=e.target;if(!t.classList||!t.class
 document.addEventListener('click',e=>{const b=e.target.closest('[data-vp],[data-vs],[data-cg],[data-fb]');if(!b)return;const d=b.dataset;if(d.fb){qzEv('fb-'+d.fb,'看粉專短片');return}if(d.cg){tab('cases',d.cg);return}
 const [k,i]=(d.vp||d.vs).split('.'),v=VD[k][i],w=b.closest('.vd');qzEv('video-'+k,'播放事故影片');if(v[6]||w.classList.contains('nop')){window.open('https://www.youtube.com/watch?v='+v[0],'_blank','noopener');return}
 vdStop();w.dataset.vi=i;if(d.vs)w.querySelector('.vdm').innerHTML=vdM(k,i);const o=w.querySelector('.vdb'),f=document.createElement('iframe');f.src=`https://www.youtube-nocookie.com/embed/${v[0]}?autoplay=1&rel=0&playsinline=1`;f.title=v[1];f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';(o||w.querySelector('iframe')).replaceWith(f);f.focus()});
-$('#clist').innerHTML=C.map(c=>`<div class="card case" id="${c.id}"><h3 style="margin-top:0">${esc(c.t)}</h3><p class="sm mute" style="margin:0">${c.d}｜${esc(c.x)}　<span class="st">${esc(c.st)}</span></p>${vdH(c.id)}<p>${esc(c.s)}</p><div class="grid2"><div class="box"><b>直接原因</b><p class="sm" style="margin:4px 0 0">${esc(c.dc)}</p></div><div class="box"><b>根本原因（管理面）</b><p class="sm" style="margin:4px 0 0">${esc(c.rc)}</p></div></div><p class="sm" style="margin:10px 0 4px"><b>對應 PSM 要素：</b>${c.e.map(x=>`<span class="pill">${x}</span>`).join('')}</p><p class="sm" style="margin:4px 0">${c.li||'⚖️'} ${esc(c.l)}</p><p class="sm" style="margin:4px 0">相關製程：${P.filter(p=>p.cs===c.id||(c.pp||[]).includes(p.id)).map(p=>`<a href="#p-${p.id}">${p.i} ${p.n}</a>`).join('、')||'—'}</p><div class="row sm">${c.src.map(s=>`<a class="btn" href="${s[1]}" target="_blank" rel="noopener">📄 ${esc(s[0])}</a>`).join('')}<a class="btn" href="${yt(c.v)}" target="_blank" rel="noopener">🔎 更多影片</a>${fbH(c.id)}<button class="btn" type="button" data-cl="${c.id}">🔗 複製這件的連結</button></div></div>`).join('');
+const drawCL=()=>{$('#clist').innerHTML=C.map(c=>`<div class="card case" id="${c.id}"><h3 style="margin-top:0">${esc(c.t)}</h3><p class="sm mute" style="margin:0">${c.d}｜${esc(c.x)}　<span class="st">${esc(c.st)}</span>${!PRO()&&FREEC.includes(c.id)?' <em class="pk-tag f">分析試看</em>':''}</p>${vdH(c.id)}<p>${esc(c.s)}</p>${LKC(c.id)?PK.line('直接原因、根本原因、對應的 PSM 要素和法律責任是全包內容。'):`<div class="grid2"><div class="box"><b>直接原因</b><p class="sm" style="margin:4px 0 0">${esc(c.dc)}</p></div><div class="box"><b>根本原因（管理面）</b><p class="sm" style="margin:4px 0 0">${esc(c.rc)}</p></div></div><p class="sm" style="margin:10px 0 4px"><b>對應 PSM 要素：</b>${c.e.map(x=>`<span class="pill">${x}</span>`).join('')}</p><p class="sm" style="margin:4px 0">${c.li||'⚖️'} ${esc(c.l)}</p>`}<p class="sm" style="margin:4px 0">相關製程：${P.filter(p=>p.cs===c.id||(c.pp||[]).includes(p.id)).map(p=>`<a href="#p-${p.id}">${p.i} ${p.n}</a>`).join('、')||'—'}</p><div class="row sm">${c.src.map(s=>`<a class="btn" href="${s[1]}" target="_blank" rel="noopener">📄 ${esc(s[0])}</a>`).join('')}<a class="btn" href="${yt(c.v)}" target="_blank" rel="noopener">🔎 更多影片</a>${fbH(c.id)}<button class="btn" type="button" data-cl="${c.id}">🔗 複製這件的連結</button></div></div>`).join('')};drawCL();
 $('#cgal').innerHTML=C.map(c=>`<button type="button" data-cg="${c.id}"><i>${vdI(VD[c.id][0],'mqdefault')}${VD[c.id][0][5]?'<em>類似事故畫面</em>':''}</i><b>${VGN[c.id]}</b><small>${esc(c.x.split('；')[0].split('（')[0])}</small></button>`).join('');
 $('#clist').addEventListener('click',e=>{const b=e.target.closest('[data-cl]');if(b)cpy(C.find(x=>x.id===b.dataset.cl).t+'\nhttps://o4444.github.io/pingan/psm/#case='+b.dataset.cl,b)});
 $$('[data-vdk]').forEach(x=>{const k=x.dataset.vdk;x.innerHTML=vdH(k,1)+(x.dataset.vdf?`<div class="row sm">${fbH(k)}</div>`:'')});
@@ -1874,8 +1885,8 @@ $('#jrows').innerHTML=J.rows.map((r,i)=>{const a=rk(r.s,r.p),b=rk(r.s2,r.p2);ret
 $('#jrows').addEventListener('change',e=>{const f=e.target.dataset.f,w=e.target.closest('.hzrow');if(!f||!w)return;const r=J.rows[+w.dataset.i],n=['s','p','s2','p2'].includes(f);r[f]=n?+e.target.value:e.target.value;jSave();if(n)jR()});
 $('#jrows').addEventListener('click',e=>{const d=e.target.dataset;if(d.del!==undefined){J.rows.splice(+d.del,1);jSave();jR()}else if(d.up!==undefined&&+d.up>0){const i=+d.up;[J.rows[i-1],J.rows[i]]=[J.rows[i],J.rows[i-1]];jSave();jR()}});
 [['jiN','n'],['jiL','l'],['jiD','d'],['jiA','a'],['jiS','s']].forEach(([id,k])=>$('#'+id).addEventListener('change',e=>{J.info[k]=e.target.value;jSave()}));
-$('#jSel').innerHTML=CATS.map((c,ci)=>`<optgroup label="${c}">`+P.filter(p=>p.c===ci).map(p=>`<option value="${p.id}">${p.i} ${p.n}</option>`).join('')+'</optgroup>').join('');
-$('#jPick').onclick=()=>{jAdd($('#jSel').value);jR()};
+const jSelD=()=>{const v=$('#jSel').value;$('#jSel').innerHTML=CATS.map((c,ci)=>`<optgroup label="${c}">`+P.filter(p=>p.c===ci).map(p=>`<option value="${p.id}">${LKP(p.id)?'🔒':p.i} ${p.n}</option>`).join('')+'</optgroup>').join('');$('#jSel').value=v&&GM[v]?v:PRO()?P[0].id:FREEP[0]};jSelD();
+$('#jPick').onclick=()=>{if(LKP($('#jSel').value)){pkP();return}jAdd($('#jSel').value);jR()};
 $('#jNew').onclick=()=>{J.rows.push({pid:'',proc:'自訂',step:'',y:'fire',sc:'',ex:'',s:3,p:3,ctl:'',s2:3,p2:2,own:''});jSave();jR()};
 let jc=0;$('#jClr').onclick=()=>{if(!jc){jc=1;$('#jClr').textContent='再按一次確認清除';setTimeout(()=>{jc=0;$('#jClr').textContent='🗑 清除全部'},3000);return}J.rows=[];jSave();jR();jc=0;$('#jClr').textContent='🗑 清除全部'};
 const JC=['#','製程','作業步驟','危害類型','危害情境','現有措施','S','P','R','降低風險對策','S2','P2','R2','負責人／期限'];
@@ -1883,7 +1894,7 @@ const jA=(r,i)=>[i+1,r.proc,r.step,HT[r.y]||r.y,r.sc,r.ex,r.s,r.p,r.s*r.p,r.ctl,
 $('#jCsv').onclick=()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const t='\ufeff'+[JC,...J.rows.map(jA)].map(r=>r.map(q).join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='JHA草稿.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 $('#jCopy').onclick=async()=>{const tsv=[JC,...J.rows.map(jA)].map(r=>r.map(v=>String(v??'').replace(/[\t\n]/g,' ')).join('\t')).join('\n');try{await navigator.clipboard.writeText(tsv);$('#jCopy').textContent='✅ 已複製，可貼到 Excel';}catch(e){$('#jCopy').textContent='⚠ 無法複製';}setTimeout(()=>$('#jCopy').textContent='📋 複製表格',2500)};
 $('#jPrint').onclick=()=>{const o=J.info;$('#jhaPrint').innerHTML=`<h2 style="margin:0 0 4px">工作安全分析（JHA）表　草稿</h2><p style="margin:0 0 6px">作業名稱：${esc(o.n||'＿＿＿＿')}　地點：${esc(o.l||'＿＿＿＿')}　日期：${esc(o.d||'＿＿＿＿')}　分析人員：${esc(o.a||'＿＿＿＿')}　作業主管：${esc(o.s||'＿＿＿＿')}</p><table><tr>${JC.map(c=>`<th>${c}</th>`).join('')}</tr>${J.rows.map((r,i)=>'<tr>'+jA(r,i).map(v=>`<td>${esc(v)}</td>`).join('')+'</tr>').join('')}</table><p style="margin-top:8px">風險 R＝S×P（教學示範 4×4：1～2 低、3～4 中、6～8 高、9～16 極高）。殘餘風險仍為高風險以上者，改善完成並經確認前不得作業。本表為草稿，請依現場實際作業、公司風險矩陣與程序修訂。</p><p style="margin-top:14px">分析人員：＿＿＿＿＿　作業主管：＿＿＿＿＿　安衛人員：＿＿＿＿＿　作業人員確認：＿＿＿＿＿</p>`;document.body.classList.add('pj');setTimeout(()=>{try{window.print()}catch(e){}document.body.classList.remove('pj')},50)};
-$('#wjha').onclick=()=>{jAdd(cur);tab('jha')};
+$('#wjha').onclick=()=>{if(LKP(cur)){pkP();return}jAdd(cur);tab('jha')};
 /* ===== 作業前檢查表 ===== */
 const CK_G=['工具箱會議（TBM）已完成，作業人員知道今天的危害與對策','需要的作業許可已核發（動火、局限空間、高處、盲板等）','設備已隔離、洩壓排空，並上鎖掛牌','可燃性氣體、有毒氣體、氧氣濃度已測定且合格','個人防護具適合本作業，並已正確穿戴','SDS 在現場；洩漏處理器材、滅火器、洗眼沖淋設備可用','作業區已警戒，無關人員不得進入','緊急通報方式、逃生路線與集合點已告知'];
 J.chk=J.chk||{};J.cnote=J.cnote||{};J.cinfo=J.cinfo||{};
@@ -2022,13 +2033,17 @@ const old=$('#qzDlg');if(old)old.remove();const d=document.createElement('div');
 d.innerHTML=`<div class="dlg"><img src="${c.toDataURL('image/png')}" alt="題目圖卡：${esc(x.q)}"><p class="sm" style="margin:8px 0">${can?'':'長按圖片可以儲存或傳送。'}圖上沒有答案，朋友掃碼就能作答、看解析。</p><div class="row">${can?'<button class="btn p" data-s="send" type="button">📤 傳給朋友</button>':''}<button class="btn" data-s="save" type="button">⬇ 存圖片</button><button class="btn" data-s="link" type="button">📋 複製題目連結</button><button class="btn" data-s="x" type="button">關閉</button></div></div>`;
 d.onclick=e=>{const b=e.target.closest('[data-s]'),k=b&&b.dataset.s;if(e.target===d||k==='x')d.remove();else if(k==='send')navigator.share({files:[f],text:tx+u}).then(()=>{qzEv('share-q-send','考考朋友圖卡送出');d.remove()},()=>{});else if(k==='save'){qzEv('share-q-save','考考朋友圖卡存圖');const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}else if(k==='link'){qzEv('share-q-link','考考朋友題目連結');cpy(tx+u,b)}};
 document.body.appendChild(d);const b=d.querySelector('button');if(b)b.focus()}
+/* ===== 付費鎖（v3.1）：橫幅、擋下列印和下載、開通後重畫 ===== */
+const pkPage=()=>PK&&PK.banner($('#pk'),`12/25 起，製程圖解改成<b>全包會員</b>專用，沒開通可以免費試看 ${FREEP.length} 個製程、HazOp 和動火許可。12/25 前全部開放；<b>這段期間贊助就是創始會員，永久解鎖</b>。做好的表單，請先列印或下載。`,`你現在是<b>免費試看</b>：標「試看」的 ${FREEP.length} 個製程可以看完整內容，其他製程可以看動畫和危害位置。小測驗全部免費。`);
+if(PK){PK.gate('#hPrint,#hCsv,#jPrint,#jCopy,#jCsv,#ckPrint,#tbCopy,#tbPrint,[data-hx=pr],[data-hx=wd]','列印、複製、下載要全包','你可以先在畫面上試做。資料會留在這台裝置，開通後就能直接印出來用。');
+PK.watch(()=>{const h=location.hash;list();sel(cur);jSelD();drawCL();ev(evC);pkPage();try{history.replaceState(null,'',h)}catch(e){}})}
 const TABS=['proc','judge','psa','hazop','jha','quiz','cases','src'],SUB={hazop:'hz',whatif:'wi',fmea:'fm',lopa:'lo',fta:'ft',moc:'mc',pssr:'mc',hotwork:'hw',inspect:'mi',incident:'ir',rareport:'ra',notify:'ra'};
 function tab(t,go){const sb=SUB[t],ps=t==='pssr';if(sb){evP(t);t='hazop'}if(!TABS.includes(t))t='proc';vdStop();$$('section.tab').forEach(s=>s.classList.toggle('on',s.id===t));$$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));if(t==='hazop')ev(sb);if(t==='jha')jR();const nb=$(`nav button[data-t="${t}"]`);nb&&nb.scrollIntoView({inline:'center',block:'nearest'});if(go){const el=$('#'+go);el&&setTimeout(()=>el.scrollIntoView({behavior:'smooth'}),30)}else if(ps)evTo();else window.scrollTo({top:0})}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){const k=b.dataset.t==='hazop'?(evK()==='pssr'?'moc':evK()):b.dataset.t;tab(k);evHs(k)}});
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;if(a.dataset.nt)raC=a.dataset.nt;if(a.dataset.qz)qzSet(a.dataset.qz);const h=a.getAttribute('href').slice(1);if(a.dataset.go){e.preventDefault();tab(a.dataset.tab||'cases',a.dataset.go)}else if(h.startsWith('p-')){e.preventDefault();tab('proc');sel(h.slice(2))}else if(TABS.includes(h)||SUB[h]){e.preventDefault();tab(h);try{history.replaceState(null,'','#'+h)}catch(x){}}});
 $('#theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);r.dataset.theme=d?'light':'dark';LS('pingan-theme',r.dataset.theme)};
 {const t=LS('pingan-theme');if(t)document.documentElement.dataset.theme=t}
-list();psiR();judge();
+list();psiR();judge();pkPage();
 const h0=location.hash.slice(1);if(h0.startsWith('p-')){sel(h0.slice(2))}else if(h0.startsWith('q=')&&qzQ(h0.slice(2))){sel('batch');tab('quiz');try{history.replaceState(null,'','#'+h0)}catch(e){}QZ={q:[qzQ(h0.slice(2))],i:0,s:0,w:[],done:false,one:true};qzDraw();qzEv('q-in','朋友分享題目進站')}else if(/^case=c\d+$/.test(h0)&&VD[h0.slice(5)]){sel('batch');tab('cases');const j=()=>$('#'+h0.slice(5)).scrollIntoView();j();addEventListener('load',()=>{j();setTimeout(j,700)});try{history.replaceState(null,'','#'+h0)}catch(e){}}else if(/^quiz=\w+$/.test(h0)){qzSet(h0.slice(5));sel('batch');tab('quiz');try{history.replaceState(null,'','#'+h0)}catch(e){}}else{sel('batch');tab(h0||'proc');if(TABS.includes(h0)||SUB[h0])try{history.replaceState(null,'','#'+h0)}catch(e){}}
 window.__T={VD,FBV,VGN,vdH,QB,QX,QMD,qzMake,qzSet,QZ:()=>QZ,C,miTh,miSt,miAM,miNew,miIc,miPr,miRw,miCk,MIT,MIP,MI:()=>MI,hwG,hwRs,hwTm,hwPr,hwNew,HW:()=>HW,evK,EVG,EVF,SUB,irRp,irCk,irRs,irPr,irHi,irW,irNew,IR:()=>IR,mcJd,mcDl,psIt,psRs,mcPm,mcPp,mcNew,MC:()=>MC,wD,FT,ftSets,ftProb,ftEv,ftParse,ftOut,ftSvg,ftPrt,ftOn:()=>ftOn,N21J,ntTxt,raG,RAD,raHtml,setRa:x=>{raC=x;raR()},qzQ,qzCode,qzCard,LO,WI,FM,L,AU,sel,GM,P,setDev:v=>{dev=v;setDev()},tab};
 }
