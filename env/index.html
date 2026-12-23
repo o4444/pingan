@@ -174,6 +174,7 @@ main{padding-bottom:250px}
 <!--SERIES-END-->
 <div class="tutor" id="tutor"><div class="tbub" id="tbub"></div><div class="tcol"><img id="timg" alt="安安老師" title="點我收合／展開"><div class="tsw" role="group" aria-label="選擇老師"><button data-g="f" onclick="setTeacher('f')">女老師</button><button data-g="m" onclick="setTeacher('m')">男老師</button></div></div></div>
 <script src="../plan.js?v=1"></script>
+<script src="../tts.js?v=1"></script>
 <script>window.PGT = window.PGT || function (k, d) { return d == null ? "" : d; };</script>
 <script>
 // ===== 環保專責「空水廢毒」陪考：題目產生器（純邏輯，無 DOM） =====
@@ -1989,17 +1990,34 @@ function dvSay(text) {
     if (!DV || DV.stop) return ok();
     const busy = speechSynthesis.speaking || speechSynthesis.pending; if (busy) speechSynthesis.cancel();
     const parts = dvStrip(text).split(/(?<=[。！？；\n])/).reduce((a, x) => { const l = a[a.length - 1]; if (l && (l + x).length < 90) a[a.length - 1] = l + x; else if (x.trim()) a.push(x); return a; }, []);
-    let i = 0; const v = dvVoice(), id = DV.id; DV.sayOk = ok;
-    const next = () => {
-      clearTimeout(DV && DV.dog);
-      if (dvOff(id) || i >= parts.length) return ok();
-      const t = parts[i++], u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; if (v) u.voice = v; u.rate = DV.rate;
-      let done = false; const fin = () => { if (done) return; done = true; next(); };
-      u.onend = fin; u.onerror = fin; DV.dog = setTimeout(fin, Math.max(4000, t.length * 380 / DV.rate + 1500));
+    let i = 0; const id = DV.id, tk = DV.tk = (DV.tk || 0) + 1, T = window.PinganTTS || { fix() { } }; DV.sayOk = ok;
+    const off = () => dvOff(id) || DV.tk !== tk;
+    // 念一段：選的語音失敗就改用系統預設語音重念；3 秒沒出聲就顯示「重新念／改用看的」；改用看的時按閱讀速度往下走，流程不會卡住
+    const say = (t, plain) => {
+      let done = false; const fin = () => { if (done) return; done = true; next(); }, dog = ms => { clearTimeout(DV.dog); DV.dog = setTimeout(fin, ms); };
+      const full = Math.max(4000, t.length * 380 / DV.rate + 1500), read = Math.max(2500, t.length * 130);
+      clearTimeout(DV.chk); DV.re = () => { if (off()) return; done = true; DV.plain = true; say(t, true); }; DV.look = () => { if (!off() && !done) dog(read); };
+      if (DV.mute) return dog(read);
+      const v = plain || DV.plain ? null : dvVoice(), u = DV.u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; if (v) u.voice = v; u.rate = DV.rate;
+      u.onstart = () => { if (off() || done) return; DV.heard = true; T.fix(false); dog(full); };
+      u.onend = () => { if (done || off()) return; fin(); };
+      u.onerror = e => {
+        if (done || off()) return; const er = e && e.error; if (er === 'interrupted' || er === 'canceled') return fin();
+        if (v) { done = true; DV.plain = true; return say(t, true); }
+        T.fix(true, er); dog(read);
+      };
+      dog(full); if (!DV.heard) DV.chk = setTimeout(() => { if (!off() && !done && !DV.heard && !DV.mute) T.fix(true, 'nostart'); }, 3000);
       speechSynthesis.resume(); speechSynthesis.speak(u);
     };
+    const next = () => { clearTimeout(DV && DV.dog); if (off() || i >= parts.length) return ok(); say(parts[i++]); };
     setTimeout(next, busy ? 200 : 30);
   });
+}
+function dvTtsTap(k) {
+  if (!DV) return; if (window.PinganTTS) PinganTTS.fix(false);
+  if (k === 'fine') { DV.heard = true; return; }
+  if (k === 'mute') { DV.mute = true; clearTimeout(DV.chk); try { speechSynthesis.cancel(); } catch (e) { } if (DV.look) DV.look(); return; }
+  DV.heard = false; const re = DV.re; if (!re) return; const busy = speechSynthesis.speaking || speechSynthesis.pending; if (busy) speechSynthesis.cancel(); if (busy) setTimeout(re, 200); else re();
 }
 // 收音一次：回傳辨識文字（沒聽到回傳 ''）
 function dvHear(ms) {
@@ -2108,9 +2126,10 @@ function driveHome() {
   <div class="row"><button class="btn pri" onclick="driveStart()" ${left ? '' : 'disabled'}>▶ 開始</button><button class="btn" onclick="dvTest()">🔊 測試聲音</button>${left ? '' : '<button class="btn yel" onclick="dvUnlock()">今天額度用完：贊助解鎖</button>'}</div>
   <p id="dvtest" style="font-size:14px"></p><div class="row"><button class="btn" onclick="stuReport('drive')">📊 本週學習報告</button></div>
   <p style="font-size:13px;color:var(--mute)">語音指令：「再念一次」（重聽題目）「等一下」（多給時間想）「不知道」「結束練習」。車用藍牙建議設為媒體音訊；第一次使用請允許麥克風。</p></div>` + foot();
+  if (window.PinganTTS && !PinganTTS.ok) PinganTTS.none('#dvtest');
   window.scrollTo(0, 0); dvGc('drive-open', '行車模式頁');
 }
-function dvTest() { dvUnlockTts(); const u = new SpeechSynthesisUtterance('聲音測試，聽得到就可以開始練習。'); u.lang = 'zh-TW'; const v = dvVoice(); if (v) u.voice = v; u.rate = +$('#dvR').value; setTimeout(() => speechSynthesis.speak(u), 150); $('#dvtest').textContent = v ? '🔊 播放中…聽不到請調高媒體音量。' : '⚠️ 找不到中文語音：請到手機設定的「文字轉語音」下載中文（台灣）。'; dvGc('drive-tts-test', '行車模式測試聲音'); }
+function dvTest() { if (window.PinganTTS && !PinganTTS.ok) return PinganTTS.stop('#dvtest'); dvUnlockTts(); const u = new SpeechSynthesisUtterance('聲音測試，聽得到就可以開始練習。'); u.lang = 'zh-TW'; const v = dvVoice(); if (v) u.voice = v; u.rate = +$('#dvR').value; let on = false; u.onstart = () => { on = true; }; u.onend = u.onerror = e => { if (e && e.type === 'end') on = true; }; setTimeout(() => speechSynthesis.speak(u), 150); setTimeout(() => { const m = $('#dvtest'); if (!on && m && window.PinganTTS) m.innerHTML = '🔇 手機沒有念出聲音，請依序檢查：' + PinganTTS.help(); }, 3500); $('#dvtest').textContent = v ? '🔊 播放中…聽不到請調高媒體音量。' : '⚠️ 找不到中文語音：請到手機設定的「文字轉語音」下載中文（台灣）。'; dvGc('drive-tts-test', '行車模式測試聲音'); }
 // —— 行車模式：我的錯題重聽（答錯自動記下，連續答對 2 次移除；重聽為贊助者專屬）——
 const dvIsPro = () => typeof dvPro === 'function' ? dvPro() : isPro();
 const dvWK = () => (typeof DV_P !== 'undefined' ? DV_P : 'oshb') + '_dvwrong';
@@ -2167,6 +2186,7 @@ function stuReport(back) {
 }
 function stuUnlock() { if (typeof dvGoUnlock === 'function') return dvGoUnlock(); unlockView('贊助解鎖後可看完整每週學習報告，認真工作模式不限題數、錯題優先、更多偽裝樣式。'); }
 async function driveStart() {
+  if (window.PinganTTS && !PinganTTS.ok) return PinganTTS.stop('#dvtest'); // 沒有朗讀功能：說明並引導用 Chrome 開啟
   const set = (document.querySelector('input[name=set]:checked') || {}).value || 'con', how = (document.querySelector('input[name=how]:checked') || {}).value || 'ans', r = +$('#dvR').value, w = +($('#dvW') || {}).value || 15;
   if (set === 'wrong' && !dvIsPro()) return dvGoUnlock();
   if (set === 'wrong' && !dvWN()) { alert('目前沒有錯題。先用其他題目練習，答錯的題目會自動記下。'); return; }
@@ -2175,7 +2195,7 @@ async function driveStart() {
   DV = { id: Date.now(), set, how: VSR && set !== 'calc' ? how : 'listen', rate: r, wait: w, list: set === 'wrong' ? dvWrongItems() : dvItems(set), i: 0, ok: 0, n: 0, wrong: [], stop: false };
   try { const D0 = DV; navigator.wakeLock.request('screen').then(l => { if (DV === D0) D0.lock = l; else l.release(); }).catch(() => { }); } catch (e) { }
   const tu = $('#tutor'); if (tu) tu.style.display = 'none';
-  $('#app').innerHTML = `<div class="panel dvbox"><div class="badges"><span class="bd lv" id="dvno">準備中</span><span class="bd" id="dvsc"></span></div><div class="dvst" id="dvst">準備中…</div><div class="stem" id="dvq"></div><div id="dvopt"></div><div class="dvans" id="dvans"></div><div id="dvex"></div>
+  $('#app').innerHTML = `<div class="panel dvbox"><div class="badges"><span class="bd lv" id="dvno">開始</span><span class="bd" id="dvsc"></span></div><div class="dvst" id="dvst">🔊 念作答說明</div><div class="stem" id="dvq"></div><div id="dvopt"></div><div class="dvans" id="dvans"></div><div id="dvex"></div>
   <div class="row"><button class="btn" onclick="dvSkip()">⏭ 下一題</button><button class="btn" onclick="dvPause()" id="dvpz">⏸ 暫停</button><button class="btn ghost" onclick="driveEnd(true)">⏹ 結束</button></div></div>`;
   window.scrollTo(0, 0);
   dvGc('drive-start', '行車模式開始 ' + set + '-' + DV.how);
@@ -2229,7 +2249,7 @@ async function dvReveal(it, ok, id) {
   await dvSay((ok ? '答對了。' : ok === false ? '答錯了，答案是' + ans + '。' : '答案是' + ans + '。') + (it.ex ? dvStrip(it.ex) : ''));
 }
 function esc0(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
-function dvSkip() { if (!DV) return; DV.skip = true; try { speechSynthesis.cancel(); } catch (e) { } if (DV.rec) DV.rec.end(); if (DV.sayOk) DV.sayOk(); }
+function dvSkip() { if (!DV) return; DV.skip = true; DV.tk = (DV.tk || 0) + 1; clearTimeout(DV.dog); clearTimeout(DV.chk); try { speechSynthesis.cancel(); } catch (e) { } if (DV.rec) DV.rec.end(); if (DV.sayOk) DV.sayOk(); }
 function dvPause() { if (!DV) return; DV.pause = !DV.pause; $('#dvpz').textContent = DV.pause ? '▶ 繼續' : '⏸ 暫停'; if (DV.pause) { dvSkip(); DV.i--; dvUi('⏸ 已暫停'); } }
 function dvStop() { if (!DV) return; DV.stop = true; try { speechSynthesis.cancel(); } catch (e) { } if (DV.rec) DV.rec.end(); try { DV.lock && DV.lock.release(); } catch (e) { } const tu = $('#tutor'); if (tu) tu.style.display = ''; }
 function driveEnd(early, quota) {
