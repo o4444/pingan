@@ -6,7 +6,7 @@
 """
 import glob, json, os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-V = 7  # tutor/ 下新檔案的版本號，改了 site.js／lib.js／pool 就加 1
+V = 8  # tutor/ 下新檔案的版本號，改了 site.js／lib.js／pool 就加 1
 BUILD = dict(ink='#4a2c12', hi='#ffb020', hi2='#fff4dc'); QC = dict(ink='#1f3a5f', hi='#6cc5ff', hi2='#e6f5ff')
 FIRE = dict(ink='#5c1414', hi='#ff9a6c', hi2='#fff0ea'); AUDIT = dict(ink='#2b2a5a', hi='#b9a7ff', hi2='#f1edff')
 U = dict(bl=['bl', '📜', '營建法規'], pc=['pc', '📑', '採購與契約'], tr=['tr', '🏛️', '建築技術規則'], dw=['dw', '📐', '圖說與測量'], gt=['gt', '⛏️', '土方與基礎'], rc=['rc', '🧱', '混凝土・鋼筋・模板'],
@@ -69,9 +69,9 @@ SITES = [
   links=[WDA, NLMA, ['建築物室內裝修管理辦法', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0070148', '全文'], LAW], foot=FT + '「共同科目」為技能檢定中心公告題庫。正式考試範圍請以<a href="https://www.wdasec.gov.tw/" target="_blank" rel="noopener">技能檢定中心</a>公告為準，法規以全國法規資料庫現行條文為準。'),
  dict(key='smr', name='營造業工地主任', tag='營造業工地主任', short='工地主任', icon='👷', badge='國土管理署評定考試', og=['營造業工地主任', '法規・契約・施工・職安・應變', '220 小時訓練後的評定考試陪你練'], c=BUILD,
   units=['bl', 'pc', 'gm', 'sf', 'sc', 'qs', 'dw', 'gt', 'rc', 'st', 'el', 'hv'], calc=[C1, C2], tools=['rebar', 'conc', 'evm'],
-  mock=mk(50, 90, dict(zc=3, zd=3, ze=3, zf=3, za=3, zb=3, zg=3, zh=3, zi=2, zj=2, zk=2, zl=2, bl=2, pc=2, gm=2, sf=2, sc=2, qs=2, dw=1, gt=1, rc=1, st=1, k1=1, k2=1), '評定考試分兩類科，每一類科 50 題、60 分及格，不能互相平均。完整模擬考是兩類科混合出題；要照正式考法，請選上面的官方原卷，一次考一個類科。'),
-  exam=ex('工地主任<br>評定', '評定考試分兩類科，各 60 分及格，不能用平均抵補。本站以官方原題為主、加上同範圍的自編題估分，比重是估計。', [('第一類科', 60, dict(zc=18, ze=14, za=12, zg=10, zi=9, zk=9, gt=8, sf=7, sc=7, k1=6)), ('第二類科', 60, dict(zd=18, zf=14, zb=12, zh=10, zj=9, zl=9, bl=8, pc=7, rc=5, gm=4, el=2, hv=2))]),
-  links=[NLMA, SAFE, PCC, LAW], foot='題目分兩種：標示「官方原題」的是國土管理署 114、115 年評定考試試題，答案用官方公告（更正）版、解析為本站自編；其他是作者自編練習題。' + '評定考試、訓練時數與執業證規定請以<a href="https://www.nlma.gov.tw/" target="_blank" rel="noopener">內政部國土管理署</a>公告為準。'),
+  mock=mk(50, 90, dict(zc=3, zd=3, ze=2, zf=2, za=2, zb=2, zg=2, zh=2, zi=2, zj=2, zk=2, zl=2, zm=1, zn=1, zo=1, zp=1, zq=1, zr=1, bl=2, pc=2, gm=2, sf=2, sc=2, qs=2, dw=1, gt=1, rc=1, st=1, k1=1, k2=1), '評定考試分兩類科，每一類科 50 題、60 分及格，不能互相平均。完整模擬考是兩類科混合出題；要照正式考法，請選上面的官方原卷，一次考一個類科。'),
+  exam=ex('工地主任<br>評定', '評定考試分兩類科，各 60 分及格，不能用平均抵補。本站以官方原題為主、加上同範圍的自編題估分，比重是估計。', [('第一類科', 60, dict(zc=15, ze=12, za=10, zg=9, zi=8, zk=8, zm=5, zo=5, zq=4, gt=7, sf=6, sc=6, k1=5)), ('第二類科', 60, dict(zd=15, zf=12, zb=10, zh=9, zj=8, zl=8, zn=5, zp=5, zr=4, bl=7, pc=6, rc=4, gm=3, el=2, hv=2))]),
+  links=[NLMA, SAFE, PCC, LAW], foot='題目分兩種：標示「官方原題」的是國土管理署 113～115 年評定考試試題，答案用官方公告（更正）版、解析為本站自編；其他是作者自編練習題。' + '評定考試、訓練時數與執業證規定請以<a href="https://www.nlma.gov.tw/" target="_blank" rel="noopener">內政部國土管理署</a>公告為準。'),
  dict(key='qcc', name='公共工程品管人員（土木建築）', tag='公共工程品管・土木', short='品管土木', icon='📐', badge='工程會品管訓練', og=['公共工程品管人員', '土木建築｜三級品管・統計・材料試驗', '品管班結訓測驗陪你練'], c=QC,
   units=['qs', 'qt', 'pc', 'gt', 'rc', 'st', 'hv', 'sf'], calc=[['k4', '📈', '品管統計計算', ['sd', 'cv', 'cp', 'cpk', 'ucl', 'fcr']], ['k5', '🧪', '材料試驗與進度', ['fc', 'wc', 'compact', 'rebar', 'evm']]], tools=['cpk', 'evm', 'conc'],
   mock=mk(50, 45, dict(qs=13, qt=7, pc=6, gt=4, rc=7, st=4, hv=2, sf=4, k4=2, k5=1), '結訓測驗為 100 題選擇題、90 分鐘；本站一回 50 題、45 分鐘，節奏相同。'),
@@ -125,7 +125,10 @@ BANKS = dict(
        ('smr1151', '內政部國土管理署 115 年度第一次工地主任評定考試', dict(za=('🏛️', '115 年第 1 次｜第一類科', '115 年第 1 次 第一類科'), zb=('🏛️', '115 年第 1 次｜第二類科', '115 年第 1 次 第二類科'))),
        ('smr1143', '內政部國土管理署 114 年度第三次工地主任評定考試', dict(zg=('📜', '114 年第 3 次｜第一類科', '114 年第 3 次 第一類科'), zh=('📜', '114 年第 3 次｜第二類科', '114 年第 3 次 第二類科')), '📜 114 年試題'),
        ('smr1142', '內政部國土管理署 114 年度第二次工地主任評定考試', dict(zi=('📜', '114 年第 2 次｜第一類科', '114 年第 2 次 第一類科'), zj=('📜', '114 年第 2 次｜第二類科', '114 年第 2 次 第二類科')), '📜 114 年試題'),
-       ('smr1141', '內政部國土管理署 114 年度第一次工地主任評定考試', dict(zk=('📜', '114 年第 1 次｜第一類科', '114 年第 1 次 第一類科'), zl=('📜', '114 年第 1 次｜第二類科', '114 年第 1 次 第二類科')), '📜 114 年試題')])
+       ('smr1141', '內政部國土管理署 114 年度第一次工地主任評定考試', dict(zk=('📜', '114 年第 1 次｜第一類科', '114 年第 1 次 第一類科'), zl=('📜', '114 年第 1 次｜第二類科', '114 年第 1 次 第二類科')), '📜 114 年試題'),
+       ('smr1133', '內政部國土管理署 113 年度第三次工地主任評定考試', dict(zm=('📜', '113 年第 3 次｜第一類科', '113 年第 3 次 第一類科'), zn=('📜', '113 年第 3 次｜第二類科', '113 年第 3 次 第二類科')), '📜 113 年試題'),
+       ('smr1132', '內政部國土管理署 113 年度第二次工地主任評定考試', dict(zo=('📜', '113 年第 2 次｜第一類科', '113 年第 2 次 第一類科'), zp=('📜', '113 年第 2 次｜第二類科', '113 年第 2 次 第二類科')), '📜 113 年試題'),
+       ('smr1131', '內政部國土管理署 113 年度第一次工地主任評定考試', dict(zq=('📜', '113 年第 1 次｜第一類科', '113 年第 1 次 第一類科'), zr=('📜', '113 年第 1 次｜第二類科', '113 年第 1 次 第二類科')), '📜 113 年試題')])
 
 def bank(key):
     out = []
@@ -144,7 +147,7 @@ POOLS = dict(build='bl pc tr dw gt rc st sc sf gm rn mt'.split(), qc='qs qt el h
 WORK = {BUILD['ink']: W_BUILD, QC['ink']: W_QC, FIRE['ink']: W_FIRE, AUDIT['ink']: W_AUDIT}
 NOTE = {1: '專業科目為作者自編練習題；共同科目為技能檢定中心公告題庫。', 0: '作者自編練習題，不是官方題庫。',
   'fse': '標示「官方原題」的是考選部 114、115 年試題與更正後答案；其他為作者自編練習題。', 'fsp': '標示「官方原題」的是考選部 114、115 年試題與更正後答案；其他為作者自編練習題。',
-  'smr': '標示「官方原題」的是國土管理署 114、115 年評定考試試題與公告答案；其他為作者自編練習題。'}
+  'smr': '標示「官方原題」的是國土管理署 113～115 年評定考試試題與公告答案；其他為作者自編練習題。'}
 
 # 申論題：站 → (原稿開頭, 本站的卷別, 延伸練習的卷別)；P＝設備師（高考）、S＝設備士（普考）。原稿檔名＝開頭＋年度＋_a、_b…，年度新的排前面
 ESSAY = dict(fse=('essay_fire', ['S'], []), fsp=('essay_fire', ['P'], ['S']))
@@ -193,7 +196,7 @@ def essay_js(papers):
 
 def page(s, tail):
     c, k = s['c'], s['key']; url = f'https://o4444.github.io/pingan/{k}/'
-    yr = '114、115 年' if k in ('fse', 'fsp') else '114、115 年共六次'
+    yr = '114、115 年' if k in ('fse', 'fsp') else '113～115 年共九次'
     desc = f"{s['name']}免費陪考網頁：{f'收錄 {yr}官方試題與原卷模擬考；' if k in BANKS else ''}{s['og'][1]}。{'申論題附參考答案、評分要點與 AI 批改；' if k in ESSAY else ''}觀念題、法規數字速記表、隨機計算題、模擬考、行車模式，答錯會告訴你錯在哪。"
     site = dict(key=k, name=s['name'], intro=f'收錄 {yr}官方試題，也能整份照原卷作答。' if k in BANKS else '', units=[U[x] for x in s['units']], calc=s['calc'], tools=s['tools'], **({'essay': s['essay']} if 'essay' in s else {}), common=s.get('common', 0), mock=s['mock'], links=s['links'], foot=s['foot'])
     pools = [p for p, us in POOLS.items() if any(x in us for x in s['units'])]
