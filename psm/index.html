@@ -1779,19 +1779,19 @@ $('#raMx').innerHTML='<tr><th>S＼P</th><th>5</th><th>4</th><th>3</th><th>2</th>
 nvR();
 
 /* ===== 事故案例 ===== */
-/* 事故影片：[YouTube 代碼, 標題, 頻道, 用哪張畫面（空＝封面；1～3＝影片中的畫面）, 補充, 是否為類似事故]。用 YouTube 官方封面與內嵌播放，不下載、不轉存；2026-12-23 逐部確認可內嵌、內容與案例相符 */
+/* 事故影片：[YouTube 代碼, 標題, 頻道, 用哪張畫面（空＝封面；1～3＝影片中的畫面）, 補充, 是否為類似事故, 只能到 YouTube 看]。用 YouTube 官方封面與內嵌播放，不下載、不轉存。2026-12-23 在正式網址逐部測過；台視（TTV）擋外站播放，所以標 1、點了開 YouTube。加新影片要在 github.io 上實際測，oEmbed 查不出這種限制 */
 const VD={c1:[['CGlPp3e5jZQ','還原高雄氣爆關鍵 193 分鐘','公共電視－我們的島'],['an085aQM0Fg','空拍：炸開的馬路','三立新聞網']],
 c2:[['40HWjWvYVLA','六輕濃煙竄天際','非凡電視'],['qaMmzqnxom8','驚爆六輕：石化安全誰來把關','公共電視－我們的島']],
-c3:[['3sALf-elnP0','爆炸瞬間的畫面','台視新聞'],['E1yzV8Kf178','縣府公布工廠的三大違失','公視新聞網']],
+c3:[['Ga5JbBIrviU','進入火場後爆炸，4 名消防員殉職','公視新聞網'],['3sALf-elnP0','爆炸瞬間的畫面','台視新聞','','',0,1],['E1yzV8Kf178','縣府公布工廠的三大違失','公視新聞網']],
 c4:[['1v8fikv55Bk','新埔化纖廠氣爆現場','中央社']],
-c5:[['FdavCCTU9ak','台中粉塵爆炸，濃煙竄上天空','TVBS 新聞','','勞檢災例沒有寫公司名稱。日期、地點、事故類型都相同，應該是同一件。']],
+c5:[['FdavCCTU9ak','台中粉塵爆炸，濃煙竄上天空','TVBS 選新聞','','勞檢災例沒有寫公司名稱。日期、地點、事故類型都相同，應該是同一件。']],
 c6:[['y65jR6y6drU','烈焰的指引：敬鵬大火','公共電視－我們的島']],
 c7:[['GHZtvjlrsCc','煉油廠清晨爆炸，百名消防員滅火','原視新聞']],
 c8:[['4--mTJJIFmY','事故後的空拍畫面（英文）','美國 KHOU 11 電視台']],
 c9:[['ZwCN9Qi_ndM','瓦斯行氣爆，鋼瓶噴飛','TVBS 新聞','','找不到花蓮這件的新聞影片。這是 2024 年桃園平鎮一家瓦斯行的類似事故。',1]],
 c10:[['M_1xcDlOT6E','廢水槽底部硫化氫約 150 ppm','民視新聞網',3]],
 c11:[['Ot9I2Y4c30k','6 人受困地下儲槽','公視新聞網','','新聞說的一氧化碳是當天初判，後來勞檢災例寫的是疑似硫化氫。']],
-c12:[['Wbu0p-nA-tM','深夜火警，傳出爆炸聲','台視新聞'],['VexH9d-tEAs','爆炸大火，居民驚恐難眠','TVBS 新聞']],
+c12:[['VexH9d-tEAs','爆炸大火，居民驚恐難眠','TVBS 新聞'],['Wbu0p-nA-tM','深夜火警，傳出爆炸聲','台視新聞','','',0,1]],
 c13:[['zWkcuR0adeI','動火的危險（英文動畫）','美國化學安全委員會 USCSB','','找不到這件的新聞影片。這是美國官方做的動火教學動畫。',1]],
 c14:[['PqskpvPejeU','槽頂焊接爆炸，3D 動畫還原（英文）','美國化學安全委員會 USCSB']],
 c15:[['QiILbGbk8Qk','管線破裂到起火，3D 動畫還原（英文）','美國化學安全委員會 USCSB']]};
@@ -1801,13 +1801,13 @@ const VGN={c1:'2014 高雄氣爆',c2:'2019 台化麥寮氣爆',c3:'2023 屏東�
 const vdU=(v,q)=>`https://i.ytimg.com/vi/${v[0]}/${v[3]?q.replace('default','')+v[3]:q}.jpg`,vdI=(v,q,a='')=>`<img class="vdi" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="${esc(a)}" src="${vdU(v,q)}"${q==='maxresdefault'?` data-hq="${vdU(v,'hqdefault')}"`:''}>`;
 const vdM=(k,i)=>{const v=VD[k][i];return`<button class="vdb" type="button" data-vp="${k}.${i}" aria-label="播放影片：${esc(v[1])}">${vdI(v,'maxresdefault')}</button><p class="vdt"><b>${esc(v[1])}</b>　<span class="mute">影片：${esc(v[2])}</span>　<a href="https://www.youtube.com/watch?v=${v[0]}" target="_blank" rel="noopener">在 YouTube 看 ↗</a>${v[4]?`<br><span class="sm mute">💡 ${esc(v[4])}</span>`:''}</p>`};
 /* one＝只放第一部 */
-const vdH=(k,one)=>VD[k]?`<div class="vd" data-vk="${k}"><div class="vdm">${vdM(k,0)}</div>${!one&&VD[k].length>1?`<div class="vds">${VD[k].slice(1).map((v,i)=>`<button type="button" data-vs="${k}.${i+1}">${vdI(v,'mqdefault')}<span>▶ ${esc(v[1])}<br><small class="mute">${esc(v[2])}</small></span></button>`).join('')}</div>`:''}</div>`:'';
+const vdH=(k,one)=>VD[k]?`<div class="vd" data-vk="${k}"><div class="vdm">${vdM(k,0)}</div>${!one&&VD[k].length>1?`<div class="vds">${VD[k].slice(1).map((v,i)=>`<button type="button" data-vs="${k}.${i+1}">${vdI(v,'mqdefault')}<span>▶ ${esc(v[1])}<br><small class="mute">${esc(v[2])}${v[6]?'，到 YouTube 看 ↗':''}</small></span></button>`).join('')}</div>`:''}</div>`:'';
 const fbH=k=>(FBV[k]||[]).map(x=>`<a class="btn" href="https://www.facebook.com/reel/${x[1]}/" target="_blank" rel="noopener" data-fb="${k}">📱 粉專短片：${esc(x[0])}</a>`).join('');
 /* 大圖沒有就換小圖；都載不到就只留播放鈕，點了到 YouTube */
 document.addEventListener('load',e=>{const t=e.target;if(t.classList&&t.classList.contains('vdi')&&t.dataset.hq&&t.naturalWidth<=120){t.src=t.dataset.hq;delete t.dataset.hq}},true);
 document.addEventListener('error',e=>{const t=e.target;if(!t.classList||!t.classList.contains('vdi'))return;if(t.dataset.hq){t.src=t.dataset.hq;delete t.dataset.hq}else{const v=t.closest('.vd');if(v&&t.closest('.vdb'))v.classList.add('nop');else t.style.visibility='hidden'}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-vp],[data-vs],[data-cg],[data-fb]');if(!b)return;const d=b.dataset;if(d.fb){qzEv('fb-'+d.fb,'看粉專短片');return}if(d.cg){tab('cases',d.cg);return}
-const [k,i]=(d.vp||d.vs).split('.'),v=VD[k][i],w=b.closest('.vd');qzEv('video-'+k,'播放事故影片');if(w.classList.contains('nop')){window.open('https://www.youtube.com/watch?v='+v[0],'_blank','noopener');return}
+const [k,i]=(d.vp||d.vs).split('.'),v=VD[k][i],w=b.closest('.vd');qzEv('video-'+k,'播放事故影片');if(v[6]||w.classList.contains('nop')){window.open('https://www.youtube.com/watch?v='+v[0],'_blank','noopener');return}
 if(d.vs)w.querySelector('.vdm').innerHTML=vdM(k,i);const o=w.querySelector('.vdb'),f=document.createElement('iframe');f.src=`https://www.youtube-nocookie.com/embed/${v[0]}?autoplay=1&rel=0&playsinline=1`;f.title=v[1];f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';(o||w.querySelector('iframe')).replaceWith(f);f.focus()});
 $('#clist').innerHTML=C.map(c=>`<div class="card case" id="${c.id}"><h3 style="margin-top:0">${esc(c.t)}</h3><p class="sm mute" style="margin:0">${c.d}｜${esc(c.x)}　<span class="st">${esc(c.st)}</span></p>${vdH(c.id)}<p>${esc(c.s)}</p><div class="grid2"><div class="box"><b>直接原因</b><p class="sm" style="margin:4px 0 0">${esc(c.dc)}</p></div><div class="box"><b>根本原因（管理面）</b><p class="sm" style="margin:4px 0 0">${esc(c.rc)}</p></div></div><p class="sm" style="margin:10px 0 4px"><b>對應 PSM 要素：</b>${c.e.map(x=>`<span class="pill">${x}</span>`).join('')}</p><p class="sm" style="margin:4px 0">${c.li||'⚖️'} ${esc(c.l)}</p><p class="sm" style="margin:4px 0">相關製程：${P.filter(p=>p.cs===c.id||(c.pp||[]).includes(p.id)).map(p=>`<a href="#p-${p.id}">${p.i} ${p.n}</a>`).join('、')||'—'}</p><div class="row sm">${c.src.map(s=>`<a class="btn" href="${s[1]}" target="_blank" rel="noopener">📄 ${esc(s[0])}</a>`).join('')}<a class="btn" href="${yt(c.v)}" target="_blank" rel="noopener">🔎 更多影片</a>${fbH(c.id)}<button class="btn" type="button" data-cl="${c.id}">🔗 複製這件的連結</button></div></div>`).join('');
 $('#cgal').innerHTML=C.map(c=>`<button type="button" data-cg="${c.id}"><i>${vdI(VD[c.id][0],'mqdefault')}${VD[c.id][0][5]?'<em>類似事故畫面</em>':''}</i><b>${VGN[c.id]}</b><small>${esc(c.x.split('；')[0].split('（')[0])}</small></button>`).join('');
@@ -2027,7 +2027,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');i
 $('#theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);r.dataset.theme=d?'light':'dark';LS('pingan-theme',r.dataset.theme)};
 {const t=LS('pingan-theme');if(t)document.documentElement.dataset.theme=t}
 list();psiR();judge();
-const h0=location.hash.slice(1);if(h0.startsWith('p-')){sel(h0.slice(2))}else if(h0.startsWith('q=')&&qzQ(h0.slice(2))){sel('batch');tab('quiz');try{history.replaceState(null,'','#'+h0)}catch(e){}QZ={q:[qzQ(h0.slice(2))],i:0,s:0,w:[],done:false,one:true};qzDraw();qzEv('q-in','朋友分享題目進站')}else if(/^case=c\d+$/.test(h0)&&VD[h0.slice(5)]){sel('batch');tab('cases',h0.slice(5));addEventListener('load',()=>setTimeout(()=>$('#'+h0.slice(5)).scrollIntoView(),500));try{history.replaceState(null,'','#'+h0)}catch(e){}}else if(/^quiz=\w+$/.test(h0)){qzSet(h0.slice(5));sel('batch');tab('quiz');try{history.replaceState(null,'','#'+h0)}catch(e){}}else{sel('batch');tab(h0||'proc');if(TABS.includes(h0)||SUB[h0])try{history.replaceState(null,'','#'+h0)}catch(e){}}
+const h0=location.hash.slice(1);if(h0.startsWith('p-')){sel(h0.slice(2))}else if(h0.startsWith('q=')&&qzQ(h0.slice(2))){sel('batch');tab('quiz');try{history.replaceState(null,'','#'+h0)}catch(e){}QZ={q:[qzQ(h0.slice(2))],i:0,s:0,w:[],done:false,one:true};qzDraw();qzEv('q-in','朋友分享題目進站')}else if(/^case=c\d+$/.test(h0)&&VD[h0.slice(5)]){sel('batch');tab('cases');const j=()=>$('#'+h0.slice(5)).scrollIntoView();j();addEventListener('load',()=>{j();setTimeout(j,700)});try{history.replaceState(null,'','#'+h0)}catch(e){}}else if(/^quiz=\w+$/.test(h0)){qzSet(h0.slice(5));sel('batch');tab('quiz');try{history.replaceState(null,'','#'+h0)}catch(e){}}else{sel('batch');tab(h0||'proc');if(TABS.includes(h0)||SUB[h0])try{history.replaceState(null,'','#'+h0)}catch(e){}}
 window.__T={VD,FBV,VGN,vdH,QB,QX,QMD,qzMake,qzSet,QZ:()=>QZ,C,miTh,miSt,miAM,miNew,miIc,miPr,miRw,miCk,MIT,MIP,MI:()=>MI,hwG,hwRs,hwTm,hwPr,hwNew,HW:()=>HW,evK,EVG,EVF,SUB,irRp,irCk,irRs,irPr,irHi,irW,irNew,IR:()=>IR,mcJd,mcDl,psIt,psRs,mcPm,mcPp,mcNew,MC:()=>MC,wD,FT,ftSets,ftProb,ftEv,ftParse,ftOut,ftSvg,ftPrt,ftOn:()=>ftOn,N21J,ntTxt,raG,RAD,raHtml,setRa:x=>{raC=x;raR()},qzQ,qzCode,qzCard,LO,WI,FM,L,AU,sel,GM,P,setDev:v=>{dev=v;setDev()},tab};
 }
 </script>
