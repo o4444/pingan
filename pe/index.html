@@ -10799,7 +10799,7 @@ function slGo() {
   const ld = src => new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   if (typeof sleepHome === 'function' && window.SL_STORIES) return sleepHome();
   $('#app').innerHTML = '<div class="panel">載入中…</div>';
-  (typeof sleepHome === 'function' ? Promise.resolve() : ld('sleep.js?v=1')).then(() => window.SL_STORIES ? 0 : ld('stories.js?v=2')).then(() => {
+  (typeof sleepHome === 'function' ? Promise.resolve() : ld('sleep.js?v=2')).then(() => window.SL_STORIES ? 0 : ld('stories.js?v=2')).then(() => {
     if (!setNav.__sl) { const o = setNav; window.setNav = function (v) { if (v !== 'sleep' && typeof slStop === 'function') slStop(); return o.apply(this, arguments); }; window.setNav.__sl = 1; }
     sleepHome();
   }).catch(() => { $('#app').innerHTML = '<div class="panel">故事載入失敗，請檢查網路後再試一次。</div>'; });

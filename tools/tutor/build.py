@@ -228,7 +228,7 @@ const SITE = {json.dumps(site, ensure_ascii=False)};</script>
 <script src="../tutor/stat.js?v=1"></script>
 <script src="../tutor/work.js?v=1"></script>
 <script src="../tutor/social.js?v=1"></script>
-<script src="../tutor/core.js?v=4"></script>
+<script src="../tutor/core.js?v=5"></script>
 <script>TT.init({{
   P: SITE.key, name: SITE.name, note: '{NOTE.get(s['key']) or NOTE[s.get('common', 0)]}',
   bank: () => SITE.units.filter(([k]) => UNITS[k]).map(([k]) => [k, 'c_' + k, CB[k]]), src: (q) => (q.isCon ? q.stem : null),

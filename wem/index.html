@@ -168,7 +168,7 @@ main{padding-bottom:250px}
 </head>
 <body>
 <header><div class="hwrap"><div class="logo" onclick="go('home')">🔬 <b class="brand">陪考小家教</b> <span class="tag">作業環境監測乙級</span></div>
-<nav><button data-v="home" onclick="go('home')">練習</button><button data-v="mock" onclick="startMock()">模擬考</button><button data-v="drive" onclick="driveHome();dvGc('nav-drive','導覽列行車模式')">🚗 行車</button><button data-v="work" onclick="wkHome();dvGc('nav-work','導覽列認真工作')">💼 認真工作</button><button data-v="shuke" onclick="go('shuke')">術科</button><button data-v="tools" onclick="go('tools')">計算工具</button><button data-v="rec" onclick="go('rec')">學習紀錄</button></nav></div><div class="stripe"></div></header>
+<nav><button data-v="home" onclick="go('home')">練習</button><button data-v="mock" onclick="startMock()">模擬考</button><button data-v="drive" onclick="driveHome();dvGc('nav-drive','導覽列行車模式')">🚗 行車</button><button data-v="work" onclick="wkHome();dvGc('nav-work','導覽列認真工作')">💼 認真工作</button><button data-v="sleep" onclick="TT.sleep();dvGc('nav-sleep','導覽列睡前故事')">🌙 睡前</button><button data-v="shuke" onclick="go('shuke')">術科</button><button data-v="tools" onclick="go('tools')">計算工具</button><button data-v="rec" onclick="go('rec')">學習紀錄</button></nav></div><div class="stripe"></div></header>
 <main id="app"></main>
 <!--SERIES-START-->
 <!--SERIES-END-->
@@ -1910,7 +1910,7 @@ home();
 <script src="../tutor/stat.js?v=1"></script>
 <script src="../tutor/work.js?v=1"></script>
 <script src="../tutor/social.js?v=1"></script>
-<script src="../tutor/core.js?v=4"></script>
+<script src="../tutor/core.js?v=5"></script>
 <script>/* 共用模組設定（說明見 tutor/core.js） */
 TT.init({
   P: 'wem', name: '作業環境監測乙級',
@@ -1925,6 +1925,7 @@ TT.init({
     pool: [['採樣泵流率校正', '採樣前後皆已校正', '採樣後流率偏低，安排重測'], ['採樣介質', '包裝完整、在有效期內', '一批接近效期，優先使用'], ['現場空白樣本', '已準備並編號', '漏編號，已補登'], ['樣本標籤', '編號與紀錄表一致', '一個標籤模糊，已重貼'], ['樣本保存運送', '冷藏箱溫度正常', '冰寶不足，已補充'], ['噪音計校正', '使用前後校正完成', '電池電力不足，已更換'], ['噪音劑量計配戴', '麥克風位置正確', '夾具鬆脫，已重新固定'], ['溫濕度紀錄', '已登錄', '漏填下午數據，已補'], ['濕球溫度計', '紗布潔淨、水量足夠', '紗布髒污，已更換'], ['黑球溫度計', '架設高度正確', '支架不穩，已調整'], ['作業時間紀錄', '與現場訪談一致', '一人輪班時間待確認'], ['監測點平面圖', '已更新', '新增機台未標示，修圖中'], ['受測人員說明', '已說明並簽名', '一人請假，改期補測'], ['儀器校正報告', '在有效期內', '一台送校中'], ['通風設備運轉狀況', '運轉正常並註記', '一台風機停機檢修'], ['化學品清單', '與現場相符', '新進溶劑一項待補登'], ['採樣設備點收', '數量正確', '少一條連接管，已補'], ['前次改善事項', '已完成', '一項改善中，追蹤至月底']],
   },
   social: { note: '題目是作者自編練習題，不是技能檢定中心官方題庫。' },
+  sleep: { intro: '每篇都是真實發生過的歷史，化學性、物理性各 5 篇：先聽故事，再聽背後的原理，最後是考點、法規和一句口訣。' },
   exam: () => ({
     short: '環測<br>乙級', rule: '學科 80 題、滿分 100、60 分及格：專業科目 84 分、共同科目 16 分（職安衛、工作倫理、環境保護、節能減碳各 4 題）。沒有查到官方的專業科目各單元配分，這裡先平均分配。只估學科，術科請看「術科實戰要訣」。',
     papers: [{ t: '學科', pass: 60, secs: (curCert === 'phys' ? ['physL', 'physT', 'physK'] : ['chemL', 'chemT', 'chemK']).map((u) => ({ u, w: 28 })).concat([{ u: 'comA', w: 8 }, { u: 'comB', w: 8 }]) }],
