@@ -61,7 +61,7 @@ def block(me):
     free = [card(*x) for x in FREE if x[0] != me]
     tut = [card(*x) for x in TUTORS if x[0] != me]
     h = fold('🧰', f'免費工安工具 {len(free)} 個', '' if not me else '模擬遊戲、職災案例、工法圖解…', free, op='' if me else ' open')  # 總站沒有別的入口，免費工具維持展開
-    h += fold('📚', f'陪考小家教 {len(tut)} 種證照', '每天免費練；單項 100 元／月、全包 200 元／月', tut, ' class="ptl-l"')
+    h += fold('📚', f'陪考小家教 {len(tut)} 種證照', '每天免費練；單項 100 元／月、全包 300 元／月', tut, ' class="ptl-l"')
     if me != 'jarvis':
         h += f'<a class="ptl-r ptl-l" href="{url("jarvis")}" data-k="tool-jarvis"><span class="ptl-i">🛡️</span>{text("賈維斯-ESH 環安衛管理系統（試用中）", "")}</a>'
     h += f'<a class="ptl-r ptl-l" href="https://portaly.cc/o4444/support" target="_blank" rel="noopener noreferrer sponsored" data-k="sponsor"><span class="ptl-i">☕</span>{text("覺得好用？贊助支持作者", "")}</a>'

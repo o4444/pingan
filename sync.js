@@ -267,8 +267,8 @@ html.pg-pro .spon{display:block!important;text-align:center}html.pg-pro .spon>*{
     b.style.cssText = 'position:sticky;top:0;z-index:9990;background:#14213d;color:#fff;font-size:14px;line-height:1.5;padding:8px 36px 8px 12px;border-bottom:3px solid #f2b705';
 
     b.innerHTML = pro
-      ? `🏅 <b>你是陪考小家教創始會員！</b>12/25 起改為方案制（單項 100 元／月、全包 200 元／月），<b style="color:#f2b705">創始會員全部小家教永久免費、不用月費</b>。謝謝你的支持 🙏`
-      : `📢 <b>12/25 起改為方案制：單項 100 元／月、全包 200 元／月（年繳 1,990）</b>。12/25 前贊助 200 元解鎖＝<b style="color:#f2b705">創始會員，全部小家教永久不用月費</b>。${left ? `（剩 ${left} 天）` : ''} <a href="javascript:void 0" id="subntcgo" style="color:#f2b705;font-weight:700;white-space:nowrap">現在解鎖 →</a>`;
+      ? `🏅 <b>你是陪考小家教創始會員！</b>12/25 起改為方案制（單項 100 元／月、全包 300 元／月），<b style="color:#f2b705">創始會員全部小家教永久免費、不用月費</b>。謝謝你的支持 🙏`
+      : `📢 <b>12/25 起改為方案制：單項 100 元／月、全包 300 元／月（年繳 2,990）</b>。12/25 前贊助 200 元解鎖＝<b style="color:#f2b705">創始會員，全部小家教永久不用月費</b>。${left ? `（剩 ${left} 天）` : ''} <a href="javascript:void 0" id="subntcgo" style="color:#f2b705;font-weight:700;white-space:nowrap">現在解鎖 →</a>`;
     const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', '關閉公告');
     x.style.cssText = 'position:absolute;right:6px;top:6px;background:none;border:0;color:#fff;font-size:18px;cursor:pointer';
     x.onclick = () => { ls.set('sync_ntc', day); b.remove(); gc('notice-close', '改制預告關閉'); };
