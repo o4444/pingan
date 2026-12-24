@@ -81,6 +81,7 @@ h2{font-size:19px;margin:0 0 10px}
 .sc{background:#fafbfd;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:8px 0}
 .sc b.t{display:block;color:var(--ink2);font-size:14px;margin-bottom:4px}
 .sc ul{margin:0;padding-left:20px}
+.nocalc{display:flex;gap:8px;align-items:center;margin:8px 0 10px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;font-size:15px;cursor:pointer;background:var(--card)}.nocalc input{width:18px;height:18px;flex:none}
 .formula{font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:17px;background:var(--ink);color:#fff;padding:10px 14px;border-radius:8px;margin:6px 0;white-space:pre-wrap;overflow-wrap:break-word;word-break:break-word;line-height:1.85}@media(max-width:480px){.formula{font-size:15px;padding:9px 11px}}
 .kv{display:grid;grid-template-columns:92px 1fr;gap:4px 10px;font-size:15px}
 .kv dt{color:var(--mute)}.kv dd{margin:0}
@@ -1929,6 +1930,19 @@ let cur = null, curUnit = null, isVariant = false, mock = null, drill = null;
 const TYPEMAP = {};
 for (const g of Object.keys(G)) { const set = new Set(); for (let i = 0; i < 12; i++) G[g]().opts.forEach(o => o.type && set.add(o.type)); TYPEMAP[g] = set; }
 const ALLGENS = Object.values(UNITS).flatMap(u => u.gens);
+/* 🚫 跳過計算題：學員想快速練觀念、省掉算的時間（2026-12-24）。觀念題代號以 c_ 開頭，其餘是計算題產生器。 */
+const NOCALC_K = 'pk_nocalc';
+const noCalc = () => { try { return localStorage.getItem(NOCALC_K) === '1'; } catch (e) { return false; } };
+const CONSET = () => { const s = new Set(); Object.values(UNITS).forEach(u => (u.gens || []).forEach(g => { if (u.con || /^c_/.test(g)) s.add(g); })); return s; };
+const genPool = () => { if (!noCalc()) return ALLGENS; const s = CONSET(), r = ALLGENS.filter(g => s.has(g)); return r.length ? r : ALLGENS; };
+const calcUnitN = () => { const s = CONSET(); return (ALLGENS.some(g => s.has(g)) && ALLGENS.some(g => !s.has(g))) ? ALLGENS.filter(g => !s.has(g)).length : 0; };
+
+function toggleNoCalc(el) {
+  try { localStorage.setItem(NOCALC_K, el.checked ? '1' : ''); } catch (e) { }
+  try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: (window.SITE && SITE.key ? SITE.key : location.pathname.split('/').filter(Boolean).pop()) + '-' + (el.checked ? 'nocalc-on' : 'nocalc-off'), title: '跳過計算題', event: true }); } catch (e) { }
+  home();
+}
+
 const genTitle = g => (S.gens[g] && S.gens[g].t) || G[g]().title;
 
 // ---------- 安安老師 ----------
@@ -2166,6 +2180,7 @@ function home() {
   // 版面：今天待辦 → ① 學科 → ② 術科 → ③ 模擬考 → 贊助（全頁只出現一次）
   let h = `<h1>今天想練什麼？</h1>` + (typeof tryCard === 'function' && plNew() ? tryCard() : '') + statusCard() + sprintCard() + (typeof examInfoHtml === 'function' ? examInfoHtml() : '');
   if (due || wk.length) h += `<div class="grid comp list1" style="margin-bottom:6px">${due ? `<button class="ucard" style="border:2px solid #7a3cd6" onclick="srsStart()"><span class="ic">📌</span><b>今日該複習 ${due} 題</b><small>官方題庫答錯的題目，照遺忘曲線排好${isPro() ? '' : '・免費每天 ' + SRS_FREE + ' 題'}</small></button>` : ''}${wk.length ? `<button class="ucard" style="border:2px solid #7a3cd6" onclick="startDrill()"><span class="ic">🎯</span><b>錯題特訓</b><small>${wk.length} 個計算考點待加強・連續答對 2 次才算精熟</small></button>` : ''}</div>`;
+  if (calcUnitN()) h += `<label class="nocalc"><input type="checkbox" ${noCalc() ? 'checked' : ''} onchange="toggleNoCalc(this)"><span>🚫 跳過計算題，只練觀念與法規（綜合隨機、模擬考都會跳過）</span></label>`;
   h += `<h2 class="hsec">① 學科・選擇題</h2><button class="bkhero" onclick="bankHome()"><span>📚</span><span><b>官方題庫・116 年版 1,350 題</b><small>技能檢定中心公告原題・依工作項目練習・錯題本・116 年新增題・關鍵字找題</small></span><span aria-hidden="true">›</span></button>`;
   h += `<h2 class="hsec">② 術科・計算與法規</h2><p class="sub" style="margin-top:0">${nGen} 種計算題型（數據每次隨機）、法規數據 ${MEMO.length} 題、觀念題 ${nCon} 題。答錯會指出錯在哪，再出一題變形題驗證。</p><div class="grid comp">`;
   for (const [k, u] of Object.entries(UNITS)) {
@@ -2196,7 +2211,7 @@ function weakHtml() {
 function genProg(g) { const s = S.gens[g]; if (!s) return ''; if ((s.st || 0) >= 2) return '<span class="bd pg ok">✔ 已掌握</span>'; if (s.w) return `<span class="bd pg">答對 ${Math.min(2, s.st || 0)}/2</span>`; return ''; }
 function startUnit(k) { curUnit = k; isVariant = false; drill = null; next(); }
 function startGen(g) { curUnit = Object.keys(UNITS).find(k => UNITS[k].gens.includes(g)); isVariant = false; drill = null; mock = null; ask(makeQuestion(g)); }
-function next() { const pool = curUnit === 'all' ? ALLGENS : UNITS[curUnit].gens; const last = cur && cur.gen; const cand = pool.length > 1 && last ? pool.filter(g => g !== last) : pool; ask(makeQuestion(pick(cand))); }
+function next() { const pool = curUnit === 'all' ? genPool() : UNITS[curUnit].gens; const last = cur && cur.gen; const cand = pool.length > 1 && last ? pool.filter(g => g !== last) : pool; ask(makeQuestion(pick(cand))); }
 function variant() { isVariant = true; ask(makeQuestion(cur.gen, cur.keep)); }
 function revQ() { isVariant = true; ask(makeQuestion(cur.gen, { rev: !(cur.keep && cur.keep.rev) })); gcEv('rev-q', '反向題'); }
 
