@@ -24,7 +24,7 @@ TUTORS = [
     ('netzero', '🌱', '淨零碳規劃管理師'), ('bcm', '🏢', '建築工程管理（甲乙）'), ('ccm', '🌉', '營造工程管理（甲乙）'),
     ('idm', '🛋️', '室內裝修工程管理乙級'), ('smr', '👷', '營造業工地主任'), ('qcc', '📐', '品管人員（土木）'),
     ('qcm', '⚡', '品管人員（機電）'), ('fse', '🧯', '消防設備士'), ('fsp', '🚒', '消防設備師'),
-    ('fpm', '🚨', '防火管理人'), ('isoh', '📋', 'ISO 45001 稽核員'), ('isoe', '🌿', 'ISO 14001 稽核員'), ('phch', '🧪', '基礎物理化學（非本科）'), ('boss', '🦺', '職安業務主管（甲乙丙丁）'),
+('fpm', '🚨', '防火管理人'), ('isoh', '📋', 'ISO 45001 稽核員'), ('isoe', '🌿', 'ISO 14001 稽核員'), ('boss', '🦺', '職安業務主管（甲乙丙丁）'), ('phch', '🧪', '基礎物理化學（非本科）'), ('sup', '🪪', '作業主管（高壓氣體・營造・有害）'),
 ]
 CSS = """<style>
 #pinganTools{box-sizing:border-box;max-width:560px;margin:28px auto 0;padding:2px 14px;border-radius:14px;background:#fff;border:1px solid #d8dee6;box-shadow:0 2px 10px rgba(0,0,0,.08);font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#1f2933;line-height:1.4;position:relative;z-index:1;clear:both;text-align:left}

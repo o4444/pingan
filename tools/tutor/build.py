@@ -9,6 +9,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 V = 11  # tutor/ 下新檔案的版本號，改了 site.js／lib.js／pool 就加 1
 BUILD = dict(ink='#4a2c12', hi='#ffb020', hi2='#fff4dc'); QC = dict(ink='#1f3a5f', hi='#6cc5ff', hi2='#e6f5ff')
 BOSS = dict(ink='#5a3a0e', hi='#f0b43c', hi2='#fff6e2')
+SUP = dict(ink='#6b3410', hi='#ffa552', hi2='#fff1e3')
 SCI = dict(ink='#14453a', hi='#6fd3ae', hi2='#e6f7f1')
 SCI = dict(ink='#14453a', hi='#6fd3ae', hi2='#e6f7f1')
 FIRE = dict(ink='#5c1414', hi='#ff9a6c', hi2='#fff0ea'); AUDIT = dict(ink='#2b2a5a', hi='#b9a7ff', hi2='#f1edff')
@@ -19,6 +20,8 @@ U = dict(bl=['bl', '📜', '營建法規'], pc=['pc', '📑', '採購與契約']
   ig=['ig', '🧩', '管理系統共同架構'], ia=['ia', '🔎', '稽核實務'], ih=['ih', '🦺', 'ISO 45001 職安衛'], ie=['ie', '🌿', 'ISO 14001 環境'],
   ma=['ma', '📜', '法規與通識'], mb=['mb', '🗂️', '管理制度'], mc=['mc', '🦺', '安全管理實務'], md=['md', '🧪', '衛生與健康管理實務'],
   me=['me', '🏗️', '營造業專章'], mf=['mf', '📊', '職災調查與統計'],
+  ua=['ua', '🪪', '作業主管共通'], ub=['ub', '⛽', '高壓氣體作業主管'], uc=['uc', '🏗️', '營造作業主管'],
+  ud=['ud', '🧪', '有機溶劑・特化・鉛・粉塵'], ue=['ue', '🫁', '缺氧・高壓室內・潛水'],
   xu=['xu', '📏', '單位與換算'], xg=['xg', '💨', '濃度與氣體'], xp=['xp', '⚙️', '力、功與電'], xc=['xc', '⚗️', '化學反應與燃燒'])
 C1 = ['k1', '📈', '進度與成本計算', ['cpm', 'tf', 'pert', 'crash', 'evm']]
 C2 = ['k2', '🧮', '測量與數量計算', ['level', 'scale', 'earth', 'compact', 'rebar', 'vol', 'form', 'fc', 'wc']]
@@ -116,12 +119,12 @@ SITES = [
   mock=mk(40, 50, dict(ie=17, ia=14, ig=7, kb=2), '各訓練機構的考試題型、及格標準不同；本站以 70 分當練習目標。', 70),
   exam=ex('ISO 14001<br>觀念', '各訓練機構的考試題型與及格標準不同；本站以 70 分當練習目標，單元比重是估計。', [('觀念測驗', 70, dict(ie=45, ia=33, ig=18, kb=4))]),
   links=[['ISO：14001:2026 改了什麼', 'https://www.iso.org/climate-change/iso-14001-2026', '官方說明（英文）'], ['環境部', 'https://www.moenv.gov.tw/', '環保法規與許可'], LAW], foot=FT + '內容以作者自己的話整理，標準原文請向 ISO 或經濟部標準檢驗局購買。ISO 14001:2026 於 2026 年 4 月 15 日發布，轉版期限以驗證機構公告為準。'),
- dict(key='phch', name='基礎物理化學（非本科補帖）', intro='🧪 非本科、看到公式就卡住的人先來這裡。從公尺公分、ppm、莫耳開始，一步一步補到看得懂職安考題的計算。每題解析都寫出算式，不是只給答案。', tag='基礎物理化學 入門', short='物理化學', icon='🧪', badge='非本科入門・學分班打底', og=['基礎物理化學（非本科補帖）', '單位換算・濃度氣體・力功電・化學燃燒', '沒修過物理化學也看得懂的職安計算打底'], c=SCI,
+ dict(key='phch', name='基礎物理化學（非本科補帖）', intro='🧪 非本科、看到公式就卡住的人先來這裡。從公尺公分、ppm、莫耳開始，一步一步補到看得懂職安考題的計算。每題解析都寫出算式，不是只給答案。高中學力鑑定的自然學科也考物理化學，這裡一樣能拿來打底。', tag='基礎物理化學 入門', short='物理化學', icon='🧪', badge='非本科入門・學分班打底', og=['基礎物理化學（非本科補帖）', '學力鑑定自然科・職安計算一起打底', '單位換算・濃度氣體・力功電・化學燃燒，沒修過也看得懂'], c=SCI,
   extra=['edu.html', '🎓', '非本科怎麼進職安？', '學分怎麼算、能考哪張證照、要補哪些科目'],
   units=['xu', 'xg', 'xp', 'xc'], calc=[['kx', '🧮', '基礎計算練習', ['vol', 'vent', 'lel', 'co2', 'air']]], tools=[],
   mock=mk(30, 30, dict(xu=9, xg=9, xp=6, xc=5, kx=1), '這不是任何一種考試的題型，是用來檢查基礎補到什麼程度：答對 70% 以上，再去寫職安證照的計算題會順很多。', 70),
   exam=ex('基礎物理化學<br>自我檢測', '這裡沒有正式考試，分數只代表基礎熟練度。練到 80 分以上，再回去練職安乙級、甲安甲衛、技師或公職的計算題。', [('基礎 60 題', 70, dict(xu=18, xg=18, xp=13, xc=11, kx=2))]),
-  links=[['技能檢定中心', 'https://www.wdasec.gov.tw/', '報名簡章與附件：工業安全相關科目及學分數認定一覽表'], ['職業安全衛生管理辦法', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060015', '第 7～10 條：管理員、管理師的資格'], ['勞工作業場所容許暴露標準', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060004', '容許濃度與變量係數'], LAW],
+  links=[['教育部國教署 學力鑑定考試', 'https://www.k12ea.gov.tw/Tw/SingleWindow/Quiz?filter=A0503775-E519-4E63-8B56-7D1C427A28B1', '沒有高中職學歷先考這個；自然學科考物理、化學'], ['技能檢定中心', 'https://www.wdasec.gov.tw/', '報名簡章與附件：工業安全相關科目及學分數認定一覽表'], ['職業安全衛生管理辦法', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060027', '第 7 條：管理員、管理師的資格'], ['勞工作業場所容許暴露標準', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060004', '容許濃度與變量係數'], LAW],
   foot=FT + '學分認定與報考資格，請以<a href="https://www.wdasec.gov.tw/" target="_blank" rel="noopener">技能檢定中心</a>當梯次簡章與附件公告為準。'),
  dict(key='boss', name='職業安全衛生業務主管（甲乙丙丁、營造甲乙丙）', intro='🦺 七種業務主管訓練一站練完：一般甲種 42 小時、乙種 35、丙種 21、丁種 6；營造業甲種 42、乙種 35、丙種 26。題目照教育訓練規則附表一、附表二的課程大項編寫，法規以 115 年新制為準。', tag='職安業務主管 甲乙丙丁', short='業務主管', icon='🦺', badge='結訓測驗・七種類別', og=['職業安全衛生業務主管', '一般甲乙丙丁・營造業甲乙丙', '照官方課程大綱出題，結訓測驗前快速複習'], c=BOSS,
   units=['ma', 'mb', 'mc', 'md', 'me', 'mf'], calc=[['kb', '📈', '職災統計計算', ['fr', 'sr', 'site']]], tools=['frsr'],
@@ -136,6 +139,16 @@ SITES = [
     ('營造業丙種（26 小時）', 70, dict(ma=23, me=35, mb=15, mc=15, md=6, mf=6))]),
   links=[['職業安全衛生教育訓練規則', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060010', '第 3 條附表一、第 4 條附表二：課程與時數'], ['職業安全衛生管理辦法', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060027', '業務主管的設置、職責與資格'], ['職業安全衛生法', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060001', '115 年新制全文'], SAFE, LAW],
   foot=FT + '結訓測驗為電腦測驗，題庫不公開；本站題目依教育訓練規則附表一、附表二的課程大項自編。訓練時數、測驗方式與結業證書核發，請以訓練單位及<a href="https://www.mol.gov.tw/" target="_blank" rel="noopener">勞動部</a>公告為準。'),
+ dict(key='sup', name='作業主管（高壓氣體、營造、有害）', intro='🪪 十九種作業主管訓練一站練完：高壓氣體 3 種（22／21／21 小時）、營造 8 種（各 18 小時）、有害 8 種（潛水 36 小時、其餘各 18 小時）。題目照教育訓練規則第 9～11 條與附表七、八、九的課程大項編寫。', tag='作業主管 三大類', short='作業主管', icon='🪪', badge='高壓氣體・營造・有害', og=['作業主管（高壓氣體、營造、有害）', '十九種作業主管訓練一站練完', '照官方課程大綱出題，結訓測驗前快速複習'], c=SUP,
+  units=['ua', 'ub', 'uc', 'ud', 'ue'], calc=[], tools=[],
+  mock=mk(30, 30, dict(ua=5, ub=6, uc=8, ud=7, ue=4), '綜合三大類出題，用來抓弱點；各類別的正式測驗題數與及格標準由訓練單位公告，本站以 70 分當練習目標。', 70),
+  exam=ex('作業主管<br>結訓測驗', '結訓測驗由訓練單位辦理，題數與及格標準以其公告為準；本站以 70 分當練習目標，配分依各類課程大項估算。', [
+    ('高壓氣體（22／21 小時）', 70, dict(ua=20, ub=70, ue=10)),
+    ('營造八種（各 18 小時）', 70, dict(ua=20, uc=75, ue=5)),
+    ('有機溶劑・特化・鉛・粉塵（各 18 小時）', 70, dict(ua=20, ud=75, ue=5)),
+    ('缺氧・高壓室內・潛水（18／36 小時）', 70, dict(ua=20, ue=75, ud=5))]),
+  links=[['職業安全衛生教育訓練規則', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060010', '第 9～11 條與附表七、八、九：種類、課程與時數'], ['缺氧症預防規則', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060028', '缺氧作業主管的職責與測定'], ['特定化學物質危害預防標準', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060015', '第 37 條作業主管應執行事項'], ['有機溶劑中毒預防規則', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060018', '第 19 條作業主管應執行事項'], SAFE, LAW],
+  foot=FT + '結訓測驗題庫不公開，本站題目依教育訓練規則第 9～11 條與附表七、八、九的課程大項自編。訓練種類、時數與結業證書核發，請以訓練單位及<a href="https://www.mol.gov.tw/" target="_blank" rel="noopener">勞動部</a>公告為準。'),
 ]
 # 官方試題：站 → [(原稿, 來源說明, {單元: (圖示, 單元名稱, 原卷名稱)}, 收合標題〔可省略，同標題的卡片在首頁和模擬考頁收成一組〕)]；設備師也放設備士同年試題（科目重疊，拿來打底）
 FSE115 = ('fse115', '考選部 115 年專技普考消防設備士試題', dict(xf=('🏛️', '115 年試題｜火災學概要', '115 年設備士 火災學概要'), xl=('🏛️', '115 年試題｜消防法規概要', '115 年設備士 消防法規概要'),
@@ -208,8 +221,8 @@ def bank(key):
         out.append(dict(src=src, units=[[k, *v] for k, v in us.items()], q=q, fold=fold[0] if fold else ''))
     return '/* 由 tools/tutor/build.py 產生，原稿在 tools/tutor/raw/ */\nwindow.SITE_BANK = [\n' + ',\n'.join('{"src":%s,%s"units":%s,"q":[\n%s\n]}' % (json.dumps(b['src'], ensure_ascii=False), '"fold":%s,' % json.dumps(b['fold'], ensure_ascii=False) if b['fold'] else '', json.dumps(b['units'], ensure_ascii=False), ',\n'.join(json.dumps(x, ensure_ascii=False, separators=(',', ':')) for x in b['q'])) for b in out) + '];\n'
 
-POOLS = dict(build='bl pc tr dw gt rc st sc sf gm rn mt'.split(), qc='qs qt el hv'.split(), fire='ff fl fw fc fa fe fm'.split(), iso='ig ia ih ie'.split(), phch='xu xg xp xc'.split(), boss='ma mb mc md me mf'.split())
-WORK = {BUILD['ink']: W_BUILD, QC['ink']: W_QC, FIRE['ink']: W_FIRE, AUDIT['ink']: W_AUDIT, SCI['ink']: W_QC, BOSS['ink']: W_BUILD}
+POOLS = dict(build='bl pc tr dw gt rc st sc sf gm rn mt'.split(), qc='qs qt el hv'.split(), fire='ff fl fw fc fa fe fm'.split(), iso='ig ia ih ie'.split(), phch='xu xg xp xc'.split(), boss='ma mb mc md me mf'.split(), sup='ua ub uc ud ue'.split())
+WORK = {BUILD['ink']: W_BUILD, QC['ink']: W_QC, FIRE['ink']: W_FIRE, AUDIT['ink']: W_AUDIT, SCI['ink']: W_QC, BOSS['ink']: W_BUILD, SUP['ink']: W_BUILD}
 NOTE = {1: '標示「官方原題」的是技能檢定中心公告的學科題庫；其他為作者自編練習題。', 0: '作者自編練習題，不是官方題庫。',
   'fse': '標示「官方原題」的是考選部 114、115 年試題與更正後答案；其他為作者自編練習題。', 'fsp': '標示「官方原題」的是考選部 114、115 年試題與更正後答案；其他為作者自編練習題。',
   'smr': '標示「官方原題」的是國土管理署 113～115 年評定考試試題與公告答案；其他為作者自編練習題。'}
@@ -225,6 +238,16 @@ ELAW = dict(
   bld=['建築技術規則建築設計施工編', _K + '建築技術規則建築設計施工編'], haz=['公共危險物品及可燃性高壓氣體製造儲存處理場所設置標準暨安全管理辦法', _K + '公共危險物品及可燃性高壓氣體'],
   chk=['消防安全設備及必要檢修項目檢修基準', _N], det=['火警探測器認可基準', _N], wsp=['水道連結型自動撒水設備設置基準', _N], rpt=['消防安全設備測試報告書測試方法及判定要領', _N], exl=['出口標示燈及避難方向指示燈認可基準', _N], bess=['提升儲能系統消防安全管理指引', _N], hpg=['高壓氣體勞工安全規則', _K + '高壓氣體勞工安全規則'],
   cln=['潔淨區消防安全設備設置要點（115.04.08 修正）', _N], cns=['CNS 15030 化學品分類及標示', 'https://www.cnsonline.com.tw/'])
+
+# 判斷申論題是不是「要算的題目」：想快速複習觀念的人可以跳過（學員 2026-12-24 回報）
+_CALC_WORD = re.compile(r'計算|試求|求出|求算|試算|若干|為多少|幾公尺|幾分貝|幾 ?ppm|濃度為|換算')
+_CALC_MATH = re.compile(r'[0-9０-９]\s*[×x\*÷/＋+－\-]\s*[0-9０-９]|[＝=]\s*[0-9０-９]|√|\^|log|ln\s*\(')
+def is_calc(q, a):
+    """題目在問數字，而且題目或參考答案裡真的有算式，才算計算題。"""
+    if not _CALC_WORD.search(q or ''):
+        return False
+    body = (q or '') + (a or '')
+    return len(_CALC_MATH.findall(body)) >= 2
 
 def essay(name):
     """原稿 → 題目資料，順便檢查：配分加總、批改服務的長度上限、有沒有漏段落"""
@@ -251,7 +274,7 @@ def essay(name):
             assert len(t['Q'] + t['G']) <= 780 and len(t['R'] + t['S']) <= 2950, (w + ' 太長', len(t['Q']), len(t['R'] + t['S']))
             assert set(t['L'].split()) <= set(ELAW) and all(len(ELAW[x][0]) <= 60 for x in t['L'].split()), w + ' 法規代號不對'
             assert bool(q['g']) == bool(t['G']), w + ' 有附圖就要寫 [G] 圖的文字說明'
-            p['q'][i] = {k: v for k, v in dict(id=f"{p['k']}-{i + 1}", no=q['no'], s=q['s'], q=t['Q'], g=q['g'], gt=t['G'], pt=pts, a=t['R'], src=t['S'], l=t['L'].split(), n=t['N']).items() if v}
+            p['q'][i] = {k: v for k, v in dict(id=f"{p['k']}-{i + 1}", no=q['no'], s=q['s'], q=t['Q'], g=q['g'], gt=t['G'], pt=pts, a=t['R'], src=t['S'], l=t['L'].split(), n=t['N'], c=1 if is_calc(t['Q'], t['R']) else 0).items() if v}
     return papers
 
 def essay_js(papers):
@@ -263,7 +286,7 @@ def page(s, tail):
     c, k = s['c'], s['key']; url = f'https://o4444.github.io/pingan/{k}/'
     n = f'{offn(k):,}'; yr = '114、115 年' if k in ('fse', 'fsp') else '113～115 年共九次'
     desc = f"{s['name']}免費陪考網頁：{f'收錄 {yr}官方試題與原卷模擬考；' if k in BANKS else f'收錄官方學科題庫 {n} 題（含複選與看圖題）與 80 題模擬考；' if k in OFF else ''}{s['og'][1]}。{'申論題附參考答案、評分要點與 AI 批改；' if k in ESSAY else ''}觀念題、法規數字速記表、隨機計算題、模擬考、行車模式，答錯會告訴你錯在哪。"
-    site = dict(key=k, name=s['name'], intro=f'收錄 {yr}官方試題，也能整份照原卷作答。' if k in BANKS else f'🏛️ 收錄官方學科題庫 <b>{n} 題</b>（含複選與看圖題）、共同科目，還有照考試格式的 80 題模擬考。' if k in OFF else '', units=[U[x] for x in s['units']], calc=s['calc'], tools=s['tools'], **({'essay': s['essay']} if 'essay' in s else {}), common=s.get('common', 0), mock=s['mock'], links=s['links'], foot=s['foot'])
+    site = dict(key=k, name=s['name'], intro=s.get('intro') or (f'收錄 {yr}官方試題，也能整份照原卷作答。' if k in BANKS else f'🏛️ 收錄官方學科題庫 <b>{n} 題</b>（含複選與看圖題）、共同科目，還有照考試格式的 80 題模擬考。' if k in OFF else ''), units=[U[x] for x in s['units']], calc=s['calc'], tools=s['tools'], **({'essay': s['essay']} if 'essay' in s else {}), common=s.get('common', 0), mock=s['mock'], links=s['links'], foot=s['foot'])
     pools = [p for p, us in POOLS.items() if any(x in us for x in s['units'])]
     js = ''.join(f'<script src="../tutor/pool/{p}.js?v={V}"></script>\n' for p in pools)
     ex_ = json.dumps(offexam(k, s['exam']) if k in OFF else s['exam'], ensure_ascii=False)
