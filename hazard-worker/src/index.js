@@ -528,7 +528,9 @@ async function judgeUnlock(env, o, b64, pre) {
     : `金額需達 ${min} 元（讀到 ${amt || "無"}）`);
   // 看得到日期才檢查（通知信常只顯示時間）；看不到日期時改靠贊助編號防重複
   const d = o.date ? Date.parse(String(o.date) + "T00:00:00+08:00") : 0;
-  if (d && (Date.now() - d > days * 864e5 || d - Date.now() > 864e5)) why.push(`需為最近 ${days} 天內的贊助`);
+  // 創始會員（pre 為 null：付款日在 12/25 前且金額達門檻）是永久權益，換手機、清快取後要隨時救得回來，不受 14 天限制；方案制續期才需要近期截圖
+  if (d && pre && Date.now() - d > days * 864e5) why.push(`需為最近 ${days} 天內的贊助`);
+  if (d && d - Date.now() > 864e5) why.push("贊助日期看起來不對（比今天還晚）");
   if (!d && String(o.order_id || "").replace(/\s/g, "").length < 4) why.push("看不到日期，也看不到贊助編號");
   if (o.suspicious) why.push("截圖疑似經過修改");
   if (why.length) return { ok: false, why };
