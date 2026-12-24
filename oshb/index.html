@@ -2069,7 +2069,8 @@ function pwaInstall() {
   gcEv('pwa-install', '加到主畫面');
   if (PWA_EVT) { PWA_EVT.prompt(); PWA_EVT = null; return; }
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  alert(ios ? '用 Safari 開這一頁 → 按下方「分享」→「加入主畫面」，就會像 App 一樣出現在桌面。' : '按瀏覽器右上角「⋮」→「加到主畫面」或「安裝應用程式」，就會像 App 一樣出現在桌面。');
+  // 講不清楚的就給圖解（2026-12-24）
+  if (confirm((ios ? '用 Safari 開這一頁 → 按下方「分享」→「加入主畫面」，就會像 App 一樣出現在桌面。' : '按瀏覽器右上角「⋮」→「加到主畫面」或「安裝應用程式」，就會像 App 一樣出現在桌面。') + '\n\n要看圖解步驟嗎？')) { gcEv('pwa-help', '看加到主畫面圖解'); location.href = '../addhome.html'; }
 }
 function remindIcs() {
   const t = prompt('每天幾點提醒你練習？（24 小時制，例如 21:30）', '21:30'); if (!t) return;
