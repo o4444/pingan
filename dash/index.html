@@ -214,6 +214,7 @@ tr.grp td{background:var(--bg);font-weight:700;font-size:14px}
 // key = 資料夾名稱；cat = 分類
 const TOOLS = [
   {key:"",          name:"平安收工（工安模擬遊戲）", cat:"遊戲"},
+  {key:"wish",      name:"許願池（大額贊助會員）",   cat:"工具"},
   {key:"career",    name:"你適合當哪一種工安？（工安入門建議）", cat:"工具"},
   {key:"cases",     name:"職災案例宣導庫",          cat:"宣導"},
   {key:"toolbox",   name:"職安實戰案例工具箱（樣品）", cat:"宣導"},
@@ -679,8 +680,8 @@ function renderAI() {
 }
 // ====== 小家教錯誤回報（Worker /bugs，需 USAGE_KEY）======
 const BUG_API = "https://pingan.mrchenshenhao.workers.dev/bugs";
-const BUG_SITE = { oshb: "職安乙級", ja: "甲安甲衛", pe: "技師", netzero: "淨零碳", wem: "作業環境監測", env: "空水廢毒", esb: "就服乙級", bcm: "建築工程管理", ccm: "營造工程管理", idm: "室內裝修乙級", smr: "工地主任", qcc: "品管土木", qcm: "品管機電", fse: "消防設備士", fsp: "消防設備師", fpm: "防火管理人", isoh: "ISO 45001", isoe: "ISO 14001", gov: "公職國營" };
-const BUG_KIND = { q: "題目或答案有誤", ui: "畫面顯示異常", fn: "功能壞掉", ai: "AI 批改不合理", pay: "贊助或解鎖", etc: "其他建議" };
+const BUG_SITE = { wish: "許願池", oshb: "職安乙級", ja: "甲安甲衛", pe: "技師", netzero: "淨零碳", wem: "作業環境監測", env: "空水廢毒", esb: "就服乙級", bcm: "建築工程管理", ccm: "營造工程管理", idm: "室內裝修乙級", smr: "工地主任", qcc: "品管土木", qcm: "品管機電", fse: "消防設備士", fsp: "消防設備師", fpm: "防火管理人", isoh: "ISO 45001", isoe: "ISO 14001", gov: "公職國營" };
+const BUG_KIND = { q: "題目或答案有誤", ui: "畫面顯示異常", fn: "功能壞掉", ai: "AI 批改不合理", pay: "贊助或解鎖", etc: "其他建議", wish: "🎁 許願" };
 const bEsc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 let BUGS = [], bugF = "0";
 // 交給 Claude 修：每站對應的檔案與專案文件
@@ -699,6 +700,7 @@ const BUG_KIND_FIX = {
   ai: "AI 批改在 hazard-worker/src/index.js（提示詞與評分規則），題目的評分要點在站別檔案裡",
   pay: "贊助與解鎖流程，參考專案文件〈技師小家教贊助功能計畫〉〈P0浮窗與贊助頁〉",
   etc: "評估建議是否值得做，先跟我討論再動手",
+  wish: "大額贊助會員的願望：先評估能不能做（考試要有公開的官方試題或法規），跟我討論後再動手；決定要做就加進 wish/index.html 的 WISH 進度清單",
 };
 function bugPrompt(list) {
   const one = b => {
@@ -720,6 +722,10 @@ function bugPrompt(list) {
 const BUG_MAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
 function bugReply(b) {
   const site = BUG_SITE[b.site] || b.site, t = String(b.text || "").replace(/\s+/g, " ");
+  if (b.kind === "wish") return {
+    subject: "【陪考小家教】你的許願回覆",
+    body: `你好：\n\n謝謝你的支持，也謝謝你許願：\n「${t.slice(0, 120)}${t.length > 120 ? "…" : ""}」\n\n（請刪掉不用的）\n・可以做，預計○月○日前完成，進度會放在許願池。\n・要改一下做法：\n・這個沒辦法做，原因是：　　　　　。你可以換一個願望。\n\n陪考小家教`,
+  };
   return {
     subject: "【平安收工小家教】你回報的問題已處理",
     body: `你好：\n\n謝謝你在「${site}小家教」回報的問題：\n「${t.slice(0, 120)}${t.length > 120 ? "…" : ""}」\n\n這個問題已經處理了，重新整理網頁就能看到更新。\n之後如果還有發現怪怪的地方，歡迎直接在頁面最下方回報。\n\n祝 考試順利！\n平安收工 小家教`,
