@@ -2126,7 +2126,7 @@ function statusCard() {
   const head = !ps ? '載入中…' : ps.done ? `🎯 預估學科 <b style="font-size:22px;color:${ps.score >= 60 ? '#1e9e54' : '#f2b705'}">${ps.score}</b> 分（及格 60）${(() => { const w = ps.secs.filter(x => x.d).sort((a, b) => a.acc - b.acc)[0]; return w ? `・最該補：<b>${w.name.replace('共同：', '')}</b>` : ''; })()}` : '🎯 先練 20 題官方題庫，就能看到<b>預估分數</b>與<b>弱點心智圖</b>';
   const chip = (ic, t, js, lock) => `<button class="chipb" onclick="${js}">${ic} ${t}${lock ? ' 🔒' : ''}</button>`;
   return `<div class="panel" id="mystat" style="margin:6px 0 4px;padding:12px 14px;background:#14213d;color:#fff;border-color:#14213d"><div style="font-size:15px;line-height:1.6">${head}</div>
-  <div class="chips">${chip('🧠', '弱點心智圖', "gcEv('home-mindmap','首頁心智圖');go('rec')", !pro)}${chip('📌', '今日該複習', 'srsStart()')}${chip('❌', '我的錯題', 'wrongHub()')}${chip('🃏', '口訣閃卡', 'fcHome(1)')}${chip('🖨', '錯題本 PDF', 'bkPdf()', !pro)}${chip('🚗', '行車用聽的', 'driveHome()')}${chip('💼', '認真工作', 'wkHome()')}${chip('🌙', '睡前故事', 'sleepHome()')}${chip('☁️', 'Google 同步', "go('rec')")}${chip('📲', '加到主畫面', 'pwaInstall()')}${chip('⏰', '每天提醒我', 'remindIcs()')}${chip('❓', '使用導覽', 'window.PinganSync&&PinganSync.tour(1)')}</div></div>`;
+  <div class="chips">${chip('🧠', '弱點心智圖', "gcEv('home-mindmap','首頁心智圖');go('rec')", !pro)}${chip('📌', '今日該複習', 'srsStart()')}${chip('❌', '我的錯題', 'wrongHub()')}${chip('🃏', '口訣閃卡', 'fcHome()')}${chip('🖨', '錯題本 PDF', 'bkPdf()', !pro)}${chip('🚗', '行車用聽的', 'driveHome()')}${chip('💼', '認真工作', 'wkHome()')}${chip('🌙', '睡前故事', 'sleepHome()')}${chip('☁️', 'Google 同步', "go('rec')")}${chip('📲', '加到主畫面', 'pwaInstall()')}${chip('⏰', '每天提醒我', 'remindIcs()')}${chip('❓', '使用導覽', 'window.PinganSync&&PinganSync.tour(1)')}</div></div>`;
 }
 /* 🏁 考前衝刺計畫：設定考試日期，每天自動排好今日進度（自動打勾、連續天數） */
 function exDate() { try { return localStorage.getItem('oshb_exdate') || ''; } catch (e) { return ''; } }
@@ -2187,7 +2187,8 @@ const FC_LEVEL = 1;   // 按一次「記住了」就算熟記：使用者說了�
 const fcRunGet = () => { try { return JSON.parse(localStorage.getItem('oshb_fcrun') || 'null'); } catch (e) { return null; } };
 const fcRunSave = () => { try { if (FC && FC.L) localStorage.setItem('oshb_fcrun', JSON.stringify({ ts: Date.now(), i: FC.i, ok: FC.ok, ks: FC.L.map(x => x.m.k) })); } catch (e) { } };
 const fcRunClear = () => { try { localStorage.removeItem('oshb_fcrun'); } catch (e) { } };
-function fcHome(resume) {
+function fcHome(fresh) {   // 預設接著上次；fresh 為真才重抽一輪
+  const resume = !fresh;
   setNav('home'); const lv = fcLv();
   const r = resume && fcRunGet();
   if (r && r.ks && r.ks.length && r.i < r.ks.length && Date.now() - (r.ts || 0) < 7 * 864e5) {
@@ -2199,7 +2200,7 @@ function fcHome(resume) {
   FC = { L, i: 0, flip: false, ok: 0 }; gcEv('flash-open', '口訣閃卡'); fcRunSave(); fcShow();
 }
 function fcShow() {
-  const x = FC.L[FC.i]; if (!x) { $('#app').innerHTML = `<div class="panel" style="text-align:center"><h2>🃏 這一輪 ${FC.L.length} 張翻完了</h2><p>熟的 ${FC.ok} 張，其餘下一輪會優先出現。</p><div class="row"><button class="btn pri" onclick="fcHome()">再來一輪</button><button class="btn" onclick="go('home')">回首頁</button></div></div>`; return; }
+  const x = FC.L[FC.i]; if (!x) { $('#app').innerHTML = `<div class="panel" style="text-align:center"><h2>🃏 這一輪 ${FC.L.length} 張翻完了</h2><p>熟的 ${FC.ok} 張，其餘下一輪會優先出現。</p><div class="row"><button class="btn pri" onclick="fcHome(1)">再來一輪</button><button class="btn" onclick="go('home')">回首頁</button></div></div>`; return; }
   const m = x.m, lv = fcLv(), mast = Object.values(lv).filter(v => v >= FC_LEVEL).length, doing = Object.values(lv).filter(v => v > 0 && v < FC_LEVEL).length;
   $('#app').innerHTML = `<div class="prog"><i style="width:${Math.round(FC.i / FC.L.length * 100)}%"></i></div><p class="sub" style="margin:6px 0">🃏 口訣閃卡 ${FC.i + 1}/${FC.L.length}・已熟記 ${mast}/${MEMO.length} 張・點卡片翻面</p>
   <div id="fcc" class="panel" onclick="fcFlip()" style="min-height:260px;display:flex;flex-direction:column;justify-content:center;text-align:center;cursor:pointer;border:3px solid ${FC.flip ? '#1e9e54' : '#14213d'}">
