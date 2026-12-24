@@ -753,7 +753,8 @@ async function driveStart() {
   try { const D0 = DV; navigator.wakeLock.request('screen').then(l => { if (DV === D0) D0.lock = l; else l.release(); }).catch(() => { }); } catch (e) { }
   const tu = $('#tutor'); if (tu) tu.style.display = 'none';
   $('#app').innerHTML = `<div class="panel dvbox"><div class="badges"><span class="bd lv" id="dvno">開始</span><span class="bd" id="dvsc"></span></div><div class="dvst" id="dvst">🔊 念作答說明</div><div class="stem" id="dvq"></div><div id="dvopt"></div><div class="dvans" id="dvans"></div><div id="dvex"></div>
-  <div class="row"><button class="btn" onclick="dvSkip()">⏭ 下一題</button><button class="btn" onclick="dvPause()" id="dvpz">⏸ 暫停</button><button class="btn ghost" onclick="driveEnd(true)">⏹ 結束</button></div></div>`;
+  <div class="row dvbig"><button class="btn pri" onclick="dvAgain()">🔁 再聽一次</button><button class="btn pri" onclick="dvSkip()">⏭ 下一題</button></div>
+  <div class="row"><button class="btn" onclick="dvBack()">◀ 上一題</button><button class="btn" onclick="dvPause()" id="dvpz">⏸ 暫停</button><button class="btn ghost" onclick="driveEnd(true)">⏹ 結束</button></div></div>`;
   window.scrollTo(0, 0);
   dvGc('drive-start', '行車模式開始 ' + set + '-' + DV.how);
   await dvSay(set === 'calc' ? '計算題口訣，開始。' : DV.how === 'ans' ? '行車模式開始。聽到嗶聲後說答案，選擇題說 A、B、C、D。' : '只聽不答模式開始。');
@@ -769,7 +770,7 @@ async function dvLoop(id) {
     dvDoneAdd(it);
     if (dvOff(id)) return;
     if (DV.pause) continue;
-    DV.i++; dvAddUse(); await dvSleep(500);
+    DV.i++; if (DV.noCount) DV.noCount = false; else dvAddUse(); await dvSleep(500);
   }
 }
 async function dvAsk(it, id) {
@@ -807,6 +808,10 @@ async function dvReveal(it, ok, id) {
   await dvSay((ok ? '答對了。' : ok === false ? '答錯了，答案是' + ans + '。' : '答案是' + ans + '。') + (it.ex ? dvStrip(it.ex) : ''));
 }
 function esc0(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+/* 🔁 再聽一次、◀ 上一題（2026-12-24 學員：騎機車戴手套、風聲大，語音指令不好用，要能用按的）
+   dvLoop 每題結束會 DV.i++，所以先把 i 退回去，再用 dvSkip 中斷目前這題。 */
+function dvAgain() { if (!DV) return; DV.noCount = true; DV.i = Math.max(0, DV.i - 1); dvGc('drive-again', '再聽一次'); dvUi('🔁 再聽一次'); dvSkip(); }
+function dvBack() { if (!DV) return; if (DV.i <= 0) { dvUi('已經是第一題'); return dvAgain(); } DV.noCount = true; DV.i = Math.max(0, DV.i - 2); dvGc('drive-back', '回上一題'); dvUi('◀ 上一題'); dvSkip(); }
 function dvSkip() { if (!DV) return; DV.skip = true; DV.tk = (DV.tk || 0) + 1; clearTimeout(DV.dog); clearTimeout(DV.chk); try { speechSynthesis.cancel(); } catch (e) { } if (DV.rec) DV.rec.end(); if (DV.sayOk) DV.sayOk(); }
 function dvPause() { if (!DV) return; DV.pause = !DV.pause; $('#dvpz').textContent = DV.pause ? '▶ 繼續' : '⏸ 暫停'; if (DV.pause) { dvSkip(); DV.i--; dvUi('⏸ 已暫停'); } }
 function dvStop() { if (!DV) return; DV.stop = true; try { speechSynthesis.cancel(); } catch (e) { } if (DV.rec) DV.rec.end(); try { DV.lock && DV.lock.release(); } catch (e) { } const tu = $('#tutor'); if (tu) tu.style.display = ''; }
