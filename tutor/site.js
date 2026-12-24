@@ -254,7 +254,7 @@ function startMock(n) {
     <div class="grid"><button class="ucard yel" onclick="startMock(10)"><span class="ic">⚡</span><b>快速 10 題</b><small>約 8 分鐘，隨時測一下</small></button><button class="ucard dark" onclick="startMock(${M.n})"><span class="ic">📝</span><b>完整 ${M.n} 題</b><small>限時 ${M.min} 分鐘，${M.pass} 分及格</small></button></div>
     ${lvs().length ? `<h2 style="margin:18px 0 6px">🏛️ 照考試格式：學科 80 題</h2><p style="font-size:14px;color:var(--mute);margin:0 0 8px">全部出官方題庫：單選 60 題（含共同科目 16 題）各 1 分、複選 20 題各 2 分，限時 100 分鐘，60 分及格。各工作項目的題數照題庫比例分配。</p><div class="grid">${lvs().map(v => `<button class="ucard dark" onclick="startMock80('${v}')"><span class="ic">🏛️</span><b>${v}學科模擬考</b><small>單選 60＋複選 20，限時 100 分鐘</small></button>`).join('')}</div>` : ''}
     ${PAPERS.length ? `<h2 style="margin:18px 0 6px">📄 官方原卷</h2><p style="font-size:14px;color:var(--mute);margin:0 0 8px">照原卷題號與選項順序作答，不限時、會記錄花了多久。送分、多重答案和一定要看圖的題目已拿掉。</p><div class="grid">${foldCards(PAPERS, p => p[0], ([k, ic, nm]) => `<button class="ucard" onclick="startPaper('${k}')"><span class="ic">${ic}</span><b>${nm}</b><small>${CB[k].length} 題</small></button>`)}</div>` : ''}
-    ${SITE.essay ? `<h2 style="margin:18px 0 6px">✍️ 申論題</h2><div class="grid">${essayCard()}</div>` : ''}
+    ${SITE.essay ? `<h2 style="margin:18px 0 6px">✍️ ${SITE.essay.self ? SITE.essay.self.t : '申論題'}</h2><div class="grid">${essayCard()}</div>` : ''}
     <p style="font-size:14px;color:var(--mute);margin-bottom:0">${M.note}</p></div>` + sponsor() + foot(); window.scrollTo(0, 0); return;
   }
   mockRun(mockList(n), n === 10 ? 0 : M.min * 60);
@@ -393,7 +393,7 @@ function toolsView() { mock = null; drill = null; setNav('tools'); $('#app').inn
 function essayRec() { try { return JSON.parse(localStorage.getItem(SITE.key + '_essay') || '{}') || {}; } catch (e) { return {}; } }
 function essayCard() {
   const E = SITE.essay; if (!E) return ''; const n = Object.keys(essayRec()).length;
-  return `<button class="ucard" onclick="startEssay()" style="border:2px solid var(--ink)"><span class="ic">✍️</span><b>申論題練習</b><small>${E.yr}官方原題 ${E.n} 題，附參考答案、評分要點和 AI 批改${n ? `・已寫 ${n} 題` : ''}</small></button>`;
+  return `<button class="ucard" onclick="startEssay()" style="border:2px solid var(--ink)"><span class="ic">✍️</span><b>${E.self ? E.self.t : '申論題'}練習</b><small>${E.self ? E.self.card : E.yr + '官方原題'} ${E.n} 題，附參考答案、評分要點和 AI 批改${n ? `・已寫 ${n} 題` : ''}</small></button>`;
 }
 function startEssay(id) { // 名稱固定：track.js 用 start 開頭的函式記「開始練習」
   const E = SITE.essay; if (!E) return home();
