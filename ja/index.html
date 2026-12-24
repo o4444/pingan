@@ -5748,6 +5748,7 @@ function installApp() {
   const ua = navigator.userAgent, ios = /iphone|ipad|ipod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), inApp = /Line\/|FBAN|FBAV|Instagram/i.test(ua);
   if (tip) tip.innerHTML = inApp ? '你現在是在 LINE／FB 裡開的網頁：請先按右上角選單，選「用預設瀏覽器開啟」，再照下面的步驟。<br>' : '';
   if (tip) tip.innerHTML += ios ? '📱 <b>iPhone／iPad</b>：用 Safari 開本頁 → 按下方「分享」按鈕（方框加向上箭頭）→ 往下滑選「<b>加入主畫面</b>」→「新增」。' : '📱 <b>Android</b>：按 Chrome 右上角「⋮」→「<b>加到主畫面</b>」或「<b>安裝應用程式</b>」。<br>💻 <b>電腦</b>：網址列右邊的「安裝」圖示。';
+  if (tip) tip.innerHTML += ' <a href="../addhome.html"><b>看圖解步驟 →</b></a>';
 }
 // 行事曆提醒：每天固定時間練＋考試日（技師另加報名期間）；iPhone／Outlook 用 .ics，Android 用 Google 日曆
 function calData() {
@@ -7532,7 +7533,7 @@ window.addEventListener('hashchange', xqBoot);
 <script>/* 贊助點擊統計（與其他頁一致：sponsor + 路徑） */document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href*="portaly.cc"]');if(!a)return;try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:"sponsor"+location.pathname,title:"贊助點擊",event:true})}catch(x){}},true);</script>
 <script src="../fb.js?v=cf4f72" defer></script>
 <script src="../track.js?v=b69b28" defer></script>
-<script src="../cmap.js?v=05d271" defer></script>
+<script src="../cmap.js?v=f06e51" defer></script>
 <script src="../sync.js?v=64aa9d" defer></script>
 <script>
 /* 🌙 睡前法規小故事：點導覽列才載入共用模組（pe/sleep.js）與本站故事（stories.js） */
