@@ -30,11 +30,11 @@
     /** 這一站（或全包）有效方案的到期日；0＝沒有 */
     exp(site) { const p = P.plans(), now = Date.now(); return Math.max(p.all > now ? p.all : 0, site && p[site] > now ? p[site] : 0); },
     apply() {
-      // 12/25 前就解鎖的裝置（有 pe_pro 但不是方案制、或拿過永久解鎖碼）＝創始會員
-      if (ls.get('pe_pro') === '1' && !P.life() && (!ls.get('sync_pm') || ls.get('pe_code'))) ls.set('sync_life', '1');
+      // 這台裝置的 pe_pro 只要不是方案制自己設的（sync_pset），就是 12/25 前解鎖的創始會員，永遠不收回
+      if (ls.get('pe_pro') === '1' && !P.life() && !ls.get('sync_pset')) ls.set('sync_life', '1');
       if (P.life() || !ls.get('sync_pm')) return;
-      if (P.exp(HERE)) { ls.set('pe_pro', '1'); const t = ls.get('sync_ptok'); if (t) ls.set('pe_tok', t); }
-      else { ls.del('pe_pro'); ls.del('pe_tok'); }
+      if (P.exp(HERE)) { ls.set('pe_pro', '1'); ls.set('sync_pset', '1'); const t = ls.get('sync_ptok'); if (t) ls.set('pe_tok', t); }
+      else if (ls.get('sync_pset')) { ls.del('pe_pro'); ls.del('pe_tok'); }
     },
     set(plans, token) { ls.set('sync_plans', JSON.stringify(plans || {})); ls.set('sync_pm', '1'); if (token) ls.set('sync_ptok', token); P.apply(); },
     /** 伺服器回傳（截圖開通、登入、拉資料）→ 設定解鎖狀態 */
@@ -59,8 +59,10 @@
     /** 價格表（開通頁最上方） */
     table() {
       const st = P.status();
+      // 創始會員不用再付，價目表上方先講清楚，免得以為權益沒了
+      const fd = P.life() ? `<p style="margin:6px 0;padding:8px 10px;border-radius:8px;background:#eafaf0;border:2px solid #1e9e54;font-size:15px"><b>👑 你是創始會員</b>，全部小家教永久解鎖，<b>不用再付任何費用</b>。下面的價格是給還沒贊助的人看的。</p>` : '';
       return `<div id="planbox" style="margin:10px 0;padding:12px 14px;border-radius:12px;border:2px solid #2459c7;background:#f4f8ff">
-<b style="font-size:18px">💳 方案與價格</b>${st ? `<p style="margin:6px 0;font-size:14px">${st}</p>` : ''}
+<b style="font-size:18px">💳 方案與價格</b>${fd}${st && !P.life() ? `<p style="margin:6px 0;font-size:14px">${st}</p>` : ''}
 <table style="width:100%;border-collapse:collapse;margin:8px 0;font-size:15px;text-align:center"><tr style="background:#dfe9ff"><th style="padding:6px;text-align:left">方案</th><th>1 個月</th><th>3 個月</th><th>1 年</th></tr>
 <tr style="border-bottom:1px solid #cbd7ee"><td style="padding:6px;text-align:left"><b>單項</b><br><small>任選一個小家教</small></td><td><b>100</b></td><td><b>249</b></td><td>—</td></tr>
 <tr><td style="padding:6px;text-align:left"><b>全包</b><br><small>全部小家教＋甲級、技師 AI 批改</small></td><td><b>300</b></td><td><b>749</b></td><td><b>2,990</b><br><small style="color:#c0392b">省 610</small></td></tr></table>

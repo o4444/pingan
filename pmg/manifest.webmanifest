@@ -1,0 +1,25 @@
+{
+  "name": "陪考小家教｜公寓大廈管理服務人（大樓總幹事）",
+  "short_name": "陪考・總幹事",
+  "description": "公寓大廈管理服務人（大樓總幹事）陪考：觀念題庫、數字速記表、今日該複習、口訣閃卡、模擬考、行車模式",
+  "start_url": "./?src=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f4ee",
+  "theme_color": "#2c3e70",
+  "lang": "zh-Hant-TW",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

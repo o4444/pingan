@@ -59,6 +59,19 @@ let cur = null, curUnit = null, isVariant = false, mock = null, drill = null;
 const TYPEMAP = {};
 for (const g of Object.values(UNITS).flatMap(u => u.gens)) { const set = new Set(); for (let i = 0; i < 12; i++) G[g]().opts.forEach(o => o.type && set.add(o.type)); TYPEMAP[g] = set; }
 const ALLGENS = Object.values(UNITS).flatMap(u => u.gens);
+/* 🚫 跳過計算題：學員想快速練觀念、省掉算的時間（2026-12-24）。
+   觀念題的題目代號一律以 c_ 開頭，其餘都是計算題產生器，所以用這個分。 */
+const NOCALC_K = 'pk_nocalc';
+const noCalc = () => { try { return localStorage.getItem(NOCALC_K) === '1'; } catch (e) { return false; } };
+const CONSET = () => { const s = new Set(); Object.values(UNITS).forEach(u => (u.gens || []).forEach(g => { if (u.con || /^c_/.test(g)) s.add(g); })); return s; };
+const genPool = () => { if (!noCalc()) return ALLGENS; const s = CONSET(), r = ALLGENS.filter(g => s.has(g)); return r.length ? r : ALLGENS; };
+const calcUnitN = () => { const s = CONSET(); return (ALLGENS.some(g => s.has(g)) && ALLGENS.some(g => !s.has(g))) ? ALLGENS.filter(g => !s.has(g)).length : 0; };
+
+function toggleNoCalc(el) {
+  try { localStorage.setItem(NOCALC_K, el.checked ? '1' : ''); } catch (e) { }
+  try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: SITE.key + '-' + (el.checked ? 'nocalc-on' : 'nocalc-off'), title: '跳過計算題', event: true }); } catch (e) { }
+  home();
+}
 const genTitle = g => (S.gens[g] && S.gens[g].t) || G[g]().title;
 
 // ---------- 安安老師 ----------
@@ -109,8 +122,9 @@ function home() {
   const wk = weakGens(), nCalc = ALLGENS.filter(g => !/^c_/.test(g)).length, nCon = CONCEPTS.length;
   let h = `<h1>今天想練哪一單元？</h1><p class="sub">${SITE.intro}觀念與法規數字 ${nCon.toLocaleString()} 題${nCalc ? `、計算題 ${nCalc} 種（數字每次隨機）` : ''}。答錯會告訴你錯在哪，再出同考點的題目讓你驗證。</p><div class="grid">`;
   if (wk.length) h += `<button class="ucard" style="border:2px solid #7a3cd6" onclick="startDrill()"><span class="ic">🎯</span><b>錯題特訓</b><small>${wk.length} 個考點待加強 · 連續答對 2 次才算精熟</small></button>`;
-  h += essayCard(); if (SITE.extra) h += `<a class="ucard" href="${SITE.extra[0]}" style="text-decoration:none;border:2px solid var(--hi)"><span class="ic">${SITE.extra[1]}</span><b>${SITE.extra[2]}</b><small>${SITE.extra[3]}</small></a>`; // 站內另一頁（如 gov/exam.html）
-  h += foldCards(Object.entries(UNITS), ([k]) => k, ([k, u]) => {
+  h += essayCard(); if (SITE.extra) h += `<a class="ucard" href="${SITE.extra[0]}" style="text-decoration:none;border:2px solid var(--hi)"><span class="ic">${SITE.extra[1]}</span><b>${SITE.extra[2]}</b><small>${SITE.extra[3]}</small></a>`;
+  if (calcUnitN()) h += `<label class="nocalc"><input type="checkbox" ${noCalc() ? 'checked' : ''} onchange="toggleNoCalc(this)"><span>🚫 跳過計算題，只練觀念與法規（綜合隨機、模擬考都會跳過）</span></label>`;
+  h += foldCards(Object.entries(UNITS).filter(([k, u]) => !(noCalc() && !u.con)), ([k]) => k, ([k, u]) => {
     const p = pct(S.units[k]);
     return `<button class="ucard" onclick="startUnit('${k}')"><span class="ic">${u.icon}</span><b>${u.name}</b><small>${u.con ? u.con + ' 題' : u.gens.length + ' 種計算題'}${p !== null ? ` · 正確率 ${p}%（${S.units[k].n} 題）` : ' · 尚未練習'}</small><div class="bar"><i style="width:${p || 0}%"></i></div></button>`;
   });
@@ -134,7 +148,7 @@ function weakHtml() {
 }
 function startUnit(k) { curUnit = k; isVariant = false; drill = null; next(); }
 function startGen(g) { curUnit = Object.keys(UNITS).find(k => UNITS[k].gens.includes(g)); isVariant = false; drill = null; mock = null; ask(makeQuestion(g)); }
-function next() { const pool = curUnit === 'all' ? ALLGENS : UNITS[curUnit].gens; ask(makeQuestion(pick(pool))); }
+function next() { const pool = curUnit === 'all' ? genPool() : UNITS[curUnit].gens; ask(makeQuestion(pick(pool))); }
 function variant() { isVariant = true; ask(makeQuestion(cur.gen)); }
 
 // ---------- 錯題特訓 ----------
@@ -238,7 +252,7 @@ function card(q, o) {
 // ---------- 模擬考 ----------
 const mmss = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 function mockList(n) { // 依配題比例分配題數（最大餘數法），觀念題不重複
-  const w = Object.entries(SITE.mock.w).filter(([u]) => UNITS[u]), sum = w.reduce((a, x) => a + x[1], 0);
+  const w = Object.entries(SITE.mock.w).filter(([u]) => UNITS[u] && !(noCalc() && !UNITS[u].con)), sum = w.reduce((a, x) => a + x[1], 0);
   const c = w.map(([u, v]) => ({ u, x: v / sum * n })); c.forEach(o => { o.n = Math.floor(o.x); }); let left = n - c.reduce((a, o) => a + o.n, 0);
   c.slice().sort((a, b) => (b.x - b.n) - (a.x - a.n)).forEach(o => { if (left > 0) { o.n++; left--; } });
   const out = []; c.forEach(({ u, n: k }) => {
