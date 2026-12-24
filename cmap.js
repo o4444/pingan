@@ -5,7 +5,7 @@
   if (document.getElementById('pgCmap')) return;
   var me = document.currentScript;
   var base = me ? new URL('.', me.src).href : '/pingan/';
-  var here = (location.pathname.match(/\/(oshb|pe|ja|wem|esb|env|netzero|career|method|psm|bcm|ccm|idm|smr|qcc|qcm|fse|fsp|fpm|isoh|isoe)\//) || [])[1] || '';
+  var here = (location.pathname.match(/\/(oshb|pe|ja|wem|esb|env|netzero|career|method|psm|bcm|ccm|idm|smr|qcc|qcm|fse|fsp|fpm|isoh|isoe|phch)\//) || [])[1] || '';
 
   // [key, 名稱, 說明]；key 空字串＝即將推出
   var MAIN = [
@@ -14,7 +14,7 @@
     ['pe', '工安／職衛技師', '專技高考，最高一階', '技師']
   ];
   var NODES = [
-    { c: 'learn', t: '🧭 先了解這行', sh: '🧭 入門', s: '新人先看', it: [['career', '工安入門建議', '適合哪種工安', '工安入門'], ['method', '營造工法圖解', '工法與危害', '工法圖解'], ['psm', '化工製程安全', '製程危害', '製程安全']] },
+    { c: 'learn', t: '🧭 先了解這行', sh: '🧭 入門', s: '新人先看', it: [['career', '工安入門建議', '適合哪種工安', '工安入門'], ['phch', '基礎物理化學', '非本科補帖，計算打底', '物理化學'], ['method', '營造工法圖解', '工法與危害', '工法圖解'], ['psm', '化工製程安全', '製程危害', '製程安全']] },
     { c: 'main', t: '🪜 主線：證照晉升', sh: '🪜 主線', s: '一路往上考', main: 1 },
     { c: 'wem', t: '🧪 作業環境監測', sh: '🧪 環測', it: [['wem', '作業環境監測乙級', '化學性、物理性', '環測乙級']] },
     { c: 'esb', t: '🤝 人資・就業服務', sh: '🤝 就服', it: [['esb', '就業服務乙級', '就服、人資方向', '就服乙級']] },
