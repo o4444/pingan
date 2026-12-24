@@ -7,7 +7,7 @@ const MISS = '複選漏選或多選';
 const FIG = s => String(s).replace(/((?:\{\{\w+:[\d.]+:[\d.]+\}\})+)$/, m => /:(\d+\.?\d*)\}\}/.exec(m)[1] > 2.6 ? `<span class="qfb">${m}</span>` : m)
   .replace(/\{\{(\w+):([\d.]+):[\d.]+\}\}/g, (_, k, w) => `<img class="qf" src="../tutor/fig/${k}.webp" alt="題目附圖" style="--w:${w}">`);
 // all＝轉檔時已逐題檢查過（舊格式才要濾）：選項有「以上皆…」「ABC 皆…」的題目不能打亂，不收
-const offQ = (L, src, all) => L.filter(x => all || (x[1].length === 1 && !x.slice(3, 7).some(o => /以上(皆|均)|皆(是|非|可|對|錯)|[①②③④A-D]\s*(皆|均)/.test(o))))
+const offQ = (L, src, all) => L.filter(x => all || (x[1].length === 1 && !x.slice(3, 7).some(o => /以上(皆|均)|^.{0,4}皆(是|非|可|對|錯)|[①②③④A-D]\s*(皆|均)/.test(o))))
     .map(x => {
       const o = x.slice(3, 7).map(FIG), S = [...x[1]].map(n => n - 1), a = S.map(i => o[i]).join('</b>、<b>');
       const b = { q: FIG(x[2]), ex: x[7] ? `${x[7]}<br><small style="opacity:.75">題目與答案：${src}；解析為本站自編。</small>` : `答案：<b>${a}</b>。（${src}，官方未附解析）`, off: 1, o, no: x[0].slice(x[0].indexOf('-') + 1) };

@@ -1,0 +1,83 @@
+# 考選部 115 年高考三級（代號 3301）、普考（代號 4401）「法學知識與英文」測驗題；普考答案用「測驗題標準答案更正」版。
+# 不收：第 41～50 題（克漏字、閱讀測驗，文章太長）；普考第 19 題（更正答案，標 #）。解析是本站自編。格式：題號|答案|題目|A|B|C|D|解析
+@la
+1|A|下列有關正當法律程序原則之敘述，依司法院大法官解釋之意旨，何者錯誤？|違警罰法因違反實質正當之法律程序遭司法院大法官宣告部分條文違憲|司法院大法官自釋字第 396 號解釋開始，逐步將正當法律程序概念擴及到公務員懲戒程序等其他領域中|檢肅流氓條例曾經多次被司法院大法官以違反正當法律程序為由，宣告部分條文違憲|司法院大法官將正當法律程序概念適用在稅捐稽徵、都市更新等行政程序中|違警罰法（釋字 166、251）違憲的理由，是由警察機關而不是法院裁決拘留、罰役，牴觸憲法第 8 條第 1 項，不是以「實質正當之法律程序」為由。
+2|D|關於憲法增修條文第 10 條第 10 項國家對於教育、科學、文化經費之編列，下列敘述何者正確？|中央不得少於其預算總額百分之 15|在省不得少於其預算總額百分之 25|在市縣不得少於其預算總額百分之 35|國民教育之經費尤應優先編列|15%、25%、35% 是憲法本文第 164 條的規定；增修條文第 10 條第 10 項停止該比例限制，只規定教科文經費，尤其國民教育經費應優先編列。
+3|C|針對人民結社自由所為限制之憲法疑義，依司法院大法官解釋之意旨，下列敘述何者錯誤？|工會法禁止教育事業技工、工友組織工會部分，衡酌其工作性質應屬違憲|限定人民團體應冠以所屬行政區域名稱之行政命令，逾越人民團體法之意旨而失效|法律施行前已存在之祭祀公業，如規約排除女系子孫之派下員資格，侵害女系子孫之結社自由及財產權|以主張共產主義或分裂國土為由，不予許可設立人民團體，違憲|釋字 728 認為尊重私法自治與既有法律關係，祭祀公業依規約認定派下員的規定不違憲。其他三項依序是釋字 373、479、644。
+4|B|依司法院釋字第 718 號解釋，有關緊急性及偶發性集會遊行之敘述，下列何者正確？|法律對緊急性及偶發性集會遊行，均得採行事前許可制予以管制|法律對緊急性及偶發性集會遊行，均不得採行事前許可制予以管制|法律對緊急性集會遊行，得採行事前許可制予以管制，但事前許可制不得適用於偶發性集會遊行|法律對偶發性集會遊行，得採行事前許可制予以管制，但事前許可制不得適用於緊急性集會遊行|釋字 718：緊急性、偶發性集會遊行實際上來不及或無法申請許可，仍要求事前許可，違反比例原則而違憲。
+5|B|關於國家賠償請求權，依司法院釋字第 624 號解釋之意旨，下列敘述何者正確？|軍事機關依軍事審判法令對人民身體自由所致之侵害，不得請求國家賠償|人民之自由、權利於刑事訴訟程序中受有損害，得依法向國家請求賠償|因刑事訴訟與軍事審判性質不同，立法者得規定限於依刑事訴訟程序受理案件所致侵害，始得請求國家賠償|軍事審判所致冤獄之賠償請求權人，得直接適用國家賠償法請求賠償|釋字 624：冤獄賠償只限刑事訴訟程序受理的案件，把軍事審判受害者排除，違反平等原則；軍事審判的冤獄也應依冤獄賠償法請求。
+6|B|依憲法及法律規定，下列何者有服兵役義務？|在臺居住，有永久居留權之 22 歲外國人|於 28 歲因歸化而取得我國國籍之男子|於 10 歲時放棄國籍並取得外國籍者|20 歲之我國籍女子|兵役法規定，具有我國國籍的男子依法服兵役；歸化取得國籍的役齡男子也包括在內。外國人、已放棄國籍者、女子沒有義務。
+7|A|憲法第 21 條規定的受國民教育權，保障的主體是下列何者？|學生|家長|教師|學校|第 21 條「人民有受國民教育之權利與義務」，權利主體是受教育的學生。家長的教育參與權、教師的專業自主權是另外的保障。
+8|C|有關總統、副總統彈劾，下列敘述何者正確？|經全體立法委員 2 分之 1 以上之提議，全體立法委員 4 分之 3 以上之決議|彈劾是否成立須經最高行政法院判決|判決彈劾成立時，被彈劾人應即解職|彈劾案之審理，毋須言詞辯論|增修條文第 4 條第 7 項：全體立委 1/2 以上提議、2/3 以上決議，再聲請憲法法庭審理；第 2 條第 10 項：判決成立時，被彈劾人應即解職。
+9|A|下列何者並非組成行政院會議之人員？|臺北市市長|行政院副院長|中央銀行首長|政務委員|憲法第 58 條：行政院會議由院長、副院長、各部會首長及不管部會之政務委員組成。直轄市長是列席，不是組成人員。
+10|B|有關中央與地方權限劃分之憲法規定，下列敘述何者正確？|憲法未明定屬於中央之權限者，屬於地方|中央與地方之權限，憲法有明文規定|憲法未明定屬於地方之權限者，屬於中央|憲法未明定屬於中央或地方權限之事項，其權限歸屬遇有爭議時，由司法院大法官決定之|憲法第 107～110 條明文列舉。未列舉事項依第 111 條均權原則：全國一致的歸中央、因地制宜的歸地方，有爭議由立法院解決。
+11|C|關於我國法規範之法源（法規範之淵源），下列敘述何者正確？|憲法增修條文不屬於憲法一部分，效力低於憲法，可由法律加以修正|法律是指行政院提出草案，經立法院同意通過，行政院長公布後生效之規範|判例因可能侵犯立法權而遭廢除，目前由最高法院或最高行政法院之大法庭裁定統一法律見解|行政機關可以基於法律之授權訂定法規命令，也可以基於職權訂定行政規則，後者效力高於法律|108 年 7 月起廢止判例制度，改由大法庭統一見解。增修條文和憲法本文位階相同；法律經立法院三讀、總統公布；行政規則不能高於法律。
+12|A|憲法法庭判決宣告法規範違憲且應失效，倘判決主文未另有諭知，該違憲法規範自何時失其效力？|自判決宣示或公告之日起失效|法律位階法規範於 2 年後定期失效|溯及自違憲法規範制定時失效|命令位階法規範於 1 年後定期失效|憲法訴訟法第 52 條：原則自判決生效日起失效；主文另外諭知溯及或定期失效時才例外，定期失效的上限是法律 2 年、命令 1 年。
+13|D|有關法律適用原則，下列敘述何者錯誤？|法規對某一事項規定適用或準用其他法規之規定者，其他法規修正後，適用或準用修正後之法規|在同一事項中，如同時可適用兩種以上之法律時，應優先適用特別法|行為後法律有變更者，適用行為時之法律。但行為後之法律有利於行為人者，適用最有利於行為人之法律|各機關受理人民聲請許可案件適用法規時，如在處理程序終結前，據以准許之法規有變更者，適用舊法規|中央法規標準法第 18 條是「從新從優」：原則適用新法規；舊法規有利於當事人，且新法規沒有廢除或禁止所聲請事項時，才適用舊法規。
+14|D|關於獨立行政機關，依司法院釋字第 613 號解釋之意旨，下列敘述何者正確？|因不受上級行政機關指揮，違反責任政治之原則|為維護獨立行政機關之獨立性，法律得剝奪行政院院長之人事任免權|基於行政一體原則，立法院與人民團體不得參與獨立行政機關之重要人事決定|獨立行政機關之主任委員由委員互選，未違背行政一體原則|釋字 613：立法院可以參與制衡，但不能實質剝奪行政院院長的人事決定權；主任委員由委員互選，和行政一體不相違背。
+15|C|在未告知父母的情形下，剛滿 18 歲的大學生甲女授權給聰明的 16 歲弟弟乙，讓他代理她去租一間套房。乙隔日代理甲與房東丙訂立一份 A 套房的一年期租賃契約。此租賃契約效力為何？|無效|經其父母承認，始生效力|有效|得撤銷|112 年起滿 18 歲就是成年人，甲有完全行為能力；民法第 104 條規定，代理行為的效力不因代理人是限制行為能力人而受影響。
+16|B|甲向乙借款新臺幣 500 萬元，並以自己的 A 地為乙設定抵押權為債權擔保。一年後，甲已經陸續清償完對乙的借款，乙卻不願塗銷 A 地的抵押權或給予甲清償證明。甲向乙請求塗銷抵押權登記的請求權基礎為何？|所有物返還請求權|侵害除去請求權|侵害防止請求權|所有人之自助權|債務清償後抵押權消滅，登記仍留著就是妨害所有權，依民法第 767 條第 1 項中段請求除去。土地沒有被占走，所以不是返還請求權。
+17|D|關於「得被害人之承諾」作為超法規阻卻違法事由的敘述，下列何者錯誤？|被害人所放棄之法益僅限個人法益，不包括超個人法益|被害人須具有承諾能力，不以成年為限，也不以民法上之行為能力為標準|承諾須出於被害人之自由意思，不受強暴、脅迫之影響|承諾可以在行為前表示，也可以在行為後表示|承諾要在行為前或行為時就存在；行為後才同意，不能回頭讓已經違法的行為變合法。
+18|D|下列何者非屬刑法上之故意概念？|未必故意|概括故意|擇一故意|事後故意|故意必須在行為時存在；行為完成後才認同結果的「事後故意」，不是刑法承認的故意。
+19|B|勞動基準法對於童工、女工、技術生等工作者之保護規定，下列敘述何者正確？|雇主得根據學習內容之項目向技術生收取相關訓練費用|雇主不得招收未滿 15 歲之人為技術生，但國民中學畢業者不在此限|雇主不得使女工於午後 10 時至翌晨 6 時之時間內工作|童工每日之工作時間不得超過 8 小時，每週之工作時間不得超過 40 小時，但例假日如經童工本人同意仍得工作|勞基法第 64 條。技術生不得收取訓練費用（第 66 條）；女工夜間工作限制經釋字 807 宣告違憲失效；童工例假日不得工作（第 47 條）。
+20|B|在公共場所遭到性騷擾時，關於被害人救濟管道，下列敘述何者錯誤？|行為人有所屬政府機關時，向該政府機關提出申訴|行為人不明時，向事件發生地之管轄法院提出申訴|權勢性騷擾事件，被害人不得申請調解|被害人得向加害人請求損害賠償|性騷擾防治法第 14 條：行為人不明時，是向性騷擾事件發生地的警察機關提出申訴，不是法院。
+21|D|Whistle-blowers often pay a high price for their actions because there is a risk of being _____ or discredited.|leached|recommended|exhibited|retaliated|whistle-blower 是吹哨者（揭弊者），常面臨被報復（retaliate）或名譽受損的風險。leach 濾出、exhibit 展示。
+22|C|The business was able to _____ the economic downturn by implementing an aggressive cost-cutting measure.|pursue|occupy|survive|confirm|survive the downturn：撐過不景氣。pursue 追求、occupy 占據、confirm 確認。
+23|A|Consumers _____ the fact that manufacturers did not produce small packs for single-person households.|lamented|auctioned|vaporized|compressed|lament 表示遺憾、抱怨。auction 拍賣、vaporize 蒸發、compress 壓縮。
+24|C|Several clusters of cases related to a new virus emerged in this area, _____ schools to delay their start dates.|prohibiting|promising|prompting|probating|prompt ＋ 人 ＋ to V：促使某人做某事。prohibit 後面要接 from V-ing。
+25|B|Chocolate is _____ from the seeds of cacao trees by a complex process of grinding, heating, and blending.|beaten|extracted|abstracted|fastened|be extracted from：從……提取。abstract 是抽象、摘要；fasten 繫緊。
+26|B|To protect themselves from enemy attacks, the inhabitants of the castle _____ its walls and built a moat around it.|forwarded|fortified|fertilized|forfeited|fortify 加固、設防。moat 是護城河。fertilize 施肥、forfeit 喪失。
+27|C|The politician's statement was intentionally _____, leaving the audience uncertain about what he truly meant.|artificial|anonymous|ambiguous|apparent|ambiguous 模稜兩可，所以聽眾不確定他的意思。anonymous 匿名、apparent 明顯。
+28|D|She was so deeply touched by the breathtaking scenery that she was left _____.|feasible|liberal|offensive|speechless|be left speechless：感動到說不出話。feasible 可行、offensive 冒犯的。
+29|C|I promised to never _____ my best friend, no matter what hardships come our way.|aid|inspire|forsake|motivate|forsake 拋棄。never 之後要接負面動作，才符合「無論多難都不……」。
+30|B|I _____ enjoyed reading the novel, as the author had taken great care to develop the plot in a meaningful and clear way.|painstakingly|thoroughly|negligently|superficially|thoroughly enjoy：非常享受。painstakingly 費盡苦心、negligently 疏忽地、superficially 膚淺地。
+31|B|The _____ questions posed by the nosy reporter made the celebrity feel uncomfortable and annoyed.|elegant|intrusive|efficient|inherited|intrusive 侵擾的、打探隱私的，和 nosy（愛打聽）呼應。
+32|A|After a horrible murder happened, the police _____ several suspects for hours.|interrogated|offset|stereotyped|registered|interrogate 審問嫌犯。offset 抵銷、stereotype 對……有刻板印象。
+33|D|The manager has set up a clearly defined _____ to train new waiters how to greet guests and take their order step by step.|formation|deadline|manufacture|procedure|procedure 程序，和 step by step 呼應；標準作業程序就是 standard operating procedure（SOP）。
+34|B|The yeast added to the dough caused it to _____, resulting in the bread rising and developing a soft, airy texture.|feed|ferment|fast|fabricate|ferment 發酵。yeast 酵母、dough 麵團。
+35|B|Hannah thought the long walk might exhaust her, but it turned out to be a relaxing one. It was really _____.|under the weather|a blessing in disguise|a snowball effect|at face value|a blessing in disguise：因禍得福、塞翁失馬。under the weather 身體不舒服；at face value 照字面。
+36|B|The famous composer's _____ talent for classical music was evident right from a young age.|coherent|inherent|instructive|successive|inherent 與生俱來的。coherent 連貫、successive 連續的。
+37|A|The police officers showed _____ in dealing with the difficult situation and managed to resolve it peacefully.|discretion|dimension|medallion|medication|discretion 謹慎、判斷力。dimension 尺寸、medication 藥物。
+38|B|The professor's highly biased and controversial statement _____ a heated debate among students and faculty members.|let go|set off|gave in|cut down|set off 引發。let go 放手、give in 屈服、cut down 削減。
+39|D|The famous band received a(n) _____ welcome from crowds of fans when they arrived at the concert venue.|dubious|eligible|negligible|rapturous|rapturous 狂熱的。dubious 可疑、eligible 有資格、negligible 微不足道。
+40|D|The online instant service aims to _____ the application for social welfare.|fluctuate|formulate|fabricate|facilitate|facilitate 使便利、促進。fluctuate 波動、formulate 制定、fabricate 捏造。
+@lb
+1|D|依司法院釋字第 499 號解釋，民意代表行使選民賦予之職權須遵守與選民約定，任期屆滿，除有不能改選之正當理由外應即改選，乃約定之首要者，否則將失其代表性。此係彰顯下列何項憲法原則？|利益迴避原則|正當程序原則|平等原則|國民主權原則|民意代表的權力來自國民，任期屆滿就要重新取得授權；自行延長任期違反國民主權原則。
+2|B|下列何者得直接依基本國策規定主張之公權利？|失業之人民請求國家給予工作|6 至 12 歲兒童請求接受基本教育之權利|因經濟原因無力升學之學生請求政府設置獎學金補助|從事教育工作者請求國家提高待遇|憲法第 160 條明定 6 至 12 歲學齡兒童一律受基本教育，免納學費，內容具體；其他基本國策多是方針性規定，不能直接當請求權。
+3|D|依相關大法官解釋，關於憲法基本國策之效力，下列敘述何者錯誤？|憲法法庭得據以審查某項法律規定之合憲性|憲法法庭得據以審查最高法院裁判之合憲性|憲法法庭得據以審查地方自治團體自治條例之合憲性|憲法法庭得據以宣告某項修憲條文違憲|能用來審查修憲條文的，是具有本質重要性的自由民主憲政秩序（釋字 499），不是一般的基本國策規定。
+4|A|下列關於宗教團體、神職人員及宗教行為之規範，何者違反宗教自由？|立法規定宗教團體領袖應具備之資格|立法規定寺廟或教堂應公告教友捐贈之財物|立法規定宗教活動如違反有關噪音管制或環境保護之法律，仍應受罰|就宣傳香灰有療效並提供病人服食之神職人員，立法予以處罰|由誰當宗教領袖屬於宗教團體的組織自主權，國家不能介入。財務公開、環保、醫療管制是一般世俗規範。
+5|D|依司法院大法官解釋，有關結社自由，下列敘述何者錯誤？|個人有加入、退出結社團體之自由|結社團體之存續與其相關活動之推展亦受保障|結社團體就其內部組織與運作享有自主權|政黨團體所受之憲法保障與限制程度，與其他結社團體相同|政黨在民主制度中地位特殊，憲法增修條文另有違憲政黨解散的規定，保障和限制都和一般社團不同。
+6|D|依總統副總統選舉罷免法規定，以連署方式申請登記為總統、副總統候選人者，須繳交連署保證金新臺幣一百萬元，該規定是否違反憲法所規定之選舉原則？|該規定違反選舉平等原則|該規定違反普通選舉原則|該規定並未違反平等選舉原則，因以連署方式參選之候選人相較於政黨提名之候選人不具民主正當性|該規定並未違反平等選舉原則，因該規定具有防止人民任意參與總統、副總統之候選，耗費社會資源之功能|釋字 468：連署與保證金是防止任意參選、耗費社會資源的合理必要限制，沒有違反平等選舉原則。
+7|D|依司法院大法官解釋，下列何者並不屬於憲法應考試服公職權之範圍？|公平參與競試|身分之保障|依法令晉敘陞遷|非經當事人同意，上級機關不得任意調任|服公職權包括身分保障、俸給、退休、依法晉敘陞遷；機關依法調任屬於長官的人事權限，不需要當事人同意。
+8|C|關於人民納稅義務，下列敘述何者錯誤？|人民有依法律納稅之義務|憲法第 19 條規定租稅法律主義|國家給予人民減免稅捐之優惠時，得逕以命令予以規定|租稅之稅基、稅目、稅率，應以法律或法律授權之法規定命令定之，始符租稅法定主義|減免稅捐也影響租稅公平，同樣要有法律或法律明確授權的依據，不能只用命令決定。
+9|C|甲生為某公立大學學生，想要在學校公布欄張貼政治言論海報，但校方學生事務處認定不符合校方規定予以移除。關於甲救濟之管道，下列何者正確？|甲受大學教育的權利不是國民教育，不受憲法保障，無法救濟|移除海報並未使甲的受教育權受到侵害，僅能校內申訴，不得提起行政爭訟|移除海報使甲的表意自由受到侵害，甲得提起行政訴訟|甲的受教育權受侵害，得提起行政爭訟|釋字 684：大學對學生的措施侵害受教育權或其他基本權利時，即使不是退學，也可以提起行政爭訟；張貼海報涉及的是言論自由。
+10|B|下列何種基本權利，其主要作用係基本權利之程序保障功能？|言論自由|訴訟權|集會自由|結社自由|有權利就要有救濟，訴訟權讓人民在權利受侵害時可以請求法院審判，屬於程序性的基本權。
+11|C|依司法院釋字第 613 號解釋，獨立行政機關依據法律獨立行使職權，自主運作，可能減損下列何種憲法原則？|法律保留及權力制衡原則|行政保留及組織法定原則|行政一體及責任政治原則|國會自律及依法行政原則|獨立機關不受行政院指揮監督，行政院就較難為它向立法院負責，所以會減損行政一體與責任政治，只有例外情形才能設置。
+12|C|憲法增修條文對於下列何者，並未明文規定其人數？|立法委員|大法官|考試委員|監察委員|增修條文明定立法委員 113 人、大法官 15 人、監察委員 29 人；考試委員的人數由考試院組織法規定。
+13|D|下列有關監察委員人事提名與同意之敘述，何者未曾見於司法院大法官之解釋？|確保監察院實質存續與正常運行，應屬所有憲法機關無可旁貸之職責|為使監察院之職權得以不間斷行使，總統有義務適時提名監察委員繼任人選咨請立法院同意|立法院就總統提名監察委員之咨文，應適時行使同意權，以維繫監察院之正常運行|立法院就總統提名之監察委員繼任人選，決議全部不同意任命，已侵害總統提名權力之核心|釋字 632 說的是立法院「消極不行使同意權」違憲；沒有說表決後全部不同意會侵害總統的提名權。
+14|B|最高法院某合議庭審理案件時，對於裁判上應適用之法律，若要向憲法法庭聲請法規範憲法審查，應以何者為聲請人？|最高法院|該合議庭|該合議庭之審判長|該案件之承辦（受命）法官|法官聲請法規範憲法審查，是以審理該案的法庭為聲請主體；合議審判的案件就由合議庭聲請。
+15|A|依憲法增修條文規定，下列何者法律地位與憲法本文不同？|省|縣（市）|直轄市|鄉（鎮、市）|增修條文第 9 條凍結省的自治，省不再是地方自治團體，成為行政院的派出機關（釋字 467）。
+16|C|有關法理之適用，下列敘述何者錯誤？|僅限法律未規定，且無習慣可適用時|法理亦得作為法源依據|法理作為一般法律原則，應優先適用|法理不得作為刑事法之法源|民法第 1 條：法律 → 習慣 → 法理，法理是最後補充。刑法採罪刑法定，不能以法理定罪。
+17|D|有關臺灣法律的發展歷史，下列敘述何者錯誤？|呈現多源而多元的特色|清治時期屬於傳統中國法系|日治時期開始導入近代西方法體系|戰後臺灣的法律屬英美法體系|戰後施行的中華民國法律以德、日等大陸法系為主，部分領域（如公司、證券、智慧財產）受英美法影響。
+18|D|法規條文之書寫，「條」以下之劃分，下列何者不屬之？|目|項|款|節|中央法規標準法第 8 條：條文分為項、款、目。「節」是第 9 條編、章、節、款、目中，條以上的分類。
+20|D|下列何者不是法位階理論之內涵？|法律不得牴觸憲法|命令不得牴觸法律|下級機關之命令不得牴觸上級機關之命令|應以法律規定之事項，不得以命令定之|「應以法律規定的事項不得以命令定之」是法律保留原則；法位階談的是上下位規範不得牴觸。
+21|D|依據司法院大法官解釋，下列何項原則並非憲法所賴以存立之基礎？|民主國原則|國民主權原則|共和國原則|五權分立原則|釋字 499 列出民主共和國、國民主權、保障人民權利、權力分立與制衡；沒有說一定要是五權。
+22|A|繼承人在繼承開始前幾年內，從被繼承人受有財產之贈與者，該財產視為其所得遺產？|2 年|3 年|5 年|10 年|民法第 1148 條之 1：繼承開始前 2 年內的贈與，視為所得遺產，避免用贈與逃避清償債務。
+23|D|關於袋地通行權之敘述，下列何者正確？|主張袋地通行權者須支付償金|因土地一部之讓與或分割主張袋地通行權者，得通行周圍地以至公路|數宗土地同屬於一人所有，讓與其一部或同時分別讓與數人，主張袋地通行權者須支付償金|有通行權人於必要時，得開設道路|民法第 788 條可以開設道路。因分割或讓與成為袋地者（第 789 條），只能通行分割人或讓與人的土地，而且不用付償金，所以「一律須支付」不對。
+24|C|被繼承人甲遺有財產新臺幣（以下同）300 萬元，甲有乙、丙二位繼承人，乙曾因結婚受有特種贈與 100 萬元，則丙得繼承多少遺產？|100 萬元|150 萬元|200 萬元|250 萬元|民法第 1173 條歸扣：300＋100＝400 萬，每人 200 萬；乙扣掉已得的 100 萬，再拿 100 萬，丙拿 200 萬。
+25|B|下列何者於其職務範圍內，屬於刑法上的公務員？|代收牌照稅之便利商店店長|辦理汽車定期檢驗之民間業者|代收罰鍰的金融機構職員|開設門診的公立醫院醫師|受監理機關委託辦理車輛檢驗，是受託行使公權力，屬「委託公務員」。代收款項只是私經濟的收款服務；看診也不是公權力。
+26|D|有關國民法官法之適用案件與管轄，下列敘述何者錯誤？|少年刑事案件不行國民參與審判|所犯最輕本刑為 10 年以上有期徒刑之罪，應行國民參與審判|國民參與審判僅實施於地方法院管轄之第一審案件|檢察官並非以國民法官法規定應行國民參與審判之案件起訴，一律不行國民參與審判|不是「一律」：起訴時不是應行案件，但法院在第一次審判期日前認為應變更所犯法條為應行參審的罪，仍應裁定改行國民參與審判。
+27|D|下列情形所示公司間之關係，何者符合公司法所規定之關係企業？|甲公司及其在高雄市之分公司|甲公司持有乙公司有表決權之股份，達乙公司已發行有表決權之股份總數 3 分之 1 者|甲公司與乙公司進行重大交易，其交易金額超過乙公司當年度營業額 2 分之 1 者|甲公司與乙公司相互投資各達對方有表決權之股份總數 2 分之 1 以上者|關係企業包括控制從屬公司（持股超過半數或有控制力）與相互投資公司（各達 1/3 以上）。單方持股 1/3 不算；分公司不是另一家公司。
+28|C|依勞工保險條例規定，關於雇主參加勞工保險之敘述，下列何者正確？|雇主無論是否從事勞動，因非受僱者，均不得參加勞工保險|實際從事勞動之雇主，應參加勞工保險|實際從事勞動之雇主，得參加勞工保險|僱用勞工 15 人以上之雇主，方得參加勞工保險|勞工保險條例第 8 條：實際從事勞動的雇主「得」準用參加，是自願加保，不是強制。
+29|A|依勞動基準法規定，關於勞動契約之終止，下列敘述何者正確？|有虧損或業務緊縮而須終止勞動契約，雇主對於繼續工作 3 年以上之勞工，應於 30 日前預告之|不論勞工有無正當理由而繼續曠工達 3 日之情形，雇主得不經預告終止勞動契約，但勞工仍可向雇主請求資遣費|若雇主有不依勞動契約給付工作報酬之情形，勞工仍須經預告後方可終止勞動契約|勞工於接到終止勞動契約之預告後，為另謀工作得於工作時間請假外出，但雇主無須給付請假期間之工資|勞基法第 16 條：3 個月以上未滿 1 年 10 日、1 年以上未滿 3 年 20 日、3 年以上 30 日。謀職假每週 2 日，工資照給；雇主不付工資，勞工可以不經預告終止。
+30|A|家庭暴力防治法所涉業務廣泛，下列何者不是該法目的事業主管機關？|金融主管機關|通訊傳播主管機關|移民主管機關|勞動主管機關|家庭暴力防治法第 4 條列出衛生、教育、勞工、警政、法務、移民、文化、通訊傳播、戶政等目的事業主管機關，沒有金融。
+31|A|After a long flight, you can _____ your legs and pull your toes upwards to prevent stiff muscles and joints.|stretch|explore|provide|initiate|stretch your legs：伸展雙腿。stiff 僵硬、joint 關節，和人因工程的「伸展操」是同一件事。
+32|D|The rescue team made a/an _____ effort to save the stranded hikers on the cliff.|normal|ordinary|indifferent|remarkable|remarkable 非凡的。stranded 受困的。indifferent 冷漠的，語意相反。
+33|A|The conference committee thanked participants and commentators for their _____ comments.|thoughtful|destructive|industrial|disgraceful|thoughtful 周到、有見地的，才會被感謝。destructive 破壞性的、disgraceful 可恥的。
+34|A|The comedian wasn't funny at all; his _____ and offensive remarks have upset some audience.|crude|faint|moist|beige|crude 粗俗的，和 offensive（冒犯的）並列。faint 微弱、moist 潮濕、beige 米色。
+35|B|I want to _____ the photos on the iPad. Can you tell me how to delete them?|corporate|eliminate|penetrate|tolerate|eliminate 消除，和後面的 delete 同義；危害控制的第一層就是 elimination。
+36|A|The painting depicts a springtime _____ where a young peasant girl is seated beneath a tree.|landscape|access|process|result|landscape 風景。depict 描繪、peasant 農民。
+37|C|I often _____ many gifts with happy birthday memories.|disconnect|separate|associate|isolate|associate A with B：把 A 和 B 聯想在一起。其他三個都是分開的意思。
+38|A|The movie was so sad that the audience started to _____ at the ending.|weep|joke|yarn|laugh|weep 哭泣，和 sad 呼應。yarn 是紗線。
+39|A|When she unexpectedly heard the footsteps approaching late at night, she _____ in fear to avoid being discovered.|froze|napped|shouted|exposed|freeze（過去式 froze）in fear：嚇得不敢動。
+40|B|With a peak _____ of 8,849 meters, Mount Everest is the world’s tallest mountain above sea level.|longevity|elevation|magnitude|submersion|elevation 海拔高度。longevity 長壽、magnitude 規模（地震）、submersion 沉沒。
