@@ -7,6 +7,7 @@ if (SITE.common && window.BANK116) window.BANK116.q.length && (CB.com = [1, 2, 3
 // <站>/bank.js（tools/tutor/raw/*.txt 由 build.py 轉出）：SITE_BANK = [{ src:'題目來源', units:[[代號, 圖示, 名稱, 整份原卷的名稱（可省略）]], q:[['代號-題號', '2', 題目, 選項1～4, 解析]] }]
 if (SITE.osh && window.BANK116) (window.SITE_BANK = window.SITE_BANK || []).push({ src: '技能檢定中心公告職業安全衛生管理乙級學科題庫（116 年 1 月起適用）', all: 1, fold: '🏛️ 官方試題：職安乙級學科（範圍重疊，拿來打底）', // 公職國營站借用，資料只有 oshb/bank116.js 一份
   units: [['s1', '🏛️', '乙級題庫｜職安衛相關法規'], ['s2', '🏛️', '乙級題庫｜計畫及管理'], ['s3', '🏛️', '乙級題庫｜專業課程']], q: window.BANK116.q.filter(x => x[0][0] === 's').map(x => x.slice(0, 7)) });
+if (SITE.wem && window.BANKW) window.SITE_BANK = (window.SITE_BANK || []).concat(window.BANKW.map(B => ({ src: B.src, all: 1, fold: `🏛️ 官方試題：環測乙級・${B.fold}（範圍重疊，拿來打底）`, units: B.units.map(u => [u[0], u[1], `環測${B.fold}｜${u[2].replace(/^\d+ /, '')}`]), q: B.q }))); // 公職國營站借用，資料只有 wem/bank.js 一份
 const PAPERS = [];
 const LV = {}; // 技能檢定官方題庫：單元 → 級別（bank.js 的 lv），學科 80 題模擬考用
 const FOLD = {}, FOLDO = {}; // 單元 → 收合組名（bank.js 的 fold）；FOLDO＝這次開著的組

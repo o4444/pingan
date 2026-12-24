@@ -94,7 +94,7 @@ tr:last-child td{border-bottom:0}
 <p class="note">116 年的日期以各單位公告為準，這裡只用來抓大概月份。</p>
 <h2 id="subj">考科對到哪個小家教</h2>
 <div class="tw map"><table id="sbT"></table></div>
-<p class="note">國文、作文和國營考的英文，站上沒有練習，要另外準備。公職國營小家教收錄考選部 115 年官方題（申論題、法學知識與英文）；國營事業的部分是同範圍自編題，不是考古題。</p>
+<p class="note">國文、作文和國營考的英文，站上沒有練習，要另外準備。公職國營小家教收錄考選部 114、115 年官方題（申論題、法學知識與英文）；國營事業的部分是同範圍自編題，不是考古題。</p>
 <h2>資料來源</h2>
 <p class="src" id="src"></p>
 <p class="note">整理日期：115 年 12 月 24 日。發現簡章有變，請用下面的「回報」告訴我。</p>
@@ -112,7 +112,7 @@ const EX=[
      ['專業科目','<b>高考、三等（4 科申論）：</b><ul><li>職業安全衛生管理與法規（含應用統計）</li><li>職業衛生暴露風險評估</li><li>安全工程</li><li>職業衛生危害控制</li></ul><b>普考、四等（3 科申論）：</b><ul><li>職業安全衛生管理與法規概要（含應用統計）</li><li>職業衛生概要</li><li>安全工程概要</li></ul>'],
      ['共同科目','國文（作文 80%、測驗 20%）、法學知識與英文（選擇題）'],
      ['名額','115 年地方特考暫定：三等 4 名、四等 3 名。高普考名額每年公告，要看當年的需用名額表。']],
-  go:[['gov/','公職國營小家教（含 115 年申論題）'],['pe/','工安／職衛技師']],off:['https://www.moex.gov.tw/','考選部'],old:['https://wwwq.moex.gov.tw/exam/wFrmExamQandASearch.aspx','歷屆試題']},
+  go:[['gov/','公職國營小家教（含 114、115 年申論題）'],['pe/','工安／職衛技師']],off:['https://www.moex.gov.tw/','考選部'],old:['https://wwwq.moex.gov.tw/exam/wFrmExamQandASearch.aspx','歷屆試題']},
  {id:'moea',e:'⚡',n:'經濟部聯招（台電、中油、台水、台糖）',s:'經濟部聯招',by:'經濟部所屬事業機構新進職員甄試，有獨立的「職業安全衛生」類。',look:'科系',
   cmp:['科系','4 科<br>＋口試','6'],
   f:[['資格','專科以上，科系要在簡章附錄的職安相關科系裡；不在名單上的，要看修過的科目和學分。'],
@@ -158,7 +158,7 @@ const SB=[['職安衛法規、管理','全部都考',[['gov/','公職國營小�
  ['職業衛生、暴露、控制','高普考、地特',[['gov/','公職國營小家教'],['pe/','職衛技師']]],
  ['設施規則','臺鐵',[['gov/','公職國營小家教'],['size/','尺寸圖解']]],
  ['勞動法規','臺鐵',[['gov/','公職國營小家教'],['esb/','就服乙級（部分重疊）']]],
- ['法學知識與英文','高普考、地特',[['gov/','公職國營小家教（115 年官方題）']]]];
+ ['法學知識與英文','高普考、地特',[['gov/','公職國營小家教（114、115 年官方題）']]]];
 const SRC=[['https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=R0030018','高普考規則'],['https://www.laws.taipei.gov.tw/lawatt/Law/A070040040000900-20240104-4000-001.pdf','高考應試科目表（113.1.4）'],['https://www.laws.taipei.gov.tw/lawatt/Law/A070040040000900-20240104-4000-002.pdf','普考應試科目表'],['https://www.laws.taipei.gov.tw/lawatt/Law/A070040040000900-20240104-2000-001.pdf','高考應考資格表'],['https://www.laws.taipei.gov.tw/lawatt/Law/A070040040000900-20240104-2000-002.pdf','普考應考資格表'],['https://wwwc.moex.gov.tw/main/controls/wHandEditorExtend_File.ashx?Fun=News&menu_id=41&item_id=7814&file_id=20599','115 年地方特考需用名額表'],['https://www.moea.gov.tw/mns/dop/news/wHandNews_File.ashx?file_id=125862','經濟部 115 年簡章'],['https://careercenter.ntnu.edu.tw/upload/1769065613.pdf','港務公司 115 年簡章'],['https://orgws.kcg.gov.tw/001/KcgOrgUploadFiles/287/RelFile/66610/512312/397fa04c-81e1-424e-973c-720b28d1d968.pdf','臺鐵 115 年簡章'],['https://www.cht.com.tw/home/cht/-/media/web/pdf/recruit-and-training/recruit/2025/115v.pdf?sc_lang=zh-tw','中華電信 115 年基層遴選'],['https://www.cht.com.tw/home/cht/-/media/web/pdf/recruit-and-training/recruit/2025/114-10.pdf?sc_lang=zh-tw','中華電信 114 年第 10 次'],['https://www.cht.com.tw/zh-TW/home/cht/-/media/Web/PDF/Recruit-and-Training/Recruit/2025/114-7.pdf','中華電信 114 年第 7 次']];
 const Q={edu:[['uo','大學以上，職安相關科系'],['ux','大學以上，其他科系'],['co','專科，職安相關科系'],['cx','專科，其他科系'],['hs','高中職']],
  lic:[['b','職安乙級'],['a','甲安或甲衛'],['t','工安或職衛技師'],['w','環測乙級（化學性）']],
