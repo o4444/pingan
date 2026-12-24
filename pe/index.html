@@ -9989,7 +9989,7 @@ function unlockView(why) {
   ${UAGREE}
   <div class="row"><button class="btn pri dim" id="ugo" onclick="sponsorGo()">☕ 前往贊助</button></div><div id="ugo2"></div>
   ${window.PinganSync ? PinganSync.card() : ''}
-  <div class="panel" id="ushotbox" style="margin:12px 0 0;background:#f4fbf7;border:2px solid var(--ok)"><b style="font-size:18px">② 已贊助？上傳贊助成功截圖，立即解鎖</b>${PGT('pick')}
+  <p style="margin:10px 0 0;padding:9px 12px;background:#fff8e1;border:2px solid #f0c040;border-radius:10px;font-size:15px">❓ <b>不知道怎麼操作？</b>看 <a href="../unlock.html"><b>贊助後怎麼開通（圖文說明）</b></a>：感謝信在哪、截圖要拍什麼、換手機怎麼辦。</p><div class="panel" id="ushotbox" style="margin:12px 0 0;background:#f4fbf7;border:2px solid var(--ok)"><b style="font-size:18px">② 已贊助？上傳贊助成功截圖，立即解鎖</b>${PGT('pick')}
   <p style="font-size:13px;margin:4px 0">${PGT('up2', '在 Portaly 贊助 <b>200 元以上</b>')}後，截下 Portaly 寄到 Email 的<b>感謝信</b>（要看得到金額和「支持編號」）、或<b>綠界電子發票</b>頁面上傳，AI 會檢查平台、金額與日期（14 天內），通過就馬上解鎖。截圖只用來判斷，<b>不會儲存</b>；付款後的「謝謝你」頁面沒有金額和編號，請用感謝信；姓名可先塗掉，但請保留<b>金額</b>與<b>贊助編號</b>。同一張截圖或同一筆贊助最多可解鎖 3 次。</p>
   <div class="row" style="margin-top:6px;align-items:center"><button class="btn pri ushotb" type="button" onclick="ushotPick()">📷 選擇贊助成功截圖上傳</button><small id="ushothint" class="ugohint">↑ 請先勾選上方兩項確認</small></div><input type="file" id="ushot" accept="image/*" disabled onchange="unlockShot(this)" style="display:none"><div id="ushotmsg" style="font-size:14px;margin-top:6px"></div></div>
   <p style="font-size:16px;margin:14px 0 4px"><b>③ 或輸入贊助碼／支持編號（擇一即可）</b><br><small style="font-size:13px">贊助碼：作者給你的 PE-XXXX-XXXX；支持編號：Portaly 感謝信上的那串英數字。</small></p>

@@ -215,6 +215,7 @@ tr.grp td{background:var(--bg);font-weight:700;font-size:14px}
 const TOOLS = [
   {key:"",          name:"平安收工（工安模擬遊戲）", cat:"遊戲"},
   {key:"wish",      name:"許願池（大額贊助會員）",   cat:"工具"},
+  {key:"unlock.html", name:"贊助開通說明（圖文）",  cat:"工具"},
   {key:"career",    name:"你適合當哪一種工安？（工安入門建議）", cat:"工具"},
   {key:"cases",     name:"職災案例宣導庫",          cat:"宣導"},
   {key:"toolbox",   name:"職安實戰案例工具箱（樣品）", cat:"宣導"},
@@ -523,7 +524,7 @@ async function load() {
   count("TOTAL").then(n => { totalNow = n; $("#kTotal").textContent = fmt(n); renderHL(); });
   if (days) count("TOTAL", true).then(n => { totalPrev = n; renderHL(); });
   await Promise.all(rows.map(async r => {
-    const path = "/pingan/" + (r.key ? r.key + "/" : "");
+    const path = "/pingan/" + (r.key ? (/[.]html$/.test(r.key) ? r.key : r.key + "/") : "");
     const [v, pv, c, sp] = await Promise.all([count(path), days ? count(path, true) : Promise.resolve(null), r.key ? count("tool-" + r.key + "/pingan/") : Promise.resolve(null), count("sponsor" + path)]);
     r.views = v; r.prev = pv; r.clicks = c; r.sponsor = sp; r.loading = false;
     render();
