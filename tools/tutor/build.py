@@ -6,7 +6,7 @@
 """
 import glob, json, os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-V = 11  # tutor/ 下新檔案的版本號，改了 site.js／lib.js／pool 就加 1
+V = 12  # tutor/ 下新檔案的版本號，改了 site.js／lib.js／pool 就加 1
 BUILD = dict(ink='#4a2c12', hi='#ffb020', hi2='#fff4dc'); QC = dict(ink='#1f3a5f', hi='#6cc5ff', hi2='#e6f5ff')
 FIRE = dict(ink='#5c1414', hi='#ff9a6c', hi2='#fff0ea'); AUDIT = dict(ink='#2b2a5a', hi='#b9a7ff', hi2='#f1edff')
 U = dict(bl=['bl', '📜', '營建法規'], pc=['pc', '📑', '採購與契約'], tr=['tr', '🏛️', '建築技術規則'], dw=['dw', '📐', '圖說與測量'], gt=['gt', '⛏️', '土方與基礎'], rc=['rc', '🧱', '混凝土・鋼筋・模板'],
@@ -182,7 +182,7 @@ def bank(key):
         out.append(dict(src=src, units=[[k, *v] for k, v in us.items()], q=q, fold=fold[0] if fold else ''))
     return '/* 由 tools/tutor/build.py 產生，原稿在 tools/tutor/raw/ */\nwindow.SITE_BANK = [\n' + ',\n'.join('{"src":%s,%s"units":%s,"q":[\n%s\n]}' % (json.dumps(b['src'], ensure_ascii=False), '"fold":%s,' % json.dumps(b['fold'], ensure_ascii=False) if b['fold'] else '', json.dumps(b['units'], ensure_ascii=False), ',\n'.join(json.dumps(x, ensure_ascii=False, separators=(',', ':')) for x in b['q'])) for b in out) + '];\n'
 
-POOLS = dict(build='bl pc tr dw gt rc st sc sf gm rn mt'.split(), qc='qs qt el hv'.split(), fire='ff fl fw fc fa fe fm'.split(), iso='ig ia ih ie'.split())
+POOLS = dict(build='bl pc tr dw gt rc st sc sf gm rn mt'.split(), qc='qs qt el hv'.split(), fire='ff fl fw fc fa fe fm'.split(), iso='ig ia ih ie'.split(), iso2='ig ia ih ie'.split())
 WORK = {BUILD['ink']: W_BUILD, QC['ink']: W_QC, FIRE['ink']: W_FIRE, AUDIT['ink']: W_AUDIT}
 NOTE = {1: '標示「官方原題」的是技能檢定中心公告的學科題庫；其他為作者自編練習題。', 0: '作者自編練習題，不是官方題庫。',
   'fse': '標示「官方原題」的是考選部 114、115 年試題與更正後答案；其他為作者自編練習題。', 'fsp': '標示「官方原題」的是考選部 114、115 年試題與更正後答案；其他為作者自編練習題。',
