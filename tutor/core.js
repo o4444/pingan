@@ -113,7 +113,7 @@
     <div class="ttfam">${['新題', '不熟', '普通', '熟悉'].map((k, i) => `<span style="background:${['#eef1f6', '#fdecec', '#fff3c4', '#e3f6ea'][i]}">${k} <b>${F[k] || 0}</b></span>`).join('')}</div>
     <div class="row"><button class="btn pri" onclick="TT.start('all','rand')">🎲 隨機 20 題</button><button class="btn" onclick="TT.start('unseen','rand')">🌱 沒做過的</button></div>
     <div class="row"><button class="btn" onclick="TT.srs()" ${D ? '' : 'disabled'}>📌 ${T('review')}（${D}）</button><button class="btn" onclick="TT.start('wrong')" ${W ? '' : 'disabled'}>❌ ${T('wrong')}（${W}）</button></div>
-    <div class="row"><button class="btn" onclick="TT.start('fav')" ${nf ? '' : 'disabled'}>⭐ 收藏（${nf}）</button><button class="btn" onclick="TT.start('note')" ${nn ? '' : 'disabled'}>📝 有筆記（${nn}）</button><button class="btn" onclick="TT.flash()">🃏 ${T('flash')}</button></div>${SO() ? `<div class="row"><button class="btn" onclick="TTSoc.home()">🏆 ${TTSoc.T('exam')}</button></div>` : ''}
+    <div class="row"><button class="btn" onclick="TT.start('fav')" ${nf ? '' : 'disabled'}>⭐ 收藏（${nf}）</button><button class="btn" onclick="TT.start('note')" ${nn ? '' : 'disabled'}>📝 有筆記（${nn}）</button><button class="btn" onclick="TT.flash(1)">🃏 ${T('flash')}</button></div>${SO() ? `<div class="row"><button class="btn" onclick="TTSoc.home()">🏆 ${TTSoc.T('exam')}</button></div>` : ''}
     <label class="ttrc"><input type="checkbox" ${rc ? 'checked' : ''} onchange="TT.recite(this.checked)"> 📖 背誦模式：直接顯示答案，先看熟再練</label>
     <form class="row" onsubmit="TT.find(this.k.value);return false"><input name="k" class="ttin" placeholder="🔍 關鍵字找題" aria-label="關鍵字找題"><button class="btn">搜尋</button></form>
     <h2>依單元練習</h2>${Object.entries(by).map(([k, a]) => { const d = a.filter((x) => s[x.id]).length, r = a.filter((x) => s[x.id] && !s[x.id][2]).length; return `<div class="ttrow"><div><b>${uname(k)}</b><small>${a.length} 題・做過 ${d}・答對 ${r}</small><div class="bar"><i style="width:${Math.round(r / a.length * 100)}%"></i></div></div><div><button class="btn" onclick="TT.start('${k}','seq')">依序</button><button class="btn" onclick="TT.start('${k}','rand')">隨機</button></div></div>`; }).join('')}
@@ -197,18 +197,48 @@
     here().forEach((it) => { const c = it.c; if (it.multi || /下列|何者|哪|以下|敘述|正確|錯誤/.test(c.q) || c.a.length > 36) return; const v = view(it); L.push({ k: it.id, u: it.unit, q: v.q, a: v.o.find((x) => x.ok).t, x: v.ex, it }); });
     return L;
   }
-  function flash() {
-    leave(); ev('flash-open', '口訣閃卡'); const lv = get('fc', {}), A = deck(), pickN = (a, n) => shuf(a).sort((x, y) => (lv[x.k] || 0) - (lv[y.k] || 0)).slice(0, n), f = pickN(A.filter((x) => !x.it), 8);
-    FC = { all: A, L: shuf(f.concat(pickN(A.filter((x) => x.it), 20 - f.length))), i: 0, flip: false, ok: 0 }; card();
+  /* 🃏 閃卡進度（2026-12-24 學員：做幾題跳出去再進來又從頭來一遍）
+     只存卡片的編號與翻到第幾張，重進時接著翻；一輪翻完就清掉。 */
+  const FC_LEVEL = 3;   // 同一張「記住了」累積這麼多次才算熟記
+  function fcSave() {
+    if (!FC || !FC.L) return;
+    try { put('fcrun', { ts: Date.now(), i: FC.i, ok: FC.ok, ks: FC.L.map((x) => x.k) }); } catch (e) { }
+  }
+  const fcClear = () => { try { put('fcrun', null); } catch (e) { } };
+  function fcHave() {
+    const r = get('fcrun', null);
+    if (!r || !r.ks || !r.ks.length || r.i >= r.ks.length) return null;
+    if (Date.now() - (r.ts || 0) > 7 * 864e5) { fcClear(); return null; }   // 放超過七天就重抽
+    return r;
+  }
+  function flash(resume) {
+    leave(); ev('flash-open', '口訣閃卡'); const lv = get('fc', {}), A = deck();
+    const r = resume && fcHave();
+    if (r) {
+      const by = {}; A.forEach((x) => { by[x.k] = x; });
+      const L = r.ks.map((k) => by[k]).filter(Boolean);
+      if (L.length) { FC = { all: A, L, i: Math.min(r.i, L.length), flip: false, ok: r.ok || 0 }; ev('flash-resume', '接著翻上次的閃卡'); return card(); }
+    }
+    const pickN = (a, n) => shuf(a).sort((x, y) => (lv[x.k] || 0) - (lv[y.k] || 0)).slice(0, n), f = pickN(A.filter((x) => !x.it), 8);
+    FC = { all: A, L: shuf(f.concat(pickN(A.filter((x) => x.it), 20 - f.length))), i: 0, flip: false, ok: 0 }; fcSave(); card();
   }
   function card() {
     const x = FC.L[FC.i], lv = get('fc', {});
     if (!x) { ev('flash-end', '口訣閃卡一輪完成'); if (ST()) TTStat.count('f'); app().innerHTML = `<div class="panel" style="text-align:center"><h2>🃏 這一輪 ${FC.L.length} 張翻完了</h2><p>記住 ${FC.ok} 張，還不熟的下一輪會先出現。</p><div class="row" style="justify-content:center"><button class="btn pri" onclick="TT.flash()">再來一輪</button><button class="btn" onclick="go('home')">${T('home')}</button></div></div>` + tail(); return; }
-    app().innerHTML = `<div class="prog"><i style="width:${Math.round(FC.i / FC.L.length * 100)}%"></i></div><p class="sub" style="margin:6px 0">🃏 ${T('flash')} ${FC.i + 1}/${FC.L.length}・已熟記 ${FC.all.filter((y) => (lv[y.k] || 0) >= 3).length}/${FC.all.length} 張</p>
+    app().innerHTML = `<div class="prog"><i style="width:${Math.round(FC.i / FC.L.length * 100)}%"></i></div><p class="sub" style="margin:6px 0">🃏 ${T('flash')} ${FC.i + 1}/${FC.L.length}・已熟記 ${FC.all.filter((y) => (lv[y.k] || 0) >= FC_LEVEL).length}/${FC.all.length} 張${(() => { const n = FC.all.filter((y) => { const v = lv[y.k] || 0; return v > 0 && v < FC_LEVEL; }).length; return n ? `、記過 ${n} 張` : ''; })()}</p>
     <button id="ttcard" class="panel ttcard${FC.flip ? ' on' : ''}" onclick="TT.flip()"><small>${uname(x.u)}</small>${FC.flip ? `<span class="a">${x.a}</span><span class="x">${x.x}</span>` : `<span class="q">${x.q}</span><small>想一下，再點卡片翻面</small>`}</button>
-    ${FC.flip ? `<div class="row"><button class="btn" style="flex:1;border-color:var(--ng)" onclick="TT.rate(0)">😵 還不熟</button><button class="btn pri" style="flex:1" onclick="TT.rate(1)">😎 記住了</button></div>${x.it ? law(x.it) : ''}` : ''}<div class="row"><button class="btn ghost" onclick="go('home')">${T('home')}</button></div>`;
+    ${FC.flip ? `<p class="sub" style="margin:8px 0 2px">這張：${(() => { const n = lv[x.k] || 0; const dot = '●'.repeat(Math.min(n, FC_LEVEL)) + '○'.repeat(Math.max(0, FC_LEVEL - n)); return n >= FC_LEVEL ? `${dot} 已熟記` : `${dot} 再按 ${FC_LEVEL - n} 次「記住了」就算熟記`; })()}</p>
+    <div class="row"><button class="btn" style="flex:1;border-color:var(--ng)" onclick="TT.rate(0)">😵 還不熟</button><button class="btn pri" style="flex:1" onclick="TT.rate(1)">😎 記住了</button></div>${x.it ? law(x.it) : ''}` : ''}<div class="row"><button class="btn ghost" onclick="go('home')">${T('home')}</button></div>`;
   }
-  function rate(ok) { const x = FC.L[FC.i], lv = get('fc', {}); lv[x.k] = ok ? Math.min(5, (lv[x.k] || 0) + 1) : 0; put('fc', lv); if (ok) FC.ok++; FC.i++; FC.flip = false; card(); scrollTo(0, 0); }
+  function rate(ok) {
+    const x = FC.L[FC.i], lv = get('fc', {}), was = lv[x.k] || 0;
+    lv[x.k] = ok ? Math.min(5, was + 1) : 0; put('fc', lv);
+    if (ok) FC.ok++;
+    FC.i++; FC.flip = false;
+    if (FC.i >= FC.L.length) fcClear(); else fcSave();
+    card(); scrollTo(0, 0);
+    if (ok && was + 1 === FC_LEVEL && typeof say === 'function') try { say('clap', '這張熟記了，之後不會一直出現。'); } catch (e) { }
+  }
 
   /* ---------- 👋 首頁先答一題（還沒做過題目的人） ---------- */
   // 借用職安乙級題庫的站（公職國營）第一題只出本站自編題，免得抽到不相干的共同科目
@@ -244,7 +274,7 @@
     const D = due().length, W = wrongs().length, s = get('bk', {}), n = ITEMS.filter((x) => s[x.id]).length, chip = (ic, t, js) => `<button onclick="${js}">${ic} ${t}</button>`;
     let h = '';
     if (!S.total.n && !n) { if (!TRY || TRY.p >= 0) tryNew(); if (TRY) h += `<div class="panel" id="tttry" style="border:2px solid var(--hi)">${tryIn()}</div>`; }
-    h += `<div class="panel" id="tthome">${SO() ? TTSoc.head() : ''}${ST() ? TTStat.head() : ''}${D ? `<button class="ttdue" onclick="TT.srs()">📌 <b>${T('review')} ${D}</b>${pro() ? '' : `<small>免費每天 ${SRS_FREE} 題</small>`}</button>` : ''}<div class="ttchips">${chip('📚', T('bank'), 'TT.bank()')}${ST() ? chip('🧠', TTStat.T('map') + (pro() ? '' : ' 🔒'), 'TT.map()') : ''}${chip('📌', T('review'), 'TT.srs()')}${chip('❌', T('wrong') + (W ? ' ' + W : ''), 'TT.hub()')}${chip('⭐', T('fav'), 'TT.saved()')}${chip('🃏', T('flash'), 'TT.flash()')}${WK() ? chip('💼', TTWork.T('work'), 'wkHome()') : ''}${SP() ? chip('🌙', T('sleep'), 'TT.sleep()') : ''}${SO() ? chip('🏆', TTSoc.T('exam'), 'TTSoc.home()') : ''}${chip('📲', T('pwa'), 'TT.pwa()')}${chip('⏰', T('remind'), 'TT.remind()')}</div></div>${ST() ? TTStat.sprint() : ''}`;
+    h += `<div class="panel" id="tthome">${SO() ? TTSoc.head() : ''}${ST() ? TTStat.head() : ''}${D ? `<button class="ttdue" onclick="TT.srs()">📌 <b>${T('review')} ${D}</b>${pro() ? '' : `<small>免費每天 ${SRS_FREE} 題</small>`}</button>` : ''}<div class="ttchips">${chip('📚', T('bank'), 'TT.bank()')}${ST() ? chip('🧠', TTStat.T('map') + (pro() ? '' : ' 🔒'), 'TT.map()') : ''}${chip('📌', T('review'), 'TT.srs()')}${chip('❌', T('wrong') + (W ? ' ' + W : ''), 'TT.hub()')}${chip('⭐', T('fav'), 'TT.saved()')}${chip('🃏', T('flash'), 'TT.flash(1)')}${WK() ? chip('💼', TTWork.T('work'), 'wkHome()') : ''}${SP() ? chip('🌙', T('sleep'), 'TT.sleep()') : ''}${SO() ? chip('🏆', TTSoc.T('exam'), 'TTSoc.home()') : ''}${chip('📲', T('pwa'), 'TT.pwa()')}${chip('⏰', T('remind'), 'TT.remind()')}</div></div>${ST() ? TTStat.sprint() : ''}`;
     g.insertAdjacentHTML('beforebegin', h);
   }
   function saved() {
