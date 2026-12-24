@@ -6,7 +6,9 @@
 (function () {
   const API = 'https://pingan.mrchenshenhao.workers.dev';
   const GID = '1087015336343-662d4os0icf5tag8pn9pv432vl5sppnr.apps.googleusercontent.com', INAPP = /\bLine\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(navigator.userAgent || '');
-  const SKIP = /^(pe_pro|pe_tok|pe_code|pe_grade_api|sync_|pgt-|gc_|_|wk_day_)|_draw:|_dv$|_ai_day$|_figv$|_dev$|_device$/;
+  const SKIP = /^(pe_pro|pe_tok|pe_code|pe_grade_api|sync_|pgt-|gc_|_|wk_day_|pk_mk_)|_draw:|_dv$|_ai_day$|_figv$|_dev$|_device$/;   // pk_mk_ 是寫到一半的考卷，一份就幾十 KB，留在原裝置接續就好
+  // 總量有上限，滿了就塞不下；學習紀錄、錯題、收藏這類「重做不回來」的先放
+  const IMPORTANT = /(_bk$|_fav$|_fc$|_fcrun$|_cw$|_note$|_srs$|stat|_pro_|plan|_wrong|_day)/;
   const MAXV = 120000, MAXALL = 290000;
   const ls = {
     get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -29,11 +31,15 @@ html.pg-pro .spon{display:block!important;text-align:center}html.pg-pro .spon>*{
   function snapshot() {
     const o = {}; let n = 0;
     try {
+      const all = [];
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i); if (!k || SKIP.test(k)) continue;
         const v = localStorage.getItem(k); if (v == null || v.length > MAXV) continue;
-        if (n + v.length > MAXALL) continue; o[k] = v; n += v.length + k.length;
+        all.push([k, v]);
       }
+      // 重要的排前面；同一組裡小的先放，才塞得下最多筆
+      all.sort((a, b) => (IMPORTANT.test(b[0]) - IMPORTANT.test(a[0])) || (a[1].length - b[1].length));
+      for (const [k, v] of all) { if (n + v.length > MAXALL) continue; o[k] = v; n += v.length + k.length; }
     } catch (e) { }
     return o;
   }

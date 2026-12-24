@@ -109,7 +109,8 @@
     const L = here(), s = get('bk', {}), f = get('fav', {}), n = get('note', {}), W = wrongs().length, D = due().length, by = {}, F = {};
     L.forEach((x) => { (by[x.unit] = by[x.unit] || []).push(x); const k = fam(s[x.id])[0]; F[k] = (F[k] || 0) + 1; });
     const nf = ITEMS.filter((x) => f[x.id]).length, nn = ITEMS.filter((x) => n[x.id]).length, rc = get('recite', 0);
-    app().innerHTML = `<div class="panel"><h1 style="margin-top:0">📚 ${T('bank')}</h1><p class="sub">${esc(C.name)}觀念題 <b>${L.length}</b> 題，${C.note || '作者自編練習題，不是官方題庫。'}</p>
+    const qr = qzHave();
+    app().innerHTML = `${qr ? `<div class="panel" style="background:#fff8e1;border:2px solid #f0c040"><b style="font-size:17px">📌 上次看到第 ${qr.i + 1} 題</b><p style="margin:6px 0;font-size:15px">${qzName(qr.k)}・利用零碎時間接著看。</p><div class="row"><button class="btn pri" onclick="TT.resume()">▶ 接著看</button><button class="btn ghost" onclick="TT.dropRun()">從頭開始</button></div></div>` : ''}<div class="panel"><h1 style="margin-top:0">📚 ${T('bank')}</h1><p class="sub">${esc(C.name)}觀念題 <b>${L.length}</b> 題，${C.note || '作者自編練習題，不是官方題庫。'}</p>
     <div class="ttfam">${['新題', '不熟', '普通', '熟悉'].map((k, i) => `<span style="background:${['#eef1f6', '#fdecec', '#fff3c4', '#e3f6ea'][i]}">${k} <b>${F[k] || 0}</b></span>`).join('')}</div>
     <div class="row"><button class="btn pri" onclick="TT.start('all','rand')">🎲 隨機 20 題</button><button class="btn" onclick="TT.start('unseen','rand')">🌱 沒做過的</button></div>
     <div class="row"><button class="btn" onclick="TT.srs()" ${D ? '' : 'disabled'}>📌 ${T('review')}（${D}）</button><button class="btn" onclick="TT.start('wrong')" ${W ? '' : 'disabled'}>❌ ${T('wrong')}（${W}）</button></div>
@@ -120,18 +121,31 @@
     <div class="row"><button class="btn ghost" onclick="go('home')">${T('home')}</button></div></div>` + tail();
     scrollTo(0, 0);
   }
-  function open(list, title, o) {
-    leave(); QZ = Object.assign({ list, title, i: 0, n: 0, ok: 0, done: {}, recite: !!get('recite', 0) }, o); show();
+  /* 📌 題庫看到哪（2026-12-24 使用者：利用上廁所、午休這種零碎時間片段複習，不能每次從頭）
+     只記清單種類與第幾題，回來重建同一份清單接著看。 */
+  function qzSave() { if (QZ && QZ.src) try { put('qzrun', { ts: Date.now(), k: QZ.src[0], how: QZ.src[1], i: QZ.i }); } catch (e) { } }
+  const qzClear = () => { try { put('qzrun', null); } catch (e) { } };
+  function qzHave() {
+    const r = get('qzrun', null);
+    if (!r || !r.k || !r.i) return null;                       // 還停在第一題就不用提醒
+    if (Date.now() - (r.ts || 0) > 7 * 864e5) { qzClear(); return null; }
+    return r;
   }
-  function start(k, how) {
+  function open(list, title, o) {
+    leave(); QZ = Object.assign({ list, title, i: 0, n: 0, ok: 0, done: {}, recite: !!get('recite', 0) }, o); qzSave(); show();
+  }
+  function start(k, how, at) {
     const s = get('bk', {}), f = get('fav', {}), n = get('note', {}); let L, t;
     if (k === 'wrong') { L = wrongs(); t = '❌ ' + T('wrong'); } else if (k === 'fav') { L = ITEMS.filter((x) => f[x.id]); t = '⭐ 收藏'; } else if (k === 'note') { L = ITEMS.filter((x) => n[x.id]); t = '📝 有筆記'; }
     else if (k === 'all') { L = here(); t = '🎲 隨機'; } else if (k === 'unseen') { L = here().filter((x) => !s[x.id]); t = '🌱 沒做過的'; } else { L = ITEMS.filter((x) => x.unit === k); t = uname(k); }
     if (how === 'rand') { const a = shuf(L.filter((x) => !x.c.off)), b = shuf(L.filter((x) => x.c.off)); L = shuf(a.length && b.length ? a.slice(0, 16).concat(b.slice(0, 4)) : L).slice(0, 20); } // off＝共同科目：混合練習最多占 4 題
     else if (how === 'seq') { const a = L.findIndex((x) => !s[x.id]); if (a > 0) L = L.slice(a).concat(L.slice(0, a)); } // 從還沒做過的第一題接著做
     if (!L.length) return alert('目前沒有符合的題目');
-    ev('bank-start-' + k, '觀念題庫練習'); open(L, t, k === 'wrong' ? { recite: false } : {});
+    ev('bank-start-' + k, '觀念題庫練習'); open(L, t, Object.assign({ src: [k, how] }, k === 'wrong' ? { recite: false } : {}, at ? { i: Math.min(at, L.length - 1) } : {}));
   }
+  const qzName = (k) => k === 'wrong' ? '❌ ' + T('wrong') : k === 'fav' ? '⭐ 收藏' : k === 'note' ? '📝 有筆記' : k === 'all' ? '🎲 隨機' : k === 'unseen' ? '🌱 沒做過的' : uname(k);
+  function resume() { const r = qzHave(); if (!r) return bankHome(); ev('bank-resume', '接著看題庫'); start(r.k, r.how, r.i); }
+  function dropRun() { qzClear(); bankHome(); }
   function find(k) {
     k = String(k || '').trim(); if (!k) return; ev('bank-search', '題庫搜尋');
     const L = ITEMS.filter((x) => { const c = x.c; return [c.q, c.a, c.ex].concat((c.d || c.m).map((y) => y[0])).some((y) => txt(y).includes(k)); });
@@ -176,7 +190,7 @@
   const log = (it, ok, type) => rec(it.calcQ || { unit: it.unit, gen: it.gen, title: UNITS[it.unit].name, isCon: true, ttid: it.id }, ok, type, {});
   window.ttAnswer = function (it, ok, type) { log(it, ok, type); };
   window.ttPick = pickOpt;
-  function move(d) { QZ.i = Math.max(0, QZ.i + d); QZ.i >= QZ.list.length ? finish() : show(); scrollTo(0, 0); }
+  function move(d) { QZ.i = Math.max(0, QZ.i + d); if (QZ.i >= QZ.list.length) { qzClear(); finish(); } else { qzSave(); show(); } scrollTo(0, 0); }
   function finish() {
     const Z = QZ, W = wrongs().length; ev('bank-end', '觀念題庫練習結束');
     app().innerHTML = `<div class="panel"><h1 style="margin-top:0">${Z.n ? '練習結束' : '📖 這一輪看完了'}</h1>${Z.n ? `<div class="stat"><div><b>${Z.ok}/${Z.n}</b><small>答對題數</small></div><div><b>${Math.round(Z.ok / Z.n * 100)}%</b><small>答對率</small></div></div>${Z.ok < Z.n ? '<p>答錯的題目已排進「今日該複習」，明天會再出現。</p>' : ''}` : '<p>關掉背誦模式再練一次，確認真的記住了。</p>'}
@@ -333,6 +347,7 @@
   window.TT = {
     init, ev, sleep: () => sleep(), bank: bankHome, start, find, srs, hub, saved, flash, rate, fav, note, move, check, pwa, remind, tryAns,
     star: starFor,
+    resume, dropRun,
     one: (id) => open([BY[id]], '⭐ ' + T('fav')),
     recite: (on) => { put('recite', on ? 1 : 0); ev('recite-' + (on ? 'on' : 'off'), '背誦模式切換'); },
     flip: () => { FC.flip = !FC.flip; card(); }, tryNext: () => { tryNew(); tryDraw(); ev('try1-next', '首頁再一題'); },
