@@ -192,6 +192,17 @@ async function handle(req, env) {
       const r = await q.memberDevReset(mh);
       return new Response(JSON.stringify(r.ok ? { ok: true, n: r.n } : { ok: false, why: "查不到這個贊助編號的會員（可能還沒登入過同步）" }), { headers: h });
     }
+    // 手動發永久解鎖碼（個案通融用）：一定要 USAGE_KEY。發出的碼和截圖解鎖發的是同一種，redeem 後永久有效。
+    // 用途：截止前付款但截圖讀不到日期、或差一點錯過截止，想單獨放行時用，不必去動 SUB_CUTOFF（那會對所有人開放）。
+    if (req.method === "GET" && url.pathname === "/newcode") {
+      const o = req.headers.get("Origin") || "";
+      const h = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": DEFAULT_ORIGINS.split(",").includes(o) ? o : DEFAULT_ORIGINS.split(",")[0], Vary: "Origin", "X-Robots-Tag": "noindex" };
+      if (!env.USAGE_KEY || url.searchParams.get("key") !== env.USAGE_KEY) return new Response(JSON.stringify({ error: "key" }), { status: 403, headers: h });
+      const n = Math.min(Math.max(parseInt(url.searchParams.get("n") || "1", 10) || 1, 1), 10);
+      const codes = []; for (let i = 0; i < n; i++) codes.push(await makeCode(env));
+      try { const st = peStub(env); if (st) await st.note(["newcode"]); } catch { /* 記錄失敗不影響發碼 */ }
+      return new Response(JSON.stringify({ ok: true, codes }), { headers: h });
+    }
     if (req.method === "GET" && url.pathname === "/bug-status") {
       const o = req.headers.get("Origin") || "";
       const h = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": DEFAULT_ORIGINS.split(",").includes(o) ? o : DEFAULT_ORIGINS.split(",")[0], Vary: "Origin" };
@@ -506,7 +517,7 @@ const UNLOCK_PROMPT = `你是付款截圖檢查員。請讀這張圖片，只輸
 {"is_payment_success":true或false,"platform":"平台名稱（看不出來填空字串）","recipient":"收款／被贊助者名稱","amount":數字（新台幣金額，看不出來填0）,"currency":"TWD等","date":"YYYY-MM-DD（付款日期，看不出來填空字串）","order_id":"支持編號／贊助編號／訂單編號／交易編號（Portaly 感謝信寫「支持編號」，例 HFch7gqT…；沒有填空字串）","suspicious":true或false（畫面有明顯修改、拼貼、文字對不齊時填 true）}
 判斷 is_payment_success：畫面是付款或贊助「成功／完成」的結果頁、收據，或 Portaly 寄出的贊助成功／感謝贊助通知信才算 true；單純的商品頁、付款前頁面、聊天截圖都是 false。
 金額：「每月定額 NT$100」「NT$100」都填 100。recipient 填被贊助的創作者名稱（例如信中「贊助 AI宅運用」「親愛的 AI宅運用」）。
-日期：畫面只有時間（如「下午2:47」）或「今天」時，date 填空字串。
+日期：請在「整張圖」裡找付款或信件的日期，包含信件標題列、寄件時間、收據或發票上的日期；「2026/12/24」「2026年12月24日」「12月24日 下午2:47」「Dec 24, 2026」都算，只缺年份時補今年。整張圖從頭到尾只有時間（如「下午2:47」）或只有「今天」「昨天」這類相對說法時，date 才填空字串。
 電子發票（例如綠界 einvoice.ecpay.com.tw 的發票資訊頁）：發票狀態「已開立」算 true，platform 填「綠界電子發票」，order_id 填發票號碼，date 填發票日期，amount 填發票金額，recipient 填賣方或商品名稱（看不到填空字串），並多輸出 "is_invoice":true。`;
 function parseJSON(t) {
   const m = String(t || "").match(/\{[\s\S]*\}/); if (!m) return null;
@@ -793,11 +804,19 @@ const memHash = async (id) => sha("mem:" + memNorm(id));
 /* 💳 方案制（SUB_CUTOFF 起）：截圖開通依金額給單項／全包的期限，不再發永久解鎖碼；截圖上看得到 12/25 前的付款日期仍算創始會員 */
 const planCut = (env) => Date.parse(env.SUB_CUTOFF || "2026-12-25T00:00:00+08:00") || 0;
 export const founderMin = (env) => parseInt(env.FOUNDER_MIN || "200", 10) || 200;
+export const founderGrace = (env) => parseInt(env.FOUNDER_GRACE_DAYS || "14", 10) || 14;
 export function planMode(env, o, now = Date.now()) {
   const cut = planCut(env); if (now < cut) return false;
   const d = o && o.date ? Date.parse(String(o.date) + "T00:00:00+08:00") : 0;
-  // 12/25 前付款＋金額達創始會員門檻（200）才算創始會員；未滿 200 一律走方案制（100＝單項）
-  return !(d && d < cut && (Number(o.amount) || 0) >= founderMin(env));
+  const amt = Number(o && o.amount) || 0, fm = founderMin(env);
+  // 讀得到日期：12/25 前付款＋金額達門檻（200）＝創始會員；未滿 200 一律走方案制（100＝單項）
+  if (d) return !(d < cut && amt >= fm);
+  // 讀不到日期時（Portaly 感謝信常只顯示寄信時間，OCR 依指示回空字串）原本一律當成方案制，
+  // 結果「12/24 前付了 200、12/25 之後才上傳截圖」的真創始會員會被降級成單項兩個月。
+  // 方案制沒有 200 這一檔（100＝單項、300＝全包），金額落在 200～299 的幾乎都是截止前付款的人，
+  // 所以截止後 FOUNDER_GRACE_DAYS 天內仍以創始會員認定：誤降級一個付過錢的人，代價比偶爾多放行一個大。
+  if (now - cut <= founderGrace(env) * 864e5 && amt >= fm && amt < 300) return false;
+  return true;
 }
 async function planUnlock(env, u, body, grant) {
   const q = peStub(env); if (!q) return { ok: false, why: ["開通服務暫時無法使用，請稍後再試"] };

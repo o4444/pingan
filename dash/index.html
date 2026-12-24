@@ -199,6 +199,12 @@ tr.grp td{background:var(--bg);font-weight:700;font-size:14px}
   <input id="mrId" class="search" style="max-width:300px" placeholder="支持編號或解鎖碼" autocomplete="off"> <button class="btn" id="mrGo">重設裝置</button>
   <div id="mrMsg" class="dim" style="margin-top:6px"></div>
 </section>
+<section class="ai" id="ncard">
+  <h2><span>🎟 發永久解鎖碼</span></h2>
+  <details class="info" style="margin:0 0 8px"><summary>ℹ️ 什麼時候用</summary><p>個案通融用。例如有人在 12/24 截止前就付了 200 元，但截圖讀不到日期、被誤開成方案制；或差一點點錯過截止，你決定放行。發一組碼給對方，請他到開通頁的「輸入解鎖碼」貼上即可，<b>永久有效</b>。<br>這樣就不必去改 Cloudflare 的 SUB_CUTOFF——改那個會對<b>所有人</b>開放，不只這一位。發出的碼無法回收，請只給確定要放行的人。</p></details>
+  <button class="btn" id="ncGo">產生 1 組</button> <button class="btn" id="ncGo5">產生 5 組</button>
+  <div id="ncMsg" class="dim" style="margin-top:6px"></div>
+</section>
 <style>
 .bug{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--card)}
 .bug.done{opacity:.55}.bug .h{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px}
@@ -800,6 +806,24 @@ $("#mrGo").addEventListener("click", async () => {
   } catch (e) { msg.textContent = "連不到 Worker（" + (e.message || e) + "）；公司網路可能擋 workers.dev，請改用手機網路。"; }
   finally { $("#mrGo").disabled = false; }
 });
+// ====== 發永久解鎖碼（Worker /newcode，需 USAGE_KEY）======
+async function newCodes(n) {
+  const k = aiKey(), msg = $("#ncMsg");
+  if (!k) { msg.textContent = "請先在上方錯誤回報卡輸入 USAGE_KEY。"; return; }
+  $("#ncGo").disabled = $("#ncGo5").disabled = true; msg.textContent = "產生中…";
+  try {
+    const r = await fetch("https://pingan.mrchenshenhao.workers.dev/newcode?key=" + encodeURIComponent(k) + "&n=" + n, { cache: "no-store" });
+    if (r.status === 403) { msg.textContent = "USAGE_KEY 不正確。"; return; }
+    const j = await r.json();
+    msg.innerHTML = j.ok
+      ? "✅ 已產生，點一下可複製：<br>" + j.codes.map(c => `<code class="nc" style="display:inline-block;margin:4px 6px 0 0;padding:4px 8px;border:1px solid var(--line,#ccc);border-radius:6px;cursor:pointer" title="點一下複製">${bEsc(c)}</code>`).join("") + '<br><small class="dim">請對方到開通頁按「輸入解鎖碼」貼上。碼無法回收。</small>'
+      : "⚠️ " + bEsc(j.why || "產生失敗");
+  } catch (e) { msg.textContent = "連不到 Worker（" + (e.message || e) + "）；公司網路可能擋 workers.dev，請改用手機網路。"; }
+  finally { $("#ncGo").disabled = $("#ncGo5").disabled = false; }
+}
+$("#ncGo").addEventListener("click", () => newCodes(1));
+$("#ncGo5").addEventListener("click", () => newCodes(5));
+$("#ncMsg").addEventListener("click", e => { const c = e.target.closest("code.nc"); if (!c) return; navigator.clipboard?.writeText(c.textContent).then(() => { const o = c.textContent; c.textContent = "已複製"; setTimeout(() => { c.textContent = o; }, 900); }).catch(() => {}); });
 loadBugs(); setInterval(() => loadBugs(), 120000);
 loadAI(); setInterval(loadAI, 60000);
 $("#reload").addEventListener("click", loadAI);
