@@ -591,7 +591,10 @@ function dvHear(ms) {
   return new Promise(ok => {
     if (!DV || DV.stop || !VSR) return ok('');
     const id = DV.id, t0 = Date.now(); let txt = '', done = false, heard = false, to = 0, dl = 0, r = null;
-    const end = () => { if (done) return; done = true; clearTimeout(to); clearTimeout(dl); if (r) { r.onresult = r.onend = r.onerror = null; try { r.abort(); } catch (e) { } } if (DV) DV.rec = null; ok(txt.trim()); };
+    const end = () => { if (done) return; done = true; clearTimeout(to); clearTimeout(dl); if (r) { r.onresult = r.onend = r.onerror = null; try { r.abort(); } catch (e) { } } if (DV) { DV.rec = null; DV.tap = null; } ok(txt.trim()); };
+    // 🫰 按鈕作答（2026-12-24 學員：語音講好幾次還是判錯，要能用按的）
+    // 按下選項＝說出那個選項，後面的判定、計分、解析都跟開口作答走同一條路
+    if (DV) DV.tap = (j) => { const a = $('#dvans'); if (a) a.textContent = '🫰 ' + DV_N[j]; txt = DV_N[j]; end(); };
     const go = () => {
       if (done) return; if (!DV || DV.stop || DV.id !== id) return end();
       r = new VSR(); r.lang = 'zh-TW'; r.continuous = false; r.interimResults = true;
@@ -611,9 +614,9 @@ function dvCmd(t) {
   if (/不知道|跳過|不會|忘了/.test(t)) return 'skip';
   return '';
 }
-const DV_HOMO = [['Aa欸誒ㄟ唉哎愛', 0], ['Bb逼比必畢筆碧鼻嗶幣閉壁避彼庇貝被背杯悲碑卑備倍輩', 1], ['Cc西希吸溪夕喜息細洗戲係系習席惜悉昔析稀錫嘻熙', 2], ['Dd低滴弟迪帝地底第敵笛抵遞蒂締', 3], ['Ee', 4], ['Ff', 5]];
-const DV_NUMH = [['一1１壹', 0], ['二2２貳兩兒爾而耳', 1], ['三3３參叁山杉衫傘散', 2], ['四4４肆是事試市世式室勢逝寺似思絲斯死私司', 3], ['五5５伍', 4], ['六6６陸', 5]];
-const DV_EN = [[/^(a|ay|eh|ei|hey)$/, 0], [/^(b|bee|be|bi|bb|p|pee)$/, 1], [/^(c|see|sea|si|she|cee)$/, 2], [/^(d|dee|di|the|dd|t|tee)$/, 3], [/^e$/, 4], [/^(f|ef|eff)$/, 5]];
+const DV_HOMO = [['Aa欸誒ㄟ唉哎愛矮艾礙埃挨', 0], ['Bb逼比必畢筆碧鼻嗶幣閉壁避彼庇貝被背杯悲碑卑備倍輩斃璧臂蔽敝弊', 1], ['Cc西希吸溪夕喜息細洗戲係系習席惜悉昔析稀錫嘻熙犀硒璽喜檄', 2], ['Dd低滴弟迪帝地底第敵笛抵遞蒂締狄荻嘀的得德', 3], ['Ee', 4], ['Ff', 5]];
+const DV_NUMH = [['一1１壹衣依醫伊易億意義藝', 0], ['二2２貳兩兒爾而耳餌邇', 1], ['三3３參叁山杉衫傘散珊閃', 2], ['四4４肆是事試市世式室勢逝寺似思絲斯死私司飼嗣', 3], ['五5５伍午武舞霧', 4], ['六6６陸綠錄路露', 5]];
+const DV_EN = [[/^(a|ay|eh|ei|hey|ei?gh)$/, 0], [/^(b|bee|be|bi|bb|p|pee|bea|beat?)$/, 1], [/^(c|see|sea|si|she|cee|ci|xi)$/, 2], [/^(d|dee|di|the|dd|t|tee|day|they)$/, 3], [/^(e|ee)$/, 4], [/^(f|ef|eff)$/, 5]];
 // 直接說選項內容也算（例如「3 小時」）：先比對選項文字；四個選項都是數字開頭時，說數字＝說那個數值（說「第三個」「三號」才算第幾個選項）
 function dvOptHit(t, opts) {
   if (!opts || !opts.length) return -1;
@@ -714,7 +717,7 @@ function driveHome() {
   ${dvResumeCard(p.set)}
   <div class="row"><button class="btn pri" onclick="driveStart()" ${left ? '' : 'disabled'}>▶ 開始</button><button class="btn" onclick="dvTest()">🔊 測試聲音</button>${left ? '' : '<button class="btn yel" onclick="dvUnlock()">今天額度用完：贊助解鎖</button>'}</div>
   <p id="dvtest" style="font-size:14px"></p><div class="row"><button class="btn" onclick="stuReport('drive')">📊 本週學習報告</button></div>
-  <p style="font-size:13px;color:var(--mute)">語音指令：「再念一次」（重聽題目）「等一下」（多給時間想）「不知道」「結束練習」。車用藍牙建議設為媒體音訊；第一次使用請允許麥克風。</p></div>` + foot();
+  <p style="font-size:13px;color:var(--mute)">聽不清楚、講了幾次還是被聽錯？<b>直接按畫面上的選項就算作答</b>，兩種都能用。<br>語音指令：「再念一次」（重聽題目）「等一下」（多給時間想）「不知道」「結束練習」。車用藍牙建議設為媒體音訊；第一次使用請允許麥克風。</p></div>` + foot();
   if (window.PinganTTS && !PinganTTS.ok) PinganTTS.none('#dvtest');
   window.scrollTo(0, 0); dvGc('drive-open', '行車模式頁');
 }
@@ -817,7 +820,7 @@ async function dvAsk(it, id) {
   const opts = it.kind === 'mc' ? it.opts.map((o, j) => `${DV_N[j]}、${dvStrip(o)}。`).join('') : '';
   $('#dvno').textContent = `第 ${DV.i + 1} 題`; $('#dvsc').textContent = DV.n ? `答對 ${DV.ok} / ${DV.n}` : (dvPro() ? '' : `今天剩 ${dvLeft()} 題`);
   $('#dvq').textContent = dvStrip(it.q); $('#dvans').textContent = ''; $('#dvex').innerHTML = '';
-  $('#dvopt').innerHTML = it.kind === 'mc' ? `<div class="opts">${it.opts.map((o, j) => `<div class="opt" data-i="${j}"><span class="k">${DV_N[j]}</span><span>${o}</span></div>`).join('')}</div>` : '';
+  $('#dvopt').innerHTML = it.kind === 'mc' ? `<div class="opts">${it.opts.map((o, j) => `<div class="opt dvhit" data-i="${j}" role="button" tabindex="0" onclick="dvTap(${j})"><span class="k">${DV_N[j]}</span><span>${o}</span></div>`).join('')}</div>` : '';
   if (it.kind === 'calc') { dvUi('🔊 念口訣'); $('#dvex').innerHTML = `<div class="formula">${esc0(it.expr)}</div><p><b>口訣：</b>${it.a}</p>`; await dvSay(`${it.q}。口訣：${it.a}`); return; }
   let tries = 0, said = false;
   for (; ;) {
@@ -852,6 +855,12 @@ function esc0(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
    dvLoop 每題結束會 DV.i++，所以先把 i 退回去，再用 dvSkip 中斷目前這題。 */
 function dvAgain() { if (!DV) return; DV.noCount = true; DV.i = Math.max(0, DV.i - 1); dvGc('drive-again', '再聽一次'); dvUi('🔁 再聽一次'); dvSkip(); }
 function dvBack() { if (!DV) return; if (DV.i <= 0) { dvUi('已經是第一題'); return dvAgain(); } DV.noCount = true; DV.i = Math.max(0, DV.i - 2); dvGc('drive-back', '回上一題'); dvUi('◀ 上一題'); dvSkip(); }
+function dvTap(j) {
+  if (!DV || !DV.tap) return;            // 還沒開始聽、或答案已經揭曉，就不理會
+  const el = document.querySelector(`#dvopt .opt[data-i="${j}"]`); if (el) el.classList.add('sel');
+  dvGc('drive-tap', '行車模式用按的作答');
+  DV.tap(j);
+}
 function dvSkip() { if (!DV) return; DV.skip = true; DV.tk = (DV.tk || 0) + 1; clearTimeout(DV.dog); clearTimeout(DV.chk); try { speechSynthesis.cancel(); } catch (e) { } if (DV.rec) DV.rec.end(); if (DV.sayOk) DV.sayOk(); }
 function dvPause() { if (!DV) return; DV.pause = !DV.pause; $('#dvpz').textContent = DV.pause ? '▶ 繼續' : '⏸ 暫停'; if (DV.pause) { dvSkip(); DV.i--; dvUi('⏸ 已暫停'); } }
 function dvStop() { if (!DV) return; DV.stop = true; try { speechSynthesis.cancel(); } catch (e) { } if (DV.rec) DV.rec.end(); try { DV.lock && DV.lock.release(); } catch (e) { } const tu = $('#tutor'); if (tu) tu.style.display = ''; }
