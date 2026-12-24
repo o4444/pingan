@@ -1881,7 +1881,7 @@ function unitDesc(k) { const u = UNITS[k], nc = u.gens.filter(g => !g.startsWith
 function home() {
   view = 'home'; setNav('home');
   const wk = weakGens(), nCalc = ALLGENS.filter(g => !g.startsWith('c_')).length, nCon = Object.keys(CB).reduce((s, k) => s + bankN(k), 0);
-  let h = `<h1>${L('h.h1')}</h1><p class="sub">${LANG === 'zh' && window.BANK_OFF ? `🏛️ 收錄 116 年版官方學科題庫 <b>${BANK_OFF.q.length.toLocaleString()} 題</b>（全收）與共同科目 ${CB.com.length} 題。` : ''}${L('h.sub', { c: nCalc, n: nCon.toLocaleString() })}</p>${zhNote()}<div class="grid">`;
+  let h = mkResumeCard() + `<h1>${L('h.h1')}</h1><p class="sub">${LANG === 'zh' && window.BANK_OFF ? `🏛️ 收錄 116 年版官方學科題庫 <b>${BANK_OFF.q.length.toLocaleString()} 題</b>（全收）與共同科目 ${CB.com.length} 題。` : ''}${L('h.sub', { c: nCalc, n: nCon.toLocaleString() })}</p>${zhNote()}<div class="grid">`;
   if (wk.length) h += `<button class="ucard" style="border:2px solid #7a3cd6" onclick="startDrill()"><span class="ic">🎯</span><b>${L('h.drill')}</b><small>${L('h.drillSub', { n: wk.length })}</small></button>`;
   for (const [k, u] of Object.entries(UNITS)) {
     if (k === 'com' && !bankN(k)) continue; // 共同科目只有中文
@@ -2050,7 +2050,43 @@ function startMock80() {
   say('cross', '學科模擬考開始！單選 60 題、複選 20 題，<b>全部作答完才公布答案</b>。');
 }
 function mockLeft() { const s = Math.round(6000 - (Date.now() - mock.full) / 1000), a = Math.abs(s); return (s < 0 ? '⏰ 超過 ' : '⏱ 剩 ') + Math.floor(a / 60) + ':' + String(a % 60).padStart(2, '0'); }
-function mockQ() {
+/* 📌 接著上次（2026-12-24 學員建議：跳出畫面重進時不用從第一題重來）
+   模擬考整份題目連同已選的答案一起存，回來原樣接續。 */
+const MK_RESUME = 'pk_mk_esb', RESUME_DAYS = 7;
+const mkGc = (k, t) => { try { window.goatcounter && window.goatcounter.count({ path: 'esb-' + k, title: t, event: true }); } catch (e) {} };
+function mkSave() {
+  if (!mock || !mock.list || !mock.list.length) return;
+  try { localStorage.setItem(MK_RESUME, JSON.stringify({ v: 1, ts: Date.now(), t0: mock.t0 || 0, m: mock })); }
+  catch (e) { try { localStorage.removeItem(MK_RESUME); } catch (e2) {} } // 存不下就放棄，不影響作答
+}
+function mkClear() { try { localStorage.removeItem(MK_RESUME); } catch (e) {} }
+function mkHave() {
+  try {
+    const r = JSON.parse(localStorage.getItem(MK_RESUME) || 'null');
+    if (!r || r.v !== 1 || !r.m || !r.m.list || !r.m.list.length) return null;
+    if (r.m.i >= r.m.list.length - 1 && r.m.list.filter(x => x.chosen != null).length >= r.m.list.length) { mkClear(); return null; }
+    if (Date.now() - r.ts > RESUME_DAYS * 864e5) { mkClear(); return null; }
+    return r;
+  } catch (e) { return null; }
+}
+function mkResume() {
+  const r = mkHave(); if (!r) return;
+  mock = r.m; if (mock.t0) mock.t0 = Date.now() - (r.ts - r.t0);
+  
+  mkGc('mock-resume', '接著寫上次的考卷');
+  mockQ(); window.scrollTo(0, 0);
+}
+function mkResumeCard() {
+  const r = mkHave(); if (!r) return '';
+  const done = r.m.list.filter(x => x.chosen != null).length, d = Math.round((Date.now() - r.ts) / 6e4);
+  const ago = d < 1 ? '剛剛' : d < 60 ? d + ' 分鐘前' : d < 1440 ? Math.round(d / 60) + ' 小時前' : Math.round(d / 1440) + ' 天前';
+  return `<div class="panel" style="margin:0 0 14px;background:#fff8e1;border:2px solid #f0c040">
+  <b style="font-size:17px">📌 上次的模擬考沒寫完</b>
+  <p style="margin:6px 0;font-size:15px">停在<b>第 ${r.m.i + 1} / ${r.m.list.length} 題</b>，已作答 ${done} 題（${ago}）。</p>
+  <div class="row"><button class="btn pri" onclick="mkResume()">▶ 接著寫</button><button class="btn ghost" onclick="mkDrop()">丟掉，重新開始</button></div></div>`;
+}
+function mkDrop() { if (!confirm('這份沒寫完的考卷會刪掉，確定嗎？')) return; mkClear(); mkGc('mock-drop', '丟掉未完成考卷'); home(); }
+function mockQ() { mkSave();
   const q = mock.list[mock.i], n = mock.list.length; cur = q; q.sel = [];
   $('#app').innerHTML = `<div class="prog"><i style="width:${mock.i / n * 100}%"></i></div><div class="panel"><div class="badges"><span class="bd lv">${L('m.qn', { i: mock.i + 1, n })}</span>${mock.full ? `<span class="bd" id="mclock">${mockLeft()}</span>` : ''}</div>${qHead(q)}${optsHtml(q, 'mockAns')}${q.calc ? calcBox() : ''}<div class="row"><button class="btn ghost" onclick="go('home')">${L('m.quit')}</button></div></div>` + sponsor();
   window.scrollTo(0, 0);
@@ -2067,7 +2103,7 @@ function mockAns(i) {
   document.querySelectorAll('.opt').forEach((b, j) => { b.disabled = true; if (ch.includes(j)) b.style.borderColor = 'var(--ink)'; });
   setTimeout(() => { mock.i++; mock.i < mock.list.length ? mockQ() : mockEnd(); }, 250);
 }
-function mockEnd() {
+function mockEnd() { mkClear();
   view = 'mockEnd'; const l = mock.list, n = l.length, sc = l.filter(q => q.res.ok).length, full = mock.full, mins = full ? Math.round((Date.now() - full) / 60000) : 0, score = full ? l.reduce((a, q) => a + (q.res.ok ? (q.multi ? 2 : 1) : 0), 0) : Math.round(sc / n * 100); const et = {};
   const wrongGens = [...new Set(l.filter(q => !q.res.ok).map(q => q.gen))];
   l.forEach(q => { if (!q.res.ok) et[q.res.type] = (et[q.res.type] || 0) + 1; });

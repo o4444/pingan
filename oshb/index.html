@@ -2178,7 +2178,7 @@ function home() {
   setNav('home');
   const wk = weakGens(), nGen = ALLGENS.length, nCon = CONCEPTS.length, due = srsDue().length;
   // 版面：今天待辦 → ① 學科 → ② 術科 → ③ 模擬考 → 贊助（全頁只出現一次）
-  let h = `<h1>今天想練什麼？</h1>` + (typeof tryCard === 'function' && plNew() ? tryCard() : '') + statusCard() + sprintCard() + (typeof examInfoHtml === 'function' ? examInfoHtml() : '');
+  let h = mkResumeCard() + `<h1>今天想練什麼？</h1>` + (typeof tryCard === 'function' && plNew() ? tryCard() : '') + statusCard() + sprintCard() + (typeof examInfoHtml === 'function' ? examInfoHtml() : '');
   if (due || wk.length) h += `<div class="grid comp list1" style="margin-bottom:6px">${due ? `<button class="ucard" style="border:2px solid #7a3cd6" onclick="srsStart()"><span class="ic">📌</span><b>今日該複習 ${due} 題</b><small>官方題庫答錯的題目，照遺忘曲線排好${isPro() ? '' : '・免費每天 ' + SRS_FREE + ' 題'}</small></button>` : ''}${wk.length ? `<button class="ucard" style="border:2px solid #7a3cd6" onclick="startDrill()"><span class="ic">🎯</span><b>錯題特訓</b><small>${wk.length} 個計算考點待加強・連續答對 2 次才算精熟</small></button>` : ''}</div>`;
   if (calcUnitN()) h += `<label class="nocalc"><input type="checkbox" ${noCalc() ? 'checked' : ''} onchange="toggleNoCalc(this)"><span>🚫 跳過計算題，只練觀念與法規（綜合隨機、模擬考都會跳過）</span></label>`;
   h += `<h2 class="hsec">① 學科・選擇題</h2><button class="bkhero" onclick="bankHome()"><span>📚</span><span><b>官方題庫・116 年版 1,350 題</b><small>技能檢定中心公告原題・依工作項目練習・錯題本・116 年新增題・關鍵字找題</small></span><span aria-hidden="true">›</span></button>`;
@@ -2335,10 +2335,47 @@ function startMock() {
   setNav('mock'); drill = null;
   const calc = shuffle(ALLGENS.filter(g => g !== 'concept')).slice(0, 8);
   const list = calc.concat(['concept', 'concept']).map(makeQuestion);
-  mock = { list: shuffle(list), i: 0, t0: Date.now() }; clearInterval(mockTick); mockTick = setInterval(() => { const e = document.getElementById('mkT'); if (!mock) { clearInterval(mockTick); return; } if (e) e.textContent = '⏱ ' + mmss(Date.now() - mock.t0); }, 1000); mockQ(); gcEv('mock-start', '乙級模擬考開始');
+  mock = { list: shuffle(list), i: 0, t0: Date.now() }; clearInterval(mockTick); mockTick = setInterval(mkTickOld, 1000); mockQ(); gcEv('mock-start', '乙級模擬考開始');
   say('cross', '模擬考開始！一共 10 題，選好答案再按「下一題」，可以回上一題修改，<b>交卷後才公布答案</b>。計算題記得先統一單位。');
 }
-function mockQ() {
+/* 📌 接著上次（2026-12-24 學員建議：跳出畫面重進時不用從第一題重來）
+   模擬考整份題目連同已選的答案一起存，回來原樣接續。 */
+function mkTickOld() { const e = document.getElementById('mkT'); if (!mock) { clearInterval(mockTick); return; } if (e) e.textContent = '⏱ ' + mmss(Date.now() - mock.t0); }
+const MK_RESUME = 'pk_mk_oshb', RESUME_DAYS = 7;
+const mkGc = (k, t) => { try { window.goatcounter && window.goatcounter.count({ path: 'oshb-' + k, title: t, event: true }); } catch (e) {} };
+function mkSave() {
+  if (!mock || !mock.list || !mock.list.length) return;
+  try { localStorage.setItem(MK_RESUME, JSON.stringify({ v: 1, ts: Date.now(), t0: mock.t0 || 0, m: mock })); }
+  catch (e) { try { localStorage.removeItem(MK_RESUME); } catch (e2) {} } // 存不下就放棄，不影響作答
+}
+function mkClear() { try { localStorage.removeItem(MK_RESUME); } catch (e) {} }
+function mkHave() {
+  try {
+    const r = JSON.parse(localStorage.getItem(MK_RESUME) || 'null');
+    if (!r || r.v !== 1 || !r.m || !r.m.list || !r.m.list.length) return null;
+    if (r.m.i >= r.m.list.length - 1 && r.m.list.filter(x => x.chosen != null).length >= r.m.list.length) { mkClear(); return null; }
+    if (Date.now() - r.ts > RESUME_DAYS * 864e5) { mkClear(); return null; }
+    return r;
+  } catch (e) { return null; }
+}
+function mkResume() {
+  const r = mkHave(); if (!r) return;
+  mock = r.m; if (mock.t0) mock.t0 = Date.now() - (r.ts - r.t0);
+  clearInterval(mockTick); mockTick = setInterval(mkTickOld, 1000);
+  mkGc('mock-resume', '接著寫上次的考卷');
+  mockQ(); window.scrollTo(0, 0);
+}
+function mkResumeCard() {
+  const r = mkHave(); if (!r) return '';
+  const done = r.m.list.filter(x => x.chosen != null).length, d = Math.round((Date.now() - r.ts) / 6e4);
+  const ago = d < 1 ? '剛剛' : d < 60 ? d + ' 分鐘前' : d < 1440 ? Math.round(d / 60) + ' 小時前' : Math.round(d / 1440) + ' 天前';
+  return `<div class="panel" style="margin:0 0 14px;background:#fff8e1;border:2px solid #f0c040">
+  <b style="font-size:17px">📌 上次的模擬考沒寫完</b>
+  <p style="margin:6px 0;font-size:15px">停在<b>第 ${r.m.i + 1} / ${r.m.list.length} 題</b>，已作答 ${done} 題（${ago}）。</p>
+  <div class="row"><button class="btn pri" onclick="mkResume()">▶ 接著寫</button><button class="btn ghost" onclick="mkDrop()">丟掉，重新開始</button></div></div>`;
+}
+function mkDrop() { if (!confirm('這份沒寫完的考卷會刪掉，確定嗎？')) return; mkClear(); mkGc('mock-drop', '丟掉未完成考卷'); home(); }
+function mockQ() { mkSave();
   const q = mock.list[mock.i]; cur = q; const last = mock.i === 9;
   $('#app').innerHTML = `<div class="prog"><i style="width:${mock.i * 10}%"></i></div><div class="panel"><div class="badges"><span class="bd lv">第 ${mock.i + 1} / 10 題</span><span class="bd" id="mkT">⏱ ${mmss(Date.now() - mock.t0)}</span><span class="bd">已作答 ${mock.list.filter(x => x.chosen != null).length} / 10</span></div>${qHead(q)}${optsHtml(q, 'mockAns')}${!['concept', 'memo'].includes(q.unit) ? calcBox() : ''}<div class="row"><button class="btn" onclick="mockGo(-1)" ${mock.i ? '' : 'disabled'}>◀ 上一題</button><button class="btn pri" id="mkNext" onclick="mockGo(1)" ${q.chosen == null ? 'disabled' : ''}>${last ? '交卷 ✔' : '下一題 ▶'}</button></div><div class="row"><button class="btn ghost" onclick="go('home')">放棄模擬考</button></div></div>` + sponsor();
   mockMark(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
@@ -2346,14 +2383,14 @@ function mockQ() {
 }
 function mmss(ms) { const t = Math.floor(ms / 1000); return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); }
 function mockMark() { const q = mock.list[mock.i]; document.querySelectorAll('.opt').forEach((b, j) => b.classList.toggle('sel', j === q.chosen)); const n = document.getElementById('mkNext'); if (n) n.disabled = q.chosen == null; }
-function mockAns(i) { if (!mock) return; mock.list[mock.i].chosen = i; mockMark(); }
+function mockAns(i) { if (!mock) return; mock.list[mock.i].chosen = i; mockMark(); mkSave(); }
 function mockGo(d) {
   if (!mock) return; const q = mock.list[mock.i];
   if (d > 0 && q.chosen == null) return;
   if (d > 0 && mock.i === 9) { mockEnd(); return; }
   mock.i = Math.max(0, Math.min(9, mock.i + d)); mockQ();
 }
-function mockEnd() {
+function mockEnd() { mkClear();
   clearInterval(mockTick); const used = mmss(Date.now() - mock.t0); mock.list.forEach(q => rec(q, q.opts[q.chosen].correct, q.opts[q.chosen].type)); gcEv('mock-end', '乙級模擬考交卷');
   const l = mock.list, sc = l.filter(q => q.opts[q.chosen].correct).length; const et = {};
   const wrongGens = [...new Set(l.filter(q => !q.opts[q.chosen].correct).map(q => q.gen))];
