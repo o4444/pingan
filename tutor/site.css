@@ -162,3 +162,8 @@ main{padding-bottom:250px}
 .dvbig{gap:10px}
 .dvbig .btn{flex:1;min-height:64px;font-size:19px;font-weight:700}
 @media(max-width:380px){.dvbig .btn{min-height:58px;font-size:17px}}
+
+/* 🚗 行車模式：選項可以直接按（語音聽不清楚時用）2026-12-24 */
+.dvbox .opt.dvhit{cursor:pointer;min-height:56px;display:flex;align-items:center;gap:10px}
+.dvbox .opt.dvhit:active{transform:scale(.98)}
+.dvbox .opt.sel{outline:3px solid var(--hi);outline-offset:1px}
