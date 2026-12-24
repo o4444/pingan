@@ -210,6 +210,16 @@ ELAW = dict(
   chk=['消防安全設備及必要檢修項目檢修基準', _N], det=['火警探測器認可基準', _N], wsp=['水道連結型自動撒水設備設置基準', _N], rpt=['消防安全設備測試報告書測試方法及判定要領', _N], exl=['出口標示燈及避難方向指示燈認可基準', _N], bess=['提升儲能系統消防安全管理指引', _N], hpg=['高壓氣體勞工安全規則', _K + '高壓氣體勞工安全規則'],
   cln=['潔淨區消防安全設備設置要點（115.04.08 修正）', _N], cns=['CNS 15030 化學品分類及標示', 'https://www.cnsonline.com.tw/'])
 
+# 判斷申論題是不是「要算的題目」：想快速複習觀念的人可以跳過（學員 2026-12-24 回報）
+_CALC_WORD = re.compile(r'計算|試求|求出|求算|試算|若干|為多少|幾公尺|幾分貝|幾 ?ppm|濃度為|換算')
+_CALC_MATH = re.compile(r'[0-9０-９]\s*[×x\*÷/＋+－\-]\s*[0-9０-９]|[＝=]\s*[0-9０-９]|√|\^|log|ln\s*\(')
+def is_calc(q, a):
+    """題目在問數字，而且題目或參考答案裡真的有算式，才算計算題。"""
+    if not _CALC_WORD.search(q or ''):
+        return False
+    body = (q or '') + (a or '')
+    return len(_CALC_MATH.findall(body)) >= 2
+
 def essay(name):
     """原稿 → 題目資料，順便檢查：配分加總、批改服務的長度上限、有沒有漏段落"""
     papers = []; yr = lambda f: int(re.search(r'(\d{3})_\w+\.txt$', f)[1])
@@ -235,7 +245,7 @@ def essay(name):
             assert len(t['Q'] + t['G']) <= 780 and len(t['R'] + t['S']) <= 2950, (w + ' 太長', len(t['Q']), len(t['R'] + t['S']))
             assert set(t['L'].split()) <= set(ELAW) and all(len(ELAW[x][0]) <= 60 for x in t['L'].split()), w + ' 法規代號不對'
             assert bool(q['g']) == bool(t['G']), w + ' 有附圖就要寫 [G] 圖的文字說明'
-            p['q'][i] = {k: v for k, v in dict(id=f"{p['k']}-{i + 1}", no=q['no'], s=q['s'], q=t['Q'], g=q['g'], gt=t['G'], pt=pts, a=t['R'], src=t['S'], l=t['L'].split(), n=t['N']).items() if v}
+            p['q'][i] = {k: v for k, v in dict(id=f"{p['k']}-{i + 1}", no=q['no'], s=q['s'], q=t['Q'], g=q['g'], gt=t['G'], pt=pts, a=t['R'], src=t['S'], l=t['L'].split(), n=t['N'], c=1 if is_calc(t['Q'], t['R']) else 0).items() if v}
     return papers
 
 def essay_js(papers):
