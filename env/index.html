@@ -1694,7 +1694,7 @@ function home() {
   }
   h += `<button class="ucard yel" onclick="startUnit('all')"><span class="ic">🎲</span><b>綜合隨機</b><small>${curCert === 'all' ? '空水廢毒' : CERTS[curCert].n + '科'}所有考點混著出</small></button>
   <button class="ucard dark" onclick="startMock()"><span class="ic">📝</span><b>模擬考 10 題</b><small>${curCert === 'all' ? '四科混合' : CERTS[curCert].full} · 作答完才公布答案</small></button>
-  <button class="ucard" onclick="driveHome()" style="border:2px solid #f5b700"><span class="ic">🚗</span><b>行車模式</b><small>用聽的練觀念題，開口作答・每天免費 40 題</small></button></div>`;
+  <button class="ucard" onclick="driveHome()" style="border:2px solid #f5b700"><span class="ic">🚗</span><b>行車模式</b><small>用聽的練觀念題，開口作答・每天免費 40 題</small></button><button class="ucard" onclick="favHome()"><span class="ic">⭐</span><b>我的收藏${favN() ? "・" + favN() + " 題" : ""}</b><small>自己加進來想重點複習的題目</small></button></div>`;
   const w = weakHtml(); if (w) h += `<div class="panel" style="margin-top:16px"><h2>📌 下次建議複習</h2>${w}</div>`;
   h += toolsHtml() + sponsor() + foot(); $('#app').innerHTML = h; calcRun();
   if (wk.length) { const te = topErr(); say('wave', `歡迎回來！你有 <b>${wk.length}</b> 個考點還沒練熟${te ? `，最常犯的是「${te[0]}」` : ''}。先來錯題特訓吧！`, [['🎯 開始錯題特訓', 'startDrill()']]); }
@@ -1761,6 +1761,51 @@ const ASK_TIPS = {
   3: '多步驟題：把已知條件一條一條列出來，單位要先統一（°C→K、cm→m、每分→每時）。',
   4: '綜合題：注意隱藏條件，例如乾基或濕基、重量比或體積比、化學計量係數。'
 };
+/* ⭐ 收藏這題（2026-12-24 學員：有些題目想自己加強複習）
+   這一站的題目是程式即時產生的，沒有固定題號，所以收藏時把題目、
+   正解與解析一起存下來，收藏頁直接看得到，不用再把題目生一次。 */
+const FAV_KEY = 'env_fav';
+const favHash = (t) => { let h = 0; t = String(t || ''); for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; return h.toString(36); };
+const favGet = () => { try { return JSON.parse(localStorage.getItem(FAV_KEY) || '{}'); } catch (e) { return {}; } };
+const favSave = (o) => { try { localStorage.setItem(FAV_KEY, JSON.stringify(o)); } catch (e) { } };
+const favN = () => Object.keys(favGet()).length;
+const favText = (el) => { try { const d = document.createElement('div'); d.innerHTML = String(el || ''); return (d.textContent || '').trim(); } catch (e) { return String(el || ''); } };
+function favSnap(q) {   // 收藏時留下看得懂的內容：題目、正解、解析
+  const ans = (q.opts || []).filter(o => o.correct).map(o => favText(o.text)).join('、');
+  let ex = q.ex || q.why || '';
+  if (!ex && q.card) { try { ex = Object.values(q.card).filter(Boolean)[0] || ''; } catch (e) { } }
+  if (!ex && q.opts) { const c = q.opts.find(o => o.correct); ex = (c && c.why) || ''; }
+  return { t: Date.now(), q: favText(q.stem), a: ans, ex: favText(ex), u: q.title || '' };
+}
+function favBtnHtml(q) {
+  if (!q || !q.stem) return '';
+  const id = favHash(favText(q.stem)), on = !!favGet()[id];
+  return `<button class="btn ghost favb" onclick="favToggle('${id}', this)" aria-pressed="${on}">${on ? '⭐ 已收藏' : '☆ 收藏這題'}</button>`;
+}
+function favToggle(id, el) {
+  const o = favGet();
+  if (o[id]) delete o[id];
+  else {
+    o[id] = (cur && favHash(favText(cur.stem)) === id) ? favSnap(cur) : { t: Date.now(), q: '' };
+    if (typeof gcEv === 'function') gcEv('fav', '收藏題目');
+  }
+  favSave(o);
+  if (el) { el.textContent = o[id] ? '⭐ 已收藏' : '☆ 收藏這題'; el.setAttribute('aria-pressed', !!o[id]); }
+}
+function favHome() {
+  const o = favGet(), ks = Object.keys(o).sort((a, b) => (o[b].t || 0) - (o[a].t || 0));
+  if (typeof setNav === 'function') setNav('home');
+  if (typeof gcEv === 'function') gcEv('fav-home', '我的收藏');
+  const row = (id, n) => { const x = o[id] || {};
+    return `<details class="rv"><summary>${n + 1}. ${(x.q || '（這題的內容沒存到）').slice(0, 36)}…</summary><div style="margin-top:8px">
+    <div class="stem">${x.q || ''}</div>${x.u ? `<p style="font-size:13px;color:var(--mute);margin:4px 0">${x.u}</p>` : ''}
+    ${x.a ? `<p style="margin:6px 0"><b>答案：</b>${x.a}</p>` : ''}${x.ex ? `<p style="margin:6px 0;font-size:15px">${x.ex}</p>` : ''}
+    <div class="row"><button class="btn ghost" onclick="favToggle('${id}');favHome()">✕ 取消收藏</button></div></div></details>`; };
+  $('#app').innerHTML = `<h1>⭐ 我的收藏</h1><p class="sub">自己加進來的題目，想重點複習的都放這裡；答案和解析都一起存著，沒網路也看得到。</p>
+  ${ks.length ? `<div class="panel">${ks.map(row).join('')}</div>` : '<div class="panel">還沒有收藏的題目。作答後按「☆ 收藏這題」就會加進來。</div>'}
+  <div class="row"><button class="btn ghost" onclick="go('home')">回首頁</button></div>` + (typeof foot === 'function' ? foot() : '');
+  window.scrollTo(0, 0);
+}
 function ask(q) {
   setNav(drill ? '' : 'home'); cur = q; cur.chosen = null;
   const extra = (drill ? `<span class="bd dr">${drill.label} ${drill.i + 1}/${drill.queue.length}</span>` : '') + (isVariant && !drill ? '<span class="bd var">變形題</span>' : '');
@@ -1782,7 +1827,7 @@ function answer(i) {
   const st4 = drill
     ? `<div class="panel"><div class="stage" style="margin:0"><h3><span>階段四</span>${o.correct ? '繼續特訓' : '馬上再練一次'}</h3><p style="margin:0 0 6px">${o.correct ? '答對了，下一題繼續。' : '下一題是同一個考點、同一種出法的變形題，只換數字。'}</p><div class="row"><button class="btn yel" onclick="drillNext()">▶ 下一題（${drill.i + 2 > drill.queue.length ? '看結果' : (drill.i + 2) + '/' + drill.queue.length}）</button><button class="btn ghost" onclick="go('home')">結束特訓</button></div></div></div>`
     : `<div class="panel"><div class="stage" style="margin:0"><h3><span>階段四</span>變形題刻意練習</h3><p style="margin:0 0 6px">${cur.isCon ? '同一個主題再考一題，確認是真的懂。' : '同一個考點、同一種出法，換一組數據再做一次，確認是真的學會。'}</p><div class="row"><button class="btn yel" onclick="variant()">▶ 來一題變形題</button><button class="btn" onclick="isVariant=false;next()">換一個考點</button>${!o.correct ? `<button class="btn" style="border-color:#7a3cd6;color:#7a3cd6" onclick="startDrillType('${o.type}')">🎯 針對「${o.type}」特訓</button>` : ''}<button class="btn ghost" onclick="go('home')">回首頁</button></div></div></div>`;
-  $('#fb').innerHTML = feedback(cur, i) + st4;
+  $('#fb').innerHTML = feedback(cur, i) + st4 + `<div class="row">${favBtnHtml(cur)}</div>`;
   $('#fb').scrollIntoView({ behavior: 'smooth', block: 'start' });
   if (o.correct) say(isVariant ? 'clap' : 'thumb', isVariant ? '變形題也答對了，這個考點越來越穩！' : '答對了！先別急著認定學會，<b>變形題</b>也對才算數。', drill ? [['▶ 下一題', 'drillNext()']] : [['▶ 變形題', 'variant()']]);
   else say('pointup', `這題是「<b>${o.type}</b>」。${o.why}<br>往下看三段式解析和觀念卡。`, drill ? [['▶ 下一題', 'drillNext()']] : [['▶ 變形題', 'variant()'], ['🎯 同類錯誤特訓', `startDrillType('${o.type}')`]]);
