@@ -5,7 +5,8 @@
   if (document.getElementById('pgCmap')) return;
   var me = document.currentScript;
   var base = me ? new URL('.', me.src).href : '/pingan/';
-  var here = (location.pathname.match(/\/(oshb|pe|ja|wem|esb|env|netzero|career|method|psm|bcm|ccm|idm|smr|qcc|qcm|fse|fsp|fpm|isoh|isoe)\//) || [])[1] || '';
+  var here = (location.pathname.match(/\/(oshb|pe|ja|wem|esb|env|netzero|career|method|psm|bcm|ccm|idm|smr|qcc|qcm|fse|fsp|fpm|isoh|isoe|phch|sup|boss|pmg)\//) || [])[1] || '';
+  if (/\/phch\/edu\.html$/.test(location.pathname)) here = 'phch/edu.html';
 
   // [key, 名稱, 說明]；key 空字串＝即將推出
   var MAIN = [
@@ -14,19 +15,22 @@
     ['pe', '工安／職衛技師', '專技高考，最高一階', '技師']
   ];
   var NODES = [
-    { c: 'learn', t: '🧭 先了解這行', sh: '🧭 入門', s: '新人先看', it: [['career', '工安入門建議', '適合哪種工安', '工安入門'], ['method', '營造工法圖解', '工法與危害', '工法圖解'], ['psm', '化工製程安全', '製程危害', '製程安全']] },
+    { c: 'learn', t: '🧭 先了解這行', sh: '🧭 入門', s: '新人先看', it: [['career', '工安入門建議', '適合哪種工安', '工安入門'], ['phch/edu.html', '非本科怎麼進職安', '學力鑑定、學分、管理員班、能考哪張', '學歷認證'], ['phch', '基礎物理化學', '學力鑑定自然科、職安計算打底', '物理化學'], ['method', '營造工法圖解', '工法與危害', '工法圖解'], ['psm', '化工製程安全', '製程危害', '製程安全']] },
     { c: 'main', t: '🪜 主線：證照晉升', sh: '🪜 主線', s: '一路往上考', main: 1 },
+    { c: 'boss', t: '🦺 業務主管訓練', sh: '🦺 業務主管', s: '上課完要考', it: [['boss', '職安衛業務主管', '一般甲乙丙丁、營造甲乙丙', '業務主管']] },
     { c: 'wem', t: '🧪 作業環境監測', sh: '🧪 環測', it: [['wem', '作業環境監測乙級', '化學性、物理性', '環測乙級']] },
     { c: 'esb', t: '🤝 人資・就業服務', sh: '🤝 就服', it: [['esb', '就業服務乙級', '就服、人資方向', '就服乙級']] },
     { c: 'env', t: '♻️ 環保專責', sh: '♻️ 環保', it: [['env', '空、水、廢、毒', '環保專責人員', '空水廢毒']] },
+    { c: 'sup', t: '🪪 作業主管訓練', sh: '🪪 作業主管', s: '上課取得', it: [['sup', '作業主管', '高壓氣體、營造、有害共 19 種', '作業主管']] },
     { c: 'build', t: '🏗️ 營造', sh: '🏗️ 營造', it: [['bcm', '建築工程管理', '甲級、乙級', '建築工程'], ['ccm', '營造工程管理', '甲級、乙級', '營造工程'], ['idm', '室內裝修工程管理', '乙級', '室內裝修'], ['smr', '營造業工地主任', '國土管理署評定考試', '工地主任']] },
     { c: 'qc', t: '📐 公共工程品管', sh: '📐 品管', it: [['qcc', '品管人員（土木）', '工程會品管訓練', '品管・土木'], ['qcm', '品管人員（機電）', '工程會品管訓練', '品管・機電']] },
+    { c: 'pmg', t: '🏢 物業・公寓大廈', sh: '🏢 物業', it: [['pmg', '公寓大廈管理服務人', '總幹事、防火避難、設備安全', '總幹事']] },
     { c: 'nz', t: '🌱 淨零碳', sh: '🌱 淨零', it: [['netzero', '淨零碳規劃管理師', '經濟部 iPAS', '淨零規劃']] },
     { c: 'fire', t: '🧯 消防', sh: '🧯 消防', it: [['fse', '消防設備士', '專技普考', '設備士'], ['fsp', '消防設備師', '專技高考', '設備師'], ['fpm', '防火管理人', '訓練取得', '防火管理人']] },
     { c: 'audit', t: '📋 管理系統稽核', sh: '📋 稽核', it: [['isoh', 'ISO 45001 稽核員', '職安衛管理系統', 'ISO 45001'], ['isoe', 'ISO 14001 稽核員', '環境管理系統', 'ISO 14001']] }
   ];
   // 12/25 起工法圖解、製程圖解要全包（只留部分試看），所以零點後只有工安入門標「免費」
-  var FREE = Date.now() < Date.parse('2026-12-25T00:00:00+08:00') ? { career: 1, method: 1, psm: 1 } : { career: 1 };
+  var FREE = Date.now() < Date.parse('2026-12-25T00:00:00+08:00') ? { career: 1, 'phch/edu.html': 1, method: 1, psm: 1 } : { career: 1, 'phch/edu.html': 1 };
   // 各路線對應的工具（賈維斯、工法圖解、製程圖解 12/25 起要全包，所以不寫免費）：[網址, 名稱, 手機短名]；網址空字串＝平安收工首頁。新增工具時在 TOOL 加一行、再放進 FOR
   var TOOL = {
     game: ['', '平安收工模擬遊戲', '模擬遊戲'], cases: ['cases/', '職災案例宣導庫', '職災案例'], sbia: ['sbia/', '工地溝通對戰', '溝通練習'],
@@ -49,7 +53,7 @@
     if (!k) return '<span class="cm-i cm-soon"><b>' + nm(x[1], x[3]) + '</b><small>' + esc(x[2]) + '</small></span>';
     if (k === here) tag = '<em class="cm-here">你在這裡</em>';
     else if (FREE[k]) tag = '<em class="cm-free">免費</em>';
-    return '<a class="cm-i' + (k === here ? ' cm-on' : '') + '" href="' + base + k + '/" data-k="' + k + '" title="' + esc(x[1]) + '"><b>' + nm(x[1], x[3]) + tag + '</b><small>' + esc(x[2]) + '</small></a>';
+    return '<a class="cm-i' + (k === here ? ' cm-on' : '') + '" href="' + base + k + (/\.html$/.test(k) ? '' : '/') + '" data-k="' + k + '" title="' + esc(x[1]) + '"><b>' + nm(x[1], x[3]) + tag + '</b><small>' + esc(x[2]) + '</small></a>';
   }
   function node(n) {
     // 主線由下往上：乙級 → 甲級 → 技師
