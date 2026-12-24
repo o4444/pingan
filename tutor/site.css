@@ -157,3 +157,8 @@ main{padding-bottom:250px}
 .mmw.hide td:nth-child(2){cursor:pointer}.mmw.hide td:nth-child(2):not(.show) b{background:#d5dae4;color:transparent;border-radius:4px}
 .mmd{border-top:1px solid var(--line)}.mmd summary{cursor:pointer;font-weight:700;padding:14px 0;font-size:16px}
 @media(hover:none){.opt:hover:not(:disabled){border-color:var(--line)}.opt.sel:hover{border-color:var(--blue)}}
+
+/* 🚗 行車模式的主要按鈕：騎車戴手套也按得到（2026-12-24） */
+.dvbig{gap:10px}
+.dvbig .btn{flex:1;min-height:64px;font-size:19px;font-weight:700}
+@media(max-width:380px){.dvbig .btn{min-height:58px;font-size:17px}}
