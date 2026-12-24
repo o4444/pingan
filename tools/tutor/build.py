@@ -113,7 +113,7 @@ SITES = [
   mock=mk(40, 50, dict(ie=17, ia=14, ig=7, kb=2), '各訓練機構的考試題型、及格標準不同；本站以 70 分當練習目標。', 70),
   exam=ex('ISO 14001<br>觀念', '各訓練機構的考試題型與及格標準不同；本站以 70 分當練習目標，單元比重是估計。', [('觀念測驗', 70, dict(ie=45, ia=33, ig=18, kb=4))]),
   links=[['ISO：14001:2026 改了什麼', 'https://www.iso.org/climate-change/iso-14001-2026', '官方說明（英文）'], ['環境部', 'https://www.moenv.gov.tw/', '環保法規與許可'], LAW], foot=FT + '內容以作者自己的話整理，標準原文請向 ISO 或經濟部標準檢驗局購買。ISO 14001:2026 於 2026 年 4 月 15 日發布，轉版期限以驗證機構公告為準。'),
- dict(key='phch', name='基礎物理化學（非本科補帖）', intro='🧪 非本科、看到公式就卡住的人先來這裡。從公尺公分、ppm、莫耳開始，一步一步補到看得懂職安考題的計算。每題解析都寫出算式，不是只給答案。高中學力鑑定的自然學科也考物理化學，這裡一樣能拿來打底。', tag='基礎物理化學 入門', short='物理化學', icon='🧪', badge='非本科入門・學分班打底', og=['基礎物理化學（非本科補帖）', '單位換算・濃度氣體・力功電・化學燃燒', '沒修過物理化學也看得懂的職安計算打底'], c=SCI,
+ dict(key='phch', name='基礎物理化學（非本科補帖）', intro='🧪 非本科、看到公式就卡住的人先來這裡。從公尺公分、ppm、莫耳開始，一步一步補到看得懂職安考題的計算。每題解析都寫出算式，不是只給答案。高中學力鑑定的自然學科也考物理化學，這裡一樣能拿來打底。', tag='基礎物理化學 入門', short='物理化學', icon='🧪', badge='非本科入門・學分班打底', og=['基礎物理化學（非本科補帖）', '學力鑑定自然科・職安計算一起打底', '單位換算・濃度氣體・力功電・化學燃燒，沒修過也看得懂'], c=SCI,
   extra=['edu.html', '🎓', '非本科怎麼進職安？', '學分怎麼算、能考哪張證照、要補哪些科目'],
   units=['xu', 'xg', 'xp', 'xc'], calc=[['kx', '🧮', '基礎計算練習', ['vol', 'vent', 'lel', 'co2', 'air']]], tools=[],
   mock=mk(30, 30, dict(xu=9, xg=9, xp=6, xc=5, kx=1), '這不是任何一種考試的題型，是用來檢查基礎補到什麼程度：答對 70% 以上，再去寫職安證照的計算題會順很多。', 70),
@@ -257,7 +257,7 @@ def page(s, tail):
     c, k = s['c'], s['key']; url = f'https://o4444.github.io/pingan/{k}/'
     n = f'{offn(k):,}'; yr = '114、115 年' if k in ('fse', 'fsp') else '113～115 年共九次'
     desc = f"{s['name']}免費陪考網頁：{f'收錄 {yr}官方試題與原卷模擬考；' if k in BANKS else f'收錄官方學科題庫 {n} 題（含複選與看圖題）與 80 題模擬考；' if k in OFF else ''}{s['og'][1]}。{'申論題附參考答案、評分要點與 AI 批改；' if k in ESSAY else ''}觀念題、法規數字速記表、隨機計算題、模擬考、行車模式，答錯會告訴你錯在哪。"
-    site = dict(key=k, name=s['name'], intro=f'收錄 {yr}官方試題，也能整份照原卷作答。' if k in BANKS else f'🏛️ 收錄官方學科題庫 <b>{n} 題</b>（含複選與看圖題）、共同科目，還有照考試格式的 80 題模擬考。' if k in OFF else '', units=[U[x] for x in s['units']], calc=s['calc'], tools=s['tools'], **({'essay': s['essay']} if 'essay' in s else {}), common=s.get('common', 0), mock=s['mock'], links=s['links'], foot=s['foot'])
+    site = dict(key=k, name=s['name'], intro=s.get('intro') or (f'收錄 {yr}官方試題，也能整份照原卷作答。' if k in BANKS else f'🏛️ 收錄官方學科題庫 <b>{n} 題</b>（含複選與看圖題）、共同科目，還有照考試格式的 80 題模擬考。' if k in OFF else ''), units=[U[x] for x in s['units']], calc=s['calc'], tools=s['tools'], **({'essay': s['essay']} if 'essay' in s else {}), common=s.get('common', 0), mock=s['mock'], links=s['links'], foot=s['foot'])
     pools = [p for p, us in POOLS.items() if any(x in us for x in s['units'])]
     js = ''.join(f'<script src="../tutor/pool/{p}.js?v={V}"></script>\n' for p in pools)
     ex_ = json.dumps(offexam(k, s['exam']) if k in OFF else s['exam'], ensure_ascii=False)
