@@ -5,7 +5,7 @@
   if (document.getElementById('pgCmap')) return;
   var me = document.currentScript;
   var base = me ? new URL('.', me.src).href : '/pingan/';
-  var here = (location.pathname.match(/\/(oshb|pe|ja|wem|esb|env|netzero|career|method|psm|bcm|ccm|idm|smr|qcc|qcm|fse|fsp|fpm|isoh|isoe|phch|pmg)\//) || [])[1] || '';
+  var here = (location.pathname.match(/\/(oshb|pe|ja|wem|esb|env|netzero|career|method|psm|bcm|ccm|idm|smr|qcc|qcm|fse|fsp|fpm|isoh|isoe|phch|sup|boss|pmg)\//) || [])[1] || '';
   if (/\/phch\/edu\.html$/.test(location.pathname)) here = 'phch/edu.html';
 
   // [key, 名稱, 說明]；key 空字串＝即將推出
@@ -15,11 +15,13 @@
     ['pe', '工安／職衛技師', '專技高考，最高一階', '技師']
   ];
   var NODES = [
-    { c: 'learn', t: '🧭 先了解這行', sh: '🧭 入門', s: '新人先看', it: [['career', '工安入門建議', '適合哪種工安', '工安入門'], ['phch/edu.html', '非本科怎麼進職安', '學力鑑定、學分認定、能考哪張', '學歷認證'], ['phch', '基礎物理化學', '非本科補帖，計算打底', '物理化學'], ['method', '營造工法圖解', '工法與危害', '工法圖解'], ['psm', '化工製程安全', '製程危害', '製程安全']] },
+    { c: 'learn', t: '🧭 先了解這行', sh: '🧭 入門', s: '新人先看', it: [['career', '工安入門建議', '適合哪種工安', '工安入門'], ['phch/edu.html', '非本科怎麼進職安', '學力鑑定、學分、管理員班、能考哪張', '學歷認證'], ['phch', '基礎物理化學', '學力鑑定自然科、職安計算打底', '物理化學'], ['method', '營造工法圖解', '工法與危害', '工法圖解'], ['psm', '化工製程安全', '製程危害', '製程安全']] },
     { c: 'main', t: '🪜 主線：證照晉升', sh: '🪜 主線', s: '一路往上考', main: 1 },
+    { c: 'boss', t: '🦺 業務主管訓練', sh: '🦺 業務主管', s: '上課完要考', it: [['boss', '職安衛業務主管', '一般甲乙丙丁、營造甲乙丙', '業務主管']] },
     { c: 'wem', t: '🧪 作業環境監測', sh: '🧪 環測', it: [['wem', '作業環境監測乙級', '化學性、物理性', '環測乙級']] },
     { c: 'esb', t: '🤝 人資・就業服務', sh: '🤝 就服', it: [['esb', '就業服務乙級', '就服、人資方向', '就服乙級']] },
     { c: 'env', t: '♻️ 環保專責', sh: '♻️ 環保', it: [['env', '空、水、廢、毒', '環保專責人員', '空水廢毒']] },
+    { c: 'sup', t: '🪪 作業主管訓練', sh: '🪪 作業主管', s: '上課取得', it: [['sup', '作業主管', '高壓氣體、營造、有害共 19 種', '作業主管']] },
     { c: 'build', t: '🏗️ 營造', sh: '🏗️ 營造', it: [['bcm', '建築工程管理', '甲級、乙級', '建築工程'], ['ccm', '營造工程管理', '甲級、乙級', '營造工程'], ['idm', '室內裝修工程管理', '乙級', '室內裝修'], ['smr', '營造業工地主任', '國土管理署評定考試', '工地主任']] },
     { c: 'qc', t: '📐 公共工程品管', sh: '📐 品管', it: [['qcc', '品管人員（土木）', '工程會品管訓練', '品管・土木'], ['qcm', '品管人員（機電）', '工程會品管訓練', '品管・機電']] },
     { c: 'pmg', t: '🏢 物業・公寓大廈', sh: '🏢 物業', it: [['pmg', '公寓大廈管理服務人', '總幹事、防火避難、設備安全', '總幹事']] },

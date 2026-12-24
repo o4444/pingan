@@ -244,6 +244,8 @@ const TOOLS = [
   {key:"isoe",      name:"ISO 14001 稽核員小家教",  cat:"小家教"},
   {key:"phch",      name:"基礎物理化學（非本科）",  cat:"小家教"},
   {key:"pmg",      name:"公寓大廈管理服務人",  cat:"小家教"},
+{key:"sup",       name:"作業主管小家教",  cat:"小家教"},
+  {key:"boss",      name:"職安業務主管小家教",  cat:"小家教"},
   {key:"size",      name:"營造職安尺寸圖解",         cat:"圖解"},
   {key:"wordunlock",name:"WordUnlock 每日英文",      cat:"學習"}
 ];
@@ -682,6 +684,8 @@ function renderAI() {
 // ====== 小家教錯誤回報（Worker /bugs，需 USAGE_KEY）======
 const BUG_API = "https://pingan.mrchenshenhao.workers.dev/bugs";
 const BUG_SITE = { wish: "許願池", oshb: "職安乙級", ja: "甲安甲衛", pe: "技師", netzero: "淨零碳", wem: "作業環境監測", env: "空水廢毒", esb: "就服乙級", bcm: "建築工程管理", ccm: "營造工程管理", idm: "室內裝修乙級", smr: "工地主任", qcc: "品管土木", qcm: "品管機電", fse: "消防設備士", fsp: "消防設備師", fpm: "防火管理人", isoh: "ISO 45001", isoe: "ISO 14001" , phch: "基礎物理化學", pmg: "公寓大廈管理服務人"};
+const BUG_SITE = { wish: "許願池", oshb: "職安乙級", ja: "甲安甲衛", pe: "技師", netzero: "淨零碳", wem: "作業環境監測", env: "空水廢毒", esb: "就服乙級", bcm: "建築工程管理", ccm: "營造工程管理", idm: "室內裝修乙級", smr: "工地主任", qcc: "品管土木", qcm: "品管機電", fse: "消防設備士", fsp: "消防設備師", fpm: "防火管理人", isoh: "ISO 45001", isoe: "ISO 14001" , phch: "基礎物理化學", sup: "作業主管"};, boss: "職安業務主管"}
+
 const BUG_KIND = { q: "題目或答案有誤", ui: "畫面顯示異常", fn: "功能壞掉", ai: "AI 批改不合理", pay: "贊助或解鎖", etc: "其他建議", wish: "🎁 許願" };
 const bEsc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 let BUGS = [], bugF = "0";
@@ -692,6 +696,7 @@ const BUG_FIX = {
   pe: ["pe/index.html", "技師小家教v2改善交接"],
   netzero: ["netzero/index.html", ""], wem: ["wem/index.html", ""], env: ["env/index.html", ""], esb: ["esb/index.html", ""],
   ...Object.fromEntries(["bcm", "ccm", "idm", "smr", "qcc", "qcm", "fse", "fsp", "fpm", "isoh", "isoe", "phch", "pmg"].map(k => [k, ["tutor/pool/*.js（題目）、tutor/site.js（共用功能）、tools/tutor/build.py（站別設定，改完重跑）", "營造品管消防稽核小家教1222"]])),
+...Object.fromEntries(["bcm", "ccm", "idm", "smr", "qcc", "qcm", "fse", "fsp", "fpm", "isoh", "isoe", "phch", "sup"].map(k => [k, ["tutor/pool/*.js（題目）、tutor/site.js（共用功能）、tools/tutor/build.py（站別設定，改完重跑）", "營造品管消防稽核小家教1222"]])),
 };
 const BUG_KIND_FIX = {
   q: "先找到這一題，對照現行法規（以全國法規資料庫為準）確認題目、選項、答案、解析是否有誤；職安乙級官方題庫的「💡 AI 解析」有誤時，把查核後的正確解析加到 oshb/explfix.js（題號 → 解析，會蓋過 AI 快取），官方題目與答案 oshb/bank116.js 不要改",
