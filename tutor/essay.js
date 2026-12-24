@@ -27,6 +27,8 @@
   const st = document.createElement('style');
   st.textContent = `.ezq{font-size:17px;line-height:1.75;margin:8px 0 12px;white-space:pre-line;overflow-wrap:anywhere}
 .ezt{width:100%;box-sizing:border-box;font:inherit;font-size:16px;line-height:1.7;padding:12px;border-radius:10px;border:2px solid var(--line);min-height:240px;resize:vertical;background:#fff;color:inherit}
+.ezskip{display:flex;gap:8px;align-items:center;margin:10px 0 0;padding:9px 11px;border:2px solid var(--line);border-radius:10px;font-size:15px;cursor:pointer}
+.ezskip input{width:18px;height:18px;flex:none}
 .ezbar{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mute);margin:6px 0}
 .ezit{display:flex;gap:10px;align-items:flex-start;width:100%;font:inherit;color:inherit;text-align:left;padding:12px 0;border:0;border-bottom:1px solid var(--line);background:none;cursor:pointer}
 .ezit:last-child{border-bottom:0}.ezit>span:first-child{flex:none;font-size:20px}.ezit b{display:block;font-size:16px;line-height:1.55}.ezit small{color:var(--mute)}
@@ -55,6 +57,11 @@ details.ezx>summary{cursor:pointer;font-weight:700;font-size:17px;padding:4px 0}
     return `<p>${h}</p>`;
   }).join('') + '</div>';
   const lawHtml = q => `<div class="ezlaw"><p class="eznote" style="margin:12px 0 0">出處：${esc(q.src)}</p>${(q.l || []).map(k => B.laws[k]).filter(x => x && x[1]).map(x => `<a href="${x[1]}" target="_blank" rel="noopener">📜 ${esc(x[0])} ↗</a>`).join('')}</div>`;
+  // 🚫 跳過計算題：學員反映想快速練觀念，不想花時間在計算（2026-12-24）
+  const NOCALC = 'ez_nocalc';
+  const noCalc = () => get(NOCALC) === '1';
+  const qs = p => noCalc() ? p.q.filter(q => !q.c) : p.q;
+  window.EZ_toggleCalc = (el) => { put(NOCALC, el.checked ? '1' : ''); ev(el.checked ? 'essay-nocalc-on' : 'essay-nocalc-off', '申論跳過計算題'); list(); };
   const top = () => window.scrollTo(0, 0);
   const show = h => { $('#app').innerHTML = h; };
   function stop() { clearInterval(TM); TM = 0; }
@@ -64,8 +71,9 @@ details.ezx>summary{cursor:pointer;font-weight:700;font-size:17px;padding:4px 0}
     return `<button class="ezit" onclick="EZ.ask('${q.id}')"><span>${r ? (ok ? '✅' : '🟠') : d ? '📝' : '⬜'}</span><span><b>第${q.no}題　${esc(q.q.replace(/\s+/g, ' ').slice(0, 44))}…</b><small>${q.s} 分${r ? `・最佳 ${r.best} 分・寫過 ${r.n} 次` : d ? '・有草稿' : '・還沒寫'}</small></span></button>`;
   }
   function paper(p) {
-    const s = js(K), done = p.q.filter(q => s[q.id]), sum = fmtN(done.reduce((a, q) => a + s[q.id].best, 0)), full = p.q.reduce((a, q) => a + q.s, 0);
-    return `<div class="panel"><h2 style="margin:0 0 2px">${esc(p.sub)}</h2><p class="eznote" style="margin:0">${p.y} 年${lvl(p)}・代號 ${p.code}・${p.calc ? '可以用計算機' : '不能用計算機'}${done.length ? `・最佳合計 <b>${sum}</b>／${full} 分` : ''}</p>${p.q.map(row).join('')}</div>`;
+    const s = js(K), vis = qs(p), hid = p.q.length - vis.length, done = p.q.filter(q => s[q.id]), sum = fmtN(done.reduce((a, q) => a + s[q.id].best, 0)), full = p.q.reduce((a, q) => a + q.s, 0);
+    if (!vis.length) return '';
+    return `<div class="panel"><h2 style="margin:0 0 2px">${esc(p.sub)}</h2><p class="eznote" style="margin:0">${p.y} 年${lvl(p)}・代號 ${p.code}・${p.calc ? '可以用計算機' : '不能用計算機'}${done.length ? `・最佳合計 <b>${sum}</b>／${full} 分` : ''}</p>${vis.map(row).join('')}${hid ? `<p class="eznote" style="margin:8px 0 0">（已跳過 ${hid} 題計算題）</p>` : ''}</div>`;
   }
   const quota = () => dvPro() ? '已解鎖：AI 批改不限題數。' : `免費每天 AI 批改 ${FREE} 題（和技師、甲級共用），今天還剩 <b>${left()}</b> 題；自己對要點評分不限次數。`;
   // 舊年度收合成一組，標題寫已寫幾題；最近寫過這一年的題目就先展開
@@ -73,7 +81,8 @@ details.ezx>summary{cursor:pointer;font-weight:700;font-size:17px;padding:4px 0}
   function list() {
     stop(); CUR = null; const own = PS.filter(p => !isExt(p)), ext = PS.filter(isExt), n = own.reduce((a, p) => a + p.q.length, 0), s = js(K), dn = own.flatMap(p => p.q).filter(q => s[q.id]).length;
     show(`<div class="panel"><h1 style="margin-top:0">✍️ 申論題練習</h1><p class="sub" style="margin-bottom:8px">考選部 ${yrs(own)}官方原題 ${n} 題，已寫 ${dn} 題。寫完可以交給 AI 批改，也可以自己對評分要點打分數。</p>
-    <div class="ezwarn">考選部不公布申論題答案。這裡的<b>參考答案和評分要點是本站自編</b>，法條依 115 年 12 月現行規定整理，實際給分以閱卷委員為準。</div><p class="eznote" style="margin:0">${quota()}</p></div>
+    <div class="ezwarn">考選部不公布申論題答案。這裡的<b>參考答案和評分要點是本站自編</b>，法條依 115 年 12 月現行規定整理，實際給分以閱卷委員為準。</div><p class="eznote" style="margin:0">${quota()}</p>
+    <label class="ezskip"><input type="checkbox" id="ezNC" ${noCalc() ? 'checked' : ''} onchange="EZ_toggleCalc(this)"><span>🚫 跳過計算題，只練觀念與法規申論（想省時間時用）</span></label></div>
     ${own.filter(p => p.y === own[0].y).map(paper).join('')}${older(own, s)}${ext.length ? `<div class="panel" style="padding:14px 20px"><details class="ezx"${ext.some(p => p.q.some(q => s[q.id])) ? ' open' : ''}><summary>📎 延伸：消防設備士申論題 ${ext.reduce((a, p) => a + p.q.length, 0)} 題</summary><p class="eznote">科目重疊，題目比較短，適合拿來暖身。</p>${ext.map(paper).join('')}</details></div>` : ''}` + sponsor() + foot());
     top(); ev('open', '申論題列表');
     say('present', dn ? `你已經寫了 <b>${dn}</b> 題申論。先挑還沒寫的，再回頭補低於六成的。` : '申論題最重要的是<b>動手寫</b>。先挑一題，不看答案寫完，再對評分要點。');

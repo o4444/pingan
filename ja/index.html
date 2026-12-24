@@ -23,7 +23,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0c2f3d">
 <link rel="apple-touch-icon" href="app-icon-192.png">
-<title>陪考小家教｜甲安・甲衛術科</title>
+<title>甲安／甲衛術科 AI 陪考小家教</title>
+<script src="../plan.js?v=1"></script>
+<script src="../tts.js?v=1"></script>
+<script>window.PGT = window.PGT || function (k, d) { return d == null ? "" : d; };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -58,6 +61,8 @@ nav button{white-space:nowrap}
 .eok{color:var(--ok)}.ehalf{color:#b07800}.eng{color:var(--ng)}
 .eref{background:var(--bluebg);border-radius:10px;padding:12px 14px;font-size:15px}.eref .lvt{color:var(--mute);font-size:12px;white-space:nowrap}.lawbox{margin-top:8px;border:1px dashed #b9c3d6;border-radius:10px;padding:8px 12px;font-size:13.5px}.lawbox ul{margin:4px 0;padding-left:20px}.lawbox a{color:var(--blue)}.lawnote{background:#fff6e5;border-radius:8px;padding:6px 10px;margin-top:6px}.lawchk{margin:6px 0 0;font-size:12px;color:var(--mute)}
 .ptimer{position:sticky;top:64px;z-index:5;display:inline-block;margin-top:8px;background:var(--ink);color:#fff;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700}.ptimer.over{background:var(--ng)}
+.nocalc{display:flex;gap:8px;align-items:center;margin:8px 0;padding:9px 12px;border:2px solid var(--line);border-radius:10px;font-size:15px;cursor:pointer;background:var(--card)}
+.nocalc input{width:18px;height:18px;flex:none}
 .cnote{background:#fff7e0;border-left:4px solid #e0a800;border-radius:8px;padding:6px 10px;font-size:13px;color:#7a5a00;margin-bottom:10px}
 .cnote a{color:var(--blue);cursor:pointer;text-decoration:underline}
 .bd.src{background:#efe7fb;color:#5b2ca0}.bd.src.past{background:#e6f0ff;color:var(--blue)}.bd.src.adapt{background:#fff3d6;color:#7a4b00}.nsel{font:inherit;font-size:16px;width:100%;max-width:420px;box-sizing:border-box;padding:8px;border:2px solid var(--line);border-radius:10px;background:#fff}.estnote{font-size:13px;margin:8px 0;padding:8px 10px 8px 26px;background:#fff6e0;border:1px solid #ecd08a;border-radius:10px}.srcnote{font-size:13px;color:var(--mute);margin:4px 0 0}.ydots{display:flex;gap:2px;margin-top:4px}.ydots i{flex:1;max-width:26px;text-align:center;font:600 11px/18px inherit;font-style:normal;font-size:11px;line-height:18px;border-radius:4px;background:#eef1f5;color:#5b6675}.ydots i.on{background:var(--blue);color:#fff}.tkrow{display:block;width:100%;text-align:left;font:inherit;background:none;border:0;border-bottom:1px solid var(--line);padding:8px 2px;cursor:pointer;color:var(--ink)}.tkrow small{color:var(--mute)}.tksch{display:flex;gap:6px;margin:8px 0}.tksch input{flex:1;min-width:0;font:inherit;font-size:16px;padding:8px 10px;border:2px solid var(--line);border-radius:10px}.bd.src.hot{background:#fdecea;color:var(--ng)}.bd.src.tool{background:#e3f4e8;color:#1f6b3a}
@@ -121,7 +126,7 @@ h2{font-size:19px;margin:0 0 10px}
 .sc{background:#fafbfd;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:8px 0}
 .sc b.t{display:block;color:var(--ink2);font-size:14px;margin-bottom:4px}
 .sc ul{margin:0;padding-left:20px}
-.formula{font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:17px;background:var(--ink);color:#fff;padding:10px 14px;border-radius:8px;margin:6px 0;overflow-x:auto}
+.formula{font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:17px;background:var(--ink);color:#fff;padding:10px 14px;border-radius:8px;margin:6px 0;white-space:pre-wrap;overflow-wrap:break-word;word-break:break-word;line-height:1.85}@media(max-width:480px){.formula{font-size:15px;padding:9px 11px}}
 .kv{display:grid;grid-template-columns:92px 1fr;gap:4px 10px;font-size:15px}
 .kv dt{color:var(--mute)}.kv dd{margin:0}
 ol.steps{margin:0;padding-left:22px}ol.steps li{margin:3px 0;font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:15px}
@@ -339,11 +344,16 @@ html.wkon,html.wkon body{overflow:hidden}
 <nav><button data-v="essay" onclick="essayHome()">📝 問答考試</button><button data-v="drive" onclick="essaySetView('drive');setNav('drive');gcEv('nav-drive','導覽列行車模式');setTimeout(function(){var e=[].slice.call(document.querySelectorAll('#app h1,#app h2,#app h3')).find(function(x){return x.textContent.indexOf('行車模式')>=0});if(e){var h=document.querySelector('header');window.scrollTo(0,e.getBoundingClientRect().top+scrollY-(h?h.offsetHeight:0)-10)}},80)">🚗 行車</button><button data-v="work" onclick="wkHome();gcEv('nav-work','導覽列認真工作')">💼 認真工作</button><button data-v="sleep" onclick="slGo();gcEv('nav-sleep','導覽列睡前故事')">🌙 睡前</button><button data-v="rec" onclick="go('rec')">📊 學習紀錄</button><button id="aaBtn" style="padding:6px 8px" onclick="zoomCycle()" aria-label="調整字體大小" title="字體大小">Aa</button></nav></div><div class="stripe"></div></header>
 <main id="app"></main>
 <!--SERIES-START-->
+<style>
+.series{max-width:960px;margin:8px auto 120px;padding:0 16px;font-family:inherit}
+.series h2{font-size:16px;margin:0 0 8px}
+.series .sg{display:flex;flex-wrap:wrap;gap:8px}
+.series a.sc2{display:inline-flex;gap:6px;align-items:center;text-decoration:none;color:#14202b;background:#fff;border:2px solid #d9dee6;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700;white-space:nowrap}
+.series a.sc2:hover{border-color:#14202b}
+</style>
+<section class="series" aria-label="技師實務工具"><h2>🧰 技師實務工具・延伸學習</h2><div class="sg"><a class="sc2" href="../sbia/" title="現場溝通對話遊戲（SBIA）">💬 工地溝通對戰</a><a class="sc2" href="../method/" title="工法流程與危害重點">🏗️ 營造施工工法圖解</a><a class="sc2" href="../psm/" title="製程危害與 PSM 管理">⚗️ 化工製程安全圖解</a><a class="sc2" href="../cases/" title="依災害類型、作業、法條查案例">🎬 職災案例影片庫</a><a class="sc2" href="../hazard/" title="拍照 AI 危害辨識">🔍 全員找找看</a></div></section>
 <!--SERIES-END-->
 <div class="tutor" id="tutor"><div class="tbub" id="tbub"></div><div class="tcol"><img id="timg" alt="安安老師" title="點我收合／展開"><div class="tsw" role="group" aria-label="選擇老師"><button data-g="f" onclick="setTeacher('f')">女老師</button><button data-g="m" onclick="setTeacher('m')">男老師</button></div></div></div>
-<script src="../plan.js?v=1"></script>
-<script src="../tts.js?v=1"></script>
-<script>window.PGT = window.PGT || function (k, d) { return d == null ? "" : d; };</script>
 <script>
 // ===== 甲安／甲衛術科陪考：題目產生器（純邏輯，無 DOM） =====
 // 監測、通風、毒理等題型與題庫沿用作業環境監測乙級小家教（wem）
@@ -4190,6 +4200,17 @@ PAPERS.push(
   { id: 'h1093', year: 109, cert: 'ohe', name: '第 3 梯次', min: 100, qs: ['h1093a1', 'h1093a2', 'h1093a3', 'h1093a4', 'h1093a5'] }
 );
 if (typeof module !== 'undefined') module.exports = { G, UNITS, CERTS, ERR, makeQuestion, UNIT_TABLE, GENERIC_CARD, CONCEPTS, CGRP, POOL, ESSAYS, ESSAY_SUBJ, PAPERS, FULL_YEARS };
+/* 🚫 自動標出「要算的題目」：學員反映想快速練觀念、省掉計算時間（2026-12-24）。
+   題目在問數字（計算、試求、若干…），而且題幹或評分要點裡真的有算式，才算計算題。 */
+const CALCW = /計算|試求|求出|求算|試算|若干|為多少|多少公尺|多少分貝|濃度為|換算/;
+const CALCM = /[0-9０-９]\s*[×x*÷\/＋+－-]\s*[0-9０-９]|[＝=]\s*[0-9０-９]|√|\^|log|ln\s*\(/g;
+ESSAYS.forEach(q => {
+  const body = (q.title || '') + (q.pts || []).map(p => p[0]).join('') + (q.ref || '');
+  q.calc = CALCW.test(q.title || '') && (body.match(CALCM) || []).length >= 2 ? 1 : 0;
+});
+const noCalc = () => !!S.noCalc;
+const dropCalc = qs => noCalc() ? qs.filter(q => !q.calc) : qs;
+function toggleNoCalc(el) { S.noCalc = el.checked ? 1 : 0; save(); gcEv(el.checked ? "essay-nocalc-on" : "essay-nocalc-off", "術科跳過計算題"); essayHome(essaySubj); }
 
 </script>
 <script>
@@ -5744,6 +5765,7 @@ function essayHome(subj) {
   <p style="margin:4px 0 0;font-size:13px;color:var(--mute)">甲級術科靠的是「寫得出完整要點」，關鍵在反覆練。每天一點點，累積起來就是你的底氣。（AI 分數僅供練習參考）</p></details>`;
   h += dailyHtml();
   h += passHtml(false);
+  h += `<label class="nocalc"><input type="checkbox" ${noCalc() ? 'checked' : ''} onchange="toggleNoCalc(this)"><span>🚫 跳過計算題，只練觀念與法規（${ESSAYS.filter(q => essayInCert(q) && q.calc).length} 題會被藏起來）</span></label>`;
   h += sprintHtml();
   h += coachHomeHtml();
   if (essayView === 'full' || essayView === 'year') h += essayYearHtml();
@@ -5761,7 +5783,7 @@ function essayHome(subj) {
     if (ps.length) h += `<div class="panel"><h3 style="margin:0 0 4px">📜 這科的歷屆整份考卷</h3><p style="margin:0;font-size:13px;color:var(--mute)">一次寫完整份（100 分），交卷看有沒有達 60 分。</p>${ps.map(paperBtnHtml).join('')}</div>`;
     h += `<div class="efil" role="group" aria-label="題目來源">${[['all', '全部'], ['past', '📜 歷屆題'], ['hot', '🔮 模擬題'], ['base', '📘 基礎練習'], ['todo', '尚未作答'], ['low', '未達 60%']].map(([f, n]) => `<button class="${essayFilter === f ? 'on' : ''}" onclick="essayFilter='${f}';essayHome(essaySubj)">${n}</button>`).join('')}</div>`;
     const fil = q => essayFilter === 'all' || srcKind(q) === essayFilter || (essayFilter === 'todo' && !S.essay[q.id]) || (essayFilter === 'low' && S.essay[q.id] && S.essay[q.id].last / q.score < 0.6);
-    const list = ESSAYS.filter(q => q.subj === k && essayInCert(q) && fil(q));
+    const list = dropCalc(ESSAYS.filter(q => q.subj === k && essayInCert(q) && fil(q)));
     h += `<div class="panel"><h3 style="margin:0 0 4px">✍️ 單題練習（${list.length} 題）</h3>${list.length ? list.map(essayQBtnHtml).join('') : '<p style="font-size:14px">這個篩選條件下沒有題目。</p>'}</div>`;
   }
   h += passEstHtml() + reportCta() + toolsHtml();
@@ -5784,7 +5806,7 @@ function qSearchHtml() {
 }
 function essaySubjGridHtml(subs) {
   return `<div style="margin:2px 0 10px"><label for="qsin" style="font-size:14px;font-weight:700">🔍 搜尋歷屆考題</label><input id="qsin" type="search" value="${esc(qSearch)}" placeholder="輸入關鍵字，例如：失誤樹 102、勒沙特列、承攬" oninput="qSearchRun(this.value)" style="width:100%;box-sizing:border-box;font-size:16px;padding:10px;margin-top:4px;border:1px solid #ccd;border-radius:10px"><div id="qsres">${qSearchHtml()}</div></div><p style="margin:2px 0 8px;font-size:14px">或點下面開始寫單題。</p><div class="sgrid">${subs.map(([k, s]) => {
-    const list = ESSAYS.filter(q => q.subj === k && essayInCert(q)), done = list.filter(q => S.essay[q.id]);
+    const list = dropCalc(ESSAYS.filter(q => q.subj === k && essayInCert(q))), done = list.filter(q => S.essay[q.id]);
     const pct = done.length ? Math.round(done.reduce((a, q) => a + S.essay[q.id].last / q.score, 0) / done.length * 100) : null;
     const np = PAPERS.filter(p => paperInCert(p) && paperHas(p, k)).length;
     return `<button class="scard" onclick="essayHome('${k}')"><span class="si">${s.icon}</span><b>${s.n}</b>${s.cert !== 'law' && curCert === 'all' ? `<small>${CERTS[s.cert].icon} ${CERTS[s.cert].n}</small>` : s.cert === 'law' && curCert !== 'ohe' ? '<small>工安、職衛共同科目</small>' : curCert === 'ohe' && (k === 'law' || k === 'oheSaf') ? '<small>第一科合併考科</small>' : ''}<small>${list.length} 題・歷屆考卷 ${np} 份</small><small>${done.length ? `已寫 ${done.length} 題・平均 <b style="color:var(${pct >= 60 ? '--ok' : '--ng'})">${pct}%</b>` : '尚未作答'}</small></button>`;
@@ -6676,7 +6698,7 @@ function unlockView(why) {
   gcEv('unlock-view', '開啟贊助解鎖頁'); voiceStop(); setNav('essay');
   $('#app').innerHTML = `<div class="panel unlock"><h1 style="margin:0 0 6px">🔓 贊助解鎖</h1>${why ? `<p class="enote" style="margin-top:0">${why}</p>` : ''}
   <p style="margin:0 0 10px;padding:8px 12px;background:#fff8e1;border:2px solid #f0c040;border-radius:10px;font-size:16px">${PGT('once', '💡 <b>一次贊助，沒有使用期限</b><br><small style="font-size:13px">不是月費、不會自動扣款；解鎖後之後新增的年份也包含。</small>')}</p>${PGT('table')}
-  <p style="margin:0">贊助作者後即可解鎖：</p><ul style="margin:6px 0;padding-left:20px"><li>113 年以前（持續新增）的<b>整份術科考卷</b>（114、115 年全部免費）${PGT('jagift', '；同一台裝置上，甲級術科小家教也會一起解鎖')}</li><li>🤖 AI 批改、📷 拍照批改、⚡ 快速模式、🚗 行車模式<b>全部不限次數</b>（免費版每天共 ${FREE_AI} 題）<br><small>※ AI 服務額度滿載時可能需稍後再試。</small></li><li>這些年份考卷裡的加強練習</li><li>⭐ <b>弱點教練</b>：每週弱點分析、錯題自動收藏、相同觀念再次出題、連續答錯 3 次自動安排補強、考前依弱點產生個人模擬考</li></ul>
+  <p style="margin:0">贊助作者後即可解鎖：</p><ul style="margin:6px 0;padding-left:20px"><li>113 年以前（持續新增）的<b>整份術科考卷</b>（114、115 年全部免費）；同一台裝置上，甲級術科小家教也會一起解鎖</li><li>🤖 AI 批改、📷 拍照批改、⚡ 快速模式、🚗 行車模式<b>全部不限次數</b>（免費版每天共 ${FREE_AI} 題）<br><small>※ AI 服務額度滿載時可能需稍後再試。</small></li><li>這些年份考卷裡的加強練習</li><li>⭐ <b>弱點教練</b>：每週弱點分析、錯題自動收藏、相同觀念再次出題、連續答錯 3 次自動安排補強、考前依弱點產生個人模擬考</li></ul>
   <p style="font-size:14px;margin:6px 0">免費版可使用：最近兩年整份考卷（${['ise', 'ohe'].map(c => `114、115 年${CERTS[c].n}`).join('、')}）、每天 AI 批改 ${FREE_AI} 題（一題算一次，整份考卷有幾題就算幾次；單題、快速、行車共用，每天恢復）、計算題與法規數值不限次數。</p>
   ${UAGREE}
   <div class="row"><button class="btn pri dim" id="ugo" onclick="sponsorGo()">☕ 前往贊助</button></div><div id="ugo2"></div>
@@ -7163,7 +7185,7 @@ function quickStart(cert) {
   const subs = EXAM_SUBJ[cert].slice().sort(() => Math.random() - 0.5);
   const qs = [];
   for (const s of Array(QUICK_N).fill(subs[0])) {
-    const pool = ESSAYS.filter(q => inExam(cert, s, q) && srcKind(q) !== 'base' && q.score >= 20 && q.score <= 25 && !qs.includes(q));
+    const pool = dropCalc(ESSAYS.filter(q => inExam(cert, s, q) && srcKind(q) !== 'base' && q.score >= 20 && q.score <= 25 && !qs.includes(q)));
     if (pool.length) qs.push(pool[Math.floor(Math.random() * pool.length)]);
     if (qs.length === QUICK_N) break;
   }
@@ -7479,11 +7501,11 @@ window.addEventListener('hashchange', xqBoot);
 <script>
 /* 🌙 睡前法規小故事：點導覽列才載入共用模組（pe/sleep.js）與本站故事（stories.js） */
 function slGo() {
-  window.SL_SITE = 'ja';
+  window.SL_SITE = 'pe';
   const ld = src => new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   if (typeof sleepHome === 'function' && window.SL_STORIES) return sleepHome();
   $('#app').innerHTML = '<div class="panel">載入中…</div>';
-  (typeof sleepHome === 'function' ? Promise.resolve() : ld('../pe/sleep.js?v=2')).then(() => window.SL_STORIES ? 0 : ld('stories.js?v=2')).then(() => {
+  (typeof sleepHome === 'function' ? Promise.resolve() : ld('sleep.js?v=2')).then(() => window.SL_STORIES ? 0 : ld('stories.js?v=2')).then(() => {
     if (!setNav.__sl) { const o = setNav; window.setNav = function (v) { if (v !== 'sleep' && typeof slStop === 'function') slStop(); return o.apply(this, arguments); }; window.setNav.__sl = 1; }
     sleepHome();
   }).catch(() => { $('#app').innerHTML = '<div class="panel">故事載入失敗，請檢查網路後再試一次。</div>'; });
