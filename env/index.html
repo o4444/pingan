@@ -1680,7 +1680,7 @@ function home() {
   setNav('home');
   const wk = weakGens(), us = certUnits();
   const nGen = us.filter(([k, u]) => !u.con).reduce((s, [k, u]) => s + u.gens.length, 0), nCon = us.reduce((s, [k, u]) => s + (u.con || 0), 0);
-  let h = `<h1>今天想練哪一科？</h1>${certBar()}<p class="sub">目前：<b>${certName()}</b>　${nGen} 種計算題型（數據每次隨機）＋ 觀念題 ${nCon} 題。答錯會找出錯在哪，再出一題同考點的變形題給你驗證。</p><div class="grid">`;
+  let h = mkResumeCard() + `<h1>今天想練哪一科？</h1>${certBar()}<p class="sub">目前：<b>${certName()}</b>　${nGen} 種計算題型（數據每次隨機）＋ 觀念題 ${nCon} 題。答錯會找出錯在哪，再出一題同考點的變形題給你驗證。</p><div class="grid">`;
   if (wk.length) h += `<button class="ucard" style="border:2px solid #7a3cd6" onclick="startDrill()"><span class="ic">🎯</span><b>錯題特訓</b><small>${wk.length} 個考點待加強 · 連續答對 2 次才算精熟</small></button>`;
   for (const [k, u] of us) {
     const p = pct(S.units[k]);
@@ -1818,7 +1818,43 @@ function startMock() {
   mock = { list: shuffle(calc.map(g => makeQuestion(g)).concat(conQs)), i: 0 }; mockQ();
   say('cross', `模擬考開始！範圍：<b>${certName()}</b>，一共 10 題，<b>全部作答完才公布答案</b>。觀念題 6 題、計算題 4 題，計算題記得先統一單位。`);
 }
-function mockQ() {
+/* 📌 接著上次（2026-12-24 學員建議：跳出畫面重進時不用從第一題重來）
+   模擬考整份題目連同已選的答案一起存，回來原樣接續。 */
+const MK_RESUME = 'pk_mk_env', RESUME_DAYS = 7;
+const mkGc = (k, t) => { try { window.goatcounter && window.goatcounter.count({ path: 'env-' + k, title: t, event: true }); } catch (e) {} };
+function mkSave() {
+  if (!mock || !mock.list || !mock.list.length) return;
+  try { localStorage.setItem(MK_RESUME, JSON.stringify({ v: 1, ts: Date.now(), t0: mock.t0 || 0, m: mock })); }
+  catch (e) { try { localStorage.removeItem(MK_RESUME); } catch (e2) {} } // 存不下就放棄，不影響作答
+}
+function mkClear() { try { localStorage.removeItem(MK_RESUME); } catch (e) {} }
+function mkHave() {
+  try {
+    const r = JSON.parse(localStorage.getItem(MK_RESUME) || 'null');
+    if (!r || r.v !== 1 || !r.m || !r.m.list || !r.m.list.length) return null;
+    if (r.m.i >= r.m.list.length - 1 && r.m.list.filter(x => x.chosen != null).length >= r.m.list.length) { mkClear(); return null; }
+    if (Date.now() - r.ts > RESUME_DAYS * 864e5) { mkClear(); return null; }
+    return r;
+  } catch (e) { return null; }
+}
+function mkResume() {
+  const r = mkHave(); if (!r) return;
+  mock = r.m; if (mock.t0) mock.t0 = Date.now() - (r.ts - r.t0);
+  
+  mkGc('mock-resume', '接著寫上次的考卷');
+  mockQ(); window.scrollTo(0, 0);
+}
+function mkResumeCard() {
+  const r = mkHave(); if (!r) return '';
+  const done = r.m.list.filter(x => x.chosen != null).length, d = Math.round((Date.now() - r.ts) / 6e4);
+  const ago = d < 1 ? '剛剛' : d < 60 ? d + ' 分鐘前' : d < 1440 ? Math.round(d / 60) + ' 小時前' : Math.round(d / 1440) + ' 天前';
+  return `<div class="panel" style="margin:0 0 14px;background:#fff8e1;border:2px solid #f0c040">
+  <b style="font-size:17px">📌 上次的模擬考沒寫完</b>
+  <p style="margin:6px 0;font-size:15px">停在<b>第 ${r.m.i + 1} / ${r.m.list.length} 題</b>，已作答 ${done} 題（${ago}）。</p>
+  <div class="row"><button class="btn pri" onclick="mkResume()">▶ 接著寫</button><button class="btn ghost" onclick="mkDrop()">丟掉，重新開始</button></div></div>`;
+}
+function mkDrop() { if (!confirm('這份沒寫完的考卷會刪掉，確定嗎？')) return; mkClear(); mkGc('mock-drop', '丟掉未完成考卷'); home(); }
+function mockQ() { mkSave();
   const q = mock.list[mock.i]; cur = q;
   $('#app').innerHTML = `<div class="prog"><i style="width:${mock.i * 10}%"></i></div><div class="panel"><div class="badges"><span class="bd lv">第 ${mock.i + 1} / 10 題</span></div>${qHead(q)}${optsHtml(q, 'mockAns')}${!q.isCon ? calcBox() : ''}<div class="row"><button class="btn ghost" onclick="go('home')">放棄模擬考</button></div></div>` + sponsor();
   window.scrollTo(0, 0);
@@ -1828,7 +1864,7 @@ function mockAns(i) {
   document.querySelectorAll('.opt').forEach((b, j) => { b.disabled = true; if (j === i) b.style.borderColor = 'var(--ink)'; });
   setTimeout(() => { mock.i++; mock.i < 10 ? mockQ() : mockEnd(); }, 250);
 }
-function mockEnd() {
+function mockEnd() { mkClear();
   const l = mock.list, sc = l.filter(q => q.opts[q.chosen].correct).length; const et = {};
   const wrongGens = [...new Set(l.filter(q => !q.opts[q.chosen].correct).map(q => q.gen))];
   l.forEach(q => { const o = q.opts[q.chosen]; if (!o.correct) et[o.type] = (et[o.type] || 0) + 1; });

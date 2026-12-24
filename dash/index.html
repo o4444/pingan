@@ -683,8 +683,7 @@ function renderAI() {
 }
 // ====== 小家教錯誤回報（Worker /bugs，需 USAGE_KEY）======
 const BUG_API = "https://pingan.mrchenshenhao.workers.dev/bugs";
-const BUG_SITE = { wish: "許願池", oshb: "職安乙級", ja: "甲安甲衛", pe: "技師", netzero: "淨零碳", wem: "作業環境監測", env: "空水廢毒", esb: "就服乙級", bcm: "建築工程管理", ccm: "營造工程管理", idm: "室內裝修乙級", smr: "工地主任", qcc: "品管土木", qcm: "品管機電", fse: "消防設備士", fsp: "消防設備師", fpm: "防火管理人", isoh: "ISO 45001", isoe: "ISO 14001" , phch: "基礎物理化學", pmg: "公寓大廈管理服務人"};
-const BUG_SITE = { wish: "許願池", oshb: "職安乙級", ja: "甲安甲衛", pe: "技師", netzero: "淨零碳", wem: "作業環境監測", env: "空水廢毒", esb: "就服乙級", bcm: "建築工程管理", ccm: "營造工程管理", idm: "室內裝修乙級", smr: "工地主任", qcc: "品管土木", qcm: "品管機電", fse: "消防設備士", fsp: "消防設備師", fpm: "防火管理人", isoh: "ISO 45001", isoe: "ISO 14001" , phch: "基礎物理化學", sup: "作業主管"};, boss: "職安業務主管"}
+const BUG_SITE = { wish: "許願池", oshb: "職安乙級", ja: "甲安甲衛", pe: "技師", netzero: "淨零碳", wem: "作業環境監測", env: "空水廢毒", esb: "就服乙級", bcm: "建築工程管理", ccm: "營造工程管理", idm: "室內裝修乙級", smr: "工地主任", qcc: "品管土木", qcm: "品管機電", fse: "消防設備士", fsp: "消防設備師", fpm: "防火管理人", isoh: "ISO 45001", isoe: "ISO 14001", phch: "基礎物理化學", pmg: "公寓大廈管理服務人", sup: "作業主管", boss: "職安業務主管" };
 
 const BUG_KIND = { q: "題目或答案有誤", ui: "畫面顯示異常", fn: "功能壞掉", ai: "AI 批改不合理", pay: "贊助或解鎖", etc: "其他建議", wish: "🎁 許願" };
 const bEsc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
