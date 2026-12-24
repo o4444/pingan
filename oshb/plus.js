@@ -215,6 +215,15 @@ const TS_ORDER = [
   { t: '工業衛生處理作業環境危害的步驟，請依序排列。', a: ['預期', '認知（辨識）', '評估', '控制'] },
   { t: '噪音危害的控制，請依優先順序排列。', a: ['音源對策（降低噪音源）', '傳播路徑對策（隔音、吸音）', '受音者對策（耳塞、耳罩等防護具）'] },
   { t: '成人心肺復甦術「叫叫 CABD」，請依步驟排列。', a: ['叫：確認意識', '叫：求救並取得 AED', 'C：胸部按壓', 'A：打開呼吸道', 'B：人工呼吸', 'D：使用 AED 電擊'] },
+  { t: '依缺氧症預防規則，進入缺氧危險場所作業前，請將應辦事項依序排列。', a: ['確認該場所是否為缺氧危險場所', '指定缺氧作業主管', '實施通風換氣', '測定氧氣濃度，確認維持在 18% 以上', '置備空氣呼吸器等呼吸防護具與救援設備', '人員進入作業，並由監視人員全程監視'], src: '缺氧症預防規則第 5、16、20、21、25 條' },
+  { t: '成人到院前心肺復甦（叫叫 CABD），請依序排列。', a: ['確認傷患有無意識與反應', '高聲求救，請人撥 119 並取得 AED', '檢查呼吸，若無正常呼吸立即開始胸外按壓', '每 30 次按壓搭配 2 次人工呼吸', 'AED 送達後立即貼上電擊貼片並依語音指示操作'] },
+  { t: '機械設備維修前的能源隔離（上鎖掛籤，LOTO），請依序排列。', a: ['通知所有受影響的作業人員', '依正常程序停止機械設備運轉', '隔離並切斷所有能源來源', '上鎖並掛上警示標籤', '釋放殘餘能量（壓力、彈簧、重力、電容）', '試機確認確實停止，才開始維修'] },
+  { t: '職業災害發生後，雇主應採取的措施請依序排列。', a: ['搶救傷患，必要時立即送醫', '採取必要措施防止災害擴大', '保持災害現場（除搶救外不得移動或破壞）', '依規定於 8 小時內通報勞動檢查機構', '調查災害原因並提出防止再發生的對策'], src: '職業安全衛生法第 37 條' },
+  { t: '安全衛生工作守則從訂定到實施，請依序排列。', a: ['雇主會同勞工代表訂定', '報請勞動檢查機構備查', '公告實施', '勞工確實遵行'], src: '職業安全衛生法第 34 條' },
+  { t: '局部排氣裝置中，含有害物的氣流依序會通過哪些部分？', a: ['氣罩', '吸氣導管', '空氣清淨裝置', '排氣機', '排氣導管與排氣口'] },
+  { t: '新進勞工到職後，安全衛生相關事項請依序排列。', a: ['實施一般體格檢查', '實施職前安全衛生教育訓練', '告知工作場所的危害因素與預防措施', '配發個人防護具並說明正確使用方法', '現場作業指導與跟線'] },
+  { t: '依職業安全衛生法，事業單位交付承攬時的安全衛生責任請依序排列。', a: ['事前告知承攬人工作環境、危害因素與應採取的措施', '承攬人再將前述事項告知再承攬人', '共同作業時設置協議組織並指定工作場所負責人', '辦理工作場所的連繫與調整', '定期或不定期實施工作場所巡視'], src: '職業安全衛生法第 26、27 條' },
+  { t: '化學品分級管理（CCB）的實施步驟，請依序排列。', a: ['查閱安全資料表，辨識化學品的危害', '確認使用量與散布狀況', '決定管理等級', '依管理等級採取對應的控制措施', '定期檢討控制成效'] },
 ];
 const TS_LINK = [
   { t: '請將火災分類與燃燒物質正確配對。', p: [['A 類火災', '普通可燃物（木材、紙張、纖維）'], ['B 類火災', '可燃性液體（汽油、溶劑、油脂）'], ['C 類火災', '通電中的電氣設備'], ['D 類火災', '可燃性金屬（鉀、鈉、鎂）']] },
@@ -223,6 +232,15 @@ const TS_LINK = [
   { t: '請將作業環境危害的分類與例子正確配對。', p: [['物理性危害', '噪音、振動、高溫'], ['化學性危害', '有機溶劑、粉塵'], ['生物性危害', '細菌、病毒'], ['人因性危害', '重複性動作、不良姿勢']] },
   { t: '請將 PDCA 各階段與工作內容正確配對。', p: [['P 規劃', '訂定政策、目標與執行計畫'], ['D 實施', '依計畫執行各項管理措施'], ['C 查核', '績效量測、稽核與檢討'], ['A 改進', '採取矯正措施、持續改善']] },
   { t: '請將安全色與代表意義正確配對。', p: [['紅色', '禁止、停止、防火'], ['黃色', '注意、警告'], ['綠色', '安全、急救、避難'], ['藍色', '指示、須遵守']] },
+  { t: '請將局部排氣裝置的組成與功能正確配對。', p: [['氣罩', '在發生源把有害物吸進來'], ['導管', '輸送含有害物的氣流'], ['空氣清淨裝置', '淨化後才排到大氣'], ['排氣機', '提供氣流的動力']] },
+  { t: '請將通風換氣方式與適用情形正確配對。', p: [['密閉設備', '毒性高、不希望外洩的製程'], ['局部排氣', '有固定發生源的有害物'], ['整體換氣', '低毒性、發生量少且均勻散布'], ['自然換氣', '無有害物，只需維持舒適']] },
+  { t: '請將 GHS 危害圖式與代表的危害正確配對。', p: [['骷髏與交叉骨', '急毒性物質'], ['火焰', '易燃物質'], ['腐蝕', '腐蝕皮膚與金屬'], ['健康危害（人體形狀）', '致癌、生殖毒性、呼吸道過敏']] },
+  { t: '請將健康檢查的種類與實施時機正確配對。', p: [['體格檢查', '僱用勞工時'], ['一般健康檢查', '在職勞工定期實施'], ['特殊健康檢查', '從事特別危害健康作業'], ['特定對象及特定項目的健康檢查', '有健康異常之虞，經主管機關指定']] },
+  { t: '請將職業災害統計指標與定義正確配對。', p: [['失能傷害頻率 FR', '每百萬經歷工時的失能傷害次數'], ['失能傷害嚴重率 SR', '每百萬經歷工時的總損失日數'], ['失能傷害平均損失日數', '總損失日數除以失能傷害次數'], ['年千人率', '每千名勞工的職業災害人數']] },
+  { t: '請將墜落預防設施與使用時機正確配對。', p: [['護蓋', '地面或樓板的開口部'], ['護欄', '開口部與高處作業平台周邊'], ['安全網', '無法設置護欄或護蓋時'], ['安全帶', '前述設施都無法設置時的最後手段']] },
+  { t: '請將感電預防措施與作用正確配對。', p: [['接地', '漏電時把電流導入大地'], ['漏電斷路器', '漏電或感電時自動切斷電源'], ['絕緣用防護具', '隔絕人體與帶電體'], ['檢電器', '作業前確認確實停電']] },
+  { t: '請將滅火方法與原理正確配對。', p: [['冷卻法', '把溫度降到燃點以下'], ['窒息法', '隔絕氧氣，例如覆蓋或泡沫'], ['拆除法', '移除周圍的可燃物'], ['抑制法', '阻斷燃燒的連鎖反應']] },
+  { t: '請將噪音控制對策與做法正確配對。', p: [['音源控制', '更換低噪音機械、加裝消音器'], ['傳播路徑控制', '設置隔音牆、吸音材'], ['受音者控制', '配戴耳塞耳罩、縮短暴露時間'], ['管理控制', '輪班調整、限制進入高噪音區']] },
 ];
 const tsMemoPool = () => MEMO.filter(m => m.d && m.d.length >= 2 && (m.q.match(/多少/g) || []).length === 1);
 const tsUnitOf = v => { const m = String(v).match(/^.*?\d[\d.,]*\s*(\S.*)$/); return m ? m[1] : ''; };
@@ -250,13 +268,49 @@ function tsGMatch() {
   }
   return tsGTf();
 }
-function tsGOrder() {
-  const O = plPick(TS_ORDER); let show; do { show = plShuf(O.a.map((_, i) => i)); } while (show.every((x, i) => x === i));
+function tsGOrder(O) {
+  O = O || plPick(TS_ORDER); let show; do { show = plShuf(O.a.map((_, i) => i)); } while (show.every((x, i) => x === i));
   return { t: '🔢 排序題', items: [{ ty: 'order', stem: O.t, its: O.a, show, ans: [], pts: 10, src: O.src }] };
 }
-function tsGLink() {
-  const L = plPick(TS_LINK); let r; do { r = plShuf([0, 1, 2, 3]); } while (r.every((x, i) => x === i));
+function tsGLink(L) {
+  L = L || plPick(TS_LINK); let r; do { r = plShuf([0, 1, 2, 3]); } while (r.every((x, i) => x === i));
   return { t: '🔀 連連看', items: [{ ty: 'link', stem: L.t, left: L.p.map(p => p[0]), right: r.map(i => L.p[i][1]), a: [0, 1, 2, 3].map(i => r.indexOf(i)), ans: [], pts: 2.5 }] };
+}
+const TS_DRILL = [
+  ['order', '🔢', '排序題', '步驟與優先順序・錯一個就全錯，最該練'],
+  ['link', '🔀', '連連看', '左右四組配對'],
+  ['match', '🔗', '配合題', '法規數值填進選項'],
+  ['tf', '⭕', '是非題', '法規數值的敘述對不對'],
+  ['choice', '🔘', '選擇題', '單選＋複選'],
+  ['fill', '✏️', '填空題', '法規數值直接填'],
+  ['calc', '🧮', '計算題', '各單元計算考點'],
+];
+function sDrillHome() {
+  setNav('mock'); drill = null; mock = null; TS = null; clearInterval(tsTick);
+  $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">🎯 術科題型單練</h1><p class="sub">術科模擬考是 7 種題型混著出。這裡一次只練一種、不限時間，做完馬上逐題檢討——想補哪一型就練哪一型。</p>
+  <div class="grid comp list1">${TS_DRILL.map(([k, ic, nm, d]) => `<button class="ucard" onclick="sDrill('${k}')"><span class="ic">${ic}</span><b>${nm}</b><small>${d}</small></button>`).join('')}</div>
+  <div class="row"><button class="btn" onclick="sMock()">改做完整術科模擬考</button><button class="btn ghost" onclick="go('home')">回首頁</button></div></div>` + foot();
+  window.scrollTo(0, 0); plEv('sdrill-open', '術科題型單練頁');
+}
+function sDrill(ty) {
+  setNav('mock'); drill = null; mock = null;
+  const N = 5, groups = [];
+  const fill1 = () => { const it = []; for (let g = 0; g < 40 && it.length < 2; g++) { const x = tsItem('memo'); if (x) it.push(x); } return it.length === 2 ? { t: '✏️ 填空題（法規數值）', items: it } : null; };
+  if (ty === 'order') plShuf(TS_ORDER).slice(0, N).forEach(o => groups.push(tsGOrder(o)));
+  else if (ty === 'link') plShuf(TS_LINK).slice(0, N).forEach(l => groups.push(tsGLink(l)));
+  else if (ty === 'fill') { for (let k = 0; k < N; k++) { const g = fill1(); if (g) groups.push(g); } }
+  else if (ty === 'calc') {
+    for (const [, u] of plShuf(Object.entries(UNITS).filter(([k]) => !['concept', 'memo'].includes(k)))) {
+      if (groups.length === N) break;
+      const gs = plShuf(u.gens), it = []; for (const g of gs.concat(gs)) { const x = tsItem(g); if (x) it.push(x); if (it.length === 2) break; }
+      if (it.length === 2) groups.push({ t: `🧮 計算題｜${u.icon} ${u.name}`, calc: true, items: it });
+    }
+  } else { const f = { tf: tsGTf, choice: tsGChoice, match: tsGMatch }[ty]; if (f) for (let k = 0; k < N; k++) groups.push(f()); }
+  if (!groups.length) { alert('這個題型目前出不出來，先換一種練習。'); return sDrillHome(); }
+  TS = { g: groups, i: 0, t0: Date.now(), end: Date.now() + 864e5, sel: null, lk: null, tool: null, draw: null, er: false, drill: ty };
+  clearInterval(tsTick); tsShow(); plEv('sdrill-start', '術科題型單練開始：' + ty);
+  const nm = (TS_DRILL.find(d => d[0] === ty) || [, , ''])[2];
+  say('cross', `只練<b>${nm}</b>，共 ${groups.length} 題組、不限時間。做完按「看結果」會逐題檢討，排序題還會告訴你對了幾個位置。`);
 }
 function sMock() {
   setNav('mock'); drill = null; mock = null;
@@ -305,13 +359,13 @@ function tsToolHtml(G0) {
   return t === 'calc' ? calcBox() : t === 'draw' ? `<div class="tsdraw"><canvas id="tsCv" width="640" height="320"></canvas><div class="row" style="margin-top:6px"><button class="btn ghost" id="tsPen0" onclick="tsPen(0)">✏️ 筆</button><button class="btn ghost" id="tsPen1" onclick="tsPen(1)">🧽 橡皮擦</button><button class="btn ghost" onclick="tsDrawClear()">🗑 清除</button></div><small style="color:var(--mute)">小畫家只當計算草稿，不計分；換題組會保留。</small></div>` : '';
 }
 function tsShow() {
-  const G0 = TS.g[TS.i], done = TS.g.filter(tsGDone).length;
-  $('#app').innerHTML = `<div class="prog"><i style="width:${done * 10}%"></i></div><div class="panel"><div class="badges"><span class="bd lv">第 ${TS.i + 1} / 10 題組（10 分）</span><span class="bd" id="tsT">⏱ 剩 ${mmss(TS.end - Date.now())}</span><span class="bd" id="tsdone">已完成 ${done} / 10</span>${G0.flag ? '<span class="bd" style="background:#ffe3e3">🚩 已標記</span>' : ''}</div>
+  const G0 = TS.g[TS.i], N = TS.g.length, DR = TS.drill, done = TS.g.filter(tsGDone).length;
+  $('#app').innerHTML = `<div class="prog"><i style="width:${Math.round(done / N * 100)}%"></i></div><div class="panel"><div class="badges"><span class="bd lv">第 ${TS.i + 1} / ${N} 題組${DR ? '' : '（10 分）'}</span><span class="bd" id="tsT">${DR ? '🎯 單練・不限時' : '⏱ 剩 ' + mmss(TS.end - Date.now())}</span><span class="bd" id="tsdone">已完成 ${done} / ${N}</span>${G0.flag ? '<span class="bd" style="background:#ffe3e3">🚩 已標記</span>' : ''}</div>
   <h2 style="margin:6px 0">${G0.t}</h2>${G0.items.map(tsRender).join('')}
   <div class="tstools"><button class="btn ghost" onclick="tsTool('calc')">🧮 計算機</button><button class="btn ghost" onclick="tsTool('draw')">🖍 小畫家</button><button class="btn ghost" onclick="tsFlag()">${G0.flag ? '取消標記' : '🚩 標記這題組'}</button></div><div id="tstool">${tsToolHtml(G0)}</div>
-  <div class="row"><button class="btn" onclick="tsGo(-1)" ${TS.i ? '' : 'disabled'}>◀ 上一題組</button><button class="btn pri" onclick="tsGo(1)">${TS.i === 9 ? '交卷 ✔' : '下一題組 ▶'}</button></div>
+  <div class="row"><button class="btn" onclick="tsGo(-1)" ${TS.i ? '' : 'disabled'}>◀ 上一題組</button><button class="btn pri" onclick="tsGo(1)">${TS.i === N - 1 ? (DR ? '看結果 ✔' : '交卷 ✔') : '下一題組 ▶'}</button></div>
   <div style="font-size:13px;color:var(--mute)">作答總覽（✓＝已作答完、🚩＝標記）</div><div class="tsov" id="tsov">${tsOvHtml()}</div>
-  <div class="row"><button class="btn ghost" onclick="tsEnd()">交卷</button><button class="btn ghost" onclick="if(confirm('放棄這次模擬考？')){TS=null;clearInterval(tsTick);examEnd();go('home')}">放棄</button></div></div>`;
+  <div class="row"><button class="btn ghost" onclick="tsEnd()">${DR ? '看結果' : '交卷'}</button><button class="btn ghost" onclick="if(confirm(TS.drill?'放棄這次練習？':'放棄這次模擬考？')){TS=null;clearInterval(tsTick);examEnd();go('home')}">放棄</button></div></div>`;
   if ((TS.tool || '') === 'draw') tsDrawInit();
   window.scrollTo(0, 0);
 }
@@ -346,7 +400,7 @@ function tsTool(t) {
   if (TS.tool === 'draw') tsDrawInit(); plEv('smock-tool-' + t, '術科模擬考工具');
 }
 function tsFlag() { const G0 = TS.g[TS.i]; G0.flag = !G0.flag; tsShow(); }
-function tsGo(d) { tsSave(); if (d > 0 && TS.i === 9) return tsEnd(); tsJump(Math.max(0, Math.min(9, TS.i + d))); }
+function tsGo(d) { tsSave(); const L = TS.g.length - 1; if (d > 0 && TS.i === L) return tsEnd(); tsJump(Math.max(0, Math.min(L, TS.i + d))); }
 function tsJump(k) { tsSave(); TS.i = k; TS.sel = null; TS.lk = null; if (TS.tool !== 'draw') TS.tool = null; tsShow(); }
 function tsPen(er) { TS.er = !!er; tsPenUi(); }
 function tsPenUi() { const a = document.getElementById('tsPen0'), b = document.getElementById('tsPen1'); if (a) a.classList.toggle('on', !TS.er); if (b) b.classList.toggle('on', !!TS.er); }
@@ -384,17 +438,28 @@ function tsRev(x) {
     case 'sc': { const c = x.ans === x.a; return `<div class="tsr ${c ? 'g' : 'b'}">${mk(c)} ${plE(x.stem)}<div>你的答案：<b>${x.ans >= 0 ? plE(x.opts[x.ans]) : '未作答'}</b>　正確答案：<b>${plE(x.opts[x.a])}</b></div>${x.ex ? `<small>${plE(x.ex)}</small>${lawCards(x.ex)}` : ''}</div>`; }
     case 'mc': { const c = tsPts(x) > 0; return `<div class="tsr ${c ? 'g' : 'b'}">${mk(c)} ${plE(x.stem)}（複選）${x.st.map((s, k) => `<div style="margin:4px 0">${x.ans.includes(k) ? '☑' : '☐'} ${plE(s.s)} — ${s.ok ? '<b class="rk">正確敘述</b>' : `<b class="rx">錯誤</b>（應為「${plE(s.m.a)}」）`}</div>`).join('')}</div>`; }
     case 'match': return x.stems.map((s, k) => { const c = x.ans[k] === x.a[k]; return `<div class="tsr ${c ? 'g' : 'b'}">${mk(c)} ${plE(s).replace('＿＿＿', `<b>${x.ans[k] != null ? plE(x.opts[x.ans[k]]) : '（未填）'}</b>`)}${c ? '' : `　正確：<b>${plE(x.opts[x.a[k]])}</b>`}<br><small>依據：${plE(x.P[k].src || '')}</small></div>`; }).join('');
-    case 'order': { const c = tsPts(x) > 0; return `<div class="tsr ${c ? 'g' : 'b'}">${mk(c)} ${plE(x.stem)}<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px"><div><small>你的順序</small><ol style="margin:4px 0;padding-left:20px">${x.its.map((_, k) => `<li>${x.ans[k] != null ? plE(x.its[x.ans[k]]) : '（未填）'}</li>`).join('')}</ol></div><div><small>正確順序</small><ol style="margin:4px 0;padding-left:20px">${x.its.map(t => `<li>${plE(t)}</li>`).join('')}</ol></div></div>${x.src ? lawCards(x.src) : ''}</div>`; }
+    case 'order': { const c = tsPts(x) > 0, hit = x.its.filter((_, k) => x.ans[k] === k).length; return `<div class="tsr ${c ? 'g' : 'b'}">${mk(c)} ${plE(x.stem)}${c ? '' : `<br><small class="rx">位置正確 ${hit} / ${x.its.length}——排序題全對才給分</small>`}<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px"><div><small>你的順序</small><ol style="margin:4px 0;padding-left:20px">${x.its.map((_, k) => `<li>${x.ans[k] != null ? plE(x.its[x.ans[k]]) : '（未填）'}</li>`).join('')}</ol></div><div><small>正確順序</small><ol style="margin:4px 0;padding-left:20px">${x.its.map(t => `<li>${plE(t)}</li>`).join('')}</ol></div></div>${x.src ? lawCards(x.src) : ''}</div>`; }
     case 'link': return x.left.map((l, k) => { const c = x.ans[k] === x.a[k]; return `<div class="tsr ${c ? 'g' : 'b'}">${mk(c)} ${plE(l)} → <b>${x.ans[k] != null ? plE(x.right[x.ans[k]]) : '（未連）'}</b>${c ? '' : `　正確：<b>${plE(x.right[x.a[k]])}</b>`}</div>`; }).join('');
   }
   return '';
 }
 function tsEnd(timeout) {
   if (!TS) return; tsSave();
-  if (!timeout) { const un = tsLeft(); if (un && !confirm(`還有 ${un} 題沒作答完，確定交卷？`)) return; }
+  const DR = TS.drill;
+  if (!timeout) { const un = tsLeft(); if (un && !confirm(`還有 ${un} 題沒作答完，確定${DR ? '看結果' : '交卷'}？`)) return; }
   clearInterval(tsTick); examEnd(); const T = TS; TS = null;
-  let sc = 0; T.g.forEach(g => { g.sc = 0; g.items.forEach(x => { const p = tsPts(x); g.sc += p; sc += p; if (x.ty === 'num') rec(x.q, p > 0, '', { variant: false, drill: false }); }); });
-  sc = Math.round(sc * 10) / 10; const used = Math.min(Date.now() - T.t0, 100 * 60000);
+  let sc = 0, mx = 0; T.g.forEach(g => { g.sc = 0; g.mx = 0; g.items.forEach(x => { const p = tsPts(x); g.sc += p; g.mx += tsMax(x); sc += p; mx += tsMax(x); if (x.ty === 'num') rec(x.q, p > 0, '', { variant: false, drill: false }); }); });
+  sc = Math.round(sc * 10) / 10; mx = Math.round(mx * 10) / 10; const pc = mx ? Math.round(sc / mx * 100) : 0;
+  const used = Math.min(Date.now() - T.t0, 100 * 60000);
+  if (DR) {
+    const nm = (TS_DRILL.find(d => d[0] === DR) || [, '', '這個題型'])[2];
+    $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">🎯 ${nm}單練結果</h1><div class="verdict ${pc >= 60 ? 'ok' : 'ng'}" style="font-size:22px">${pc}%　${tsFmt(sc)} / ${tsFmt(mx)} 分</div><p class="sub">練了 ${T.g.length} 題組，花了 ${mmss(used)}。複選、排序全對才給分；數值題容許 ±2% 誤差。</p>
+    ${T.g.map((g, k) => `<div class="stage"><h3><span>第 ${k + 1} 題組</span>${g.t}・${tsFmt(g.sc)} / ${tsFmt(g.mx)} 分${g.flag ? ' 🚩' : ''}</h3>${g.items.map(tsRev).join('')}</div>`).join('')}
+    <div class="row"><button class="btn pri" onclick="sDrill('${DR}')">再練一輪</button><button class="btn" onclick="sDrillHome()">換題型</button><button class="btn ghost" onclick="go('home')">回首頁</button></div></div>` + sponsor();
+    window.scrollTo(0, 0); plEv('sdrill-end', '術科題型單練結束：' + DR);
+    say(pc >= 60 ? 'clap' : 'pointup', pc >= 60 ? `${nm} ${pc}%，這個題型你抓到了。` : `${nm} ${pc}%，再練一輪，紅色的題目看一下正確順序。`);
+    return;
+  }
   const byTy = {}; T.g.forEach(g => g.items.forEach(x => { const k = x.ty === 'num' ? (g.calc ? '計算' : '填空') : { tf: '是非', sc: '單選', mc: '複選', match: '配合', order: '排序', link: '連連看' }[x.ty]; const b = byTy[k] = byTy[k] || [0, 0]; b[0] += tsPts(x); b[1] += tsMax(x); }));
   $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">✍️ 術科模擬考成績</h1><div class="verdict ${sc >= 60 ? 'ok' : 'ng'}" style="font-size:22px">${tsFmt(sc)} 分　${sc >= 60 ? '✔ 及格' : '✘ 未達 60 分'}</div><p class="sub">${timeout ? '時間到自動交卷。' : ''}作答時間 ${mmss(used)}。複選、排序全對才給分；數值題容許 ±2% 誤差。</p>
   <table class="txt"><tr><th>題型</th><th>得分</th></tr>${Object.entries(byTy).map(([k, b]) => `<tr><td>${k}</td><td>${tsFmt(b[0])} / ${tsFmt(b[1])}${b[0] < b[1] * 0.6 ? ' <b class="rx">← 要加強</b>' : ''}</td></tr>`).join('')}</table>
@@ -616,7 +681,7 @@ function bankPlus(all, st) {
 }
 /* 模擬考進行中要離開：術科提醒不會保存；學科先存檔，之後可以繼續 */
 function plLeaveOk() {
-  if (typeof TS !== 'undefined' && TS) { if (!confirm('術科模擬考還沒交卷，離開就不會保存。確定離開？')) return false; TS = null; clearInterval(tsTick); return true; }
+  if (typeof TS !== 'undefined' && TS) { if (!confirm(TS.drill ? '這輪單練還沒看結果，離開就不會保存。確定離開？' : '術科模擬考還沒交卷，離開就不會保存。確定離開？')) return false; TS = null; clearInterval(tsTick); return true; }
   if (typeof BKS !== 'undefined' && BKS && BKS.mode === 'mock') { if (typeof bkMockSave === 'function') bkMockSave(); return confirm('學科模擬考還沒交卷。先離開的話，之後可以從「學科模擬考」繼續。確定離開？'); }
   return true;
 }

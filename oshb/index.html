@@ -335,7 +335,7 @@ body.exam .bkgrid[open] div{display:grid;grid-template-columns:repeat(10,1fr);ga
 <script src="../plan.js?v=a78e04"></script>
 <script src="../tts.js?v=36cf86"></script>
 <script>window.PGT = window.PGT || function (k, d) { return d == null ? "" : d; };</script>
-<script src="plus.js?v=2"></script>
+<script src="plus.js?v=3ca7a7"></script>
 <script>
 // ===== 職安乙級陪考：題目產生器（純邏輯，無 DOM） =====
 const R = (a, b, s = 1) => a + s * Math.floor(Math.random() * (Math.floor((b - a) / s + 1e-9) + 1));
@@ -2246,6 +2246,7 @@ function home() {
   h += `<h2 class="hsec">③ 模擬考・比照正式考試</h2><label style="display:flex;gap:8px;align-items:center;font-size:14px;margin:0 0 8px"><input type="checkbox" ${examOn() ? 'checked' : ''} onchange="try{localStorage.setItem('oshb_exam',this.checked?'1':'0')}catch(e){};gcEv('exam-toggle','考場畫面切換')">🖥 考場畫面模式（仿電腦測試：隱藏網站外框、題號總覽常開）</label><div class="grid comp list1">
   <button class="ucard dark" onclick="bkMockPick()"><span class="ic">📝</span><b>學科模擬考</b><small>官方格式 80 題・100 分鐘，也能自訂 20／40／60 題・中途離開可續考</small></button>
   <button class="ucard dark" onclick="sMock()"><span class="ic">✍️</span><b>術科模擬考</b><small>電腦化 7 種題型（是非、選擇、配合、填空、排序、連連看、計算）・10 題組・100 分鐘・計算機＋小畫家</small></button>
+  <button class="ucard dark" onclick="sDrillHome()"><span class="ic">🎯</span><b>術科題型單練</b><small>只做排序題、只做連連看…挑一種題型反覆練・不限時・做完逐題檢討</small></button>
   <button class="ucard" onclick="startMock()"><span class="ic">⚡</span><b>隨堂小考 10 題</b><small>計算＋觀念選擇題・不限時，快速驗收</small></button>
   <button class="ucard" onclick="texHome()"><span class="ic">🏆</span><b>出考卷・同學挑戰</b><small>老師隨堂考，或出一份卷跟同學比分數、看排行榜</small></button></div>`;
   h += sponsor() + foot(); $('#app').innerHTML = h;
@@ -3029,7 +3030,7 @@ function driveHome() {
   setNav('drive'); dvStop(); mock = null; drill = null; const p = dvPrefs(), left = dvLeft();
   const opt = (n, v, cur, t) => `<label class="dvopt"><input type="radio" name="${n}" value="${v}" ${cur === v ? 'checked' : ''}> ${t}</label>`;
   $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">🚗 行車模式</h1><p class="sub">題目念給你聽，聽到「嗶」直接說答案，手機自動判對錯、念解析。<b>開車時請把手機固定好，不要看或操作螢幕。</b></p>
-  <h3>練哪些題目</h3><div class="dvopts">${opt('set', 'mix', p.set, `🔀 背誦＋觀念混合（${MEMO.length + CONCEPTS.length} 題）`)}${opt('set', 'memo', p.set, `📏 法規數據背誦（${MEMO.length} 題）`)}${opt('set', 'concept', p.set, `📘 觀念題（${CONCEPTS.length} 題）`)}${opt('set', 'bank', p.set, '📚 學科官方題庫單選題（約 1,180 題）')}${opt('set', 'calc', p.set, '🧮 計算題口訣（只念不考）')}${dvWrongOpt(p)}</div>
+  <h3>練哪些題目</h3><div class="dvopts">${opt('set', 'mix', p.set, `🔀 背誦＋觀念混合（${MEMO.length + CONCEPTS.length} 題）`)}${opt('set', 'memo', p.set, `📏 法規數據背誦（${MEMO.length} 題）`)}${opt('set', 'concept', p.set, `📘 觀念題（${CONCEPTS.length} 題）`)}${opt('set', 'bank', p.set, '📚 學科官方題庫單選題（約 1,180 題）')}${opt('set', 'calc', p.set, '🧮 計算題口訣（只念不考）')}${dvWrongOpt(p)}</div><div id="dvResume">${dvResumeCard(p.set)}</div>
   <h3>作答方式</h3><div class="dvopts">${opt('how', 'ans', p.how, '🎙 開口作答：數字題說數字，選擇題說「A、B、C、D」，或直接說答案內容（例如「3 小時」）')}${opt('how', 'listen', p.how, '👂 只聽不答：念題目、停 3 秒、念答案（搭車、不方便說話時）')}</div>
   <h3>語速</h3><input type="range" id="dvR" min="0.8" max="1.5" step="0.05" value="${p.r}" style="width:100%">
   <h3>每題作答時間（聽到嗶聲後）</h3><select id="dvW" style="font-size:16px;padding:8px;border-radius:8px">${[8, 15, 25, 40].map(x => `<option value="${x}" ${+p.w === x ? 'selected' : ''}>${x} 秒${x === 15 ? '（建議）' : x === 40 ? '（慢慢想）' : ''}</option>`).join('')}</select>
@@ -3038,6 +3039,7 @@ function driveHome() {
   <p id="dvtest" style="font-size:14px"></p><div class="row"><button class="btn" onclick="stuReport('drive')">📊 本週學習報告</button></div>
   <p style="font-size:13px;color:var(--mute)">聽不清楚、講了幾次還是被聽錯？<b>直接按畫面上的選項就算作答</b>，兩種都能用。<br>語音指令：「再念一次」（重聽題目）「等一下」（多給時間想）「不知道」「結束練習」。車用藍牙建議設為媒體音訊；第一次使用請允許麥克風。</p></div>` + foot();
   if (window.PinganTTS && !PinganTTS.ok) PinganTTS.none('#dvtest');
+  document.querySelectorAll('input[name=set]').forEach(el => el.addEventListener('change', () => { const c = $('#dvResume'); if (c) c.innerHTML = dvResumeCard(el.value); }));
   window.scrollTo(0, 0); gcEv('drive-open', '乙級行車模式頁');
 }
 function dvTest() { if (window.PinganTTS && !PinganTTS.ok) return PinganTTS.stop('#dvtest'); dvUnlockTts(); const u = new SpeechSynthesisUtterance('聲音測試，聽得到就可以開始練習。'); u.lang = 'zh-TW'; const v = dvVoice(); if (v) u.voice = v; u.rate = +$('#dvR').value; let on = false; u.onstart = () => { on = true; }; u.onend = u.onerror = e => { if (e && e.type === 'end') on = true; }; setTimeout(() => speechSynthesis.speak(u), 150); setTimeout(() => { const m = $('#dvtest'); if (!on && m && window.PinganTTS) m.innerHTML = '🔇 手機沒有念出聲音，請依序檢查：' + PinganTTS.help(); }, 3500); $('#dvtest').textContent = v ? '🔊 播放中…聽不到請調高媒體音量。' : '⚠️ 找不到中文語音：請到手機設定的「文字轉語音」下載中文（台灣）。'; gcEv('drive-tts-test', '乙級行車模式測試聲音'); }
@@ -3054,6 +3056,33 @@ function dvWrongItems() {
   if (typeof DV_P === 'undefined' && typeof BANK116 !== 'undefined') pool = pool.concat(dvItems('bank'));
   return shuffle(pool.filter(it => { const k = dvH(it.q); if (!W[k] || seen.has(k)) return false; seen.add(k); return true; }));
 }
+// —— 行車續聽：聽過的題目記下來，下次接著聽（7 天內有效）——
+const DV_RESUME = () => (typeof DV_P !== 'undefined' ? DV_P : 'oshb') + '_dvd', DV_RESUME_DAYS = 7;
+function dvDone() { try { const r = JSON.parse(localStorage.getItem(DV_RESUME()) || 'null'); if (!r || Date.now() - r.ts > DV_RESUME_DAYS * 864e5) return null; return r; } catch (e) { return null; } }
+function dvDoneAdd(it) {
+  try {
+    if (!DV || !it || !it.q) return;
+    const r = dvDone() || { set: DV.set, h: [], ts: 0 };
+    if (r.set !== DV.set) { r.set = DV.set; r.h = []; }
+    const k = dvH(it.q); if (!r.h.includes(k)) r.h.push(k);
+    if (r.h.length > 3000) r.h = r.h.slice(-3000);
+    r.ts = Date.now(); localStorage.setItem(DV_RESUME(), JSON.stringify(r));
+  } catch (e) { }
+}
+function dvDoneClear() { try { localStorage.removeItem(DV_RESUME()); } catch (e) { } }
+function dvResumeCard(set) {
+  const r = dvDone(); if (!r || r.set !== set || !r.h.length) return '';
+  return `<label class="dvopt" style="background:#fff8e1;border-color:#f0c040"><input type="checkbox" id="dvSkipDone" checked> 📌 接著上次聽：跳過已經聽過的 <b>${r.h.length}</b> 題</label>
+  <p style="font-size:13px;color:var(--mute);margin:4px 0 0">想整輪從頭重聽就把勾拿掉，<a href="javascript:void 0" onclick="dvDoneClear();driveHome()">或清掉紀錄</a>。</p>`;
+}
+function dvPick(set) {
+  const all = set === 'wrong' ? dvWrongItems() : dvItems(set);
+  const sk = document.querySelector('#dvSkipDone');
+  if (!sk || !sk.checked) { dvDoneClear(); return all; }      // 從頭聽：紀錄歸零
+  const r = dvDone(); if (!r || r.set !== set) return all;
+  const h = new Set(r.h), fresh = all.filter(it => !h.has(dvH(it.q))), old = all.filter(it => h.has(dvH(it.q)));
+  return fresh.concat(old);                                   // 沒聽過的排前面，聽完還能接著聽舊的
+}
 function dvGoUnlock() { if (typeof dvUnlock === 'function') return dvUnlock(); gcEv('drive-unlock-wrong', '行車錯題重聽解鎖'); unlockView('贊助解鎖後，行車模式不限次數，還能用「我的錯題重聽」只練答錯過的題目。'); }
 function dvWrongOpt(p) {
   const n = dvWN(), pro = dvIsPro();
@@ -3068,7 +3097,7 @@ async function driveStart() {
   dvUnlockTts();
   if (set === 'bank') { try { await bkLoad(); } catch (e) { alert('題庫載入失敗，請確認網路'); return; } }
   if (set === 'wrong') { try { await bkLoad(); } catch (e) { } }
-  DV = { id: Date.now(), set, how: VSR && set !== 'calc' ? how : 'listen', rate: r, wait: w, list: set === 'wrong' ? dvWrongItems() : dvItems(set), i: 0, ok: 0, n: 0, wrong: [], stop: false };
+  DV = { id: Date.now(), set, how: VSR && set !== 'calc' ? how : 'listen', rate: r, wait: w, list: dvPick(set), i: 0, ok: 0, n: 0, wrong: [], stop: false };
   try { const D0 = DV; navigator.wakeLock.request('screen').then(l => { if (DV === D0) D0.lock = l; else l.release(); }).catch(() => { }); } catch (e) { }
   const tu = $('#tutor'); if (tu) tu.style.display = 'none';
   $('#app').innerHTML = `<div class="panel dvbox"><div class="badges"><span class="bd lv" id="dvno">開始</span><span class="bd" id="dvsc"></span></div><div class="dvst" id="dvst">🔊 念作答說明</div><div class="stem" id="dvq"></div><div id="dvopt"></div><div class="dvans" id="dvans"></div><div id="dvex"></div>
@@ -3087,6 +3116,7 @@ async function dvLoop(id) {
     const it = DV.list[DV.i]; DV.skip = false; it.pick = null; await dvAsk(it, id);
     if (dvOff(id)) return;
     if (DV.pause) continue;
+    dvDoneAdd(it);
     DV.i++; if (DV.noCount) DV.noCount = false; else dvAddUse(); await dvSleep(500);
   }
 }
