@@ -8,6 +8,7 @@ import glob, json, os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 V = 11  # tutor/ 下新檔案的版本號，改了 site.js／lib.js／pool 就加 1
 BUILD = dict(ink='#4a2c12', hi='#ffb020', hi2='#fff4dc'); QC = dict(ink='#1f3a5f', hi='#6cc5ff', hi2='#e6f5ff')
+BOSS = dict(ink='#5a3a0e', hi='#f0b43c', hi2='#fff6e2')
 SCI = dict(ink='#14453a', hi='#6fd3ae', hi2='#e6f7f1')
 SCI = dict(ink='#14453a', hi='#6fd3ae', hi2='#e6f7f1')
 FIRE = dict(ink='#5c1414', hi='#ff9a6c', hi2='#fff0ea'); AUDIT = dict(ink='#2b2a5a', hi='#b9a7ff', hi2='#f1edff')
@@ -16,6 +17,8 @@ U = dict(bl=['bl', '📜', '營建法規'], pc=['pc', '📑', '採購與契約']
   qs=['qs', '✅', '品質管理制度'], qt=['qt', '📊', '品管統計'], el=['el', '⚡', '電氣與弱電'], hv=['hv', '🚰', '給排水・空調・電梯'], com=['com', '📚', '共同科目（官方題庫）'],
   ff=['ff', '🔥', '火災學'], fl=['fl', '📜', '消防法規'], fw=['fw', '💧', '水系統'], fc=['fc', '🧪', '化學系統'], fa=['fa', '🔔', '警報系統'], fe=['fe', '🚪', '避難與搶救設備'], fm=['fm', '🧯', '防火管理實務'],
   ig=['ig', '🧩', '管理系統共同架構'], ia=['ia', '🔎', '稽核實務'], ih=['ih', '🦺', 'ISO 45001 職安衛'], ie=['ie', '🌿', 'ISO 14001 環境'],
+  ma=['ma', '📜', '法規與通識'], mb=['mb', '🗂️', '管理制度'], mc=['mc', '🦺', '安全管理實務'], md=['md', '🧪', '衛生與健康管理實務'],
+  me=['me', '🏗️', '營造業專章'], mf=['mf', '📊', '職災調查與統計'],
   xu=['xu', '📏', '單位與換算'], xg=['xg', '💨', '濃度與氣體'], xp=['xp', '⚙️', '力、功與電'], xc=['xc', '⚗️', '化學反應與燃燒'])
 C1 = ['k1', '📈', '進度與成本計算', ['cpm', 'tf', 'pert', 'crash', 'evm']]
 C2 = ['k2', '🧮', '測量與數量計算', ['level', 'scale', 'earth', 'compact', 'rebar', 'vol', 'form', 'fc', 'wc']]
@@ -120,6 +123,19 @@ SITES = [
   exam=ex('基礎物理化學<br>自我檢測', '這裡沒有正式考試，分數只代表基礎熟練度。練到 80 分以上，再回去練職安乙級、甲安甲衛、技師或公職的計算題。', [('基礎 60 題', 70, dict(xu=18, xg=18, xp=13, xc=11, kx=2))]),
   links=[['技能檢定中心', 'https://www.wdasec.gov.tw/', '報名簡章與附件：工業安全相關科目及學分數認定一覽表'], ['職業安全衛生管理辦法', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060015', '第 7～10 條：管理員、管理師的資格'], ['勞工作業場所容許暴露標準', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060004', '容許濃度與變量係數'], LAW],
   foot=FT + '學分認定與報考資格，請以<a href="https://www.wdasec.gov.tw/" target="_blank" rel="noopener">技能檢定中心</a>當梯次簡章與附件公告為準。'),
+ dict(key='boss', name='職業安全衛生業務主管（甲乙丙丁、營造甲乙丙）', intro='🦺 七種業務主管訓練一站練完：一般甲種 42 小時、乙種 35、丙種 21、丁種 6；營造業甲種 42、乙種 35、丙種 26。題目照教育訓練規則附表一、附表二的課程大項編寫，法規以 115 年新制為準。', tag='職安業務主管 甲乙丙丁', short='業務主管', icon='🦺', badge='結訓測驗・七種類別', og=['職業安全衛生業務主管', '一般甲乙丙丁・營造業甲乙丙', '照官方課程大綱出題，結訓測驗前快速複習'], c=BOSS,
+  units=['ma', 'mb', 'mc', 'md', 'me', 'mf'], calc=[['kb', '📈', '職災統計計算', ['fr', 'sr', 'site']]], tools=['frsr'],
+  mock=mk(40, 40, dict(ma=13, mb=8, mc=8, md=7, me=2, mf=2, kb=1), '綜合七種類別出題，用來抓弱點；各類別的正式測驗題數與及格標準由訓練單位與測驗機構公告，本站以 70 分當練習目標。', 70),
+  exam=ex('業務主管<br>結訓測驗', '結訓測驗為電腦測驗，題數與及格標準以訓練單位及測驗機構公告為準；本站以 70 分當練習目標，單元比重依教育訓練規則附表一、附表二的課程時數換算。', [
+    ('一般甲種（42 小時）', 70, dict(ma=24, mb=28, mc=24, md=18, mf=6)),
+    ('一般乙種（35 小時）', 70, dict(ma=29, mb=23, mc=23, md=19, mf=6)),
+    ('一般丙種（21 小時）', 70, dict(ma=29, mb=19, mc=24, md=23, mf=5)),
+    ('丁種（6 小時・微型企業雇主）', 70, dict(ma=34, mb=33, mc=22, md=11)),
+    ('營造業甲種（42 小時）', 70, dict(ma=24, me=33, mb=19, mc=14, md=5, mf=5)),
+    ('營造業乙種（35 小時）', 70, dict(ma=23, me=34, mb=17, mc=14, md=6, mf=6)),
+    ('營造業丙種（26 小時）', 70, dict(ma=23, me=35, mb=15, mc=15, md=6, mf=6))]),
+  links=[['職業安全衛生教育訓練規則', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060010', '第 3 條附表一、第 4 條附表二：課程與時數'], ['職業安全衛生管理辦法', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060027', '業務主管的設置、職責與資格'], ['職業安全衛生法', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060001', '115 年新制全文'], SAFE, LAW],
+  foot=FT + '結訓測驗為電腦測驗，題庫不公開；本站題目依教育訓練規則附表一、附表二的課程大項自編。訓練時數、測驗方式與結業證書核發，請以訓練單位及<a href="https://www.mol.gov.tw/" target="_blank" rel="noopener">勞動部</a>公告為準。'),
 ]
 # 官方試題：站 → [(原稿, 來源說明, {單元: (圖示, 單元名稱, 原卷名稱)}, 收合標題〔可省略，同標題的卡片在首頁和模擬考頁收成一組〕)]；設備師也放設備士同年試題（科目重疊，拿來打底）
 FSE115 = ('fse115', '考選部 115 年專技普考消防設備士試題', dict(xf=('🏛️', '115 年試題｜火災學概要', '115 年設備士 火災學概要'), xl=('🏛️', '115 年試題｜消防法規概要', '115 年設備士 消防法規概要'),
@@ -192,8 +208,8 @@ def bank(key):
         out.append(dict(src=src, units=[[k, *v] for k, v in us.items()], q=q, fold=fold[0] if fold else ''))
     return '/* 由 tools/tutor/build.py 產生，原稿在 tools/tutor/raw/ */\nwindow.SITE_BANK = [\n' + ',\n'.join('{"src":%s,%s"units":%s,"q":[\n%s\n]}' % (json.dumps(b['src'], ensure_ascii=False), '"fold":%s,' % json.dumps(b['fold'], ensure_ascii=False) if b['fold'] else '', json.dumps(b['units'], ensure_ascii=False), ',\n'.join(json.dumps(x, ensure_ascii=False, separators=(',', ':')) for x in b['q'])) for b in out) + '];\n'
 
-POOLS = dict(build='bl pc tr dw gt rc st sc sf gm rn mt'.split(), qc='qs qt el hv'.split(), fire='ff fl fw fc fa fe fm'.split(), iso='ig ia ih ie'.split(), phch='xu xg xp xc'.split())
-WORK = {BUILD['ink']: W_BUILD, QC['ink']: W_QC, FIRE['ink']: W_FIRE, AUDIT['ink']: W_AUDIT, SCI['ink']: W_QC}
+POOLS = dict(build='bl pc tr dw gt rc st sc sf gm rn mt'.split(), qc='qs qt el hv'.split(), fire='ff fl fw fc fa fe fm'.split(), iso='ig ia ih ie'.split(), phch='xu xg xp xc'.split(), boss='ma mb mc md me mf'.split())
+WORK = {BUILD['ink']: W_BUILD, QC['ink']: W_QC, FIRE['ink']: W_FIRE, AUDIT['ink']: W_AUDIT, SCI['ink']: W_QC, BOSS['ink']: W_BUILD}
 NOTE = {1: '標示「官方原題」的是技能檢定中心公告的學科題庫；其他為作者自編練習題。', 0: '作者自編練習題，不是官方題庫。',
   'fse': '標示「官方原題」的是考選部 114、115 年試題與更正後答案；其他為作者自編練習題。', 'fsp': '標示「官方原題」的是考選部 114、115 年試題與更正後答案；其他為作者自編練習題。',
   'smr': '標示「官方原題」的是國土管理署 113～115 年評定考試試題與公告答案；其他為作者自編練習題。'}
