@@ -119,6 +119,7 @@ function home() {
   const wk = weakGens(), nCalc = ALLGENS.filter(g => !/^c_/.test(g)).length, nCon = CONCEPTS.length;
   let h = `<h1>今天想練哪一單元？</h1><p class="sub">${SITE.intro}觀念與法規數字 ${nCon.toLocaleString()} 題${nCalc ? `、計算題 ${nCalc} 種（數字每次隨機）` : ''}。答錯會告訴你錯在哪，再出同考點的題目讓你驗證。</p><div class="grid">`;
   if (wk.length) h += `<button class="ucard" style="border:2px solid #7a3cd6" onclick="startDrill()"><span class="ic">🎯</span><b>錯題特訓</b><small>${wk.length} 個考點待加強 · 連續答對 2 次才算精熟</small></button>`;
+  h += mkResumeCard();
   h += essayCard();
   if (calcUnitN()) h += `<label class="nocalc"><input type="checkbox" ${noCalc() ? 'checked' : ''} onchange="toggleNoCalc(this)"><span>🚫 跳過計算題，只練觀念與法規（綜合隨機、模擬考都會跳過）</span></label>`;
   h += foldCards(Object.entries(UNITS).filter(([k, u]) => !(noCalc() && !u.con)), ([k]) => k, ([k, u]) => {
@@ -261,7 +262,7 @@ function mockList(n) { // 依配題比例分配題數（最大餘數法），觀
 function startMock(n) {
   setNav('mock'); drill = null; dvStop(); DV = null; mock = null; clearInterval(startMock._t); const M = SITE.mock;
   if (!n) {
-    $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">📝 模擬考</h1><p class="sub">作答中不會顯示對錯，可以回上一題；交卷才公布成績與解析。免費，不限次數。</p>
+    $('#app').innerHTML = mkResumeCard() + `<div class="panel"><h1 style="margin-top:0">📝 模擬考</h1><p class="sub">作答中不會顯示對錯，可以回上一題；交卷才公布成績與解析。免費，不限次數。</p>
     <div class="grid"><button class="ucard yel" onclick="startMock(10)"><span class="ic">⚡</span><b>快速 10 題</b><small>約 8 分鐘，隨時測一下</small></button><button class="ucard dark" onclick="startMock(${M.n})"><span class="ic">📝</span><b>完整 ${M.n} 題</b><small>限時 ${M.min} 分鐘，${M.pass} 分及格</small></button></div>
     ${lvs().length ? `<h2 style="margin:18px 0 6px">🏛️ 照考試格式：學科 80 題</h2><p style="font-size:14px;color:var(--mute);margin:0 0 8px">全部出官方題庫：單選 60 題（含共同科目 16 題）各 1 分、複選 20 題各 2 分，限時 100 分鐘，60 分及格。各工作項目的題數照題庫比例分配。</p><div class="grid">${lvs().map(v => `<button class="ucard dark" onclick="startMock80('${v}')"><span class="ic">🏛️</span><b>${v}學科模擬考</b><small>單選 60＋複選 20，限時 100 分鐘</small></button>`).join('')}</div>` : ''}
     ${PAPERS.length ? `<h2 style="margin:18px 0 6px">📄 官方原卷</h2><p style="font-size:14px;color:var(--mute);margin:0 0 8px">照原卷題號與選項順序作答，不限時、會記錄花了多久。送分、多重答案和一定要看圖的題目已拿掉。</p><div class="grid">${foldCards(PAPERS, p => p[0], ([k, ic, nm]) => `<button class="ucard" onclick="startPaper('${k}')"><span class="ic">${ic}</span><b>${nm}</b><small>${CB[k].length} 題</small></button>`)}</div>` : ''}
@@ -280,9 +281,53 @@ function startPaper(k) { // 整份官方原卷：題號、選項順序都照原�
   setNav('mock'); drill = null; dvStop(); DV = null; clearInterval(startMock._t); const P = PAPERS.find(x => x[0] === k); if (!P) return startMock();
   mockRun(CB[k].map((c, i) => { const q = conceptQ(k, i); q.gen = 'c_' + k; q.no = c.no; q.opts = c.o.map(t => q.opts.find(x => x.text === t)); return q; }), 0, P[2]);
 }
+/* 📌 接著上次（2026-12-24 學員建議：跳出畫面重進時不用從第一題重來）
+   模擬考、官方原卷：整份題目連同已選的答案一起存，回來原樣接續。
+   行車模式：記住這一輪聽過哪些題，接著聽時自動跳過。 */
+const mkGc = (k, t) => { try { window.goatcounter && window.goatcounter.count({ path: SITE.key + '-' + k, title: t, event: true }); } catch (e) {} };
+const MK_RESUME = 'pk_mk_' + SITE.key, DV_RESUME = 'pk_dvd_' + SITE.key, RESUME_DAYS = 7;
+function mkSave() {
+  if (!mock) return;
+  try {
+    localStorage.setItem(MK_RESUME, JSON.stringify({ v: 1, ts: Date.now(), i: mock.i, t0: mock.t0, lim: mock.lim, name: mock.name, full: mock.full, list: mock.list }));
+  } catch (e) { try { localStorage.removeItem(MK_RESUME); } catch (e2) {} } // 存不下就放棄，不要影響作答
+}
+function mkClear() { try { localStorage.removeItem(MK_RESUME); } catch (e) {} }
+function mkHave() {
+  try {
+    const r = JSON.parse(localStorage.getItem(MK_RESUME) || 'null');
+    if (!r || r.v !== 1 || !r.list || !r.list.length) return null;
+    if (Date.now() - r.ts > RESUME_DAYS * 864e5) { mkClear(); return null; } // 放太久就不留了
+    return r;
+  } catch (e) { return null; }
+}
+function mkResume() {
+  const r = mkHave(); if (!r) return startMock();
+  setNav('mock'); drill = null; dvStop(); DV = null; clearInterval(startMock._t);
+  mock = { list: r.list, i: r.i, t0: Date.now() - (r.ts - r.t0), lim: r.lim, name: r.name, full: r.full };
+  startMock._t = setInterval(mkTick, 1000);
+  mkGc('mock-resume', '接著寫上次的考卷');
+  mockQ(); say('cross', `接著上次：第 ${mock.i + 1} 題，已經寫了 ${mock.list.filter(x => x.chosen != null).length} 題。`);
+}
+function mkResumeCard() {
+  const r = mkHave(); if (!r) return '';
+  const done = r.list.filter(x => x.chosen != null).length, d = Math.round((Date.now() - r.ts) / 6e4);
+  const ago = d < 60 ? d + ' 分鐘前' : d < 1440 ? Math.round(d / 60) + ' 小時前' : Math.round(d / 1440) + ' 天前';
+  return `<div class="panel" style="margin:0 0 14px;background:#fff8e1;border:2px solid #f0c040">
+  <b style="font-size:17px">📌 上次有一份沒寫完</b>
+  <p style="margin:6px 0;font-size:15px">${r.name || '模擬考'}：停在<b>第 ${r.i + 1} / ${r.list.length} 題</b>，已作答 ${done} 題（${ago}）。</p>
+  <div class="row"><button class="btn pri" onclick="mkResume()">▶ 接著寫</button><button class="btn ghost" onclick="mkDrop()">丟掉，重新開始</button></div></div>`;
+}
+function mkQuit() {
+  // 放棄這次作答但保留進度，回首頁後還能接著寫
+  if (!confirm('要離開這份考卷嗎？進度會留著，下次可以接著寫。')) return;
+  mkSave(); mkGc('mock-pause', '離開但保留進度'); go('home');
+}
+function mkDrop() { if (!confirm('這份沒寫完的考卷會刪掉，確定嗎？')) return; mkClear(); mkGc('mock-drop', '丟掉未完成考卷'); startMock(); }
+function mkTick() { if (!mock) return clearInterval(startMock._t); const s = (Date.now() - mock.t0) / 1000, e = $('#mkT'); if (mock.lim && s >= mock.lim) { alert('時間到，自動交卷。'); return mockEnd(); } if (e) e.textContent = '⏱ ' + mmss(mock.lim ? mock.lim - s : s); }
 function mockRun(list, lim, name) {
   mock = { list, i: 0, t0: Date.now(), lim, name };
-  startMock._t = setInterval(() => { if (!mock) return clearInterval(startMock._t); const s = (Date.now() - mock.t0) / 1000, e = $('#mkT'); if (mock.lim && s >= mock.lim) { alert('時間到，自動交卷。'); return mockEnd(); } if (e) e.textContent = '⏱ ' + mmss(mock.lim ? mock.lim - s : s); }, 1000);
+  startMock._t = setInterval(mkTick, 1000);
   mockQ(); say('cross', `模擬考開始！一共 ${mock.list.length} 題，<b>全部作答完才公布答案</b>。不會的先跳過，最後再回來。`);
 }
 function mockQ() {
@@ -290,15 +335,15 @@ function mockQ() {
   $('#app').innerHTML = `<div class="prog"><i style="width:${done / l.length * 100}%"></i></div><div class="panel"><div class="badges"><span class="bd lv">第 ${mock.i + 1} / ${l.length} 題</span>${q.no ? `<span class="bd">原卷第 ${q.no} 題</span>` : ''}${q.multi ? MUL : ''}<span class="bd">已答 ${done}</span><span class="bd" id="mkT">⏱ ${mmss(mock.lim ? Math.max(0, mock.lim - (Date.now() - mock.t0) / 1000) : (Date.now() - mock.t0) / 1000)}</span></div><div class="stem">${q.stem}</div>${optsHtml(q, 'mockAns')}${!q.isCon ? calcBox() : ''}
   <div class="row">${mock.i ? '<button class="btn" onclick="mockGo(-1)">◀ 上一題</button>' : ''}${mock.i < l.length - 1 ? `<button class="btn pri" id="mkNext" onclick="mockGo(1)">${q.chosen == null ? '先跳過 ▶' : '下一題 ▶'}</button>` : ''}<button class="btn yel" onclick="mockSubmit()">交卷</button></div>
   <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">題號總覽</summary><div class="mkno">${l.map((x, i) => `<button class="${x.chosen != null ? 'on' : ''}${i === mock.i ? ' cur' : ''}" onclick="mock.i=${i};mockQ()">${i + 1}</button>`).join('')}</div></details>
-  <div class="row"><button class="btn ghost" onclick="go('home')">放棄模擬考</button></div></div>`;
+  <div class="row"><button class="btn ghost" onclick="mkQuit()">放棄模擬考</button></div></div>`;
   mockMark(); window.scrollTo(0, 0);
 }
 function mockMark() { const q = mock.list[mock.i]; document.querySelectorAll('#app .opt').forEach((b, j) => b.classList.toggle('sel', q.multi ? (q.chosen || []).includes(j) : j === q.chosen)); const n = $('#mkNext'); if (n) n.textContent = q.chosen == null ? '先跳過 ▶' : '下一題 ▶'; }
-function mockAns(i) { const q = mock.list[mock.i]; if (q.multi) { const s = (q.chosen || []).slice(), k = s.indexOf(i); if (k >= 0) s.splice(k, 1); else s.push(i); q.chosen = s.length ? s.sort() : null; } else q.chosen = i; mockMark(); }
-function mockGo(d) { mock.i = Math.max(0, Math.min(mock.list.length - 1, mock.i + d)); mockQ(); }
+function mockAns(i) { const q = mock.list[mock.i]; if (q.multi) { const s = (q.chosen || []).slice(), k = s.indexOf(i); if (k >= 0) s.splice(k, 1); else s.push(i); q.chosen = s.length ? s.sort() : null; } else q.chosen = i; mockMark(); mkSave(); }
+function mockGo(d) { mock.i = Math.max(0, Math.min(mock.list.length - 1, mock.i + d)); mkSave(); mockQ(); }
 function mockSubmit() { const n = mock.list.filter(x => x.chosen == null).length; if (n && !confirm(`還有 ${n} 題沒作答，確定要交卷嗎？`)) return; mockEnd(); }
 function mockEnd() {
-  if (!mock) return; clearInterval(startMock._t);
+  if (!mock) return; clearInterval(startMock._t); mkClear();
   const l = mock.list, N = l.length, used = (Date.now() - mock.t0) / 1000, hit = right, F80 = mock.full;
   l.forEach(q => { if (q.chosen != null) rec(q, hit(q), verdict(q).type); });
   const sc = l.filter(hit).length, pt = F80 ? l.reduce((a, q) => a + (hit(q) ? (q.multi ? 2 : 1) : 0), 0) : Math.round(sc / N * 100), bad = l.filter(q => !hit(q)), by = {};
@@ -594,6 +639,23 @@ function dvItems(set) {
   return shuffle(a.concat(shuffle(dvConItems(['com'])).slice(0, Math.ceil(a.length / 4))));
 }
 function dvUi(st) { const e = $('#dvst'); if (e) e.textContent = st; }
+/* 行車模式接著聽：題庫每次都會重新洗牌，所以記的是「聽過哪些題」而不是第幾題 */
+function dvDone() { try { const r = JSON.parse(localStorage.getItem(DV_RESUME) || 'null'); if (!r || Date.now() - r.ts > RESUME_DAYS * 864e5) return null; return r; } catch (e) { return null; } }
+function dvDoneAdd(it) {
+  try {
+    const r = dvDone() || { set: DV.set, h: [], ts: 0 };
+    if (r.set !== DV.set) { r.set = DV.set; r.h = []; }
+    const k = dvH(it.q); if (!r.h.includes(k)) r.h.push(k);
+    if (r.h.length > 3000) r.h = r.h.slice(-3000);
+    r.ts = Date.now(); localStorage.setItem(DV_RESUME, JSON.stringify(r));
+  } catch (e) {}
+}
+function dvDoneClear() { try { localStorage.removeItem(DV_RESUME); } catch (e) {} }
+function dvResumeCard(set) {
+  const r = dvDone(); if (!r || r.set !== set || !r.h.length) return '';
+  return `<label class="dvopt" style="background:#fff8e1;border-color:#f0c040"><input type="checkbox" id="dvSkipDone" checked> 📌 接著上次聽：跳過已經聽過的 <b>${r.h.length}</b> 題</label>
+  <p style="font-size:13px;color:var(--mute);margin:4px 0 0">想整輪重聽的話把勾拿掉，<a href="javascript:void 0" onclick="dvDoneClear();driveHome()">或清掉紀錄</a>。</p>`;
+}
 function driveHome() {
   setNav('drive'); dvStop(); DV = null; mock = null; if (typeof drill !== 'undefined') drill = null; const p = dvPrefs(), left = dvLeft();
   const us = dvUnits(), cons = us.filter(([k, u]) => dvIsCon(u)), hasCalc = us.some(([k, u]) => !u.con && u.gens.some(g => !dvConGen(g)));
@@ -606,6 +668,7 @@ function driveHome() {
   <h3>語速</h3><input type="range" id="dvR" min="0.8" max="1.5" step="0.05" value="${p.r}" style="width:100%">
   <h3>每題作答時間（聽到嗶聲後）</h3><select id="dvW" style="font-size:16px;padding:8px;border-radius:8px">${[8, 15, 25, 40].map(x => `<option value="${x}" ${+p.w === x ? 'selected' : ''}>${x} 秒${x === 15 ? '（建議）' : x === 40 ? '（慢慢想）' : ''}</option>`).join('')}</select>
   <p style="font-size:14px;color:var(--mute)">每題約 20～35 秒。${dvPro() ? '已解鎖：不限題數。' : `免費版每天 ${DV_FREE} 題（約 20 分鐘），今天還剩 <b>${left}</b> 題；${PGT('dv', '贊助 200 元起解鎖後不限，全系列小家教共用')}。<a href="../oshb/#unlock-${DV_P}">已贊助？上傳截圖或輸入解鎖碼 ›</a>`}${VSR ? '' : '<br>⚠️ 這個瀏覽器不支援語音辨識，會自動用「只聽不答」。建議用 Chrome（Android）或 Safari（iPhone）。'}</p>
+  ${dvResumeCard(p.set)}
   <div class="row"><button class="btn pri" onclick="driveStart()" ${left ? '' : 'disabled'}>▶ 開始</button><button class="btn" onclick="dvTest()">🔊 測試聲音</button>${left ? '' : '<button class="btn yel" onclick="dvUnlock()">今天額度用完：贊助解鎖</button>'}</div>
   <p id="dvtest" style="font-size:14px"></p><div class="row"><button class="btn" onclick="stuReport('drive')">📊 本週學習報告</button></div>
   <p style="font-size:13px;color:var(--mute)">語音指令：「再念一次」（重聽題目）「等一下」（多給時間想）「不知道」「結束練習」。車用藍牙建議設為媒體音訊；第一次使用請允許麥克風。</p></div>` + foot();
@@ -668,6 +731,14 @@ function stuReport(back) {
   window.scrollTo(0, 0);
 }
 function stuUnlock() { if (typeof dvGoUnlock === 'function') return dvGoUnlock(); unlockView('贊助解鎖後可看完整每週學習報告，認真工作模式不限題數、錯題優先、更多偽裝樣式。'); }
+function dvPick(set) {
+  const all = set === 'wrong' ? dvWrongItems() : dvItems(set);
+  const sk = document.querySelector('#dvSkipDone');
+  if (!sk || !sk.checked) { dvDoneClear(); return all; }   // 重頭聽：紀錄歸零
+  const r = dvDone(); if (!r || r.set !== set) return all;
+  const h = new Set(r.h), fresh = all.filter(it => !h.has(dvH(it.q))), old = all.filter(it => h.has(dvH(it.q)));
+  return fresh.concat(old);   // 沒聽過的排前面，聽完了還能繼續
+}
 async function driveStart() {
   if (window.PinganTTS && !PinganTTS.ok) return PinganTTS.stop('#dvtest'); // 沒有朗讀功能：說明並引導用 Chrome 開啟
   const set = (document.querySelector('input[name=set]:checked') || {}).value || 'con', how = (document.querySelector('input[name=how]:checked') || {}).value || 'ans', r = +$('#dvR').value, w = +($('#dvW') || {}).value || 15;
@@ -675,7 +746,7 @@ async function driveStart() {
   if (set === 'wrong' && !dvWN()) { alert('目前沒有錯題。先用其他題目練習，答錯的題目會自動記下。'); return; }
   try { localStorage.setItem(DV_P + '_dvp', JSON.stringify({ set, how, r, w })); } catch (e) { }
   dvUnlockTts();
-  DV = { id: Date.now(), set, how: VSR && set !== 'calc' ? how : 'listen', rate: r, wait: w, list: set === 'wrong' ? dvWrongItems() : dvItems(set), i: 0, ok: 0, n: 0, wrong: [], stop: false };
+  DV = { id: Date.now(), set, how: VSR && set !== 'calc' ? how : 'listen', rate: r, wait: w, list: dvPick(set), i: 0, ok: 0, n: 0, wrong: [], stop: false };
   try { const D0 = DV; navigator.wakeLock.request('screen').then(l => { if (DV === D0) D0.lock = l; else l.release(); }).catch(() => { }); } catch (e) { }
   const tu = $('#tutor'); if (tu) tu.style.display = 'none';
   $('#app').innerHTML = `<div class="panel dvbox"><div class="badges"><span class="bd lv" id="dvno">開始</span><span class="bd" id="dvsc"></span></div><div class="dvst" id="dvst">🔊 念作答說明</div><div class="stem" id="dvq"></div><div id="dvopt"></div><div class="dvans" id="dvans"></div><div id="dvex"></div>
@@ -692,6 +763,7 @@ async function dvLoop(id) {
     if (DV.i >= DV.list.length) return driveEnd();
     if (!dvLeft()) { dvGc('drive-quota', '行車模式免費額度用完'); await dvSay(`今天的免費額度 ${DV_FREE} 題用完了，明天可以再聽。贊助後不限次數。`); return driveEnd(false, true); }
     const it = DV.list[DV.i]; DV.skip = false; it.pick = null; await dvAsk(it, id);
+    dvDoneAdd(it);
     if (dvOff(id)) return;
     if (DV.pause) continue;
     DV.i++; dvAddUse(); await dvSleep(500);
