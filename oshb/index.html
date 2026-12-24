@@ -3191,14 +3191,14 @@ async function bankHome() { if (typeof examEnd === 'function') examEnd();
   const all = bkAll(), st = bkStat(), M = window.BANK116.meta;
   const by = {}; all.forEach(q => { (by[q.sec] = by[q.sec] || []).push(q); });
   const done = q => st[q.id], right = q => st[q.id] && st[q.id][2] === 0;
-  const wrong = all.filter(q => st[q.id] && st[q.id][2] === 1), nNew = all.filter(q => q.isNew).length;
+  const wrong = all.filter(q => st[q.id] && st[q.id][2] === 1), nNew = all.filter(q => q.isNew).length, nMulti = all.filter(q => q.multi).length;
   const row = k => { const L = by[k] || [], d = L.filter(done).length, r = L.filter(right).length, m = L.filter(q => q.multi).length;
-    return `<div class="bkrow"><div><b>${M.sec[k]}</b><small>${L.length} 題${m ? `（複選 ${m}）` : ''}・做過 ${d}・答對 ${r}</small><div class="bkbar"><i style="width:${L.length ? Math.round(r / L.length * 100) : 0}%"></i></div></div><div class="bkbtns"><button class="btn" onclick="bkStart('${k}','seq')">依序</button><button class="btn" onclick="bkStart('${k}','rand')">隨機 20</button></div></div>`; };
+    return `<div class="bkrow"><div><b>${M.sec[k]}</b><small>${L.length} 題${m ? `（複選 ${m}）` : ''}・做過 ${d}・答對 ${r}</small><div class="bkbar"><i style="width:${L.length ? Math.round(r / L.length * 100) : 0}%"></i></div></div><div class="bkbtns"><button class="btn" onclick="bkStart('${k}','seq')">依序</button><button class="btn" onclick="bkStart('${k}','rand')">隨機 20</button>${m ? `<button class="btn" onclick="bkStart('${k}','multi')">☑️ 複選 ${m}</button>` : ''}</div></div>`; };
   $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">📚 學科官方題庫</h1>
   <p class="sub">技能檢定中心公告的職安乙級學科測試參考資料，共 <b>${all.length}</b> 題（${M.apply}）。答案以官方公告為準；官方未附解析。</p>
   <div class="row"><button class="btn pri" onclick="bkMockPick()">📝 模擬考<br><small>官方格式 80 題，或自訂題數</small></button><button class="btn" onclick="bkStart('wrong','seq')" ${wrong.length ? '' : 'disabled'}>❌ 錯題本（${wrong.length}）</button></div>
   <div class="row"><button class="btn" style="border-color:#7a3cd6" onclick="srsStart()" ${srsDue().length ? '' : 'disabled'}>📌 今日該複習（${srsDue().length}）${isPro() ? '' : '<br><small>免費每天 ' + SRS_FREE + ' 題</small>'}</button><button class="btn ghost" onclick="bkPdf()" ${wrong.length ? '' : 'disabled'}>🖨 錯題本 PDF${isPro() ? '' : ' 🔒'}</button></div>
-  <div class="row"><button class="btn" onclick="bkStart('new','seq')">🆕 116 年新增題（${nNew}）</button><button class="btn" onclick="bkStart('all','rand')">🎲 全部隨機 20</button></div>
+  <div class="row"><button class="btn" onclick="bkStart('new','seq')">🆕 116 年新增題（${nNew}）</button><button class="btn" onclick="bkStart('all','rand')">🎲 全部隨機 20</button>${nMulti ? `<button class="btn" onclick="bkStart('all','multi')">☑️ 只做複選（${nMulti}）</button>` : ''}</div>
   ${typeof bankPlus === 'function' ? bankPlus(all, st) : ''}
   <div class="row"><input id="bkkw" placeholder="🔍 關鍵字找題，例如：護欄、缺氧" style="flex:1;min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit" onkeydown="if(event.key==='Enter')bkSearch()"><button class="btn" onclick="bkSearch()">搜尋</button></div>
   <h2>依工作項目練習</h2>${BK_SEC_ORDER.map(row).join('')}
@@ -3221,6 +3221,7 @@ function bkStart(k, how) {
   else if (k === 'all') title = '🎲 全部隨機';
   else { L = L.filter(q => q.sec === k); title = window.BANK116.meta.sec[k]; }
   if (how === 'most') { L = L.slice().sort((a, b) => (st[b.id][0] - st[b.id][1]) - (st[a.id][0] - st[a.id][1])); title = '❌ 我的錯題（最常錯的優先）'; }
+  if (how === 'multi') { L = L.filter(q => q.multi); title = (title || '') + '・只做複選'; }   // 2026-12-24 學員：複選要全對才給分，想單獨練
   else if (how === 'rand') L = shuffle(L.slice()).slice(0, 20);
   else if (!['wrong', 'new', 'unseen', 'fav', 'note'].includes(k)) { const first = L.findIndex(q => !st[q.id]); if (first > 0 && confirm(`從第 ${first + 1} 題（還沒做過的第一題）繼續？\n按「取消」從第 1 題開始。`)) L = L.slice(first).concat(L.slice(0, first)); }
   if (!L.length) { alert('目前沒有符合的題目'); return; }
