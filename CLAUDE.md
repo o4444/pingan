@@ -7,5 +7,10 @@
 3. 贊助連結（portaly.cc）要記錄點擊：事件路徑 `sponsor` + `location.pathname`。
 4. 把工具加進 `dash/index.html` 的 `TOOLS` 清單（key＝資料夾名稱）。
 
+## 改到共用 JS（cmap.js、sync.js、track.js、fb.js、plan.js、tts.js、pack.js）
+跑 `python3 -B tools/bump.py`：用檔案內容雜湊當版本號補到所有頁面，順便換掉 Service Worker 的快取名。
+沒有版本號的話，手機和已加到主畫面的 PWA 會一直用舊檔（職涯地圖加了新站卻看不到，就是這個原因）。
+`tools/tutor/build.py` 跑完會自動補，手動改舊站的 index.html 才需要自己跑。
+
 ## 儀表板
 - https://o4444.github.io/pingan/dash/ ：流量（GoatCounter 公開計數）、使用漏斗、流量來源、技師 AI 用量（Worker `/usage?format=json`）。

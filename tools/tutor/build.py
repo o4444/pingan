@@ -404,4 +404,14 @@ def main():
         open(os.path.join(d, 'sw.js'), 'w', encoding='utf-8').write(f"/* 陪考小家教｜{s['name']} 離線備援 */\nconst SITE = '{s['key']}';\nimportScripts('../tutor/sw-base.js');\n")
         print('ok', s['key'])
 
-if __name__ == '__main__': main()
+def bump():
+    # 產生出來的頁面沒有共用 JS 的版本號，手機會繼續用舊的 cmap.js、sync.js，
+    # 所以每次 build 完就把版本號補回去（tools/bump.py 用檔案內容雜湊，沒改就不會變）
+    import subprocess, sys
+    b = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'bump.py')
+    if os.path.exists(b):
+        try: subprocess.run([sys.executable, '-B', b], check=False)
+        except Exception as e: print('版本號沒補成功，記得自己跑一次 tools/bump.py：', e)
+
+if __name__ == '__main__':
+    main(); bump()
