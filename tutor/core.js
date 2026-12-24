@@ -254,8 +254,10 @@
   function pwa() {
     ev('pwa-install', '加到主畫面'); if (PWA) { PWA.prompt(); PWA = null; return; }
     const ua = navigator.userAgent;
-    if (/Line\/|FBAN|FBAV|Instagram/.test(ua)) return alert('LINE、FB 裡面開的頁面不能加到主畫面。請先按右上角選單，用 Safari 或 Chrome 開啟，再按一次。');
-    alert(/iphone|ipad|ipod/i.test(ua) ? '用 Safari 開這一頁 → 按「分享」→「加入主畫面」，就會像 App 一樣出現在桌面。' : '按瀏覽器右上角「⋮」→「加到主畫面」或「安裝應用程式」，就會像 App 一樣出現在桌面。');
+    // 講不清楚的就給圖解（2026-12-24）
+    const go = () => { ev('pwa-help', '看加到主畫面圖解'); location.href = '../addhome.html'; };
+    if (/Line\/|FBAN|FBAV|Instagram/.test(ua)) return confirm('LINE、FB 裡面開的頁面不能加到主畫面。請先按右上角選單，用 Safari 或 Chrome 開啟，再按一次。\n\n要看圖解步驟嗎？') && go();
+    confirm((/iphone|ipad|ipod/i.test(ua) ? '用 Safari 開這一頁 → 按「分享」→「加入主畫面」，就會像 App 一樣出現在桌面。' : '按瀏覽器右上角「⋮」→「加到主畫面」或「安裝應用程式」，就會像 App 一樣出現在桌面。') + '\n\n要看圖解步驟嗎？') && go();
   }
   function remind() {
     const t = prompt('每天幾點提醒你練習？（24 小時制，例如 21:30）', '21:30'); if (!t) return;

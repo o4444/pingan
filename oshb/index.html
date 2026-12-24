@@ -318,6 +318,11 @@ body.exam .bkgrid[open] div{display:grid;grid-template-columns:repeat(10,1fr);ga
 .dvbig .btn{flex:1;min-height:64px;font-size:19px;font-weight:700}
 @media(max-width:380px){.dvbig .btn{min-height:58px;font-size:17px}}
 
+/* 行車模式：選項可以直接按（語音聽不清楚時用）*/
+.dvbox .opt.dvhit{cursor:pointer;min-height:56px;display:flex;align-items:center;gap:10px}
+.dvbox .opt.dvhit:active{transform:scale(.98)}
+.dvbox .opt.sel{outline:3px solid var(--hi,#7fd6a8);outline-offset:1px}
+
 </style>
 </head>
 <body>
@@ -2104,7 +2109,8 @@ function pwaInstall() {
   gcEv('pwa-install', '加到主畫面');
   if (PWA_EVT) { PWA_EVT.prompt(); PWA_EVT = null; return; }
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  alert(ios ? '用 Safari 開這一頁 → 按下方「分享」→「加入主畫面」，就會像 App 一樣出現在桌面。' : '按瀏覽器右上角「⋮」→「加到主畫面」或「安裝應用程式」，就會像 App 一樣出現在桌面。');
+  // 講不清楚的就給圖解（2026-12-24）
+  if (confirm((ios ? '用 Safari 開這一頁 → 按下方「分享」→「加入主畫面」，就會像 App 一樣出現在桌面。' : '按瀏覽器右上角「⋮」→「加到主畫面」或「安裝應用程式」，就會像 App 一樣出現在桌面。') + '\n\n要看圖解步驟嗎？')) { gcEv('pwa-help', '看加到主畫面圖解'); location.href = '../addhome.html'; }
 }
 function remindIcs() {
   const t = prompt('每天幾點提醒你練習？（24 小時制，例如 21:30）', '21:30'); if (!t) return;
@@ -2852,7 +2858,9 @@ function dvHear(ms) {
   return new Promise(ok => {
     if (!DV || DV.stop || !VSR) return ok('');
     const id = DV.id, t0 = Date.now(); let txt = '', done = false, heard = false, to = 0, dl = 0, r = null;
-    const end = () => { if (done) return; done = true; clearTimeout(to); clearTimeout(dl); if (r) { r.onresult = r.onend = r.onerror = null; try { r.abort(); } catch (e) { } } if (DV) DV.rec = null; ok(txt.trim()); };
+    const end = () => { if (done) return; done = true; clearTimeout(to); clearTimeout(dl); if (r) { r.onresult = r.onend = r.onerror = null; try { r.abort(); } catch (e) { } } if (DV) { DV.rec = null; DV.tap = null; } ok(txt.trim()); };
+    // 🫰 按鈕作答（2026-12-24 學員：語音講好幾次還是判錯，要能用按的）
+    if (DV) DV.tap = (j) => { const a = $('#dvans'); if (a) a.textContent = '🫰 ' + DV_N[j]; txt = DV_N[j]; end(); };
     const go = () => {
       if (done) return; if (!DV || DV.stop || DV.id !== id) return end();
       r = new VSR(); r.lang = 'zh-TW'; r.continuous = false; r.interimResults = true;
@@ -3028,7 +3036,7 @@ function driveHome() {
   <p style="font-size:14px;color:var(--mute)">每題約 20～35 秒。${isPro() ? '已解鎖：不限次數。' : `免費版每天 ${DV_FREE} 題（約 20 分鐘），今天還剩 <b>${left}</b> 題；贊助後不限次數。`}${VSR ? '' : '<br>⚠️ 這個瀏覽器不支援語音辨識，會自動用「只聽不答」。建議用 Chrome（Android）或 Safari（iPhone）。'}</p>
   <div class="row"><button class="btn pri" onclick="driveStart()" ${left ? '' : 'disabled'}>▶ 開始</button><button class="btn" onclick="dvTest()">🔊 測試聲音</button>${left ? '' : '<button class="btn yel" onclick="unlockView(\'今天的行車模式免費題數用完了。贊助解鎖後行車模式與法規圖解都不限次數。\')">今天額度用完：贊助解鎖</button>'}</div>
   <p id="dvtest" style="font-size:14px"></p><div class="row"><button class="btn" onclick="stuReport('drive')">📊 本週學習報告</button></div>
-  <p style="font-size:13px;color:var(--mute)">語音指令：「再念一次」（重聽題目）「等一下」（多給時間想）「不知道」「結束練習」。車用藍牙建議設為媒體音訊；第一次使用請允許麥克風。</p></div>` + foot();
+  <p style="font-size:13px;color:var(--mute)">聽不清楚、講了幾次還是被聽錯？<b>直接按畫面上的選項就算作答</b>，兩種都能用。<br>語音指令：「再念一次」（重聽題目）「等一下」（多給時間想）「不知道」「結束練習」。車用藍牙建議設為媒體音訊；第一次使用請允許麥克風。</p></div>` + foot();
   if (window.PinganTTS && !PinganTTS.ok) PinganTTS.none('#dvtest');
   window.scrollTo(0, 0); gcEv('drive-open', '乙級行車模式頁');
 }
@@ -3086,7 +3094,7 @@ async function dvAsk(it, id) {
   const opts = it.kind === 'mc' ? it.opts.map((o, j) => `${DV_N[j]}、${dvStrip(o)}。`).join('') : '';
   $('#dvno').textContent = `第 ${DV.i + 1} 題`; $('#dvsc').textContent = DV.n ? `答對 ${DV.ok} / ${DV.n}` : (isPro() ? '' : `今天剩 ${dvLeft()} 題`);
   $('#dvq').textContent = dvStrip(it.q); $('#dvans').textContent = ''; $('#dvex').innerHTML = '';
-  $('#dvopt').innerHTML = it.kind === 'mc' ? `<div class="opts">${it.opts.map((o, j) => `<div class="opt" data-i="${j}"><span class="k">${DV_N[j]}</span><span>${o}</span></div>`).join('')}</div>` : '';
+  $('#dvopt').innerHTML = it.kind === 'mc' ? `<div class="opts">${it.opts.map((o, j) => `<div class="opt dvhit" data-i="${j}" role="button" tabindex="0" onclick="dvTap(${j})"><span class="k">${DV_N[j]}</span><span>${o}</span></div>`).join('')}</div>` : '';
   if (it.kind === 'calc') { dvUi('🔊 念口訣'); $('#dvex').innerHTML = `<div class="formula">${esc0(it.expr)}</div><p><b>口訣：</b>${it.a}</p>`; await dvSay(`${it.q}。口訣：${it.a}`); return; }
   let tries = 0, said = false;
   for (; ;) {
@@ -3121,6 +3129,12 @@ function esc0(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
    dvLoop 每題結束會 DV.i++，所以先把 i 退回去，再用 dvSkip 中斷目前這題。 */
 function dvAgain() { if (!DV) return; DV.noCount = true; DV.i = Math.max(0, DV.i - 1); if (typeof dvGc === 'function') dvGc('drive-again', '再聽一次'); if (typeof dvUi === 'function') dvUi('🔁 再聽一次'); dvSkip(); }
 function dvBack() { if (!DV) return; if (DV.i <= 0) { if (typeof dvUi === 'function') dvUi('已經是第一題'); return dvAgain(); } DV.noCount = true; DV.i = Math.max(0, DV.i - 2); if (typeof dvGc === 'function') dvGc('drive-back', '回上一題'); if (typeof dvUi === 'function') dvUi('◀ 上一題'); dvSkip(); }
+function dvTap(j) {
+  if (!DV || !DV.tap) return;            // 還沒開始聽、或答案已經揭曉，就不理會
+  const el = document.querySelector(`#dvopt .opt[data-i="${j}"]`); if (el) el.classList.add('sel');
+  if (typeof dvGc === 'function') dvGc('drive-tap', '行車模式用按的作答');
+  DV.tap(j);
+}
 function dvSkip() { if (!DV) return; DV.skip = true; DV.tk = (DV.tk || 0) + 1; clearTimeout(DV.dog); clearTimeout(DV.chk); try { speechSynthesis.cancel(); } catch (e) { } if (DV.rec) DV.rec.end(); if (DV.sayOk) DV.sayOk(); }
 function dvPause() { if (!DV) return; DV.pause = !DV.pause; $('#dvpz').textContent = DV.pause ? '▶ 繼續' : '⏸ 暫停'; if (DV.pause) { dvSkip(); dvUi('⏸ 已暫停'); } }
 function dvStop() { if (!DV) return; DV.stop = true; try { speechSynthesis.cancel(); } catch (e) { } if (DV.rec) DV.rec.end(); try { DV.lock && DV.lock.release(); } catch (e) { } const tu = $('#tutor'); if (tu) tu.style.display = ''; }
@@ -3698,7 +3712,7 @@ if (/^#unlock/.test(location.hash)) { const uh = location.hash.split('-'); gcEv(
 </script>
 <script src="../fb.js?v=cf4f72" defer></script>
 <script src="../track.js?v=b69b28" defer></script>
-<script src="../cmap.js?v=05d271" defer></script>
+<script src="../cmap.js?v=f06e51" defer></script>
 <script src="../sync.js?v=64aa9d" defer></script>
 <script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });</script>
 </body>
