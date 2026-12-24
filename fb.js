@@ -69,7 +69,7 @@
     };
   }
   // ====== 回報處理後通知：記住自己送出的回報，下次打開任何小家教時查狀態，已處理就在畫面上方告訴他 ======
-  const NAMES = { oshb: '職安乙級', ja: '甲安甲衛', pe: '技師', netzero: '淨零碳', wem: '作業環境監測', env: '空水廢毒', esb: '就服乙級', bcm: '建築工程管理', ccm: '營造工程管理', idm: '室內裝修乙級', smr: '工地主任', qcc: '品管土木', qcm: '品管機電', fse: '消防設備士', fsp: '消防設備師', fpm: '防火管理人', isoh: 'ISO 45001', isoe: 'ISO 14001' };
+  const NAMES = { oshb: '職安乙級', ja: '甲安甲衛', pe: '技師', netzero: '淨零碳', wem: '作業環境監測', env: '空水廢毒', esb: '就服乙級', bcm: '建築工程管理', ccm: '營造工程管理', idm: '室內裝修乙級', smr: '工地主任', qcc: '品管土木', qcm: '品管機電', fse: '消防設備士', fsp: '消防設備師', fpm: '防火管理人', isoh: 'ISO 45001', isoe: 'ISO 14001', gov: '公職國營' };
   const MINE = 'pingan-fb-mine';
   function loadMine() { try { return JSON.parse(localStorage.getItem(MINE)) || []; } catch (e) { return []; } }
   function saveMine(x) {

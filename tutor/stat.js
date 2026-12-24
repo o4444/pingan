@@ -49,7 +49,8 @@ window.TTStat = (function () {
     L.forEach((x) => { const y = b[x.id]; if (y) { n += y[0]; c += y[1]; } });
     return add(s, old(e.n - n, e.c - c, OLD, Math.max(0, 1 - s.d / OLD)));
   }
-  const unitStat = (u) => UNITS[u].gens.reduce((a, g) => add(a, isCalc(g) ? genStat(g) : conStat(g)), { r: 0, d: 0 });
+  // 站台的配分表可能列到沒建單元的代號（例如借用別站官方題庫），當成還沒練，不要讓整個統計壞掉
+  const unitStat = (u) => (UNITS[u] ? UNITS[u].gens : []).reduce((a, g) => add(a, isCalc(g) ? genStat(g) : conStat(g)), { r: 0, d: 0 });
   /** 顏色與文字：做滿 5 題看實際答對率，不到 5 題用保守估計，避免答對 1 題就變綠燈 */
   function level(s) {
     if (s.d < 0.5) return { c: 'na', t: zh() ? '還沒練' : '–' };

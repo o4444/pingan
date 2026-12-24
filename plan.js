@@ -15,8 +15,8 @@
   };
   const AT = Date.parse('2026-12-25T00:00:00+08:00');
   const NAME = { all: '全包（全部小家教＋實作包）', oshb: '職安乙級（乙員）', ja: '甲安・甲衛', pe: '工安／職衛技師', wem: '作業環境監測乙級', esb: '就業服務乙級', env: '空水廢毒（環保專責）', netzero: '淨零碳規劃管理師',
-    bcm: '建築工程管理（甲乙）', ccm: '營造工程管理（甲乙）', idm: '室內裝修工程管理乙級', smr: '營造業工地主任', qcc: '品管人員（土木）', qcm: '品管人員（機電）', fse: '消防設備士', fsp: '消防設備師', fpm: '防火管理人', isoh: 'ISO 45001 稽核員', isoe: 'ISO 14001 稽核員' };
-  const SINGLE = ['oshb', 'ja', 'pe', 'wem', 'esb', 'env', 'netzero', 'bcm', 'ccm', 'idm', 'smr', 'qcc', 'qcm', 'fse', 'fsp', 'fpm', 'isoh', 'isoe']; // 新增小家教：這裡、NAME、hazard-worker/src/quota.js 的 PLAN_KEYS 都要加
+    bcm: '建築工程管理（甲乙）', ccm: '營造工程管理（甲乙）', idm: '室內裝修工程管理乙級', smr: '營造業工地主任', qcc: '品管人員（土木）', qcm: '品管人員（機電）', fse: '消防設備士', fsp: '消防設備師', fpm: '防火管理人', isoh: 'ISO 45001 稽核員', isoe: 'ISO 14001 稽核員', gov: '公職・國營職安類' };
+  const SINGLE = ['oshb', 'ja', 'pe', 'wem', 'esb', 'env', 'netzero', 'bcm', 'ccm', 'idm', 'smr', 'qcc', 'qcm', 'fse', 'fsp', 'fpm', 'isoh', 'isoe', 'gov']; // 新增小家教：這裡、NAME、hazard-worker/src/quota.js 的 PLAN_KEYS 都要加
   const seg = location.pathname.replace(/index\.html$/, '').split('/').filter(Boolean), HERE = SINGLE.includes(seg[seg.length - 1]) ? seg[seg.length - 1] : '';
   const esc = (s) => String(s == null ? '' : s).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]);
   const day = (t) => new Date(t).toLocaleDateString('zh-TW');
@@ -68,6 +68,7 @@
 <tr><td style="padding:6px;text-align:left"><b>全包</b><br><small>全部小家教＋甲級、技師 AI 批改</small></td><td><b>300</b></td><td><b>749</b></td><td><b>2,990</b><br><small style="color:#c0392b">省 610</small></td></tr></table>
 <p style="font-size:13px;margin:4px 0">單項可選：${SINGLE.map((k) => NAME[k]).join('、')}。工安做什麼免費；實作包（案例工具箱、工法圖解、製程圖解、賈維斯）含在全包。</p>
 <ol style="font-size:14px;margin:6px 0;padding-left:22px"><li>按下方按鈕到 Portaly，選「<b>自訂支持的金額</b>」輸入方案金額（100、249、300、749 或 2,990）；月費可選<b>每月定額</b>自動扣款，3 個月、1 年用<b>單筆</b></li><li>到 Email 打開 Portaly 的<b>感謝信</b></li><li>回到這一頁，在「②」<b>選方案</b>、上傳感謝信截圖，馬上開通</li></ol>
+<p style="font-size:14px;margin:6px 0;padding:8px 10px;border-radius:8px;background:#fff8e1;border:2px solid #f0c040">❓ 付完款不知道下一步？看 <a href="../unlock.html" style="color:#8a5300"><b>贊助後怎麼開通（圖文說明）</b></a>：找感謝信、上傳截圖、換手機怎麼辦。</p>
 <p style="font-size:13px;margin:4px 0;color:#555">到期前再付一次就從到期日往後延；不續就自動回到免費版。12/25 前贊助的創始會員永久不用付。</p>
 <p style="font-size:14px;margin:6px 0">🎁 想要的新功能、題庫或考試，可以寫到<a href="../wish/">許願池</a>，會先做大額贊助會員的願望。</p></div>`;
     },

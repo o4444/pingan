@@ -12,7 +12,7 @@
  * GoatCounter（前面加站別）：share-q、share-q-send／save／link、q-in；exam-open、exam-create、exam-create-board、exam-limit、exam-unlock、exam-share、exam-take、exam-submit、exam-board、exam-result
  */
 window.TTSoc = (function () {
-  const FREE = 1, NUM = 'ABCD', SITES = ['oshb', 'wem', 'esb', 'env', 'netzero', 'bcm', 'ccm', 'idm', 'smr', 'qcc', 'qcm', 'fse', 'fsp', 'fpm', 'isoh', 'isoe'], API = 'https://pingan.mrchenshenhao.workers.dev';
+  const FREE = 1, NUM = 'ABCD', SITES = ['oshb', 'wem', 'esb', 'env', 'netzero', 'bcm', 'ccm', 'idm', 'smr', 'qcc', 'qcm', 'fse', 'fsp', 'fpm', 'isoh', 'isoe', 'gov'], API = 'https://pingan.mrchenshenhao.workers.dev';
   let X = null, C = null, MK = null, TX = null, CSV = null, CARD = null, routed = false, tick = 0;
   const $id = (i) => document.getElementById(i), E = (s) => X.esc(s);
   const app = (h) => { document.getElementById('app').innerHTML = h; scrollTo(0, 0); };
