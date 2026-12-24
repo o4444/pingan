@@ -26,7 +26,19 @@ function conceptQ(k, i) {
     steps: [], check: '', answer: null, opts: c.m ? shuffle(c.m.map(([text, correct, type, why]) => ({ text, correct, type, why }))) : textOptions(c.a, c.d.map(x => ({ text: x[0], type: x[1], why: x[2] }))), card: {} };
 }
 const RECENT = {};
-Object.keys(UNITS).filter(k => UNITS[k].con).forEach(k => { G['c_' + k] = () => { const n = CB[k].length, r = RECENT[k] = RECENT[k] || []; let i = 0; for (let t = 0; t < 40; t++) { i = Math.floor(Math.random() * n); if (!r.includes(i)) break; } r.push(i); if (r.length > Math.min(30, n - 1)) r.shift(); return conceptQ(k, i); }; });
+/* ☑️ 只練複選題（2026-12-24 學員建議）：學科的複選要全對才給分，想單獨練。
+   官方題庫的複選題在題庫裡用 m 標記；開關打開後，抽題只從這些題裡挑。 */
+const MULTI_K = 'pk_multi_' + SITE.key;
+const onlyMulti = () => { try { return localStorage.getItem(MULTI_K) === '1'; } catch (e) { return false; } };
+const multiIdx = {};   // 每個單元的複選題題號，算過就記著
+const unitIdx = (k) => {
+  if (!onlyMulti()) return null;
+  if (!multiIdx[k]) multiIdx[k] = CB[k].map((c, i) => (c.m ? i : -1)).filter((i) => i >= 0);
+  return multiIdx[k].length ? multiIdx[k] : null;   // 這個單元沒有複選題就照舊出題，不要抽到空的
+};
+const unitMultiN = (k) => (CB[k] || []).filter((c) => c.m).length;
+const siteMultiN = () => Object.keys(UNITS).filter((k) => UNITS[k].con).reduce((a, k) => a + unitMultiN(k), 0);
+Object.keys(UNITS).filter(k => UNITS[k].con).forEach(k => { G['c_' + k] = () => { const L = unitIdx(k), n = L ? L.length : CB[k].length, r = RECENT[k] = RECENT[k] || []; let j = 0; for (let t = 0; t < 40; t++) { j = Math.floor(Math.random() * n); if (!r.includes(j)) break; } r.push(j); if (r.length > Math.min(30, n - 1)) r.shift(); return conceptQ(k, L ? L[j] : j); }; });
 function makeQuestion(genKey) { const q = G[genKey](); q.gen = genKey; return q; }
 
 let tGender = (() => { try { return localStorage.getItem('tt_teacher') || 'f'; } catch (e) { return 'f'; } })();
@@ -64,9 +76,19 @@ const ALLGENS = Object.values(UNITS).flatMap(u => u.gens);
 const NOCALC_K = 'pk_nocalc';
 const noCalc = () => { try { return localStorage.getItem(NOCALC_K) === '1'; } catch (e) { return false; } };
 const CONSET = () => { const s = new Set(); Object.values(UNITS).forEach(u => (u.gens || []).forEach(g => { if (u.con || /^c_/.test(g)) s.add(g); })); return s; };
-const genPool = () => { if (!noCalc()) return ALLGENS; const s = CONSET(), r = ALLGENS.filter(g => s.has(g)); return r.length ? r : ALLGENS; };
+const genPool = () => {
+  if (onlyMulti()) { const r = ALLGENS.filter(g => /^c_/.test(g) && unitMultiN(g.slice(2))); if (r.length) return r; }
+  if (!noCalc()) return ALLGENS;
+  const s = CONSET(), r = ALLGENS.filter(g => s.has(g)); return r.length ? r : ALLGENS;
+};
 const calcUnitN = () => { const s = CONSET(); return (ALLGENS.some(g => s.has(g)) && ALLGENS.some(g => !s.has(g))) ? ALLGENS.filter(g => !s.has(g)).length : 0; };
 
+function toggleMulti(el) {
+  try { localStorage.setItem(MULTI_K, el.checked ? '1' : ''); } catch (e) { }
+  try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: SITE.key + '-' + (el.checked ? 'multi-on' : 'multi-off'), title: '只練複選題', event: true }); } catch (e) { }
+  Object.keys(RECENT).forEach(k => delete RECENT[k]);   // 換題池，重新計算最近出過的
+  home();
+}
 function toggleNoCalc(el) {
   try { localStorage.setItem(NOCALC_K, el.checked ? '1' : ''); } catch (e) { }
   try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: SITE.key + '-' + (el.checked ? 'nocalc-on' : 'nocalc-off'), title: '跳過計算題', event: true }); } catch (e) { }
@@ -124,10 +146,11 @@ function home() {
   if (wk.length) h += `<button class="ucard" style="border:2px solid #7a3cd6" onclick="startDrill()"><span class="ic">🎯</span><b>錯題特訓</b><small>${wk.length} 個考點待加強 · 連續答對 2 次才算精熟</small></button>`;
   h += mkResumeCard();
   h += essayCard(); if (SITE.extra) h += `<a class="ucard" href="${SITE.extra[0]}" style="text-decoration:none;border:2px solid var(--hi)"><span class="ic">${SITE.extra[1]}</span><b>${SITE.extra[2]}</b><small>${SITE.extra[3]}</small></a>`;
+  if (siteMultiN()) h += `<label class="nocalc"><input type="checkbox" ${onlyMulti() ? 'checked' : ''} onchange="toggleMulti(this)"><span>☑️ 只練複選題（官方題庫 ${siteMultiN()} 題，練習與模擬考都只出複選）</span></label>`;
   if (calcUnitN()) h += `<label class="nocalc"><input type="checkbox" ${noCalc() ? 'checked' : ''} onchange="toggleNoCalc(this)"><span>🚫 跳過計算題，只練觀念與法規（綜合隨機、模擬考都會跳過）</span></label>`;
-  h += foldCards(Object.entries(UNITS).filter(([k, u]) => !(noCalc() && !u.con)), ([k]) => k, ([k, u]) => {
+  h += foldCards(Object.entries(UNITS).filter(([k, u]) => (onlyMulti() ? u.con && unitMultiN(k) : !(noCalc() && !u.con))), ([k]) => k, ([k, u]) => {
     const p = pct(S.units[k]);
-    return `<button class="ucard" onclick="startUnit('${k}')"><span class="ic">${u.icon}</span><b>${u.name}</b><small>${u.con ? u.con + ' 題' : u.gens.length + ' 種計算題'}${p !== null ? ` · 正確率 ${p}%（${S.units[k].n} 題）` : ' · 尚未練習'}</small><div class="bar"><i style="width:${p || 0}%"></i></div></button>`;
+    return `<button class="ucard" onclick="startUnit('${k}')"><span class="ic">${u.icon}</span><b>${u.name}</b><small>${u.con ? (onlyMulti() ? unitMultiN(k) + ' 題複選' : u.con + ' 題') : u.gens.length + ' 種計算題'}${p !== null ? ` · 正確率 ${p}%（${S.units[k].n} 題）` : ' · 尚未練習'}</small><div class="bar"><i style="width:${p || 0}%"></i></div></button>`;
   });
   h += `<button class="ucard yel" onclick="startUnit('all')"><span class="ic">🎲</span><b>綜合隨機</b><small>所有考點混著出</small></button>
   <button class="ucard dark" onclick="startMock()"><span class="ic">📝</span><b>模擬考</b><small>快速 10 題，或完整 ${SITE.mock.n} 題計時</small></button>${memoN() ? `<button class="ucard" onclick="go('tools')"><span class="ic">📏</span><b>數字速記表</b><small>${memoN()} 個必背數字，考前一次看完</small></button>` : ''}
@@ -253,6 +276,14 @@ function card(q, o) {
 // ---------- 模擬考 ----------
 const mmss = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 function mockList(n) { // 依配題比例分配題數（最大餘數法），觀念題不重複
+  if (onlyMulti()) {   // 只練複選：配題權重那些單元多半沒有複選題，改從有複選題的單元照題數比例抽
+    const us = Object.keys(UNITS).filter(u => UNITS[u].con && unitMultiN(u));
+    if (us.length) {
+      us.forEach(unitIdx);   // 先把每個單元的複選題題號算出來
+      const pool = shuffle(us.flatMap(u => multiIdx[u].map(i => ({ u, i }))));
+      return pool.slice(0, n).map(({ u, i }) => { const q = conceptQ(u, i); q.gen = 'c_' + u; return q; });
+    }
+  }
   const w = Object.entries(SITE.mock.w).filter(([u]) => UNITS[u] && !(noCalc() && !UNITS[u].con)), sum = w.reduce((a, x) => a + x[1], 0);
   const c = w.map(([u, v]) => ({ u, x: v / sum * n })); c.forEach(o => { o.n = Math.floor(o.x); }); let left = n - c.reduce((a, o) => a + o.n, 0);
   c.slice().sort((a, b) => (b.x - b.n) - (a.x - a.n)).forEach(o => { if (left > 0) { o.n++; left--; } });
@@ -268,6 +299,7 @@ function startMock(n) {
     $('#app').innerHTML = mkResumeCard() + `<div class="panel"><h1 style="margin-top:0">📝 模擬考</h1><p class="sub">作答中不會顯示對錯，可以回上一題；交卷才公布成績與解析。免費，不限次數。</p>
     <div class="grid"><button class="ucard yel" onclick="startMock(10)"><span class="ic">⚡</span><b>快速 10 題</b><small>約 8 分鐘，隨時測一下</small></button><button class="ucard dark" onclick="startMock(${M.n})"><span class="ic">📝</span><b>完整 ${M.n} 題</b><small>限時 ${M.min} 分鐘，${M.pass} 分及格</small></button></div>
     ${lvs().length ? `<h2 style="margin:18px 0 6px">🏛️ 照考試格式：學科 80 題</h2><p style="font-size:14px;color:var(--mute);margin:0 0 8px">全部出官方題庫：單選 60 題（含共同科目 16 題）各 1 分、複選 20 題各 2 分，限時 100 分鐘，60 分及格。各工作項目的題數照題庫比例分配。</p><div class="grid">${lvs().map(v => `<button class="ucard dark" onclick="startMock80('${v}')"><span class="ic">🏛️</span><b>${v}學科模擬考</b><small>單選 60＋複選 20，限時 100 分鐘</small></button>`).join('')}</div>` : ''}
+    ${lvs().length && lvs().some(v => Object.keys(LV).some(k => LV[k] === v && CB[k].some(c => c.m))) ? `<h2 style="margin:18px 0 6px">☑️ 只考複選題</h2><p style="font-size:14px;color:var(--mute);margin:0 0 8px">複選要全對才給分，最容易失分。抽 20 題官方複選題，不計時。</p><div class="grid">${lvs().filter(v => Object.keys(LV).some(k => LV[k] === v && CB[k].some(c => c.m))).map(v => `<button class="ucard" onclick="startMockMulti('${v}')"><span class="ic">☑️</span><b>${v}複選 20 題</b><small>官方題庫，全對才給分</small></button>`).join('')}</div>` : ''}
     ${PAPERS.length ? `<h2 style="margin:18px 0 6px">📄 官方原卷</h2><p style="font-size:14px;color:var(--mute);margin:0 0 8px">照原卷題號與選項順序作答，不限時、會記錄花了多久。送分、多重答案和一定要看圖的題目已拿掉。</p><div class="grid">${foldCards(PAPERS, p => p[0], ([k, ic, nm]) => `<button class="ucard" onclick="startPaper('${k}')"><span class="ic">${ic}</span><b>${nm}</b><small>${CB[k].length} 題</small></button>`)}</div>` : ''}
     ${SITE.essay ? `<h2 style="margin:18px 0 6px">✍️ 申論題</h2><div class="grid">${essayCard()}</div>` : ''}
     <p style="font-size:14px;color:var(--mute);margin-bottom:0">${M.note}</p></div>` + sponsor() + foot(); window.scrollTo(0, 0); return;
@@ -279,6 +311,14 @@ function startMock80(v) { // 技能檢定學科：官方題庫照工作項目比
   setNav('mock'); drill = null; dvStop(); DV = null; mock = null; clearInterval(startMock._t);
   const list = offDraw(Object.keys(LV).filter(k => LV[k] === v)).map(x => { const q = conceptQ(x.u, x.i); q.gen = 'c_' + x.u; return q; });
   mockRun(list, 100 * 60, v + '學科模擬考'); mock.full = v;
+}
+function startMockMulti(v) { // 只考複選：學科的複選要全對才給分，單獨練一輪（2026-12-24 學員建議）
+  setNav('mock'); drill = null; dvStop(); DV = null; mock = null; clearInterval(startMock._t);
+  const us = Object.keys(LV).filter(k => LV[k] === v);
+  const pool = shuffle(us.flatMap(k => CB[k].map((c, i) => ({ u: k, i, m: !!c.m })).filter(x => x.m)));
+  if (!pool.length) return startMock();
+  const list = pool.slice(0, 20).map(x => { const q = conceptQ(x.u, x.i); q.gen = 'c_' + x.u; return q; });
+  mockRun(list, 0, v + '複選題專練');
 }
 function startPaper(k) { // 整份官方原卷：題號、選項順序都照原卷
   setNav('mock'); drill = null; dvStop(); DV = null; clearInterval(startMock._t); const P = PAPERS.find(x => x[0] === k); if (!P) return startMock();
@@ -355,7 +395,7 @@ function mockEnd() {
   let h = `<h1>${mock.name ? mock.name + '：' : '模擬考成績：'}${pt} 分</h1><p class="sub">${pt >= SITE.mock.pass ? '🎉 達到及格標準！' : `離 ${SITE.mock.pass} 分還差一點，`}答錯的題目點開可以看解析，觀念題錯題已排進「今日該複習」。${F80 ? '計分照考試：單選 60 題各 1 分、複選 20 題各 2 分。' : ''}</p>`;
   h += `<div class="stat"><div><b>${sc}/${N}</b><small>答對題數</small></div><div><b>${mmss(used)}</b><small>作答時間</small></div><div><b>${l.filter(q => q.chosen == null).length}</b><small>沒作答</small></div></div>`;
   h += `<div class="panel"><h2>各單元表現（最弱的在最上面）</h2>${us.map(([u, o]) => `<div class="lrow"><span>${UNITS[u].icon} ${UNITS[u].name}</span><div class="bar"><i style="width:${o.c / o.n * 100}%;background:${o.c / o.n >= .8 ? 'var(--ok)' : o.c / o.n >= .6 ? 'var(--hi)' : 'var(--ng)'}"></i></div><span>${o.c}/${o.n}</span></div>`).join('')}<div class="row"><button class="btn pri" onclick="startUnit('${us[0][0]}')">先補「${UNITS[us[0][0]].name}」</button>${gens.length ? `<button class="btn" onclick="startDrill(${JSON.stringify(gens).replace(/"/g, '&quot;')})">🎯 計算題特訓</button>` : ''}</div></div>`;
-  h += `<div class="panel">${l.map((q, n) => ({ q, n })).sort((a, b) => hit(a.q) - hit(b.q) || a.n - b.n).map(({ q, n }) => { const ok = hit(q); return `<details class="rv"><summary>${ok ? '✔' : q.chosen == null ? '—' : '✘'} 第 ${q.no || n + 1} 題｜${dvStrip(q.stem).slice(0, 34)}…</summary><div style="margin-top:10px"><div class="stem">${q.stem}</div>${q.multi ? MUL : ''}${feedback(q)}</div></details>`; }).join('')}</div>`;
+  h += `<div class="panel">${l.map((q, n) => ({ q, n })).sort((a, b) => hit(a.q) - hit(b.q) || a.n - b.n).map(({ q, n }) => { const ok = hit(q); return `<details class="rv"><summary>${ok ? '✔' : q.chosen == null ? '—' : '✘'} 第 ${q.no || n + 1} 題｜${dvStrip(q.stem).slice(0, 34)}…</summary><div style="margin-top:10px"><div class="stem">${q.stem}</div>${q.multi ? MUL : ''}${feedback(q)}${(window.TT && TT.star) ? `<div class="row">${TT.star(q)}</div>` : ''}</div></details>`; }).join('')}</div>`;
   h += `<div class="row"><button class="btn" onclick="${F80 ? `startMock80('${F80}')` : 'startMock()'}">再考一次</button><button class="btn ghost" onclick="go('rec')">看學習紀錄</button><button class="btn ghost" onclick="go('home')">回首頁</button></div>` + sponsor() + foot();
   $('#app').innerHTML = h; mock = null; window.scrollTo(0, 0);
   say(pt >= SITE.mock.pass ? 'clap' : 'desk', `${pt} 分！最該補的是<b>${UNITS[us[0][0]].name}</b>。`, [['先補這一單元', `startUnit('${us[0][0]}')`]]);
@@ -753,7 +793,8 @@ async function driveStart() {
   try { const D0 = DV; navigator.wakeLock.request('screen').then(l => { if (DV === D0) D0.lock = l; else l.release(); }).catch(() => { }); } catch (e) { }
   const tu = $('#tutor'); if (tu) tu.style.display = 'none';
   $('#app').innerHTML = `<div class="panel dvbox"><div class="badges"><span class="bd lv" id="dvno">開始</span><span class="bd" id="dvsc"></span></div><div class="dvst" id="dvst">🔊 念作答說明</div><div class="stem" id="dvq"></div><div id="dvopt"></div><div class="dvans" id="dvans"></div><div id="dvex"></div>
-  <div class="row"><button class="btn" onclick="dvSkip()">⏭ 下一題</button><button class="btn" onclick="dvPause()" id="dvpz">⏸ 暫停</button><button class="btn ghost" onclick="driveEnd(true)">⏹ 結束</button></div></div>`;
+  <div class="row dvbig"><button class="btn pri" onclick="dvAgain()">🔁 再聽一次</button><button class="btn pri" onclick="dvSkip()">⏭ 下一題</button></div>
+  <div class="row"><button class="btn" onclick="dvBack()">◀ 上一題</button><button class="btn" onclick="dvPause()" id="dvpz">⏸ 暫停</button><button class="btn ghost" onclick="driveEnd(true)">⏹ 結束</button></div></div>`;
   window.scrollTo(0, 0);
   dvGc('drive-start', '行車模式開始 ' + set + '-' + DV.how);
   await dvSay(set === 'calc' ? '計算題口訣，開始。' : DV.how === 'ans' ? '行車模式開始。聽到嗶聲後說答案，選擇題說 A、B、C、D。' : '只聽不答模式開始。');
@@ -769,7 +810,7 @@ async function dvLoop(id) {
     dvDoneAdd(it);
     if (dvOff(id)) return;
     if (DV.pause) continue;
-    DV.i++; dvAddUse(); await dvSleep(500);
+    DV.i++; if (DV.noCount) DV.noCount = false; else dvAddUse(); await dvSleep(500);
   }
 }
 async function dvAsk(it, id) {
@@ -807,6 +848,10 @@ async function dvReveal(it, ok, id) {
   await dvSay((ok ? '答對了。' : ok === false ? '答錯了，答案是' + ans + '。' : '答案是' + ans + '。') + (it.ex ? dvStrip(it.ex) : ''));
 }
 function esc0(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+/* 🔁 再聽一次、◀ 上一題（2026-12-24 學員：騎機車戴手套、風聲大，語音指令不好用，要能用按的）
+   dvLoop 每題結束會 DV.i++，所以先把 i 退回去，再用 dvSkip 中斷目前這題。 */
+function dvAgain() { if (!DV) return; DV.noCount = true; DV.i = Math.max(0, DV.i - 1); dvGc('drive-again', '再聽一次'); dvUi('🔁 再聽一次'); dvSkip(); }
+function dvBack() { if (!DV) return; if (DV.i <= 0) { dvUi('已經是第一題'); return dvAgain(); } DV.noCount = true; DV.i = Math.max(0, DV.i - 2); dvGc('drive-back', '回上一題'); dvUi('◀ 上一題'); dvSkip(); }
 function dvSkip() { if (!DV) return; DV.skip = true; DV.tk = (DV.tk || 0) + 1; clearTimeout(DV.dog); clearTimeout(DV.chk); try { speechSynthesis.cancel(); } catch (e) { } if (DV.rec) DV.rec.end(); if (DV.sayOk) DV.sayOk(); }
 function dvPause() { if (!DV) return; DV.pause = !DV.pause; $('#dvpz').textContent = DV.pause ? '▶ 繼續' : '⏸ 暫停'; if (DV.pause) { dvSkip(); DV.i--; dvUi('⏸ 已暫停'); } }
 function dvStop() { if (!DV) return; DV.stop = true; try { speechSynthesis.cancel(); } catch (e) { } if (DV.rec) DV.rec.end(); try { DV.lock && DV.lock.release(); } catch (e) { } const tu = $('#tutor'); if (tu) tu.style.display = ''; }

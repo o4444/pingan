@@ -95,6 +95,10 @@
 
   function favBtn(id) { const on = !!get('fav', {})[id]; return `<button class="btn ghost ttfav" onclick="TT.fav('${id}',this)" aria-pressed="${on}">${T(on ? 'starOn' : 'star')}</button>`; }
   function fav(id, el) { const f = get('fav', {}); if (f[id]) delete f[id]; else { f[id] = Date.now(); ev('fav', '收藏題目'); } put('fav', f); el.outerHTML = favBtn(id); }
+  /* ⭐ 給外部畫面（模擬考檢討等）用的收藏星：自己從題目算回題庫編號 */
+  function starFor(q) {
+    try { const src = C && C.src && C.src(q), id = (q && q.ttid) || (src && hash(src)); return id && BY[id] ? favBtn(id) : ''; } catch (e) { return ''; }
+  }
   function noteBox(id) { const t = get('note', {})[id] || ''; return `<details class="ttnote" ${t ? 'open' : ''}><summary>${T('note')}</summary><textarea rows="3" maxlength="500" aria-label="${txt(T('note'))}" oninput="TT.note('${id}',this.value)">${esc(t)}</textarea></details>`; }
   function note(id, v) { const n = get('note', {}); if (v.trim()) n[id] = v.slice(0, 500); else delete n[id]; put('note', n); if (!note.ev) { note.ev = 1; ev('note', '寫題目筆記'); } }
 
@@ -298,6 +302,7 @@
   }
   window.TT = {
     init, ev, sleep: () => sleep(), bank: bankHome, start, find, srs, hub, saved, flash, rate, fav, note, move, check, pwa, remind, tryAns,
+    star: starFor,
     one: (id) => open([BY[id]], '⭐ ' + T('fav')),
     recite: (on) => { put('recite', on ? 1 : 0); ev('recite-' + (on ? 'on' : 'off'), '背誦模式切換'); },
     flip: () => { FC.flip = !FC.flip; card(); }, tryNext: () => { tryNew(); tryDraw(); ev('try1-next', '首頁再一題'); },

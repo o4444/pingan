@@ -165,6 +165,11 @@ main{padding-bottom:250px}
 .stublur{filter:blur(5px);pointer-events:none;user-select:none}
 .stulockm{position:absolute;inset:30px 10px auto;background:#fff;border:2px solid #14213d;border-radius:14px;padding:16px;text-align:center;box-shadow:0 8px 30px #0003}
 .logo .brand{font-weight:900;letter-spacing:.5px}
+/* 行車模式主要按鈕：騎車戴手套也按得到 */
+.dvbig{gap:10px}
+.dvbig .btn{flex:1;min-height:64px;font-size:19px;font-weight:700}
+@media(max-width:380px){.dvbig .btn{min-height:58px;font-size:17px}}
+
 </style>
 </head>
 <body>
@@ -174,8 +179,8 @@ main{padding-bottom:250px}
 <!--SERIES-START-->
 <!--SERIES-END-->
 <div class="tutor" id="tutor"><div class="tbub" id="tbub"></div><div class="tcol"><img id="timg" alt="安安老師" title="點我收合／展開"><div class="tsw" role="group" aria-label="選擇老師"><button data-g="f" onclick="setTeacher('f')">女老師</button><button data-g="m" onclick="setTeacher('m')">男老師</button></div></div></div>
-<script src="../plan.js?v=1"></script>
-<script src="../tts.js?v=1"></script>
+<script src="../plan.js?v=a78e04"></script>
+<script src="../tts.js?v=36cf86"></script>
 <script>window.PGT = window.PGT || function (k, d) { return d == null ? "" : d; };</script>
 <link rel="stylesheet" href="../tutor/off.css?v=11">
 <!-- 官方學科題庫（tools/tutor/build.py 產生）＋共同科目；轉換、複選判斷、80 題抽題在 off.js -->
@@ -1294,7 +1299,7 @@ function home() {
   <button class="ucard" style="border:2px solid #0b6e4f" onclick="shukeView()"><span class="ic">🧰</span><b>術科實戰要訣</b><small>${curCert === 'chem' ? '三站：校準採樣＋採樣規劃計算' : '三站：熱環境、穩定性噪音、劑量計'} · 考場重點與扣分地雷</small></button>
   <button class="ucard dark" onclick="startMock()"><span class="ic">📝</span><b>模擬考 10 題</b><small>${CERTS[curCert].full} · 作答完才公布答案</small></button>
   <button class="ucard dark" onclick="startMock80()"><span class="ic">🏛️</span><b>學科模擬考 80 題</b><small>官方題庫、照考試比例：單選 60＋複選 20，限時 100 分鐘</small></button>
-  <button class="ucard" onclick="driveHome()" style="border:2px solid #f5b700"><span class="ic">🚗</span><b>行車模式</b><small>用聽的練觀念題，開口作答・每天免費 40 題</small></button></div>`;
+  <button class="ucard" onclick="driveHome()" style="border:2px solid #f5b700"><span class="ic">🚗</span><b>行車模式</b><small>用聽的練觀念題，開口作答・每天免費 40 題</small></button><button class="ucard" onclick="favHome()"><span class="ic">⭐</span><b>我的收藏${favN() ? "・" + favN() + " 題" : ""}</b><small>自己加進來想重點複習的題目</small></button></div>`;
   const w = weakHtml(); if (w) h += `<div class="panel" style="margin-top:16px"><h2>📌 下次建議複習</h2>${w}</div>`;
   h += toolsHtml() + sponsor() + foot(); $('#app').innerHTML = h; calcRun();
   if (wk.length) { const te = topErr(); say('wave', `歡迎回來！你有 <b>${wk.length}</b> 個考點還沒練熟${te ? `，最常犯的是「${te[0]}」` : ''}。先來錯題特訓吧！`, [['🎯 開始錯題特訓', 'startDrill()']]); }
@@ -1361,6 +1366,51 @@ const ASK_TIPS = {
   3: '多步驟題：把已知條件一條一條列出來，單位要先統一（L→m³、μg→mg、°C→K），分貝記得先轉成能量。',
   4: '綜合題：注意隱藏條件，例如有沒有日曬、低於 80 dBA 不計、脫附效率與空白。'
 };
+/* ⭐ 收藏這題（2026-12-24 學員：有些題目想自己加強複習）
+   這一站的題目是程式即時產生的，沒有固定題號，所以收藏時把題目、
+   正解與解析一起存下來，收藏頁直接看得到，不用再把題目生一次。 */
+const FAV_KEY = 'wem_fav';
+const favHash = (t) => { let h = 0; t = String(t || ''); for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; return h.toString(36); };
+const favGet = () => { try { return JSON.parse(localStorage.getItem(FAV_KEY) || '{}'); } catch (e) { return {}; } };
+const favSave = (o) => { try { localStorage.setItem(FAV_KEY, JSON.stringify(o)); } catch (e) { } };
+const favN = () => Object.keys(favGet()).length;
+const favText = (el) => { try { const d = document.createElement('div'); d.innerHTML = String(el || ''); return (d.textContent || '').trim(); } catch (e) { return String(el || ''); } };
+function favSnap(q) {   // 收藏時留下看得懂的內容：題目、正解、解析
+  const ans = (q.opts || []).filter(o => o.correct).map(o => favText(o.text)).join('、');
+  let ex = q.ex || q.why || '';
+  if (!ex && q.card) { try { ex = Object.values(q.card).filter(Boolean)[0] || ''; } catch (e) { } }
+  if (!ex && q.opts) { const c = q.opts.find(o => o.correct); ex = (c && c.why) || ''; }
+  return { t: Date.now(), q: favText(q.stem), a: ans, ex: favText(ex), u: q.title || '' };
+}
+function favBtnHtml(q) {
+  if (!q || !q.stem) return '';
+  const id = favHash(favText(q.stem)), on = !!favGet()[id];
+  return `<button class="btn ghost favb" onclick="favToggle('${id}', this)" aria-pressed="${on}">${on ? '⭐ 已收藏' : '☆ 收藏這題'}</button>`;
+}
+function favToggle(id, el) {
+  const o = favGet();
+  if (o[id]) delete o[id];
+  else {
+    o[id] = (cur && favHash(favText(cur.stem)) === id) ? favSnap(cur) : { t: Date.now(), q: '' };
+    if (typeof gcEv === 'function') gcEv('fav', '收藏題目');
+  }
+  favSave(o);
+  if (el) { el.textContent = o[id] ? '⭐ 已收藏' : '☆ 收藏這題'; el.setAttribute('aria-pressed', !!o[id]); }
+}
+function favHome() {
+  const o = favGet(), ks = Object.keys(o).sort((a, b) => (o[b].t || 0) - (o[a].t || 0));
+  if (typeof setNav === 'function') setNav('home');
+  if (typeof gcEv === 'function') gcEv('fav-home', '我的收藏');
+  const row = (id, n) => { const x = o[id] || {};
+    return `<details class="rv"><summary>${n + 1}. ${(x.q || '（這題的內容沒存到）').slice(0, 36)}…</summary><div style="margin-top:8px">
+    <div class="stem">${x.q || ''}</div>${x.u ? `<p style="font-size:13px;color:var(--mute);margin:4px 0">${x.u}</p>` : ''}
+    ${x.a ? `<p style="margin:6px 0"><b>答案：</b>${x.a}</p>` : ''}${x.ex ? `<p style="margin:6px 0;font-size:15px">${x.ex}</p>` : ''}
+    <div class="row"><button class="btn ghost" onclick="favToggle('${id}');favHome()">✕ 取消收藏</button></div></div></details>`; };
+  $('#app').innerHTML = `<h1>⭐ 我的收藏</h1><p class="sub">自己加進來的題目，想重點複習的都放這裡；答案和解析都一起存著，沒網路也看得到。</p>
+  ${ks.length ? `<div class="panel">${ks.map(row).join('')}</div>` : '<div class="panel">還沒有收藏的題目。作答後按「☆ 收藏這題」就會加進來。</div>'}
+  <div class="row"><button class="btn ghost" onclick="go('home')">回首頁</button></div>` + (typeof foot === 'function' ? foot() : '');
+  window.scrollTo(0, 0);
+}
 function ask(q) {
   setNav(drill ? '' : 'home'); cur = q; cur.chosen = null; cur.sel = [];
   const extra = (drill ? `<span class="bd dr">${drill.label} ${drill.i + 1}/${drill.queue.length}</span>` : '') + (isVariant && !drill ? '<span class="bd var">變形題</span>' : '');
@@ -1384,7 +1434,7 @@ function answer(i) {
   const st4 = drill
     ? `<div class="panel"><div class="stage" style="margin:0"><h3><span>階段四</span>${o.correct ? '繼續特訓' : '馬上再練一次'}</h3><p style="margin:0 0 6px">${o.correct ? '答對了，下一題繼續。' : '下一題是同一個考點、同一種出法的變形題，只換數字。'}</p><div class="row"><button class="btn yel" onclick="drillNext()">▶ 下一題（${drill.i + 2 > drill.queue.length ? '看結果' : (drill.i + 2) + '/' + drill.queue.length}）</button><button class="btn ghost" onclick="go('home')">結束特訓</button></div></div></div>`
     : `<div class="panel"><div class="stage" style="margin:0"><h3><span>階段四</span>變形題刻意練習</h3><p style="margin:0 0 6px">${cur.off ? '同一個工作項目再考一題，確認是真的懂。' : cur.isCon ? '同一個主題再考一題，確認是真的懂。' : '同一個考點、同一種出法，換一組數據再做一次，確認是真的學會。'}</p><div class="row"><button class="btn yel" onclick="variant()">▶ 來一題變形題</button><button class="btn" onclick="isVariant=false;next()">換一個考點</button>${!o.correct ? `<button class="btn" style="border-color:#7a3cd6;color:#7a3cd6" onclick="startDrillType('${o.type}')">🎯 針對「${o.type}」特訓</button>` : ''}<button class="btn ghost" onclick="go('home')">回首頁</button></div></div></div>`;
-  $('#fb').innerHTML = feedback(cur) + st4;
+  $('#fb').innerHTML = feedback(cur) + st4 + `<div class="row">${favBtnHtml(cur)}</div>`;
   $('#fb').scrollIntoView({ behavior: 'smooth', block: 'start' });
   if (o.correct) say(isVariant ? 'clap' : 'thumb', isVariant ? '變形題也答對了，這個考點越來越穩！' : '答對了！先別急著認定學會，<b>變形題</b>也對才算數。', drill ? [['▶ 下一題', 'drillNext()']] : [['▶ 變形題', 'variant()']]);
   else say('pointup', `這題是「<b>${o.type}</b>」。${o.why}<br>往下看三段式解析和觀念卡。`, drill ? [['▶ 下一題', 'drillNext()']] : [['▶ 變形題', 'variant()'], ['🎯 同類錯誤特訓', `startDrillType('${o.type}')`]]);
@@ -1940,7 +1990,7 @@ async function driveStart() {
   try { const D0 = DV; navigator.wakeLock.request('screen').then(l => { if (DV === D0) D0.lock = l; else l.release(); }).catch(() => { }); } catch (e) { }
   const tu = $('#tutor'); if (tu) tu.style.display = 'none';
   $('#app').innerHTML = `<div class="panel dvbox"><div class="badges"><span class="bd lv" id="dvno">開始</span><span class="bd" id="dvsc"></span></div><div class="dvst" id="dvst">🔊 念作答說明</div><div class="stem" id="dvq"></div><div id="dvopt"></div><div class="dvans" id="dvans"></div><div id="dvex"></div>
-  <div class="row"><button class="btn" onclick="dvSkip()">⏭ 下一題</button><button class="btn" onclick="dvPause()" id="dvpz">⏸ 暫停</button><button class="btn ghost" onclick="driveEnd(true)">⏹ 結束</button></div></div>`;
+  <div class="row dvbig"><button class="btn pri" onclick="dvAgain()">🔁 再聽一次</button><button class="btn pri" onclick="dvSkip()">⏭ 下一題</button></div><div class="row"><button class="btn" onclick="dvBack()">◀ 上一題</button><button class="btn" onclick="dvPause()" id="dvpz">⏸ 暫停</button><button class="btn ghost" onclick="driveEnd(true)">⏹ 結束</button></div></div>`;
   window.scrollTo(0, 0);
   dvGc('drive-start', '行車模式開始 ' + set + '-' + DV.how);
   await dvSay(set === 'calc' ? '計算題口訣，開始。' : DV.how === 'ans' ? '行車模式開始。聽到嗶聲後說答案，選擇題說 A、B、C、D。' : '只聽不答模式開始。');
@@ -1955,7 +2005,7 @@ async function dvLoop(id) {
     const it = DV.list[DV.i]; DV.skip = false; it.pick = null; await dvAsk(it, id);
     if (dvOff(id)) return;
     if (DV.pause) continue;
-    DV.i++; dvAddUse(); await dvSleep(500);
+    DV.i++; if (DV.noCount) DV.noCount = false; else dvAddUse(); await dvSleep(500);
   }
 }
 async function dvAsk(it, id) {
@@ -1993,6 +2043,10 @@ async function dvReveal(it, ok, id) {
   await dvSay((ok ? '答對了。' : ok === false ? '答錯了，答案是' + ans + '。' : '答案是' + ans + '。') + (it.ex ? dvStrip(it.ex) : ''));
 }
 function esc0(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+/* 🔁 再聽一次、◀ 上一題（2026-12-24 學員：騎機車戴手套、風聲大，語音指令不好用，要能用按的）
+   dvLoop 每題結束會 DV.i++，所以先把 i 退回去，再用 dvSkip 中斷目前這題。 */
+function dvAgain() { if (!DV) return; DV.noCount = true; DV.i = Math.max(0, DV.i - 1); if (typeof dvGc === 'function') dvGc('drive-again', '再聽一次'); if (typeof dvUi === 'function') dvUi('🔁 再聽一次'); dvSkip(); }
+function dvBack() { if (!DV) return; if (DV.i <= 0) { if (typeof dvUi === 'function') dvUi('已經是第一題'); return dvAgain(); } DV.noCount = true; DV.i = Math.max(0, DV.i - 2); if (typeof dvGc === 'function') dvGc('drive-back', '回上一題'); if (typeof dvUi === 'function') dvUi('◀ 上一題'); dvSkip(); }
 function dvSkip() { if (!DV) return; DV.skip = true; DV.tk = (DV.tk || 0) + 1; clearTimeout(DV.dog); clearTimeout(DV.chk); try { speechSynthesis.cancel(); } catch (e) { } if (DV.rec) DV.rec.end(); if (DV.sayOk) DV.sayOk(); }
 function dvPause() { if (!DV) return; DV.pause = !DV.pause; $('#dvpz').textContent = DV.pause ? '▶ 繼續' : '⏸ 暫停'; if (DV.pause) { dvSkip(); DV.i--; dvUi('⏸ 已暫停'); } }
 function dvStop() { if (!DV) return; DV.stop = true; try { speechSynthesis.cancel(); } catch (e) { } if (DV.rec) DV.rec.end(); try { DV.lock && DV.lock.release(); } catch (e) { } const tu = $('#tutor'); if (tu) tu.style.display = ''; }
@@ -2092,9 +2146,9 @@ TT.init({
 <script>/* pingan-gc-fb：統計粉專卡片點擊 */
 (function(){try{var c=document.getElementById("pinganFbCard");if(!c)return;c.addEventListener("click",function(e){if(!e.target.closest("a"))return;try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:"fb-card"+location.pathname,title:"粉專卡片點擊",event:true})}catch(x){}})}catch(e){}})();
 </script>
-<script src="../fb.js" defer></script>
-<script src="../track.js" defer></script>
-<script src="../cmap.js" defer></script>
-<script src="../sync.js" defer></script>
+<script src="../fb.js?v=cf4f72" defer></script>
+<script src="../track.js?v=b69b28" defer></script>
+<script src="../cmap.js?v=05d271" defer></script>
+<script src="../sync.js?v=64aa9d" defer></script>
 </body>
 </html>

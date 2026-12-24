@@ -6,7 +6,7 @@
 """
 import glob, json, os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-V = 15  # tutor/ 下新檔案的版本號，改了 site.js／lib.js／pool 就加 1
+V = 16  # tutor/ 下新檔案的版本號，改了 site.js／lib.js／pool 就加 1
 BUILD = dict(ink='#4a2c12', hi='#ffb020', hi2='#fff4dc'); QC = dict(ink='#1f3a5f', hi='#6cc5ff', hi2='#e6f5ff')
 FIRE = dict(ink='#5c1414', hi='#ff9a6c', hi2='#fff0ea'); AUDIT = dict(ink='#2b2a5a', hi='#b9a7ff', hi2='#f1edff'); GOV = dict(ink='#0f4a45', hi='#7ddccb', hi2='#e6f7f4')
 PMG = dict(ink='#2c3e70', hi='#8fb0ff', hi2='#eaf0ff')
@@ -404,4 +404,14 @@ def main():
         open(os.path.join(d, 'sw.js'), 'w', encoding='utf-8').write(f"/* 陪考小家教｜{s['name']} 離線備援 */\nconst SITE = '{s['key']}';\nimportScripts('../tutor/sw-base.js');\n")
         print('ok', s['key'])
 
-if __name__ == '__main__': main()
+def bump():
+    # 產生出來的頁面沒有共用 JS 的版本號，手機會繼續用舊的 cmap.js、sync.js，
+    # 所以每次 build 完就把版本號補回去（tools/bump.py 用檔案內容雜湊，沒改就不會變）
+    import subprocess, sys
+    b = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'bump.py')
+    if os.path.exists(b):
+        try: subprocess.run([sys.executable, '-B', b], check=False)
+        except Exception as e: print('版本號沒補成功，記得自己跑一次 tools/bump.py：', e)
+
+if __name__ == '__main__':
+    main(); bump()
