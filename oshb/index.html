@@ -2183,7 +2183,7 @@ let FC = null;
 function fcLv() { try { return JSON.parse(localStorage.getItem('oshb_fc') || '{}'); } catch (e) { return {}; } }
 /* 🃏 閃卡進度（2026-12-24 學員：做幾題跳出去再進來又從頭來一遍）
    只存卡片編號與翻到第幾張，重進接著翻；一輪翻完就清掉。 */
-const FC_LEVEL = 3;   // 同一張「記住了」累積這麼多次才算熟記
+const FC_LEVEL = 1;   // 按一次「記住了」就算熟記：使用者說了算（2026-12-24 回報）
 const fcRunGet = () => { try { return JSON.parse(localStorage.getItem('oshb_fcrun') || 'null'); } catch (e) { return null; } };
 const fcRunSave = () => { try { if (FC && FC.L) localStorage.setItem('oshb_fcrun', JSON.stringify({ ts: Date.now(), i: FC.i, ok: FC.ok, ks: FC.L.map(x => x.m.k) })); } catch (e) { } };
 const fcRunClear = () => { try { localStorage.removeItem('oshb_fcrun'); } catch (e) { } };
@@ -2201,10 +2201,10 @@ function fcHome(resume) {
 function fcShow() {
   const x = FC.L[FC.i]; if (!x) { $('#app').innerHTML = `<div class="panel" style="text-align:center"><h2>🃏 這一輪 ${FC.L.length} 張翻完了</h2><p>熟的 ${FC.ok} 張，其餘下一輪會優先出現。</p><div class="row"><button class="btn pri" onclick="fcHome()">再來一輪</button><button class="btn" onclick="go('home')">回首頁</button></div></div>`; return; }
   const m = x.m, lv = fcLv(), mast = Object.values(lv).filter(v => v >= FC_LEVEL).length, doing = Object.values(lv).filter(v => v > 0 && v < FC_LEVEL).length;
-  $('#app').innerHTML = `<div class="prog"><i style="width:${Math.round(FC.i / FC.L.length * 100)}%"></i></div><p class="sub" style="margin:6px 0">🃏 口訣閃卡 ${FC.i + 1}/${FC.L.length}・已熟記 ${mast}/${MEMO.length} 張${doing ? `、記過 ${doing} 張` : ''}・點卡片翻面</p>
+  $('#app').innerHTML = `<div class="prog"><i style="width:${Math.round(FC.i / FC.L.length * 100)}%"></i></div><p class="sub" style="margin:6px 0">🃏 口訣閃卡 ${FC.i + 1}/${FC.L.length}・已熟記 ${mast}/${MEMO.length} 張・點卡片翻面</p>
   <div id="fcc" class="panel" onclick="fcFlip()" style="min-height:260px;display:flex;flex-direction:column;justify-content:center;text-align:center;cursor:pointer;border:3px solid ${FC.flip ? '#1e9e54' : '#14213d'}">
   ${FC.flip ? `<div style="font-size:30px;font-weight:900;color:#1e9e54">${m.a}</div><div style="font-size:14px;margin-top:10px">${m.ex}</div><div style="font-size:12px;color:var(--mut);margin-top:8px">${m.src}</div>` : `<div style="font-size:20px;font-weight:700;line-height:1.6">${m.q}</div><div style="font-size:13px;color:var(--mut);margin-top:12px">想一下答案，再點一下翻面</div>`}</div>
-  ${FC.flip ? `<p class="sub" style="margin:8px 0 2px">這張：${(() => { const n = lv[x.m.k] || 0, d = '●'.repeat(Math.min(n, FC_LEVEL)) + '○'.repeat(Math.max(0, FC_LEVEL - n)); return n >= FC_LEVEL ? `${d} 已熟記` : `${d} 再按 ${FC_LEVEL - n} 次「記住了」就算熟記`; })()}</p>
+  ${FC.flip ? `<p class="sub" style="margin:8px 0 2px">${(lv[x.m.k] || 0) >= FC_LEVEL ? `⭐ 這張已經熟記了（記住 ${lv[x.m.k]} 次），之後不會一直出現` : '按「記住了」就會加進已熟記'}</p>
   <div class="row"><button class="btn" style="flex:1;border-color:#c0392b" onclick="fcRate(0)">😵 還不熟</button><button class="btn pri" style="flex:1" onclick="fcRate(1)">😎 記住了</button></div>` : ''}
   <div class="row"><button class="btn ghost" onclick="go('home')">結束</button></div>`;
   const el = document.getElementById('fcc'); let sx = null;

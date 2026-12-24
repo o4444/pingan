@@ -213,7 +213,7 @@
   }
   /* 🃏 閃卡進度（2026-12-24 學員：做幾題跳出去再進來又從頭來一遍）
      只存卡片的編號與翻到第幾張，重進時接著翻；一輪翻完就清掉。 */
-  const FC_LEVEL = 3;   // 同一張「記住了」累積這麼多次才算熟記
+  const FC_LEVEL = 1;   // 按一次「記住了」就算熟記：使用者說了算，不要求他按三次（2026-12-24 回報）
   function fcSave() {
     if (!FC || !FC.L) return;
     try { put('fcrun', { ts: Date.now(), i: FC.i, ok: FC.ok, ks: FC.L.map((x) => x.k) }); } catch (e) { }
@@ -239,9 +239,9 @@
   function card() {
     const x = FC.L[FC.i], lv = get('fc', {});
     if (!x) { ev('flash-end', '口訣閃卡一輪完成'); if (ST()) TTStat.count('f'); app().innerHTML = `<div class="panel" style="text-align:center"><h2>🃏 這一輪 ${FC.L.length} 張翻完了</h2><p>記住 ${FC.ok} 張，還不熟的下一輪會先出現。</p><div class="row" style="justify-content:center"><button class="btn pri" onclick="TT.flash()">再來一輪</button><button class="btn" onclick="go('home')">${T('home')}</button></div></div>` + tail(); return; }
-    app().innerHTML = `<div class="prog"><i style="width:${Math.round(FC.i / FC.L.length * 100)}%"></i></div><p class="sub" style="margin:6px 0">🃏 ${T('flash')} ${FC.i + 1}/${FC.L.length}・已熟記 ${FC.all.filter((y) => (lv[y.k] || 0) >= FC_LEVEL).length}/${FC.all.length} 張${(() => { const n = FC.all.filter((y) => { const v = lv[y.k] || 0; return v > 0 && v < FC_LEVEL; }).length; return n ? `、記過 ${n} 張` : ''; })()}</p>
+    app().innerHTML = `<div class="prog"><i style="width:${Math.round(FC.i / FC.L.length * 100)}%"></i></div><p class="sub" style="margin:6px 0">🃏 ${T('flash')} ${FC.i + 1}/${FC.L.length}・已熟記 ${FC.all.filter((y) => (lv[y.k] || 0) >= FC_LEVEL).length}/${FC.all.length} 張</p>
     <button id="ttcard" class="panel ttcard${FC.flip ? ' on' : ''}" onclick="TT.flip()"><small>${uname(x.u)}</small>${FC.flip ? `<span class="a">${x.a}</span><span class="x">${x.x}</span>` : `<span class="q">${x.q}</span><small>想一下，再點卡片翻面</small>`}</button>
-    ${FC.flip ? `<p class="sub" style="margin:8px 0 2px">這張：${(() => { const n = lv[x.k] || 0; const dot = '●'.repeat(Math.min(n, FC_LEVEL)) + '○'.repeat(Math.max(0, FC_LEVEL - n)); return n >= FC_LEVEL ? `${dot} 已熟記` : `${dot} 再按 ${FC_LEVEL - n} 次「記住了」就算熟記`; })()}</p>
+    ${FC.flip ? `<p class="sub" style="margin:8px 0 2px">${(lv[x.k] || 0) >= FC_LEVEL ? `⭐ 這張已經熟記了（記住 ${lv[x.k]} 次），之後不會一直出現` : '按「記住了」就會加進已熟記'}</p>
     <div class="row"><button class="btn" style="flex:1;border-color:var(--ng)" onclick="TT.rate(0)">😵 還不熟</button><button class="btn pri" style="flex:1" onclick="TT.rate(1)">😎 記住了</button></div>${x.it ? law(x.it) : ''}` : ''}<div class="row"><button class="btn ghost" onclick="go('home')">${T('home')}</button></div>`;
   }
   function rate(ok) {
