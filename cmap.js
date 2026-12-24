@@ -5,7 +5,7 @@
   if (document.getElementById('pgCmap')) return;
   var me = document.currentScript;
   var base = me ? new URL('.', me.src).href : '/pingan/';
-  var here = (location.pathname.match(/\/(oshb|pe|ja|wem|esb|env|netzero|career|method|psm|bcm|ccm|idm|smr|qcc|qcm|fse|fsp|fpm|isoh|isoe|phch|sup|boss)\//) || [])[1] || '';
+  var here = (location.pathname.match(/\/(oshb|pe|ja|wem|esb|env|netzero|career|method|psm|bcm|ccm|idm|smr|qcc|qcm|fse|fsp|fpm|isoh|isoe|phch|sup|boss|pmg)\//) || [])[1] || '';
   if (/\/phch\/edu\.html$/.test(location.pathname)) here = 'phch/edu.html';
 
   // [key, 名稱, 說明]；key 空字串＝即將推出
@@ -24,6 +24,7 @@
     { c: 'sup', t: '🪪 作業主管訓練', sh: '🪪 作業主管', s: '上課取得', it: [['sup', '作業主管', '高壓氣體、營造、有害共 19 種', '作業主管']] },
     { c: 'build', t: '🏗️ 營造', sh: '🏗️ 營造', it: [['bcm', '建築工程管理', '甲級、乙級', '建築工程'], ['ccm', '營造工程管理', '甲級、乙級', '營造工程'], ['idm', '室內裝修工程管理', '乙級', '室內裝修'], ['smr', '營造業工地主任', '國土管理署評定考試', '工地主任']] },
     { c: 'qc', t: '📐 公共工程品管', sh: '📐 品管', it: [['qcc', '品管人員（土木）', '工程會品管訓練', '品管・土木'], ['qcm', '品管人員（機電）', '工程會品管訓練', '品管・機電']] },
+    { c: 'pmg', t: '🏢 物業・公寓大廈', sh: '🏢 物業', it: [['pmg', '公寓大廈管理服務人', '總幹事、防火避難、設備安全', '總幹事']] },
     { c: 'nz', t: '🌱 淨零碳', sh: '🌱 淨零', it: [['netzero', '淨零碳規劃管理師', '經濟部 iPAS', '淨零規劃']] },
     { c: 'fire', t: '🧯 消防', sh: '🧯 消防', it: [['fse', '消防設備士', '專技普考', '設備士'], ['fsp', '消防設備師', '專技高考', '設備師'], ['fpm', '防火管理人', '訓練取得', '防火管理人']] },
     { c: 'audit', t: '📋 管理系統稽核', sh: '📋 稽核', it: [['isoh', 'ISO 45001 稽核員', '職安衛管理系統', 'ISO 45001'], ['isoe', 'ISO 14001 稽核員', '環境管理系統', 'ISO 14001']] }
