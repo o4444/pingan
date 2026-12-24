@@ -8,6 +8,7 @@
   var here = (location.pathname.match(/\/(oshb|pe|ja|wem|esb|env|netzero|career|method|psm|bcm|ccm|idm|smr|qcc|qcm|fse|fsp|fpm|isoh|isoe|phch|sup|boss|pmg)\//) || [])[1] || '';
   if (/\/phch\/edu\.html$/.test(location.pathname)) here = 'phch/edu.html';
   if (/\/unlock\.html$/.test(location.pathname)) here = 'unlock.html';
+  if (/\/addhome\.html$/.test(location.pathname)) here = 'addhome.html';
 
   // [key, 名稱, 說明]；key 空字串＝即將推出
   var MAIN = [
@@ -31,7 +32,7 @@
     { c: 'audit', t: '📋 管理系統稽核', sh: '📋 稽核', it: [['isoh', 'ISO 45001 稽核員', '職安衛管理系統', 'ISO 45001'], ['isoe', 'ISO 14001 稽核員', '環境管理系統', 'ISO 14001']] }
   ];
   // 12/25 起工法圖解、製程圖解要全包（只留部分試看），所以零點後只有工安入門標「免費」
-  var FREE = Date.now() < Date.parse('2026-12-25T00:00:00+08:00') ? { career: 1, 'phch/edu.html': 1, 'unlock.html': 1, method: 1, psm: 1 } : { career: 1, 'phch/edu.html': 1, 'unlock.html': 1 };
+  var FREE = Date.now() < Date.parse('2026-12-25T00:00:00+08:00') ? { career: 1, 'phch/edu.html': 1, 'unlock.html': 1, 'addhome.html': 1, method: 1, psm: 1 } : { career: 1, 'phch/edu.html': 1, 'unlock.html': 1, 'addhome.html': 1 };
   // 各路線對應的工具（賈維斯、工法圖解、製程圖解 12/25 起要全包，所以不寫免費）：[網址, 名稱, 手機短名]；網址空字串＝平安收工首頁。新增工具時在 TOOL 加一行、再放進 FOR
   var TOOL = {
     game: ['', '平安收工模擬遊戲', '模擬遊戲'], cases: ['cases/', '職災案例宣導庫', '職災案例'], sbia: ['sbia/', '工地溝通對戰', '溝通練習'],
