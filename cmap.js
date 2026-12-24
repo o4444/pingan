@@ -1,13 +1,14 @@
 /* 平安收工｜職安衛職涯地圖（各小家教頁最下面共用）
-   從乙員一路往上考，也往監測、環保、淨零、就服、營造、品管擴張。
+   從乙員一路往上考，也往監測、環保、淨零、就服、營造、品管、公職國營擴張。
    已上線的是連結，還沒做的標「即將推出」。點擊送 GoatCounter 事件 cmap-<key>。 */
 (function () {
   if (document.getElementById('pgCmap')) return;
   var me = document.currentScript;
   var base = me ? new URL('.', me.src).href : '/pingan/';
-  var here = (location.pathname.match(/\/(oshb|pe|ja|wem|esb|env|netzero|career|method|psm|bcm|ccm|idm|smr|qcc|qcm|fse|fsp|fpm|isoh|isoe|phch|sup|boss|pmg)\//) || [])[1] || '';
+  var here = (location.pathname.match(/\/(oshb|pe|ja|wem|esb|env|netzero|career|method|psm|bcm|ccm|idm|smr|qcc|qcm|fse|fsp|fpm|isoh|isoe|phch|sup|boss|pmg|gov)\//) || [])[1] || '';
   if (/\/phch\/edu\.html$/.test(location.pathname)) here = 'phch/edu.html';
   if (/\/unlock\.html$/.test(location.pathname)) here = 'unlock.html';
+  if (/\/gov\/exam\.html$/.test(location.pathname)) here = 'gov/exam.html';
   if (/\/addhome\.html$/.test(location.pathname)) here = 'addhome.html';
 
   // [key, 名稱, 說明]；key 空字串＝即將推出
@@ -29,10 +30,11 @@
     { c: 'pmg', t: '🏢 物業・公寓大廈', sh: '🏢 物業', it: [['pmg', '公寓大廈管理服務人', '總幹事、防火避難、設備安全', '總幹事']] },
     { c: 'nz', t: '🌱 淨零碳', sh: '🌱 淨零', it: [['netzero', '淨零碳規劃管理師', '經濟部 iPAS', '淨零規劃']] },
     { c: 'fire', t: '🧯 消防', sh: '🧯 消防', it: [['fse', '消防設備士', '專技普考', '設備士'], ['fsp', '消防設備師', '專技高考', '設備師'], ['fpm', '防火管理人', '訓練取得', '防火管理人']] },
-    { c: 'audit', t: '📋 管理系統稽核', sh: '📋 稽核', it: [['isoh', 'ISO 45001 稽核員', '職安衛管理系統', 'ISO 45001'], ['isoe', 'ISO 14001 稽核員', '環境管理系統', 'ISO 14001']] }
+    { c: 'audit', t: '📋 管理系統稽核', sh: '📋 稽核', it: [['isoh', 'ISO 45001 稽核員', '職安衛管理系統', 'ISO 45001'], ['isoe', 'ISO 14001 稽核員', '環境管理系統', 'ISO 14001']] },
+    { c: 'gov', t: '🏛️ 公職・國營職安類', sh: '🏛️ 公職・國營', s: '另一條出路', it: [['gov', '公職・國營職安類', '高普考、地特、經濟部聯招', '公職國營'], ['gov/exam.html', '我能考哪一種', '勾學歷和證照，看資格與時程', '考試資訊']] }
   ];
   // 12/25 起工法圖解、製程圖解要全包（只留部分試看），所以零點後只有工安入門標「免費」
-  var FREE = Date.now() < Date.parse('2026-12-25T00:00:00+08:00') ? { career: 1, 'phch/edu.html': 1, 'unlock.html': 1, 'addhome.html': 1, method: 1, psm: 1 } : { career: 1, 'phch/edu.html': 1, 'unlock.html': 1, 'addhome.html': 1 };
+  var FREE = Date.now() < Date.parse('2026-12-25T00:00:00+08:00') ? { career: 1, 'phch/edu.html': 1, 'unlock.html': 1, 'addhome.html': 1, 'gov/exam.html': 1, method: 1, psm: 1 } : { career: 1, 'phch/edu.html': 1, 'unlock.html': 1, 'addhome.html': 1, 'gov/exam.html': 1 };
   // 各路線對應的工具（賈維斯、工法圖解、製程圖解 12/25 起要全包，所以不寫免費）：[網址, 名稱, 手機短名]；網址空字串＝平安收工首頁。新增工具時在 TOOL 加一行、再放進 FOR
   var TOOL = {
     game: ['', '平安收工模擬遊戲', '模擬遊戲'], cases: ['cases/', '職災案例宣導庫', '職災案例'], sbia: ['sbia/', '工地溝通對戰', '溝通練習'],
