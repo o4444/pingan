@@ -4,7 +4,7 @@
 官方題庫：原稿放 tools/tutor/raw/*.txt（一行一題，格式見檔頭），在下面 BANKS 登記，重跑這支就會轉成 <站>/bank.js 並排在單元最前面。
 申論題：原稿 tools/tutor/raw/essay_*.txt（格式見第一支檔頭），在下面 ESSAY 登記 → tutor/pool/<檔名>.js；作答介面在 tutor/essay.js。
 """
-import glob, json, os, re
+import glob, hashlib, json, os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 V = 19  # tutor/ 下新檔案的版本號，改了 site.js／lib.js／pool 就加 1
 BUILD = dict(ink='#4a2c12', hi='#ffb020', hi2='#fff4dc'); QC = dict(ink='#1f3a5f', hi='#6cc5ff', hi2='#e6f5ff')
@@ -324,6 +324,13 @@ def essay_js(papers):
     ps = ',\n'.join('{' + d({k: v for k, v in p.items() if k != 'q'})[1:-1] + ',"q":[\n' + ',\n'.join(map(d, p['q'])) + '\n]}' for p in papers)
     return '/* 由 tools/tutor/build.py 產生，原稿在 tools/tutor/raw/essay_*.txt；題目為考選部試題，參考答案與評分要點為本站自編 */\nwindow.SITE_ESSAY = {"laws":' + d({k: v for k, v in ELAW.items() if any(k in q.get('l', []) for p in papers for q in p['q'])}) + ',"papers":[\n' + ps + ']};\n'
 
+def jv(name):
+    """tutor/ 下的 js 版本號＝檔案內容雜湊。以前寫死 v=7，改了檔案網址卻沒變，
+       瀏覽器和已加到主畫面的 PWA 會一直用舊版（2026-12-24 閃卡進度就是這樣沒生效）。"""
+    f = os.path.join(ROOT, 'tutor', name)
+    try: return hashlib.sha1(open(f, 'rb').read()).hexdigest()[:6]
+    except Exception: return '1'
+
 def page(s, tail):
     c, k = s['c'], s['key']; url = f'https://o4444.github.io/pingan/{k}/'
     n = f'{offn(k):,}'; yr = '114、115 年' if k in ('fse', 'fsp') else '113～115 年「法學知識與英文」' if k == 'gov' else '113～115 年共九次'
@@ -367,16 +374,16 @@ def page(s, tail):
 <script src="../tts.js?v=1"></script>
 <script>window.PGT = window.PGT || function (k, d) {{ return d == null ? "" : d; }};
 const SITE = {json.dumps(site, ensure_ascii=False)};</script>
-<script src="../tutor/teacher.js?v=2"></script>
+<script src="../tutor/teacher.js?v={jv("teacher.js")}"></script>
 <script src="../tutor/lib.js?v={V}"></script>
 {'<script src="../oshb/bank116.js"></script>' + chr(10) if s.get('common') or s.get('osh') else ''}{'<script src="../wem/bank.js"></script>' + chr(10) + '<script>window.BANKW = window.SITE_BANK; window.SITE_BANK = null;</script>' + chr(10) if s.get('wem') else ''}{js}<script src="../tutor/pool/calc.js?v={V}"></script>{chr(10) + '<script src="bank.js?v=' + str(V) + '"></script>' if os.path.exists(os.path.join(ROOT, k, 'bank.js')) else ''}
-<script src="../tutor/law.js?v=1"></script>
+<script src="../tutor/law.js?v={jv("law.js")}"></script>
 <script src="../tutor/off.js?v={V}"></script>
 <script src="../tutor/site.js?v={V + 1}"></script>
-<script src="../tutor/stat.js?v=1"></script>
-<script src="../tutor/work.js?v=2"></script>
-<script src="../tutor/social.js?v=1"></script>
-<script src="../tutor/core.js?v=7"></script>
+<script src="../tutor/stat.js?v={jv("stat.js")}"></script>
+<script src="../tutor/work.js?v={jv("work.js")}"></script>
+<script src="../tutor/social.js?v={jv("social.js")}"></script>
+<script src="../tutor/core.js?v={jv("core.js")}"></script>
 <script>TT.init({{
   P: SITE.key, name: SITE.name, note: '{NOTE.get(s['key']) or NOTE[s.get('common', 0)]}',
   bank: () => SITE.units.filter(([k]) => UNITS[k]).map(([k]) => [k, 'c_' + k, CB[k]]), src: (q) => (q.isCon ? q.stem : null),
