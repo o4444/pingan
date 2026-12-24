@@ -118,7 +118,7 @@ SITES = [
   units=['xu', 'xg', 'xp', 'xc'], calc=[['kx', '🧮', '基礎計算練習', ['vol', 'vent', 'lel', 'co2', 'air']]], tools=[],
   mock=mk(30, 30, dict(xu=9, xg=9, xp=6, xc=5, kx=1), '這不是任何一種考試的題型，是用來檢查基礎補到什麼程度：答對 70% 以上，再去寫職安證照的計算題會順很多。', 70),
   exam=ex('基礎物理化學<br>自我檢測', '這裡沒有正式考試，分數只代表基礎熟練度。練到 80 分以上，再回去練職安乙級、甲安甲衛、技師或公職的計算題。', [('基礎 60 題', 70, dict(xu=18, xg=18, xp=13, xc=11, kx=2))]),
-  links=[['技能檢定中心', 'https://www.wdasec.gov.tw/', '報名簡章與附件：工業安全相關科目及學分數認定一覽表'], ['職業安全衛生管理辦法', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060015', '第 7～10 條：管理員、管理師的資格'], ['勞工作業場所容許暴露標準', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060004', '容許濃度與變量係數'], LAW],
+  links=[['技能檢定中心', 'https://www.wdasec.gov.tw/', '報名簡章與附件：工業安全相關科目及學分數認定一覽表'], ['職業安全衛生管理辦法', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060027', '第 7 條：管理員、管理師的資格'], ['勞工作業場所容許暴露標準', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060004', '容許濃度與變量係數'], LAW],
   foot=FT + '學分認定與報考資格，請以<a href="https://www.wdasec.gov.tw/" target="_blank" rel="noopener">技能檢定中心</a>當梯次簡章與附件公告為準。'),
 ]
 # 官方試題：站 → [(原稿, 來源說明, {單元: (圖示, 單元名稱, 原卷名稱)}, 收合標題〔可省略，同標題的卡片在首頁和模擬考頁收成一組〕)]；設備師也放設備士同年試題（科目重疊，拿來打底）
