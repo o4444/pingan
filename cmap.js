@@ -5,7 +5,7 @@
   if (document.getElementById('pgCmap')) return;
   var me = document.currentScript;
   var base = me ? new URL('.', me.src).href : '/pingan/';
-  var here = (location.pathname.match(/\/(oshb|pe|ja|wem|esb|env|netzero|career|method|psm|bcm|ccm|idm|smr|qcc|qcm|fse|fsp|fpm|isoh|isoe|phch)\//) || [])[1] || '';
+  var here = (location.pathname.match(/\/(oshb|pe|ja|wem|esb|env|netzero|career|method|psm|bcm|ccm|idm|smr|qcc|qcm|fse|fsp|fpm|isoh|isoe|phch|sup)\//) || [])[1] || '';
   if (/\/phch\/edu\.html$/.test(location.pathname)) here = 'phch/edu.html';
 
   // [key, 名稱, 說明]；key 空字串＝即將推出
@@ -20,6 +20,7 @@
     { c: 'wem', t: '🧪 作業環境監測', sh: '🧪 環測', it: [['wem', '作業環境監測乙級', '化學性、物理性', '環測乙級']] },
     { c: 'esb', t: '🤝 人資・就業服務', sh: '🤝 就服', it: [['esb', '就業服務乙級', '就服、人資方向', '就服乙級']] },
     { c: 'env', t: '♻️ 環保專責', sh: '♻️ 環保', it: [['env', '空、水、廢、毒', '環保專責人員', '空水廢毒']] },
+    { c: 'sup', t: '🪪 作業主管訓練', sh: '🪪 作業主管', s: '上課取得', it: [['sup', '作業主管', '高壓氣體、營造、有害共 19 種', '作業主管']] },
     { c: 'build', t: '🏗️ 營造', sh: '🏗️ 營造', it: [['bcm', '建築工程管理', '甲級、乙級', '建築工程'], ['ccm', '營造工程管理', '甲級、乙級', '營造工程'], ['idm', '室內裝修工程管理', '乙級', '室內裝修'], ['smr', '營造業工地主任', '國土管理署評定考試', '工地主任']] },
     { c: 'qc', t: '📐 公共工程品管', sh: '📐 品管', it: [['qcc', '品管人員（土木）', '工程會品管訓練', '品管・土木'], ['qcm', '品管人員（機電）', '工程會品管訓練', '品管・機電']] },
     { c: 'nz', t: '🌱 淨零碳', sh: '🌱 淨零', it: [['netzero', '淨零碳規劃管理師', '經濟部 iPAS', '淨零規劃']] },
