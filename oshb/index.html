@@ -724,7 +724,8 @@ const CONCEPTS = [
 ];
 G.concept = (o = {}) => {
   let pool = CONCEPTS.map((c, i) => ({ c, i }));
-  if (o.grp) { const same = pool.filter(x => x.c.g === o.grp && x.i !== o.not); pool = same.length ? same : pool.filter(x => x.c.g === o.grp); }
+  if (o.pick != null && CONCEPTS[o.pick]) pool = [{ c: CONCEPTS[o.pick], i: o.pick }];   // 重練指定的那一題（錯題本用）
+  else if (o.grp) { const same = pool.filter(x => x.c.g === o.grp && x.i !== o.not); pool = same.length ? same : pool.filter(x => x.c.g === o.grp); }
   const pk = pick(pool), c = pk.c, cf = (typeof CFIG !== 'undefined') ? CFIG.find(x => c.q.includes(x[0])) : null;
   return {
     ...(cf ? { fig: cf[1], hl: cf[2], src: cf[3] || ((MEMO.find(m => m.k === cf[2]) || {}).src) || '' } : {}),
@@ -1910,8 +1911,37 @@ let S = load();
 function blank() { return { units: {}, gens: {}, errs: {}, variant: { n: 0, c: 0 }, total: { n: 0, c: 0 }, drill: { n: 0, c: 0 } }; }
 function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.units) { s.drill = s.drill || { n: 0, c: 0 }; return s; } } catch (e) { } return blank(); }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+/* ❌ 自編觀念題的單題錯題（2026-12-24 學員回報：模擬考錯的題沒進我的錯題）
+   官方題庫本來就用 oshb_bk 記每一題；自編觀念題只記到考點層級，
+   所以模擬考、練習答錯的那一題不會出現在錯題本。這裡用題幹雜湊當題號補上。 */
+const CW_KEY = 'oshb_cw';
+const cwHash = (t) => { let h = 0; t = String(t || ''); for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; return h.toString(36); };
+const cwGet = () => { try { return JSON.parse(localStorage.getItem(CW_KEY) || '{}'); } catch (e) { return {}; } };
+const cwSave = (o) => { try { localStorage.setItem(CW_KEY, JSON.stringify(o)); } catch (e) { } };
+function cwRec(q, ok) {
+  if (!q || !q.stem || q.unit !== 'concept') return;      // 只記自編觀念題，官方題庫走 oshb_bk
+  const id = cwHash(q.stem), o = cwGet(), e = o[id] || [0, 0, 0];
+  e[0]++; if (ok) e[1]++; e[2] = ok ? 0 : 1;              // 答對就不再是錯題
+  o[id] = e; cwSave(o);
+}
+const cwList = () => { const o = cwGet(); return CONCEPTS.map((c, i) => ({ c, i, e: o[cwHash(c.q)] })).filter(x => x.e && x.e[2] === 1).sort((a, b) => (b.e[0] - b.e[1]) - (a.e[0] - a.e[1])); };
+const cwN = () => cwList().length;
+function cwStart() {   // 把錯過的觀念題做成一輪特訓
+  const L = cwList(); if (!L.length) return;
+  gcEv('wrong-concept', '重練觀念錯題');
+  CWRUN = { list: L.map(x => x.i), i: 0 };
+  cwNext();
+}
+let CWRUN = null;
+function cwNext() {
+  if (!CWRUN || CWRUN.i >= CWRUN.list.length) { CWRUN = null; return wrongHub(); }
+  const idx = CWRUN.list[CWRUN.i++];
+  const q = G.concept({ grp: CONCEPTS[idx].g, pick: idx });
+  cur = q; drill = null; mock = null; ask(q);
+}
 function rec(q, ok, type, flags) {
   flags = flags || {}; if (typeof dayAdd === 'function') dayAdd('c');
+  try { cwRec(q, ok); } catch (e) { }
   const u = S.units[q.unit] = S.units[q.unit] || { n: 0, c: 0 }; u.n++; if (ok) u.c++;
   const g = S.gens[q.gen] = S.gens[q.gen] || { n: 0, c: 0, w: 0, st: 0, t: q.title, et: {} };
   g.n++; g.t = q.title; g.et = g.et || {};
@@ -2125,15 +2155,15 @@ function wrongCounts() {
   const st = window.BANK116 ? bkStat() : {}; let dv = 0, wk = 0;
   try { dv = Object.keys(JSON.parse(localStorage.getItem('oshb_dvwrong') || '{}')).length; } catch (e) { }
   try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('wk_wrong_oshb_')) wk += Object.keys(JSON.parse(localStorage.getItem(k) || '{}')).length; } } catch (e) { }
-  return { bank: Object.values(st).filter(e => e[2] === 1).length, calc: weakGens().length, dv, wk };
+  return { bank: Object.values(st).filter(e => e[2] === 1).length, con: (typeof cwN === 'function' ? cwN() : 0), calc: weakGens().length, dv, wk };
 }
 function wrongHub() {
   setNav('home'); gcEv('wrong-hub', '我的錯題總覽');
-  const go2 = () => { const c = wrongCounts(), tot = c.bank + c.calc;
+  const go2 = () => { const c = wrongCounts(), tot = c.bank + c.con + c.calc;
     const row = (ic, t, n, sub, js) => `<button class="ucard" onclick="${js}" ${n ? '' : 'disabled style="opacity:.55"'}><span class="ic">${ic}</span><b>${t}・${n} 題</b><small>${sub}</small></button>`;
     $('#app').innerHTML = `<h1>❌ 我的錯題</h1><p class="sub">所有地方答錯的題目都集中在這裡。答對就會自動移出；最常錯的排最前面。</p>
-    ${tot ? `<button class="btn pri" style="width:100%;margin:6px 0 10px" onclick="${c.bank ? "bkStart('wrong','most')" : 'startDrill()'}">▶ 從最常錯的開始重練</button>` : '<div class="panel">目前沒有錯題，很棒！先去練題庫吧。</div>'}
-    <div class="grid comp list1">${row('📚', '學科官方題庫', c.bank, '依錯的次數排序・答對就移出', "bkStart('wrong','most')")}${row('🧮', '術科計算考點', c.calc, '錯題特訓：連續答對 2 次才算精熟', 'startDrill()')}${row('🚗', '行車模式錯題', c.dv, '到行車模式選「我的錯題重聽」', 'driveHome()')}${row('💼', '認真工作錯題', c.wk, '到認真工作勾「錯題優先」', 'wkHome()')}${row('🖨', '錯題本 PDF', c.bank, '印出來或存成 PDF' + (isPro() ? '' : '・贊助功能'), 'bkPdf()')}</div>
+    ${tot ? `<button class="btn pri" style="width:100%;margin:6px 0 10px" onclick="${c.bank ? "bkStart('wrong','most')" : c.con ? 'cwStart()' : 'startDrill()'}">▶ 從最常錯的開始重練</button>` : '<div class="panel">目前沒有錯題，很棒！先去練題庫吧。</div>'}
+    <div class="grid comp list1">${row('📚', '學科官方題庫', c.bank, '依錯的次數排序・答對就移出', "bkStart('wrong','most')")}${row('📝', '練習與模擬考', c.con, '自編觀念題答錯的・答對就移出', 'cwStart()')}${row('🧮', '術科計算考點', c.calc, '錯題特訓：連續答對 2 次才算精熟', 'startDrill()')}${row('🚗', '行車模式錯題', c.dv, '到行車模式選「我的錯題重聽」', 'driveHome()')}${row('💼', '認真工作錯題', c.wk, '到認真工作勾「錯題優先」', 'wkHome()')}${row('🖨', '錯題本 PDF', c.bank, '印出來或存成 PDF' + (isPro() ? '' : '・贊助功能'), 'bkPdf()')}</div>
     <div class="row"><button class="btn ghost" onclick="go('home')">回首頁</button></div>` + foot(); window.scrollTo(0, 0); };
   if (window.BANK116) go2(); else { $('#app').innerHTML = '<div class="panel">載入中…</div>'; bkLoad().then(go2).catch(go2); }
 }
