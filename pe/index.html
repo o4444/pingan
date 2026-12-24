@@ -62,6 +62,8 @@ nav button{white-space:nowrap}
 .eok{color:var(--ok)}.ehalf{color:#b07800}.eng{color:var(--ng)}
 .eref{background:var(--bluebg);border-radius:10px;padding:12px 14px;font-size:15px}.eref .lvt{color:var(--mute);font-size:12px;white-space:nowrap}.lawbox{margin-top:8px;border:1px dashed #b9c3d6;border-radius:10px;padding:8px 12px;font-size:13.5px}.lawbox ul{margin:4px 0;padding-left:20px}.lawbox a{color:var(--blue)}.lawnote{background:#fff6e5;border-radius:8px;padding:6px 10px;margin-top:6px}.lawchk{margin:6px 0 0;font-size:12px;color:var(--mute)}
 .ptimer{position:sticky;top:64px;z-index:5;display:inline-block;margin-top:8px;background:var(--ink);color:#fff;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700}.ptimer.over{background:var(--ng)}
+.nocalc{display:flex;gap:8px;align-items:center;margin:8px 0;padding:9px 12px;border:2px solid var(--line);border-radius:10px;font-size:15px;cursor:pointer;background:var(--card)}
+.nocalc input{width:18px;height:18px;flex:none}
 .cnote{background:#fff7e0;border-left:4px solid #e0a800;border-radius:8px;padding:6px 10px;font-size:13px;color:#7a5a00;margin-bottom:10px}
 .cnote a{color:var(--blue);cursor:pointer;text-decoration:underline}
 .bd.src{background:#efe7fb;color:#5b2ca0}.bd.src.past{background:#e6f0ff;color:var(--blue)}.bd.src.adapt{background:#fff3d6;color:#7a4b00}.nsel{font:inherit;font-size:16px;width:100%;max-width:420px;box-sizing:border-box;padding:8px;border:2px solid var(--line);border-radius:10px;background:#fff}.estnote{font-size:13px;margin:8px 0;padding:8px 10px 8px 26px;background:#fff6e0;border:1px solid #ecd08a;border-radius:10px}.srcnote{font-size:13px;color:var(--mute);margin:4px 0 0}.ydots{display:flex;gap:2px;margin-top:4px}.ydots i{flex:1;max-width:26px;text-align:center;font:600 11px/18px inherit;font-style:normal;font-size:11px;line-height:18px;border-radius:4px;background:#eef1f5;color:#5b6675}.ydots i.on{background:var(--blue);color:#fff}.tkrow{display:block;width:100%;text-align:left;font:inherit;background:none;border:0;border-bottom:1px solid var(--line);padding:8px 2px;cursor:pointer;color:var(--ink)}.tkrow small{color:var(--mute)}.tksch{display:flex;gap:6px;margin:8px 0}.tksch input{flex:1;min-width:0;font:inherit;font-size:16px;padding:8px 10px;border:2px solid var(--line);border-radius:10px}.bd.src.hot{background:#fdecea;color:var(--ng)}.bd.src.tool{background:#e3f4e8;color:#1f6b3a}
@@ -125,7 +127,7 @@ h2{font-size:19px;margin:0 0 10px}
 .sc{background:#fafbfd;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:8px 0}
 .sc b.t{display:block;color:var(--ink2);font-size:14px;margin-bottom:4px}
 .sc ul{margin:0;padding-left:20px}
-.formula{font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:17px;background:var(--ink);color:#fff;padding:10px 14px;border-radius:8px;margin:6px 0;overflow-x:auto}
+.formula{font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:17px;background:var(--ink);color:#fff;padding:10px 14px;border-radius:8px;margin:6px 0;white-space:pre-wrap;overflow-wrap:break-word;word-break:break-word;line-height:1.85}@media(max-width:480px){.formula{font-size:15px;padding:9px 11px}}
 .kv{display:grid;grid-template-columns:92px 1fr;gap:4px 10px;font-size:15px}
 .kv dt{color:var(--mute)}.kv dd{margin:0}
 ol.steps{margin:0;padding-left:22px}ol.steps li{margin:3px 0;font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:15px}
@@ -7480,7 +7482,19 @@ TRENDS.push(
 const OHE_SAF = ('p113eng2 y114l3 y114l4 y112ol3 y112ol4 y111l3 y111l4 y115ol3 y115ol4 y110l3 y110l4 y109l2 y109l3 y108l3 y108l4 ' +
   'y107s1 y107s2 y107s3 y107s4 y106s1 y106s2 y106s3 y106s4 y105s1 y105s2 y105s3 y105s4 y105s5').split(' ');
 OHE_SAF.forEach(id => { const q = ESSAYS.find(x => x.id === id); if (q) { q.subj = 'oheSaf'; q.link = 'con_oheSafC'; } });
+
 if (typeof module !== 'undefined') module.exports = { G, UNITS, CERTS, ERR, makeQuestion, UNIT_TABLE, GENERIC_CARD, CONCEPTS, CGRP, POOL, ESSAYS, ESSAY_SUBJ, PAPERS, FULL_YEARS };
+/* 🚫 自動標出「要算的題目」：學員反映想快速練觀念、省掉計算時間（2026-12-24）。
+   題目在問數字（計算、試求、若干…），而且題幹或評分要點裡真的有算式，才算計算題。 */
+const CALCW = /計算|試求|求出|求算|試算|若干|為多少|多少公尺|多少分貝|濃度為|換算/;
+const CALCM = /[0-9０-９]\s*[×x*÷\/＋+－-]\s*[0-9０-９]|[＝=]\s*[0-9０-９]|√|\^|log|ln\s*\(/g;
+ESSAYS.forEach(q => {
+  const body = (q.title || '') + (q.pts || []).map(p => p[0]).join('') + (q.ref || '');
+  q.calc = CALCW.test(q.title || '') && (body.match(CALCM) || []).length >= 2 ? 1 : 0;
+});
+const noCalc = () => !!S.noCalc;
+const dropCalc = qs => noCalc() ? qs.filter(q => !q.calc) : qs;
+function toggleNoCalc(el) { S.noCalc = el.checked ? 1 : 0; save(); gcEv(el.checked ? "essay-nocalc-on" : "essay-nocalc-off", "術科跳過計算題"); essayHome(essaySubj); }
 
 </script>
 <script>
@@ -9037,6 +9051,7 @@ function essayHome(subj) {
   <p style="margin:4px 0 0;font-size:13px;color:var(--mute)">技師考試靠的是「寫得出完整要點」，關鍵在反覆練。每天一點點，累積起來就是你的底氣。（AI 分數僅供練習參考）</p></details>`;
   h += dailyHtml();
   h += passHtml(false);
+  h += `<label class="nocalc"><input type="checkbox" ${noCalc() ? 'checked' : ''} onchange="toggleNoCalc(this)"><span>🚫 跳過計算題，只練觀念與法規（${ESSAYS.filter(q => essayInCert(q) && q.calc).length} 題會被藏起來）</span></label>`;
   h += sprintHtml();
   h += coachHomeHtml();
   if (essayView === 'full' || essayView === 'year') h += essayYearHtml();
@@ -9054,7 +9069,7 @@ function essayHome(subj) {
     if (ps.length) h += `<div class="panel"><h3 style="margin:0 0 4px">📜 這科的歷屆整份考卷</h3><p style="margin:0;font-size:13px;color:var(--mute)">一次寫完整份（100 分），交卷看有沒有達 60 分。</p>${ps.map(paperBtnHtml).join('')}</div>`;
     h += `<div class="efil" role="group" aria-label="題目來源">${[['all', '全部'], ['past', '📜 歷屆題'], ['hot', '🔮 模擬題'], ['base', '📘 基礎練習'], ['todo', '尚未作答'], ['low', '未達 60%']].map(([f, n]) => `<button class="${essayFilter === f ? 'on' : ''}" onclick="essayFilter='${f}';essayHome(essaySubj)">${n}</button>`).join('')}</div>`;
     const fil = q => essayFilter === 'all' || srcKind(q) === essayFilter || (essayFilter === 'todo' && !S.essay[q.id]) || (essayFilter === 'low' && S.essay[q.id] && S.essay[q.id].last / q.score < 0.6);
-    const list = ESSAYS.filter(q => q.subj === k && essayInCert(q) && fil(q));
+    const list = dropCalc(ESSAYS.filter(q => q.subj === k && essayInCert(q) && fil(q)));
     h += `<div class="panel"><h3 style="margin:0 0 4px">✍️ 單題練習（${list.length} 題）</h3>${list.length ? list.map(essayQBtnHtml).join('') : '<p style="font-size:14px">這個篩選條件下沒有題目。</p>'}</div>`;
   }
   h += passEstHtml() + reportCta() + toolsHtml();
@@ -9077,7 +9092,7 @@ function qSearchHtml() {
 }
 function essaySubjGridHtml(subs) {
   return `<div style="margin:2px 0 10px"><label for="qsin" style="font-size:14px;font-weight:700">🔍 搜尋歷屆考題</label><input id="qsin" type="search" value="${esc(qSearch)}" placeholder="輸入關鍵字，例如：失誤樹 102、勒沙特列、承攬" oninput="qSearchRun(this.value)" style="width:100%;box-sizing:border-box;font-size:16px;padding:10px;margin-top:4px;border:1px solid #ccd;border-radius:10px"><div id="qsres">${qSearchHtml()}</div></div><p style="margin:2px 0 8px;font-size:14px">或選一個科目開始寫申論；每科都有歷屆整份考卷和單題練習。</p><div class="sgrid">${subs.map(([k, s]) => {
-    const list = ESSAYS.filter(q => q.subj === k && essayInCert(q)), done = list.filter(q => S.essay[q.id]);
+    const list = dropCalc(ESSAYS.filter(q => q.subj === k && essayInCert(q))), done = list.filter(q => S.essay[q.id]);
     const pct = done.length ? Math.round(done.reduce((a, q) => a + S.essay[q.id].last / q.score, 0) / done.length * 100) : null;
     const np = PAPERS.filter(p => paperInCert(p) && paperHas(p, k)).length;
     return `<button class="scard" onclick="essayHome('${k}')"><span class="si">${s.icon}</span><b>${s.n}</b>${s.cert !== 'law' && curCert === 'all' ? `<small>${CERTS[s.cert].icon} ${CERTS[s.cert].n}</small>` : s.cert === 'law' && curCert !== 'ohe' ? '<small>工安、職衛共同科目</small>' : curCert === 'ohe' && (k === 'law' || k === 'oheSaf') ? '<small>第一科合併考科</small>' : ''}<small>${list.length} 題・歷屆考卷 ${np} 份</small><small>${done.length ? `已寫 ${done.length} 題・平均 <b style="color:var(${pct >= 60 ? '--ok' : '--ng'})">${pct}%</b>` : '尚未作答'}</small></button>`;
@@ -10456,7 +10471,7 @@ function quickStart(cert) {
   const subs = EXAM_SUBJ[cert].slice().sort(() => Math.random() - 0.5);
   const qs = [];
   for (const s of subs) {
-    const pool = ESSAYS.filter(q => inExam(cert, s, q) && srcKind(q) !== 'base' && q.score >= 20 && q.score <= 25 && !qs.includes(q));
+    const pool = dropCalc(ESSAYS.filter(q => inExam(cert, s, q) && srcKind(q) !== 'base' && q.score >= 20 && q.score <= 25 && !qs.includes(q)));
     if (pool.length) qs.push(pool[Math.floor(Math.random() * pool.length)]);
     if (qs.length === QUICK_N) break;
   }
