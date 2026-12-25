@@ -63,7 +63,8 @@
  *   POST /exam-submit { id, name, picks, sec } → { ok, score, right, n, res, ans?, board? }：學生交卷、伺服器計分；GET /exam-result?id=&key= → 老師看成績
  *   GET  /exam-board?id= → 同學互考的公開排行榜（建立時 board:true 才有；每個名字取最好的一次）
  *   GET  /member-reset?key=&id=贊助編號 → 清空該會員的裝置名單（儀表板用）
- *   GET  /bug-status?ids=a,b → 學員查自己回報的處理狀態（只有狀態，不含內容；小家教頁 fb.js 用來顯示「已修正」通知）
+ *   GET  /bug-status?ids=a,b → 學員查自己回報的處理狀態（只有狀態，不含內容；小家教頁 fb.js 用來顯示通知）
+ *                   st：0 未處理、1 已處理（綠色橫幅）、2 評估中（黃色橫幅，許願用）
  *   GET  /usage     → 每天 AI 用量頁（手機可看）；全站用到 AI_FREE_STOP 次（預設 500）就暫停免費使用者，留給贊助者
  *   POST /model     { q } → { text, engine }：技師申論題「高分示範答案」（依評分要點與參考答案改寫成考場答題格式）
  *   POST /ocr       { image(dataURL) } → { text, engine }
@@ -176,7 +177,7 @@ async function handle(req, env) {
       const q = peStub(env);
       if (!q) return new Response(JSON.stringify({ error: "unavailable" }), { status: 503, headers: h });
       const id = url.searchParams.get("id"), st = url.searchParams.get("st");
-      if (id && (st === "0" || st === "1")) await q.bugSet(id.slice(0, 20), +st);
+      if (id && (st === "0" || st === "1" || st === "2")) await q.bugSet(id.slice(0, 20), +st); // 0 未處理、1 已處理、2 評估中（許願用）
       return new Response(JSON.stringify({ bugs: await q.bugs() }), { headers: h });
     }
     // 重設會員裝置（儀表板用）：一定要 USAGE_KEY；?id=贊助編號或解鎖碼（已併入 Google 帳號的也找得到）
