@@ -242,6 +242,14 @@ export class PeQuota extends DurableObject {
     return this.sql.exec("SELECT h, src, plans, t FROM member WHERE pro=0 AND plans IS NOT NULL AND plans<>'' AND plans<>'{}' ORDER BY t DESC LIMIT 500").toArray()
       .map((r) => ({ h: r.h, src: r.src || "", t: r.t || 0, plans: planParse(r.plans) }));
   }
+  /** 把目前所有「方案制開通但還不是永久會員」的人一次改成創始會員（永久）。
+   *  方案制 12/25 零點才上線，所以這批就是今天開通的；原本的方案到期日保留，不影響。
+   *  回傳改了幾個。 */
+  planMembersSetPro() {
+    const rows = this.sql.exec("SELECT h FROM member WHERE pro=0 AND plans IS NOT NULL AND plans<>'' AND plans<>'{}'").toArray();
+    for (const r of rows) this.sql.exec("UPDATE member SET pro=1, src=CASE WHEN src='gfree' THEN 'gfree+shot' ELSE src END WHERE h=?", r.h);
+    return rows.length;
+  }
   memberPlans(h) { const r = this.one("SELECT pro, plans FROM member WHERE h=?", h); return r ? { pro: r.pro !== 0, plans: planParse(r.plans) } : null; }
   /** 加購方案：沒有帳號就開一個（非永久會員）；從「現在」或「目前到期日」較晚者往後延 days 天 */
   memberPlanAdd(h, key, days, src) {

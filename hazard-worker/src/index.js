@@ -213,6 +213,7 @@ async function handle(req, env) {
       const q = peStub(env);
       if (!q) return new Response(JSON.stringify({ error: "unavailable" }), { status: 503, headers: h });
       if (url.pathname === "/make-founder") {
+        if (url.searchParams.get("all") === "1") { const n = await q.planMembersSetPro(); return new Response(JSON.stringify({ ok: true, n }), { headers: h }); }
         const mh = String(url.searchParams.get("h") || "").trim();
         if (!/^[a-f0-9]{8,64}$/.test(mh)) return new Response(JSON.stringify({ ok: false, why: "缺少會員代號" }), { headers: h });
         await q.memberSetPro(mh);
