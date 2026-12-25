@@ -203,6 +203,31 @@ async function handle(req, env) {
       try { const st = peStub(env); if (st) await st.note(["newcode"]); } catch { /* 記錄失敗不影響發碼 */ }
       return new Response(JSON.stringify({ ok: true, codes }), { headers: h });
     }
+    // 今天走方案制開通的名單＋把其中該算創始會員的改回來（需 USAGE_KEY）。
+    // 方案制 2026-12-25 零點才上線，所以 pro=0 又有方案的，一定都是上線之後開通的。
+    // days 是用到期日往回推的當初核發天數：65＝付 200（創始會員價）、35＝付 100 單項或 300 全包、95＝249／749、370＝2,990。
+    if (req.method === "GET" && (url.pathname === "/plan-members" || url.pathname === "/make-founder")) {
+      const o = req.headers.get("Origin") || "";
+      const h = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": DEFAULT_ORIGINS.split(",").includes(o) ? o : DEFAULT_ORIGINS.split(",")[0], Vary: "Origin", "X-Robots-Tag": "noindex" };
+      if (!env.USAGE_KEY || url.searchParams.get("key") !== env.USAGE_KEY) return new Response(JSON.stringify({ error: "key" }), { status: 403, headers: h });
+      const q = peStub(env);
+      if (!q) return new Response(JSON.stringify({ error: "unavailable" }), { status: 503, headers: h });
+      if (url.pathname === "/make-founder") {
+        const mh = String(url.searchParams.get("h") || "").trim();
+        if (!/^[a-f0-9]{8,64}$/.test(mh)) return new Response(JSON.stringify({ ok: false, why: "缺少會員代號" }), { headers: h });
+        await q.memberSetPro(mh);
+        return new Response(JSON.stringify({ ok: true }), { headers: h });
+      }
+      const now = Date.now(), cut = planCut(env), fm = founderMin(env);
+      const list = (await q.planMembers()).map((m) => {
+        const plans = Object.entries(m.plans).map(([k, exp]) => ({ k, days: Math.round((exp - now) / 864e5) }));
+        const top = plans.reduce((a2, b) => (b.days > (a2 ? a2.days : -1) ? b : a2), null);
+        // 65 天＝當初核發的是「200 元單項」，而 200 元正是截止前的創始會員價，方案制沒有這一檔
+        const likely = !!top && top.days >= 60 && top.days <= 70 && top.k !== "all";
+        return { h: m.h, src: m.src, plans, likely };
+      });
+      return new Response(JSON.stringify({ ok: true, cutoff: cut, founderMin: fm, n: list.length, nLikely: list.filter((x) => x.likely).length, list }), { headers: h });
+    }
     if (req.method === "GET" && url.pathname === "/bug-status") {
       const o = req.headers.get("Origin") || "";
       const h = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": DEFAULT_ORIGINS.split(",").includes(o) ? o : DEFAULT_ORIGINS.split(",")[0], Vary: "Origin" };

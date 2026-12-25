@@ -235,6 +235,13 @@ export class PeQuota extends DurableObject {
   memberSetPro(h) { this.sql.exec("UPDATE member SET pro=1, src=CASE WHEN src='gfree' THEN 'gfree+shot' ELSE src END WHERE h=?", h); return true; }
   memberHas(h) { return !!this.one("SELECT 1 AS x FROM member WHERE h=?", h); }
   /** 方案制：帳號是否永久會員（12/25 前贊助）與各方案到期日 */
+  /** 方案制開通但還不是永久會員的名單。方案制 2026-12-25 零點才上線，所以有方案又 pro=0 的一定是上線後開通的。
+   *  回傳各方案的到期時間，呼叫端用「到期日減今天」反推當初給了幾天（65＝付 200、35＝付 100 或 300…），
+   *  好把「付了創始會員價卻被判成方案制」的人挑出來。 */
+  planMembers() {
+    return this.sql.exec("SELECT h, src, plans, t FROM member WHERE pro=0 AND plans IS NOT NULL AND plans<>'' AND plans<>'{}' ORDER BY t DESC LIMIT 500").toArray()
+      .map((r) => ({ h: r.h, src: r.src || "", t: r.t || 0, plans: planParse(r.plans) }));
+  }
   memberPlans(h) { const r = this.one("SELECT pro, plans FROM member WHERE h=?", h); return r ? { pro: r.pro !== 0, plans: planParse(r.plans) } : null; }
   /** 加購方案：沒有帳號就開一個（非永久會員）；從「現在」或「目前到期日」較晚者往後延 days 天 */
   memberPlanAdd(h, key, days, src) {

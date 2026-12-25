@@ -205,6 +205,13 @@ tr.grp td{background:var(--bg);font-weight:700;font-size:14px}
   <button class="btn" id="ncGo">產生 1 組</button> <button class="btn" id="ncGo5">產生 5 組</button>
   <div id="ncMsg" class="dim" style="margin-top:6px"></div>
 </section>
+<section class="ai" id="pmcard">
+  <h2><span>👑 今天方案制開通的，誰該是創始會員</span></h2>
+  <details class="info" style="margin:0 0 8px"><summary>ℹ️ 怎麼看</summary><p>方案制是 12/25 零點才上線的，所以這份清單裡的人<b>全都是今天開通的</b>。<br><b>天數</b>是從到期日往回推的當初核發天數：<b>65 天＝他付了 200 元</b>（截止前的創始會員價，方案制根本沒有 200 這一檔），這種標成「應為創始會員」。35 天＝付 100 單項或 300 全包；95 天＝249／749；370 天＝2,990 全包一年，這些是真的在買方案制，不要動。<br>按「改成創始會員」會把他設為永久會員，原本的方案到期日留著不影響。改了之後請他重新整理頁面或重新登入。</p></details>
+  <button class="btn" id="pmGo">讀取名單</button>
+  <div id="pmMsg" class="dim" style="margin-top:6px"></div>
+  <div id="pmList" style="margin-top:8px"></div>
+</section>
 <style>
 .bug{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--card)}
 .bug.done{opacity:.55}.bug .h{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px}
@@ -824,6 +831,39 @@ async function newCodes(n) {
 $("#ncGo").addEventListener("click", () => newCodes(1));
 $("#ncGo5").addEventListener("click", () => newCodes(5));
 $("#ncMsg").addEventListener("click", e => { const c = e.target.closest("code.nc"); if (!c) return; navigator.clipboard?.writeText(c.textContent).then(() => { const o = c.textContent; c.textContent = "已複製"; setTimeout(() => { c.textContent = o; }, 900); }).catch(() => {}); });
+// ====== 今天方案制開通的名單（Worker /plan-members、/make-founder，需 USAGE_KEY）======
+const PMW = "https://pingan.mrchenshenhao.workers.dev";
+async function loadPlanMembers() {
+  const k = aiKey(), msg = $("#pmMsg"), box = $("#pmList");
+  if (!k) { msg.textContent = "請先在上方錯誤回報卡輸入 USAGE_KEY。"; return; }
+  $("#pmGo").disabled = true; msg.textContent = "讀取中…"; box.innerHTML = "";
+  try {
+    const r = await fetch(PMW + "/plan-members?key=" + encodeURIComponent(k), { cache: "no-store" });
+    if (r.status === 403) { msg.textContent = "USAGE_KEY 不正確。"; return; }
+    const j = await r.json();
+    if (!j.ok) { msg.textContent = "⚠️ " + bEsc(j.why || j.error || "讀取失敗"); return; }
+    msg.innerHTML = j.n ? `共 <b>${j.n}</b> 人用方案制開通，其中 <b class="rx">${j.nLikely}</b> 人付的是 200 元、應該算創始會員。` : "目前沒有人用方案制開通。";
+    box.innerHTML = j.list.map((m) => `<div class="pmrow" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line,#eee)">
+      <code style="font-size:12px">${bEsc(m.h.slice(0, 10))}</code>
+      <span>${m.plans.map((p) => `${bEsc(p.k)}・${p.days} 天`).join("、") || "—"}</span>
+      <span class="dim" style="font-size:12px">${bEsc(m.src)}</span>
+      ${m.likely ? '<b class="rx">應為創始會員</b>' : ""}
+      <button class="btn pmb" data-h="${bEsc(m.h)}">改成創始會員</button></div>`).join("");
+  } catch (e) { msg.textContent = "連不到 Worker（" + (e.message || e) + "）；公司網路可能擋 workers.dev，請改用手機網路。"; }
+  finally { $("#pmGo").disabled = false; }
+}
+$("#pmGo").addEventListener("click", loadPlanMembers);
+$("#pmList").addEventListener("click", async (e) => {
+  const b = e.target.closest("button.pmb"); if (!b) return;
+  if (!confirm("把這位改成永久的創始會員？改了不能從這裡復原。")) return;
+  b.disabled = true; b.textContent = "處理中…";
+  try {
+    const r = await fetch(PMW + "/make-founder?key=" + encodeURIComponent(aiKey()) + "&h=" + encodeURIComponent(b.dataset.h), { cache: "no-store" });
+    const j = await r.json();
+    b.textContent = j.ok ? "✅ 已改成創始會員" : "⚠️ " + (j.why || "失敗");
+    if (!j.ok) b.disabled = false;
+  } catch (err) { b.textContent = "⚠️ 連線失敗"; b.disabled = false; }
+});
 loadBugs(); setInterval(() => loadBugs(), 120000);
 loadAI(); setInterval(loadAI, 60000);
 $("#reload").addEventListener("click", loadAI);
