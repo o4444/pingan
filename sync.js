@@ -227,7 +227,7 @@ html.pg-pro .spon{display:block!important;text-align:center}html.pg-pro .spon>*{
   //   開通頁裡「確認，前往贊助」（#ugo2／.uconf）與免責聲明的聯絡連結（.udisc）照常；已是贊助會員也照常（加碼贊助）；其餘 Portaly 連結一律先開開通頁。
   const SEG = location.pathname.replace(/index\.html$/, '').split('/').filter(Boolean), SITE = SEG[SEG.length - 1] || 'other';
   const gcp = (path, title) => { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: path + location.pathname, title, event: true }); } catch (e) { } };
-  const SPWHY0 = '💳 贊助後要<b>回到這一頁上傳 Portaly 感謝信截圖</b>（或輸入支持編號），才會開通贊助會員。請先勾選下方兩項，再按「贊助 200 元解鎖」前往 Portaly。';
+  const SPWHY0 = '💳 贊助後要<b>回到這一頁上傳 Portaly 感謝信截圖</b>（或輸入支持編號），才會開通贊助會員。請先勾選下方兩項，再按「選好方案，前往付款」。';
   const SPWHY = window.PGT ? PGT('spwhy', SPWHY0) : SPWHY0;
   PS.unlockGo = function () {
     if (typeof window.unlockView === 'function') { window.unlockView(SPWHY); return; }
