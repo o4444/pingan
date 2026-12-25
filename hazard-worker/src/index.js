@@ -206,6 +206,21 @@ async function handle(req, env) {
     // 今天走方案制開通的名單＋把其中該算創始會員的改回來（需 USAGE_KEY）。
     // 方案制 2026-12-25 零點才上線，所以 pro=0 又有方案的，一定都是上線之後開通的。
     // days 是用到期日往回推的當初核發天數：65＝付 200（創始會員價）、35＝付 100 單項或 300 全包、95＝249／749、370＝2,990。
+    // 用 Portaly 後台的支持編號查這個人在我們這邊是什麼狀態（系統不存姓名與 Email，只能靠編號對）
+    if (req.method === "GET" && url.pathname === "/member-find") {
+      const o = req.headers.get("Origin") || "";
+      const h = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": DEFAULT_ORIGINS.split(",").includes(o) ? o : DEFAULT_ORIGINS.split(",")[0], Vary: "Origin", "X-Robots-Tag": "noindex" };
+      if (!env.USAGE_KEY || url.searchParams.get("key") !== env.USAGE_KEY) return new Response(JSON.stringify({ error: "key" }), { status: 403, headers: h });
+      const q = peStub(env);
+      if (!q) return new Response(JSON.stringify({ error: "unavailable" }), { status: 503, headers: h });
+      const id = String(url.searchParams.get("id") || "").trim();
+      if (memNorm(id).length < 4) return new Response(JSON.stringify({ ok: false, why: "請輸入完整的支持編號或解鎖碼" }), { headers: h });
+      let mh = await memHash(id); const ah = await q.gGet("id:" + mh); if (ah && (await q.memberHas(ah))) mh = ah; // 已併入 Google 帳號的也找得到
+      const m = await q.memberOne(mh);
+      if (!m) return new Response(JSON.stringify({ ok: false, why: "查不到這個編號的會員。可能他還沒上傳截圖開通，或編號打錯了" }), { headers: h });
+      const now = Date.now();
+      return new Response(JSON.stringify({ ok: true, m: { ...m, plans: Object.entries(m.plans).map(([k, exp]) => ({ k, days: Math.round((exp - now) / 864e5) })) } }), { headers: h });
+    }
     if (req.method === "GET" && url.pathname === "/members") {
       const o = req.headers.get("Origin") || "";
       const h = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": DEFAULT_ORIGINS.split(",").includes(o) ? o : DEFAULT_ORIGINS.split(",")[0], Vary: "Origin", "X-Robots-Tag": "noindex" };
@@ -215,7 +230,7 @@ async function handle(req, env) {
       const f = String(url.searchParams.get("f") || "all");
       const now = Date.now();
       const list = (await q.memberList(f, url.searchParams.get("n"))).map((m) => ({
-        h: m.h, src: m.src, pro: m.pro, t: m.t,
+        h: m.h, src: m.src, pro: m.pro, t: m.t, c: m.c,
         plans: Object.entries(m.plans).map(([k, exp]) => ({ k, days: Math.round((exp - now) / 864e5) })),
       }));
       return new Response(JSON.stringify({ ok: true, counts: await q.memberCounts(), n: list.length, list }), { headers: h });

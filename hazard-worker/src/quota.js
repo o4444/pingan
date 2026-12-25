@@ -91,6 +91,7 @@ export class PeQuota extends DurableObject {
     try { this.sql.exec("ALTER TABLE member ADD COLUMN plans TEXT"); } catch { } // 方案制（12/25 起）：{全包 all／各站代號: 到期毫秒}
     // 裝置自動替換紀錄（JSON 時間陣列）：滿額時自動登出最久沒用的裝置，30 天內最多 MEMBER_SWAP 次
     try { this.sql.exec("ALTER TABLE member ADD COLUMN rs TEXT"); } catch { }
+    try { this.sql.exec("ALTER TABLE member ADD COLUMN c INTEGER"); } catch { } // 開通時間（這版之後才記；更早的會員是 null）
   }
   one(q, ...a) { return this.sql.exec(q, ...a).toArray()[0]; }
 
@@ -229,8 +230,8 @@ export class PeQuota extends DurableObject {
     return { ok: true, left: n - c(dev, "#expl") };
   }
   explBack(dev, ip) { const day = today(); for (const d of [dev, "ip:" + ip]) this.sql.exec("UPDATE batch SET n=MAX(0,n-1) WHERE day=? AND dev=? AND id='#expl'", day, d); return true; }
-  memberAdd(h, src) { this.sql.exec("INSERT INTO member (h, devs, data, t, src) VALUES (?, '[]', NULL, 0, ?) ON CONFLICT DO NOTHING", h, src || ""); return true; }
-  memberAddFree(h) { this.sql.exec("INSERT INTO member (h, devs, data, t, src, pro) VALUES (?, '[]', NULL, 0, 'gfree', 0) ON CONFLICT DO NOTHING", h); return true; }
+  memberAdd(h, src) { this.sql.exec("INSERT INTO member (h, devs, data, t, src, c) VALUES (?, '[]', NULL, 0, ?, ?) ON CONFLICT DO NOTHING", h, src || "", Date.now()); return true; }
+  memberAddFree(h) { this.sql.exec("INSERT INTO member (h, devs, data, t, src, pro, c) VALUES (?, '[]', NULL, 0, 'gfree', 0, ?) ON CONFLICT DO NOTHING", h, Date.now()); return true; }
   memberPro(h) { const r = this.one("SELECT pro FROM member WHERE h=?", h); return r ? r.pro !== 0 : null; }
   memberSetPro(h) { this.sql.exec("UPDATE member SET pro=1, src=CASE WHEN src='gfree' THEN 'gfree+shot' ELSE src END WHERE h=?", h); return true; }
   memberHas(h) { return !!this.one("SELECT 1 AS x FROM member WHERE h=?", h); }
@@ -257,8 +258,8 @@ export class PeQuota extends DurableObject {
       : f === "plan" ? "WHERE pro=0 AND plans IS NOT NULL AND plans<>'' AND plans<>'{}'"
       : f === "free" ? "WHERE pro=0 AND (plans IS NULL OR plans='' OR plans='{}')" : "";
     const n = Math.min(Math.max(parseInt(limit, 10) || 300, 1), 1000);
-    return this.sql.exec(`SELECT h, src, pro, plans, t FROM member ${where} ORDER BY t DESC LIMIT ${n}`).toArray()
-      .map((r) => ({ h: r.h, src: r.src || "", pro: r.pro !== 0, t: r.t || 0, plans: planParse(r.plans) }));
+    return this.sql.exec(`SELECT h, src, pro, plans, t, c FROM member ${where} ORDER BY COALESCE(c, 0) DESC, t DESC LIMIT ${n}`).toArray()
+      .map((r) => ({ h: r.h, src: r.src || "", pro: r.pro !== 0, t: r.t || 0, c: r.c || 0, plans: planParse(r.plans) }));
   }
   memberCounts() {
     const g = (w) => { const r = this.one(`SELECT COUNT(*) AS c FROM member ${w}`); return r ? +r.c : 0; };
@@ -266,10 +267,15 @@ export class PeQuota extends DurableObject {
   }
   /** 取消永久資格（按錯時改回來）。原本的方案到期日保留，所以改回去還是方案制會員。 */
   memberUnsetPro(h) { this.sql.exec("UPDATE member SET pro=0 WHERE h=?", h); return true; }
+  /** 用贊助編號（或解鎖碼）的雜湊查一位會員。儀表板拿 Portaly 後台的支持編號來對。 */
+  memberOne(h) {
+    const r = this.one("SELECT h, src, pro, plans, t, c FROM member WHERE h=?", h);
+    return r ? { h: r.h, src: r.src || "", pro: r.pro !== 0, t: r.t || 0, c: r.c || 0, plans: planParse(r.plans) } : null;
+  }
   memberPlans(h) { const r = this.one("SELECT pro, plans FROM member WHERE h=?", h); return r ? { pro: r.pro !== 0, plans: planParse(r.plans) } : null; }
   /** 加購方案：沒有帳號就開一個（非永久會員）；從「現在」或「目前到期日」較晚者往後延 days 天 */
   memberPlanAdd(h, key, days, src) {
-    this.sql.exec("INSERT INTO member (h, devs, data, t, src, pro) VALUES (?, '[]', NULL, 0, ?, 0) ON CONFLICT DO NOTHING", h, src || "plan");
+    this.sql.exec("INSERT INTO member (h, devs, data, t, src, pro, c) VALUES (?, '[]', NULL, 0, ?, 0, ?) ON CONFLICT DO NOTHING", h, src || "plan", Date.now());
     const p = planParse((this.one("SELECT plans FROM member WHERE h=?", h) || {}).plans), now = Date.now();
     p[key] = Math.max(now, p[key] || 0) + days * 864e5;
     this.sql.exec("UPDATE member SET plans=? WHERE h=?", JSON.stringify(p), h); return p;
