@@ -206,6 +206,32 @@ async function handle(req, env) {
     // 今天走方案制開通的名單＋把其中該算創始會員的改回來（需 USAGE_KEY）。
     // 方案制 2026-12-25 零點才上線，所以 pro=0 又有方案的，一定都是上線之後開通的。
     // days 是用到期日往回推的當初核發天數：65＝付 200（創始會員價）、35＝付 100 單項或 300 全包、95＝249／749、370＝2,990。
+    if (req.method === "GET" && url.pathname === "/members") {
+      const o = req.headers.get("Origin") || "";
+      const h = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": DEFAULT_ORIGINS.split(",").includes(o) ? o : DEFAULT_ORIGINS.split(",")[0], Vary: "Origin", "X-Robots-Tag": "noindex" };
+      if (!env.USAGE_KEY || url.searchParams.get("key") !== env.USAGE_KEY) return new Response(JSON.stringify({ error: "key" }), { status: 403, headers: h });
+      const q = peStub(env);
+      if (!q) return new Response(JSON.stringify({ error: "unavailable" }), { status: 503, headers: h });
+      const f = String(url.searchParams.get("f") || "all");
+      const now = Date.now();
+      const list = (await q.memberList(f, url.searchParams.get("n"))).map((m) => ({
+        h: m.h, src: m.src, pro: m.pro, t: m.t,
+        plans: Object.entries(m.plans).map(([k, exp]) => ({ k, days: Math.round((exp - now) / 864e5) })),
+      }));
+      return new Response(JSON.stringify({ ok: true, counts: await q.memberCounts(), n: list.length, list }), { headers: h });
+    }
+    // 取消永久資格（在會員管理按錯時改回來）；原本的方案到期日保留
+    if (req.method === "GET" && url.pathname === "/unset-founder") {
+      const o = req.headers.get("Origin") || "";
+      const h = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": DEFAULT_ORIGINS.split(",").includes(o) ? o : DEFAULT_ORIGINS.split(",")[0], Vary: "Origin", "X-Robots-Tag": "noindex" };
+      if (!env.USAGE_KEY || url.searchParams.get("key") !== env.USAGE_KEY) return new Response(JSON.stringify({ error: "key" }), { status: 403, headers: h });
+      const q = peStub(env);
+      if (!q) return new Response(JSON.stringify({ error: "unavailable" }), { status: 503, headers: h });
+      const mh = String(url.searchParams.get("h") || "").trim();
+      if (!/^[a-f0-9]{8,64}$/.test(mh)) return new Response(JSON.stringify({ ok: false, why: "缺少會員代號" }), { headers: h });
+      await q.memberUnsetPro(mh);
+      return new Response(JSON.stringify({ ok: true }), { headers: h });
+    }
     if (req.method === "GET" && (url.pathname === "/plan-members" || url.pathname === "/make-founder")) {
       const o = req.headers.get("Origin") || "";
       const h = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": DEFAULT_ORIGINS.split(",").includes(o) ? o : DEFAULT_ORIGINS.split(",")[0], Vary: "Origin", "X-Robots-Tag": "noindex" };
