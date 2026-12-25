@@ -192,6 +192,69 @@ async function handle(req, env) {
       const r = await q.memberDevReset(mh);
       return new Response(JSON.stringify(r.ok ? { ok: true, n: r.n } : { ok: false, why: "查不到這個贊助編號的會員（可能還沒登入過同步）" }), { headers: h });
     }
+    // 手動發永久解鎖碼（個案通融用）：一定要 USAGE_KEY。發出的碼和截圖解鎖發的是同一種，redeem 後永久有效。
+    // 用途：截止前付款但截圖讀不到日期、或差一點錯過截止，想單獨放行時用，不必去動 SUB_CUTOFF（那會對所有人開放）。
+    if (req.method === "GET" && url.pathname === "/newcode") {
+      const o = req.headers.get("Origin") || "";
+      const h = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": DEFAULT_ORIGINS.split(",").includes(o) ? o : DEFAULT_ORIGINS.split(",")[0], Vary: "Origin", "X-Robots-Tag": "noindex" };
+      if (!env.USAGE_KEY || url.searchParams.get("key") !== env.USAGE_KEY) return new Response(JSON.stringify({ error: "key" }), { status: 403, headers: h });
+      const n = Math.min(Math.max(parseInt(url.searchParams.get("n") || "1", 10) || 1, 1), 10);
+      const codes = []; for (let i = 0; i < n; i++) codes.push(await makeCode(env));
+      try { const st = peStub(env); if (st) await st.note(["newcode"]); } catch { /* 記錄失敗不影響發碼 */ }
+      return new Response(JSON.stringify({ ok: true, codes }), { headers: h });
+    }
+    // 今天走方案制開通的名單＋把其中該算創始會員的改回來（需 USAGE_KEY）。
+    // 方案制 2026-12-25 零點才上線，所以 pro=0 又有方案的，一定都是上線之後開通的。
+    // days 是用到期日往回推的當初核發天數：65＝付 200（創始會員價）、35＝付 100 單項或 300 全包、95＝249／749、370＝2,990。
+    if (req.method === "GET" && url.pathname === "/members") {
+      const o = req.headers.get("Origin") || "";
+      const h = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": DEFAULT_ORIGINS.split(",").includes(o) ? o : DEFAULT_ORIGINS.split(",")[0], Vary: "Origin", "X-Robots-Tag": "noindex" };
+      if (!env.USAGE_KEY || url.searchParams.get("key") !== env.USAGE_KEY) return new Response(JSON.stringify({ error: "key" }), { status: 403, headers: h });
+      const q = peStub(env);
+      if (!q) return new Response(JSON.stringify({ error: "unavailable" }), { status: 503, headers: h });
+      const f = String(url.searchParams.get("f") || "all");
+      const now = Date.now();
+      const list = (await q.memberList(f, url.searchParams.get("n"))).map((m) => ({
+        h: m.h, src: m.src, pro: m.pro, t: m.t,
+        plans: Object.entries(m.plans).map(([k, exp]) => ({ k, days: Math.round((exp - now) / 864e5) })),
+      }));
+      return new Response(JSON.stringify({ ok: true, counts: await q.memberCounts(), n: list.length, list }), { headers: h });
+    }
+    // 取消永久資格（在會員管理按錯時改回來）；原本的方案到期日保留
+    if (req.method === "GET" && url.pathname === "/unset-founder") {
+      const o = req.headers.get("Origin") || "";
+      const h = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": DEFAULT_ORIGINS.split(",").includes(o) ? o : DEFAULT_ORIGINS.split(",")[0], Vary: "Origin", "X-Robots-Tag": "noindex" };
+      if (!env.USAGE_KEY || url.searchParams.get("key") !== env.USAGE_KEY) return new Response(JSON.stringify({ error: "key" }), { status: 403, headers: h });
+      const q = peStub(env);
+      if (!q) return new Response(JSON.stringify({ error: "unavailable" }), { status: 503, headers: h });
+      const mh = String(url.searchParams.get("h") || "").trim();
+      if (!/^[a-f0-9]{8,64}$/.test(mh)) return new Response(JSON.stringify({ ok: false, why: "缺少會員代號" }), { headers: h });
+      await q.memberUnsetPro(mh);
+      return new Response(JSON.stringify({ ok: true }), { headers: h });
+    }
+    if (req.method === "GET" && (url.pathname === "/plan-members" || url.pathname === "/make-founder")) {
+      const o = req.headers.get("Origin") || "";
+      const h = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": DEFAULT_ORIGINS.split(",").includes(o) ? o : DEFAULT_ORIGINS.split(",")[0], Vary: "Origin", "X-Robots-Tag": "noindex" };
+      if (!env.USAGE_KEY || url.searchParams.get("key") !== env.USAGE_KEY) return new Response(JSON.stringify({ error: "key" }), { status: 403, headers: h });
+      const q = peStub(env);
+      if (!q) return new Response(JSON.stringify({ error: "unavailable" }), { status: 503, headers: h });
+      if (url.pathname === "/make-founder") {
+        if (url.searchParams.get("all") === "1") { const n = await q.planMembersSetPro(); return new Response(JSON.stringify({ ok: true, n }), { headers: h }); }
+        const mh = String(url.searchParams.get("h") || "").trim();
+        if (!/^[a-f0-9]{8,64}$/.test(mh)) return new Response(JSON.stringify({ ok: false, why: "缺少會員代號" }), { headers: h });
+        await q.memberSetPro(mh);
+        return new Response(JSON.stringify({ ok: true }), { headers: h });
+      }
+      const now = Date.now(), cut = planCut(env), fm = founderMin(env);
+      const list = (await q.planMembers()).map((m) => {
+        const plans = Object.entries(m.plans).map(([k, exp]) => ({ k, days: Math.round((exp - now) / 864e5) }));
+        const top = plans.reduce((a2, b) => (b.days > (a2 ? a2.days : -1) ? b : a2), null);
+        // 65 天＝當初核發的是「200 元單項」，而 200 元正是截止前的創始會員價，方案制沒有這一檔
+        const likely = !!top && top.days >= 60 && top.days <= 70 && top.k !== "all";
+        return { h: m.h, src: m.src, plans, likely };
+      });
+      return new Response(JSON.stringify({ ok: true, cutoff: cut, founderMin: fm, n: list.length, nLikely: list.filter((x) => x.likely).length, list }), { headers: h });
+    }
     if (req.method === "GET" && url.pathname === "/bug-status") {
       const o = req.headers.get("Origin") || "";
       const h = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": DEFAULT_ORIGINS.split(",").includes(o) ? o : DEFAULT_ORIGINS.split(",")[0], Vary: "Origin" };
@@ -506,7 +569,7 @@ const UNLOCK_PROMPT = `你是付款截圖檢查員。請讀這張圖片，只輸
 {"is_payment_success":true或false,"platform":"平台名稱（看不出來填空字串）","recipient":"收款／被贊助者名稱","amount":數字（新台幣金額，看不出來填0）,"currency":"TWD等","date":"YYYY-MM-DD（付款日期，看不出來填空字串）","order_id":"支持編號／贊助編號／訂單編號／交易編號（Portaly 感謝信寫「支持編號」，例 HFch7gqT…；沒有填空字串）","suspicious":true或false（畫面有明顯修改、拼貼、文字對不齊時填 true）}
 判斷 is_payment_success：畫面是付款或贊助「成功／完成」的結果頁、收據，或 Portaly 寄出的贊助成功／感謝贊助通知信才算 true；單純的商品頁、付款前頁面、聊天截圖都是 false。
 金額：「每月定額 NT$100」「NT$100」都填 100。recipient 填被贊助的創作者名稱（例如信中「贊助 AI宅運用」「親愛的 AI宅運用」）。
-日期：畫面只有時間（如「下午2:47」）或「今天」時，date 填空字串。
+日期：請在「整張圖」裡找付款或信件的日期，包含信件標題列、寄件時間、收據或發票上的日期；「2026/12/24」「2026年12月24日」「12月24日 下午2:47」「Dec 24, 2026」都算，只缺年份時補今年。整張圖從頭到尾只有時間（如「下午2:47」）或只有「今天」「昨天」這類相對說法時，date 才填空字串。
 電子發票（例如綠界 einvoice.ecpay.com.tw 的發票資訊頁）：發票狀態「已開立」算 true，platform 填「綠界電子發票」，order_id 填發票號碼，date 填發票日期，amount 填發票金額，recipient 填賣方或商品名稱（看不到填空字串），並多輸出 "is_invoice":true。`;
 function parseJSON(t) {
   const m = String(t || "").match(/\{[\s\S]*\}/); if (!m) return null;
@@ -527,7 +590,7 @@ async function judgeUnlock(env, o, b64, pre) {
     ? `12/25 前只有 ${min} 元的創始會員方案（讀到 ${amt} 元）。100 元單項方案 12/25 起開放，到時用同一張截圖就能開通單項 1 個月`
     : `金額需達 ${min} 元（讀到 ${amt || "無"}）`);
   // 看得到日期才檢查（通知信常只顯示時間）；看不到日期時改靠贊助編號防重複
-  const d = o.date ? Date.parse(String(o.date) + "T00:00:00+08:00") : 0;
+  const d = shotDate(o);
   // 創始會員（pre 為 null：付款日在 12/25 前且金額達門檻）是永久權益，換手機、清快取後要隨時救得回來，不受 14 天限制；方案制續期才需要近期截圖
   if (d && pre && Date.now() - d > days * 864e5) why.push(`需為最近 ${days} 天內的贊助`);
   if (d && d - Date.now() > 864e5) why.push("贊助日期看起來不對（比今天還晚）");
@@ -793,11 +856,31 @@ const memHash = async (id) => sha("mem:" + memNorm(id));
 /* 💳 方案制（SUB_CUTOFF 起）：截圖開通依金額給單項／全包的期限，不再發永久解鎖碼；截圖上看得到 12/25 前的付款日期仍算創始會員 */
 const planCut = (env) => Date.parse(env.SUB_CUTOFF || "2026-12-25T00:00:00+08:00") || 0;
 export const founderMin = (env) => parseInt(env.FOUNDER_MIN || "200", 10) || 200;
+/** 把 OCR 讀到的日期轉成時間戳。容許只寫到月日（「12月24日」「12/24」）── 感謝信與信箱列表常常這樣顯示，
+ *  原本只收 YYYY-MM-DD，這種就當成讀不到日期，真正 12/24 付款的創始會員因此被降級成方案制。
+ *  缺年份時以台灣時間的今年推定；推出來的日子若明顯在未來（跨年上傳，例如 1/3 傳 12/24 的截圖），往前退一年。 */
+export function shotDate(o, now = Date.now()) {
+  const s = String((o && o.date) || "").trim(); if (!s) return 0;
+  let y, mo, da;
+  let m = s.match(/(\d{4})\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})/);
+  if (m) { y = +m[1]; mo = +m[2]; da = +m[3]; }
+  else {
+    m = s.match(/(?:^|[^\d])(\d{1,2})\s*[-/.月]\s*(\d{1,2})(?!\s*[-/.:])/);
+    if (!m) return 0;
+    mo = +m[1]; da = +m[2];
+    y = new Date(now + 8 * 36e5).getUTCFullYear();
+  }
+  if (!(mo >= 1 && mo <= 12 && da >= 1 && da <= 31)) return 0;
+  const mk = (yy) => Date.parse(`${yy}-${String(mo).padStart(2, "0")}-${String(da).padStart(2, "0")}T00:00:00+08:00`) || 0;
+  let t = mk(y);
+  if (t && t - now > 2 * 864e5) { const back = mk(y - 1); if (back) t = back; } // 跨年：12 月的截圖在 1 月才上傳
+  return t;
+}
 export function planMode(env, o, now = Date.now()) {
   const cut = planCut(env); if (now < cut) return false;
-  const d = o && o.date ? Date.parse(String(o.date) + "T00:00:00+08:00") : 0;
-  // 12/25 前付款＋金額達創始會員門檻（200）才算創始會員；未滿 200 一律走方案制（100＝單項）
-  return !(d && d < cut && (Number(o.amount) || 0) >= founderMin(env));
+  // 截圖上讀得到 12/25 前的付款日期＋金額達門檻（200）＝創始會員；未滿 200 一律走方案制（100＝單項）
+  const d = shotDate(o, now);
+  return !(d && d < cut && (Number(o && o.amount) || 0) >= founderMin(env));
 }
 async function planUnlock(env, u, body, grant) {
   const q = peStub(env); if (!q) return { ok: false, why: ["開通服務暫時無法使用，請稍後再試"] };

@@ -199,6 +199,20 @@ tr.grp td{background:var(--bg);font-weight:700;font-size:14px}
   <input id="mrId" class="search" style="max-width:300px" placeholder="支持編號或解鎖碼" autocomplete="off"> <button class="btn" id="mrGo">重設裝置</button>
   <div id="mrMsg" class="dim" style="margin-top:6px"></div>
 </section>
+<section class="ai" id="ncard">
+  <h2><span>🎟 發永久解鎖碼</span></h2>
+  <details class="info" style="margin:0 0 8px"><summary>ℹ️ 什麼時候用</summary><p>個案通融用。例如有人在 12/24 截止前就付了 200 元，但截圖讀不到日期、被誤開成方案制；或差一點點錯過截止，你決定放行。發一組碼給對方，請他到開通頁的「輸入解鎖碼」貼上即可，<b>永久有效</b>。<br>這樣就不必去改 Cloudflare 的 SUB_CUTOFF——改那個會對<b>所有人</b>開放，不只這一位。發出的碼無法回收，請只給確定要放行的人。</p></details>
+  <button class="btn" id="ncGo">產生 1 組</button> <button class="btn" id="ncGo5">產生 5 組</button>
+  <div id="ncMsg" class="dim" style="margin-top:6px"></div>
+</section>
+<section class="ai" id="pmcard">
+  <h2><span>👑 會員管理</span></h2>
+  <details class="info" style="margin:0 0 8px"><summary>ℹ️ 怎麼看、怎麼改</summary><p><b>👑 創始會員</b>＝永久，18 個小家教全開，不會到期。<b>📅 方案制</b>＝按方案到期，後面是各方案剩餘天數。<b>🆓 免費</b>＝登入過但還沒解鎖。<br>方案制是 12/25 零點才上線的，所以「📅 方案制」裡的人全都是今天開通的。天數可以反推他付多少：<b>65 天＝付 200 元</b>（截止前的創始會員價，方案制沒有這一檔），標成「應為創始會員」；35 天＝100 單項或 300 全包、95 天＝249／749、370 天＝2,990 全包一年。<br>每一列右邊的按鈕可以兩邊互換，按錯了改回來就好。改完請對方重新整理頁面或重新登入。<br>代號是贊助編號的雜湊，看不出是誰——系統不存姓名和 Email。</p></details>
+  <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn pmf pri" data-f="all">全部</button><button class="btn pmf" data-f="founder">👑 創始會員</button><button class="btn pmf" data-f="plan">📅 方案制</button><button class="btn pmf" data-f="free">🆓 免費</button></div>
+  <div class="row" style="margin-top:6px"><button class="btn" id="pmAll">把方案制的全部改成創始會員</button></div>
+  <div id="pmMsg" class="dim" style="margin-top:6px"></div>
+  <div id="pmList" style="margin-top:8px"></div>
+</section>
 <style>
 .bug{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--card)}
 .bug.done{opacity:.55}.bug .h{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px}
@@ -799,6 +813,82 @@ $("#mrGo").addEventListener("click", async () => {
     if (j.ok) $("#mrId").value = "";
   } catch (e) { msg.textContent = "連不到 Worker（" + (e.message || e) + "）；公司網路可能擋 workers.dev，請改用手機網路。"; }
   finally { $("#mrGo").disabled = false; }
+});
+// ====== 發永久解鎖碼（Worker /newcode，需 USAGE_KEY）======
+async function newCodes(n) {
+  const k = aiKey(), msg = $("#ncMsg");
+  if (!k) { msg.textContent = "請先在上方錯誤回報卡輸入 USAGE_KEY。"; return; }
+  $("#ncGo").disabled = $("#ncGo5").disabled = true; msg.textContent = "產生中…";
+  try {
+    const r = await fetch("https://pingan.mrchenshenhao.workers.dev/newcode?key=" + encodeURIComponent(k) + "&n=" + n, { cache: "no-store" });
+    if (r.status === 403) { msg.textContent = "USAGE_KEY 不正確。"; return; }
+    const j = await r.json();
+    msg.innerHTML = j.ok
+      ? "✅ 已產生，點一下可複製：<br>" + j.codes.map(c => `<code class="nc" style="display:inline-block;margin:4px 6px 0 0;padding:4px 8px;border:1px solid var(--line,#ccc);border-radius:6px;cursor:pointer" title="點一下複製">${bEsc(c)}</code>`).join("") + '<br><small class="dim">請對方到開通頁按「輸入解鎖碼」貼上。碼無法回收。</small>'
+      : "⚠️ " + bEsc(j.why || "產生失敗");
+  } catch (e) { msg.textContent = "連不到 Worker（" + (e.message || e) + "）；公司網路可能擋 workers.dev，請改用手機網路。"; }
+  finally { $("#ncGo").disabled = $("#ncGo5").disabled = false; }
+}
+$("#ncGo").addEventListener("click", () => newCodes(1));
+$("#ncGo5").addEventListener("click", () => newCodes(5));
+$("#ncMsg").addEventListener("click", e => { const c = e.target.closest("code.nc"); if (!c) return; navigator.clipboard?.writeText(c.textContent).then(() => { const o = c.textContent; c.textContent = "已複製"; setTimeout(() => { c.textContent = o; }, 900); }).catch(() => {}); });
+// ====== 會員管理（Worker /members、/make-founder、/unset-founder，需 USAGE_KEY）======
+const PMW = "https://pingan.mrchenshenhao.workers.dev";
+let pmF = "all";
+const pmDay = d => d >= 60 && d <= 70;
+async function loadMembers() {
+  const k = aiKey(), msg = $("#pmMsg"), box = $("#pmList");
+  if (!k) { msg.textContent = "請先在上方錯誤回報卡輸入 USAGE_KEY。"; return; }
+  msg.textContent = "讀取中…"; box.innerHTML = "";
+  try {
+    const r = await fetch(PMW + "/members?key=" + encodeURIComponent(k) + "&f=" + pmF, { cache: "no-store" });
+    if (r.status === 403) { msg.textContent = "USAGE_KEY 不正確。"; return; }
+    const j = await r.json();
+    if (!j.ok) { msg.textContent = "⚠️ " + bEsc(j.why || j.error || "讀取失敗"); return; }
+    const c = j.counts;
+    msg.innerHTML = `共 <b>${c.all}</b> 人：👑 創始 <b>${c.founder}</b>、📅 方案制 <b>${c.plan}</b>、🆓 免費 <b>${c.free}</b>　（這裡顯示 ${j.n} 筆）`;
+    box.innerHTML = j.list.length ? j.list.map((m) => {
+      const st = m.pro ? '<b style="color:#b8860b">👑 創始會員（永久）</b>'
+        : m.plans.length ? '📅 ' + m.plans.map((p) => `${bEsc(p.k)}・剩 ${p.days} 天`).join("、") : "🆓 免費";
+      const flag = !m.pro && m.plans.some((p) => pmDay(p.days) && p.k !== "all") ? ' <b class="rx">付 200・應為創始會員</b>' : "";
+      return `<div class="pmrow" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line,#eee)">
+        <code style="font-size:12px">${bEsc(m.h.slice(0, 10))}</code><span>${st}</span>${flag}
+        <span class="dim" style="font-size:12px">${bEsc(m.src)}</span>
+        <button class="btn pmb" data-h="${bEsc(m.h)}" data-pro="${m.pro ? 1 : 0}">${m.pro ? "改成方案制" : "改成創始會員"}</button></div>`;
+    }).join("") : '<div class="dim">這個分類沒有人。</div>';
+  } catch (e) { msg.textContent = "連不到 Worker（" + (e.message || e) + "）；公司網路可能擋 workers.dev，請改用手機網路。"; }
+}
+$("#pmcard").addEventListener("click", (e) => {
+  const f = e.target.closest("button.pmf"); if (!f) return;
+  pmF = f.dataset.f;
+  document.querySelectorAll("button.pmf").forEach((b) => b.classList.toggle("pri", b === f));
+  loadMembers();
+});
+$("#pmAll").addEventListener("click", async () => {
+  const k = aiKey(), msg = $("#pmMsg");
+  if (!k) { msg.textContent = "請先在上方錯誤回報卡輸入 USAGE_KEY。"; return; }
+  if (!confirm("把目前所有方案制會員，全部改成永久的創始會員？\n\n包含真的來買 300 元全包月費、2,990 元全包一年的人，他們也會變成永久。\n改完可以逐個按「改成方案制」還原。")) return;
+  $("#pmAll").disabled = true; msg.textContent = "處理中…";
+  try {
+    const r = await fetch(PMW + "/make-founder?key=" + encodeURIComponent(k) + "&all=1", { cache: "no-store" });
+    if (r.status === 403) { msg.textContent = "USAGE_KEY 不正確。"; return; }
+    const j = await r.json();
+    if (j.ok) { msg.innerHTML = `✅ 已把 <b>${j.n}</b> 人改成創始會員（永久）。請他們重新整理頁面或重新登入。`; await loadMembers(); }
+    else msg.textContent = "⚠️ " + bEsc(j.why || "失敗");
+  } catch (e) { msg.textContent = "連不到 Worker（" + (e.message || e) + "）；公司網路可能擋 workers.dev，請改用手機網路。"; }
+  finally { $("#pmAll").disabled = false; }
+});
+$("#pmList").addEventListener("click", async (e) => {
+  const b = e.target.closest("button.pmb"); if (!b) return;
+  const toFree = b.dataset.pro === "1";
+  if (!confirm(toFree ? "取消這位的永久資格，改回方案制？原本的方案到期日會留著。" : "把這位改成永久的創始會員？")) return;
+  b.disabled = true; b.textContent = "處理中…";
+  try {
+    const u = toFree ? "/unset-founder" : "/make-founder";
+    const r = await fetch(PMW + u + "?key=" + encodeURIComponent(aiKey()) + "&h=" + encodeURIComponent(b.dataset.h), { cache: "no-store" });
+    const j = await r.json();
+    if (j.ok) await loadMembers(); else { b.textContent = "⚠️ " + (j.why || "失敗"); b.disabled = false; }
+  } catch (err) { b.textContent = "⚠️ 連線失敗"; b.disabled = false; }
 });
 loadBugs(); setInterval(() => loadBugs(), 120000);
 loadAI(); setInterval(loadAI, 60000);

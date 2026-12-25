@@ -235,6 +235,37 @@ export class PeQuota extends DurableObject {
   memberSetPro(h) { this.sql.exec("UPDATE member SET pro=1, src=CASE WHEN src='gfree' THEN 'gfree+shot' ELSE src END WHERE h=?", h); return true; }
   memberHas(h) { return !!this.one("SELECT 1 AS x FROM member WHERE h=?", h); }
   /** 方案制：帳號是否永久會員（12/25 前贊助）與各方案到期日 */
+  /** 方案制開通但還不是永久會員的名單。方案制 2026-12-25 零點才上線，所以有方案又 pro=0 的一定是上線後開通的。
+   *  回傳各方案的到期時間，呼叫端用「到期日減今天」反推當初給了幾天（65＝付 200、35＝付 100 或 300…），
+   *  好把「付了創始會員價卻被判成方案制」的人挑出來。 */
+  planMembers() {
+    return this.sql.exec("SELECT h, src, plans, t FROM member WHERE pro=0 AND plans IS NOT NULL AND plans<>'' AND plans<>'{}' ORDER BY t DESC LIMIT 500").toArray()
+      .map((r) => ({ h: r.h, src: r.src || "", t: r.t || 0, plans: planParse(r.plans) }));
+  }
+  /** 把目前所有「方案制開通但還不是永久會員」的人一次改成創始會員（永久）。
+   *  方案制 12/25 零點才上線，所以這批就是今天開通的；原本的方案到期日保留，不影響。
+   *  回傳改了幾個。 */
+  planMembersSetPro() {
+    const rows = this.sql.exec("SELECT h FROM member WHERE pro=0 AND plans IS NOT NULL AND plans<>'' AND plans<>'{}'").toArray();
+    for (const r of rows) this.sql.exec("UPDATE member SET pro=1, src=CASE WHEN src='gfree' THEN 'gfree+shot' ELSE src END WHERE h=?", r.h);
+    return rows.length;
+  }
+  /** 會員清單（儀表板管理用）：f = all／founder（永久）／plan（方案制）／free（都沒有）。
+   *  t 是最後同步時間，沒登入同步過的是 0，所以排序把有同步的排前面。 */
+  memberList(f, limit) {
+    const where = f === "founder" ? "WHERE pro=1"
+      : f === "plan" ? "WHERE pro=0 AND plans IS NOT NULL AND plans<>'' AND plans<>'{}'"
+      : f === "free" ? "WHERE pro=0 AND (plans IS NULL OR plans='' OR plans='{}')" : "";
+    const n = Math.min(Math.max(parseInt(limit, 10) || 300, 1), 1000);
+    return this.sql.exec(`SELECT h, src, pro, plans, t FROM member ${where} ORDER BY t DESC LIMIT ${n}`).toArray()
+      .map((r) => ({ h: r.h, src: r.src || "", pro: r.pro !== 0, t: r.t || 0, plans: planParse(r.plans) }));
+  }
+  memberCounts() {
+    const g = (w) => { const r = this.one(`SELECT COUNT(*) AS c FROM member ${w}`); return r ? +r.c : 0; };
+    return { all: g(""), founder: g("WHERE pro=1"), plan: g("WHERE pro=0 AND plans IS NOT NULL AND plans<>'' AND plans<>'{}'"), free: g("WHERE pro=0 AND (plans IS NULL OR plans='' OR plans='{}')") };
+  }
+  /** 取消永久資格（按錯時改回來）。原本的方案到期日保留，所以改回去還是方案制會員。 */
+  memberUnsetPro(h) { this.sql.exec("UPDATE member SET pro=0 WHERE h=?", h); return true; }
   memberPlans(h) { const r = this.one("SELECT pro, plans FROM member WHERE h=?", h); return r ? { pro: r.pro !== 0, plans: planParse(r.plans) } : null; }
   /** 加購方案：沒有帳號就開一個（非永久會員）；從「現在」或「目前到期日」較晚者往後延 days 天 */
   memberPlanAdd(h, key, days, src) {

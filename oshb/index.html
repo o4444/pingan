@@ -2650,7 +2650,7 @@ function uWent(e) {
   const c = $('#umemo');
   if (c && !c.checked) { if (e) e.preventDefault(); $('#umemomsg').textContent = '↑ 請先勾選「我知道了」，再前往贊助。'; const b = c.closest('div'); b.scrollIntoView({ block: 'center', behavior: 'smooth' }); b.classList.add('uflash'); setTimeout(() => b.classList.remove('uflash'), 1800); gcEv('sponsor-memo-need', '前往贊助前未勾選截圖提醒'); return false; }
   uagSave('sponsor'); gcEv('sponsor-go', '確認前往贊助');
-  setTimeout(() => { $('#ugo2').innerHTML = `<div style="margin-top:10px;background:#f4fbf7;border:2px solid var(--ok);border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.6">✅ 已開啟 Portaly 贊助頁。<br>付款完成後：到 Email 打開 Portaly 的<b>感謝信</b>，<b>截圖</b>或<b>記下支持編號</b>，再回到這一頁開通。（付款後的「謝謝你」頁面沒有編號，截那頁無法開通）<div class="row" style="margin-top:8px"><button class="btn pri" onclick="ujumpTo('ushotbox')">📷 我付好了，上傳截圖</button><button class="btn ghost" onclick="ujumpTo('ucode')">🔢 輸入支持編號</button></div></div>`; }, 0);
+  setTimeout(() => { $('#ugo2').innerHTML = `<div style="margin-top:10px;background:#f4fbf7;border:2px solid var(--ok);border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.6">✅ 已開啟 Portaly 贊助頁。<br>付款完成後：到 Email 打開 Portaly 的<b>感謝信</b>，<b>截圖</b>，再回到這一頁上傳開通。（付款後的「謝謝你」頁面沒有金額和編號，截那頁無法開通）<br>⚠️ <b>我們不會另外寄解鎖信給你</b>，系統也不會自動開通——一定要你自己回到這一頁上傳截圖。<br>💡 支持編號是<b>解鎖過一次之後</b>換手機、平板時用的，第一次開通請用截圖。<div class="row" style="margin-top:8px"><button class="btn pri" onclick="ujumpTo('ushotbox')">📷 我付好了，上傳截圖</button><button class="btn ghost" onclick="ujumpTo('ucode')">🔢 輸入支持編號</button></div></div>`; }, 0);
   return true;
 }
 function sponsorGo() {
@@ -3180,7 +3180,7 @@ function driveEnd(early, quota) {
 }
 
 // 解鎖頁最上方加「已有解鎖碼」捷徑，直接捲到輸入框
-(function () { const f = unlockView; unlockView = function () { const r = f.apply(this, arguments); try { const h = document.querySelector('.unlock h1'), c = document.getElementById('ucode'); if (h && c && !document.getElementById('ujump')) h.insertAdjacentHTML('afterend', '<div id="ujump" class="ujump2"><button class="ujb ujsync" onclick="ujumpTo(\'synccard\')">① 建議先<br><b>Google 登入</b></button><button class="ujb ujshot" onclick="ujumpTo(\'ushotbox\')">② 已經贊助了<br><b>上傳截圖・立即解鎖</b></button><button class="ujb" onclick="ujumpTo(\'ucode\')">③ 有贊助碼／支持編號<br><b>輸入解鎖</b></button></div>'); } catch (e) { } return r; }; })();
+(function () { const f = unlockView; unlockView = function () { const r = f.apply(this, arguments); try { const h = document.querySelector('.unlock h1'), c = document.getElementById('ucode'); if (h && c && !document.getElementById('ujump')) h.insertAdjacentHTML('afterend', '<div id="ujump" class="ujump2"><button class="ujb ujsync" onclick="ujumpTo(\'synccard\')">① 建議先<br><b>Google 登入</b></button><button class="ujb ujshot" onclick="ujumpTo(\'ushotbox\')">② 已經贊助了<br><b>上傳截圖・立即解鎖</b></button><button class="ujb" onclick="ujumpTo(\'ucode\')">③ 已解鎖過・換裝置<br><b>輸入解鎖碼</b></button></div>'); } catch (e) { } return r; }; })();
 // ---------- 📚 學科官方題庫（116 年版，bank116.js 延遲載入） ----------
 let BK = null, BKS = null;
 const BK_SEC_ORDER = ['s1', 's2', 's3', 'c1', 'c2', 'c3', 'c4'];
@@ -3188,7 +3188,7 @@ const bkStat = () => { try { return JSON.parse(localStorage.getItem('oshb_bk') |
 const bkSave = s => { try { localStorage.setItem('oshb_bk', JSON.stringify(s)); } catch (e) { } };
 function bkLoad() {
   if (window.BANK116) return Promise.resolve(window.BANK116);
-  if (!window.EXPL_FIX) { const f = document.createElement('script'); f.src = 'explfix.js'; document.head.appendChild(f); } // 作者校正解析（學員回報後查核）
+  if (!window.EXPL_FIX) { const f = document.createElement('script'); f.src = 'explfix.js?v=28a0bd'; document.head.appendChild(f); } // 作者校正解析（學員回報後查核）
   return new Promise((ok, ng) => { const s = document.createElement('script'); s.src = 'bank116.js?v=2'; s.onload = () => ok(window.BANK116); s.onerror = () => ng(new Error('load')); document.head.appendChild(s); });
 }
 const bkQ = r => ({ id: r[0], sec: r[0].split('-')[0], ans: r[1], multi: r[1].length > 1, q: r[2], o: r.slice(3, 7), isNew: !!r[7] });
