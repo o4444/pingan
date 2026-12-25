@@ -102,8 +102,17 @@ tr.grp td{background:var(--bg);font-weight:700;font-size:14px}
 </style>
 </head>
 <body>
-<div class="wrap">
-<h1>📊 陪考小家教儀表板</h1>
+<div id="gate" style="max-width:420px;margin:12vh auto;padding:0 16px;font:16px/1.6 system-ui,-apple-system,'Noto Sans TC',sans-serif">
+  <h1 style="font-size:22px;margin:0 0 4px">🔒 陪考小家教儀表板</h1>
+  <p style="color:#666;margin:0 0 14px">請輸入管理密碼（Cloudflare 後台設的 USAGE_KEY）。</p>
+  <input id="gateK" type="password" autocomplete="current-password" placeholder="管理密碼" style="width:100%;box-sizing:border-box;font:inherit;padding:11px 12px;border:1px solid #ccc;border-radius:10px">
+  <label style="display:flex;gap:7px;align-items:center;margin:10px 0;color:#555;font-size:14px"><input type="checkbox" id="gateR" checked> 記住這台裝置</label>
+  <button id="gateGo" style="width:100%;font:inherit;font-weight:600;padding:11px;border:0;border-radius:10px;background:#1d3f7a;color:#fff;cursor:pointer">進入</button>
+  <p id="gateMsg" style="color:#b42318;min-height:1.6em;margin:10px 0 0"></p>
+  <p style="color:#999;font-size:13px;margin:16px 0 0">這是公開網址的靜態頁，原始碼本來就看得到；真正的資料與操作都在伺服器端用同一把密碼擋著，沒有密碼拿不到也改不了任何東西。</p>
+</div>
+<div class="wrap" id="wrap" hidden>
+<h1>📊 陪考小家教儀表板 <button id="gateOut" style="font:14px/1 system-ui;font-weight:400;padding:6px 10px;border:1px solid #ccc;border-radius:8px;background:#fff;cursor:pointer;vertical-align:middle;margin-left:8px">登出</button></h1>
 
 <div class="bar-top">
   <div class="seg" id="range">
@@ -207,10 +216,11 @@ tr.grp td{background:var(--bg);font-weight:700;font-size:14px}
 </section>
 <section class="ai" id="pmcard">
   <h2><span>👑 會員管理</span></h2>
-  <details class="info" style="margin:0 0 8px"><summary>ℹ️ 怎麼看、怎麼改</summary><p><b>👑 創始會員</b>＝永久，18 個小家教全開，不會到期。<b>📅 方案制</b>＝按方案到期，後面是各方案剩餘天數。<b>🆓 免費</b>＝登入過但還沒解鎖。<br>方案制是 12/25 零點才上線的，所以「📅 方案制」裡的人全都是今天開通的。天數可以反推他付多少：<b>65 天＝付 200 元</b>（截止前的創始會員價，方案制沒有這一檔），標成「應為創始會員」；35 天＝100 單項或 300 全包、95 天＝249／749、370 天＝2,990 全包一年。<br>每一列右邊的按鈕可以兩邊互換，按錯了改回來就好。改完請對方重新整理頁面或重新登入。<br>代號是贊助編號的雜湊，看不出是誰——系統不存姓名和 Email。</p></details>
+  <details class="info" style="margin:0 0 8px"><summary>ℹ️ 怎麼看、怎麼改</summary><p><b>系統不存姓名與 Email</b>（Google 登入只存帳號代碼的雜湊），贊助編號也只存雜湊、反推不回來，所以這裡的代號看不出是誰。要對到人，到 <b>Portaly 後台</b>看姓名、金額、日期與支持編號，再把支持編號貼到下面的查詢框。<br><b>👑 創始會員</b>＝永久，18 個小家教全開，不會到期。<b>📅 方案制</b>＝按方案到期，後面是各方案剩餘天數。<b>🆓 免費</b>＝登入過但還沒解鎖。<br>方案制是 12/25 零點才上線的，所以「📅 方案制」裡的人全都是今天開通的。天數可以反推他付多少：<b>65 天＝付 200 元</b>（截止前的創始會員價，方案制沒有這一檔），標成「應為創始會員」；35 天＝100 單項或 300 全包、95 天＝249／749、370 天＝2,990 全包一年。<br>每一列右邊的按鈕可以兩邊互換，按錯了改回來就好。改完請對方重新整理頁面或重新登入。<br>代號是贊助編號的雜湊，看不出是誰——系統不存姓名和 Email。</p></details>
   <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn pmf pri" data-f="all">全部</button><button class="btn pmf" data-f="founder">👑 創始會員</button><button class="btn pmf" data-f="plan">📅 方案制</button><button class="btn pmf" data-f="free">🆓 免費</button></div>
+  <div class="row" style="margin-top:6px"><input id="pmFind" class="search" style="max-width:280px" placeholder="貼上 Portaly 的支持編號來查這個人" autocomplete="off"> <button class="btn" id="pmFindGo">查詢</button></div>
   <div class="row" style="margin-top:6px"><button class="btn" id="pmAll">把方案制的全部改成創始會員</button></div>
-  <div id="pmMsg" class="dim" style="margin-top:6px"></div>
+  <div id="pmMsg" class="dim" style="margin-top:6px">按上面的分類鈕讀取名單，或貼支持編號查單一會員。</div>
   <div id="pmList" style="margin-top:8px"></div>
 </section>
 <style>
@@ -614,7 +624,7 @@ function renderTodo() {
 
 // ====== 技師小家教 AI 用量（Cloudflare Worker /usage?format=json）======
 const AI_API = "https://pingan.mrchenshenhao.workers.dev/usage?format=json&days=60";
-const aiKey = () => { try { return localStorage.getItem("dash-usage-key") || ""; } catch (e) { return ""; } };
+const aiKey = () => { try { return localStorage.getItem("dash-usage-key") || sessionStorage.getItem("dash-usage-key") || ""; } catch (e) { return ""; } };
 let aiSpan = 7;
 async function loadAI() {
   const box = $("#aiBody");
@@ -836,6 +846,30 @@ $("#ncMsg").addEventListener("click", e => { const c = e.target.closest("code.nc
 const PMW = "https://pingan.mrchenshenhao.workers.dev";
 let pmF = "all";
 const pmDay = d => d >= 60 && d <= 70;
+const pmWhen = t => { if (!t) return ""; const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")} 開通`; };
+const pmRow = (m) => {
+  const st = m.pro ? '<b style="color:#b8860b">👑 創始會員（永久）</b>'
+    : m.plans.length ? "📅 " + m.plans.map((p) => `${bEsc(p.k)}・剩 ${p.days} 天`).join("、") : "🆓 免費";
+  const flag = !m.pro && m.plans.some((p) => pmDay(p.days) && p.k !== "all") ? ' <b class="rx">付 200・應為創始會員</b>' : "";
+  return `<div class="pmrow" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line,#eee)">
+    <code style="font-size:12px">${bEsc(m.h.slice(0, 10))}</code><span>${st}</span>${flag}
+    <span class="dim" style="font-size:12px">${bEsc(m.src)}${m.c ? "・" + pmWhen(m.c) : ""}</span>
+    <button class="btn pmb" data-h="${bEsc(m.h)}" data-pro="${m.pro ? 1 : 0}">${m.pro ? "改成方案制" : "改成創始會員"}</button></div>`;
+};
+async function findMember() {
+  const k = aiKey(), msg = $("#pmMsg"), box = $("#pmList"), id = $("#pmFind").value.trim();
+  if (!k) { msg.textContent = "請先在上方錯誤回報卡輸入 USAGE_KEY。"; return; }
+  if (id.replace(/[^A-Za-z0-9]/g, "").length < 4) { msg.textContent = "請輸入完整的支持編號或解鎖碼。"; return; }
+  msg.textContent = "查詢中…"; box.innerHTML = "";
+  try {
+    const r = await fetch(PMW + "/member-find?key=" + encodeURIComponent(k) + "&id=" + encodeURIComponent(id), { cache: "no-store" });
+    if (r.status === 403) { msg.textContent = "USAGE_KEY 不正確。"; return; }
+    const j = await r.json();
+    if (!j.ok) { msg.textContent = "⚠️ " + bEsc(j.why || "查不到"); return; }
+    msg.innerHTML = "查到這個編號的會員：";
+    box.innerHTML = pmRow(j.m);
+  } catch (e) { msg.textContent = "連不到 Worker（" + (e.message || e) + "）；公司網路可能擋 workers.dev，請改用手機網路。"; }
+}
 async function loadMembers() {
   const k = aiKey(), msg = $("#pmMsg"), box = $("#pmList");
   if (!k) { msg.textContent = "請先在上方錯誤回報卡輸入 USAGE_KEY。"; return; }
@@ -853,11 +887,13 @@ async function loadMembers() {
       const flag = !m.pro && m.plans.some((p) => pmDay(p.days) && p.k !== "all") ? ' <b class="rx">付 200・應為創始會員</b>' : "";
       return `<div class="pmrow" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line,#eee)">
         <code style="font-size:12px">${bEsc(m.h.slice(0, 10))}</code><span>${st}</span>${flag}
-        <span class="dim" style="font-size:12px">${bEsc(m.src)}</span>
+        <span class="dim" style="font-size:12px">${bEsc(m.src)}${m.c ? "・" + pmWhen(m.c) : ""}</span>
         <button class="btn pmb" data-h="${bEsc(m.h)}" data-pro="${m.pro ? 1 : 0}">${m.pro ? "改成方案制" : "改成創始會員"}</button></div>`;
     }).join("") : '<div class="dim">這個分類沒有人。</div>';
   } catch (e) { msg.textContent = "連不到 Worker（" + (e.message || e) + "）；公司網路可能擋 workers.dev，請改用手機網路。"; }
 }
+$("#pmFindGo").addEventListener("click", findMember);
+$("#pmFind").addEventListener("keydown", (e) => { if (e.key === "Enter") findMember(); });
 $("#pmcard").addEventListener("click", (e) => {
   const f = e.target.closest("button.pmf"); if (!f) return;
   pmF = f.dataset.f;
@@ -890,11 +926,51 @@ $("#pmList").addEventListener("click", async (e) => {
     if (j.ok) await loadMembers(); else { b.textContent = "⚠️ " + (j.why || "失敗"); b.disabled = false; }
   } catch (err) { b.textContent = "⚠️ 連線失敗"; b.disabled = false; }
 });
-loadBugs(); setInterval(() => loadBugs(), 120000);
-loadAI(); setInterval(loadAI, 60000);
-$("#reload").addEventListener("click", loadAI);
-$("#reload").addEventListener("click", () => loadBugs());
-renderTodo(); setInterval(renderTodo, 3000);
+function dashStart() {
+  loadBugs(); setInterval(() => loadBugs(), 120000);
+  loadAI(); setInterval(loadAI, 60000);
+  $("#reload").addEventListener("click", loadAI);
+  $("#reload").addEventListener("click", () => loadBugs());
+  renderTodo(); setInterval(renderTodo, 3000);
+}
+
+// ====== 登入閘門 ======
+// 靜態頁藏不住原始碼，但沒有密碼就看不到任何數字、也呼叫不動任何端點
+// （Worker 每個管理端點都自己驗 USAGE_KEY）。這道門負責的是：沒密碼連畫面都不給。
+const GK = "dash-usage-key";
+async function gateTry(k) {
+  const r = await fetch("https://pingan.mrchenshenhao.workers.dev/bugs?key=" + encodeURIComponent(k), { cache: "no-store" });
+  if (r.status === 403) return false;
+  if (!r.ok) throw new Error("worker " + r.status);
+  return true;
+}
+function gateOpen() {
+  document.getElementById("gate").remove();
+  const w = document.getElementById("wrap"); w.hidden = false;
+  dashStart();
+}
+document.getElementById("gateOut").addEventListener("click", () => {
+  try { localStorage.removeItem(GK); sessionStorage.removeItem(GK); } catch (e) { }
+  location.reload();
+});
+(async () => {
+  const el = $("#gateK"), msg = $("#gateMsg"), btn = $("#gateGo");
+  const go = async () => {
+    const k = el.value.trim(); if (!k) { msg.textContent = "請輸入密碼。"; return; }
+    btn.disabled = true; msg.style.color = "#666"; msg.textContent = "確認中…";
+    try {
+      if (await gateTry(k)) {
+        try { ($("#gateR").checked ? localStorage : sessionStorage).setItem(GK, k); } catch (e) { }
+        gateOpen();
+      } else { msg.style.color = "#b42318"; msg.textContent = "密碼不正確。"; btn.disabled = false; el.select(); }
+    } catch (e) { msg.style.color = "#b42318"; msg.textContent = "連不到 Worker（" + (e.message || e) + "）；公司網路可能擋 workers.dev，請改用手機網路。"; btn.disabled = false; }
+  };
+  btn.addEventListener("click", go);
+  el.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+  let saved = ""; try { saved = localStorage.getItem(GK) || sessionStorage.getItem(GK) || ""; } catch (e) { }
+  if (saved) { try { if (await gateTry(saved)) return gateOpen(); } catch (e) { } }
+  el.focus();
+})();
 </script>
 </body>
 </html>
