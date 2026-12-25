@@ -78,26 +78,33 @@
     try { localStorage.setItem(MINE, JSON.stringify(a.slice(-20))); } catch (e) { }
   }
   async function checkFixed() {
+    // seen＝已看過「已處理」通知；seen2＝已看過「評估中」通知。兩種各通知一次。
     const mine = loadMine().filter(o => !o.seen && Date.now() - o.at < 90 * 864e5);
     if (!mine.length) return;
     try {
       const r = await fetch(API + '-status?ids=' + mine.map(o => o.id).join(','), { cache: 'no-store' });
       if (!r.ok) return;
-      const done = ((await r.json()).list || []).filter(x => x.st === 1).map(x => x.id);
-      const fixed = mine.filter(o => done.includes(o.id));
-      if (!fixed.length) return;
-      const all = loadMine(); fixed.forEach(f => { const o = all.find(x => x.id === f.id); if (o) o.seen = 1; });
+      const st = {}; ((await r.json()).list || []).forEach(x => { st[x.id] = x.st; });
+      const fixed = mine.filter(o => st[o.id] === 1);
+      const evalng = mine.filter(o => st[o.id] === 2 && !o.seen2);
+      if (!fixed.length && !evalng.length) return;
+      const all = loadMine();
+      fixed.forEach(f => { const o = all.find(x => x.id === f.id); if (o) o.seen = 1; });
+      evalng.forEach(f => { const o = all.find(x => x.id === f.id); if (o) o.seen2 = 1; });
       try { localStorage.setItem(MINE, JSON.stringify(all)); } catch (e) { }
-      const bar = document.createElement('div');
-      bar.setAttribute('role', 'status');
-      bar.style.cssText = 'position:sticky;top:0;z-index:9999;background:#e8f7ee;color:#14532d;border-bottom:2px solid #16a34a;padding:10px 40px 10px 14px;font-size:15px;line-height:1.5';
       const md = d => { const x = new Date(d); return (x.getMonth() + 1) + '/' + x.getDate(); };
-      bar.innerHTML = '✅ <b>你回報的問題已經處理了，謝謝你幫忙改善！</b><br>' + fixed.map(o => {
-        const t = document.createElement('span'); t.textContent = o.t; return `${md(o.at)} ${NAMES[o.site] || ''}：「${t.innerHTML}${o.t.length >= 24 ? '…' : ''}」`;
-      }).join('<br>') + '<button aria-label="關閉" style="position:absolute;right:8px;top:6px;border:0;background:none;font-size:22px;cursor:pointer;color:#14532d">×</button>';
-      bar.querySelector('button').onclick = () => bar.remove();
-      document.body.prepend(bar);
-      gc('fb-fixed-seen', '看到回報已處理通知');
+      const li = a => a.map(o => { const t = document.createElement('span'); t.textContent = o.t; return `${md(o.at)} ${NAMES[o.site] || ''}：「${t.innerHTML}${o.t.length >= 24 ? '…' : ''}」`; }).join('<br>');
+      const show = (bg, fg, line, head, items, ev) => {
+        const bar = document.createElement('div');
+        bar.setAttribute('role', 'status');
+        bar.style.cssText = `position:sticky;top:0;z-index:9999;background:${bg};color:${fg};border-bottom:2px solid ${line};padding:10px 40px 10px 14px;font-size:15px;line-height:1.5`;
+        bar.innerHTML = head + '<br>' + li(items) + `<button aria-label="關閉" style="position:absolute;right:8px;top:6px;border:0;background:none;font-size:22px;cursor:pointer;color:${fg}">×</button>`;
+        bar.querySelector('button').onclick = () => bar.remove();
+        document.body.prepend(bar);
+        gc(ev[0], ev[1]);
+      };
+      if (evalng.length) show('#fff8e1', '#7a4a00', '#f0c040', '🎁 <b>收到了，你的願望正在評估能不能做。</b>', evalng, ['fb-eval-seen', '看到回報評估中通知']);
+      if (fixed.length) show('#e8f7ee', '#14532d', '#16a34a', '✅ <b>你回報的問題已經處理了，謝謝你幫忙改善！</b>', fixed, ['fb-fixed-seen', '看到回報已處理通知']);
     } catch (e) { }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();

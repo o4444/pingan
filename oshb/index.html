@@ -3076,12 +3076,15 @@ function dvResumeCard(set) {
   return `<label class="dvopt" style="background:#fff8e1;border-color:#f0c040"><input type="checkbox" id="dvSkipDone" checked> 📌 接著上次聽：跳過已經聽過的 <b>${r.h.length}</b> 題</label>
   <p style="font-size:13px;color:var(--mute);margin:4px 0 0">想整輪從頭重聽就把勾拿掉，<a href="javascript:void 0" onclick="dvDoneClear();driveHome()">或清掉紀錄</a>。</p>`;
 }
+let dvSkipN = 0;   // 這一輪跳過了幾題（題庫每次重洗，題號要靠這個才接得起來）
 function dvPick(set) {
+  dvSkipN = 0;
   const all = set === 'wrong' ? dvWrongItems() : dvItems(set);
   const sk = document.querySelector('#dvSkipDone');
   if (!sk || !sk.checked) { dvDoneClear(); return all; }      // 從頭聽：紀錄歸零
   const r = dvDone(); if (!r || r.set !== set) return all;
   const h = new Set(r.h), fresh = all.filter(it => !h.has(dvH(it.q))), old = all.filter(it => h.has(dvH(it.q)));
+  dvSkipN = old.length;
   return fresh.concat(old);                                   // 沒聽過的排前面，聽完還能接著聽舊的
 }
 function dvGoUnlock() { if (typeof dvUnlock === 'function') return dvUnlock(); gcEv('drive-unlock-wrong', '行車錯題重聽解鎖'); unlockView('贊助解鎖後，行車模式不限次數，還能用「我的錯題重聽」只練答錯過的題目。'); }
@@ -3098,14 +3101,17 @@ async function driveStart() {
   dvUnlockTts();
   if (set === 'bank') { try { await bkLoad(); } catch (e) { alert('題庫載入失敗，請確認網路'); return; } }
   if (set === 'wrong') { try { await bkLoad(); } catch (e) { } }
-  DV = { id: Date.now(), set, how: VSR && set !== 'calc' ? how : 'listen', rate: r, wait: w, list: dvPick(set), i: 0, ok: 0, n: 0, wrong: [], stop: false };
+  const dvList = dvPick(set);
+  DV = { id: Date.now(), set, how: VSR && set !== 'calc' ? how : 'listen', rate: r, wait: w, list: dvList, i: 0, base: dvSkipN, ok: 0, n: 0, wrong: [], stop: false };
   try { const D0 = DV; navigator.wakeLock.request('screen').then(l => { if (DV === D0) D0.lock = l; else l.release(); }).catch(() => { }); } catch (e) { }
   const tu = $('#tutor'); if (tu) tu.style.display = 'none';
   $('#app').innerHTML = `<div class="panel dvbox"><div class="badges"><span class="bd lv" id="dvno">開始</span><span class="bd" id="dvsc"></span></div><div class="dvst" id="dvst">🔊 念作答說明</div><div class="stem" id="dvq"></div><div id="dvopt"></div><div class="dvans" id="dvans"></div><div id="dvex"></div>
   <div class="row dvbig"><button class="btn pri" onclick="dvAgain()">🔁 再聽一次</button><button class="btn pri" onclick="dvSkip()">⏭ 下一題</button></div><div class="row"><button class="btn" onclick="dvBack()">◀ 上一題</button><button class="btn" onclick="dvPause()" id="dvpz">⏸ 暫停</button><button class="btn ghost" onclick="driveEnd(true)">⏹ 結束</button></div></div>`;
   window.scrollTo(0, 0);
   gcEv('drive-start', '乙級行車模式開始 ' + set + '-' + DV.how);
-  await dvSay(set === 'calc' ? '計算題口訣，開始。' : DV.how === 'ans' ? '行車模式開始。聽到嗶聲後說答案，選擇題說 A、B、C、D。' : '只聽不答模式開始。');
+  if (DV.base) { dvUi(`📌 接著上次：已跳過聽過的 ${DV.base} 題，從第 ${DV.base + 1} 題開始`); }
+  await dvSay((DV.base ? `接著上次，跳過已經聽過的 ${DV.base} 題，從第 ${DV.base + 1} 題開始。` : '')
+    + (set === 'calc' ? '計算題口訣，開始。' : DV.how === 'ans' ? '行車模式開始。聽到嗶聲後說答案，選擇題說 A、B、C、D。' : '只聽不答模式開始。'));
   dvLoop(DV.id);
 }
 async function dvLoop(id) {
@@ -3123,7 +3129,7 @@ async function dvLoop(id) {
 }
 async function dvAsk(it, id) {
   const opts = it.kind === 'mc' ? it.opts.map((o, j) => `${DV_N[j]}、${dvStrip(o)}。`).join('') : '';
-  $('#dvno').textContent = `第 ${DV.i + 1} 題`; $('#dvsc').textContent = DV.n ? `答對 ${DV.ok} / ${DV.n}` : (isPro() ? '' : `今天剩 ${dvLeft()} 題`);
+  $('#dvno').textContent = `第 ${(DV.base || 0) + DV.i + 1} 題`; $('#dvsc').textContent = DV.n ? `答對 ${DV.ok} / ${DV.n}` : (isPro() ? '' : `今天剩 ${dvLeft()} 題`);
   $('#dvq').textContent = dvStrip(it.q); $('#dvans').textContent = ''; $('#dvex').innerHTML = '';
   $('#dvopt').innerHTML = it.kind === 'mc' ? `<div class="opts">${it.opts.map((o, j) => `<div class="opt dvhit" data-i="${j}" role="button" tabindex="0" onclick="dvTap(${j})"><span class="k">${DV_N[j]}</span><span>${o}</span></div>`).join('')}</div>` : '';
   if (it.kind === 'calc') { dvUi('🔊 念口訣'); $('#dvex').innerHTML = `<div class="formula">${esc0(it.expr)}</div><p><b>口訣：</b>${it.a}</p>`; await dvSay(`${it.q}。口訣：${it.a}`); return; }
@@ -3742,7 +3748,7 @@ if (/^#unlock/.test(location.hash)) { const uh = location.hash.split('-'); gcEv(
 <script>/* pingan-gc-fb：統計粉專卡片點擊 */
 (function(){try{var c=document.getElementById("pinganFbCard");if(!c)return;c.addEventListener("click",function(e){if(!e.target.closest("a"))return;try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:"fb-card"+location.pathname,title:"粉專卡片點擊",event:true})}catch(x){}})}catch(e){}})();
 </script>
-<script src="../fb.js?v=cf4f72" defer></script>
+<script src="../fb.js?v=75fc94" defer></script>
 <script src="../track.js?v=b69b28" defer></script>
 <script src="../cmap.js?v=558e00" defer></script>
 <script src="../sync.js?v=ec69bd" defer></script>

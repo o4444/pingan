@@ -7,6 +7,8 @@
 <title>AI 工具儀表板｜平安收工</title>
 <link rel="icon" href="../icon.png">
 <style>
+.bug.evalng{background:#fff8e1;border-left:4px solid #f0c040}
+
 :root{--bg:#f5f6f8;--card:#fff;--ink:#1d2330;--muted:#6b7280;--line:#e5e7eb;--accent:#2563eb;--bar:#93c5fd;--ok:#16a34a;--warn:#b45309}
 @media (prefers-color-scheme:dark){:root{--bg:#111418;--card:#1a1f26;--ink:#e8ebf0;--muted:#9aa3af;--line:#2b323c;--accent:#60a5fa;--bar:#1e40af;--ok:#4ade80;--warn:#fbbf24}}
 *{box-sizing:border-box}
@@ -792,9 +794,9 @@ function renderBugs() {
   box.className = "";
   const sites = [...new Set(open.map(b => b.site))];
   const batch = open.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px"><button class="btn" data-fixall="">🤖 全部未處理交給 Claude 修（${open.length}）</button>${sites.length > 1 ? sites.map(x => `<button class="btn" data-fixall="${bEsc(x)}">${bEsc(BUG_SITE[x] || x)}（${open.filter(b => b.site === x).length}）</button>`).join("") : ""}</div>` : "";
-  box.innerHTML = batch + (list.length ? list.map(b => `<div class="bug${b.st ? " done" : ""}"><div class="h"><span class="tag">${bEsc(BUG_SITE[b.site] || b.site)}</span><span>${bEsc(BUG_KIND[b.kind] || b.kind)}</span><span class="dim">${new Date(b.at).toLocaleString("zh-TW", { hour12: false })}</span>${(() => { const m = String(b.contact || "").match(BUG_MAIL_RE); const r = bugReply(b);
+  box.innerHTML = batch + (list.length ? list.map(b => `<div class="bug${b.st === 1 ? " done" : b.st === 2 ? " evalng" : ""}"><div class="h"><span class="tag">${bEsc(BUG_SITE[b.site] || b.site)}</span><span>${bEsc(BUG_KIND[b.kind] || b.kind)}</span><span class="dim">${new Date(b.at).toLocaleString("zh-TW", { hour12: false })}</span>${(() => { const m = String(b.contact || "").match(BUG_MAIL_RE); const r = bugReply(b);
   return m ? `<a class="btn" href="mailto:${encodeURIComponent(m[0])}?subject=${encodeURIComponent(r.subject)}&body=${encodeURIComponent(r.body)}" title="用你的信箱開一封寫好的回信">✉️ 回覆</a>`
-    : b.contact ? `<button class="btn" data-reply="${bEsc(b.id)}" title="聯絡方式不是 Email，複製回覆文字自己傳">📋 複製回覆</button>` : ""; })()}<button class="btn" data-fix="${bEsc(b.id)}" title="複製一段修正指令，貼到新的 Claude 對話">🤖 交給 Claude 修</button><button class="btn" data-id="${bEsc(b.id)}" data-st="${b.st ? 0 : 1}">${b.st ? "改回未處理" : "✔ 標記已處理"}</button></div>
+    : b.contact ? `<button class="btn" data-reply="${bEsc(b.id)}" title="聯絡方式不是 Email，複製回覆文字自己傳">📋 複製回覆</button>` : ""; })()}<button class="btn" data-fix="${bEsc(b.id)}" title="複製一段修正指令，貼到新的 Claude 對話">🤖 交給 Claude 修</button><button class="btn" data-id="${bEsc(b.id)}" data-st="${b.st === 1 ? 0 : 1}">${b.st === 1 ? "改回未處理" : "✔ 標記已處理"}</button><button class="btn" data-id="${bEsc(b.id)}" data-st="${b.st === 2 ? 0 : 2}" title="學員下次打開小家教時，畫面上方會跳出黃色橫幅「收到了，你的願望正在評估能不能做」">${b.st === 2 ? "取消評估中" : "🎁 標記評估中"}</button></div>
 <div class="t">${bEsc(b.text)}</div><div class="dim" style="font-size:13px">畫面：${bEsc(b.page)}${b.contact ? "　聯絡：" + bEsc(b.contact) : ""}</div>
 <details><summary>當時畫面文字與裝置資訊</summary><p>${bEsc(b.ctx)}</p><p>網址：${bEsc(b.url)}</p><p>螢幕：${bEsc(b.vw)}　${bEsc(b.ua)}</p>${b.err ? `<p style="color:#c0392b">程式錯誤：${bEsc(b.err)}</p>` : ""}</details></div>`).join("")
     : '<p class="dim">目前沒有' + (bugF === "all" ? "" : "未處理的") + '回報。</p>');
