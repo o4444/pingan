@@ -538,7 +538,7 @@ async function judgeUnlock(env, o, b64, pre) {
     ? `12/25 前只有 ${min} 元的創始會員方案（讀到 ${amt} 元）。100 元單項方案 12/25 起開放，到時用同一張截圖就能開通單項 1 個月`
     : `金額需達 ${min} 元（讀到 ${amt || "無"}）`);
   // 看得到日期才檢查（通知信常只顯示時間）；看不到日期時改靠贊助編號防重複
-  const d = o.date ? Date.parse(String(o.date) + "T00:00:00+08:00") : 0;
+  const d = shotDate(o);
   // 創始會員（pre 為 null：付款日在 12/25 前且金額達門檻）是永久權益，換手機、清快取後要隨時救得回來，不受 14 天限制；方案制續期才需要近期截圖
   if (d && pre && Date.now() - d > days * 864e5) why.push(`需為最近 ${days} 天內的贊助`);
   if (d && d - Date.now() > 864e5) why.push("贊助日期看起來不對（比今天還晚）");
@@ -804,19 +804,31 @@ const memHash = async (id) => sha("mem:" + memNorm(id));
 /* 💳 方案制（SUB_CUTOFF 起）：截圖開通依金額給單項／全包的期限，不再發永久解鎖碼；截圖上看得到 12/25 前的付款日期仍算創始會員 */
 const planCut = (env) => Date.parse(env.SUB_CUTOFF || "2026-12-25T00:00:00+08:00") || 0;
 export const founderMin = (env) => parseInt(env.FOUNDER_MIN || "200", 10) || 200;
-export const founderGrace = (env) => parseInt(env.FOUNDER_GRACE_DAYS || "14", 10) || 14;
+/** 把 OCR 讀到的日期轉成時間戳。容許只寫到月日（「12月24日」「12/24」）── 感謝信與信箱列表常常這樣顯示，
+ *  原本只收 YYYY-MM-DD，這種就當成讀不到日期，真正 12/24 付款的創始會員因此被降級成方案制。
+ *  缺年份時以台灣時間的今年推定；推出來的日子若明顯在未來（跨年上傳，例如 1/3 傳 12/24 的截圖），往前退一年。 */
+export function shotDate(o, now = Date.now()) {
+  const s = String((o && o.date) || "").trim(); if (!s) return 0;
+  let y, mo, da;
+  let m = s.match(/(\d{4})\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})/);
+  if (m) { y = +m[1]; mo = +m[2]; da = +m[3]; }
+  else {
+    m = s.match(/(?:^|[^\d])(\d{1,2})\s*[-/.月]\s*(\d{1,2})(?!\s*[-/.:])/);
+    if (!m) return 0;
+    mo = +m[1]; da = +m[2];
+    y = new Date(now + 8 * 36e5).getUTCFullYear();
+  }
+  if (!(mo >= 1 && mo <= 12 && da >= 1 && da <= 31)) return 0;
+  const mk = (yy) => Date.parse(`${yy}-${String(mo).padStart(2, "0")}-${String(da).padStart(2, "0")}T00:00:00+08:00`) || 0;
+  let t = mk(y);
+  if (t && t - now > 2 * 864e5) { const back = mk(y - 1); if (back) t = back; } // 跨年：12 月的截圖在 1 月才上傳
+  return t;
+}
 export function planMode(env, o, now = Date.now()) {
   const cut = planCut(env); if (now < cut) return false;
-  const d = o && o.date ? Date.parse(String(o.date) + "T00:00:00+08:00") : 0;
-  const amt = Number(o && o.amount) || 0, fm = founderMin(env);
-  // 讀得到日期：12/25 前付款＋金額達門檻（200）＝創始會員；未滿 200 一律走方案制（100＝單項）
-  if (d) return !(d < cut && amt >= fm);
-  // 讀不到日期時（Portaly 感謝信常只顯示寄信時間，OCR 依指示回空字串）原本一律當成方案制，
-  // 結果「12/24 前付了 200、12/25 之後才上傳截圖」的真創始會員會被降級成單項兩個月。
-  // 方案制沒有 200 這一檔（100＝單項、300＝全包），金額落在 200～299 的幾乎都是截止前付款的人，
-  // 所以截止後 FOUNDER_GRACE_DAYS 天內仍以創始會員認定：誤降級一個付過錢的人，代價比偶爾多放行一個大。
-  if (now - cut <= founderGrace(env) * 864e5 && amt >= fm && amt < 300) return false;
-  return true;
+  // 截圖上讀得到 12/25 前的付款日期＋金額達門檻（200）＝創始會員；未滿 200 一律走方案制（100＝單項）
+  const d = shotDate(o, now);
+  return !(d && d < cut && (Number(o && o.amount) || 0) >= founderMin(env));
 }
 async function planUnlock(env, u, body, grant) {
   const q = peStub(env); if (!q) return { ok: false, why: ["開通服務暫時無法使用，請稍後再試"] };
