@@ -430,10 +430,28 @@ function tsPts(x) {
 }
 const tsMax = x => x.ty === 'tf' ? x.st.length * x.pts : x.ty === 'match' ? x.stems.length * x.pts : x.ty === 'link' ? x.left.length * x.pts : x.pts;
 const tsFmt = n => (Math.round(n * 10) / 10).toString();
+/** 計算題詳解。題目物件（makeQuestion 產生的）本來就帶 known／formula／steps／check，
+ *  練習模式的 feedback() 有用，術科模擬考與題型單練的檢討頁卻只印「你的答案／正確答案」，
+ *  學員反映「計算題沒有詳解要怎麼背答案」。收合起來，想看再點開。 */
+function tsCalcSol(q) {
+  if (!q) return '';
+  const fx = q.formula && q.formula.expr && q.formula.expr !== '—' ? q.formula : null;
+  if (!fx && !(q.steps && q.steps.length)) return '';
+  let h = '<details class="tscalc" style="margin:6px 0 0"><summary style="cursor:pointer;font-weight:700">🧮 看詳解（怎麼算出來的）</summary><div style="margin-top:6px">';
+  if (q.known && q.known.length) h += `<p style="margin:0 0 4px"><b>已知</b>：${q.known.map(plE).join('；')}</p>`;
+  if (fx) {
+    h += `<div class="formula">${plE(fx.expr)}</div>`;
+    if (fx.vars) h += `<p style="margin:4px 0 0"><small>${plE(fx.vars)}</small></p>`;
+    if (fx.cond) h += `<p style="margin:2px 0 0"><small>⚠ ${plE(fx.cond)}</small></p>`;
+  }
+  if (q.steps && q.steps.length) h += `<ol class="steps" style="margin:6px 0 0">${q.steps.map((t) => `<li>${t}</li>`).join('')}</ol>`;
+  if (q.check) h += `<p style="margin:6px 0 0">🔎 ${plE(q.check)}</p>`;
+  return h + '</div></details>';
+}
 function tsRev(x) {
   const mk = c => `<span class="${c ? 'rk' : 'rx'}">${c ? '✔' : '✘'}</span>`, your = v => v == null || v === '' ? '未作答' : v;
   switch (x.ty) {
-    case 'num': { const c = tsOk(x), cor = x.q.opts.find(o => o.correct); return `<div class="tsr ${c ? 'g' : 'b'}">${mk(c)} <span>${x.q.stem}</span><div>你的答案：<b>${plE(your(x.ans))}</b>　正確答案：<b>${cor ? cor.text : x.v}</b></div>${x.q.src ? lawCards(x.q.src) : ''}</div>`; }
+    case 'num': { const c = tsOk(x), cor = x.q.opts.find(o => o.correct); return `<div class="tsr ${c ? 'g' : 'b'}">${mk(c)} <span>${x.q.stem}</span><div>你的答案：<b>${plE(your(x.ans))}</b>　正確答案：<b>${cor ? cor.text : x.v}</b></div>${tsCalcSol(x.q)}${x.q.src ? lawCards(x.q.src) : ''}</div>`; }
     case 'tf': return x.st.map((s, k) => { const c = x.ans[k] === (s.ok ? 'O' : 'X'); return `<div class="tsr ${c ? 'g' : 'b'}">${mk(c)} ${plE(s.s)}<br><small>正確：${s.ok ? '⭕ 正確' : `❌ 錯誤（應為「${plE(s.m.a)}」）`}｜你答：${x.ans[k] === 'O' ? '⭕' : x.ans[k] === 'X' ? '❌' : '未作答'}｜依據：${plE(s.m.src || '')}</small></div>`; }).join('');
     case 'sc': { const c = x.ans === x.a; return `<div class="tsr ${c ? 'g' : 'b'}">${mk(c)} ${plE(x.stem)}<div>你的答案：<b>${x.ans >= 0 ? plE(x.opts[x.ans]) : '未作答'}</b>　正確答案：<b>${plE(x.opts[x.a])}</b></div>${x.ex ? `<small>${plE(x.ex)}</small>${lawCards(x.ex)}` : ''}</div>`; }
     case 'mc': { const c = tsPts(x) > 0; return `<div class="tsr ${c ? 'g' : 'b'}">${mk(c)} ${plE(x.stem)}（複選）${x.st.map((s, k) => `<div style="margin:4px 0">${x.ans.includes(k) ? '☑' : '☐'} ${plE(s.s)} — ${s.ok ? '<b class="rk">正確敘述</b>' : `<b class="rx">錯誤</b>（應為「${plE(s.m.a)}」）`}</div>`).join('')}</div>`; }
