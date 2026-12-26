@@ -8621,9 +8621,10 @@ function foot() { return `<div class="foot">技師考試（工業安全技師、
 
 // ---------- 申論題 AI 批改 ----------
 // AI 批改服務：Cloudflare Worker「pingan」的網址（例 https://pingan.帳號.workers.dev）。
-// 沒填時頁面只提供「對照評分要點自己評分」；也可在申論題頁下方「AI 批改設定」填入（只存在這台裝置）。
+// 學員端不提供修改（2026-12-26 拿掉「AI 批改設定」）；以前手動存過的網址在這裡清掉，一律用內建的。
 const GRADE_API_DEFAULT = 'https://pingan.mrchenshenhao.workers.dev';
-const gradeApi = () => { try { return (localStorage.getItem('pe_grade_api') || GRADE_API_DEFAULT).trim().replace(/\/+$/, ''); } catch (e) { return GRADE_API_DEFAULT; } };
+try { localStorage.removeItem('pe_grade_api'); } catch (e) { }
+const gradeApi = () => GRADE_API_DEFAULT;
 const ESSAY_MAX = 3000;
 const REF_NOTE = '<p class="refnote">⚠️ 參考答案為本站依法規與教材自行整理（部分由 AI 協助撰寫），<b>非考選部官方標準答案</b>（考選部未公布申論題標準答案），僅供練習對照。</p>';
 // ===== 法規與標準版本標註（2026-12-05 依全國法規資料庫 law.moj.gov.tw 查核）=====
@@ -9110,7 +9111,6 @@ function essayHome(subj) {
     h += `<div class="panel"><h3 style="margin:0 0 4px">✍️ 單題練習（${list.length} 題）</h3>${list.length ? list.map(essayQBtnHtml).join('') : '<p style="font-size:14px">這個篩選條件下沒有題目。</p>'}</div>`;
   }
   h += passEstHtml() + reportCta() + toolsHtml();
-  h += `<details class="panel"><summary><b>⚙️ AI 批改設定</b>　<small style="color:var(--mute)">${gradeApi() ? '已設定批改服務' : '尚未設定：目前只能自己評分'}</small></summary><p style="font-size:14px">填入 AI 批改服務（Cloudflare Worker）網址，只存在這台裝置。</p><div class="row" style="margin-top:0"><input id="gapi" value="${esc(gradeApi())}" placeholder="https://xxx.workers.dev" style="flex:1;min-width:220px;font:inherit;padding:8px 10px;border:2px solid var(--line);border-radius:10px"><button class="btn" onclick="try{localStorage.setItem('pe_grade_api',document.getElementById('gapi').value.trim())}catch(e){};essayHome()">儲存</button></div></details>`;
   h += sponsor() + foot(); $('#app').innerHTML = h; window.scrollTo(0, 0);
   say('desk', done.length ? `已經寫了 <b>${done.length}</b> 題申論題。寫申論要「破題 → 分點 → 每點有說明」，閱卷老師是照要點給分的！` : `技師考試全是申論題。挑一題試寫看看，寫完我請 AI 照評分要點幫你打分數。<br>小訣竅：<b>分點作答、每點寫出關鍵字再補一句說明</b>。`);
 }
