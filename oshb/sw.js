@@ -1,5 +1,5 @@
 /* 陪考小家教｜職安乙級 PWA：網路優先，離線時用上次的版本（題庫、睡前故事一起快取） */
-const C = 'oshb-v54eda7';
+const C = 'oshb-v543c3a';
 const CORE = ['./', './index.html', './bank116.js', './explfix.js', './plus.js', './qrcode.js', './stories.js', './qa.js', './manifest.webmanifest', './icon-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(CORE)).catch(() => { })); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('oshb-') && k !== C).map(k => caches.delete(k))))); self.clients.claim(); });
