@@ -3194,7 +3194,7 @@ const bkStat = () => { try { return JSON.parse(localStorage.getItem('oshb_bk') |
 const bkSave = s => { try { localStorage.setItem('oshb_bk', JSON.stringify(s)); } catch (e) { } };
 function bkLoad() {
   if (window.BANK116) return Promise.resolve(window.BANK116);
-  if (!window.EXPL_FIX) { const f = document.createElement('script'); f.src = 'explfix.js?v=28a0bd'; document.head.appendChild(f); } // 作者校正解析（學員回報後查核）
+  if (!window.EXPL_FIX) { const f = document.createElement('script'); f.src = 'explfix.js?v=97d347'; document.head.appendChild(f); } // 作者校正解析（學員回報後查核）
   return new Promise((ok, ng) => { const s = document.createElement('script'); s.src = 'bank116.js?v=2'; s.onload = () => ok(window.BANK116); s.onerror = () => ng(new Error('load')); document.head.appendChild(s); });
 }
 const bkQ = r => ({ id: r[0], sec: r[0].split('-')[0], ans: r[1], multi: r[1].length > 1, q: r[2], o: r.slice(3, 7), isNew: !!r[7] });
