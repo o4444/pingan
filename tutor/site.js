@@ -526,6 +526,26 @@ function foot() { return `<div class="foot">${SITE.foot}　快捷鍵：作答時
 
 // ---------- 🚗 行車模式（共用版）：手機比對答案，不連 AI，免費不限 ----------
 const DV_P = SITE.key;
+/* 深色模式：三態（跟隨系統／深色／淺色）。表頭右上角那顆鈕按一下換一態。
+   避免閃白的早期套用寫在 index.html 的 <head>，見 tools/tutor/build.py。 */
+const TH_K = SITE.key + '_theme';
+function themeGet() { try { const v = localStorage.getItem(TH_K); return v === 'dark' || v === 'light' ? v : 'auto'; } catch (e) { return 'auto'; } }
+function themeSet(v) {
+  try { v === 'auto' ? localStorage.removeItem(TH_K) : localStorage.setItem(TH_K, v); } catch (e) { }
+  v === 'auto' ? document.documentElement.removeAttribute('data-theme') : document.documentElement.setAttribute('data-theme', v);
+}
+function thBtnSync() {
+  const b = document.getElementById('thbtn'); if (!b) return;
+  const v = themeGet(), nm = v === 'dark' ? '深色' : v === 'light' ? '淺色' : '跟隨系統';
+  b.textContent = v === 'dark' ? '🌙' : v === 'light' ? '☀️' : '🌓';
+  b.setAttribute('aria-label', '切換深色模式（目前：' + nm + '）'); b.title = '切換深色模式（目前：' + nm + '）';
+}
+function themeCycle() {
+  const nx = { auto: 'dark', dark: 'light', light: 'auto' }[themeGet()];
+  themeSet(nx); thBtnSync(); dvGc('theme-' + nx, '切換主題：' + nx);
+}
+document.addEventListener('DOMContentLoaded', thBtnSync);
+
 function dvGc(k, t) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: DV_P + '-' + k, title: t, event: true }); } catch (e) { } }
 const DV_FREE = 40, VSR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let DV = null;
