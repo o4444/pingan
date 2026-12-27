@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'unsafe-inline'; img-src 'self' blob: data: https://pingan.goatcounter.com; style-src 'self' 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>危險作業通報小幫手｜116 年新制（職安設施規則第 21-3 條）</title>
+<link rel="icon" href="../icon.png">
+<meta name="description" content="116/1/1 上路：鐵皮屋頂、繩索、吊籠等危險作業，開工前要先做風險評估並通報勞檢機構。先查你的作業要不要通報，再產出可列印的風險評估表。資料只在你手機裡，不會上傳。">
+<meta property="og:title" content="危險作業通報小幫手｜平安收工">
+<meta property="og:description" content="116/1/1 上路。先查要不要通報，再產出風險評估表。鐵皮屋頂沒有高度門檻，上去查漏水也要通報。">
+<meta property="og:image" content="https://o4444.github.io/pingan/og.jpg">
+<style>
+:root{
+  --bg:#f5f7fa;--card:#fff;--sub:#eef2f7;--ink:#1f2933;--mute:#5b6675;--line:#d9e2ec;
+  --solid:#12355b;--onhi:#12355b;
+  --hi:#f0b429;--hi2:#fff6e0;
+  --ok:#1e8e3e;--okbg:#e6f4ea;--ng:#c5221f;--ngbg:#fce8e6;--blue:#1a5fb4;--bluebg:#e8f0fb;
+}
+/* 深色模式：跟著系統走。--solid 專給「深底白字」的元件，不隨 --ink 翻轉；
+   --onhi 是亮色底上的字，淺色時用品牌深色、深色時用近黑。 */
+@media(prefers-color-scheme:dark){:root{
+  --bg:#15171c;--card:#1e2128;--sub:#262a33;--ink:#e7eaf2;--mute:#98a1b5;--line:#343a46;
+  --solid:#1d3a5c;--onhi:#15171c;
+  --hi:#f5c22c;--hi2:#3b3115;
+  --ok:#4cc27c;--okbg:#16301f;--ng:#ff7f7a;--ngbg:#3b1e1c;--blue:#7fa8ff;--bluebg:#1b2440;
+}}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;font-size:16px}
+header{background:var(--solid);color:#fff;padding:18px 16px}
+header h1{margin:0;font-size:1.25rem;line-height:1.4}
+header p{margin:6px 0 0;opacity:.9;font-size:.9rem}
+main{max-width:860px;margin:0 auto;padding:14px 14px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:1.08rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.step{flex:none;background:var(--solid);color:#fff;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-size:.85rem;font-weight:700}
+.note{background:var(--bluebg);border-left:4px solid var(--blue);padding:10px 12px;border-radius:0 8px 8px 0;font-size:.92rem;margin:10px 0}
+.warn{background:var(--hi2);border-left:4px solid var(--hi);padding:10px 12px;border-radius:0 8px 8px 0;font-size:.92rem;margin:10px 0}
+.bad{background:var(--ngbg);border-left:4px solid var(--ng);padding:10px 12px;border-radius:0 8px 8px 0;font-size:.92rem;margin:10px 0}
+.good{background:var(--okbg);border-left:4px solid var(--ok);padding:10px 12px;border-radius:0 8px 8px 0;font-size:.92rem;margin:10px 0}
+ul,ol{margin:6px 0;padding-left:22px}
+li{margin:3px 0}
+label.job{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border:1px solid var(--line);border-radius:10px;margin:8px 0;cursor:pointer;background:var(--card)}
+label.job:has(input:checked){border-color:var(--blue);background:var(--bluebg)}
+label.job input{width:22px;height:22px;flex:none;margin-top:3px}
+label.job b{display:block}
+label.job small{color:var(--mute);display:block;font-size:.86rem}
+.cond{margin:6px 0 0 32px;display:none;gap:8px;flex-wrap:wrap;align-items:center;font-size:.9rem}
+label.job:has(input:checked)+.cond{display:flex}
+.cond input{width:92px;font:inherit;font-size:16px;padding:7px 9px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+input,select,textarea{background:var(--card);color:var(--ink);font:inherit}
+input::placeholder,textarea::placeholder{color:var(--mute)}
+textarea{width:100%;font-size:15px;padding:10px;border:2px solid var(--line);border-radius:8px;line-height:1.6;resize:vertical}
+.f{margin:10px 0}
+.f label{display:block;font-weight:700;font-size:.95rem;margin-bottom:4px}
+.f .hint{font-weight:400;color:var(--mute);font-size:.85rem}
+.f input[type=text],.f input[type=date]{width:100%;font-size:16px;padding:9px 10px;border:2px solid var(--line);border-radius:8px}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:11px 18px;cursor:pointer;background:var(--solid);color:#fff}
+button.sec{background:var(--sub);color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.res{font-size:1.05rem;font-weight:700}
+a{color:var(--blue)}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin:8px 0}
+th,td{border:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{background:var(--sub)}
+.foot{font-size:.85rem;color:var(--mute);margin-top:18px;text-align:center}
+#out{display:none}
+@media print{
+  header,.noprint,.foot{display:none!important}
+  body{background:#fff;color:#000;font-size:12pt}
+  .card{border:1px solid #999;break-inside:avoid;margin-bottom:10px}
+  main{max-width:none;padding:0}
+  #out{display:block!important}
+  textarea{border:0;padding:0;resize:none;height:auto;overflow:visible}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>🏗️ 危險作業通報小幫手</h1>
+  <p>116 年 1 月 1 日上路｜職業安全衛生設施規則第 21 條之 3</p>
+</header>
+<main>
+
+<div class="card noprint">
+  <h2>新制在講什麼</h2>
+  <p style="margin:0">做這些危險作業之前，<b>雇主要先做三件事</b>：</p>
+  <ol style="margin:8px 0">
+    <li>實施<b>風險評估</b></li>
+    <li>採取<b>預防措施</b></li>
+    <li>向<b>勞動檢查機構通報</b></li>
+  </ol>
+  <p style="margin:0">相關紀錄或文件要<b>留存三年</b>。不分事業規模大小，違反可處 <b>5 萬～300 萬</b>罰鍰。</p>
+  <div class="bad"><b>自營作業者也適用。</b>依職安法第 51 條、設施規則第 326 條之 1，獨立作業或把作業交付承攬時一樣要辦，不是沒僱人就免除。</div>
+  <div class="warn"><b>這個工具不能幫你送件。</b>通報只能到職安署的官方平台辦理。這裡幫你兩件事：<b>查你的作業要不要通報</b>，以及<b>產出可以列印、上傳、留存三年的風險評估表</b>。</div>
+</div>
+
+<div class="card noprint">
+  <h2><span class="step">1</span> 你的作業要不要通報？</h2>
+  <p style="margin:0 0 4px;font-size:.92rem;color:var(--mute)">勾選你實際要做的作業。有門檻的會跳出欄位，填數字就幫你算。</p>
+
+  <p style="margin:14px 0 2px;font-weight:700">只要做就要通報（沒有門檻）</p>
+  <div id="g1"></div>
+
+  <p style="margin:14px 0 2px;font-weight:700">要看條件</p>
+  <div id="g2"></div>
+
+  <div class="row"><button onclick="judge()">看結果</button><button class="sec" onclick="location.reload()">清空重填</button></div>
+  <div id="verdict" style="margin-top:12px"></div>
+</div>
+
+<div class="card noprint">
+  <h2><span class="step">2</span> 填風險評估表</h2>
+  <p style="margin:0 0 6px;font-size:.92rem;color:var(--mute)">官方要求評估資料涵蓋六項。勾了易踏穿屋頂會自動帶入設施規則第 227 條的法定防護措施，你再依現場改。</p>
+  <div id="form"></div>
+  <div class="row">
+    <button onclick="makeOut()">產生評估表</button>
+    <button class="sec" onclick="window.print()">列印／存成 PDF</button>
+    <button class="sec" onclick="saveDraft()">存草稿到這支手機</button>
+  </div>
+  <p id="saved" style="font-size:.85rem;color:var(--mute);margin:8px 0 0"></p>
+</div>
+
+<div id="out"></div>
+
+<div class="card noprint">
+  <h2><span class="step">3</span> 接下來要做的事</h2>
+  <ol style="margin:0">
+    <li><b>作業開始前</b>完成通報。沒有法定要提前幾天，平台建議提前三天讓勞檢機構來得及看。</li>
+    <li>到官方平台送件：<a href="https://www.osha.gov.tw/" target="_blank" rel="noopener" data-k="hwri-osha">職安署首頁</a> →「勞動檢查」→「危險作業風險評估及通報平台」。四個步驟：填報作業資訊 → 選擇通報作業 → 上傳風險評估 → 確認送出。</li>
+    <li>評估資料可上傳 PDF、DOC、DOCX、XLS、XLSX、JPG、PNG，每個檔案不超過 15 MB。</li>
+    <li><b>紀錄自己也要留三年。</b>上傳到平台不代表你就不用留存。</li>
+    <li><b>作業有變更</b>（內容、項目、地點、期間、評估結果、承攬關係）要在變更後的作業開始前<b>重新通報</b>；作業取消要在原定時間前辦<b>取消通報</b>。</li>
+  </ol>
+  <div class="bad" style="margin-top:10px"><b>通報完成不等於可以開工。</b>它不是核准，也不是安全認證。現場有立即發生危險之虞時，依職安法第 18 條要停止作業、讓勞工退避。</div>
+  <div class="note">不想自己寫評估，可以用官方的 <a href="https://sh168.osha.gov.tw/Content/Etool2" target="_blank" rel="noopener" data-k="hwri-toira">T-OiRA 線上互動式風險評估</a>，做完再回平台上傳。</div>
+</div>
+
+<p class="foot">
+  本工具依職業安全衛生設施規則第 21 條之 3 及職安署通報平台公開說明（115/12/21 版）製作，僅供整理與自我檢核，<b>不是官方申報管道，也不能取代勞動檢查機構的認定</b>。有疑義請洽作業所在地的勞動檢查機構。<br>
+  你填的內容只留在這支手機的瀏覽器裡，不會上傳到任何伺服器。<br>
+  <a href="../" data-k="hwri-home">← 回平安收工</a>　<a href="https://portaly.cc/o4444/support" target="_blank" rel="noopener" data-k="sponsor">☕ 贊助支持</a>
+</p>
+</main>
+
+<script>
+/* ── 通報項目。條件一律照設施規則第 21-3 條與職安署通報平台公開說明，沒有把握的不自己編 ── */
+var JOBS_NO = [
+  {k:'roof', n:'易踏穿材料屋頂作業', d:'石綿板、鐵皮板、瓦、木板、茅草、塑膠等。施工、裝設、清理、修繕、檢查、拆除都算。', hot:1},
+  {k:'rope', n:'繩索作業', d:'設施規則第 225 條第 2 項所定的繩索作業。'},
+  {k:'tower', n:'塔式起重機升高及拆卸', d:'只限升高與拆卸。一般吊貨、移動式起重機吊掛不算這一項。'},
+  {k:'jib', n:'人字臂起重桿組立、拆除'},
+  {k:'lift', n:'營建用升降機組裝或維修'},
+  {k:'gond', n:'吊籠作業'}
+];
+var JOBS_C = [
+  {k:'form', n:'模板支撐灌漿', d:'兩個條件要同時成立', f:[['h','模板支撐高度','公尺',7],['a','面積','平方公尺',100]], both:1},
+  {k:'scaf', n:'施工架組立及拆除', d:'只看高度，沒有面積門檻', f:[['h','施工架高度','公尺',50]]},
+  {k:'dig', n:'開挖、擋土支撐組立拆除', d:'兩個條件要同時成立', f:[['h','開挖深度','公尺',18],['a','面積','平方公尺',500]], both:1},
+  {k:'conf', n:'局限空間清理或維修', d:'限具缺氧、中毒危險的：污水／雨水下水道、廢（污）水處理設施、食品醃製或發酵槽、溫泉儲槽。不是所有局限空間都要通報。', ask:'你的作業屬於上面列的這幾種場所嗎？'},
+  {k:'film', n:'影視拍攝', d:'開放水域有溺水危險；或高度 2 公尺以上邊緣、開口未能設置護欄護蓋。', ask:'符合上面任一種情形嗎？'},
+  {k:'petro', n:'石油化學工業歲修', d:'條文另訂條件，請核對條文或洽勞動檢查機構確認。', ask:'已核對條文並確認符合？'}
+];
+
+/* 易踏穿屋頂的法定防護措施：設施規則第 227 條三款 ＋ 第 281 條 */
+var ROOF_CTRL =
+'（依職業安全衛生設施規則第 227 條）\n' +
+'1. 規劃安全通道，於屋架、雨遮或天花板支架上設置適當強度、且寬度在 30 公分以上之踏板。\n' +
+'2. 於屋架、雨遮或天花板下方可能墜落之範圍，裝設堅固格柵或安全網等防墜設施。\n' +
+'3. 指定屋頂作業主管於現場指揮或監督該作業。\n' +
+'（第 281 條）4. 2 公尺以上高處作業，使勞工確實使用安全帶、安全帽及必要防護具，並設置足夠強度的掛點或安全母索。\n' +
+'※ 同條第 2 項但書：已採其他安全工法，或踏板面積已覆蓋全部易踏穿屋頂、雨遮或天花板而無墜落之虞者，不受第 1 項限制。';
+var ROOF_HAZ =
+'1. 踏穿屋頂板、採光罩而墜落至下方地面。\n' +
+'2. 於屋頂邊緣、開口處墜落。\n' +
+'3. 屋頂濕滑、青苔或斜度造成滑倒滾落。\n' +
+'4. 工具、材料自屋頂掉落砸傷下方人員。\n' +
+'5. 夏季屋頂高溫造成熱危害。';
+
+var FIELDS = [
+  ['name','作業名稱','例：OO 廠鐵皮屋頂漏水修繕','t'],
+  ['site','作業地點','填到能辨識實際位置的地址','t'],
+  ['unit','施作單位','公司或工班名稱','t'],
+  ['d1','預定開始日期','','d'],
+  ['d2','預定結束日期','','d'],
+  ['boss','通報者／負責人','姓名與聯絡電話','t'],
+  ['sub','承攬商（有交付承攬才填）','承攬、再承攬單位名稱','t']
+];
+/* 官方要求風險評估資料涵蓋的六項 */
+var SIX = [
+  ['s1','① 辨識所有作業','把這次要做的每一項作業拆開寫，例如：搭設通道、上屋頂、拆舊板、鎖新板、收尾清理。'],
+  ['s2','② 辨識危害及可能後果','每項作業可能傷到誰、怎麼傷。'],
+  ['s3','③ 確認現有防護設施','現場目前已經有的，例如既有護欄、母索掛點、安全網。'],
+  ['s4','④ 評估危害的風險','嚴重度與可能性，或你習慣的風險等級寫法。'],
+  ['s5','⑤ 決定處理風險的措施','要補什麼、誰負責、何時完成。'],
+  ['s6','⑥ 採取措施後的殘餘風險','做完上面這些之後還剩下什麼風險，能不能接受。']
+];
+
+function esc(s){ var d=document.createElement('div'); d.textContent=s==null?'':s; return d.innerHTML; }
+function $(s){ return document.querySelector(s); }
+
+function build(){
+  $('#g1').innerHTML = JOBS_NO.map(function(j){
+    return '<label class="job"><input type="checkbox" id="j_'+j.k+'" data-no="1"><span><b>'+esc(j.n)+
+      (j.hot?' <span style="color:var(--ng)">⚠ 最容易漏</span>':'')+'</b>'+(j.d?'<small>'+esc(j.d)+'</small>':'')+'</span></label>';
+  }).join('');
+  $('#g2').innerHTML = JOBS_C.map(function(j){
+    var inner = j.f ? j.f.map(function(f){
+        return '<span>'+esc(f[1])+' <input type="number" inputmode="decimal" id="c_'+j.k+'_'+f[0]+'" step="any"> '+esc(f[2])+'</span>';
+      }).join('')
+      : '<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="c_'+j.k+'_y" style="width:20px;height:20px"> '+esc(j.ask)+'</label>';
+    return '<label class="job"><input type="checkbox" id="j_'+j.k+'"><span><b>'+esc(j.n)+'</b>'+
+      (j.d?'<small>'+esc(j.d)+'</small>':'')+'</span></label><div class="cond">'+inner+'</div>';
+  }).join('');
+  $('#form').innerHTML = FIELDS.map(function(f){
+    return '<div class="f"><label for="f_'+f[0]+'">'+esc(f[1])+(f[2]?' <span class="hint">'+esc(f[2])+'</span>':'')+
+      '</label><input type="'+(f[3]==='d'?'date':'text')+'" id="f_'+f[0]+'"></div>';
+  }).join('') + SIX.map(function(s){
+    return '<div class="f"><label for="'+s[0]+'">'+esc(s[1])+' <span class="hint">'+esc(s[2])+'</span></label>'+
+      '<textarea id="'+s[0]+'" rows="4"></textarea></div>';
+  }).join('');
+  loadDraft();
+  var r = document.getElementById('j_roof');
+  if (r) r.addEventListener('change', function(){ if (r.checked) fillRoof(); });
+}
+
+function fillRoof(){
+  var h=$('#s2'), c=$('#s3'), m=$('#s5');
+  if (h && !h.value.trim()) h.value = ROOF_HAZ;
+  if (m && !m.value.trim()) m.value = ROOF_CTRL;
+  if (c && !c.value.trim()) c.value = '（請據實填寫目前現場已經有的防護，沒有就寫「無」，再到第 ⑤ 項寫要補什麼）';
+}
+
+function picked(){
+  var need=[], check=[], ng=[];
+  JOBS_NO.forEach(function(j){ if ($('#j_'+j.k).checked) need.push(j.n); });
+  JOBS_C.forEach(function(j){
+    if (!$('#j_'+j.k).checked) return;
+    if (j.f){
+      var vals = j.f.map(function(f){ var v=parseFloat(($('#c_'+j.k+'_'+f[0])||{}).value); return {v:v, min:f[3], nm:f[1], u:f[2]}; });
+      if (vals.some(function(x){ return isNaN(x.v); })) { check.push(j.n+'（還沒填數字）'); return; }
+      var hit = j.both ? vals.every(function(x){ return x.v >= x.min; }) : vals.some(function(x){ return x.v >= x.min; });
+      if (hit) need.push(j.n);
+      else ng.push(j.n+'：' + vals.map(function(x){ return x.nm+' '+x.v+' '+x.u; }).join('、') + '，未達門檻');
+    } else {
+      if (($('#c_'+j.k+'_y')||{}).checked) need.push(j.n); else ng.push(j.n+'：未勾選符合條件');
+    }
+  });
+  return {need:need, check:check, ng:ng};
+}
+
+function judge(){
+  var r = picked(), h = '';
+  if (!r.need.length && !r.check.length && !r.ng.length){
+    h = '<div class="note">還沒勾選任何作業。</div>';
+  } else if (r.need.length){
+    h = '<div class="bad"><p class="res" style="margin:0 0 6px">要通報</p>符合這些項目：<ul style="margin:4px 0 0">' +
+        r.need.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('') +
+        '</ul><p style="margin:8px 0 0">開工前要完成風險評估、採取防護措施，並到職安署平台通報，紀錄留存三年。</p></div>';
+  } else {
+    h = '<div class="good"><p class="res" style="margin:0 0 6px">依你填的條件，不在通報範圍</p><ul style="margin:4px 0">' +
+        r.ng.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('') +
+        '</ul><p style="margin:8px 0 0"><b>但還是要做風險評估。</b>職業安全衛生管理辦法第 12 條之 1 規定，使勞工從事工作前就應實施風險評估並採取必要措施，不在通報範圍不代表免除。</p></div>';
+  }
+  if (r.check.length) h += '<div class="warn">這些還沒填數字，沒辦法判斷：'+r.check.map(esc).join('、')+'</div>';
+  h += '<div class="note">判斷有疑義時，把作業地點、設備、材料、作業方式與高度深度面積整理好，直接洽作業所在地的<b>勞動檢查機構</b>確認，不要只用工程名稱或行業別判斷。</div>';
+  $('#verdict').innerHTML = h;
+  gc('hwri-judge', '通報判斷：' + (r.need.length ? '要通報' : '不用通報'));
+}
+
+function makeOut(){
+  var r = picked(), g = function(id){ return (($('#'+id)||{}).value || '').trim(); };
+  var rows = FIELDS.map(function(f){
+    return '<tr><th style="width:34%">'+esc(f[1])+'</th><td>'+(esc(g('f_'+f[0])) || '<span style="color:var(--mute)">—</span>')+'</td></tr>';
+  }).join('');
+  var secs = SIX.map(function(s){
+    var v = g(s[0]);
+    return '<h3 style="margin:14px 0 4px;font-size:1rem">'+esc(s[1])+'</h3><div style="white-space:pre-wrap;border:1px solid var(--line);border-radius:8px;padding:10px;min-height:48px">'+
+      (esc(v) || '<span style="color:var(--mute)">（未填）</span>')+'</div>';
+  }).join('');
+  $('#out').innerHTML =
+    '<div class="card"><h2 style="display:block">危險作業風險評估表</h2>' +
+    '<p style="margin:0 0 8px;font-size:.9rem;color:var(--mute)">依職業安全衛生設施規則第 21 條之 3　製表日期：' + new Date().toLocaleDateString('zh-TW') + '</p>' +
+    '<table>' + rows +
+    '<tr><th>通報作業項目</th><td>' + (r.need.length ? esc(r.need.join('、')) : '<span style="color:var(--mute)">（依判斷結果不在通報範圍，仍依管理辦法第 12-1 條實施風險評估）</span>') + '</td></tr>' +
+    '</table>' + secs +
+    '<p style="margin:14px 0 0;font-size:.88rem">本表留存三年。作業內容、地點、期間、評估結果或承攬關係變更時，應重新評估並於變更後作業開始前更新通報。</p>' +
+    '<table style="margin-top:14px"><tr><th style="width:50%">評估人員簽名</th><th>雇主／負責人簽名</th></tr><tr><td style="height:56px"></td><td></td></tr></table>' +
+    '</div>';
+  $('#out').style.display = 'block';
+  $('#out').scrollIntoView({behavior:'smooth'});
+  gc('hwri-make', '產生風險評估表');
+}
+
+var KEY = 'hwri_draft';
+function allIds(){ return FIELDS.map(function(f){ return 'f_'+f[0]; }).concat(SIX.map(function(s){ return s[0]; })); }
+function saveDraft(){
+  var o = {};
+  allIds().forEach(function(id){ var e=$('#'+id); if (e) o[id] = e.value; });
+  JOBS_NO.concat(JOBS_C).forEach(function(j){ var e=$('#j_'+j.k); if (e && e.checked) o['j_'+j.k] = 1; });
+  try { localStorage.setItem(KEY, JSON.stringify(o)); $('#saved').textContent = '已存到這支手機（' + new Date().toLocaleTimeString('zh-TW') + '）。換手機或清除瀏覽器資料就會不見，重要的請列印或存成 PDF。'; }
+  catch (e) { $('#saved').textContent = '這個瀏覽器不讓存，請直接列印或存成 PDF。'; }
+  gc('hwri-save', '存草稿');
+}
+function loadDraft(){
+  var o; try { o = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return; }
+  Object.keys(o).forEach(function(k){
+    var e = $('#'+k); if (!e) return;
+    if (e.type === 'checkbox') e.checked = !!o[k]; else e.value = o[k];
+  });
+  if (Object.keys(o).length) $('#saved').textContent = '已帶回上次存的草稿。';
+}
+
+function gc(p, t){ try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({path:p, title:t, event:true}); } catch (e) {} }
+document.addEventListener('click', function(e){
+  var a = e.target.closest('a[data-k]'); if (!a) return;
+  gc(a.dataset.k === 'sponsor' ? 'sponsor' + location.pathname : a.dataset.k, a.textContent.trim().slice(0, 30));
+});
+build();
+</script>
+<script>/* pingan-gc：匿名流量統計（GoatCounter），只在 GitHub Pages 正式網址啟用；不使用 cookie、不收集個人資料 */
+(function(){try{if(!/(^|\.)github\.io$/.test(location.hostname))return;var s=document.createElement("script");s.async=true;s.src="https://gc.zgo.at/count.js";s.setAttribute("data-goatcounter","https://pingan.goatcounter.com/count");document.head.appendChild(s)}catch(e){}})();
+</script>
+<script src="../track.js?v=b69b28" defer></script>
+</body>
+</html>
