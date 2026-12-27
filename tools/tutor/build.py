@@ -6,7 +6,7 @@
 """
 import glob, hashlib, json, os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-V = 22  # tutor/ 下新檔案的版本號，改了 site.js／lib.js／pool 就加 1
+V = 23  # tutor/ 下新檔案的版本號，改了 site.js／lib.js／pool 就加 1
 
 def _dark(hexc, L, smax=None):
     """把品牌色換算成深色模式用的同色系深色。L 是目標亮度。"""
@@ -174,6 +174,7 @@ SITES = [
   units=['aa', 'ab', 'ac', 'ad', 'ba', 'bb', 'bc', 'ca', 'cb', 'cc', 'da', 'db', 'dc', 'dd', 'ea', 'eb', 'ec', 'ed'],
   folds={**dict.fromkeys(['aa', 'ab', 'ac', 'ad'], '🟢 初級科目一｜人工智慧基礎概論'), **dict.fromkeys(['ba', 'bb', 'bc'], '🟢 初級科目二｜生成式 AI 應用與規劃'), **dict.fromkeys(['ca', 'cb', 'cc'], '🟣 中級科目一｜AI 技術應用與規劃（必考）'), **dict.fromkeys(['da', 'db', 'dc', 'dd'], '🟣 中級科目二｜大數據處理分析（選考）'), **dict.fromkeys(['ea', 'eb', 'ec', 'ed'], '🟣 中級科目三｜機器學習技術（選考）')},
   calc=[['kp', '🎯', '分類指標計算', ['aiacc', 'aiprec', 'airec', 'aif1', 'aiiou']], ['kq', '🧮', '資料與機率計算', ['aiz', 'aimm', 'aiiqr', 'aibay', 'ailift']], ['kr', '🧠', '模型與算力計算', ['aigini', 'aiconv', 'aiparam', 'aiiter', 'aivram']], ['ks', '💰', '導入成本計算', ['aitok', 'airoi', 'aipay']]], tools=['aicm', 'aillm', 'airoi'],
+  sleep=dict(title='睡前小故事', intro='每篇都是真實發生過的 AI 與資料故事：先聽故事，再聽背後的原理，最後是考點和一句口訣。'),
   mock=mk(50, 75, dict(aa=7, ab=6, ac=7, ad=5, ba=5, bb=10, bc=10), '上面兩種是初級兩科混著出，用來抓弱點；要照正式考法請選「照科目考」。題數與時間依 115 年度考試資訊，116 年度以 iPAS 簡章為準。', 70),
   mocks=[dict(t=t, ic=i, n=50, min=m, **{'pass': 70}, w=w) for t, i, m, w in [
     ('初級科目一 人工智慧基礎概論', '🟢', 75, dict(aa=14, ab=11, ac=14, ad=11)),
@@ -287,7 +288,7 @@ def bank(key):
         out.append(dict(src=src, units=[[k, *v] for k, v in us.items()], q=q, fold=fold[0] if fold else ''))
     return '/* 由 tools/tutor/build.py 產生，原稿在 tools/tutor/raw/ */\nwindow.SITE_BANK = [\n' + ',\n'.join('{"src":%s,%s"units":%s,"q":[\n%s\n]}' % (json.dumps(b['src'], ensure_ascii=False), '"fold":%s,' % json.dumps(b['fold'], ensure_ascii=False) if b['fold'] else '', json.dumps(b['units'], ensure_ascii=False), ',\n'.join(json.dumps(x, ensure_ascii=False, separators=(',', ':')) for x in b['q'])) for b in out) + '];\n'
 
-POOLS = dict(build='bl pc tr dw gt rc st sc sf gm rn mt'.split(), qc='qs qt el hv'.split(), fire='ff fl fw fc fa fe fm'.split(), iso='ig ia ih ie'.split(), gov='ga gb gc gd ge gf gg gh gi'.split(), gov2='ga gb gc gd ge gf gg gh gi'.split(), iso2='ig ia ih ie'.split(), phch='xu xg xp xc'.split(), pmg='qa qb qc qd qe qf'.split(), boss='ma mb mc md me mf'.split(), sup='ua ub uc ud ue'.split(), ai1='aa ab ac ad ba bb bc'.split(), ai2='ca cb cc da db dc dd'.split(), ai3='ea eb ec ed'.split())
+POOLS = dict(build='bl pc tr dw gt rc st sc sf gm rn mt'.split(), qc='qs qt el hv'.split(), fire='ff fl fw fc fa fe fm'.split(), iso='ig ia ih ie'.split(), gov='ga gb gc gd ge gf gg gh gi'.split(), gov2='ga gb gc gd ge gf gg gh gi'.split(), iso2='ig ia ih ie'.split(), phch='xu xg xp xc'.split(), pmg='qa qb qc qd qe qf'.split(), boss='ma mb mc md me mf'.split(), sup='ua ub uc ud ue'.split(), ai1='aa ab ac ad ba bb bc'.split(), ai2='ca cb cc da db dc dd'.split(), ai3='ea eb ec ed'.split(), ai4='aa ab ac ad ba bb bc'.split(), ai5='ca cb cc da db dc dd ea eb ec ed'.split())
 WORK = {BUILD['ink']: W_BUILD, QC['ink']: W_QC, FIRE['ink']: W_FIRE, AUDIT['ink']: W_AUDIT, GOV['ink']: W_AUDIT, SCI['ink']: W_QC, PMG['ink']: W_AUDIT, BOSS['ink']: W_BUILD, SUP['ink']: W_BUILD, AI['ink']: W_AI}
 NOTE = {1: '標示「官方原題」的是技能檢定中心公告的學科題庫；其他為作者自編練習題。', 0: '作者自編練習題，不是官方題庫。',
   'fse': '標示「官方原題」的是考選部 114、115 年試題與更正後答案；其他為作者自編練習題。', 'fsp': '標示「官方原題」的是考選部 114、115 年試題與更正後答案；其他為作者自編練習題。',
@@ -369,6 +370,8 @@ def jv(name):
     try: return hashlib.sha1(open(f, 'rb').read()).hexdigest()[:6]
     except Exception: return '1'
 
+SLEEP_BTN = '<button data-v="sleep" onclick="TT.sleep();dvGc(\'nav-sleep\',\'導覽列睡前故事\')">🌙 睡前</button>'  # 站別設定有 sleep 才出現；故事放 <站>/stories.js、配音放 <站>/sleep/
+
 def page(s, tail):
     c, k = s['c'], s['key']; url = f'https://o4444.github.io/pingan/{k}/'
     n = f'{offn(k):,}'; yr = '114、115 年' if k in ('fse', 'fsp') else '113～115 年「法學知識與英文」' if k == 'gov' else '113～115 年共九次'
@@ -406,7 +409,7 @@ def page(s, tail):
 </head>
 <body>
 <header><div class="hwrap"><div class="logo" onclick="go('home')">{s['icon']} <b class="brand">陪考小家教</b> <span class="tag">{s['tag']}</span></div>
-<button id="thbtn" class="thbtn" onclick="themeCycle()" aria-label="切換深色模式">🌓</button><nav><button data-v="home" onclick="go('home')">練習</button><button data-v="mock" onclick="startMock()">模擬考</button><button data-v="drive" onclick="driveHome();dvGc('nav-drive','導覽列行車模式')">🚗 行車</button><button data-v="work" onclick="wkHome();dvGc('nav-work','導覽列認真工作')">💼 認真工作</button><button data-v="tools" onclick="go('tools')">📏 速記</button><button data-v="rec" onclick="go('rec')">紀錄</button></nav></div><div class="stripe"></div></header>
+<button id="thbtn" class="thbtn" onclick="themeCycle()" aria-label="切換深色模式">🌓</button><nav><button data-v="home" onclick="go('home')">練習</button><button data-v="mock" onclick="startMock()">模擬考</button><button data-v="drive" onclick="driveHome();dvGc('nav-drive','導覽列行車模式')">🚗 行車</button><button data-v="work" onclick="wkHome();dvGc('nav-work','導覽列認真工作')">💼 認真工作</button>{SLEEP_BTN if s.get('sleep') else ''}<button data-v="tools" onclick="go('tools')">📏 速記</button><button data-v="rec" onclick="go('rec')">紀錄</button></nav></div><div class="stripe"></div></header>
 <main id="app"></main>
 <div class="tutor" id="tutor"><div class="tbub" id="tbub"></div><div class="tcol"><img id="timg" alt="安安老師" title="點我收合／展開"><div class="tsw" role="group" aria-label="選擇老師"><button data-g="f" onclick="setTeacher('f')">女老師</button><button data-g="m" onclick="setTeacher('m')">男老師</button></div></div></div>
 <script src="../plan.js?v=1"></script>
@@ -428,7 +431,7 @@ const SITE = {json.dumps(site, ensure_ascii=False)};</script>
   bank: () => SITE.units.filter(([k]) => UNITS[k]).map(([k]) => [k, 'c_' + k, CB[k]]), src: (q) => (q.isCon ? q.stem : null),
   work: {json.dumps(WORK[s['c']['ink']], ensure_ascii=False)},
   social: {json.dumps(dict([('pass', s['mock']['pass']), ('short', s['name'].split('（')[0]), ('note', NOTE.get(s['key']) or NOTE[s.get('common', 0)])]), ensure_ascii=False)},
-  exam: () => ({ex_}),
+  exam: () => ({ex_}),{chr(10) + '  sleep: ' + json.dumps(s['sleep'], ensure_ascii=False) + ',' if s.get('sleep') else ''}
 }});</script>
 {tail}'''
 

@@ -3,9 +3,9 @@ from tts import *; import tts as M
 from asr import R,pcer,clean
 W,N=int(sys.argv[1]),int(sys.argv[2]); OUT='/home/claude/tts/out/'; NUM=re.compile('[零一二三四五六七八九十百千万半]')
 def spk(t):
-    t=t.replace('WBGT','達不溜，逼，雞，踢').replace('PPM','批批欸姆').replace(' A 權衡','欸權衡')
+    t=t.replace(' AI ','欸愛').replace('AI ','欸愛').replace(' AI','欸愛').replace('AI','欸愛').replace('WBGT','達不溜，逼，雞，踢').replace('PPM','批批欸姆').replace(' A 權衡','欸權衡')
     t=re.sub('[「」『』《》・]','',t); return re.sub(r'\s+','',cc.convert(t).replace('〇','零').replace('石绵','石棉').replace('著','着'))
-def ref(t): return re.sub('[达批逼鸡踢姆欸]|不溜','',spk(t))
+def ref(t): return re.sub('[达批逼鸡踢姆欸爱]|不溜','',spk(t))
 def split(t):
     o=[]
     for x in re.split(r'(?<=[。！？])',t):
@@ -35,7 +35,7 @@ for n,x in enumerate(S):
         best=None
         for take in range(5):
             a=T.generate(spk(q),P,ps.tolist(),sr,speed=0.95,num_steps=4); s=trim(np.array(a.samples,dtype='float32')); h=hear(s)
-            c=pcer(ref(q),re.sub('[a-zA-Z ]','',h)); nm=[''.join(NUM.findall(z)) for z in (ref(q),h)]; bad=nm[0]!=nm[1] or ('PPM' in q and not re.search('p ?p ?m',h)) or ('WBGT' in q and not re.search('w ?b ?g ?t',h))
+            c=pcer(ref(q),re.sub('[a-zA-Z 爱]','',h)); nm=[''.join(NUM.findall(z)) for z in (ref(q),h)]; bad=nm[0]!=nm[1] or ('PPM' in q and not re.search('p ?p ?m',h)) or ('WBGT' in q and not re.search('w ?b ?g ?t',h))
             sc=c+(0.15 if bad else 0)
             if best is None or sc<best[0]: best=(sc,c,bad,s,h,take)
             if sc<=0.03 or (take>=2 and sc<=0.07): break

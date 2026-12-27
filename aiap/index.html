@@ -17,14 +17,14 @@
 <title>陪考小家教｜AI 應用規劃師（初級、中級）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="../tutor/site.css?v=22">
-<link rel="stylesheet" href="../tutor/off.css?v=22">
+<link rel="stylesheet" href="../tutor/site.css?v=23">
+<link rel="stylesheet" href="../tutor/off.css?v=23">
 <style>:root{--ink:#37215f;--hi:#7fe3ff;--hi2:#e9f9ff;--solid:#37215f;--onhi:#37215f}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--solid:#392262;--hi2:#1c3138}}:root[data-theme="dark"]{--solid:#392262;--hi2:#1c3138}</style>
 <script>(function(){try{var t=localStorage.getItem('aiap_theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 </head>
 <body>
 <header><div class="hwrap"><div class="logo" onclick="go('home')">🤖 <b class="brand">陪考小家教</b> <span class="tag">iPAS AI 應用規劃師</span></div>
-<button id="thbtn" class="thbtn" onclick="themeCycle()" aria-label="切換深色模式">🌓</button><nav><button data-v="home" onclick="go('home')">練習</button><button data-v="mock" onclick="startMock()">模擬考</button><button data-v="drive" onclick="driveHome();dvGc('nav-drive','導覽列行車模式')">🚗 行車</button><button data-v="work" onclick="wkHome();dvGc('nav-work','導覽列認真工作')">💼 認真工作</button><button data-v="tools" onclick="go('tools')">📏 速記</button><button data-v="rec" onclick="go('rec')">紀錄</button></nav></div><div class="stripe"></div></header>
+<button id="thbtn" class="thbtn" onclick="themeCycle()" aria-label="切換深色模式">🌓</button><nav><button data-v="home" onclick="go('home')">練習</button><button data-v="mock" onclick="startMock()">模擬考</button><button data-v="drive" onclick="driveHome();dvGc('nav-drive','導覽列行車模式')">🚗 行車</button><button data-v="work" onclick="wkHome();dvGc('nav-work','導覽列認真工作')">💼 認真工作</button><button data-v="sleep" onclick="TT.sleep();dvGc('nav-sleep','導覽列睡前故事')">🌙 睡前</button><button data-v="tools" onclick="go('tools')">📏 速記</button><button data-v="rec" onclick="go('rec')">紀錄</button></nav></div><div class="stripe"></div></header>
 <main id="app"></main>
 <div class="tutor" id="tutor"><div class="tbub" id="tbub"></div><div class="tcol"><img id="timg" alt="安安老師" title="點我收合／展開"><div class="tsw" role="group" aria-label="選擇老師"><button data-g="f" onclick="setTeacher('f')">女老師</button><button data-g="m" onclick="setTeacher('m')">男老師</button></div></div></div>
 <script src="../plan.js?v=d6d703"></script>
@@ -32,24 +32,27 @@
 <script>window.PGT = window.PGT || function (k, d) { return d == null ? "" : d; };
 const SITE = {"key": "aiap", "name": "AI 應用規劃師（初級、中級）", "intro": "🤖 經濟部 iPAS 能力鑑定，初級兩科、中級三科一站練完。單元照官方評鑑內容範圍（115.06 版）分，模擬考可以一科一科考，中級含 Python 程式閱讀題。", "units": [["aa", "⚖️", "AI 概念與治理"], ["ab", "🗃️", "資料處理與分析"], ["ac", "📈", "機器學習概念"], ["ad", "🔀", "鑑別式與生成式 AI"], ["ba", "🧩", "No Code／Low Code"], ["bb", "💬", "生成式 AI 工具與提示"], ["bc", "🧭", "導入評估、規劃與風險"], ["ca", "👁️", "NLP・視覺・多模態"], ["cb", "📋", "導入評估規劃"], ["cc", "🚀", "系統部署與維運"], ["da", "🎲", "機率統計基礎"], ["db", "🗄️", "大數據處理技術"], ["dc", "📊", "分析方法與工具"], ["dd", "🔐", "大數據與 AI 應用"], ["ea", "📐", "機器學習數學"], ["eb", "🧠", "機器學習與深度學習"], ["ec", "🎛️", "建模與調校"], ["ed", "🛡️", "機器學習治理"]], "calc": [["kp", "🎯", "分類指標計算", ["aiacc", "aiprec", "airec", "aif1", "aiiou"]], ["kq", "🧮", "資料與機率計算", ["aiz", "aimm", "aiiqr", "aibay", "ailift"]], ["kr", "🧠", "模型與算力計算", ["aigini", "aiconv", "aiparam", "aiiter", "aivram"]], ["ks", "💰", "導入成本計算", ["aitok", "airoi", "aipay"]]], "tools": ["aicm", "aillm", "airoi"], "mocks": [{"t": "初級科目一 人工智慧基礎概論", "ic": "🟢", "n": 50, "min": 75, "pass": 70, "w": {"aa": 14, "ab": 11, "ac": 14, "ad": 11}}, {"t": "初級科目二 生成式 AI 應用與規劃", "ic": "🟢", "n": 50, "min": 75, "pass": 70, "w": {"ba": 10, "bb": 21, "bc": 19}}, {"t": "中級科目一 AI 技術應用與規劃", "ic": "🟣", "n": 50, "min": 90, "pass": 70, "w": {"ca": 19, "cb": 14, "cc": 17}}, {"t": "中級科目二 大數據處理分析與應用", "ic": "🟣", "n": 50, "min": 90, "pass": 70, "w": {"da": 12, "db": 12, "dc": 13, "dd": 9, "kq": 4}}, {"t": "中級科目三 機器學習技術與應用", "ic": "🟣", "n": 50, "min": 90, "pass": 70, "w": {"ea": 9, "eb": 15, "ec": 14, "ed": 7, "kp": 3, "kr": 2}}], "folds": {"aa": "🟢 初級科目一｜人工智慧基礎概論", "ab": "🟢 初級科目一｜人工智慧基礎概論", "ac": "🟢 初級科目一｜人工智慧基礎概論", "ad": "🟢 初級科目一｜人工智慧基礎概論", "ba": "🟢 初級科目二｜生成式 AI 應用與規劃", "bb": "🟢 初級科目二｜生成式 AI 應用與規劃", "bc": "🟢 初級科目二｜生成式 AI 應用與規劃", "ca": "🟣 中級科目一｜AI 技術應用與規劃（必考）", "cb": "🟣 中級科目一｜AI 技術應用與規劃（必考）", "cc": "🟣 中級科目一｜AI 技術應用與規劃（必考）", "da": "🟣 中級科目二｜大數據處理分析（選考）", "db": "🟣 中級科目二｜大數據處理分析（選考）", "dc": "🟣 中級科目二｜大數據處理分析（選考）", "dd": "🟣 中級科目二｜大數據處理分析（選考）", "ea": "🟣 中級科目三｜機器學習技術（選考）", "eb": "🟣 中級科目三｜機器學習技術（選考）", "ec": "🟣 中級科目三｜機器學習技術（選考）", "ed": "🟣 中級科目三｜機器學習技術（選考）"}, "common": 0, "mock": {"n": 50, "min": 75, "pass": 70, "w": {"aa": 7, "ab": 6, "ac": 7, "ad": 5, "ba": 5, "bb": 10, "bc": 10}, "note": "上面兩種是初級兩科混著出，用來抓弱點；要照正式考法請選「照科目考」。題數與時間依 115 年度考試資訊，116 年度以 iPAS 簡章為準。"}, "links": [["iPAS AI 應用規劃師官網", "https://www.ipas.org.tw/certification/AIAP/exam-info", "簡章、考試日期、學習指引、公告試題"], ["評鑑內容範圍參考（115.06 版）", "https://www.ipas.org.tw/api/proxy/uploads/certification_attachment/8039a24c849c4fb4a6dd7f942576d4f8/AI%E6%87%89%E7%94%A8%E8%A6%8F%E5%8A%83%E5%B8%AB%E8%83%BD%E5%8A%9B%E9%91%91%E5%AE%9A_%E8%A9%95%E9%91%91%E5%85%A7%E5%AE%B9%E7%AF%84%E5%9C%8D%E5%8F%83%E8%80%83_11506_20260602161501.pdf", "五科的評鑑主題與關鍵字"], ["人工智慧基本法", "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=H0160093", "115.01.14 公布施行，全文 20 條"], ["個人資料保護法", "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=I0050021", "特種個資、當事人權利"], ["NIST AI 風險管理框架", "https://www.nist.gov/itl/ai-risk-management-framework", "治理、盤點、量測、管理（英文）"]], "foot": "題目為作者自編練習題，不是官方題庫；單元依 iPAS 官方「評鑑內容範圍參考」編排，官方公告試題與學習指引請到<a href=\"https://www.ipas.org.tw/certification/AIAP/exam-info\" target=\"_blank\" rel=\"noopener\">iPAS 官網</a>下載。AI 工具、法規與國際規範更新很快，考試日期、報名與及格標準以當年度簡章為準。"};</script>
 <script src="../tutor/teacher.js?v=a01a93"></script>
-<script src="../tutor/lib.js?v=22"></script>
-<script src="../tutor/pool/ai1.js?v=22"></script>
-<script src="../tutor/pool/ai2.js?v=22"></script>
-<script src="../tutor/pool/ai3.js?v=22"></script>
-<script src="../tutor/pool/calc.js?v=22"></script>
+<script src="../tutor/lib.js?v=23"></script>
+<script src="../tutor/pool/ai1.js?v=23"></script>
+<script src="../tutor/pool/ai2.js?v=23"></script>
+<script src="../tutor/pool/ai3.js?v=23"></script>
+<script src="../tutor/pool/ai4.js?v=23"></script>
+<script src="../tutor/pool/ai5.js?v=23"></script>
+<script src="../tutor/pool/calc.js?v=23"></script>
 <script src="../tutor/law.js?v=6a675f"></script>
-<script src="../tutor/off.js?v=22"></script>
-<script src="../tutor/site.js?v=23"></script>
+<script src="../tutor/off.js?v=23"></script>
+<script src="../tutor/site.js?v=24"></script>
 <script src="../tutor/stat.js?v=8a7a42"></script>
 <script src="../tutor/work.js?v=17bd78"></script>
 <script src="../tutor/social.js?v=8c48b0"></script>
-<script src="../tutor/core.js?v=d5d311"></script>
+<script src="../tutor/core.js?v=b6b548"></script>
 <script>TT.init({
   P: SITE.key, name: SITE.name, note: '作者自編練習題，不是官方題庫。',
   bank: () => SITE.units.filter(([k]) => UNITS[k]).map(([k]) => [k, 'c_' + k, CB[k]]), src: (q) => (q.isCon ? q.stem : null),
   work: {"sys": "數位轉型專案平台", "crumb": "專案管理 › 資料盤點 › 每週檢視", "form": "資料盤點紀錄表", "no": "DX-R-0", "f": ["檢視日期", "權責單位", "檢視人", "資料名稱"], "res": ["可使用", "待整理"], "file": "資料盤點清單", "tabs": ["盤點清單", "異動紀錄", "單位窗口"], "meet": "數位轉型推動會議", "chair": "專案經理", "gantt": "年度推動進度表", "from": ["管理部", "環安衛室", "品保部", "生產部", "廠務部", "人資部", "採購部", "文管中心"], "area": ["管理部", "生產一課", "生產二課", "廠務課", "倉儲課", "研發部", "採購部", "人資部"], "job": ["年度計畫", "文件盤點", "程序修訂", "目標追蹤", "法規資料更新", "教育訓練", "單位訪談", "資料彙整", "會議資料準備", "改善追蹤", "供應商資料更新", "表單整併", "年度總結"], "pool": [["文件管制程序", "內容現行", "附件編號待更新"], ["教育訓練程序", "內容現行", "表單改版，修訂中"], ["採購管理程序", "內容現行", "組織名稱待更新"], ["溝通程序", "內容現行", "窗口異動，更新中"], ["緊急應變程序", "內容現行", "聯絡電話待更新"], ["目標管理表", "進度已填", "一單位未回覆"], ["法規清單", "已更新", "兩項待確認適用性"], ["設備清冊", "與現場相符", "新設備待登錄"], ["承攬商名冊", "已更新", "一家資料待補"], ["會議紀錄", "已發布", "簽名頁待補"], ["訓練紀錄", "簽到完整", "測驗卷待歸檔"], ["改善通知單", "已結案", "一件待佐證"], ["校正紀錄", "已歸檔", "一份待回傳"], ["廢棄物單據", "已歸檔", "一張待核對"], ["化學品清單", "已更新", "一項待補登"], ["職務說明書", "已審閱", "新增職務待編寫"], ["意見箱彙整", "已回覆", "一件待回覆"], ["前次會議決議", "已完成", "一項進行中"]]},
   social: {"pass": 70, "short": "AI 應用規劃師", "note": "作者自編練習題，不是官方題庫。"},
   exam: () => ({"short": "AI 應用<br>規劃師", "rule": "每科 50 題單選。初級兩科一起考：平均 70 分且每科不低於 60 分；分開考則每科要 70 分。中級每科 70 分，科目一必考，科目二、三選一科。各單元比重為本站估計。", "papers": [{"t": "初級科目一 人工智慧基礎概論", "pass": 70, "secs": [{"u": "aa", "w": 28}, {"u": "ab", "w": 22}, {"u": "ac", "w": 28}, {"u": "ad", "w": 22}]}, {"t": "初級科目二 生成式 AI 應用與規劃", "pass": 70, "secs": [{"u": "ba", "w": 20}, {"u": "bb", "w": 42}, {"u": "bc", "w": 38}]}, {"t": "中級科目一 AI 技術應用與規劃", "pass": 70, "secs": [{"u": "ca", "w": 38}, {"u": "cb", "w": 28}, {"u": "cc", "w": 34}]}, {"t": "中級科目二 大數據處理分析與應用", "pass": 70, "secs": [{"u": "da", "w": 26}, {"u": "db", "w": 26}, {"u": "dc", "w": 28}, {"u": "dd", "w": 20}]}, {"t": "中級科目三 機器學習技術與應用", "pass": 70, "secs": [{"u": "ea", "w": 20}, {"u": "eb", "w": 33}, {"u": "ec", "w": 31}, {"u": "ed", "w": 16}]}]}),
+  sleep: {"title": "睡前小故事", "intro": "每篇都是真實發生過的 AI 與資料故事：先聽故事，再聽背後的原理，最後是考點和一句口訣。"},
 });</script>
 <!-- pingan-fb-card start -->
 <style>
@@ -78,7 +81,7 @@ const SITE = {"key": "aiap", "name": "AI 應用規劃師（初級、中級）", 
 <script>/* 贊助點擊統計（與其他頁一致：sponsor + 路徑） */document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href*="portaly.cc"]');if(!a)return;try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:"sponsor"+location.pathname,title:"贊助點擊",event:true})}catch(x){}},true);</script>
 <script src="../fb.js?v=795f4e" defer></script>
 <script src="../track.js?v=b69b28" defer></script>
-<script src="../cmap.js?v=cfa99e" defer></script>
+<script src="../cmap.js?v=1502f4" defer></script>
 <script src="../sync.js?v=3840a3" defer></script>
 </body>
 </html>
