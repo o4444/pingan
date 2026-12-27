@@ -6,7 +6,17 @@
 """
 import glob, hashlib, json, os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-V = 19  # tutor/ 下新檔案的版本號，改了 site.js／lib.js／pool 就加 1
+V = 20  # tutor/ 下新檔案的版本號，改了 site.js／lib.js／pool 就加 1
+
+def _dark(hexc, L, smax=None):
+    """把品牌色換算成深色模式用的同色系深色。L 是目標亮度。"""
+    import colorsys
+    r, g, b = (int(hexc[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    h, _l, sa = colorsys.rgb_to_hls(r, g, b)
+    if smax is not None: sa = min(sa, smax)
+    return '#%02x%02x%02x' % tuple(round(x * 255) for x in colorsys.hls_to_rgb(h, L, sa))
+
+
 BUILD = dict(ink='#4a2c12', hi='#ffb020', hi2='#fff4dc'); QC = dict(ink='#1f3a5f', hi='#6cc5ff', hi2='#e6f5ff')
 FIRE = dict(ink='#5c1414', hi='#ff9a6c', hi2='#fff0ea'); AUDIT = dict(ink='#2b2a5a', hi='#b9a7ff', hi2='#f1edff'); GOV = dict(ink='#0f4a45', hi='#7ddccb', hi2='#e6f7f4')
 PMG = dict(ink='#2c3e70', hi='#8fb0ff', hi2='#eaf0ff')
@@ -363,11 +373,12 @@ def page(s, tail):
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="../tutor/site.css?v={V}">
 <link rel="stylesheet" href="../tutor/off.css?v={V}">
-<style>:root{{--ink:{c['ink']};--hi:{c['hi']};--hi2:{c['hi2']}}}</style>
+<style>:root{{--ink:{c['ink']};--hi:{c['hi']};--hi2:{c['hi2']};--solid:{c['ink']};--onhi:{c['ink']}}}@media(prefers-color-scheme:dark){{:root:not([data-theme="light"]){{--solid:{_dark(c['ink'], .26)};--hi2:{_dark(c['hi2'], .165, .34)}}}}}:root[data-theme="dark"]{{--solid:{_dark(c['ink'], .26)};--hi2:{_dark(c['hi2'], .165, .34)}}}</style>
+<script>(function(){{try{{var t=localStorage.getItem('{s['key']}_theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}}catch(e){{}}}})();</script>
 </head>
 <body>
 <header><div class="hwrap"><div class="logo" onclick="go('home')">{s['icon']} <b class="brand">陪考小家教</b> <span class="tag">{s['tag']}</span></div>
-<nav><button data-v="home" onclick="go('home')">練習</button><button data-v="mock" onclick="startMock()">模擬考</button><button data-v="drive" onclick="driveHome();dvGc('nav-drive','導覽列行車模式')">🚗 行車</button><button data-v="work" onclick="wkHome();dvGc('nav-work','導覽列認真工作')">💼 認真工作</button><button data-v="tools" onclick="go('tools')">📏 速記</button><button data-v="rec" onclick="go('rec')">紀錄</button></nav></div><div class="stripe"></div></header>
+<button id="thbtn" class="thbtn" onclick="themeCycle()" aria-label="切換深色模式">🌓</button><nav><button data-v="home" onclick="go('home')">練習</button><button data-v="mock" onclick="startMock()">模擬考</button><button data-v="drive" onclick="driveHome();dvGc('nav-drive','導覽列行車模式')">🚗 行車</button><button data-v="work" onclick="wkHome();dvGc('nav-work','導覽列認真工作')">💼 認真工作</button><button data-v="tools" onclick="go('tools')">📏 速記</button><button data-v="rec" onclick="go('rec')">紀錄</button></nav></div><div class="stripe"></div></header>
 <main id="app"></main>
 <div class="tutor" id="tutor"><div class="tbub" id="tbub"></div><div class="tcol"><img id="timg" alt="安安老師" title="點我收合／展開"><div class="tsw" role="group" aria-label="選擇老師"><button data-g="f" onclick="setTeacher('f')">女老師</button><button data-g="m" onclick="setTeacher('m')">男老師</button></div></div></div>
 <script src="../plan.js?v=1"></script>
