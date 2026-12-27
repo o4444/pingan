@@ -3546,7 +3546,7 @@ function wkHome() {
   <h3 style="margin:14px 0 8px">選一種認真樣式</h3><div class="wkpicks">${Object.keys(WK_STY).map(card).join('')}</div>
   <div class="row" style="margin-top:14px;gap:10px;flex-wrap:wrap"><label style="font-size:14px">題目來源<br><select id="wksrc" class="nsel" onchange="wkProgShow()">${WK_SRC.map(s => `<option value="${s[0]}" ${s[0] === src ? 'selected' : ''}>${s[1]}</option>`).join('')}</select></label>
   <label style="font-size:14px">題數<br><select id="wkn" class="nsel">${[10, 20, 50].map(x => `<option ${x === n ? 'selected' : ''}>${x}</option>`).join('')}</select></label></div>
-  <p id="wkprog" style="font-size:14px;margin:8px 0 0;color:#3d4752"></p>
+  <p id="wkprog" style="font-size:14px;margin:8px 0 0;color:var(--mute)"></p>
   <label style="display:block;font-size:14px;margin-top:8px;${pro ? '' : 'opacity:.75'}"><input type="checkbox" id="wkwf" ${pro && p.wf ? 'checked' : ''} ${pro ? '' : 'disabled'}> ❌ 錯題優先：先出答錯過的題目（目前 <b id="wkwn">0</b> 題，連續答對 2 次自動移出）${pro ? '' : `・<b>贊助者專屬</b> <a href="javascript:void 0" onclick="gcEv('work-unlock-wrong','認真工作錯題優先解鎖');unlockView('贊助解鎖後，認真工作模式不限題數，可開「錯題優先」，還能自訂公司名稱、檢查人、檢查區域。')">🔓 贊助解鎖</a>`}</label>
   <details class="wkcus" ${pro ? 'open' : ''}><summary>🎨 自訂偽裝內容${pro ? '' : '（贊助者專屬）'}</summary>
   <p style="font-size:13px;color:var(--mute);margin:6px 0">表單上的公司名稱、檢查人、檢查區域改成你自己公司的樣子，被看到更像真的。</p>
