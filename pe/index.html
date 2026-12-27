@@ -10198,6 +10198,11 @@ let quickCur = null, quickTimer = null;
 // 全程用語音，畫面只有大按鈕；與一般語音作答分開，用自己的辨識器
 let DV = null;
 const DV_END = /(作答完畢|回答完畢|我答完了|答題完畢|作答結束)[。，.!！]*$/;
+function dvModeUi() {
+  const el = document.getElementById('dvLis'); if (!el) return;
+  const m = (document.querySelector('input[name=dvmode]:checked') || {}).value;
+  el.hidden = m !== 'listen';
+}
 function driveHero() {
   setTimeout(ttsVoiceFill, 50); setTimeout(ttsVoiceFill, 800);
   const o = (() => { try { return JSON.parse(localStorage.getItem('pe_drive') || '{}'); } catch (e) { return {}; } })();
@@ -10208,6 +10213,13 @@ function driveHero() {
   <p style="margin:0 0 6px;font-size:14px">語音指令：「<b>再唸一次</b>」重唸題目、「<b>下一點</b>」分點、「<b>跳過</b>」換下一題、「<b>結束練習</b>」停止。停下來想答案沒關係：45 秒沒聲音會先提醒，90 秒才自動交卷。需要算式的計算題不會出現在行車模式。</p>
   <p style="margin:0 0 8px;font-size:13px;color:#ffd34d">⚠️ 請在停車時設定好、把手機固定在支架上再出發，開車時不要看或操作手機，注意路況優先。${isPro() ? '' : `免費版一題算一次，今天還可批改 ${quickLeft()} 題。`}</p>
   ${ok ? `<div class="dvopt">題數 <select id="dvN">${[3, 5, 10].map(n => `<option ${+o.n === n ? 'selected' : ''} ${!isPro() && n > 5 ? 'disabled' : ''}>${n}${!isPro() && n > 5 ? '（贊助）' : ''}</option>`).join('')}</select>${isPro() ? '' : '<small style="color:#ffd34d">　免費版每趟最多 5 題</small>'}　語音 <select id="dvV" style="max-width:220px" onchange="ttsSetVoice(this.value)"><option>載入中…</option></select>　語速 <select id="dvR">${[['0.9', '慢'], ['1.05', '一般'], ['1.25', '快']].map(([v, t]) => `<option value="${v}" ${(o.r || '1.05') === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+  <div class="dvopt">作答方式
+    <label style="margin-right:12px"><input type="radio" name="dvmode" value="talk" ${o.m === 'listen' ? '' : 'checked'} onchange="dvModeUi()"> 🎙 開口作答</label>
+    <label><input type="radio" name="dvmode" value="listen" ${o.m === 'listen' ? 'checked' : ''} onchange="dvModeUi()"> 👂 只聽不答</label></div>
+  <div class="dvopt" id="dvLis" ${o.m === 'listen' ? '' : 'hidden'}>念完題目停
+    <select id="dvWait">${[15, 30, 60].map(w => `<option ${+(o.w || 30) === w ? 'selected' : ''}>${w}</option>`).join('')}</select> 秒，然後念
+    <select id="dvRead"><option value="pts" ${o.rd === 'ref' ? '' : 'selected'}>評分要點（短，一題約一分鐘）</option><option value="ref" ${o.rd === 'ref' ? 'selected' : ''}>完整參考答案（長，適合長途）</option></select>
+    <small style="display:block;margin-top:4px;color:#ffd34d">只聽不答不經過 AI 批改，不計免費額度，題數不限。</small></div>
   <div class="row" style="margin-top:6px"><button class="btn" onclick="ttsTest()">🔊 先測試聲音</button>${certs.map(c => `<button class="btn pri" style="font-size:18px" onclick="driveStart('${c}')">🚗 開始 ${CERTS[c].n}</button>`).join('')}</div><div id="dvVnote" style="font-size:12px;color:#cfe;margin-top:4px"></div><div id="dvtest" style="font-size:14px;margin-top:6px"></div>`
   : '<p>這個瀏覽器不支援語音朗讀或語音辨識，請改用 Android 的 Chrome 或 iPhone 的 Safari。</p>' + (window.PinganTTS && !PinganTTS.ok ? PinganTTS.html() : '')}</div>`;
 }
@@ -10303,9 +10315,14 @@ function dvUi(st) {
 }
 async function driveStart(cert, preset) {
   ttsUnlock(); voiceStop(); setNav('essay');
-  if (!aiLeft()) return aiTake('行車模式');
-  const n = Math.min(isPro() ? 99 : aiLeft(), parseInt(($('#dvN') || {}).value) || 3), rate = +($('#dvR') || {}).value || 1.05;
-  try { localStorage.setItem('pe_drive', JSON.stringify({ n, r: String(rate) })); } catch (e) {}
+  // 只聽不答＝念題目、停一下、念答案，全程不開麥克風也不送 AI 批改，所以不檢查也不扣額度
+  const mode = (document.querySelector('input[name=dvmode]:checked') || {}).value === 'listen' ? 'listen' : 'talk';
+  const lis = mode === 'listen';
+  const wait = Math.max(5, parseInt(($('#dvWait') || {}).value) || 30);
+  const read = ($('#dvRead') || {}).value === 'ref' ? 'ref' : 'pts';
+  if (!lis && !aiLeft()) return aiTake('行車模式');
+  const n = Math.min(lis ? 99 : (isPro() ? 99 : aiLeft()), parseInt(($('#dvN') || {}).value) || 3), rate = +($('#dvR') || {}).value || 1.05;
+  try { localStorage.setItem('pe_drive', JSON.stringify({ n, r: String(rate), m: mode, w: wait, rd: read })); } catch (e) {}
   const subs = EXAM_SUBJ[cert].slice().sort(() => Math.random() - 0.5), qs = Array.isArray(preset) ? preset.map(essayById).filter(Boolean) : [];
   for (let k = 0; !preset && qs.length < n && k < n * 3; k++) {
     const s = subs[k % subs.length];
@@ -10313,11 +10330,13 @@ async function driveStart(cert, preset) {
     if (pool.length) qs.push(pool[Math.floor(Math.random() * pool.length)]);
   }
   if (!qs.length) return alert('目前沒有可以用講的練習的題目。');
-  // 一進行車模式就先詢問麥克風權限，避免唸完題目才跳出權限視窗
-  try { const ms = await navigator.mediaDevices.getUserMedia({ audio: true }); ms.getTracks().forEach(t => t.stop()); }
-  catch (e) { alert('行車模式需要麥克風才能聽你作答，請在瀏覽器網址列左邊允許麥克風後再按一次開始。'); return; }
-  DV = { cert, qs, i: 0, rate, ans: '', res: [], stop: false, pause: false, id: Date.now(), st: '' };
-  if (!aiTake('行車模式')) return;
+  // 一進行車模式就先詢問麥克風權限，避免唸完題目才跳出權限視窗（只聽不答用不到麥克風）
+  if (!lis) {
+    try { const ms = await navigator.mediaDevices.getUserMedia({ audio: true }); ms.getTracks().forEach(t => t.stop()); }
+    catch (e) { alert('行車模式需要麥克風才能聽你作答，請在瀏覽器網址列左邊允許麥克風後再按一次開始。'); return; }
+  }
+  DV = { cert, qs, i: 0, rate, ans: '', res: [], stop: false, pause: false, id: Date.now(), st: '', lis, wait, read };
+  if (!lis && !aiTake('行車模式')) return;
   gcEv('drive-start', '行車模式開始');
   try { DV.lock = await navigator.wakeLock.request('screen'); } catch (e) {}
   $('#app').innerHTML = `<div class="dvbox"><h2>🚗 行車模式・${CERTS[cert].n}</h2><div class="dvst" id="dvst"></div><div class="dvq" id="dvq"></div><div class="dvans" id="dvans"></div><details class="dvtype" style="margin:6px 0"><summary style="cursor:pointer;font-size:14px;color:#ffd34d">⌨️ 太吵聽不清楚？停車時改用打字補充</summary><textarea id="dvtxt" rows="4" style="width:100%;box-sizing:border-box;font-size:16px;margin-top:6px" placeholder="辨識錯的字可以在這裡修正，或直接打字作答" onfocus="dvTypeStart()"></textarea><button class="btn pri" style="margin-top:6px;min-height:44px" onclick="dvTypeSend()">用這段文字交卷</button></details>
@@ -10325,7 +10344,9 @@ async function driveStart(cert, preset) {
   <div class="dvbtns"><button class="btn" id="dvpause" onclick="drivePause()">⏸ 暫停</button><button class="btn" onclick="driveCmd('repeat')">🔁 再唸一次</button><button class="btn" onclick="driveCmd('done')">📤 作答完畢</button><button class="btn" onclick="driveCmd('skip')">⏭ 跳過</button></div>
   <div class="row"><button class="btn" style="background:transparent;color:#fff;border-color:#ffffff80" onclick="driveEnd(true)">⏹ 結束練習</button></div></div><div id="dvlog"></div>`;
   window.scrollTo(0, 0); const tu = $('#tutor'); if (tu) tu.style.display = 'none';
-  await dvSay(`行車模式開始，共 ${qs.length} 題。每題唸完會嗶一聲，請直接回答，可以慢慢想，說完請說：作答完畢，我才會交卷。`);
+  await dvSay(lis
+    ? `只聽不答模式開始，共 ${qs.length} 題。每題唸完題目會停 ${wait} 秒讓你想，然後唸${read === 'ref' ? '完整參考答案' : '評分要點'}。不用開口，想跳過就說：跳過。`
+    : `行車模式開始，共 ${qs.length} 題。每題唸完會嗶一聲，請直接回答，可以慢慢想，說完請說：作答完畢，我才會交卷。`);
   driveAsk();
 }
 async function driveAsk() {
@@ -10334,7 +10355,30 @@ async function driveAsk() {
   DV.ans = ''; DV.id = Date.now(); dvUi('🔊 朗讀題目中…');
   await dvSay(`第 ${DV.i + 1} 題，${ESSAY_SUBJ[q.subj].n}，${q.score} 分。${q.title}`);
   if (!DV || DV.stop || DV.pause) return;
+  if (DV.lis) return driveListenOnly();
   driveListen();
+}
+// 只聽不答：念完題目 → 倒數讓你想 → 念答案 → 下一題。全程不開麥克風、不送批改。
+async function driveListenOnly() {
+  const id = DV.id;
+  for (let left = DV.wait; left > 0; left--) {
+    if (!DV || DV.stop || DV.id !== id) return;
+    while (DV && DV.pause && !DV.stop) await new Promise(r => setTimeout(r, 300));
+    if (!DV || DV.stop || DV.id !== id) return;
+    dvUi(`🤔 想一下…${left} 秒（想跳過就按「下一題」）`);
+    await new Promise(r => setTimeout(r, 1000));
+  }
+  if (!DV || DV.stop || DV.id !== id) return;
+  const q = DV.qs[DV.i]; if (!q) return driveEnd();
+  dvBeep(); dvUi('🔊 唸答案中…');
+  const body = DV.read === 'ref'
+    ? String(q.ref || '').trim()
+    : (q.pts || []).map((p, i) => `第 ${i + 1} 點，${typeof ptT === 'function' ? ptT(q, i) : p[0]}。`).join('');
+  await dvSay(body ? `參考答案。${body}` : '這題沒有收錄參考答案，跳過。');
+  if (!DV || DV.stop || DV.id !== id) return;
+  DV.i++;
+  if (DV.i >= DV.qs.length) return driveEnd();
+  driveAsk();
 }
 function driveListen() {
   if (!DV || DV.stop || DV.pause) return;
