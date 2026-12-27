@@ -6,7 +6,7 @@
 """
 import glob, hashlib, json, os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-V = 21  # tutor/ 下新檔案的版本號，改了 site.js／lib.js／pool 就加 1
+V = 22  # tutor/ 下新檔案的版本號，改了 site.js／lib.js／pool 就加 1
 
 def _dark(hexc, L, smax=None):
     """把品牌色換算成深色模式用的同色系深色。L 是目標亮度。"""
@@ -24,6 +24,7 @@ BOSS = dict(ink='#5a3a0e', hi='#f0b43c', hi2='#fff6e2')
 SUP = dict(ink='#6b3410', hi='#ffa552', hi2='#fff1e3')
 SCI = dict(ink='#14453a', hi='#6fd3ae', hi2='#e6f7f1')
 SCI = dict(ink='#14453a', hi='#6fd3ae', hi2='#e6f7f1')
+AI = dict(ink='#37215f', hi='#7fe3ff', hi2='#e9f9ff')
 FIRE = dict(ink='#5c1414', hi='#ff9a6c', hi2='#fff0ea'); AUDIT = dict(ink='#2b2a5a', hi='#b9a7ff', hi2='#f1edff')
 U = dict(bl=['bl', '📜', '營建法規'], pc=['pc', '📑', '採購與契約'], tr=['tr', '🏛️', '建築技術規則'], dw=['dw', '📐', '圖說與測量'], gt=['gt', '⛏️', '土方與基礎'], rc=['rc', '🧱', '混凝土・鋼筋・模板'],
   st=['st', '🔩', '鋼構・瀝青・防水・泥作'], sc=['sc', '📅', '進度・成本・施工計畫'], sf=['sf', '🦺', '營造安全衛生'], gm=['gm', '👷', '工地管理與應變'], rn=['rn', '📜', '室內裝修法規'], mt=['mt', '🪵', '裝修材料與工法'],
@@ -38,7 +39,12 @@ U = dict(bl=['bl', '📜', '營建法規'], pc=['pc', '📑', '採購與契約']
   me=['me', '🏗️', '營造業專章'], mf=['mf', '📊', '職災調查與統計'],
   ua=['ua', '🪪', '作業主管共通'], ub=['ub', '⛽', '高壓氣體作業主管'], uc=['uc', '🏗️', '營造作業主管'],
   ud=['ud', '🧪', '有機溶劑・特化・鉛・粉塵'], ue=['ue', '🫁', '缺氧・高壓室內・潛水'],
-  xu=['xu', '📏', '單位與換算'], xg=['xg', '💨', '濃度與氣體'], xp=['xp', '⚙️', '力、功與電'], xc=['xc', '⚗️', '化學反應與燃燒'])
+  xu=['xu', '📏', '單位與換算'], xg=['xg', '💨', '濃度與氣體'], xp=['xp', '⚙️', '力、功與電'], xc=['xc', '⚗️', '化學反應與燃燒'],
+  aa=['aa', '⚖️', 'AI 概念與治理'], ab=['ab', '🗃️', '資料處理與分析'], ac=['ac', '📈', '機器學習概念'], ad=['ad', '🔀', '鑑別式與生成式 AI'],
+  ba=['ba', '🧩', 'No Code／Low Code'], bb=['bb', '💬', '生成式 AI 工具與提示'], bc=['bc', '🧭', '導入評估、規劃與風險'],
+  ca=['ca', '👁️', 'NLP・視覺・多模態'], cb=['cb', '📋', '導入評估規劃'], cc=['cc', '🚀', '系統部署與維運'],
+  da=['da', '🎲', '機率統計基礎'], db=['db', '🗄️', '大數據處理技術'], dc=['dc', '📊', '分析方法與工具'], dd=['dd', '🔐', '大數據與 AI 應用'],
+  ea=['ea', '📐', '機器學習數學'], eb=['eb', '🧠', '機器學習與深度學習'], ec=['ec', '🎛️', '建模與調校'], ed=['ed', '🛡️', '機器學習治理'])
 C1 = ['k1', '📈', '進度與成本計算', ['cpm', 'tf', 'pert', 'crash', 'evm']]
 C2 = ['k2', '🧮', '測量與數量計算', ['level', 'scale', 'earth', 'compact', 'rebar', 'vol', 'form', 'fc', 'wc']]
 LAW = ['全國法規資料庫', 'https://law.moj.gov.tw/', '查現行條文']
@@ -79,6 +85,9 @@ W_AUDIT = dict(sys='管理系統文件平台', crumb='文件管理 › 程序文
   **{'from': ['管理部', '環安衛室', '品保部', '生產部', '廠務部', '人資部', '採購部', '文管中心']}, area=['管理部', '生產一課', '生產二課', '廠務課', '倉儲課', '研發部', '採購部', '人資部'],
   job=['年度計畫', '文件盤點', '程序修訂', '目標追蹤', '法規資料更新', '教育訓練', '單位訪談', '資料彙整', '會議資料準備', '改善追蹤', '供應商資料更新', '表單整併', '年度總結'],
   pool=[['文件管制程序', '內容現行', '附件編號待更新'], ['教育訓練程序', '內容現行', '表單改版，修訂中'], ['採購管理程序', '內容現行', '組織名稱待更新'], ['溝通程序', '內容現行', '窗口異動，更新中'], ['緊急應變程序', '內容現行', '聯絡電話待更新'], ['目標管理表', '進度已填', '一單位未回覆'], ['法規清單', '已更新', '兩項待確認適用性'], ['設備清冊', '與現場相符', '新設備待登錄'], ['承攬商名冊', '已更新', '一家資料待補'], ['會議紀錄', '已發布', '簽名頁待補'], ['訓練紀錄', '簽到完整', '測驗卷待歸檔'], ['改善通知單', '已結案', '一件待佐證'], ['校正紀錄', '已歸檔', '一份待回傳'], ['廢棄物單據', '已歸檔', '一張待核對'], ['化學品清單', '已更新', '一項待補登'], ['職務說明書', '已審閱', '新增職務待編寫'], ['意見箱彙整', '已回覆', '一件待回覆'], ['前次會議決議', '已完成', '一項進行中']])
+
+W_AI = dict(W_AUDIT, sys='數位轉型專案平台', crumb='專案管理 › 資料盤點 › 每週檢視', form='資料盤點紀錄表', no='DX-R-0', f=['檢視日期', '權責單位', '檢視人', '資料名稱'], res=['可使用', '待整理'],
+  file='資料盤點清單', tabs=['盤點清單', '異動紀錄', '單位窗口'], meet='數位轉型推動會議', chair='專案經理', gantt='年度推動進度表')
 
 SITES = [
  dict(key='bcm', name='建築工程管理（甲級、乙級）', tag='建築工程管理 甲・乙', short='建築工管', icon='🏢', badge='技術士技能檢定', og=['建築工程管理', '法規・施工・進度・職安 一次練', '甲級、乙級官方學科題庫全收錄'], c=BUILD, common=1,
@@ -161,6 +170,25 @@ SITES = [
     ('設備安全管理人員', 70, dict(qa=20, qb=13, qc=14, qe=43, qd=10))]),
   links=[['公寓大廈管理條例', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0070118', '全文'], ['公寓大廈管理服務人管理辦法', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0070132', '第 2 條分類、第 20 條講習科目、第 5 條認可證換發'], ['內政部國土管理署', 'https://www.nlma.gov.tw/', '講習機構清冊、認可證申請'], ['建築物公共安全檢查簽證及申報辦法', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0070121', '檢查項目與申報'], LAW],
   foot=FT + '講習測驗題庫不公開，本站題目依管理服務人管理辦法第 20 條的共同科目與專業科目自編。「總幹事」是俗稱，法規上對應「事務管理人員認可證」，不是國家考試也不是技術士技能檢定；講習、測驗與認可證申請，請以<a href="https://www.nlma.gov.tw/" target="_blank" rel="noopener">內政部國土管理署</a>及講習機構公告為準。'),
+ dict(key='aiap', name='AI 應用規劃師（初級、中級）', intro='🤖 經濟部 iPAS 能力鑑定，初級兩科、中級三科一站練完。單元照官方評鑑內容範圍（115.06 版）分，模擬考可以一科一科考，中級含 Python 程式閱讀題。', tag='iPAS AI 應用規劃師', short='AI規劃', icon='🤖', badge='經濟部 iPAS・初級・中級', og=['AI 應用規劃師', '初級兩科・中級三科 一站練完', '照官方評鑑範圍分單元，可分科模擬考'], c=AI,
+  units=['aa', 'ab', 'ac', 'ad', 'ba', 'bb', 'bc', 'ca', 'cb', 'cc', 'da', 'db', 'dc', 'dd', 'ea', 'eb', 'ec', 'ed'],
+  folds={**dict.fromkeys(['aa', 'ab', 'ac', 'ad'], '🟢 初級科目一｜人工智慧基礎概論'), **dict.fromkeys(['ba', 'bb', 'bc'], '🟢 初級科目二｜生成式 AI 應用與規劃'), **dict.fromkeys(['ca', 'cb', 'cc'], '🟣 中級科目一｜AI 技術應用與規劃（必考）'), **dict.fromkeys(['da', 'db', 'dc', 'dd'], '🟣 中級科目二｜大數據處理分析（選考）'), **dict.fromkeys(['ea', 'eb', 'ec', 'ed'], '🟣 中級科目三｜機器學習技術（選考）')},
+  calc=[['kp', '🎯', '分類指標計算', ['aiacc', 'aiprec', 'airec', 'aif1', 'aiiou']], ['kq', '🧮', '資料與機率計算', ['aiz', 'aimm', 'aiiqr', 'aibay', 'ailift']], ['kr', '🧠', '模型與算力計算', ['aigini', 'aiconv', 'aiparam', 'aiiter', 'aivram']], ['ks', '💰', '導入成本計算', ['aitok', 'airoi', 'aipay']]], tools=['aicm', 'aillm', 'airoi'],
+  mock=mk(50, 75, dict(aa=7, ab=6, ac=7, ad=5, ba=5, bb=10, bc=10), '上面兩種是初級兩科混著出，用來抓弱點；要照正式考法請選「照科目考」。題數與時間依 115 年度考試資訊，116 年度以 iPAS 簡章為準。', 70),
+  mocks=[dict(t=t, ic=i, n=50, min=m, **{'pass': 70}, w=w) for t, i, m, w in [
+    ('初級科目一 人工智慧基礎概論', '🟢', 75, dict(aa=14, ab=11, ac=14, ad=11)),
+    ('初級科目二 生成式 AI 應用與規劃', '🟢', 75, dict(ba=10, bb=21, bc=19)),
+    ('中級科目一 AI 技術應用與規劃', '🟣', 90, dict(ca=19, cb=14, cc=17)),
+    ('中級科目二 大數據處理分析與應用', '🟣', 90, dict(da=12, db=12, dc=13, dd=9, kq=4)),
+    ('中級科目三 機器學習技術與應用', '🟣', 90, dict(ea=9, eb=15, ec=14, ed=7, kp=3, kr=2))]],
+  exam=ex('AI 應用<br>規劃師', '每科 50 題單選。初級兩科一起考：平均 70 分且每科不低於 60 分；分開考則每科要 70 分。中級每科 70 分，科目一必考，科目二、三選一科。各單元比重為本站估計。', [
+    ('初級科目一 人工智慧基礎概論', 70, dict(aa=28, ab=22, ac=28, ad=22)),
+    ('初級科目二 生成式 AI 應用與規劃', 70, dict(ba=20, bb=42, bc=38)),
+    ('中級科目一 AI 技術應用與規劃', 70, dict(ca=38, cb=28, cc=34)),
+    ('中級科目二 大數據處理分析與應用', 70, dict(da=26, db=26, dc=28, dd=20)),
+    ('中級科目三 機器學習技術與應用', 70, dict(ea=20, eb=33, ec=31, ed=16))]),
+  links=[['iPAS AI 應用規劃師官網', 'https://www.ipas.org.tw/certification/AIAP/exam-info', '簡章、考試日期、學習指引、公告試題'], ['評鑑內容範圍參考（115.06 版）', 'https://www.ipas.org.tw/api/proxy/uploads/certification_attachment/8039a24c849c4fb4a6dd7f942576d4f8/AI%E6%87%89%E7%94%A8%E8%A6%8F%E5%8A%83%E5%B8%AB%E8%83%BD%E5%8A%9B%E9%91%91%E5%AE%9A_%E8%A9%95%E9%91%91%E5%85%A7%E5%AE%B9%E7%AF%84%E5%9C%8D%E5%8F%83%E8%80%83_11506_20260602161501.pdf', '五科的評鑑主題與關鍵字'], ['人工智慧基本法', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=H0160093', '115.01.14 公布施行，全文 20 條'], ['個人資料保護法', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=I0050021', '特種個資、當事人權利'], ['NIST AI 風險管理框架', 'https://www.nist.gov/itl/ai-risk-management-framework', '治理、盤點、量測、管理（英文）']],
+  foot=FT + '單元依 iPAS 官方「評鑑內容範圍參考」編排，官方公告試題與學習指引請到<a href="https://www.ipas.org.tw/certification/AIAP/exam-info" target="_blank" rel="noopener">iPAS 官網</a>下載。AI 工具、法規與國際規範更新很快，考試日期、報名與及格標準以當年度簡章為準。'),
  dict(key='boss', name='職業安全衛生業務主管（甲乙丙丁、營造甲乙丙）', intro='🦺 七種業務主管訓練一站練完：一般甲種 42 小時、乙種 35、丙種 21、丁種 6；營造業甲種 42、乙種 35、丙種 26。題目照教育訓練規則附表一、附表二的課程大項編寫，法規以 115 年新制為準。', tag='職安業務主管 甲乙丙丁', short='業務主管', icon='🦺', badge='結訓測驗・七種類別', og=['職業安全衛生業務主管', '一般甲乙丙丁・營造業甲乙丙', '照官方課程大綱出題，結訓測驗前快速複習'], c=BOSS,
   units=['ma', 'mb', 'mc', 'md', 'me', 'mf'], calc=[['kb', '📈', '職災統計計算', ['fr', 'sr', 'site']]], tools=['frsr'],
   mock=mk(40, 40, dict(ma=13, mb=8, mc=8, md=7, me=2, mf=2, kb=1), '綜合七種類別出題，用來抓弱點；各類別的正式測驗題數與及格標準由訓練單位與測驗機構公告，本站以 70 分當練習目標。', 70),
@@ -259,8 +287,8 @@ def bank(key):
         out.append(dict(src=src, units=[[k, *v] for k, v in us.items()], q=q, fold=fold[0] if fold else ''))
     return '/* 由 tools/tutor/build.py 產生，原稿在 tools/tutor/raw/ */\nwindow.SITE_BANK = [\n' + ',\n'.join('{"src":%s,%s"units":%s,"q":[\n%s\n]}' % (json.dumps(b['src'], ensure_ascii=False), '"fold":%s,' % json.dumps(b['fold'], ensure_ascii=False) if b['fold'] else '', json.dumps(b['units'], ensure_ascii=False), ',\n'.join(json.dumps(x, ensure_ascii=False, separators=(',', ':')) for x in b['q'])) for b in out) + '];\n'
 
-POOLS = dict(build='bl pc tr dw gt rc st sc sf gm rn mt'.split(), qc='qs qt el hv'.split(), fire='ff fl fw fc fa fe fm'.split(), iso='ig ia ih ie'.split(), gov='ga gb gc gd ge gf gg gh gi'.split(), gov2='ga gb gc gd ge gf gg gh gi'.split(), iso2='ig ia ih ie'.split(), phch='xu xg xp xc'.split(), pmg='qa qb qc qd qe qf'.split(), boss='ma mb mc md me mf'.split(), sup='ua ub uc ud ue'.split())
-WORK = {BUILD['ink']: W_BUILD, QC['ink']: W_QC, FIRE['ink']: W_FIRE, AUDIT['ink']: W_AUDIT, GOV['ink']: W_AUDIT, SCI['ink']: W_QC, PMG['ink']: W_AUDIT, BOSS['ink']: W_BUILD, SUP['ink']: W_BUILD}
+POOLS = dict(build='bl pc tr dw gt rc st sc sf gm rn mt'.split(), qc='qs qt el hv'.split(), fire='ff fl fw fc fa fe fm'.split(), iso='ig ia ih ie'.split(), gov='ga gb gc gd ge gf gg gh gi'.split(), gov2='ga gb gc gd ge gf gg gh gi'.split(), iso2='ig ia ih ie'.split(), phch='xu xg xp xc'.split(), pmg='qa qb qc qd qe qf'.split(), boss='ma mb mc md me mf'.split(), sup='ua ub uc ud ue'.split(), ai1='aa ab ac ad ba bb bc'.split(), ai2='ca cb cc da db dc dd'.split(), ai3='ea eb ec ed'.split())
+WORK = {BUILD['ink']: W_BUILD, QC['ink']: W_QC, FIRE['ink']: W_FIRE, AUDIT['ink']: W_AUDIT, GOV['ink']: W_AUDIT, SCI['ink']: W_QC, PMG['ink']: W_AUDIT, BOSS['ink']: W_BUILD, SUP['ink']: W_BUILD, AI['ink']: W_AI}
 NOTE = {1: '標示「官方原題」的是技能檢定中心公告的學科題庫；其他為作者自編練習題。', 0: '作者自編練習題，不是官方題庫。',
   'fse': '標示「官方原題」的是考選部 114、115 年試題與更正後答案；其他為作者自編練習題。', 'fsp': '標示「官方原題」的是考選部 114、115 年試題與更正後答案；其他為作者自編練習題。',
   'gov': '標示「官方原題」的是考選部 113～115 年試題，以及技能檢定中心職安乙級、環測乙級官方題庫；其他為作者自編練習題。',
@@ -348,7 +376,7 @@ def page(s, tail):
     if k == 'gov': # 題數由資料算，不手寫
         P = essay('essay_gov'); W = open(os.path.join(ROOT, 'wem/bank.js'), encoding='utf-8').read(); O = open(os.path.join(ROOT, 'oshb/bank116.js'), encoding='utf-8').read()
         s['intro'] = s['intro'].replace('{EN}', str(sum(len(p['q']) for p in P))).replace('{LN}', str(sum(len(re.findall(r'^\d+\|', open(os.path.join(ROOT, 'tools/tutor/raw', b[0] + '.txt'), encoding='utf-8').read(), re.M)) for b in BANKS['gov']))).replace('{BN}', f"{len(re.findall(r'^\["[cp]\d-', W, re.M)) + len(re.findall(r'\["s\d-', O)):,}")
-    site = dict(key=k, name=s['name'], intro=s.get('intro') or (f'收錄 {yr}官方試題，也能整份照原卷作答。' if k in BANKS else f'🏛️ 收錄官方學科題庫 <b>{n} 題</b>（含複選與看圖題）、共同科目，還有照考試格式的 80 題模擬考。' if k in OFF else ''), units=[U[x] for x in s['units']], calc=s['calc'], tools=s['tools'], **({'essay': s['essay']} if 'essay' in s else {}), **({'extra': s['extra']} if 'extra' in s else {}), common=s.get('common', 0), mock=s['mock'], links=s['links'], foot=s['foot'])
+    site = dict(key=k, name=s['name'], intro=s.get('intro') or (f'收錄 {yr}官方試題，也能整份照原卷作答。' if k in BANKS else f'🏛️ 收錄官方學科題庫 <b>{n} 題</b>（含複選與看圖題）、共同科目，還有照考試格式的 80 題模擬考。' if k in OFF else ''), units=[U[x] for x in s['units']], calc=s['calc'], tools=s['tools'], **({'essay': s['essay']} if 'essay' in s else {}), **({'extra': s['extra']} if 'extra' in s else {}), **{x: s[x] for x in ('mocks', 'folds') if x in s}, common=s.get('common', 0), mock=s['mock'], links=s['links'], foot=s['foot'])
     pools = [p for p, us in POOLS.items() if any(x in us for x in s['units'])]
     js = ''.join(f'<script src="../tutor/pool/{p}.js?v={V}"></script>\n' for p in pools)
     ex_ = json.dumps(offexam(k, s['exam']) if k in OFF else s['exam'], ensure_ascii=False)
