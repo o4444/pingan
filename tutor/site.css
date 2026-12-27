@@ -182,3 +182,7 @@ input::placeholder,textarea::placeholder{color:var(--mute)}
 /* 沒有 class 的裸連結在深色下還是瀏覽器預設深藍，壓在深底上看不到 */
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) a:not([class]){color:var(--blue)}}
 :root[data-theme="dark"] a:not([class]){color:var(--blue)}
+/* 線條圖解與示意圖在深色底上會糊，維持白紙深墨；QR 要能掃也得有白底 */
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) svg[aria-label="圖解"],:root:not([data-theme="light"]) .fig{background:#f4f6fb;border-radius:10px}:root:not([data-theme="light"]) .pfb-qr svg{background:#fff;border-radius:6px;padding:4px}}
+:root[data-theme="dark"] svg[aria-label="圖解"],:root[data-theme="dark"] .fig{background:#f4f6fb;border-radius:10px}
+:root[data-theme="dark"] .pfb-qr svg{background:#fff;border-radius:6px;padding:4px}

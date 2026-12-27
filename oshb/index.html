@@ -2066,11 +2066,11 @@ function mindMap(ps) {
   place(left, Math.PI * 0.64, Math.PI * 1.36); place(right, -Math.PI * 0.36, Math.PI * 0.36);
   const esc = t => String(t).replace(/[<>&"]/g, '');
   let g = '';
-  nodes.forEach(n => { g += `<line x1="${cx}" y1="${cy}" x2="${n.x}" y2="${n.y}" stroke="#c9d1e3" stroke-width="2"/>`; n.kids.forEach(k => { g += `<line x1="${n.x}" y1="${n.y}" x2="${k.x}" y2="${k.y}" stroke="#e3e6ee"/>`; }); });
+  nodes.forEach(n => { g += `<line x1="${cx}" y1="${cy}" x2="${n.x}" y2="${n.y}" stroke="var(--line)" stroke-width="2"/>`; n.kids.forEach(k => { g += `<line x1="${n.x}" y1="${n.y}" x2="${k.x}" y2="${k.y}" stroke="var(--line)"/>`; }); });
   nodes.forEach(n => { n.kids.forEach(k => { g += `<circle cx="${k.x}" cy="${k.y}" r="5" fill="${lvColor(k.a)}"><title>${esc(k.t)} ${Math.round(k.a * 100)}%</title></circle>`; });
-    g += `<g style="cursor:pointer" onclick="${n.go}"><circle cx="${n.x}" cy="${n.y}" r="13" fill="${lvColor(n.a)}" stroke="var(--card)" stroke-width="2"/><text x="${n.x - 17 * Math.cos(n.a0)}" y="${n.y - 17 * Math.sin(n.a0) + 3.5}" font-size="10" text-anchor="${Math.cos(n.a0) < 0 ? 'start' : 'end'}" fill="#14213d" font-weight="700" stroke="var(--card)" stroke-width="3" paint-order="stroke">${esc(n.t.slice(0, 6))}</text></g>`; });
-  g += `<circle cx="${cx}" cy="${cy}" r="28" fill="#14213d"/><text x="${cx}" y="${cy - 2}" font-size="11" fill="#fff" text-anchor="middle">職安乙級</text><text x="${cx}" y="${cy + 13}" font-size="10" fill="#f2b705" text-anchor="middle">${ps.score} 分</text>`;
-  g += `<text x="8" y="16" font-size="10" fill="#3d4a66">學科（官方題庫）</text><text x="${W - 8}" y="16" font-size="10" fill="#3d4a66" text-anchor="end">術科計算</text>`;
+    g += `<g style="cursor:pointer" onclick="${n.go}"><circle cx="${n.x}" cy="${n.y}" r="13" fill="${lvColor(n.a)}" stroke="var(--card)" stroke-width="2"/><text x="${n.x - 17 * Math.cos(n.a0)}" y="${n.y - 17 * Math.sin(n.a0) + 3.5}" font-size="10" text-anchor="${Math.cos(n.a0) < 0 ? 'start' : 'end'}" fill="var(--ink)" font-weight="700" stroke="var(--card)" stroke-width="3" paint-order="stroke">${esc(n.t.slice(0, 6))}</text></g>`; });
+  g += `<circle cx="${cx}" cy="${cy}" r="28" fill="var(--ink)"/><text x="${cx}" y="${cy - 2}" font-size="11" fill="#fff" text-anchor="middle">職安乙級</text><text x="${cx}" y="${cy + 13}" font-size="10" fill="#f2b705" text-anchor="middle">${ps.score} 分</text>`;
+  g += `<text x="8" y="16" font-size="10" fill="var(--ink2)">學科（官方題庫）</text><text x="${W - 8}" y="16" font-size="10" fill="var(--ink2)" text-anchor="end">術科計算</text>`;
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:460px;display:block;margin:0 auto" role="img" aria-label="弱點心智圖">${g}</svg>`;
 }
 function passPanel() {
