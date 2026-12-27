@@ -7,17 +7,17 @@
 <meta name="referrer" content="no-referrer">
 <title>危險作業申報小幫手｜116/1/1 起作業前要評估、防護、通報</title>
 <link rel="icon" href="../icon.png">
-<meta name="description" content="116/1/1 起，鐵皮屋頂、局限空間、塔吊升高拆卸等危險作業，開工前要先做風險評估、做好防護、向勞檢機構通報，紀錄留存三年。選作業類型就帶入法定措施，填完印成 PDF 直接上傳。資料只在你手機裡。">
+<meta name="description" content="116/1/1 起，鐵皮屋頂、局限空間、塔吊升高拆卸等危險作業，開工前要先做風險評估、做好防護、向勞動檢查機構通報。一步一步帶你填，告訴你送去哪個勞檢機構，填完印成 PDF。資料只在你手機裡。">
 <meta property="og:title" content="危險作業申報小幫手｜平安收工">
-<meta property="og:description" content="選作業類型，帶入法定防護措施，填完印成 PDF 上傳職安署平台。鐵皮屋頂沒有高度門檻，自己接工程也要。">
+<meta property="og:description" content="一步一步帶你填：選作業 → 選地點看送哪裡 → 填評估 → 印出來。鐵皮屋頂沒有高度門檻，自己接工程也要。">
 <meta property="og:image" content="https://o4444.github.io/pingan/og.jpg">
 <style>
 :root{--bg:#f5f7fa;--card:#fff;--sub:#eef2f7;--ink:#1f2933;--mute:#5b6675;--line:#d9e2ec;
   --solid:#8a3e12;--onhi:#8a3e12;--acc:#8a3e12;--hi:#f0b429;--hi2:#fff6e0;
-  --ok:#1e8e3e;--okbg:#e6f4ea;--ng:#c5221f;--ngbg:#fce8e6;--blue:#1a5fb4;--bluebg:#e8f0fb}
+  --ok:#1e8e3e;--okbg:#e6f4ea;--stepok:#14682c;--stepokfg:#fff;--ng:#c5221f;--ngbg:#fce8e6;--blue:#1a5fb4;--bluebg:#e8f0fb;--done:#e6f4ea}
 @media(prefers-color-scheme:dark){:root{--bg:#15171c;--card:#1e2128;--sub:#262a33;--ink:#e7eaf2;--mute:#98a1b5;--line:#343a46;
   --solid:#a85520;--onhi:#15171c;--acc:#e0914f;--hi:#f5c22c;--hi2:#3b3115;
-  --ok:#4cc27c;--okbg:#16301f;--ng:#ff7f7a;--ngbg:#3b1e1c;--blue:#7fa8ff;--bluebg:#1b2440}}
+  --ok:#4cc27c;--okbg:#16301f;--stepok:#4cc27c;--stepokfg:#15171c;--ng:#ff7f7a;--ngbg:#3b1e1c;--blue:#7fa8ff;--bluebg:#1b2440;--done:#16301f}}
 *{box-sizing:border-box}
 body{margin:0;font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;background:var(--bg);color:var(--ink);line-height:1.75;font-size:17px}
 header{background:var(--solid);color:#fff;padding:18px 16px}
@@ -25,24 +25,33 @@ header h1{margin:0;font-size:1.3rem;line-height:1.4}
 header p{margin:6px 0 0;opacity:.92;font-size:.92rem}
 main{max-width:860px;margin:0 auto;padding:14px 14px 40px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
-.card h2{margin:0 0 10px;font-size:1.1rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.step{flex:none;background:var(--solid);color:#fff;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-size:.9rem;font-weight:700}
+.card h2{margin:0 0 10px;font-size:1.1rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.step{flex:none;background:var(--solid);color:#fff;border-radius:50%;width:32px;height:32px;display:grid;place-items:center;font-size:1rem;font-weight:700}
+.card.done .step{background:var(--stepok);color:var(--stepokfg)}
+.card.done{background:var(--card);border-color:var(--ok)}
+/* 還沒輪到的步驟：淡化但提示字一定要看得清楚，工人就是要看那行字才知道先做什麼 */
+.card.wait{border-style:dashed}
+.card.wait .step{background:var(--sub);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.lock{font-size:.9rem;color:var(--mute);margin:0}
 .note{background:var(--bluebg);border-left:4px solid var(--blue);padding:10px 12px;border-radius:0 8px 8px 0;font-size:.93rem;margin:10px 0}
 .warn{background:var(--hi2);border-left:4px solid var(--hi);padding:10px 12px;border-radius:0 8px 8px 0;font-size:.93rem;margin:10px 0}
 .bad{background:var(--ngbg);border-left:4px solid var(--ng);padding:10px 12px;border-radius:0 8px 8px 0;font-size:.93rem;margin:10px 0}
+.good{background:var(--okbg);border-left:4px solid var(--ok);padding:10px 12px;border-radius:0 8px 8px 0;font-size:.95rem;margin:10px 0}
 ul,ol{margin:6px 0;padding-left:22px} li{margin:4px 0}
-label.job{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border:1px solid var(--line);border-radius:10px;margin:8px 0;cursor:pointer;background:var(--card)}
+label.job{display:flex;gap:12px;align-items:flex-start;padding:12px;border:2px solid var(--line);border-radius:12px;margin:8px 0;cursor:pointer;background:var(--card)}
 label.job:has(input:checked){border-color:var(--ok);background:var(--okbg)}
-label.job input{width:22px;height:22px;flex:none;margin-top:4px}
+label.job input{width:24px;height:24px;flex:none;margin-top:6px}
+label.job .ji{font-size:30px;line-height:1.2;flex:none;width:38px;text-align:center}
 label.job small{color:var(--mute);display:block;font-size:.85rem}
 input,select,textarea{background:var(--card);color:var(--ink);font:inherit}
 input::placeholder,textarea::placeholder{color:var(--mute)}
 textarea{width:100%;font-size:15px;padding:10px;border:2px solid var(--line);border-radius:8px;line-height:1.65;resize:vertical}
+select{width:100%;font-size:17px;padding:11px;border:2px solid var(--line);border-radius:10px}
 .f{margin:10px 0}
 .f label{display:block;font-weight:700;font-size:.96rem;margin-bottom:4px}
 .f .hint{font-weight:400;color:var(--mute);font-size:.86rem}
 .f input[type=text],.f input[type=date]{width:100%;font-size:16px;padding:10px;border:2px solid var(--line);border-radius:8px}
-button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 18px;cursor:pointer;background:var(--solid);color:#fff}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:13px 18px;cursor:pointer;background:var(--solid);color:#fff}
 button.sec{background:var(--sub);color:var(--ink);border:1px solid var(--line)}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 a{color:var(--blue)}
@@ -51,7 +60,12 @@ th,td{border:1px solid var(--line);padding:7px 8px;text-align:left;vertical-alig
 th{background:var(--sub)}
 .foot{font-size:.86rem;color:var(--mute);margin-top:18px;text-align:center}
 #out{display:none}
-@media print{header,.noprint,.foot{display:none!important}
+.flow{width:100%;height:auto;display:block;margin:4px 0 2px}
+.orgbox{background:var(--okbg);border:2px solid var(--ok);border-radius:12px;padding:12px 14px;margin:10px 0}
+.orgbox b{font-size:1.05rem}
+.orgbox .ol{margin:4px 0;font-size:.95rem}
+.orgbox a{font-weight:700}
+@media print{header,.noprint,.foot,.flow{display:none!important}
   body{background:#fff;color:#000;font-size:12pt}
   .card{border:1px solid #999;break-inside:avoid;margin-bottom:10px}
   main{max-width:none;padding:0}
@@ -62,70 +76,149 @@ th{background:var(--sub)}
 <body>
 <header>
   <h1>⚠️ 危險作業申報小幫手</h1>
-  <p>116 年 1 月 1 日起｜作業前要先做風險評估、做好防護、向勞檢機構通報</p>
+  <p>116 年 1 月 1 日起｜開工前要先做風險評估、做好防護、向勞動檢查機構通報</p>
 </header>
 <main>
 
 <div class="card noprint">
-  <h2>這支在幫你什麼</h2>
-  <p style="margin:0 0 8px">選你要做的作業，就幫你帶入<b>那一類的法定防護措施</b>和<b>當天的檢點表</b>，填完印成 PDF，拿去職安署平台上傳。</p>
-  <div class="bad"><b>自營作業者也要。</b>職安法第 51 條、設施規則第 326 條之 1，自己接工程、沒請員工一樣要辦。</div>
-  <div class="warn"><b>這裡不能幫你送件。</b>通報只能到職安署平台辦。要先查你的作業有沒有達到通報門檻，看
-    <a href="../hwri/" data-k="rep-to-hwri">危險作業通報小幫手</a>。</div>
+  <h2>整件事長這樣</h2>
+  <svg class="flow" viewBox="0 0 680 150" role="img" aria-label="流程圖：先看中不中、再做風險評估、印出來、到平台通報、紀錄留三年">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="var(--mute)"/></marker></defs>
+    <g font-family="inherit" text-anchor="middle">
+      <g><rect x="4" y="26" width="120" height="78" rx="12" fill="var(--sub)" stroke="var(--line)" stroke-width="2"/>
+        <text x="64" y="58" font-size="26">🔎</text>
+        <text x="64" y="80" font-size="13" font-weight="700" fill="var(--ink)">① 我中不中</text>
+        <text x="64" y="96" font-size="11" fill="var(--mute)">14 種作業</text></g>
+      <line x1="128" y1="65" x2="152" y2="65" stroke="var(--mute)" stroke-width="2" marker-end="url(#ar)"/>
+      <g><rect x="156" y="26" width="120" height="78" rx="12" fill="var(--sub)" stroke="var(--line)" stroke-width="2"/>
+        <text x="216" y="58" font-size="26">📝</text>
+        <text x="216" y="80" font-size="13" font-weight="700" fill="var(--ink)">② 做評估</text>
+        <text x="216" y="96" font-size="11" fill="var(--mute)">法定六項</text></g>
+      <line x1="280" y1="65" x2="304" y2="65" stroke="var(--mute)" stroke-width="2" marker-end="url(#ar)"/>
+      <g><rect x="308" y="26" width="120" height="78" rx="12" fill="var(--sub)" stroke="var(--line)" stroke-width="2"/>
+        <text x="368" y="58" font-size="26">🖨️</text>
+        <text x="368" y="80" font-size="13" font-weight="700" fill="var(--ink)">③ 印成 PDF</text>
+        <text x="368" y="96" font-size="11" fill="var(--mute)">這支幫你做</text></g>
+      <line x1="432" y1="65" x2="456" y2="65" stroke="var(--mute)" stroke-width="2" marker-end="url(#ar)"/>
+      <g><rect x="460" y="26" width="120" height="78" rx="12" fill="var(--hi2)" stroke="var(--hi)" stroke-width="2"/>
+        <text x="520" y="58" font-size="26">📤</text>
+        <text x="520" y="80" font-size="13" font-weight="700" fill="var(--ink)">④ 上平台通報</text>
+        <text x="520" y="96" font-size="11" fill="var(--mute)">職安署網站</text></g>
+      <line x1="584" y1="65" x2="608" y2="65" stroke="var(--mute)" stroke-width="2" marker-end="url(#ar)"/>
+      <g><rect x="612" y="26" width="64" height="78" rx="12" fill="var(--sub)" stroke="var(--line)" stroke-width="2"/>
+        <text x="644" y="58" font-size="24">🗄️</text>
+        <text x="644" y="80" font-size="12" font-weight="700" fill="var(--ink)">⑤ 留存</text>
+        <text x="644" y="96" font-size="11" fill="var(--mute)">三年</text></g>
+      <text x="340" y="134" font-size="12" fill="var(--mute)">④ 只能在職安署平台辦，這支不能代送；③ 之前的事這支都幫你做好</text>
+    </g>
+  </svg>
+  <div class="bad" style="margin-bottom:0"><b>自己接工程的師傅也要。</b>職安法第 51 條、設施規則第 326 條之 1，沒請員工一樣要辦。罰 5 萬～300 萬。</div>
 </div>
 
-<div class="card noprint">
-  <h2><span class="step">1</span> 你要做哪一種作業？</h2>
-  <p style="margin:0 0 4px;font-size:.92rem;color:var(--mute)">可以複選。同一地點、同一期間做兩種以上，要在同一案件通報，但<b>逐項勾選、逐項評估</b>。分類與條件一律照職業安全衛生設施規則第 21 條之 3 原文。</p>
+<div class="card noprint" id="c1">
+  <h2><span class="step">1</span> 你要做哪一種活？</h2>
+  <p style="margin:0 0 4px;font-size:.92rem;color:var(--mute)">點你要做的那一種，可以點多種。分類與條件照職業安全衛生設施規則第 21 條之 3 原文。</p>
   <div id="pick"></div>
+  <p class="lock" id="p1"></p>
 </div>
 
-<div class="card noprint">
-  <h2><span class="step">2</span> 這趟工程的基本資料</h2>
-  <p style="margin:0 0 6px;font-size:.92rem;color:var(--mute)">這些就是平台會問你的，先在這裡想好。</p>
-  <div id="form1"></div>
-</div>
-
-<div class="card noprint">
-  <h2><span class="step">3</span> 風險評估（法定六項）</h2>
-  <p style="margin:0 0 6px;font-size:.92rem;color:var(--mute)">勾好作業類型後按下面的鈕帶入範本，再<b>依你現場改</b>。</p>
-  <div class="row" style="margin-top:0"><button class="sec" onclick="fillAll(1)">↺ 依勾選的作業帶入範本</button></div>
-  <div id="form2"></div>
-</div>
-
-<div class="card noprint">
-  <h2><span class="step">4</span> 開工前，對一遍</h2>
-  <p style="margin:0 0 8px;font-size:.92rem;color:var(--mute)">依你勾的作業類型列出。勾選會一起印出來。</p>
-  <div id="chk"><p style="color:var(--mute);margin:0">先到上面勾選作業類型。</p></div>
-</div>
-
-<div class="card noprint">
-  <h2><span class="step">5</span> 印出來，然後去平台通報</h2>
-  <div class="row" style="margin-top:0">
-    <button onclick="makeOut()">產生評估表</button>
-    <button class="sec" onclick="window.print()">列印／存成 PDF</button>
-    <button class="sec" onclick="saveDraft()">存草稿到這支手機</button>
+<div class="card noprint wait" id="c2">
+  <h2><span class="step">2</span> 在哪裡做？要送去哪裡？</h2>
+  <p class="lock" id="p2">先選上面的作業類型。</p>
+  <div id="w2" style="display:none">
+    <p style="margin:0 0 6px;font-size:.92rem;color:var(--mute)">看<b>作業地點</b>，不是看公司地址。</p>
+    <div class="f"><label for="city">作業在哪個縣市？</label><select id="city" onchange="onCity()"><option value="">請選擇</option></select></div>
+    <div id="org"></div>
   </div>
-  <p id="saved" style="font-size:.86rem;color:var(--mute);margin:8px 0 0"></p>
-  <ol style="margin:12px 0 0">
-    <li><b>作業開始前</b>完成通報。沒有法定要提前幾天，平台建議提前三天。</li>
-    <li>到 <a href="https://www.osha.gov.tw/" target="_blank" rel="noopener" data-k="rep-osha">職安署首頁</a> →「勞動檢查」→「危險作業風險評估及通報平台」。</li>
-    <li>四步驟：填報作業資訊 → 勾選通報作業 → 上傳剛剛那張 PDF → 確認送出。</li>
-    <li>檔案可傳 PDF、DOC、XLS、JPG、PNG，每個不超過 15 MB。</li>
-  </ol>
-  <div class="bad" style="margin-top:10px"><b>通報完成不等於可以開工。</b>它不是核准，也不是安全認證。現場有立即發生危險之虞，依職安法第 18 條要停工、讓人退避。</div>
-  <div class="warn"><b>之後還有兩件事：</b>紀錄<b>自己留三年</b>（上傳平台不代表你不用留）；作業內容、地點、期間、承攬關係<b>有變更</b>，要在變更後開工前<b>重新通報</b>，取消要在原定時間前<b>撤銷通報</b>。</div>
-  <div class="note">不想自己寫評估，可以用官方的 <a href="https://sh168.osha.gov.tw/Content/Etool2" target="_blank" rel="noopener" data-k="rep-toira">T-OiRA 線上互動式風險評估</a>，做完再回平台上傳。</div>
+</div>
+
+<div class="card noprint wait" id="c3">
+  <h2><span class="step">3</span> 這趟工程的基本資料</h2>
+  <p class="lock" id="p3">先選作業地點。</p>
+  <div id="w3" style="display:none"><div id="form1"></div></div>
+</div>
+
+<div class="card noprint wait" id="c4">
+  <h2><span class="step">4</span> 風險評估（法定六項）</h2>
+  <p class="lock" id="p4">先填基本資料。</p>
+  <div id="w4" style="display:none">
+    <p style="margin:0 0 6px;font-size:.92rem;color:var(--mute)">按下面這顆，會把你選的作業<b>法定該做的措施</b>帶進來，再依你現場改。</p>
+    <div class="row" style="margin-top:0"><button onclick="fillAll(1)">↺ 帶入我這幾種作業的法定措施</button></div>
+    <div id="form2"></div>
+  </div>
+</div>
+
+<div class="card noprint wait" id="c5">
+  <h2><span class="step">5</span> 開工前，對一遍</h2>
+  <p class="lock" id="p5">先做風險評估。</p>
+  <div id="w5" style="display:none"><div id="chk"></div></div>
+</div>
+
+<div class="card noprint wait" id="c6">
+  <h2><span class="step">6</span> 印出來，拿去通報</h2>
+  <p class="lock" id="p6">先對完檢點表。</p>
+  <div id="w6" style="display:none">
+    <div class="row" style="margin-top:0">
+      <button onclick="makeOut()">產生評估表</button>
+      <button class="sec" onclick="window.print()">列印／存成 PDF</button>
+      <button class="sec" onclick="saveDraft()">存草稿到這支手機</button>
+    </div>
+    <p id="saved" style="font-size:.86rem;color:var(--mute);margin:8px 0 0"></p>
+    <div id="go2"></div>
+    <ol style="margin:12px 0 0">
+      <li><b>作業開始前</b>完成通報。沒有法定要提前幾天，平台建議提前三天。</li>
+      <li>到 <a href="https://www.osha.gov.tw/" target="_blank" rel="noopener" data-k="rep-osha">職安署首頁</a> →「勞動檢查」→「危險作業風險評估及通報平台」。</li>
+      <li>四步驟：填報作業資訊 → 勾選通報作業 → 上傳剛剛那張 PDF → 確認送出。</li>
+      <li>檔案可傳 PDF、DOC、XLS、JPG、PNG，每個不超過 15 MB。</li>
+    </ol>
+    <div class="bad" style="margin-top:10px"><b>通報完成不等於可以開工。</b>它不是核准，也不是安全認證。現場有立即發生危險之虞，依職安法第 18 條要停工、讓人退避。</div>
+    <div class="warn"><b>之後還有兩件事：</b>紀錄<b>自己留三年</b>（上傳平台不代表你不用留）；作業內容、地點、期間、承攬關係<b>有變更</b>，要在變更後開工前<b>重新通報</b>，取消要在原定時間前<b>撤銷通報</b>。</div>
+    <div class="note">不想自己寫評估，可以用官方的 <a href="https://sh168.osha.gov.tw/Content/Etool2" target="_blank" rel="noopener" data-k="rep-toira">T-OiRA 線上互動式風險評估</a>，做完再回平台上傳。</div>
+  </div>
+</div>
+
+<div class="card noprint">
+  <h2>不確定自己中不中？</h2>
+  <p style="margin:0">用 <a href="../hwri/" data-k="rep-to-hwri"><b>危險作業通報小幫手</b></a> 先判斷，它會一題一題問你高度、深度、面積。</p>
 </div>
 
 <div id="out"></div>
 
 <p class="foot">
-  依職業安全衛生設施規則第 21 條之 3 及各作業類型所列法規、職安署通報平台公開說明（115/12/21 版）製作，供整理與自我檢核，<b>不是官方申報管道，也不能取代勞動檢查機構的認定</b>。有疑義請洽作業所在地的勞動檢查機構。<br>
+  依職業安全衛生設施規則第 21 條之 3 及各作業類型所列法規、職安署通報平台公開說明（115/12/21 版）、職安署「勞動檢查機構一覽表」（115/9/2 異動）製作，供整理與自我檢核，<b>不是官方申報管道，也不能取代勞動檢查機構的認定</b>。有疑義請洽作業所在地的勞動檢查機構。<br>
   你填的內容只留在這支手機的瀏覽器裡，不會上傳到任何伺服器。<br>
   <a href="../" data-k="rep-home">← 回平安收工</a>　<a href="https://portaly.cc/o4444/support" target="_blank" rel="noopener" data-k="sponsor">☕ 贊助支持</a>
 </p>
 </main>
+<!-- pingan-tools start -->
+<!-- 這一塊由 tools/tools_list.py 產生，要改請改那支再執行 -->
+<style>
+#pinganTools{box-sizing:border-box;max-width:560px;margin:28px auto 0;padding:2px 14px;border-radius:14px;background:#fff;border:1px solid #d8dee6;box-shadow:0 2px 10px rgba(0,0,0,.08);font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#1f2933;line-height:1.4;position:relative;z-index:1;clear:both;text-align:left}
+#pinganTools details{margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+#pinganTools .ptl-r{box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;min-height:50px;margin:0;padding:6px 2px;border:0;background:none;color:#1f2933!important;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer;list-style:none}
+#pinganTools .ptl-r::-webkit-details-marker{display:none}
+#pinganTools .ptl-r::before{content:none}
+#pinganTools .ptl-r::after{content:"";flex:0 0 auto;width:8px;height:8px;margin:0 4px;border:solid #7b8794;border-width:0 2px 2px 0;transform:rotate(-45deg)}
+#pinganTools details>.ptl-r::after{transform:translateY(-2px) rotate(45deg)}
+#pinganTools details[open]>.ptl-r::after{transform:translateY(2px) rotate(-135deg)}
+#pinganTools .ptl-l{border-top:1px solid #e4e7eb}
+#pinganTools .ptl-i{font-size:19px;flex:0 0 auto}
+#pinganTools .ptl-n{flex:1 1 auto;min-width:0}
+#pinganTools .ptl-d{font-size:12px;font-weight:400;color:#52606d;display:block}
+#pinganTools .ptl-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:0 0 12px}
+#pinganTools .ptl-g a{display:flex;gap:6px;align-items:center;min-height:44px;padding:4px 8px;border:1px solid #e4e7eb;border-radius:10px;text-decoration:none;color:#1f2933!important;background:#f8f9fa;font-size:14px;font-weight:700}
+#pinganTools .ptl-g a:hover{border-color:#d9480f;background:#fff4e6}
+@media (max-width:360px){#pinganTools .ptl-g{grid-template-columns:1fr}}
+@media (max-width:600px){#pinganTools{margin:20px 12px 0}}
+@media print{#pinganTools{display:none!important}}
+</style>
+<div id="pinganTools" role="navigation" aria-label="平安收工其他工具"><details><summary class="ptl-r"><span class="ptl-i">🧰</span><span class="ptl-n">工安工具 9 個<span class="ptl-d">模擬遊戲、職災案例、工法圖解…</span></span></summary><div class="ptl-g"><a href="../" data-k="tool-game"><span class="ptl-i">🦺</span><span class="ptl-n">平安收工<span class="ptl-d">當一天工安的模擬遊戲</span></span></a><a href="../sbia/" data-k="tool-sbia"><span class="ptl-i">🗣️</span><span class="ptl-n">工地溝通對戰<span class="ptl-d">像寶可夢一樣練習跟師傅溝通</span></span></a><a href="../cases/" data-k="tool-cases"><span class="ptl-i">🎬</span><span class="ptl-n">職災案例宣導庫<span class="ptl-d">晨會投影、講師講義</span></span></a><a href="../method/" data-k="tool-method"><span class="ptl-i">🏗️</span><span class="ptl-n">營造施工工法圖解<span class="ptl-d">新人看懂工法與危害</span></span></a><a href="../size/" data-k="tool-size"><span class="ptl-i">📏</span><span class="ptl-n">營造職安尺寸圖解<span class="ptl-d">護欄、施工架數字一張圖</span></span></a><a href="../psm/" data-k="tool-psm"><span class="ptl-i">🏭</span><span class="ptl-n">化工製程安全圖解<span class="ptl-d">新人看懂製程危害與評估</span></span></a><a href="../hazard/" data-k="tool-hazard"><span class="ptl-i">🔍</span><span class="ptl-n">全員找找看<span class="ptl-d">拍照找危害</span></span></a><a href="../career/" data-k="tool-career"><span class="ptl-i">🧭</span><span class="ptl-n">工安入門建議<span class="ptl-d">適合哪種工安</span></span></a><a href="../f25/" data-k="tool-f25"><span class="ptl-i">🩺</span><span class="ptl-n">F25 白卡預審<span class="ptl-d">體檢報告格式預審</span></span></a></div></details><details class="ptl-l"><summary class="ptl-r"><span class="ptl-i">📚</span><span class="ptl-n">陪考小家教 22 種證照<span class="ptl-d">每天免費練；單項 100 元／月、全包 300 元／月</span></span></summary><div class="ptl-g"><a href="../oshb/" data-k="tool-oshb"><span class="ptl-i">📗</span><span class="ptl-n">職安乙級（乙員）</span></a><a href="../ja/" data-k="tool-ja"><span class="ptl-i">🏅</span><span class="ptl-n">甲安／甲衛術科</span></a><a href="../pe/" data-k="tool-pe"><span class="ptl-i">🎓</span><span class="ptl-n">工安／職衛技師</span></a><a href="../wem/" data-k="tool-wem"><span class="ptl-i">🧪</span><span class="ptl-n">作業環境監測乙級</span></a><a href="../esb/" data-k="tool-esb"><span class="ptl-i">🤝</span><span class="ptl-n">就業服務乙級</span></a><a href="../env/" data-k="tool-env"><span class="ptl-i">🌏</span><span class="ptl-n">空水廢毒（環保專責）</span></a><a href="../netzero/" data-k="tool-netzero"><span class="ptl-i">🌱</span><span class="ptl-n">淨零碳規劃管理師</span></a><a href="../bcm/" data-k="tool-bcm"><span class="ptl-i">🏢</span><span class="ptl-n">建築工程管理（甲乙）</span></a><a href="../ccm/" data-k="tool-ccm"><span class="ptl-i">🌉</span><span class="ptl-n">營造工程管理（甲乙）</span></a><a href="../idm/" data-k="tool-idm"><span class="ptl-i">🛋️</span><span class="ptl-n">室內裝修工程管理乙級</span></a><a href="../smr/" data-k="tool-smr"><span class="ptl-i">👷</span><span class="ptl-n">營造業工地主任</span></a><a href="../qcc/" data-k="tool-qcc"><span class="ptl-i">📐</span><span class="ptl-n">品管人員（土木）</span></a><a href="../qcm/" data-k="tool-qcm"><span class="ptl-i">⚡</span><span class="ptl-n">品管人員（機電）</span></a><a href="../fse/" data-k="tool-fse"><span class="ptl-i">🧯</span><span class="ptl-n">消防設備士</span></a><a href="../fsp/" data-k="tool-fsp"><span class="ptl-i">🚒</span><span class="ptl-n">消防設備師</span></a><a href="../fpm/" data-k="tool-fpm"><span class="ptl-i">🚨</span><span class="ptl-n">防火管理人</span></a><a href="../isoh/" data-k="tool-isoh"><span class="ptl-i">📋</span><span class="ptl-n">ISO 45001 稽核員</span></a><a href="../isoe/" data-k="tool-isoe"><span class="ptl-i">🌿</span><span class="ptl-n">ISO 14001 稽核員</span></a><a href="../boss/" data-k="tool-boss"><span class="ptl-i">🦺</span><span class="ptl-n">職安業務主管（甲乙丙丁）</span></a><a href="../phch/" data-k="tool-phch"><span class="ptl-i">🧪</span><span class="ptl-n">基礎物理化學（非本科）</span></a><a href="../sup/" data-k="tool-sup"><span class="ptl-i">🪪</span><span class="ptl-n">作業主管（高壓氣體・營造・有害）</span></a><a href="../pmg/" data-k="tool-pmg"><span class="ptl-i">🏢</span><span class="ptl-n">公寓大廈管理服務人</span></a></div></details><a class="ptl-r ptl-l" href="../jarvis/" data-k="tool-jarvis"><span class="ptl-i">🛡️</span><span class="ptl-n">賈維斯-ESH 環安衛管理系統（試用中）</span></a><a class="ptl-r ptl-l" href="https://portaly.cc/o4444/support" target="_blank" rel="noopener noreferrer sponsored" data-k="sponsor"><span class="ptl-i">☕</span><span class="ptl-n">覺得好用？贊助支持作者</span></a></div>
+<script>/* pingan-gc-tools：統計其他工具與贊助點擊 */
+(function(){try{var c=document.getElementById("pinganTools");if(!c)return;c.addEventListener("click",function(e){var a=e.target.closest("a");if(!a)return;try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:(a.dataset.k||"tool")+location.pathname,title:a.dataset.k==="sponsor"?"贊助點擊":"其他工具點擊",event:true})}catch(x){}})}catch(e){}})();
+</script>
+<!-- pingan-tools end -->
+
 
 <script>
 var TYPES = [
@@ -168,7 +261,8 @@ var TYPES = [
 "今天<b>沒有下雨、強風</b>，屋頂不濕滑（有就停工）",
 ""
 ]
-]
+],
+"ic": "🏠"
 },
 {
 "k": "rope",
@@ -209,7 +303,8 @@ var TYPES = [
 "<b>垂降救援方式與器材</b>已備妥，現場有人能執行",
 ""
 ]
-]
+],
+"ic": "🧗"
 },
 {
 "k": "tower",
@@ -258,7 +353,8 @@ var TYPES = [
 "螺栓扭力、安全裝置功能<b>作業後確認</b>的方式已講清楚",
 ""
 ]
-]
+],
+"ic": "🏗️"
 },
 {
 "k": "jib",
@@ -303,7 +399,8 @@ var TYPES = [
 "高處作業人員<b>安全帶確實掛妥</b>",
 "設施規則 281"
 ]
-]
+],
+"ic": "🎣"
 },
 {
 "k": "lift",
@@ -344,7 +441,8 @@ var TYPES = [
 "高處作業人員<b>安全帶確實掛妥</b>",
 "設施規則 281"
 ]
-]
+],
+"ic": "🛗"
 },
 {
 "k": "gond",
@@ -389,7 +487,8 @@ var TYPES = [
 "懸吊裝置與<b>配重已確實固定</b>，支點強度足夠",
 ""
 ]
-]
+],
+"ic": "🪟"
 },
 {
 "k": "film_high",
@@ -430,7 +529,8 @@ var TYPES = [
 "夜戲或強光場次，邊緣處<b>照明或標示足夠</b>",
 ""
 ]
-]
+],
+"ic": "🎬"
 },
 {
 "k": "form",
@@ -475,7 +575,8 @@ var TYPES = [
 "拆模時下方已淨空並管制",
 ""
 ]
-]
+],
+"ic": "🧱"
 },
 {
 "k": "scaf",
@@ -524,7 +625,8 @@ var TYPES = [
 "施工架<b>未與模板支撐或其他臨時構造連接</b>，支撐充分",
 "營造 45"
 ]
-]
+],
+"ic": "🪜"
 },
 {
 "k": "dig",
@@ -573,7 +675,8 @@ var TYPES = [
 "深開挖面已評估<b>缺氧與有害氣體</b>，必要時先測定與通風",
 ""
 ]
-]
+],
+"ic": "🕳️"
 },
 {
 "k": "petro",
@@ -585,7 +688,8 @@ var TYPES = [
 "haz": "",
 "ctrl": "",
 "todo": "歲修涉及停車清洗、動火、局限空間、管線拆裝、高處、吊掛等多種作業，法定措施散見各規定，沒有單一條文可引。請依你這次歲修實際包含的作業，逐項引用適用的規定（例如動火許可、局限空間進入許可、停車與能源隔離程序、製程安全管理），由你自己填寫。",
-"chk": []
+"chk": [],
+"ic": "⛽"
 },
 {
 "k": "film_fire",
@@ -597,7 +701,8 @@ var TYPES = [
 "haz": "",
 "ctrl": "",
 "todo": "爆破特效涉及爆炸性物質、易燃液體與可燃性氣體的管理，適用規定依使用的物質與作業方式而不同，我沒有查到可以直接套用的單一條文，所以不預填。請依實際使用的物質、數量與施放方式，引用適用的規定自行填寫，並洽管轄勞動檢查機構確認。",
-"chk": []
+"chk": [],
+"ic": "💥"
 },
 {
 "k": "conf",
@@ -650,7 +755,8 @@ var TYPES = [
 "全員知道：<b>發現有人倒下不可貿然進入搶救</b>，先通報、先通風、著空氣呼吸器",
 ""
 ]
-]
+],
+"ic": "🕳"
 },
 {
 "k": "film_water",
@@ -662,14 +768,17 @@ var TYPES = [
 "haz": "",
 "ctrl": "",
 "todo": "開放水域拍攝的法定措施我沒有查到可以直接套用的單一條文，所以不預填。請依水域條件（水深、流速、潮汐、低溫）自行填寫救生人員配置、救生衣與救生艇、通訊與撤離方式等措施，並洽管轄勞動檢查機構確認。",
-"chk": []
+"chk": [],
+"ic": "🌊"
 }
 ];
 var OTHER_NOTE = "第 21-3 條第 1 項第 6 款另有「其他經中央主管機關指定之作業」。目前以中央主管機關公告為準，本工具未列。";
+var ORGS = {"n": ["勞動部職安署北區職業安全衛生中心", "新北市新莊區中平路439號南棟9樓", "02-89956700"], "c": ["勞動部職安署中區職業安全衛生中心", "臺中市南屯區黎明路二段501號7樓", "04-22550633"], "s": ["勞動部職安署南區職業安全衛生中心", "高雄市三民區民族一路505號8-10樓", "07-2354861"], "tp": ["臺北市勞動檢查處", "臺北市萬華區艋舺大道101號7樓", "02-23086101"], "ntp": ["新北市政府勞動檢查處", "新北市板橋區華江一路216號1至3樓", "02-22523299"], "ty": ["桃園市政府勞動檢查處", "桃園市桃園區大同路108號13樓", "03-3323606"], "tc": ["臺中市勞動檢查處", "臺中市豐原區陽明街36號", "04-22289111"], "tn": ["臺南市職安健康處", "臺南市安平區永華路二段6號", "06-2150806"], "kh": ["高雄市政府勞工局勞動檢查處", "高雄市鹽埕區中正四路274號4樓", "07-7336959"], "ip": ["經濟部產業園區管理局（環安勞動組工安勞動科）", "高雄市楠梓區加昌路600號", "07-3611212"], "hs": ["國科會新竹科學園區管理局", "新竹市東區新安路2號", "03-5773311"], "ct": ["國科會中部科學園區管理局", "臺中市西屯區中科路2號", "04-25658588"], "st": ["國科會南部科學園區管理局", "臺南市新市區南科三路22號", "06-5051001"]};
+var CITY = [["基隆市", "n", ""], ["臺北市", "tp", ""], ["新北市", "ntp", "新北市已擴大授權市府勞檢處；但勞檢法第 26 條危險性工作場所與職安法第 16 條危險性機械設備仍由北區中心管。"], ["桃園市", "ty", "桃園市已擴大授權市府勞檢處；但勞檢法第 26 條危險性工作場所與職安法第 16 條危險性機械設備仍由北區中心管。"], ["新竹市", "n", "在新竹科學園區內，改找竹科管理局。"], ["新竹縣", "n", "在新竹科學園區內，改找竹科管理局。"], ["苗栗縣", "c", ""], ["臺中市", "tc", "臺中市已擴大授權市府勞檢處；但勞檢法第 26 條危險性工作場所與職安法第 16 條危險性機械設備仍由中區中心管。在中科或潭子、臺中港、臺中軟體園區內，改找該園區管理機關。"], ["彰化縣", "c", ""], ["南投縣", "c", ""], ["雲林縣", "c", ""], ["嘉義市", "s", ""], ["嘉義縣", "s", ""], ["臺南市", "s", "臺南市只有在柳營、樹谷、永康、新營、官田、臺南科技、安平、新吉、七股、麻豆、佳里等授權工業區內，才由臺南市職安健康處管，其餘由南區中心管；公共工程一律由南區中心管。在南科內改找南科管理局。"], ["高雄市", "kh", "在楠梓、前鎮、臨廣等科技產業園區或高雄軟體園區內，改找經濟部產業園區管理局。"], ["屏東縣", "s", "在屏東科技產業區內，改找經濟部產業園區管理局。"], ["臺東縣", "s", ""], ["澎湖縣", "s", ""], ["金門縣", "s", ""], ["宜蘭縣", "n", ""], ["花蓮縣", "n", ""], ["連江縣", "n", ""]];
 var FIELDS = [
   ['name','作業名稱','例：OO 廠鐵皮屋頂漏水修繕','t'],
   ['site','作業地點','填到能辨識實際位置的地址','t'],
-  ['unit','施作單位','公司或工班名稱','t'],
+  ['unit','施作單位','公司或工班名稱；自己接的填自己的名字','t'],
   ['d1','預定開始日期','','d'],
   ['d2','預定結束日期','','d'],
   ['boss','通報者／負責人','姓名與聯絡電話','t'],
@@ -692,55 +801,103 @@ function $(s){ return document.querySelector(s); }
 function gc(p,t){ try{ if(window.goatcounter&&window.goatcounter.count) window.goatcounter.count({path:p,title:t,event:true}); }catch(e){} }
 function sel(){ return TYPES.filter(function(t){ return ($('#t_'+t.k)||{}).checked && t.ctrl; }); }
 function selOther(){ return TYPES.filter(function(t){ return ($('#t_'+t.k)||{}).checked && !t.ctrl; }); }
+function selAll(){ return TYPES.filter(function(t){ return ($('#t_'+t.k)||{}).checked; }); }
+
+/* ── 一步一步：上一步沒做完，下一步就不展開 ──
+   學員回報「對工人來說太難了」，原本整頁攤開七大段，一打開就先被嚇到。 */
+function stepOpen(n, open, doneText){
+  var c = $('#c'+n), w = $('#w'+n), p = $('#p'+n);
+  if (!c) return;
+  c.classList.toggle('wait', !open);
+  if (w) w.style.display = open ? '' : 'none';
+  if (p) p.style.display = open ? 'none' : '';
+}
+function flow(){
+  var n = selAll().length, city = ($('#city')||{}).value;
+  $('#p1').textContent = n ? '已選 ' + n + ' 種' : '';
+  $('#c1').classList.toggle('done', !!n);
+  stepOpen(2, !!n);
+  $('#c2').classList.toggle('done', !!(n && city));
+  stepOpen(3, !!(n && city));
+  var f1 = !!(($('#f_name')||{}).value || '').trim();
+  $('#c3').classList.toggle('done', f1);
+  stepOpen(4, !!(n && city && f1));
+  var s5 = !!(($('#s5')||{}).value || '').trim();
+  $('#c4').classList.toggle('done', s5);
+  stepOpen(5, !!(n && city && f1 && s5));
+  $('#c5').classList.toggle('done', !!document.querySelector('#chk input:checked'));
+  stepOpen(6, !!(n && city && f1 && s5));
+}
 
 function build(){
   var h = '', g = '';
   TYPES.forEach(function(t){
     if (t.g !== g) { g = t.g; h += '<p style="margin:16px 0 4px;font-weight:700;font-size:.95rem;color:var(--acc)">'+esc(g)+'</p>'; }
-    h += '<label class="job"><input type="checkbox" id="t_'+t.k+'" onchange="onPick()"><span><b>'+esc(t.n)+'</b>'+
+    h += '<label class="job"><input type="checkbox" id="t_'+t.k+'" onchange="onPick()"><span class="ji">'+t.ic+'</span><span><b>'+esc(t.n)+'</b>'+
       '<small>'+esc(t.note)+'</small><small>'+esc(t.law)+'　'+
       (t.ctrl ? '✅ 已內建法定措施與檢點表' : '⚠️ 法定措施未預填，第 ⑤ 項請自己寫')+'</small></span></label>';
   });
   h += '<p style="margin:16px 0 0;font-size:.88rem;color:var(--mute)">'+esc(OTHER_NOTE)+'</p>';
   $('#pick').innerHTML = h;
+  $('#city').innerHTML = '<option value="">請選擇</option>' + CITY.map(function(c,i){ return '<option value="'+i+'">'+esc(c[0])+'</option>'; }).join('');
   $('#form1').innerHTML = FIELDS.map(function(f){
     return '<div class="f"><label for="f_'+f[0]+'">'+esc(f[1])+(f[2]?' <span class="hint">'+esc(f[2])+'</span>':'')+
-      '</label><input type="'+(f[3]==='d'?'date':'text')+'" id="f_'+f[0]+'"></div>'; }).join('');
+      '</label><input type="'+(f[3]==='d'?'date':'text')+'" id="f_'+f[0]+'" oninput="flow()"></div>'; }).join('');
   $('#form2').innerHTML = SIX.map(function(s){
     return '<div class="f"><label for="'+s[0]+'">'+esc(s[1])+' <span class="hint">'+esc(s[2])+'</span></label>'+
-      '<textarea id="'+s[0]+'" rows="5"></textarea></div>'; }).join('');
+      '<textarea id="'+s[0]+'" rows="5" oninput="flow()"></textarea></div>'; }).join('');
   loadDraft(); onPick();
+}
+
+/* 送去哪：依作業地點的縣市查管轄勞動檢查機構 */
+function onCity(){
+  var i = $('#city').value, box = $('#org');
+  if (i === '') { box.innerHTML = ''; flow(); return; }
+  var c = CITY[+i], o = ORGS[c[1]];
+  box.innerHTML = '<div class="orgbox"><div style="font-size:.9rem;color:var(--mute)">在'+esc(c[0])+'做，通報給</div>'+
+    '<b>📮 '+esc(o[0])+'</b>'+
+    '<div class="ol">📍 '+esc(o[1])+'</div>'+
+    '<div class="ol">☎️ <a href="tel:'+esc(o[2].replace(/-/g,''))+'">'+esc(o[2])+'</a>　不確定就先打電話問</div></div>' +
+    (c[2] ? '<div class="warn">'+esc(c[2])+'</div>' : '') +
+    '<div class="note">通報一律在職安署平台辦，不是寄到這個地址。這裡給你機構名稱是因為<b>平台第一步要你選管轄機構</b>，電話則是有疑義時可以直接問。</div>';
+  gc('rep-city', '查管轄機構');
+  flow();
 }
 
 function onPick(){
   var t = sel(), o = selOther(), all = t.concat(o);
   var c = $('#chk');
-  if (!all.length) { c.innerHTML = '<p style="color:var(--mute);margin:0">先到上面勾選作業類型。</p>'; return; }
-  var h = '';
-  t.forEach(function(x){
-    h += '<p style="margin:10px 0 2px;font-weight:700">'+esc(x.n)+'</p>' +
-      x.chk.map(function(cc, i){ return '<label class="job"><input type="checkbox" id="k_'+x.k+'_'+i+'"><span>'+cc[0]+
-        (cc[1] ? ' <small>（第 '+cc[1]+' 條）</small>' : '')+'</span></label>'; }).join('');
-  });
-  o.forEach(function(x){ h += '<div class="warn" style="margin-top:12px"><b>'+esc(x.n)+'</b><br>'+esc(x.todo)+'</div>'; });
-  c.innerHTML = h;
+  if (c) {
+    if (!all.length) c.innerHTML = '';
+    else {
+      var h = '';
+      t.forEach(function(x){
+        h += '<p style="margin:10px 0 2px;font-weight:700">'+x.ic+' '+esc(x.n)+'</p>' +
+          x.chk.map(function(cc, i){ return '<label class="job"><input type="checkbox" id="k_'+x.k+'_'+i+'" onchange="flow()"><span>'+cc[0]+
+            (cc[1] ? ' <small>（'+cc[1]+'）</small>' : '')+'</span></label>'; }).join('');
+      });
+      o.forEach(function(x){ h += '<div class="warn" style="margin-top:12px"><b>'+x.ic+' '+esc(x.n)+'</b><br>'+esc(x.todo)+'</div>'; });
+      c.innerHTML = h;
+    }
+  }
+  flow();
 }
 
 function fillAll(force){
-  var t = sel();
-  if (!t.length && !selOther().length) { alert('請先在上面勾選作業類型。'); return; }
+  var t = sel(), o = selOther();
+  if (!t.length && !o.length) { alert('請先在第 1 步勾選作業類型。'); return; }
   var join = function(key){ return t.map(function(x){ return t.length>1 ? '【'+x.n+'】\n'+x[key] : x[key]; }).join('\n\n'); };
   var put = function(id, v){ var e=$('#'+id); if (e && (force || !e.value.trim())) e.value = v; };
-  put('s1', join('acts')); put('s2', join('haz')); put('s5', join('ctrl'));
-  put('s3', S3_TPL); put('s4', S4_TPL); put('s6', S6_TPL);
-  var o = selOther();
-  if (o.length) put('s5', (t.length ? join('ctrl') + '\n\n' : '') +
+  put('s1', join('acts')); put('s2', join('haz'));
+  put('s5', (t.length ? join('ctrl') + (o.length ? '\n\n' : '') : '') +
     o.map(function(x){ return '【'+x.n+'】\n（'+x.todo+'）'; }).join('\n\n'));
-  gc('rep-fill', '帶入範本');
+  put('s3', S3_TPL); put('s4', S4_TPL); put('s6', S6_TPL);
+  gc('rep-fill', '帶入範本'); flow();
 }
 
 function makeOut(){
   var t = sel(), o = selOther(), g = function(id){ return (($('#'+id)||{}).value || '').trim(); };
+  var ci = $('#city').value, org = ci === '' ? null : ORGS[CITY[+ci][1]];
   var rows = FIELDS.map(function(f){
     return '<tr><th style="width:34%">'+esc(f[1])+'</th><td>'+(esc(g('f_'+f[0])) || '<span style="color:var(--mute)">—</span>')+'</td></tr>'; }).join('');
   var names = t.concat(o).map(function(x){ return x.n; });
@@ -750,17 +907,20 @@ function makeOut(){
   var chk = t.map(function(x){
     return '<h3 style="margin:14px 0 4px;font-size:1rem">開工前檢點　'+esc(x.n)+'</h3><table>' +
       x.chk.map(function(cc, i){ var on = ($('#k_'+x.k+'_'+i)||{}).checked;
-        return '<tr><td style="width:34px;text-align:center">'+(on?'✅':'☐')+'</td><td>'+cc[0]+(cc[1]?'（第 '+cc[1]+' 條）':'')+'</td></tr>'; }).join('') +
+        return '<tr><td style="width:34px;text-align:center">'+(on?'✅':'☐')+'</td><td>'+cc[0]+(cc[1]?'（'+cc[1]+'）':'')+'</td></tr>'; }).join('') +
       '</table>'; }).join('');
   $('#out').innerHTML =
     '<div class="card"><h2 style="display:block">危險作業風險評估表</h2>' +
     '<p style="margin:0 0 8px;font-size:.9rem;color:var(--mute)">依職業安全衛生設施規則第 21 條之 3　製表日期：' + new Date().toLocaleDateString('zh-TW') + '</p>' +
-    '<table>' + rows + '<tr><th>通報作業項目</th><td>' +
+    '<table>' + rows +
+    (org ? '<tr><th>管轄勞動檢查機構</th><td>'+esc(org[0])+'（'+esc(org[2])+'）</td></tr>' : '') +
+    '<tr><th>通報作業項目</th><td>' +
     (names.length ? esc(names.join('、')) : '<span style="color:var(--mute)">（未勾選）</span>') + '</td></tr></table>' +
     secs + chk +
     '<p style="margin:14px 0 0;font-size:.9rem">本表留存三年。作業內容、地點、期間、評估結果或承攬關係變更時，應重新評估並於變更後作業開始前更新通報。</p>' +
     '<table style="margin-top:14px"><tr><th style="width:50%">評估人員簽名</th><th>雇主／負責人簽名</th></tr><tr><td style="height:56px"></td><td></td></tr></table></div>';
   $('#out').style.display = 'block';
+  $('#go2').innerHTML = '<div class="good">✅ 評估表已產生，在這一頁最下面。按「列印／存成 PDF」存起來，再拿去平台上傳。</div>';
   $('#out').scrollIntoView({behavior:'smooth'});
   gc('rep-make', '產生評估表');
 }
@@ -770,27 +930,30 @@ function saveDraft(){
   var o = {};
   FIELDS.forEach(function(f){ var e=$('#f_'+f[0]); if (e) o['f_'+f[0]] = e.value; });
   SIX.forEach(function(s){ var e=$('#'+s[0]); if (e) o[s[0]] = e.value; });
-  TYPES.forEach(function(t){ var e=$('#t_'+t.k); if (e && e.checked) o['t_'+t.k] = 1; });
-  TYPES.forEach(function(t){ t.chk.forEach(function(c, i){ var e=$('#k_'+t.k+'_'+i); if (e && e.checked) o['k_'+t.k+'_'+i] = 1; }); });
+  o.city = $('#city').value;
+  TYPES.forEach(function(t){ var e=$('#t_'+t.k); if (e && e.checked) o['t_'+t.k] = 1;
+    (t.chk||[]).forEach(function(c, i){ var k=$('#k_'+t.k+'_'+i); if (k && k.checked) o['k_'+t.k+'_'+i] = 1; }); });
   try { localStorage.setItem(KEY, JSON.stringify(o)); $('#saved').textContent = '已存到這支手機（' + new Date().toLocaleTimeString('zh-TW') + '）。換手機或清掉瀏覽器資料就會不見，重要的請印出來或存成 PDF。'; }
   catch (e) { $('#saved').textContent = '這個瀏覽器不讓存，請直接列印或存成 PDF。'; }
   gc('rep-save', '存草稿');
 }
 function loadDraft(){
   var o; try { o = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return; }
-  Object.keys(o).forEach(function(k){ var e=$('#'+k); if (!e) return;
+  if (!Object.keys(o).length) return;
+  Object.keys(o).forEach(function(k){ if (k === 'city') return; var e=$('#'+k); if (!e) return;
     if (e.type === 'checkbox') e.checked = !!o[k]; else e.value = o[k]; });
-  if (Object.keys(o).length) {
-    $('#saved').textContent = '已帶回上次存的草稿。';
-    setTimeout(function(){ onPick();
-      Object.keys(o).forEach(function(k){ if (k.indexOf('k_')===0){ var e=$('#'+k); if (e) e.checked = !!o[k]; } }); }, 0);
-  }
+  if (o.city != null) $('#city').value = o.city;
+  $('#saved').textContent = '已帶回上次存的草稿。';
+  setTimeout(function(){ onCity(); onPick();
+    Object.keys(o).forEach(function(k){ if (k.indexOf('k_')===0){ var e=$('#'+k); if (e) e.checked = !!o[k]; } });
+    flow(); }, 0);
 }
 document.addEventListener('click', function(e){
   var a = e.target.closest('a[data-k]'); if (!a) return;
   gc(a.dataset.k === 'sponsor' ? 'sponsor' + location.pathname : a.dataset.k, a.textContent.trim().slice(0, 30));
 });
 build();
+
 </script>
 <script>/* pingan-gc：匿名流量統計（GoatCounter），只在 GitHub Pages 正式網址啟用；不使用 cookie、不收集個人資料 */
 (function(){try{if(!/(^|\.)github\.io$/.test(location.hostname))return;var s=document.createElement("script");s.async=true;s.src="https://gc.zgo.at/count.js";s.setAttribute("data-goatcounter","https://pingan.goatcounter.com/count");document.head.appendChild(s)}catch(e){}})();
