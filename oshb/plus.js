@@ -33,8 +33,8 @@ const plEv = (k, t) => { if (typeof gcEv === 'function') gcEv(k, t); };
 .tshint{font-size:13px;color:var(--mute,#667);margin:2px 0 6px}
 .tstf{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed #e3e6ec}
 .tsb{display:flex;gap:6px;flex:0 0 auto}
-.tsb button{width:44px;height:44px;border-radius:50%;border:2px solid #cfd6e2;background:var(--card);font-size:17px;cursor:pointer}
-.tsb button.on{border-color:#2f6fd6;background:var(--bluebg);box-shadow:0 0 0 2px #2f6fd6}
+.tsb button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:17px;cursor:pointer}
+.tsb button.on{border-color:var(--blue);background:var(--bluebg);color:var(--ink);box-shadow:0 0 0 2px var(--blue)}
 .tsopt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:10px;margin:6px 0;border:1px solid #d6dbe4;border-radius:10px;background:var(--card);font:inherit;color:inherit;cursor:pointer}
 .tsopt i{flex:0 0 18px;height:18px;border:2px solid #8a94a6;margin-top:2px;box-sizing:border-box}
 .tsopt .rd{border-radius:50%}.tsopt .ck{border-radius:3px}
@@ -54,7 +54,7 @@ const plEv = (k, t) => { if (typeof gcEv === 'function') gcEv(k, t); };
 .tstools{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
 .tsdraw canvas{width:100%;max-width:640px;aspect-ratio:2/1;border:1px solid #c5ccd8;border-radius:8px;background:var(--card);touch-action:none;display:block}
 .tsdraw .on{box-shadow:0 0 0 2px #2f6fd6}
-.tsr{padding:8px;margin:6px 0;border-radius:8px;font-size:14px}.tsr.g{background:#eafaf0}.tsr.b{background:#fdecec}
+.tsr{padding:8px;margin:6px 0;border-radius:8px;font-size:14px}.tsr.g{background:var(--okbg);color:var(--ink)}.tsr.b{background:var(--ngbg);color:var(--ink)}
 .rk{color:var(--ok);font-weight:700}.rx{color:#d33;font-weight:700}
 .tsov{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .fld{display:block;margin:12px 0}.fld>input,.fld>select{display:block;width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line,#ccd);border-radius:10px;font:inherit;margin-top:4px}

@@ -16,10 +16,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
-:root{--ink:#14213d;--ink2:#3d4a66;--mute:#6b7690;--line:#e3e6ee;--bg:#f6f4ee;--card:#fff;--hi:#f2b705;--hi2:#fff4cc;--ok:#1f8a4c;--okbg:#e6f5ec;--ng:#c0392b;--ngbg:#fdecea;--blue:#2459c7;--bluebg:#eaf0fc;--solid:#14213d;--onhi:#14213d;--sub:#f5f7fa;--warnfg:#8a5a00}
+:root{--ink:#14213d;--ink2:#3d4a66;--mute:#6b7690;--line:#e3e6ee;--bg:#f6f4ee;--card:#fff;--hi:#f2b705;--hi2:#fff4cc;--selbg:#fff8d6;--explbg:#f4efff;--explbd:#c9b6f2;--exambg:#dfe4ea;--exambd:#9aa5b4;--ok:#1f8a4c;--okbg:#e6f5ec;--ng:#c0392b;--ngbg:#fdecea;--blue:#2459c7;--bluebg:#eaf0fc;--solid:#14213d;--onhi:#14213d;--sub:#f5f7fa;--warnfg:#8a5a00}
 /* 深色模式。三態：沒有 data-theme＝跟隨系統、light＝強制淺色、dark＝強制深色。學員回報夜間刷題眼睛疲勞。 */
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e7eaf2;--ink2:#c3cad9;--mute:#98a1b5;--line:#343a46;--bg:#15171c;--card:#1e2128;--hi:#f5c22c;--hi2:#3b3115;--ok:#4cc27c;--okbg:#16301f;--ng:#ff7f7a;--ngbg:#3b1e1c;--blue:#7fa8ff;--bluebg:#1b2440;--solid:#2c3446;--onhi:#15171c;--sub:#262a33;--warnfg:#ffcf7a}}
-:root[data-theme="dark"]{--ink:#e7eaf2;--ink2:#c3cad9;--mute:#98a1b5;--line:#343a46;--bg:#15171c;--card:#1e2128;--hi:#f5c22c;--hi2:#3b3115;--ok:#4cc27c;--okbg:#16301f;--ng:#ff7f7a;--ngbg:#3b1e1c;--blue:#7fa8ff;--bluebg:#1b2440;--solid:#2c3446;--onhi:#15171c;--sub:#262a33;--warnfg:#ffcf7a}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e7eaf2;--ink2:#c3cad9;--mute:#98a1b5;--line:#343a46;--bg:#15171c;--card:#1e2128;--hi:#f5c22c;--hi2:#3b3115;--selbg:#4a3c12;--explbg:#2a2440;--explbd:#4a3f6b;--exambg:#0f1115;--exambd:#3f4654;--ok:#4cc27c;--okbg:#16301f;--ng:#ff7f7a;--ngbg:#3b1e1c;--blue:#7fa8ff;--bluebg:#1b2440;--solid:#2c3446;--onhi:#15171c;--sub:#262a33;--warnfg:#ffcf7a}}
+:root[data-theme="dark"]{--ink:#e7eaf2;--ink2:#c3cad9;--mute:#98a1b5;--line:#343a46;--bg:#15171c;--card:#1e2128;--hi:#f5c22c;--hi2:#3b3115;--selbg:#4a3c12;--explbg:#2a2440;--explbd:#4a3f6b;--exambg:#0f1115;--exambd:#3f4654;--ok:#4cc27c;--okbg:#16301f;--ng:#ff7f7a;--ngbg:#3b1e1c;--blue:#7fa8ff;--bluebg:#1b2440;--solid:#2c3446;--onhi:#15171c;--sub:#262a33;--warnfg:#ffcf7a}
 /* 線條圖解在深色底會糊掉，維持白紙底 */
 :root[data-theme="dark"] svg[aria-label="圖解"],:root[data-theme="dark"] .fig{background:#f4f6fb;border-radius:10px}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) svg[aria-label="圖解"],:root:not([data-theme="light"]) .fig{background:#f4f6fb;border-radius:10px}}
@@ -70,7 +70,7 @@ h2{font-size:19px;margin:0 0 10px}
 .opts{display:grid;gap:10px}
 .opt{display:flex;gap:12px;align-items:center;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:12px 14px;font:inherit;font-size:16px;cursor:pointer;color:var(--ink);transition:.12s}
 @media(hover:hover){.opt:hover:not(:disabled){border-color:var(--ink)}}
-.opt.sel{border-color:var(--ink);background:#fff8d6}.opt.sel .k{background:var(--solid);color:#fff}
+.opt.sel{border-color:var(--ink);background:var(--selbg)}.opt.sel .k{background:var(--solid);color:#fff}
 .opt:focus{outline:none}.opt:focus-visible{outline:2px solid var(--ink)}
 .opt .k{flex:none;width:30px;height:30px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-weight:900}
 .opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.ok .k{background:var(--ok);color:var(--onhi)}
@@ -186,7 +186,9 @@ details.more[open]>summary{border-bottom:1px solid var(--line);margin-bottom:6px
 .bkhero{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--solid);color:#fff;border:0;border-radius:14px;padding:14px 16px;margin:0 0 16px;font:inherit;cursor:pointer}.bkhero>span:first-child{font-size:32px}.bkhero b{display:block;font-size:18px}.bkhero small{display:block;opacity:.85;font-size:13px;margin-top:2px}.bkhero>span:last-child{margin-left:auto;font-size:28px}
 @media(max-width:430px){nav{gap:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}nav::-webkit-scrollbar{display:none}nav button{padding:6px 3px;font-size:14px;white-space:nowrap;flex:none}}
 html.wkon,html.wkon body{overflow:hidden}
-#wk{position:fixed;inset:0;z-index:2147483000;overflow:auto;background:var(--card);color:#222;font:13px/1.55 "Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;-webkit-text-size-adjust:100%}
+/* 認真工作模式是「永遠淺色」的電腦桌面模擬，不跟著深色模式走。
+   這裡就地把主題變數釘成淺色值，裡面所有吃 var(--card) 等等的規則就不會在深色下翻黑底配黑字。 */
+#wk{--card:#fff;--sub:#f5f7fa;--line:#d9dde3;--mute:#666;--ink:#222;--ok:#1f8a4c;--ng:#c0392b;--hi2:#fff4cc;--warnfg:#8a5a00;--blue:#2459c7;--bluebg:#eaf0fc;position:fixed;inset:0;z-index:2147483000;overflow:auto;background:var(--card);color:#222;font:13px/1.55 "Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;-webkit-text-size-adjust:100%}
 #wk *{box-sizing:border-box}
 #wk table{border-collapse:collapse;width:100%}
 #wk .wkg{color:#777}
@@ -323,9 +325,9 @@ html.wkon,html.wkon body{overflow:hidden}
 #slp .ctl{display:flex;gap:10px;justify-content:center;padding-bottom:16px}#slp .ctl button{background:#151d38;color:#dfe5f5;border:1px solid #2a3a6e;border-radius:999px;font-size:18px;padding:12px 18px;font-family:inherit}
 #slp .src{font-size:12px;color:#5f6a8a}#slp .src a{color:#7f8db8}
 .logo .brand{font-weight:900;letter-spacing:.5px}
-.expl{margin:10px 0;padding:12px;border-radius:12px;background:#f4efff;border:2px solid #c9b6f2;line-height:1.7;font-size:15px}.expl small{display:block;margin-top:6px;color:var(--mute);font-size:12px}
+.expl{margin:10px 0;padding:12px;border-radius:12px;background:var(--explbg);border:2px solid var(--explbd);line-height:1.7;font-size:15px}.expl small{display:block;margin-top:6px;color:var(--mute);font-size:12px}
 body.exam header,body.exam #subnotice,body.exam .tutor,body.exam .series,body.exam .spon,body.exam .foot,body.exam #pinganTools,body.exam #pinganFbCard,body.exam #fbk,body.exam .prog{display:none!important}
-body.exam{background:#dfe4ea}body.exam #app{max-width:1000px;padding-top:78px}body.exam #app .panel{border-radius:4px;border:1px solid #9aa5b4;box-shadow:none}
+body.exam{background:var(--exambg)}body.exam #app{max-width:1000px;padding-top:78px}body.exam #app .panel{border-radius:4px;border:1px solid var(--exambd);box-shadow:none}
 #exbar{position:fixed;top:0;left:0;right:0;z-index:99990;background:#1f3b63;color:#fff;font-size:14px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;padding:8px 14px;border-bottom:3px solid #0f2340}#exbar .t{color:#ffd24d;font-weight:700}
 body.exam .bkgrid[open] div{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
 /* 行車模式主要按鈕：騎車戴手套也按得到 */
@@ -361,7 +363,7 @@ input::placeholder,textarea::placeholder{color:var(--mute)}</style>
 <script src="../plan.js?v=cadc8f"></script>
 <script src="../tts.js?v=08b020"></script>
 <script>window.PGT = window.PGT || function (k, d) { return d == null ? "" : d; };</script>
-<script src="plus.js?v=44b788"></script>
+<script src="plus.js?v=1b2af7"></script>
 <script>
 // ===== 職安乙級陪考：題目產生器（純邏輯，無 DOM） =====
 const R = (a, b, s = 1) => a + s * Math.floor(Math.random() * (Math.floor((b - a) / s + 1e-9) + 1));
@@ -3799,7 +3801,7 @@ if (/^#unlock/.test(location.hash)) { const uh = location.hash.split('-'); gcEv(
 <script>/* pingan-gc-fb：統計粉專卡片點擊 */
 (function(){try{var c=document.getElementById("pinganFbCard");if(!c)return;c.addEventListener("click",function(e){if(!e.target.closest("a"))return;try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:"fb-card"+location.pathname,title:"粉專卡片點擊",event:true})}catch(x){}})}catch(e){}})();
 </script>
-<script src="../fb.js?v=c859c6" defer></script>
+<script src="../fb.js?v=1ddc17" defer></script>
 <script src="../track.js?v=b69b28" defer></script>
 <script src="../cmap.js?v=9ca9f6" defer></script>
 <script src="../sync.js?v=3840a3" defer></script>
