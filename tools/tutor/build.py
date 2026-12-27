@@ -6,7 +6,7 @@
 """
 import glob, hashlib, json, os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-V = 20  # tutor/ 下新檔案的版本號，改了 site.js／lib.js／pool 就加 1
+V = 21  # tutor/ 下新檔案的版本號，改了 site.js／lib.js／pool 就加 1
 
 def _dark(hexc, L, smax=None):
     """把品牌色換算成深色模式用的同色系深色。L 是目標亮度。"""

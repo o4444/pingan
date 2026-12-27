@@ -356,7 +356,7 @@ function mkResumeCard() {
   const r = mkHave(); if (!r) return '';
   const done = r.list.filter(x => x.chosen != null).length, d = Math.round((Date.now() - r.ts) / 6e4);
   const ago = d < 60 ? d + ' 分鐘前' : d < 1440 ? Math.round(d / 60) + ' 小時前' : Math.round(d / 1440) + ' 天前';
-  return `<div class="panel" style="margin:0 0 14px;background:#fff8e1;border:2px solid #f0c040">
+  return `<div class="panel" style="margin:0 0 14px;background:var(--hi2);border:2px solid #f0c040">
   <b style="font-size:17px">📌 上次有一份沒寫完</b>
   <p style="margin:6px 0;font-size:15px">${r.name || '模擬考'}：停在<b>第 ${r.i + 1} / ${r.list.length} 題</b>，已作答 ${done} 題（${ago}）。</p>
   <div class="row"><button class="btn pri" onclick="mkResume()">▶ 接著寫</button><button class="btn ghost" onclick="mkDrop()">丟掉，重新開始</button></div></div>`;
@@ -473,14 +473,14 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 const LINKS = SITE.links || [];
 const TOOLS = {}; (SITE.tools || []).forEach(k => { if (TOOL[k]) TOOLS[k] = TOOL[k]; });
 let curTool = Object.keys(TOOLS)[0];
-function linksHtml() { return LINKS.length ? `<div class="panel"><h2>📎 官方資料</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px">${LINKS.map(l => `<a href="${l[1]}" target="_blank" rel="noopener" style="display:block;text-decoration:none;color:var(--ink);background:#fafbfd;border:1px solid var(--line);border-radius:10px;padding:10px 12px"><b>${l[0]}</b><br><small style="color:var(--mute)">${l[2]}</small></a>`).join('')}</div></div>` : ''; }
+function linksHtml() { return LINKS.length ? `<div class="panel"><h2>📎 官方資料</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px">${LINKS.map(l => `<a href="${l[1]}" target="_blank" rel="noopener" style="display:block;text-decoration:none;color:var(--ink);background:var(--sub);border:1px solid var(--line);border-radius:10px;padding:10px 12px"><b>${l[0]}</b><br><small style="color:var(--mute)">${l[2]}</small></a>`).join('')}</div></div>` : ''; }
 function toolsHtml() {
   const t = TOOLS[curTool]; if (!t) return linksHtml();
   const fields = t.f.map(([id, lab, u, d, opts]) => opts
-    ? `<label style="display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--ink2)">${lab}<select id="${id}" onchange="calcRun()" style="font:inherit;padding:8px;border:2px solid var(--line);border-radius:8px;background:#fff">${opts.map(o => `<option value="${o[0]}"${o[0] === d ? ' selected' : ''}>${o[1]}</option>`).join('')}</select></label>`
+    ? `<label style="display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--ink2)">${lab}<select id="${id}" onchange="calcRun()" style="font:inherit;padding:8px;border:2px solid var(--line);border-radius:8px;background:var(--card)">${opts.map(o => `<option value="${o[0]}"${o[0] === d ? ' selected' : ''}>${o[1]}</option>`).join('')}</select></label>`
     : `<label style="display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--ink2)">${lab}${u ? `（${u}）` : ''}<input id="${id}" type="number" step="any" inputmode="decimal" value="${d}" oninput="calcRun()" style="font:inherit;padding:8px;border:2px solid var(--line);border-radius:8px"></label>`).join('');
   return `<div class="panel" id="tools"><h2>🧮 計算工具</h2><p style="margin:0 0 10px;color:var(--mute);font-size:14px">輸入現場或題目的數字，馬上算出結果。結果僅供學習與初步評估，正式判定請以法規及專業評估為準。</p>
-  <label style="display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--ink2);margin-bottom:12px">選擇工具<select onchange="curTool=this.value;$('#tools').outerHTML=toolsHtml();calcRun()" style="font:inherit;font-weight:700;padding:10px;border:2px solid var(--ink);border-radius:10px;background:#fff">${Object.entries(TOOLS).map(([k, v]) => `<option value="${k}"${k === curTool ? ' selected' : ''}>${v.name}</option>`).join('')}</select></label>
+  <label style="display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--ink2);margin-bottom:12px">選擇工具<select onchange="curTool=this.value;$('#tools').outerHTML=toolsHtml();calcRun()" style="font:inherit;font-weight:700;padding:10px;border:2px solid var(--ink);border-radius:10px;background:var(--card)">${Object.entries(TOOLS).map(([k, v]) => `<option value="${k}"${k === curTool ? ' selected' : ''}>${v.name}</option>`).join('')}</select></label>
   <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px">${fields}</div>
   <div id="calcOut" class="card30" style="margin-top:12px;line-height:1.8"></div></div>` + linksHtml();
 }
@@ -719,7 +719,7 @@ function dvDoneAdd(it) {
 function dvDoneClear() { try { localStorage.removeItem(DV_RESUME); } catch (e) {} }
 function dvResumeCard(set) {
   const r = dvDone(); if (!r || r.set !== set || !r.h.length) return '';
-  return `<label class="dvopt" style="background:#fff8e1;border-color:#f0c040"><input type="checkbox" id="dvSkipDone" checked> 📌 接著上次聽：跳過已經聽過的 <b>${r.h.length}</b> 題</label>
+  return `<label class="dvopt" style="background:var(--hi2);border-color:#f0c040"><input type="checkbox" id="dvSkipDone" checked> 📌 接著上次聽：跳過已經聽過的 <b>${r.h.length}</b> 題</label>
   <p style="font-size:13px;color:var(--mute);margin:4px 0 0">想整輪重聽的話把勾拿掉，<a href="javascript:void 0" onclick="dvDoneClear();driveHome()">或清掉紀錄</a>。</p>`;
 }
 function driveHome() {
@@ -785,7 +785,7 @@ function stuReport(back) {
   const bars = W.map(x => `<div class="stub"><div class="stubb" style="height:${Math.round(x.n / mx * 120)}px" title="${x.k}"><i style="height:${x.n ? Math.round(x.o / x.n * 100) : 0}%"></i></div><b>${x.n}</b><small>${x.wd}</small></div>`).join('');
   const diff = n - pn, best = W.reduce((a, x) => x.n > a.n ? x : a, W[0]);
   const full = `<div class="stucards"><div><b>${n}</b><small>本週練習題數</small></div><div><b>${n ? Math.round(o / n * 100) : 0}%</b><small>答對率</small></div><div><b>${st}</b><small>連續學習天數</small></div><div><b>${wn}</b><small>目前錯題</small></div></div>
-  <h3>每天練習量</h3><div class="stubars">${bars}</div><p style="font-size:13px;color:#666">深色部分是答對的比例。</p>
+  <h3>每天練習量</h3><div class="stubars">${bars}</div><p style="font-size:13px;color:var(--mute)">深色部分是答對的比例。</p>
   <ul class="stuli"><li>和上週比：${pn ? (diff >= 0 ? `多練了 <b>${diff}</b> 題 👍` : `少了 <b>${-diff}</b> 題，這週加把勁`) : '上週沒有紀錄，這週是新的開始'}</li>
   <li>練最多的一天：${best.n ? `星期${best.wd}（${best.n} 題）` : '還沒有'}</li>
   <li>行車模式 ${W.reduce((a, x) => a + x.d, 0)} 題、認真工作模式 ${W.reduce((a, x) => a + x.w, 0)} 題</li>
