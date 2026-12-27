@@ -30,7 +30,7 @@ nav{margin-left:auto;display:flex;gap:4px}
 nav button{background:transparent;border:0;color:#c9d1e3;font:inherit;font-weight:500;padding:6px 12px;border-radius:6px;cursor:pointer}
 nav button{white-space:nowrap}
 @media(max-width:760px){nav{margin-left:0;width:100%;overflow-x:auto;gap:2px;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav button{padding:6px 9px;font-size:15px}}
-nav button.on,nav button:hover{background:var(--card)fff1a;color:#fff}
+nav button.on,nav button:hover{background:#ffffff1a;color:#fff}
 .stripe{height:6px;background:repeating-linear-gradient(-45deg,var(--hi) 0 14px,var(--ink) 14px 28px)}
 #fb{scroll-margin-top:80px}
 main{max-width:880px;margin:0 auto;padding:22px 18px 60px}
@@ -43,23 +43,23 @@ h2{font-size:19px;margin:0 0 10px}
 .ucard .ic{font-size:26px}
 .ucard b{display:block;font-size:17px;margin:4px 0}
 .ucard small{color:var(--mute)}
-.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:10px}
+.bar{height:6px;background:var(--sub);border-radius:3px;overflow:hidden;margin-top:10px}
 .bar i{display:block;height:100%;background:var(--ok)}
 .ucard.dark{background:var(--solid);color:#fff;border-color:var(--solid)}
 .ucard.dark small{color:#c9d1e3}
 .ucard.yel{background:var(--hi2);border-color:#9fe0cf}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:14px}
 .badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.bd{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--line);color:var(--ink2)}
+.bd{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--sub);color:var(--ink2)}
 .bd.lv{background:var(--solid);color:#fff}
 .bd.var{background:var(--hi);color:var(--onhi)}
 .stem{font-size:18px;font-weight:500;margin:4px 0 16px}
 .opts{display:grid;gap:10px}
 .opt{display:flex;gap:12px;align-items:center;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:12px 14px;font:inherit;font-size:16px;cursor:pointer;color:var(--ink);transition:.12s}
 .opt:hover:not(:disabled){border-color:var(--ink)}
-.opt .k{flex:none;width:30px;height:30px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-weight:900}
-.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.ok .k{background:var(--ok);color:#fff}
-.opt.ng{border-color:var(--ng);background:var(--ngbg)}.opt.ng .k{background:var(--ng);color:#fff}
+.opt .k{flex:none;width:30px;height:30px;border-radius:50%;background:var(--sub);display:grid;place-items:center;font-weight:900}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.ok .k{background:var(--ok);color:var(--onhi)}
+.opt.ng{border-color:var(--ng);background:var(--ngbg)}.opt.ng .k{background:var(--ng);color:var(--onhi)}
 .opt:disabled{cursor:default}
 .opt .num{font-family:"JetBrains Mono",monospace}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
@@ -74,7 +74,7 @@ h2{font-size:19px;margin:0 0 10px}
 .stage{border-left:4px solid var(--ink);padding:2px 0 2px 14px;margin:18px 0}
 .stage h3{margin:0 0 8px;font-size:15px;letter-spacing:.03em;color:var(--ink2)}
 .stage h3 span{background:var(--solid);color:#fff;border-radius:4px;padding:1px 7px;margin-right:6px;font-size:12px}
-.etype{display:inline-block;background:var(--ng);color:#fff;font-weight:700;padding:2px 10px;border-radius:6px;margin-bottom:6px}
+.etype{display:inline-block;background:var(--ng);color:var(--onhi);font-weight:700;padding:2px 10px;border-radius:6px;margin-bottom:6px}
 .etype.okt{background:var(--ok)}
 .sc{background:var(--sub);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:8px 0}
 .sc b.t{display:block;color:var(--ink2);font-size:14px;margin-bottom:4px}
@@ -136,13 +136,13 @@ main{padding-bottom:250px}
 .cxin{width:100%;box-sizing:border-box;font-family:"JetBrains Mono",monospace;font-size:18px;padding:10px;border:2px solid var(--line);border-radius:8px;background:var(--card);text-align:right}
 .cxout{font-family:"JetBrains Mono",monospace;font-size:22px;font-weight:700;text-align:right;padding:6px 4px;color:var(--ink);overflow-x:auto;white-space:nowrap}
 .cxkeys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.cxk{font:inherit;font-weight:700;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--sub);color:var(--ink);cursor:pointer}
+.cxk{font:inherit;font-weight:700;font-size:16px;min-height:44px;border:1px solid #c9cfdc;border-radius:8px;background:var(--sub);color:var(--ink);cursor:pointer}
 .cxk.cxn{background:var(--card)}
 .cxk.cxs{background:var(--solid);color:#fff;border-color:var(--solid)}
 .cxk:active{transform:translateY(1px)}
 .cxfoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;color:var(--mute)}
 .tcol{display:flex;flex-direction:column;align-items:center;pointer-events:auto}
-.tsw{display:flex;gap:2px;margin:2px 0 6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px;box-shadow:0 2px 6px #0002}
+.tsw{display:flex;gap:2px;margin:2px 0 6px;background:var(--card);border:1px solid #cfd8cf;border-radius:999px;padding:2px;box-shadow:0 2px 6px #0002}
 .tsw button{border:0;background:transparent;font:inherit;font-size:12px;padding:3px 9px;border-radius:999px;cursor:pointer;color:var(--ink2)}
 .tsw button.on{background:var(--solid);color:#fff;font-weight:700}
 .cert{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
@@ -181,6 +181,10 @@ main{padding-bottom:250px}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) [style*="background:#fff"]{color:#14213d}:root:not([data-theme="light"]) svg[aria-label="圖解"],:root:not([data-theme="light"]) .fig{background:#f4f6fb;border-radius:10px}}
 :root[data-theme="dark"] [style*="background:#fff"]{color:#14213d}
 :root[data-theme="dark"] svg[aria-label="圖解"],:root[data-theme="dark"] .fig{background:#f4f6fb;border-radius:10px}
+/* 表單元件：底色與文字色要一起給。只給文字色，沒設底的會變成近白字配預設白底；
+   只改底色，文字又會是預設黑。有自己底色的 specificity 較高，不受影響。 */
+input,select,textarea{background:var(--card);color:var(--ink)}
+input::placeholder,textarea::placeholder{color:var(--mute)}
 .thbtn{order:2;margin-left:auto;font-size:19px;line-height:1;background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:9px;padding:6px 9px;cursor:pointer}
 .thbtn:hover{background:rgba(255,255,255,.26)}
 .logo{order:1}header nav{order:3;width:100%}</style>
@@ -2049,7 +2053,7 @@ function toolsHtml() {
   <label style="display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--ink2);margin-bottom:12px">選擇工具<select onchange="curTool=this.value;$('#tools').outerHTML=toolsHtml();calcRun()" style="font:inherit;font-weight:700;padding:10px;border:2px solid var(--ink);border-radius:10px;background:#fff">${Object.entries(TOOLS).map(([k, v]) => `<option value="${k}"${k === curTool ? ' selected' : ''}>${v.name}</option>`).join('')}</select></label>
   <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px">${fields}</div>
   <div id="calcOut" class="card30" style="margin-top:12px;line-height:1.8"></div>
-  <h2 style="margin-top:20px">📎 官方資料</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px">${LINKS.map(l => `<a href="${l[1]}" target="_blank" rel="noopener" style="display:block;text-decoration:none;color:var(--ink);background:#fafbfd;border:1px solid var(--line);border-radius:10px;padding:10px 12px"><b>${l[0]}</b><br><small style="color:var(--mute)">${l[2]}</small></a>`).join('')}</div></div>`;
+  <h2 style="margin-top:20px">📎 官方資料</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px">${LINKS.map(l => `<a href="${l[1]}" target="_blank" rel="noopener" style="display:block;text-decoration:none;color:var(--ink);background:var(--sub);border:1px solid var(--line);border-radius:10px;padding:10px 12px"><b>${l[0]}</b><br><small style="color:var(--mute)">${l[2]}</small></a>`).join('')}</div></div>`;
 }
 function calcRun() { const o = document.getElementById('calcOut'); if (!o) return; try { o.innerHTML = TOOLS[curTool].run(); } catch (e) { o.innerHTML = '請確認輸入的數字。'; } }
 function toolsView() { mock = null; drill = null; setNav('tools'); $('#app').innerHTML = `<h1>計算工具</h1><p class="sub">練習題算完想驗證，或工作上想快速估算含氧校正、活性污泥參數、熱值、通風時間，都可以用這裡。</p>` + toolsHtml() + sponsor() + foot(); calcRun(); window.scrollTo(0, 0); say('present', '選一個工具、輸入數字就會即時算出來。下面有國家環境研究院和全國法規資料庫的連結，法規數值以現行條文為準。'); }
