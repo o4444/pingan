@@ -77,17 +77,17 @@ function qaDraft(id, v) { try { if (v === undefined) return localStorage.getItem
 function qaAsk(i) {
   const q = QA[i]; if (!q) return qaList(); QA_CUR = q; setNav('home');
   const d = qaDraft(q.id);
-  $('#app').innerHTML = `<div class="panel"><div style="font-size:13px;color:#5b6675">第 ${i + 1} / ${QA.length} 題・配分 ${q.score} 分・依法規整理的練習題</div>
+  $('#app').innerHTML = `<div class="panel"><div style="font-size:13px;color:var(--mute)">第 ${i + 1} / ${QA.length} 題・配分 ${q.score} 分・依法規整理的練習題</div>
   <h2 style="margin:6px 0 10px;line-height:1.5">${qaEsc(q.t)}</h2>
   <textarea id="qaAns" maxlength="1500" rows="9" style="width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1px solid #c9d2e3" placeholder="建議分點作答：一、… 二、…；有法源就寫出法規名稱與條次。" oninput="clearTimeout(window._qaT);window._qaT=setTimeout(()=>qaDraft('${q.id}',this.value),400)">${qaEsc(d)}</textarea>
-  <div style="font-size:13px;color:#5b6675;margin:4px 0 10px">草稿會自動存在這台裝置。${isPro() ? '' : `今天免費 AI 批改還剩 ${qaLeft()} 題。`}</div>
+  <div style="font-size:13px;color:var(--mute);margin:4px 0 10px">草稿會自動存在這台裝置。${isPro() ? '' : `今天免費 AI 批改還剩 ${qaLeft()} 題。`}</div>
   <div class="row"><button class="btn pri" id="qaBtn" onclick="qaGrade()">📤 交卷・AI 批改</button><button class="btn" onclick="qaSelf()">📖 直接看參考答案</button><button class="btn ghost" onclick="qaList()">回題目列表</button></div></div><div id="qaFb"></div>` + foot();
   window.scrollTo(0, 0); gcEv('qa-ask-' + q.id, '乙級術科問答作答');
 }
 function qaRefHtml(q) {
   return `<div class="panel"><h3 style="margin-top:0">📖 參考答案</h3><div style="font-size:15px;line-height:1.7">${qaNl(q.ref)}</div>
   <h3>🎯 評分要點</h3><ol style="font-size:14px;padding-left:20px">${q.pts.map(p => `<li>${qaEsc(p[0])}（${p[1]} 分）</li>`).join('')}</ol>
-  <p style="font-size:13px;color:#5b6675">法源：${qaEsc(q.src)}　${q.law.map(k => `<a href="${QA_LAW[k][1]}" target="_blank" rel="noopener">${qaEsc(QA_LAW[k][0])}</a>`).join('、')}</p>
+  <p style="font-size:13px;color:var(--mute)">法源：${qaEsc(q.src)}　${q.law.map(k => `<a href="${QA_LAW[k][1]}" target="_blank" rel="noopener">${qaEsc(QA_LAW[k][0])}</a>`).join('、')}</p>
   <div class="row"><button class="btn" onclick="qaAsk(${QA.indexOf(q)})">再寫一次</button>${QA.indexOf(q) + 1 < QA.length ? `<button class="btn pri" onclick="qaAsk(${QA.indexOf(q) + 1})">下一題 ›</button>` : ''}<button class="btn ghost" onclick="qaList()">題目列表</button></div></div>`;
 }
 function qaSelf(why) {
@@ -119,8 +119,8 @@ async function qaGrade() {
     const pts = q.pts.map((p, i) => { const x = j.points.find(y => y.i === i) || {}; return { t: p[0], max: p[1], got: Math.min(p[1], Math.max(0, Number(x.got) || 0)), note: x.note || '', fix: x.fix || '' }; });
     const total = Math.round(pts.reduce((a, p) => a + p.got, 0) * 10) / 10; qaRec(q, total);
     $('#qaFb').innerHTML = `<div class="panel"><h2 style="margin-top:0">${total >= q.score * 0.6 ? '✅' : '🟠'} ${total}／${q.score} 分</h2>${j.comment ? `<p>${qaEsc(j.comment)}</p>` : ''}
-    <ol style="padding-left:20px;font-size:14px">${pts.map(p => `<li style="margin-bottom:6px"><b>${p.got}／${p.max}</b>　${qaEsc(p.t)}${p.note ? `<br><span style="color:#5b6675">${qaEsc(p.note)}</span>` : ''}${p.fix ? `<br><span style="color:#b25b00">→ ${qaEsc(p.fix)}</span>` : ''}</li>`).join('')}</ol>
-    ${(j.tips || []).length ? `<p style="font-size:14px"><b>💡 建議：</b>${j.tips.map(qaEsc).join('；')}</p>` : ''}<p style="font-size:12px;color:#5b6675">AI 批改僅供練習參考，正式評分以技能檢定中心為準。</p></div>` + qaRefHtml(q);
+    <ol style="padding-left:20px;font-size:14px">${pts.map(p => `<li style="margin-bottom:6px"><b>${p.got}／${p.max}</b>　${qaEsc(p.t)}${p.note ? `<br><span style="color:var(--mute)">${qaEsc(p.note)}</span>` : ''}${p.fix ? `<br><span style="color:#b25b00">→ ${qaEsc(p.fix)}</span>` : ''}</li>`).join('')}</ol>
+    ${(j.tips || []).length ? `<p style="font-size:14px"><b>💡 建議：</b>${j.tips.map(qaEsc).join('；')}</p>` : ''}<p style="font-size:12px;color:var(--mute)">AI 批改僅供練習參考，正式評分以技能檢定中心為準。</p></div>` + qaRefHtml(q);
     gcEv('qa-graded', '乙級術科問答 AI 批改完成');
   } catch (e) {
     qaSelf(`這次 AI 沒有順利批改（${qaEsc(e.message || e)}），答案已保留，可以稍後再按「交卷」重試，先看參考答案。`); gcEv('qa-fail', '乙級術科問答 AI 批改失敗');
