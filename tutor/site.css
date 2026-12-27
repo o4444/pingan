@@ -179,3 +179,6 @@ main{padding-bottom:250px}
    只改底色，文字又會是預設黑。有自己底色的 specificity 較高，不受影響。 */
 input,select,textarea{background:var(--card);color:var(--ink)}
 input::placeholder,textarea::placeholder{color:var(--mute)}
+/* 沒有 class 的裸連結在深色下還是瀏覽器預設深藍，壓在深底上看不到 */
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) a:not([class]){color:var(--blue)}}
+:root[data-theme="dark"] a:not([class]){color:var(--blue)}

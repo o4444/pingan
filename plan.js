@@ -60,15 +60,15 @@
     table() {
       const st = P.status();
       // 創始會員不用再付，價目表上方先講清楚，免得以為權益沒了
-      const fd = P.life() ? `<p style="margin:6px 0;padding:8px 10px;border-radius:8px;background:#eafaf0;border:2px solid #1e9e54;font-size:15px"><b>👑 你是創始會員</b>，全部小家教永久解鎖，<b>不用再付任何費用</b>。下面的價格是給還沒贊助的人看的。</p>` : '';
-      return `<div id="planbox" style="margin:10px 0;padding:12px 14px;border-radius:12px;border:2px solid #2459c7;background:#f4f8ff">
+      const fd = P.life() ? `<p style="margin:6px 0;padding:8px 10px;border-radius:8px;background:var(--okbg);border:2px solid #1e9e54;font-size:15px"><b>👑 你是創始會員</b>，全部小家教永久解鎖，<b>不用再付任何費用</b>。下面的價格是給還沒贊助的人看的。</p>` : '';
+      return `<div id="planbox" style="margin:10px 0;padding:12px 14px;border-radius:12px;border:2px solid #2459c7;background:var(--bluebg)">
 <b style="font-size:18px">💳 方案與價格</b>${fd}${st && !P.life() ? `<p style="margin:6px 0;font-size:14px">${st}</p>` : ''}
-<table style="width:100%;border-collapse:collapse;margin:8px 0;font-size:15px;text-align:center"><tr style="background:#dfe9ff"><th style="padding:6px;text-align:left">方案</th><th>1 個月</th><th>3 個月</th><th>1 年</th></tr>
+<table style="width:100%;border-collapse:collapse;margin:8px 0;font-size:15px;text-align:center"><tr style="background:var(--bluebg)"><th style="padding:6px;text-align:left">方案</th><th>1 個月</th><th>3 個月</th><th>1 年</th></tr>
 <tr style="border-bottom:1px solid #cbd7ee"><td style="padding:6px;text-align:left"><b>單項</b><br><small>任選一個小家教</small></td><td><b>100</b></td><td><b>249</b></td><td>—</td></tr>
 <tr><td style="padding:6px;text-align:left"><b>全包</b><br><small>全部小家教＋甲級、技師 AI 批改</small></td><td><b>300</b></td><td><b>749</b></td><td><b>2,990</b><br><small style="color:#c0392b">省 610</small></td></tr></table>
 <p style="font-size:13px;margin:4px 0">單項可選：${SINGLE.map((k) => NAME[k]).join('、')}。工安做什麼免費；實作包（案例工具箱、工法圖解、製程圖解、賈維斯）含在全包。</p>
 <ol style="font-size:14px;margin:6px 0;padding-left:22px"><li>按下方按鈕到 Portaly，選「<b>自訂支持的金額</b>」輸入方案金額（100、249、300、749 或 2,990）；月費可選<b>每月定額</b>自動扣款，3 個月、1 年用<b>單筆</b></li><li>到 Email 打開 Portaly 的<b>感謝信</b></li><li>回到這一頁，在「②」<b>選方案</b>、上傳感謝信截圖，馬上開通</li></ol>
-<p style="font-size:14px;margin:6px 0;padding:8px 10px;border-radius:8px;background:#fff8e1;border:2px solid #f0c040">❓ 付完款不知道下一步？看 <a href="../unlock.html" style="color:#8a5300"><b>贊助後怎麼開通（圖文說明）</b></a>：找感謝信、上傳截圖、換手機怎麼辦。</p>
+<p style="font-size:14px;margin:6px 0;padding:8px 10px;border-radius:8px;background:var(--hi2);border:2px solid #f0c040">❓ 付完款不知道下一步？看 <a href="../unlock.html" style="color:#8a5300"><b>贊助後怎麼開通（圖文說明）</b></a>：找感謝信、上傳截圖、換手機怎麼辦。</p>
 <p style="font-size:13px;margin:4px 0;color:#555">到期前再付一次就從到期日往後延；不續就自動回到免費版。12/25 前贊助的創始會員永久不用付。</p>
 <p style="font-size:14px;margin:6px 0">🎁 想要的新功能、題庫或考試，可以寫到<a href="../wish/">許願池</a>，會先做大額贊助會員的願望。</p></div>`;
     },
@@ -86,7 +86,7 @@
         disc: '依所選方案付款（單項 100 元／月起）',
         uconf: '依方案開通：<b>單項 100 元／月</b>（3 個月 249）、<b>全包 300 元／月</b>（3 個月 749、1 年 2,990），到期前再付一次就往後延',
         uconf2: '依方案的有效期限使用；Portaly 每月定額可隨時取消，到期自動回到免費版。',
-        tab: '<div id="utab" style="margin:8px 0;background:#fdecea;border:2px solid #b42318;border-radius:10px;padding:8px 12px;font-size:16px;line-height:1.6;color:#7a1c12">⚠️ <b>Portaly 付款頁一打開是「每月定額贊助」，每個月都會自動扣款。</b><br>付 3 個月、1 年方案，或只想先付一個月，<b>一定要改點「單筆贊助」</b>。</div>',
+        tab: '<div id="utab" style="margin:8px 0;background:var(--ngbg);border:2px solid #b42318;border-radius:10px;padding:8px 12px;font-size:16px;line-height:1.6;color:#7a1c12">⚠️ <b>Portaly 付款頁一打開是「每月定額贊助」，每個月都會自動扣款。</b><br>付 3 個月、1 年方案，或只想先付一個月，<b>一定要改點「單筆贊助」</b>。</div>',
         tabw: '單筆贊助」或「每月定額',
         uprice: '<div class="up1"><b>100 元</b><span>起／月</span></div><div class="up2"><b>單項 100、全包 300 元／月</b><br>3 個月、1 年另有優惠，看下方價格表</div>',
         ugo: '🔓 選好方案，前往付款',

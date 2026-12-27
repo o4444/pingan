@@ -142,7 +142,7 @@ html.pg-pro .spon{display:block!important;text-align:center}html.pg-pro .spon>*{
     afterUnlock(j) {
       const e = (v) => String(v || '').replace(/[<>&"'\\]/g, ''), g = ls.get('sync_g');
       const top = g ? '<p class="glinkmsg" style="font-size:14px;margin:8px 0;color:#1e7b34">🔗 已綁定 Google 帳號：換手機、平板、電腦用 Google 登入就自動解鎖，學習紀錄也會同步。</p>'
-        : `<div style="margin-top:10px;padding:12px;border-radius:12px;background:#eef4ff;border:2px solid #2459c7"><b style="font-size:17px">👉 下一步（強烈建議）：綁定 Google 帳號</b><p style="font-size:14px;margin:4px 0">綁定後，換手機、平板、電腦只要用 Google 登入就自動解鎖，學習紀錄、錯題也會同步，<b>不用記任何碼</b>。</p><div id="gbtn2" style="min-height:44px"></div><div class="glinkmsg" style="font-size:14px;margin-top:4px"></div></div>`;
+        : `<div style="margin-top:10px;padding:12px;border-radius:12px;background:var(--bluebg);border:2px solid #2459c7"><b style="font-size:17px">👉 下一步（強烈建議）：綁定 Google 帳號</b><p style="font-size:14px;margin:4px 0">綁定後，換手機、平板、電腦只要用 Google 登入就自動解鎖，學習紀錄、錯題也會同步，<b>不用記任何碼</b>。</p><div id="gbtn2" style="min-height:44px"></div><div class="glinkmsg" style="font-size:14px;margin-top:4px"></div></div>`;
       const it = [];
       if (j && j.code) it.push(['跨裝置解鎖碼', j.code]);
       if (j && j.member) it.push(['贊助編號（支持編號）', j.member]);
@@ -159,26 +159,26 @@ html.pg-pro .spon{display:block!important;text-align:center}html.pg-pro .spon>*{
     /** 解鎖狀態一行字（贊助會員／免費會員） */
     st() {
       const PP = window.PinganPlan, ps = PP && !PP.life() && PP.status();
-      if (ps) return `<p class="psst" style="font-size:15px;margin:6px 0;padding:6px 10px;background:#eafaf0;border:2px solid #1e9e54;border-radius:8px">${ps}${ls.get('pe_pro') ? '' : '<br><small>這一個小家教不在你的方案裡，可以加購單項或改成全包。</small>'}</p>`;
-      return ls.get('pe_pro') ? '<p class="psst" style="font-size:15px;margin:6px 0;padding:6px 10px;background:#fff6d6;border:2px solid #e0b100;border-radius:8px">👑 <b>已解鎖（贊助會員）</b>：所有贊助功能都能用。</p>'
-        : '<p class="psst" style="font-size:15px;margin:6px 0;padding:6px 10px;background:#f3f4f7;border:2px solid #c9ced8;border-radius:8px">🙂 <b>目前是免費會員</b>（尚未解鎖）。已贊助的話，在下面 <b>② 上傳截圖</b> 或 <b>③ 輸入贊助碼／支持編號</b>，就會升級並綁定這個帳號。</p>';
+      if (ps) return `<p class="psst" style="font-size:15px;margin:6px 0;padding:6px 10px;background:var(--okbg);border:2px solid #1e9e54;border-radius:8px">${ps}${ls.get('pe_pro') ? '' : '<br><small>這一個小家教不在你的方案裡，可以加購單項或改成全包。</small>'}</p>`;
+      return ls.get('pe_pro') ? '<p class="psst" style="font-size:15px;margin:6px 0;padding:6px 10px;background:var(--hi2);border:2px solid #e0b100;border-radius:8px">👑 <b>已解鎖（贊助會員）</b>：所有贊助功能都能用。</p>'
+        : '<p class="psst" style="font-size:15px;margin:6px 0;padding:6px 10px;background:var(--sub);border:2px solid #c9ced8;border-radius:8px">🙂 <b>目前是免費會員</b>（尚未解鎖）。已贊助的話，在下面 <b>② 上傳截圖</b> 或 <b>③ 輸入贊助碼／支持編號</b>，就會升級並綁定這個帳號。</p>';
     },
     /** 學習紀錄頁用：Google 登入（免費）讓紀錄跟著帳號走 */
     recCard() {
       const on = PS.on();
-      if (on) return `<div class="panel" id="synccard" style="margin:0 0 12px;background:#eef4ff;border:2px solid #2459c7;padding:12px"><b>☁️ 學習紀錄跟著帳號走</b>${PS.st()}<p style="font-size:14px;margin:4px 0">✅ 已登入（${PS.label() === 'Google' ? 'Google 帳號' : '編號 ' + PS.label()}）：手機、平板、電腦登入同一個帳號，紀錄自動同步，所有陪考小家教共用。</p><div class="row" style="margin-top:4px"><button class="btn" type="button" onclick="PinganSync.ui('sync')">立即同步</button><button class="btn ghost" type="button" onclick="PinganSync.ui('logout')">登出這台</button></div><div id="syncmsg" style="font-size:14px;margin-top:6px"></div></div>`;
+      if (on) return `<div class="panel" id="synccard" style="margin:0 0 12px;background:var(--bluebg);border:2px solid #2459c7;padding:12px"><b>☁️ 學習紀錄跟著帳號走</b>${PS.st()}<p style="font-size:14px;margin:4px 0">✅ 已登入（${PS.label() === 'Google' ? 'Google 帳號' : '編號 ' + PS.label()}）：手機、平板、電腦登入同一個帳號，紀錄自動同步，所有陪考小家教共用。</p><div class="row" style="margin-top:4px"><button class="btn" type="button" onclick="PinganSync.ui('sync')">立即同步</button><button class="btn ghost" type="button" onclick="PinganSync.ui('logout')">登出這台</button></div><div id="syncmsg" style="font-size:14px;margin-top:6px"></div></div>`;
       setTimeout(() => PS.gmount(), 0);
-      return `<div class="panel" id="synccard" style="margin:0 0 12px;background:#eef4ff;border:2px solid #2459c7;padding:12px"><b>☁️ 用 Google 登入，學習紀錄跟著你走（免費）</b><p style="font-size:14px;margin:4px 0">不登入的話，紀錄只存在這台裝置，換手機或清除瀏覽資料就會歸零。登入後手機、平板、電腦都看得到，所有陪考小家教共用；伺服器只存帳號代碼的雜湊，不存 Email。</p><div id="gbtn" style="min-height:44px"></div><div style="font-size:13px;margin-top:6px">已贊助？<a href="javascript:void 0" onclick="typeof unlockView==='function'?unlockView():0">用贊助編號登入 →</a>（會一起解鎖）</div><div id="syncmsg" style="font-size:14px;margin-top:6px"></div></div>`;
+      return `<div class="panel" id="synccard" style="margin:0 0 12px;background:var(--bluebg);border:2px solid #2459c7;padding:12px"><b>☁️ 用 Google 登入，學習紀錄跟著你走（免費）</b><p style="font-size:14px;margin:4px 0">不登入的話，紀錄只存在這台裝置，換手機或清除瀏覽資料就會歸零。登入後手機、平板、電腦都看得到，所有陪考小家教共用；伺服器只存帳號代碼的雜湊，不存 Email。</p><div id="gbtn" style="min-height:44px"></div><div style="font-size:13px;margin-top:6px">已贊助？<a href="javascript:void 0" onclick="typeof unlockView==='function'?unlockView():0">用贊助編號登入 →</a>（會一起解鎖）</div><div id="syncmsg" style="font-size:14px;margin-top:6px"></div></div>`;
     },
     /** 解鎖頁用的小卡片 */
     card() {
       const on = PS.on();
-      return `<div class="panel" id="synccard" style="margin:12px 0 0;background:#eef4ff;border:2px solid #2459c7"><b style="font-size:18px">① 建議先用 Google 登入（免費）</b>
+      return `<div class="panel" id="synccard" style="margin:12px 0 0;background:var(--bluebg);border:2px solid #2459c7"><b style="font-size:18px">① 建議先用 Google 登入（免費）</b>
       ${PS.st()}
       <p style="font-size:14px;margin:4px 0"><b>先登入、再上傳截圖或輸入贊助碼</b>：解鎖會綁在你的 Google 帳號，換手機、平板、電腦只要用 Google 登入就自動解鎖，學習紀錄、錯題、進度也一起同步，不用再找編號。最多 5 台裝置；伺服器只存帳號代碼的雜湊，不存 Email 或姓名。<a href="../privacy.html" target="_blank" style="color:#2459c7">隱私權說明</a></p>
       ${on ? `<p style="font-size:14px;margin:6px 0">✅ 已登入（${PS.label() === 'Google' ? 'Google 帳號' : '編號 ' + PS.label()}），練習紀錄會自動同步。</p>${ls.get('sync_g') ? '<p style="font-size:13px;margin:4px 0;color:#1e7b34">🔗 已綁定 Google 帳號：其他裝置直接按「使用 Google 帳戶登入」就好，不用再輸入編號。</p>' : '<p style="font-size:13px;margin:6px 0 4px">🔗 <b>綁定 Google 帳號</b>（選用）：綁定後，其他裝置按 Google 登入就能同步，不用再找贊助編號。</p><div id="gbtn" style="min-height:44px"></div>'}<div class="row"><button class="btn" type="button" onclick="PinganSync.ui('sync')">立即同步</button><button class="btn ghost" type="button" onclick="PinganSync.ui('logout')">登出這台</button><button class="btn ghost" type="button" onclick="PinganSync.ui('del')">刪除雲端資料</button></div>`
         : `<div style="margin-top:6px"><div id="gbtn" style="min-height:44px"></div><div style="font-size:12px;color:#666;margin-top:4px">LINE、FB 裡開的網頁不能用 Google 登入，請改用 Chrome 或 Safari 開啟。不想登入也可以，直接用下面的截圖或贊助碼解鎖這台裝置。</div></div>`}
-      ${on && !ls.get('pe_pro') ? `<p style="font-size:14px;margin:8px 0 0;padding:8px;border:2px dashed #e0b100;border-radius:8px;background:#fffdf3">已贊助？在下面 <b>② 上傳截圖</b> 或 <b>③ 輸入贊助碼／支持編號</b>，就會升級這個 Google 帳號。</p>` : ''}
+      ${on && !ls.get('pe_pro') ? `<p style="font-size:14px;margin:8px 0 0;padding:8px;border:2px dashed #e0b100;border-radius:8px;background:var(--hi2)">已贊助？在下面 <b>② 上傳截圖</b> 或 <b>③ 輸入贊助碼／支持編號</b>，就會升級這個 Google 帳號。</p>` : ''}
       <div id="syncmsg" style="font-size:14px;margin-top:6px"></div></div>${(setTimeout(() => (on && ls.get('sync_g')) || PS.gmount(), 0), '')}`;
     },
     async ui(act, arg) {
@@ -213,9 +213,9 @@ html.pg-pro .spon{display:block!important;text-align:center}html.pg-pro .spon>*{
     d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(10,18,40,.6);display:flex;align-items:center;justify-content:center;padding:16px';
     const close = (k) => { ls.set('pk_tour', '1'); d.remove(); gc('tour-' + k, '首次導覽' + k); };
     const draw = () => {
-      d.innerHTML = `<div style="background:#fff;color:#14213d;max-width:420px;width:100%;border-radius:16px;padding:20px 18px;box-shadow:0 10px 40px rgba(0,0,0,.35);font-size:15px;line-height:1.7">
+      d.innerHTML = `<div style="background:var(--card);color:#14213d;max-width:420px;width:100%;border-radius:16px;padding:20px 18px;box-shadow:0 10px 40px rgba(0,0,0,.35);font-size:15px;line-height:1.7">
       <div style="font-size:12px;color:#888">${i + 1} / ${S.length}</div><div style="font-size:20px;font-weight:900;margin:4px 0 8px">${S[i][0]}</div><div>${S[i][1]}</div>
-      <div style="display:flex;gap:8px;margin-top:14px"><button id="pkt-skip" style="flex:1;padding:10px;border-radius:10px;border:2px solid #d9dde6;background:#fff;font-size:15px">${i ? '上一步' : '略過'}</button><button id="pkt-next" style="flex:2;padding:10px;border-radius:10px;border:0;background:#14213d;color:#fff;font-size:15px;font-weight:700">${i < S.length - 1 ? (i === 1 ? '先不登入，下一步' : '下一步') : '開始練習 🚀'}</button></div></div>`;
+      <div style="display:flex;gap:8px;margin-top:14px"><button id="pkt-skip" style="flex:1;padding:10px;border-radius:10px;border:2px solid #d9dde6;background:var(--card);font-size:15px">${i ? '上一步' : '略過'}</button><button id="pkt-next" style="flex:2;padding:10px;border-radius:10px;border:0;background:#14213d;color:#fff;font-size:15px;font-weight:700">${i < S.length - 1 ? (i === 1 ? '先不登入，下一步' : '下一步') : '開始練習 🚀'}</button></div></div>`;
       d.querySelector('#pkt-skip').onclick = () => { if (i) { i--; draw(); } else close('skip'); };
       d.querySelector('#pkt-next').onclick = () => { if (i < S.length - 1) { i++; draw(); } else close('done'); };
       if (i === 1) setTimeout(() => PS.gmount(), 0);
@@ -313,7 +313,7 @@ html.pg-pro .spon{display:block!important;text-align:center}html.pg-pro .spon>*{
     const founder = P && P.life ? P.life() : ls.get('pe_pro') === '1' && !ls.get('sync_pm');
     if (!founder || ls.get('sync_mth')) return;
     const b = document.createElement('div'); b.id = 'mthnotice'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', '創始會員提醒');
-    b.style.cssText = 'position:relative;z-index:9990;background:#fff4d6;color:#4a2c12;font-size:15px;line-height:1.6;padding:12px 14px;border-bottom:3px solid #b42318';
+    b.style.cssText = 'position:relative;z-index:9990;background:var(--hi2);color:#4a2c12;font-size:15px;line-height:1.6;padding:12px 14px;border-bottom:3px solid #b42318';
     b.innerHTML = `<div style="max-width:760px;margin:0 auto">👑 <b>創始會員提醒（只提醒這一次）</b><br>贊助時如果選到<b>「每月定額贊助」</b>，Portaly 每個月都會自動扣款。請到信箱找 <b>Portaly 寄的信</b>，點信裡的<b>取消連結</b>。取消後創始會員資格不變，一樣永久不用月費。選「單筆贊助」的人不用處理。
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" id="mthok" style="background:#14213d;color:#fff;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer">知道了</button></div></div>`;
     document.body.insertBefore(b, document.body.firstChild);

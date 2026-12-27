@@ -16,7 +16,7 @@
   const page = () => location.origin + location.pathname;
   // 開到外部瀏覽器：LINE 用官方參數，其他 Android App 用 Chrome 連結
   const ext = () => APP === 'LINE' ? page() + '?openExternalBrowser=1' : `intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(page())};end`;
-  const box = 'margin:10px 0;padding:12px 14px;border-radius:12px;border:2px solid #b3261e;background:#fff4f2;color:#3a1210;font-size:16px;line-height:1.65;text-align:left';
+  const box = 'margin:10px 0;padding:12px 14px;border-radius:12px;border:2px solid #b3261e;background:var(--ngbg);color:#3a1210;font-size:16px;line-height:1.65;text-align:left';
   const bt = 'display:inline-block;margin:6px 8px 2px 0;padding:11px 16px;border-radius:10px;border:0;font-size:16px;font-weight:700;text-decoration:none;cursor:pointer;';
   const P = window.PinganTTS = {
     ok, app: APP,
@@ -47,7 +47,7 @@
       let b = document.getElementById('pttsfix'); const st = document.getElementById('dvst');
       if (!show) { if (b) b.remove(); return; }
       if (!st || b) return;
-      st.insertAdjacentHTML('afterend', `<div id="pttsfix" style="${box}"><b>🔇 沒聽到聲音嗎？</b><br><button type="button" onclick="dvTtsTap('re')" style="${bt}background:#14213d;color:#fff">🔊 重新念</button><button type="button" onclick="dvTtsTap('mute')" style="${bt}background:#f4b400;color:#14213d">👀 改用看的</button><button type="button" onclick="dvTtsTap('fine')" style="${bt}background:#e8eaf0;color:#14213d">聽得到</button>${P.help()}</div>`);
+      st.insertAdjacentHTML('afterend', `<div id="pttsfix" style="${box}"><b>🔇 沒聽到聲音嗎？</b><br><button type="button" onclick="dvTtsTap('re')" style="${bt}background:#14213d;color:#fff">🔊 重新念</button><button type="button" onclick="dvTtsTap('mute')" style="${bt}background:#f4b400;color:#14213d">👀 改用看的</button><button type="button" onclick="dvTtsTap('fine')" style="${bt}background:var(--sub);color:#14213d">聽得到</button>${P.help()}</div>`);
       log('drive-tts-fail', '朗讀沒出聲 ' + (er || ''));
     }
   };
