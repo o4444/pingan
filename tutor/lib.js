@@ -57,12 +57,12 @@ function Q(unit, type, text) {
   const L = CB[unit] = CB[unit] || [];
   lines(text).forEach((x) => { const p = x.split('|').map((y) => y.trim()); if (p.length !== 6) { console.error('題目欄位數不對', unit, p.length, x); return; } L.push({ q: p[0], a: p[1], d: p.slice(2, 5).map((y) => dis(y, type, p[1])), ex: p[5] }); });
 }
-function N(unit, topic, src, text) {
+function N(unit, topic, src, text, type = ERR.law) { // type：答錯時的錯因，預設「法規／標準誤判」
   const L = CB[unit] = CB[unit] || [], M = MEMO[unit] = MEMO[unit] || [], T = { t: topic, src, rows: [] }; M.push(T);
   lines(text).forEach((x) => {
     const p = x.split('|').map((y) => y.trim()); if (p.length !== 6) { console.error('數字題欄位數不對', unit, p.length, x); return; }
     const ref = /^[\d.-]+$/.test(p[5]) ? `第 ${p[5]} 條` : /^\d.*條/.test(p[5]) ? `第 ${p[5]}` : p[5]; T.rows.push([p[0], p[1], ref]);
-    L.push({ q: `【${topic}】${p[0]}？`, a: p[1], d: p.slice(2, 5).map((y) => dis(y, ERR.law, p[1])), ex: `${p[0]}：<b>${p[1]}</b>。（${src}${/^第/.test(ref) ? ' ' : '；'}${ref}）`, memo: T, row: T.rows.length - 1 });
+    L.push({ q: `【${topic}】${p[0]}？`, a: p[1], d: p.slice(2, 5).map((y) => dis(y, type, p[1])), ex: `${p[0]}：<b>${p[1]}</b>。（${src}${/^第/.test(ref) ? ' ' : '；'}${ref}）`, memo: T, row: T.rows.length - 1 });
   });
 }
 const CALC_FN = {};

@@ -48,6 +48,7 @@ h2{font-size:19px;margin:0 0 10px}
 .bd.lv{background:var(--solid);color:#fff}
 .bd.var{background:var(--hi);color:var(--onhi)}
 .stem{font-size:18px;font-weight:500;margin:4px 0 16px}
+.stem code{display:block;margin:10px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--sub);font-family:'JetBrains Mono',Consolas,monospace;font-size:14px;line-height:1.7;white-space:normal;overflow-wrap:anywhere}
 .opts{display:grid;gap:10px}
 .opt{display:flex;gap:12px;align-items:center;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:12px 14px;font:inherit;font-size:16px;cursor:pointer;color:var(--ink);transition:.12s}
 .opt:hover:not(:disabled){border-color:var(--ink)}
