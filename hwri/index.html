@@ -257,7 +257,8 @@ function judge(){
   } else if (r.need.length){
     h = '<div class="bad"><p class="res" style="margin:0 0 6px">要通報</p>符合這些項目：<ul style="margin:4px 0 0">' +
         r.need.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('') +
-        '</ul><p style="margin:8px 0 0">開工前要完成風險評估、採取防護措施，並到職安署平台通報，紀錄留存三年。</p></div>';
+        '</ul><p style="margin:8px 0 0">開工前要完成風險評估、採取防護措施，並到職安署平台通報，紀錄留存三年。</p>'+
+        '<p style="margin:8px 0 0"><a href="../report/" data-k="hwri-to-report"><b>→ 用申報小幫手填評估表</b></a>（會帶入這一類的法定防護措施與開工前檢點）</p></div>';
   } else {
     h = '<div class="good"><p class="res" style="margin:0 0 6px">依你填的條件，不在通報範圍</p><ul style="margin:4px 0">' +
         r.ng.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('') +
