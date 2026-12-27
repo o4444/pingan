@@ -362,14 +362,6 @@ input::placeholder,textarea::placeholder{color:var(--mute)}
 <button id="thbtn" class="thbtn" onclick="themeCycle()" aria-label="切換深色模式">🌓</button><nav><button data-v="essay" onclick="essayHome()">📝 問答考試</button><button data-v="drive" onclick="essaySetView('drive');setNav('drive');gcEv('nav-drive','導覽列行車模式');setTimeout(function(){var e=[].slice.call(document.querySelectorAll('#app h1,#app h2,#app h3')).find(function(x){return x.textContent.indexOf('行車模式')>=0});if(e){var h=document.querySelector('header');window.scrollTo(0,e.getBoundingClientRect().top+scrollY-(h?h.offsetHeight:0)-10)}},80)">🚗 行車</button><button data-v="work" onclick="wkHome();gcEv('nav-work','導覽列認真工作')">💼 認真工作</button><button data-v="sleep" onclick="slGo();gcEv('nav-sleep','導覽列睡前故事')">🌙 睡前</button><button data-v="rec" onclick="go('rec')">📊 學習紀錄</button><button id="aaBtn" style="padding:6px 8px" onclick="zoomCycle()" aria-label="調整字體大小" title="字體大小">Aa</button></nav></div><div class="stripe"></div></header>
 <main id="app"></main>
 <!--SERIES-START-->
-<style>
-.series{max-width:960px;margin:8px auto 120px;padding:0 16px;font-family:inherit}
-.series h2{font-size:16px;margin:0 0 8px}
-.series .sg{display:flex;flex-wrap:wrap;gap:8px}
-.series a.sc2{display:inline-flex;gap:6px;align-items:center;text-decoration:none;color:#14202b;background:#fff;border:2px solid #d9dee6;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700;white-space:nowrap}
-.series a.sc2:hover{border-color:#14202b}
-</style>
-<section class="series" aria-label="技師實務工具"><h2>🧰 技師實務工具・延伸學習</h2><div class="sg"><a class="sc2" href="../sbia/" title="現場溝通對話遊戲（SBIA）">💬 工地溝通對戰</a><a class="sc2" href="../method/" title="工法流程與危害重點">🏗️ 營造施工工法圖解</a><a class="sc2" href="../psm/" title="製程危害與 PSM 管理">⚗️ 化工製程安全圖解</a><a class="sc2" href="../cases/" title="依災害類型、作業、法條查案例">🎬 職災案例影片庫</a><a class="sc2" href="../hazard/" title="拍照 AI 危害辨識">🔍 全員找找看</a></div></section>
 <!--SERIES-END-->
 <div class="tutor" id="tutor"><div class="tbub" id="tbub"></div><div class="tcol"><img id="timg" alt="安安老師" title="點我收合／展開"><div class="tsw" role="group" aria-label="選擇老師"><button data-g="f" onclick="setTeacher('f')">女老師</button><button data-g="m" onclick="setTeacher('m')">男老師</button></div></div></div>
 <script>
@@ -7598,13 +7590,16 @@ window.addEventListener('hashchange', xqBoot);
 <script src="../cmap.js?v=9ca9f6" defer></script>
 <script src="../sync.js?v=3840a3" defer></script>
 <script>
-/* 🌙 睡前法規小故事：點導覽列才載入共用模組（pe/sleep.js）與本站故事（stories.js） */
+/* 🌙 睡前法規小故事：點導覽列才載入共用模組與本站故事。
+   sleep.js 是 pe 與 ja 共用，只有一份放在 pe/，所以路徑寫成 ../pe/ 讓兩站都解得到
+   （原本寫相對的 sleep.js，ja/ 底下沒有這支檔案，一進去就 404 變成「故事載入失敗」）。
+   stories.js 各站一份，維持相對路徑。 */
 function slGo() {
-  window.SL_SITE = 'pe';
+  window.SL_SITE = 'ja';
   const ld = src => new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   if (typeof sleepHome === 'function' && window.SL_STORIES) return sleepHome();
   $('#app').innerHTML = '<div class="panel">載入中…</div>';
-  (typeof sleepHome === 'function' ? Promise.resolve() : ld('sleep.js?v=2')).then(() => window.SL_STORIES ? 0 : ld('stories.js?v=2')).then(() => {
+  (typeof sleepHome === 'function' ? Promise.resolve() : ld('../pe/sleep.js?v=3')).then(() => window.SL_STORIES ? 0 : ld('stories.js?v=2')).then(() => {
     if (!setNav.__sl) { const o = setNav; window.setNav = function (v) { if (v !== 'sleep' && typeof slStop === 'function') slStop(); return o.apply(this, arguments); }; window.setNav.__sl = 1; }
     sleepHome();
   }).catch(() => { $('#app').innerHTML = '<div class="panel">故事載入失敗，請檢查網路後再試一次。</div>'; });
