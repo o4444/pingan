@@ -41,12 +41,13 @@
     game: ['', '平安收工模擬遊戲', '模擬遊戲'], cases: ['cases/', '職災案例宣導庫', '職災案例'], sbia: ['sbia/', '工地溝通對戰', '溝通練習'],
     size: ['size/', '營造職安尺寸圖解', '尺寸圖解'], hazard: ['hazard/', '全員找找看（拍照找危害）', '拍照找危害'], method: ['method/', '營造工法圖解', '工法圖解'],
     psm: ['psm/', '化工製程安全圖解', '製程安全'], f25: ['f25/', 'F25 白卡預審', '白卡預審'],
+    hwri: ['hwri/', '危險作業通報判斷（21-3）', '要不要通報'], report: ['report/', '危險作業申報小幫手', '風險評估表'],
     calc: ['jarvis/#mod-calc', '暴露與通風計算機', '暴露計算'], chem: ['jarvis/#mod-chem', '化學品清冊與 SDS', 'SDS 管理'], defect: ['jarvis/#defect', '缺失改善追蹤', '缺失追蹤'],
     emerg: ['jarvis/#mod-emerg', '緊急應變與演練', '應變演練'], aud: ['jarvis/#mod-aud', '稽核前準備度', '稽核準備'], law: ['jarvis/#mod-law', '法規鑑別矩陣', '法規鑑別'], jarvis: ['jarvis/', '賈維斯環安衛管理系統', '賈維斯']
   };
   var FOR = {
-    learn: ['game', 'cases'], main: ['size', 'cases', 'hazard', 'jarvis'], wem: ['calc'], esb: ['sbia'], env: ['chem', 'psm'],
-    build: ['method', 'size', 'hazard', 'f25'], qc: ['method', 'defect'], fire: ['emerg', 'psm'], audit: ['aud', 'law'], ai: ['hazard', 'jarvis']
+    learn: ['game', 'cases'], main: ['hwri', 'report', 'size', 'cases', 'hazard', 'jarvis'], wem: ['calc'], esb: ['sbia'], env: ['chem', 'psm'],
+    build: ['hwri', 'report', 'method', 'size', 'hazard', 'f25'], qc: ['method', 'defect'], fire: ['emerg', 'psm'], audit: ['aud', 'law'], ai: ['hazard', 'jarvis']
   };
   var wide = !window.matchMedia || !matchMedia('(max-width:720px)').matches;
 

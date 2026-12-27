@@ -306,7 +306,7 @@
     const ld = (u) => new Promise((ok, ng) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => { s.remove(); ng(); }; document.head.appendChild(s); });
     const has = typeof sleepHome === 'function';
     if (!has || !window.SL_STORIES) app().innerHTML = '<div class="panel">🌙 故事載入中…</div>';
-    (has ? Promise.resolve() : ld('../pe/sleep.js?v=3')).then(() => (window.SL_STORIES ? 0 : ld('stories.js?v=1'))).then(() => {
+    (has ? Promise.resolve() : ld('../pe/sleep.js?v=4')).then(() => (window.SL_STORIES ? 0 : ld('stories.js?v=1'))).then(() => {
       if (!setNav.__sl) { const o = setNav; window.setNav = function (v) { if (v !== 'sleep' && typeof slStop === 'function') slStop(); return o.apply(this, arguments); }; window.setNav.__sl = 1; }
       sleepHome();
     }).catch(() => { app().innerHTML = '<div class="panel">故事載入失敗，請檢查網路後再試一次。<div class="row"><button class="btn pri" onclick="TT.sleep()">再試一次</button><button class="btn" onclick="go(\'home\')">回首頁</button></div></div>'; });
