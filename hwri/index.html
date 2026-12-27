@@ -96,6 +96,19 @@ th{background:var(--sub)}
   <div class="warn"><b>這個工具不能幫你送件。</b>通報只能到職安署的官方平台辦理。這裡幫你兩件事：<b>查你的作業要不要通報</b>，以及<b>產出可以列印、上傳、留存三年的風險評估表</b>。</div>
 </div>
 
+<div class="card noprint" style="border:2px solid var(--hi)">
+  <h2>🏠 做鐵皮屋頂？從這裡開始</h2>
+  <p style="margin:0 0 8px">石綿板、鐵皮板、瓦、浪板、採光罩這類<b>易踏穿材料</b>的屋頂，<b>一定要通報</b>，而且：</p>
+  <ul style="margin:0 0 10px">
+    <li><b>沒有 2 公尺高度門檻</b>——矮房子的屋頂也算。</li>
+    <li>上去<b>查漏水、看一下、修太陽能板</b>也算，不是只有大工程才算。</li>
+    <li>做 <b>15 分鐘</b>也要通報，沒有「時間短就免」。</li>
+    <li><b>自己接工程、沒請員工也要</b>（職安法第 51 條、設施規則第 326 條之 1）。</li>
+  </ul>
+  <div class="row" style="margin-top:0"><button onclick="roofGo()" style="font-size:17px">🏠 幫我填鐵皮屋頂的評估表</button></div>
+  <p style="margin:8px 0 0;font-size:.86rem;color:var(--mute)">會自動勾選項目、帶入法定防護措施，你再依現場改。做其他作業的話往下看第 1 步。</p>
+</div>
+
 <div class="card noprint">
   <h2><span class="step">1</span> 你的作業要不要通報？</h2>
   <p style="margin:0 0 4px;font-size:.92rem;color:var(--mute)">勾選你實際要做的作業。有門檻的會跳出欄位，填數字就幫你算。</p>
@@ -120,6 +133,24 @@ th{background:var(--sub)}
     <button class="sec" onclick="saveDraft()">存草稿到這支手機</button>
   </div>
   <p id="saved" style="font-size:.85rem;color:var(--mute);margin:8px 0 0"></p>
+</div>
+
+<div class="card noprint">
+  <h2>📋 通報時平台會問你什麼</h2>
+  <p style="margin:0 0 8px;font-size:.92rem;color:var(--mute)">先在這裡想好，到平台上就是照抄，不會卡在手機上慢慢想。</p>
+  <ol style="margin:0">
+    <li><b>填報作業資訊</b>：通報人與作業者的聯絡方式、作業地點、管轄的勞動檢查機構。</li>
+    <li><b>選擇通報作業</b>：作業名稱、預定作業期間，勾選符合的項目（鐵皮屋頂＝易踏穿材料屋頂作業）。</li>
+    <li><b>實施風險評估</b>：上傳你自己的評估資料（就是上面那張，列印成 PDF），或用官方 T-OiRA 做完再上傳。</li>
+    <li><b>資料確認通報</b>：核對內容與附件後送出，記下案件紀錄。</li>
+  </ol>
+  <div class="note" style="margin-top:10px">交付承攬又一起作業的話，是<b>交付承攬的雇主</b>辦理，要填承攬商資料。</div>
+</div>
+
+<div class="card noprint">
+  <h2>✅ 當天上屋頂前，對一遍</h2>
+  <p style="margin:0 0 8px;font-size:.92rem;color:var(--mute)">依設施規則第 227 條與第 281 條。這張也會一起印出來。</p>
+  <div id="chk"></div>
 </div>
 
 <div id="out"></div>
@@ -164,6 +195,36 @@ var JOBS_C = [
 ];
 
 /* 易踏穿屋頂的法定防護措施：設施規則第 227 條三款 ＋ 第 281 條 */
+var ROOF_ACTS =
+'把這趟實際會做的事逐項拆開（依現場增刪）：\n' +
+'1. 搬運材料、工具上屋頂（含吊運或人力搬運）。\n' +
+'2. 架設上下屋頂的梯子或升降設備，人員上下屋頂。\n' +
+'3. 鋪設安全通道與踏板、架設防墜設施。\n' +
+'4. 屋頂上的實際作業（拆除舊板／鎖固新板／抓漏防水／檢查／清理／設備維修）。\n' +
+'5. 廢料、工具搬運下屋頂與收尾清理。\n' +
+'6. 拆除踏板與防墜設施、人員撤離。';
+var ROOF_HAVE =
+'（據實填現場「已經有」的，沒有就寫「無」，再到第 ⑤ 項寫要補什麼。不要先寫上還沒做的。）\n' +
+'· 屋頂既有走道或踏板：\n' +
+'· 屋頂下方既有格柵或安全網：\n' +
+'· 安全帶掛點或既設安全母索：\n' +
+'· 屋頂邊緣既有護欄：\n' +
+'· 採光罩、老舊板材的既有保護蓋：\n' +
+'· 現場是否已有受訓合格的屋頂作業主管：';
+var ROOF_RISK =
+'（下面是常見判斷，請依你現場的實際條件調整，不要照抄。）\n' +
+'踏穿墜落：嚴重度「極嚴重」（可能致死），未設踏板與防墜設施時可能性「高」→ 風險等級：高，不可接受，作業前必須改善。\n' +
+'屋頂邊緣墜落：嚴重度「極嚴重」，無護欄且未掛安全帶時可能性「中」→ 風險等級：高。\n' +
+'滑倒滾落：嚴重度「嚴重」，雨後或青苔屋頂可能性「中」→ 風險等級：中。\n' +
+'落物砸傷：嚴重度「嚴重」，下方未管制時可能性「中」→ 風險等級：中。\n' +
+'熱危害：嚴重度「中等」，夏季正午可能性「高」→ 風險等級：中。';
+var ROOF_LEFT =
+'（做完第 ⑤ 項的措施之後，還剩下什麼、能不能接受。）\n' +
+'· 已設 30 公分以上踏板與下方安全網、全程掛安全帶、屋頂作業主管在場監督後，踏穿墜落風險降為「低」，可接受。\n' +
+'· 仍無法完全消除的：踏板以外區域誤踏、強風或突發天氣。\n' +
+'· 因應：劃設禁止進入範圍、作業中持續監督、風雨或屋頂濕滑即停止作業。\n' +
+'· 條件改變（換人、換工法、換區域、天氣轉壞）時重新評估，並於變更後作業開始前重新通報。';
+
 var ROOF_CTRL =
 '（依職業安全衛生設施規則第 227 條）\n' +
 '1. 規劃安全通道，於屋架、雨遮或天花板支架上設置適當強度、且寬度在 30 公分以上之踏板。\n' +
@@ -178,6 +239,18 @@ var ROOF_HAZ =
 '4. 工具、材料自屋頂掉落砸傷下方人員。\n' +
 '5. 夏季屋頂高溫造成熱危害。';
 
+/* 當天上屋頂前的檢點項目：第 227 條三款 ＋ 第 281 條 ＋ 現場常見停工條件 */
+var CHECK = [
+  ['屋頂作業主管<b>人在現場</b>指揮或監督（要受訓合格，不是隨便指一個人）', '227'],
+  ['安全通道已規劃，屋架或天花板支架上<b>踏板寬度 30 公分以上</b>、強度足夠', '227'],
+  ['下方可能墜落的範圍已裝<b>堅固格柵或安全網</b>', '227'],
+  ['2 公尺以上作業，人員<b>確實佩戴安全帶、安全帽</b>，掛點或安全母索強度足夠', '281'],
+  ['採光罩、老舊或破損板材已標示或加蓋，人員知道<b>哪裡不能踩</b>', ''],
+  ['下方已管制人員進入，避免落物砸傷', ''],
+  ['今天<b>沒有下雨、強風</b>，屋頂不濕滑（有就停工，不要勉強）', ''],
+  ['已向所有作業人員<b>說明</b>危害與防護措施', ''],
+  ['<b>已完成通報</b>，而且作業內容和通報的一致（有變更要重新通報）', '21-3']
+];
 var FIELDS = [
   ['name','作業名稱','例：OO 廠鐵皮屋頂漏水修繕','t'],
   ['site','作業地點','填到能辨識實際位置的地址','t'],
@@ -220,16 +293,27 @@ function build(){
     return '<div class="f"><label for="'+s[0]+'">'+esc(s[1])+' <span class="hint">'+esc(s[2])+'</span></label>'+
       '<textarea id="'+s[0]+'" rows="4"></textarea></div>';
   }).join('');
+  var ck = document.getElementById('chk');
+  if (ck) ck.innerHTML = CHECK.map(function(c, i){
+    return '<label class="job"><input type="checkbox" id="k_'+i+'"><span>'+c[0]+
+      (c[1] ? ' <small>（第 '+c[1]+' 條）</small>' : '')+'</span></label>';
+  }).join('');
   loadDraft();
   var r = document.getElementById('j_roof');
   if (r) r.addEventListener('change', function(){ if (r.checked) fillRoof(); });
 }
 
 function fillRoof(){
-  var h=$('#s2'), c=$('#s3'), m=$('#s5');
-  if (h && !h.value.trim()) h.value = ROOF_HAZ;
-  if (m && !m.value.trim()) m.value = ROOF_CTRL;
-  if (c && !c.value.trim()) c.value = '（請據實填寫目前現場已經有的防護，沒有就寫「無」，再到第 ⑤ 項寫要補什麼）';
+  // 六項全部帶入。只填空白欄位，不覆蓋使用者已經打的字。
+  [['s1',ROOF_ACTS],['s2',ROOF_HAZ],['s3',ROOF_HAVE],['s4',ROOF_RISK],['s5',ROOF_CTRL],['s6',ROOF_LEFT]]
+    .forEach(function(x){ var e=$('#'+x[0]); if (e && !e.value.trim()) e.value = x[1]; });
+}
+// 鐵皮屋頂一鍵：勾好項目、算出結果、帶入六項、捲到表單
+function roofGo(){
+  var r = $('#j_roof'); if (r && !r.checked) r.checked = true;
+  judge(); fillRoof();
+  var f = document.getElementById('form'); if (f) f.scrollIntoView({behavior:'smooth'});
+  gc('hwri-roof-quick', '鐵皮屋頂一鍵');
 }
 
 function picked(){
@@ -286,6 +370,10 @@ function makeOut(){
     '<tr><th>通報作業項目</th><td>' + (r.need.length ? esc(r.need.join('、')) : '<span style="color:var(--mute)">（依判斷結果不在通報範圍，仍依管理辦法第 12-1 條實施風險評估）</span>') + '</td></tr>' +
     '</table>' + secs +
     '<p style="margin:14px 0 0;font-size:.88rem">本表留存三年。作業內容、地點、期間、評估結果或承攬關係變更時，應重新評估並於變更後作業開始前更新通報。</p>' +
+    '<h3 style="margin:16px 0 4px;font-size:1rem">當天上屋頂前檢點</h3><table>' +
+    CHECK.map(function(c, i){ var on = ($('#k_'+i)||{}).checked;
+      return '<tr><td style="width:34px;text-align:center">' + (on ? '✅' : '☐') + '</td><td>' + c[0] + (c[1] ? '（第 '+c[1]+' 條）' : '') + '</td></tr>'; }).join('') +
+    '</table>' +
     '<table style="margin-top:14px"><tr><th style="width:50%">評估人員簽名</th><th>雇主／負責人簽名</th></tr><tr><td style="height:56px"></td><td></td></tr></table>' +
     '</div>';
   $('#out').style.display = 'block';
@@ -299,6 +387,7 @@ function saveDraft(){
   var o = {};
   allIds().forEach(function(id){ var e=$('#'+id); if (e) o[id] = e.value; });
   JOBS_NO.concat(JOBS_C).forEach(function(j){ var e=$('#j_'+j.k); if (e && e.checked) o['j_'+j.k] = 1; });
+  CHECK.forEach(function(c, i){ var e=$('#k_'+i); if (e && e.checked) o['k_'+i] = 1; });
   try { localStorage.setItem(KEY, JSON.stringify(o)); $('#saved').textContent = '已存到這支手機（' + new Date().toLocaleTimeString('zh-TW') + '）。換手機或清除瀏覽器資料就會不見，重要的請列印或存成 PDF。'; }
   catch (e) { $('#saved').textContent = '這個瀏覽器不讓存，請直接列印或存成 PDF。'; }
   gc('hwri-save', '存草稿');
