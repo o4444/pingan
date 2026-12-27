@@ -24,8 +24,8 @@
 <meta name="theme-color" content="#0c2f3d">
 <link rel="apple-touch-icon" href="app-icon-192.png">
 <title>陪考小家教｜工安・職衛技師、甲安・甲衛</title>
-<script src="../plan.js?v=a78e04"></script>
-<script src="../tts.js?v=36cf86"></script>
+<script src="../plan.js?v=cadc8f"></script>
+<script src="../tts.js?v=08b020"></script>
 <script>window.PGT = window.PGT || function (k, d) { return d == null ? "" : d; };</script>
 <script>/* 上次選甲安／甲衛的人，直接打開網址或主畫面圖示時回到甲級術科；從站內卡片點進來的以卡片為準 */try{if(localStorage.pe_site==='ja'&&!location.hash&&document.referrer.indexOf(location.origin+'/')!==0)location.replace('../ja/'+location.search)}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -349,7 +349,10 @@ input,select,textarea{background:var(--card);color:var(--ink)}
 input::placeholder,textarea::placeholder{color:var(--mute)}
 .thbtn{order:2;margin-left:auto;font-size:19px;line-height:1;background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:9px;padding:6px 9px;cursor:pointer}
 .thbtn:hover{background:rgba(255,255,255,.26)}
-.logo{order:1}header nav{order:3;width:100%}</style>
+.logo{order:1}header nav{order:3;width:100%}
+/* 沒有 class 的裸連結在深色下還是瀏覽器預設深藍，壓在深底上看不到 */
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) a:not([class]){color:var(--blue)}}
+:root[data-theme="dark"] a:not([class]){color:var(--blue)}</style>
 <style>/* 導覽列加了「🌙 睡前」：窄螢幕縮小字距、可左右滑 */@media(max-width:560px){nav{overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav button{font-size:14px;padding:6px 4px}}</style>
 <script>(function(){try{var t=localStorage.getItem('pe_theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 </head>
@@ -8595,9 +8598,9 @@ function passMap(d) {
     const tp = s.tp.slice(0, n > 4 ? 1 : 6), span = n > 4 ? 0 : 1.2;
     tp.forEach((t, j) => { const b = a + (tp.length > 1 ? (j / (tp.length - 1) - 0.5) * span : 0), tx = cx + (R1 + 62) * Math.cos(b), ty = cy + (R1 + 62) * Math.sin(b);
       svg += `<line x1="${x}" y1="${y}" x2="${tx}" y2="${ty}" stroke="#c9ced8"/><circle cx="${tx}" cy="${ty}" r="9" fill="${col(t.acc)}"><title>${t.t} ${Math.round(t.acc * 100)}%</title></circle><text x="${tx}" y="${ty + 20}" font-size="9" text-anchor="middle" fill="#333">${t.t.slice(0, 6)}</text>`; });
-    svg = `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#8a93a6" stroke-width="2"/>` + svg + `<g onclick="essayHome('${s.k}')" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="${n > 4 ? 22 : 30}" fill="${col(s.acc)}"/><text x="${x}" y="${y - 2}" font-size="${n > 4 ? 15 : 18}" text-anchor="middle">${s.icon}</text><text x="${x}" y="${y + 13}" font-size="10" text-anchor="middle" fill="#fff" font-weight="700">${s.acc == null ? '未練' : Math.round(s.acc * 100) + '%'}</text></g>`;
+    svg = `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#8a93a6" stroke-width="2"/>` + svg + `<g onclick="essayHome('${s.k}')" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="${n > 4 ? 22 : 30}" fill="${col(s.acc)}"/><text x="${x}" y="${y - 2}" font-size="${n > 4 ? 15 : 18}" text-anchor="middle">${s.icon}</text><text x="${x}" y="${y + 13}" font-size="10" text-anchor="middle" fill="var(--card)" font-weight="700">${s.acc == null ? '未練' : Math.round(s.acc * 100) + '%'}</text></g>`;
   });
-  return `<svg viewBox="-40 -10 ${W + 80} ${H + 20}" style="width:100%;max-width:460px;display:block;margin:auto">${svg}<circle cx="${cx}" cy="${cy}" r="34" fill="#14213d"/><text x="${cx}" y="${cy - 3}" font-size="12" fill="#fff" text-anchor="middle">預估</text><text x="${cx}" y="${cy + 15}" font-size="17" font-weight="900" fill="#f2b705" text-anchor="middle">${d.score}</text></svg>
+  return `<svg viewBox="-40 -10 ${W + 80} ${H + 20}" style="width:100%;max-width:460px;display:block;margin:auto">${svg}<circle cx="${cx}" cy="${cy}" r="34" fill="#14213d"/><text x="${cx}" y="${cy - 3}" font-size="12" fill="var(--card)" text-anchor="middle">預估</text><text x="${cx}" y="${cy + 15}" font-size="17" font-weight="900" fill="#f2b705" text-anchor="middle">${d.score}</text></svg>
   <div style="font-size:12px;color:var(--mute);text-align:center">🔴 未達 6 成　🟡 6～8 成　🟢 8 成以上　⚪ 還沒練・點科目大圓直接練</div>`;
 }
 function passHtml(full) {
@@ -9214,7 +9217,7 @@ async function essayGrade() {
 function essaySelf(why) {
   voiceStop(); const q = essayCur; if (!q) return;
   const t = $('#eans'); if (t) essayDraft(q.id, t.value);
-  $('#efb').innerHTML = `<div class="panel"><h2>⏸ 這次還沒批改</h2>${why ? `<p class="enote" style="margin-top:0">${why}</p>` : ''}<p style="font-size:14px;margin-top:0">答案和畫的圖都已保留在這台裝置，稍後再按「重新送 AI 批改」即可，不用重寫。</p><div class="row"><button class="btn pri" onclick="essayGrade()">🔁 重新送 AI 批改</button></div></div>${explainOne(q)}`;
+  $('var(--okbg)').innerHTML = `<div class="panel"><h2>⏸ 這次還沒批改</h2>${why ? `<p class="enote" style="margin-top:0">${why}</p>` : ''}<p style="font-size:14px;margin-top:0">答案和畫的圖都已保留在這台裝置，稍後再按「重新送 AI 批改」即可，不用重寫。</p><div class="row"><button class="btn pri" onclick="essayGrade()">🔁 重新送 AI 批改</button></div></div>${explainOne(q)}`;
   $('#efb').scrollIntoView({ behavior: 'smooth' });
 }
 
@@ -10899,10 +10902,10 @@ window.addEventListener('hashchange', xqBoot);
 (function(){try{if(!/(^|\.)github\.io$/.test(location.hostname))return;var s=document.createElement("script");s.async=true;s.src="https://gc.zgo.at/count.js";s.setAttribute("data-goatcounter","https://pingan.goatcounter.com/count");document.head.appendChild(s)}catch(e){}})();
 </script>
 <script>/* 贊助點擊統計（與其他頁一致：sponsor + 路徑） */document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href*="portaly.cc"]');if(!a)return;try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:"sponsor"+location.pathname,title:"贊助點擊",event:true})}catch(x){}},true);</script>
-<script src="../fb.js?v=28899f" defer></script>
+<script src="../fb.js?v=c859c6" defer></script>
 <script src="../track.js?v=b69b28" defer></script>
-<script src="../cmap.js?v=558e00" defer></script>
-<script src="../sync.js?v=ead367" defer></script>
+<script src="../cmap.js?v=9ca9f6" defer></script>
+<script src="../sync.js?v=3840a3" defer></script>
 <script>
 /* 🌙 睡前法規小故事：點導覽列才載入共用模組（pe/sleep.js）與本站故事（stories.js） */
 function slGo() {

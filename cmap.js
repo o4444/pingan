@@ -72,36 +72,36 @@
     }).join('') + '</div></details>';
   }
 
-  var css = '#pgCmap{box-sizing:border-box;max-width:980px;margin:28px auto 0;padding:18px 16px 16px;border-radius:16px;background:#fffdf8;border:1px solid #f0e2c8;font-family:inherit;color:#1f2933}' +
+  var css = '#pgCmap{box-sizing:border-box;max-width:980px;margin:28px auto 0;padding:18px 16px 16px;border-radius:16px;background:var(--sub);border:1px solid #f0e2c8;font-family:inherit;color:var(--ink)}' +
     '#pgCmap h2{margin:0;font-size:23px;text-align:center}' +
-    '#pgCmap .cm-sub{margin:6px 0 14px;text-align:center;font-size:16px;color:#52606d}' +
+    '#pgCmap .cm-sub{margin:6px 0 14px;text-align:center;font-size:16px;color:var(--mute)}' +
     '#pgCmap .cm-wrap{position:relative}' +
     '#pgCmap svg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}' +
     '#pgCmap .cm-g{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 40px;align-items:center;grid-template-areas:"learn main wem" "esb core env" "build core nz" "fire qc audit"}' +
     '#pgCmap .cm-core{grid-area:core;justify-self:center;text-align:center;padding:18px 20px;border-radius:999px;background:#e8590c;color:#fff;box-shadow:0 6px 18px rgba(232,89,12,.25);z-index:1}' +
     '#pgCmap .cm-core b{display:block;font-size:22px}#pgCmap .cm-core small{display:block;font-size:14px;opacity:.9;margin-top:2px}' +
-    '#pgCmap .cm-n{position:relative;z-index:1;background:#fff;border:1.5px solid #e4e7eb;border-radius:14px;padding:10px 10px 8px}' +
+    '#pgCmap .cm-n{position:relative;z-index:1;background:var(--card);border:1.5px solid #e4e7eb;border-radius:14px;padding:10px 10px 8px}' +
     '#pgCmap .cm-h{margin:0 0 8px;font-weight:800;font-size:17.5px;display:flex;justify-content:space-between;align-items:center;gap:6px}' +
-    '#pgCmap .cm-h .cm-p{font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:#f1f3f5;color:#52606d;white-space:nowrap}' +
+    '#pgCmap .cm-h .cm-p{font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--sub);color:var(--mute);white-space:nowrap}' +
     '#pgCmap .cm-b{display:flex;flex-direction:column;gap:6px}' +
-    '#pgCmap .cm-i{display:block;padding:7px 10px;border-radius:10px;border:1px solid #e4e7eb;text-decoration:none;color:inherit;background:#fff;min-height:44px;box-sizing:border-box}' +
-    '#pgCmap a.cm-i:hover{border-color:#d9480f;background:#fff4e6}' +
-    '#pgCmap .cm-i b{display:flex;align-items:center;gap:6px;font-size:16.5px}#pgCmap .cm-i small{display:block;font-size:13.5px;color:#52606d}' +
+    '#pgCmap .cm-i{display:block;padding:7px 10px;border-radius:10px;border:1px solid var(--line);text-decoration:none;color:inherit;background:var(--card);min-height:44px;box-sizing:border-box}' +
+    '#pgCmap a.cm-i:hover{border-color:#d9480f;background:var(--hi2)}' +
+    '#pgCmap .cm-i b{display:flex;align-items:center;gap:6px;font-size:16.5px}#pgCmap .cm-i small{display:block;font-size:13.5px;color:var(--mute)}' +
     '#pgCmap .cm-i em{font-style:normal;font-size:12.5px;padding:1px 7px;border-radius:999px;font-weight:700}' +
-    '#pgCmap .cm-here{background:#e8590c;color:#fff}#pgCmap .cm-free{background:#e6fcf5;color:#087f5b}' +
-    '#pgCmap .cm-on{border-color:#e8590c;background:#fff4e6}' +
-    '#pgCmap .cm-soon{border-style:dashed;color:#7b8794;background:#fafbfc}' +
+    '#pgCmap .cm-here{background:#e8590c;color:#fff}#pgCmap .cm-free{background:var(--okbg);color:var(--ok)}' +
+    '#pgCmap .cm-on{border-color:#e8590c;background:var(--hi2)}' +
+    '#pgCmap .cm-soon{border-style:dashed;color:var(--mute);background:var(--sub)}' +
     '#pgCmap .cm-t{margin:8px 0 0;padding:0;border:0;border-top:1px dashed #cfd6de;background:none;box-shadow:none}' +
-    '#pgCmap .cm-t summary{display:flex;align-items:center;gap:4px;min-height:36px;margin:0;padding:0 2px;border:0;background:none;font-size:14.5px;font-weight:700;color:#087f5b;cursor:pointer;list-style:none}#pgCmap .cm-t summary::-webkit-details-marker{display:none}#pgCmap .cm-t summary::before{content:none}' +
+    '#pgCmap .cm-t summary{display:flex;align-items:center;gap:4px;min-height:36px;margin:0;padding:0 2px;border:0;background:none;font-size:14.5px;font-weight:700;color:var(--ok);cursor:pointer;list-style:none}#pgCmap .cm-t summary::-webkit-details-marker{display:none}#pgCmap .cm-t summary::before{content:none}' +
     '#pgCmap .cm-t summary::after{content:"";width:6px;height:6px;margin:-3px 4px 0 auto;border:solid #087f5b;border-width:0 2px 2px 0;transform:rotate(45deg)}#pgCmap .cm-t[open] summary::after{margin-top:3px;transform:rotate(-135deg)}' +
     '#pgCmap .cm-t div{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 4px}' +
-    '#pgCmap .cm-t a{display:flex;align-items:center;box-sizing:border-box;min-height:36px;padding:4px 10px;border-radius:9px;background:#e6fcf5;color:#087f5b;font-size:14.5px;font-weight:700;line-height:1.25;text-decoration:none}#pgCmap .cm-t a:hover{background:#c3fae8}#pgCmap .cm-t a.cm-ton{background:#087f5b;color:#fff}' +
+    '#pgCmap .cm-t a{display:flex;align-items:center;box-sizing:border-box;min-height:36px;padding:4px 10px;border-radius:9px;background:var(--okbg);color:var(--ok);font-size:14.5px;font-weight:700;line-height:1.25;text-decoration:none}#pgCmap .cm-t a:hover{background:var(--okbg)}#pgCmap .cm-t a.cm-ton{background:#087f5b;color:#fff}' +
     '#pgCmap .cm-up{align-self:center;font-size:12px;color:#e8590c;line-height:1}' +
     '#pgCmap .cm-learn{grid-area:learn}#pgCmap .cm-main{grid-area:main;border-color:#e8590c;border-width:2px}#pgCmap .cm-wem{grid-area:wem}#pgCmap .cm-esb{grid-area:esb}#pgCmap .cm-env{grid-area:env}#pgCmap .cm-build{grid-area:build}#pgCmap .cm-qc{grid-area:qc}#pgCmap .cm-nz{grid-area:nz}#pgCmap .cm-fire{grid-area:fire}#pgCmap .cm-audit{grid-area:audit}' +
-    '#pgCmap .cm-ext{border-style:dotted;color:#7b8794;background:transparent}' +
-    '#pgCmap .cm-note{margin:16px 0 0;text-align:center;font-size:15px;color:#52606d}' +
+    '#pgCmap .cm-ext{border-style:dotted;color:var(--mute);background:transparent}' +
+    '#pgCmap .cm-note{margin:16px 0 0;text-align:center;font-size:15px;color:var(--mute)}' +
     '#pgCmap .cm-s{display:none}' +
-    '#pgCmap .cm-legend{display:none;margin:0 0 10px;text-align:center;font-size:15px;color:#52606d}#pgCmap .cm-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 3px 0 8px}' +
+    '#pgCmap .cm-legend{display:none;margin:0 0 10px;text-align:center;font-size:15px;color:var(--mute)}#pgCmap .cm-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 3px 0 8px}' +
     // 手機：同一張放射圖縮小成 3 欄，只留名稱（不放說明），整張約一個螢幕高
     '@media (max-width:720px){#pgCmap{margin:20px 4px 0;padding:14px 5px 12px}#pgCmap h2{font-size:23px}#pgCmap .cm-sub{font-size:16.5px;margin:4px 0 10px}' +
     '#pgCmap .cm-g{gap:22px 7px}' +
@@ -125,7 +125,7 @@
     var soon = function (n) { return n.s === '即將推出'; }, ext = function (n) { return !!n.ext; };
     var order = [NODES[1]].concat(NODES.filter(function (n) { return !n.main && !soon(n) && !ext(n); }), NODES.filter(soon), NODES.filter(ext));
     s.innerHTML = '<h2>🗺️ 職安衛職涯地圖</h2><p class="cm-sub">' + nm('從職安乙級一路往上考，也能往監測、環保、淨零、營造、品管、消防、稽核擴張。點方框就能開始練，綠色是對應的工具。', '點方框就能開始練，點「🧰 工具」看對應工具') + '</p>' +
-      '<p class="cm-legend"><i style="background:#e8590c"></i>你在這裡<i style="border:1px solid #e4e7eb;background:#fff"></i>可以練</p>' +
+      '<p class="cm-legend"><i style="background:#e8590c"></i>你在這裡<i style="border:1px solid var(--line);background:var(--card)"></i>可以練</p>' +
       '<div class="cm-wrap"><svg aria-hidden="true"></svg><div class="cm-g"><div class="cm-core"><b>' + nm('🦺 職安衛職涯', '🦺 職涯') + '</b><small>' + nm('你的下一張證照', '下一張證照') + '</small></div>' +
       order.map(node).join('') + '</div></div>' +
       '<p class="cm-note">每天都能免費練；完整功能單項 100 元／月、全包 300 元／月一次解鎖全部小家教。職安、就服、環測乙級，建築與營造工程管理甲乙級、室內裝修乙級都已收錄技能檢定中心官方學科題庫；消防設備士／師收錄 114、115 年官方試題，工地主任收錄 113～115 年共九次；品管、稽核等先提供自編練習題。</p>';

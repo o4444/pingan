@@ -11,10 +11,10 @@
   const gc = (p, t) => { try { window.goatcounter && goatcounter.count({ path: site + '-' + p, title: t, event: true }); } catch (e) { } };
   const css = `#fbk{max-width:860px;margin:28px auto 0;padding:0 14px;font-size:14px}
 #fbk>button{width:100%;font:inherit;font-weight:700;padding:11px 12px;border:2px dashed #9aa3b5;border-radius:12px;background:transparent;color:var(--mute,#5a6378);cursor:pointer}
-#fbk form{border:2px solid #14213d;border-radius:12px;padding:12px 14px;background:#fff;color:#14213d}
+#fbk form{border:2px solid #14213d;border-radius:12px;padding:12px 14px;background:var(--card);color:#14213d}
 #fbk h3{margin:0 0 6px;font-size:16px}#fbk p{margin:4px 0 8px;color:var(--mute,#5a6378);font-size:13px}
 #fbk .k{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}#fbk .k label{border:2px solid #d5dae3;border-radius:999px;padding:4px 10px;cursor:pointer}
-#fbk .k input{margin-right:4px}#fbk .k label:has(input:checked){border-color:#14213d;background:#fff4c2}
+#fbk .k input{margin-right:4px}#fbk .k label:has(input:checked){border-color:#14213d;background:var(--hi2)}
 #fbk textarea,#fbk input[type=text]{width:100%;box-sizing:border-box;font:inherit;font-size:16px;border:2px solid #d5dae3;border-radius:10px;padding:8px 10px;margin:4px 0}
 #fbk textarea{min-height:96px}#fbk .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
 #fbk .r button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;background:#14213d;color:#fff}

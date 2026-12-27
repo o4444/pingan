@@ -27,8 +27,8 @@
 <button id="thbtn" class="thbtn" onclick="themeCycle()" aria-label="切換深色模式">🌓</button><nav><button data-v="home" onclick="go('home')">練習</button><button data-v="mock" onclick="startMock()">模擬考</button><button data-v="drive" onclick="driveHome();dvGc('nav-drive','導覽列行車模式')">🚗 行車</button><button data-v="work" onclick="wkHome();dvGc('nav-work','導覽列認真工作')">💼 認真工作</button><button data-v="tools" onclick="go('tools')">📏 速記</button><button data-v="rec" onclick="go('rec')">紀錄</button></nav></div><div class="stripe"></div></header>
 <main id="app"></main>
 <div class="tutor" id="tutor"><div class="tbub" id="tbub"></div><div class="tcol"><img id="timg" alt="安安老師" title="點我收合／展開"><div class="tsw" role="group" aria-label="選擇老師"><button data-g="f" onclick="setTeacher('f')">女老師</button><button data-g="m" onclick="setTeacher('m')">男老師</button></div></div></div>
-<script src="../plan.js?v=a78e04"></script>
-<script src="../tts.js?v=36cf86"></script>
+<script src="../plan.js?v=cadc8f"></script>
+<script src="../tts.js?v=08b020"></script>
 <script>window.PGT = window.PGT || function (k, d) { return d == null ? "" : d; };
 const SITE = {"key": "qcm", "name": "公共工程品管人員（機電）", "intro": "", "units": [["qs", "✅", "品質管理制度"], ["qt", "📊", "品管統計"], ["pc", "📑", "採購與契約"], ["el", "⚡", "電氣與弱電"], ["hv", "🚰", "給排水・空調・電梯"], ["fw", "💧", "水系統"], ["fa", "🔔", "警報系統"], ["sf", "🦺", "營造安全衛生"]], "calc": [["k4", "📈", "品管統計計算", ["sd", "cv", "cp", "cpk", "ucl"]], ["k6", "🔌", "機電計算", ["p3", "pfc", "vd", "pump", "rt", "lux"]]], "tools": ["p3", "pump", "cpk"], "common": 0, "mock": {"n": 50, "min": 45, "pass": 60, "w": {"qs": 13, "qt": 6, "pc": 6, "el": 8, "hv": 7, "fw": 2, "fa": 2, "sf": 3, "k4": 1, "k6": 2}, "note": "結訓測驗為 100 題選擇題、90 分鐘；本站一回 50 題、45 分鐘，節奏相同。"}, "links": [["行政院公共工程委員會", "https://www.pcc.gov.tw/", "品質管理作業要點、品管人員訓練、施工綱要規範"], ["營造安全衛生設施標準", "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060014", "全文"], ["全國法規資料庫", "https://law.moj.gov.tw/", "查現行條文"]], "foot": "題目為作者自編練習題，不是官方題庫；訓練、測驗與回訓規定請以<a href=\"https://www.pcc.gov.tw/\" target=\"_blank\" rel=\"noopener\">行政院公共工程委員會</a>公告為準。"};</script>
 <script src="../tutor/teacher.js?v=a01a93"></script>
@@ -40,10 +40,10 @@ const SITE = {"key": "qcm", "name": "公共工程品管人員（機電）", "int
 <script src="../tutor/law.js?v=6fb12b"></script>
 <script src="../tutor/off.js?v=21"></script>
 <script src="../tutor/site.js?v=22"></script>
-<script src="../tutor/stat.js?v=af977a"></script>
+<script src="../tutor/stat.js?v=8a7a42"></script>
 <script src="../tutor/work.js?v=dc752f"></script>
 <script src="../tutor/social.js?v=04c7b7"></script>
-<script src="../tutor/core.js?v=1f83fa"></script>
+<script src="../tutor/core.js?v=ca0bd4"></script>
 <script>TT.init({
   P: SITE.key, name: SITE.name, note: '作者自編練習題，不是官方題庫。',
   bank: () => SITE.units.filter(([k]) => UNITS[k]).map(([k]) => [k, 'c_' + k, CB[k]]), src: (q) => (q.isCon ? q.stem : null),
@@ -76,9 +76,9 @@ const SITE = {"key": "qcm", "name": "公共工程品管人員（機電）", "int
 (function(){try{var c=document.getElementById("pinganFbCard");if(!c)return;c.addEventListener("click",function(e){if(!e.target.closest("a"))return;try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:"fb-card"+location.pathname,title:"粉專卡片點擊",event:true})}catch(x){}})}catch(e){}})();
 </script>
 <script>/* 贊助點擊統計（與其他頁一致：sponsor + 路徑） */document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href*="portaly.cc"]');if(!a)return;try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:"sponsor"+location.pathname,title:"贊助點擊",event:true})}catch(x){}},true);</script>
-<script src="../fb.js?v=28899f" defer></script>
+<script src="../fb.js?v=c859c6" defer></script>
 <script src="../track.js?v=b69b28" defer></script>
-<script src="../cmap.js?v=558e00" defer></script>
-<script src="../sync.js?v=ead367" defer></script>
+<script src="../cmap.js?v=9ca9f6" defer></script>
+<script src="../sync.js?v=3840a3" defer></script>
 </body>
 </html>

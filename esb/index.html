@@ -186,7 +186,10 @@ input,select,textarea{background:var(--card);color:var(--ink)}
 input::placeholder,textarea::placeholder{color:var(--mute)}
 .thbtn{order:2;margin-left:auto;font-size:19px;line-height:1;background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:9px;padding:6px 9px;cursor:pointer}
 .thbtn:hover{background:rgba(255,255,255,.26)}
-.logo{order:1}header nav{order:3;width:100%}</style>
+.logo{order:1}header nav{order:3;width:100%}
+/* 沒有 class 的裸連結在深色下還是瀏覽器預設深藍，壓在深底上看不到 */
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) a:not([class]){color:var(--blue)}}
+:root[data-theme="dark"] a:not([class]){color:var(--blue)}</style>
 <script>(function(){try{var t=localStorage.getItem('esb_theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 </head>
 <body>
@@ -196,8 +199,8 @@ input::placeholder,textarea::placeholder{color:var(--mute)}
 <!--SERIES-START-->
 <!--SERIES-END-->
 <div class="tutor" id="tutor"><div class="tbub" id="tbub"></div><div class="tcol"><img id="timg" alt="安安老師" title="點我收合／展開"><div class="tsw" id="tsw" role="group" aria-label="選擇老師"><button data-g="f" onclick="setTeacher('f')">👩‍🏫 女老師</button><button data-g="m" onclick="setTeacher('m')">👨‍🏫 男老師</button></div></div></div>
-<script src="../plan.js?v=a78e04"></script>
-<script src="../tts.js?v=36cf86"></script>
+<script src="../plan.js?v=cadc8f"></script>
+<script src="../tts.js?v=08b020"></script>
 <script src="../tutor/pool/common116.js?v=1"></script>
 <script src="bank.js?v=1"></script>
 <script>window.PGT = window.PGT || function (k, d) { return d == null ? "" : d; };</script>
@@ -2307,7 +2310,7 @@ function records() {
   view = 'rec'; setNav('rec'); const t = S.total, v = S.variant, d = S.drill;
   let h = `<h1>${L('r.h1')}</h1><p class="sub">${L('r.sub')}</p>
   <div class="stat"><div><b>${t.n}</b><small>${L('r.total')}</small></div><div><b>${pct(t) ?? '—'}${t.n ? '%' : ''}</b><small>${L('r.acc')}</small></div><div><b>${pct(v) ?? '—'}${v.n ? '%' : ''}</b><small>${L('r.varAcc', { n: v.n })}</small></div><div><b>${pct(d) ?? '—'}${d.n ? '%' : ''}</b><small>${L('r.drillAcc', { n: d.n })}</small></div></div>`;
-  h += `<div class="panel"><h2>${L('r.units')}</h2>${Object.entries(UNITS).map(([k, u]) => { const p = pct(S.units[k]); return `<div class="lrow"><span>${u.icon} ${u.name}</span><div class="bar"><i style="width:${p || 0}%;background:${p === null ? '#ccc' : p >= 80 ? 'var(--ok)' : p >= 60 ? 'var(--hi)' : 'var(--ng)'}"></i></div><span>${p === null ? L('r.untried') : p + '%'}</span></div>`; }).join('')}</div>`;
+  h += `<div class="panel"><h2>${L('r.units')}</h2>${Object.entries(UNITS).map(([k, u]) => { const p = pct(S.units[k]); return `<div class="lrow"><span>${u.icon} ${u.name}</span><div class="bar"><i style="width:${p || 0}%;background:${p === null ? 'var(--line)' : p >= 80 ? 'var(--ok)' : p >= 60 ? 'var(--hi)' : 'var(--ng)'}"></i></div><span>${p === null ? L('r.untried') : p + '%'}</span></div>`; }).join('')}</div>`;
   const es = Object.entries(S.errs).filter(([k]) => ERR[k]).sort((a, b) => b[1] - a[1]);
   h += `<div class="panel"><h2>${L('r.errs')}</h2>${es.length ? es.map(([k, n]) => `<div class="lrow" style="grid-template-columns:130px 1fr 56px 74px"><span>${errName(k)}</span><div class="bar"><i style="width:${n / es[0][1] * 100}%;background:var(--ng)"></i></div><span>${L('r.times', { n })}</span><button class="btn ghost" style="padding:3px 8px;font-size:13px" onclick="startDrillType('${k}')">${L('r.drill')}</button></div>`).join('') : `<p>${L('r.noErr')}</p>`}</div>`;
   const gs = Object.entries(S.gens).filter(([k]) => G[k]).sort((a, b) => a[1].c / a[1].n - b[1].c / b[1].n);
@@ -2701,10 +2704,10 @@ TT.init({
 (function(){try{var c=document.getElementById("pinganFbCard");if(!c)return;c.addEventListener("click",function(e){if(!e.target.closest("a"))return;try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:"fb-card"+location.pathname,title:"粉專卡片點擊",event:true})}catch(x){}})}catch(e){}})();
 </script>
 <script>/* 贊助點擊統計（與其他頁一致：sponsor + 路徑） */document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href*="portaly.cc"]');if(!a)return;try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:"sponsor"+location.pathname,title:"贊助點擊",event:true})}catch(x){}},true);</script>
-<script src="../fb.js?v=28899f" defer></script>
+<script src="../fb.js?v=c859c6" defer></script>
 <script src="../track.js?v=b69b28" defer></script>
-<script src="../cmap.js?v=558e00" defer></script>
-<script src="../sync.js?v=ead367" defer></script>
+<script src="../cmap.js?v=9ca9f6" defer></script>
+<script src="../sync.js?v=3840a3" defer></script>
 
 <script>
 /* 深色模式：三態（跟隨系統／深色／淺色）。表頭右上角那顆鈕按一下換一態。 */
