@@ -257,7 +257,8 @@
 
   /* ---------- 👋 首頁先答一題（還沒做過題目的人） ---------- */
   // 借用職安乙級題庫的站（公職國營）第一題只出本站自編題，免得抽到不相干的共同科目
-  function tryNew() { const osh = typeof SITE !== 'undefined' && SITE.osh ? window.SITE_BANK.flatMap((b) => b.units.map((u) => u[0])) : [], L = here().filter((x) => !x.multi && !x.c.off && !osh.includes(x.unit) && txt(x.c.q).length <= 50), it = L[Math.floor(Math.random() * L.length)]; TRY = it && { it, v: view(it), p: -1 }; }
+  function tryNew() { const F = (typeof SITE !== 'undefined' && SITE.folds) || null, osh = F ? Object.keys(F).filter((k) => F[k] !== Object.values(F)[0]) : typeof SITE !== 'undefined' && SITE.osh ? window.SITE_BANK.flatMap((b) => b.units.map((u) => u[0])) : [], // 有分科收合的站只從第一科出（aiap：初級科目一）
+    L = here().filter((x) => !x.multi && !x.c.off && !osh.includes(x.unit) && txt(x.c.q).length <= 50), it = L[Math.floor(Math.random() * L.length)]; TRY = it && { it, v: view(it), p: -1 }; }
   function tryIn() {
     const { it, v, p } = TRY, rev = p >= 0, ok = rev && v.o[p].ok;
     return `<b>${T('try1')}</b><div class="stem" style="margin-top:8px">${v.q}</div><div class="opts">${v.o.map((x, j) => `<button class="opt${rev ? (x.ok ? ' ok' : j === p ? ' ng' : '') : ''}" ${rev ? 'disabled' : ''} onclick="TT.tryAns(${j})"><span class="k">${NUM[j]}</span><span>${x.t}</span></button>`).join('')}</div>${rev ? `<div class="ttres ${ok ? 'ok' : 'ng'}">${T(ok ? 'ok' : 'ng')}</div><p>${v.ex}</p>${law(it)}<div class="row"><button class="btn" onclick="TT.tryNext()">${T('again')}</button><button class="btn pri" onclick="TT.bank()">📚 ${T('bank')}</button></div>` : ''}`;
