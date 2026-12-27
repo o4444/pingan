@@ -26,19 +26,19 @@
 
   const st = document.createElement('style');
   st.textContent = `.ezq{font-size:17px;line-height:1.75;margin:8px 0 12px;white-space:pre-line;overflow-wrap:anywhere}
-.ezt{width:100%;box-sizing:border-box;font:inherit;font-size:16px;line-height:1.7;padding:12px;border-radius:10px;border:2px solid var(--line);min-height:240px;resize:vertical;background:#fff;color:inherit}
+.ezt{width:100%;box-sizing:border-box;font:inherit;font-size:16px;line-height:1.7;padding:12px;border-radius:10px;border:2px solid var(--line);min-height:240px;resize:vertical;background:var(--card);color:inherit}
 .ezskip{display:flex;gap:8px;align-items:center;margin:10px 0 0;padding:9px 11px;border:2px solid var(--line);border-radius:10px;font-size:15px;cursor:pointer}
 .ezskip input{width:18px;height:18px;flex:none}
 .ezbar{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mute);margin:6px 0}
 .ezit{display:flex;gap:10px;align-items:flex-start;width:100%;font:inherit;color:inherit;text-align:left;padding:12px 0;border:0;border-bottom:1px solid var(--line);background:none;cursor:pointer}
 .ezit:last-child{border-bottom:0}.ezit>span:first-child{flex:none;font-size:20px}.ezit b{display:block;font-size:16px;line-height:1.55}.ezit small{color:var(--mute)}
-.ezr{font-size:16px;line-height:1.75;overflow-wrap:anywhere}.ezr h4{margin:14px 0 4px;font-size:16.5px;color:var(--ink)}.ezr p{margin:3px 0}.ezr .s1{padding-left:1.4em;text-indent:-1.4em}.ezr .s2{padding-left:3em;text-indent:-1.9em}.ezr .fx{background:#f3f5fa;border-left:3px solid var(--ink);padding:4px 10px;margin:3px 0;border-radius:0 6px 6px 0}.ezr sup{font-size:.72em;line-height:0}
+.ezr{font-size:16px;line-height:1.75;overflow-wrap:anywhere}.ezr h4{margin:14px 0 4px;font-size:16.5px;color:var(--ink)}.ezr p{margin:3px 0}.ezr .s1{padding-left:1.4em;text-indent:-1.4em}.ezr .s2{padding-left:3em;text-indent:-1.9em}.ezr .fx{background:var(--sub);border-left:3px solid var(--ink);padding:4px 10px;margin:3px 0;border-radius:0 6px 6px 0}.ezr sup{font-size:.72em;line-height:0}
 .ezp{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.6}.ezp:last-child{border-bottom:0}.ezp .n{color:var(--mute);display:block}.ezp .f{color:#9a4b00;display:block}
-.ezpk{display:flex;gap:6px;margin-top:6px}.ezpk button{flex:1;font:inherit;font-size:15px;font-weight:700;min-height:44px;border:2px solid var(--line);border-radius:10px;background:#fff;color:inherit;cursor:pointer}.ezpk button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.ezpk{display:flex;gap:6px;margin-top:6px}.ezpk button{flex:1;font:inherit;font-size:15px;font-weight:700;min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:inherit;cursor:pointer}.ezpk button.on{background:var(--solid);border-color:var(--ink);color:#fff}
 .ezsum{position:sticky;bottom:0;background:var(--card);padding:10px 0;font-weight:900;font-size:18px;border-top:2px solid var(--ink)}
-.ezfig{margin:0 0 12px}.ezfig svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:10px}.ezfig figcaption,.eznote{font-size:14px;color:var(--mute);line-height:1.6}
-.ezwarn{background:#fff8e1;border:1px solid #f0d980;border-radius:10px;padding:10px 12px;font-size:14.5px;line-height:1.6;margin:10px 0;color:#4a3b00}
-.ezlaw a{display:block;padding:10px;margin:6px 0;border-radius:8px;background:#f4f7fd;border:1px solid #dbe3f1;text-decoration:none;color:var(--ink);font-size:15px}
+.ezfig{margin:0 0 12px}.ezfig svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:10px}.ezfig figcaption,.eznote{font-size:14px;color:var(--mute);line-height:1.6}
+.ezwarn{background:var(--hi2);border:1px solid #f0d980;border-radius:10px;padding:10px 12px;font-size:14.5px;line-height:1.6;margin:10px 0;color:#4a3b00}
+.ezlaw a{display:block;padding:10px;margin:6px 0;border-radius:8px;background:var(--sub);border:1px solid #dbe3f1;text-decoration:none;color:var(--ink);font-size:15px}
 details.ezx>summary{cursor:pointer;font-weight:700;font-size:17px;padding:4px 0}`;
   document.head.appendChild(st);
 
