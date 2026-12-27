@@ -18,53 +18,53 @@ const plEv = (k, t) => { if (typeof gcEv === 'function') gcEv(k, t); };
 
 (function () {
   const css = `
-.lawc{margin:10px 0;padding:10px 12px;border:1px solid #c9d6ef;border-radius:10px;background:#f4f7fd}
+.lawc{margin:10px 0;padding:10px 12px;border:1px solid #c9d6ef;border-radius:10px;background:var(--sub)}
 .lawc>b{display:block;margin-bottom:4px}
-.lawa{display:block;padding:8px 10px;margin:4px 0;border-radius:8px;background:#fff;border:1px solid #dbe3f1;text-decoration:none;color:#14213d}
-.lawa small{display:block;color:#5b6b85;font-size:12px}
+.lawa{display:block;padding:8px 10px;margin:4px 0;border-radius:8px;background:var(--card);border:1px solid #dbe3f1;text-decoration:none;color:var(--ink)}
+.lawa small{display:block;color:var(--mute);font-size:12px}
 .lawm{display:block;font-size:12px;color:var(--mute,#667);margin-top:4px}
 .bknote{margin:8px 0}.bknote summary{cursor:pointer;font-weight:700}
 .bknote textarea{width:100%;box-sizing:border-box;margin-top:6px;padding:8px;border:1px solid var(--line,#ccd);border-radius:8px;font:inherit}
 .trycard{border:2px solid #f2b705;margin:6px 0}
 .tryh{display:flex;flex-direction:column;gap:2px;margin-bottom:4px}.tryh small{color:var(--mute,#667)}
-.exinfo{margin:0 0 6px;padding:8px 12px;border:1px solid var(--line,#dde);border-radius:10px;background:#fff}
+.exinfo{margin:0 0 6px;padding:8px 12px;border:1px solid var(--line,#dde);border-radius:10px;background:var(--card)}
 .exinfo summary{cursor:pointer;font-weight:700}.exinfo p{font-size:14px;margin:8px 0}
 .exinfo table{border-collapse:collapse;font-size:14px;margin-top:8px}.exinfo td,.exinfo th{border:1px solid #e3e6ec;padding:4px 10px;text-align:left}
 .tshint{font-size:13px;color:var(--mute,#667);margin:2px 0 6px}
 .tstf{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed #e3e6ec}
 .tsb{display:flex;gap:6px;flex:0 0 auto}
-.tsb button{width:44px;height:44px;border-radius:50%;border:2px solid #cfd6e2;background:#fff;font-size:17px;cursor:pointer}
-.tsb button.on{border-color:#2f6fd6;background:#e6efff;box-shadow:0 0 0 2px #2f6fd6}
-.tsopt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:10px;margin:6px 0;border:1px solid #d6dbe4;border-radius:10px;background:#fff;font:inherit;color:inherit;cursor:pointer}
+.tsb button{width:44px;height:44px;border-radius:50%;border:2px solid #cfd6e2;background:var(--card);font-size:17px;cursor:pointer}
+.tsb button.on{border-color:#2f6fd6;background:var(--bluebg);box-shadow:0 0 0 2px #2f6fd6}
+.tsopt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:10px;margin:6px 0;border:1px solid #d6dbe4;border-radius:10px;background:var(--card);font:inherit;color:inherit;cursor:pointer}
 .tsopt i{flex:0 0 18px;height:18px;border:2px solid #8a94a6;margin-top:2px;box-sizing:border-box}
 .tsopt .rd{border-radius:50%}.tsopt .ck{border-radius:3px}
-.tsopt.on{border-color:#2f6fd6;background:#eef4ff}
+.tsopt.on{border-color:#2f6fd6;background:var(--bluebg)}
 .tsopt.on .rd{background:radial-gradient(#2f6fd6 40%,#fff 46%)}.tsopt.on .ck{background:#2f6fd6;box-shadow:inset 0 0 0 2px #fff}
-.slot{min-width:72px;min-height:38px;padding:4px 10px;margin:2px 4px;border:2px dashed #9aa5b8;border-radius:8px;background:#f8fafc;font:inherit;color:inherit;cursor:pointer;vertical-align:middle}
-.slot.full{border-style:solid;border-color:#2f6fd6;background:#eef4ff}
-.pool{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px;padding:8px;border-radius:10px;background:#f2f4f8}
-.chip{padding:8px 12px;border-radius:999px;border:1px solid #c5ccd8;background:#fff;font:inherit;color:inherit;cursor:grab}
-.chip.on{border-color:#f2b705;background:#fff6d6;box-shadow:0 0 0 2px #f2b705}
+.slot{min-width:72px;min-height:38px;padding:4px 10px;margin:2px 4px;border:2px dashed #9aa5b8;border-radius:8px;background:var(--sub);font:inherit;color:inherit;cursor:pointer;vertical-align:middle}
+.slot.full{border-style:solid;border-color:#2f6fd6;background:var(--bluebg)}
+.pool{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px;padding:8px;border-radius:10px;background:var(--sub)}
+.chip{padding:8px 12px;border-radius:999px;border:1px solid #c5ccd8;background:var(--card);font:inherit;color:inherit;cursor:grab}
+.chip.on{border-color:#f2b705;background:var(--hi2);box-shadow:0 0 0 2px #f2b705}
 .tsm{margin:6px 0;line-height:2.3}
 .tsord{padding-left:26px;margin:6px 0}.tsord li{margin:4px 0}.tsord .slot{width:100%;text-align:left;margin:0}
 .tslk{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tslk>div{display:flex;flex-direction:column;gap:6px}
-.lk{text-align:left;padding:8px;border:1px solid #c5ccd8;border-radius:8px;background:#fff;font:inherit;color:inherit;min-height:44px;cursor:pointer}
-.lk.on{box-shadow:0 0 0 2px #f2b705;border-color:#f2b705}.lk.full{background:#eef4ff;border-color:#2f6fd6}
-.lk b{display:inline-block;min-width:22px;color:#2f6fd6}.lk b.o{color:#aab}
+.lk{text-align:left;padding:8px;border:1px solid #c5ccd8;border-radius:8px;background:var(--card);font:inherit;color:inherit;min-height:44px;cursor:pointer}
+.lk.on{box-shadow:0 0 0 2px #f2b705;border-color:#f2b705}.lk.full{background:var(--bluebg);border-color:#2f6fd6}
+.lk b{display:inline-block;min-width:22px;color:var(--blue)}.lk b.o{color:var(--mute)}
 .tstools{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
-.tsdraw canvas{width:100%;max-width:640px;aspect-ratio:2/1;border:1px solid #c5ccd8;border-radius:8px;background:#fff;touch-action:none;display:block}
+.tsdraw canvas{width:100%;max-width:640px;aspect-ratio:2/1;border:1px solid #c5ccd8;border-radius:8px;background:var(--card);touch-action:none;display:block}
 .tsdraw .on{box-shadow:0 0 0 2px #2f6fd6}
 .tsr{padding:8px;margin:6px 0;border-radius:8px;font-size:14px}.tsr.g{background:#eafaf0}.tsr.b{background:#fdecec}
-.rk{color:#1e9e54;font-weight:700}.rx{color:#d33;font-weight:700}
+.rk{color:var(--ok);font-weight:700}.rx{color:#d33;font-weight:700}
 .tsov{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .fld{display:block;margin:12px 0}.fld>input,.fld>select{display:block;width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line,#ccd);border-radius:10px;font:inherit;margin-top:4px}
 .chips2{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:6px}.chips2 label{display:flex;gap:6px;align-items:center}
-.qrbox{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px;background:#fff;border-radius:12px;border:1px solid #dde;text-align:center}
+.qrbox{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px;background:var(--card);border-radius:12px;border:1px solid var(--line);text-align:center}
 .qrbox svg{width:min(78vw,320px);height:auto}.qrbox:fullscreen{justify-content:center}.qrbox:fullscreen svg{width:min(78vh,78vw)}
 .txt{width:100%;border-collapse:collapse;font-size:14px}.txt td,.txt th{border-bottom:1px solid #e3e6ec;padding:6px;text-align:left}
 .txq{font-size:14px;padding:8px 0;border-bottom:1px dashed #e3e6ec;display:flex;gap:8px;align-items:flex-start}.txq>span{flex:1}
 .mkpick{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.mkpick label{display:flex;gap:6px;align-items:center;padding:8px 12px;border:1px solid var(--line,#ccd);border-radius:999px;cursor:pointer}
-.mkpick input:checked+span{font-weight:700;color:#2f6fd6}
+.mkpick input:checked+span{font-weight:700;color:var(--blue)}
 @media (max-width:520px){.tslk{gap:6px}.lk{font-size:13px;padding:6px}}`;
   const st = document.createElement('style'); st.textContent = css; (document.head || document.documentElement).appendChild(st);
 })();
@@ -149,10 +149,10 @@ function bkNoteSave(id, v) {
 }
 /* 熟悉度：依作答紀錄自動判斷（[次數, 答對, 最近一次答錯]） */
 function bkFam(st) {
-  if (!st) return ['新題', '#eef1f6'];
-  if (st[2]) return ['不熟', '#fdecec'];
-  if (st[0] >= 2 && st[1] / st[0] >= 0.8) return ['熟悉', '#e3f6ea'];
-  return ['普通', '#fff3c4'];
+  if (!st) return ['新題', 'var(--sub)'];
+  if (st[2]) return ['不熟', 'var(--ngbg)'];
+  if (st[0] >= 2 && st[1] / st[0] >= 0.8) return ['熟悉', 'var(--okbg)'];
+  return ['普通', 'var(--hi2)'];
 }
 
 /* ===================== 3. 👋 首頁「先答一題看看」 ===================== */
@@ -360,7 +360,7 @@ function tsToolHtml(G0) {
 }
 function tsShow() {
   const G0 = TS.g[TS.i], N = TS.g.length, DR = TS.drill, done = TS.g.filter(tsGDone).length;
-  $('#app').innerHTML = `<div class="prog"><i style="width:${Math.round(done / N * 100)}%"></i></div><div class="panel"><div class="badges"><span class="bd lv">第 ${TS.i + 1} / ${N} 題組${DR ? '' : '（10 分）'}</span><span class="bd" id="tsT">${DR ? '🎯 單練・不限時' : '⏱ 剩 ' + mmss(TS.end - Date.now())}</span><span class="bd" id="tsdone">已完成 ${done} / ${N}</span>${G0.flag ? '<span class="bd" style="background:#ffe3e3">🚩 已標記</span>' : ''}</div>
+  $('#app').innerHTML = `<div class="prog"><i style="width:${Math.round(done / N * 100)}%"></i></div><div class="panel"><div class="badges"><span class="bd lv">第 ${TS.i + 1} / ${N} 題組${DR ? '' : '（10 分）'}</span><span class="bd" id="tsT">${DR ? '🎯 單練・不限時' : '⏱ 剩 ' + mmss(TS.end - Date.now())}</span><span class="bd" id="tsdone">已完成 ${done} / ${N}</span>${G0.flag ? '<span class="bd" style="background:var(--ngbg)">🚩 已標記</span>' : ''}</div>
   <h2 style="margin:6px 0">${G0.t}</h2>${G0.items.map(tsRender).join('')}
   <div class="tstools"><button class="btn ghost" onclick="tsTool('calc')">🧮 計算機</button><button class="btn ghost" onclick="tsTool('draw')">🖍 小畫家</button><button class="btn ghost" onclick="tsFlag()">${G0.flag ? '取消標記' : '🚩 標記這題組'}</button></div><div id="tstool">${tsToolHtml(G0)}</div>
   <div class="row"><button class="btn" onclick="tsGo(-1)" ${TS.i ? '' : 'disabled'}>◀ 上一題組</button><button class="btn pri" onclick="tsGo(1)">${TS.i === N - 1 ? (DR ? '看結果 ✔' : '交卷 ✔') : '下一題組 ▶'}</button></div>
@@ -635,7 +635,7 @@ async function texSubmit() {
     $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">✅ 已交卷</h1><div class="stat"><div><b style="color:${j.score >= 60 ? 'var(--ok)' : 'var(--ng)'}">${j.score}</b><small>分</small></div><div><b>${j.right}/${j.n}</b><small>答對題數</small></div></div>
     ${j.board ? texBoardHtml(j.board.top, TX.name, j.board) + `<div class="row"><button class="btn yel" onclick="plShare(${plE(JSON.stringify(`我在「${TX.title}」拿到 ${j.score} 分（第 ${j.board.rank} 名），你來挑戰！`))},'${txBase()}?ex=${TX.id}',this)">📤 分享成績、挑戰同學</button><button class="btn" onclick="texTake('${TX.id}')">🔁 再挑戰一次</button></div>` : `<p>${plE(TX.name)}，成績已送給老師。${j.ans ? '' : '老師設定交卷後不公布答案。'}</p>`}
     ${j.ans && wrong.length ? `<h2>答錯或未答（${wrong.length} 題）</h2>${wrong.map(q => `<details class="rv"><summary>${q.multi ? '【複選】' : ''}${plE(q.q)}</summary><p>你的答案：${TX.ans[q.id] ? TX.ans[q.id].split('').map(n => '①②③④'[n - 1]).join('') : '未答'}｜正確答案：<b>${String(j.ans[q.id] || '').split('').map(n => '①②③④'[n - 1]).join('')}</b></p><ol style="padding-left:20px">${q.o.map(o => `<li>${plE(o)}</li>`).join('')}</ol></details>`).join('')}` : ''}
-    <div class="panel" style="background:#14213d;color:#fff;margin-top:12px"><b>想考前多練幾題？</b><p style="margin:6px 0">陪考小家教：官方題庫 1,350 題、錯題本、模擬考，免費、免註冊。</p><button class="btn yel" onclick="history.replaceState(null,'',location.pathname);bankHome()">📚 開始練官方題庫</button></div></div>`;
+    <div class="panel" style="background:var(--solid);color:#fff;margin-top:12px"><b>想考前多練幾題？</b><p style="margin:6px 0">陪考小家教：官方題庫 1,350 題、錯題本、模擬考，免費、免註冊。</p><button class="btn yel" onclick="history.replaceState(null,'',location.pathname);bankHome()">📚 開始練官方題庫</button></div></div>`;
     TX = null; window.scrollTo(0, 0);
   } catch (e) { alert(String(e.message || e) + '\n請確認網路後再按一次「交卷」。'); texShow(); }
 }
@@ -644,7 +644,7 @@ const plMmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 function texBoardHtml(top, me, b) {
   const medal = i => ['🥇', '🥈', '🥉'][i] || (i + 1);
   return `${b && b.rank ? `<div class="enote" style="font-size:17px">🏆 你目前是第 <b>${b.rank}</b> 名（共 ${b.players} 人）${b.best != null ? `，最好成績 ${b.best} 分` : ''}</div>` : ''}
-  <table class="txt"><tr><th>名次</th><th>暱稱</th><th>分數</th><th>用時</th></tr>${(top || []).map((x, i) => `<tr${x.name === me ? ' style="background:#fff6d6;font-weight:700"' : ''}><td>${medal(i)}</td><td>${plE(x.name)}</td><td>${x.score}</td><td>${x.sec ? plMmss(x.sec) : '—'}</td></tr>`).join('') || '<tr><td colspan="4">還沒有人交卷，搶第一個！</td></tr>'}</table>`;
+  <table class="txt"><tr><th>名次</th><th>暱稱</th><th>分數</th><th>用時</th></tr>${(top || []).map((x, i) => `<tr${x.name === me ? ' style="background:var(--hi2);font-weight:700"' : ''}><td>${medal(i)}</td><td>${plE(x.name)}</td><td>${x.score}</td><td>${x.sec ? plMmss(x.sec) : '—'}</td></tr>`).join('') || '<tr><td colspan="4">還沒有人交卷，搶第一個！</td></tr>'}</table>`;
 }
 async function texBoard(id) {
   $('#app').innerHTML = '<div class="panel"><p>🏆 排行榜讀取中…</p></div>';

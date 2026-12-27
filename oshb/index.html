@@ -16,17 +16,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
-:root{--ink:#14213d;--ink2:#3d4a66;--mute:#6b7690;--line:#e3e6ee;--bg:#f6f4ee;--card:#fff;--hi:#f2b705;--hi2:#fff4cc;--ok:#1f8a4c;--okbg:#e6f5ec;--ng:#c0392b;--ngbg:#fdecea;--blue:#2459c7;--bluebg:#eaf0fc;--solid:#14213d}
+:root{--ink:#14213d;--ink2:#3d4a66;--mute:#6b7690;--line:#e3e6ee;--bg:#f6f4ee;--card:#fff;--hi:#f2b705;--hi2:#fff4cc;--ok:#1f8a4c;--okbg:#e6f5ec;--ng:#c0392b;--ngbg:#fdecea;--blue:#2459c7;--bluebg:#eaf0fc;--solid:#14213d;--onhi:#14213d;--sub:#f5f7fa;--warnfg:#8a5a00}
 /* 深色模式。三態：沒有 data-theme＝跟隨系統、light＝強制淺色、dark＝強制深色。學員回報夜間刷題眼睛疲勞。 */
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e7eaf2;--ink2:#c3cad9;--mute:#98a1b5;--line:#343a46;--bg:#15171c;--card:#1e2128;--hi:#f5c22c;--hi2:#3b3115;--ok:#4cc27c;--okbg:#16301f;--ng:#ff7f7a;--ngbg:#3b1e1c;--blue:#7fa8ff;--bluebg:#1b2440;--solid:#2c3446}}
-:root[data-theme="dark"]{--ink:#e7eaf2;--ink2:#c3cad9;--mute:#98a1b5;--line:#343a46;--bg:#15171c;--card:#1e2128;--hi:#f5c22c;--hi2:#3b3115;--ok:#4cc27c;--okbg:#16301f;--ng:#ff7f7a;--ngbg:#3b1e1c;--blue:#7fa8ff;--bluebg:#1b2440;--solid:#2c3446}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e7eaf2;--ink2:#c3cad9;--mute:#98a1b5;--line:#343a46;--bg:#15171c;--card:#1e2128;--hi:#f5c22c;--hi2:#3b3115;--ok:#4cc27c;--okbg:#16301f;--ng:#ff7f7a;--ngbg:#3b1e1c;--blue:#7fa8ff;--bluebg:#1b2440;--solid:#2c3446;--onhi:#15171c;--sub:#262a33;--warnfg:#ffcf7a}}
+:root[data-theme="dark"]{--ink:#e7eaf2;--ink2:#c3cad9;--mute:#98a1b5;--line:#343a46;--bg:#15171c;--card:#1e2128;--hi:#f5c22c;--hi2:#3b3115;--ok:#4cc27c;--okbg:#16301f;--ng:#ff7f7a;--ngbg:#3b1e1c;--blue:#7fa8ff;--bluebg:#1b2440;--solid:#2c3446;--onhi:#15171c;--sub:#262a33;--warnfg:#ffcf7a}
 /* 線條圖解在深色底會糊掉，維持白紙底 */
 :root[data-theme="dark"] svg[aria-label="圖解"],:root[data-theme="dark"] .fig{background:#f4f6fb;border-radius:10px}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) svg[aria-label="圖解"],:root:not([data-theme="light"]) .fig{background:#f4f6fb;border-radius:10px}}
 /* 行內硬寫白底的區塊（導覽教學、浮卡等）在深色下維持白底亮字島，
    不要只把背景壓深而讓原本的深色字變成白底白字——寧可亮一塊，也不要讀不到。 */
-:root[data-theme="dark"] [style*="background:#fff"],:root[data-theme="dark"] [style*="background:#fafbfd"],:root[data-theme="dark"] [style*="background:#eef0f5"]{color:#14213d}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) [style*="background:#fff"],:root:not([data-theme="light"]) [style*="background:#fafbfd"],:root:not([data-theme="light"]) [style*="background:#eef0f5"]{color:#14213d}}
+:root[data-theme="dark"] [style*="background:#fff"],:root[data-theme="dark"] [style*="background:var(--sub)"],:root[data-theme="dark"] [style*="background:var(--sub)"]{color:var(--ink)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) [style*="background:var(--card)"],:root:not([data-theme="light"]) [style*="background:var(--sub)"],:root:not([data-theme="light"]) [style*="background:var(--sub)"]{color:var(--ink)}}
 :root[data-theme="dark"] img{filter:brightness(.93)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) img{filter:brightness(.93)}}
 *{box-sizing:border-box}
@@ -73,8 +73,8 @@ h2{font-size:19px;margin:0 0 10px}
 .opt.sel{border-color:var(--ink);background:#fff8d6}.opt.sel .k{background:var(--solid);color:#fff}
 .opt:focus{outline:none}.opt:focus-visible{outline:2px solid var(--ink)}
 .opt .k{flex:none;width:30px;height:30px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-weight:900}
-.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.ok .k{background:var(--ok);color:#fff}
-.opt.ng{border-color:var(--ng);background:var(--ngbg)}.opt.ng .k{background:var(--ng);color:#fff}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.ok .k{background:var(--ok);color:var(--onhi)}
+.opt.ng{border-color:var(--ng);background:var(--ngbg)}.opt.ng .k{background:var(--ng);color:var(--onhi)}
 .opt:disabled{cursor:default}
 .dvopts{display:grid;gap:8px}.dvopt{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);cursor:pointer}
 .dvst{font-size:18px;font-weight:900;margin:8px 0}.dvans{min-height:24px;color:var(--mute);margin:8px 0}.dvbox .opt{cursor:default}
@@ -101,12 +101,12 @@ h2{font-size:19px;margin:0 0 10px}
 .kv{display:grid;grid-template-columns:92px 1fr;gap:4px 10px;font-size:15px}
 .kv dt{color:var(--mute)}.kv dd{margin:0}
 ol.steps{margin:0;padding-left:22px}ol.steps li{margin:3px 0;font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:15px}
-.warn{background:var(--hi2);color:#8a5a00;padding:1px 6px;border-radius:4px;font-weight:700}
+.warn{background:var(--hi2);color:var(--warnfg);padding:1px 6px;border-radius:4px;font-weight:700}
 .card30{background:var(--hi2);border:2px dashed #e0b400;border-radius:12px;padding:14px 16px}
 .card30 h4{margin:0 0 6px}
 table.ut{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}
 table.ut td{border-bottom:1px solid #f0d980;padding:4px 6px}
-.prog{height:8px;background:#e8e4d8;border-radius:4px;overflow:hidden;margin-bottom:14px}.prog i{display:block;height:100%;background:var(--hi)}
+.prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:14px}.prog i{display:block;height:100%;background:var(--hi)}
 .stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
 .stat div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
 .stat b{font-size:28px;font-weight:900;display:block}
@@ -144,7 +144,7 @@ main{padding-bottom:250px}
 
 /* v6 考試用計算機 */
 .tutor.cxon img{opacity:.3;pointer-events:none}
-.cxbox{margin-top:14px;border:2px solid var(--ink);border-radius:12px;background:#f3f5fa}
+.cxbox{margin-top:14px;border:2px solid var(--ink);border-radius:12px;background:var(--sub)}
 .cxbox summary{cursor:pointer;font-weight:700;padding:10px 14px;list-style:none}
 .cxbox summary::-webkit-details-marker{display:none}
 .cxbox summary small{color:var(--mute);font-weight:500}
@@ -153,7 +153,7 @@ main{padding-bottom:250px}
 .cxin{width:100%;box-sizing:border-box;font-family:"JetBrains Mono",monospace;font-size:18px;padding:10px;border:2px solid var(--line);border-radius:8px;background:var(--card);text-align:right}
 .cxout{font-family:"JetBrains Mono",monospace;font-size:22px;font-weight:700;text-align:right;padding:6px 4px;color:var(--ink);overflow-x:auto;white-space:nowrap}
 .cxkeys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.cxk{font:inherit;font-weight:700;font-size:16px;min-height:44px;border:1px solid #c9cfdc;border-radius:8px;background:#e6e9f1;color:var(--ink);cursor:pointer}
+.cxk{font:inherit;font-weight:700;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--sub);color:var(--ink);cursor:pointer}
 .cxk.cxn{background:var(--card)}
 .cxk.cxs{background:var(--solid);color:#fff;border-color:var(--ink)}
 .cxk:active{transform:translateY(1px)}
@@ -167,7 +167,7 @@ main{padding-bottom:250px}
 .figover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px;background:rgba(255,255,255,.55)}
 .figover p{margin:6px 0 10px;font-size:14px;max-width:420px}
 .enote{background:var(--hi2);border-radius:10px;padding:8px 12px;font-size:14px}
-.uprice{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#fff8e1;border:2px solid #f0c040;border-radius:12px;padding:10px 14px;margin:4px 0 0}.uprice .up1 b{font-size:30px;line-height:1;color:var(--ink)}.uprice .up1 span{font-size:14px;margin-left:4px;font-weight:700}.uprice .up2{font-size:13px;color:var(--mute);line-height:1.4}.ulist{margin:4px 0 6px;padding-left:20px}.ulist li{margin:2px 0}.ugohint{color:var(--ng);font-size:13px;font-weight:700}
+.uprice{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--hi2);border:2px solid #f0c040;border-radius:12px;padding:10px 14px;margin:4px 0 0}.uprice .up1 b{font-size:30px;line-height:1;color:var(--ink)}.uprice .up1 span{font-size:14px;margin-left:4px;font-weight:700}.uprice .up2{font-size:13px;color:var(--mute);line-height:1.4}.ulist{margin:4px 0 6px;padding-left:20px}.ulist li{margin:2px 0}.ugohint{color:var(--ng);font-size:13px;font-weight:700}
 .uagree{margin-top:12px;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;font-size:14px;background:#fffbea}.uagree label{display:block;margin:6px 0}.uagmsg{color:var(--ng);font-size:13px;min-height:1em}
 .dim{opacity:.55}.uconf{margin-top:10px;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;font-size:14px;background:var(--card)}.uconf ul{margin:6px 0;padding-left:20px}
 .udisc{margin-top:14px;font-size:13px;color:var(--ink2);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}.udisc summary{cursor:pointer;font-weight:700;color:var(--ink)}.udisc ol{padding-left:20px;margin:8px 0}.udisc li{margin:4px 0}.udisc p{margin:6px 0 0;color:var(--mute)}
@@ -178,7 +178,7 @@ details.more{margin-top:10px;border:2px solid var(--line);border-radius:12px;pad
 details.more>summary{cursor:pointer;font-weight:700;padding:8px 0;color:var(--ink)}
 details.more[open]>summary{border-bottom:1px solid var(--line);margin-bottom:6px}
 .bd.pg{background:#ede4fb;color:#7a3cd6}.bd.pg.ok{background:var(--okbg);color:var(--ok)}
-.spon a.spu{background:#f5b700;color:var(--ink)}
+.spon a.spu{background:#f5b700;color:var(--onhi)}
 .bkrow{display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:10px 0}.bkrow small{display:block;color:var(--mute);font-size:13px}.bkbtns{display:flex;gap:6px;flex:none}.bkbtns .btn{padding:8px 10px;font-size:14px}
 .bkbar{height:6px;background:var(--line);border-radius:4px;margin-top:4px;overflow:hidden}.bkbar i{display:block;height:100%;background:var(--ok)}
 .bkres{border-radius:10px;padding:10px 12px;margin:10px 0;font-weight:700}.bkres.ok{background:var(--okbg)}.bkres.ng{background:var(--ngbg)}
@@ -198,9 +198,9 @@ html.wkon,html.wkon body{overflow:hidden}
 #wk .wkgrid td:last-child{min-width:84px}
 #wk .wkbox{display:inline-block;width:14px;height:14px;border:1px solid #888;margin-right:6px;vertical-align:-2px;font-size:11px;line-height:12px;text-align:center;background:var(--card)}
 #wk .wkopt{cursor:pointer;padding:2px 0}
-#wk .wkopt.ok{color:#1e7b34}
+#wk .wkopt.ok{color:var(--ok)}
 #wk .wkopt.ng{color:#b42318;text-decoration:line-through}
-#wk .wkok{color:#1e7b34}
+#wk .wkok{color:var(--ok)}
 #wk .wkng{color:#b42318}
 #wk .wkans{margin-top:4px;padding:4px 6px;background:#f7f7f7;border-left:3px solid #bbb}
 #wk .wkex{margin-top:4px;font-size:12px;color:var(--mute)}
@@ -259,16 +259,16 @@ html.wkon,html.wkon body{overflow:hidden}
 .wkm-insp{background:#e9ecef}.wkm-insp i:first-child{margin:0;height:12px;background:#3d4752}
 .wkm-sheet{background:repeating-linear-gradient(90deg,#fff 0 30px,#ddd 30px 31px),#fff}.wkm-sheet i{background:#cfcfcf;height:1px;margin:10px 0 0}
 .wkm-doc{background:#e6e6e6}.wkm-doc i{background:var(--card);margin:0 18px;height:16px}.wkm-doc i:first-child{margin-top:6px}
-.wktip{margin-top:14px;font-size:14px;background:#f5f7fa;border-radius:10px;padding:10px 12px;line-height:1.7}
+.wktip{margin-top:14px;font-size:14px;background:var(--sub);border-radius:10px;padding:10px 12px;line-height:1.7}
 .uflash{outline:3px solid #e11d48;outline-offset:4px;border-radius:10px;animation:uflash .6s 3}@keyframes uflash{50%{outline-color:transparent}}
-.ujump2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 14px}.ujb{font:inherit;font-size:14px;line-height:1.4;border:2px solid #14213d;background:var(--card);color:var(--ink);border-radius:14px;padding:12px 8px;cursor:pointer}.ujb b{font-size:16px}.ujb.ujsync{grid-column:1/-1;background:#eef4ff;border-color:#2459c7;color:var(--ink)}.ujb.ujshot{background:#1e7b34;border-color:#1e7b34;color:#fff}.ushotb{background:#1e7b34!important;border-color:#1e7b34!important;color:#fff!important;font-size:17px;padding:12px 18px}
+.ujump2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 14px}.ujb{font:inherit;font-size:14px;line-height:1.4;border:2px solid var(--solid);background:var(--card);color:var(--ink);border-radius:14px;padding:12px 8px;cursor:pointer}.ujb b{font-size:16px}.ujb.ujsync{grid-column:1/-1;background:var(--bluebg);border-color:#2459c7;color:var(--ink)}.ujb.ujshot{background:#1e7b34;border-color:#1e7b34;color:#fff}.ushotb{background:#1e7b34!important;border-color:#1e7b34!important;color:#fff!important;font-size:17px;padding:12px 18px}
 #wk .wkmtool{display:flex;gap:12px;align-items:center;padding:8px 12px;border-bottom:1px solid #ddd;font-size:13px;flex-wrap:wrap}
 #wk .wkms{margin-left:auto;border:1px solid var(--line);border-radius:14px;padding:2px 12px;color:var(--mute)}
 #wk .wkml{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 12px;border-bottom:1px solid #eee;color:var(--mute)}#wk .wkml b{grid-column:1;grid-row:1}#wk .wkml em{grid-column:2;grid-row:1}#wk .wkml span{grid-column:1/-1}
 #wk .wkml span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #wk .wkml small{grid-column:1/-1;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #wk .wkml em{font-style:normal;font-size:12px;color:var(--mute);grid-row:1}
-#wk .wkml.un b,#wk .wkml.un span{color:#111;font-weight:700}
+#wk .wkml.un b,#wk .wkml.un span{color:var(--ink);font-weight:700}
 #wk .wkmopen{border-bottom:1px solid #ddd;background:var(--card)}
 #wk .wkmh{padding:10px 14px;border-bottom:1px solid #eee}
 #wk .wkmb{padding:10px 14px;line-height:1.7}
@@ -295,18 +295,18 @@ html.wkon,html.wkon body{overflow:hidden}
 #wk .wkgt i.on.late{background:#e8a33d}
 #wk .wkgt i.on.ok{background:#4caf50}
 .stucards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:10px 0}
-.stucards div{background:#f5f7fa;border-radius:12px;padding:12px;text-align:center}
+.stucards div{background:var(--sub);border-radius:12px;padding:12px;text-align:center}
 .stucards b{display:block;font-size:28px}
 .stucards small{color:var(--mute)}
 .stubars{display:flex;gap:8px;align-items:flex-end;height:170px;padding:6px 0}
 .stub{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px}
-.stubb{width:100%;max-width:40px;background:#cfd8e6;border-radius:6px 6px 0 0;position:relative;overflow:hidden;min-height:2px}
-.stubb i{position:absolute;left:0;right:0;bottom:0;background:#14213d}
+.stubb{width:100%;max-width:40px;background:var(--line);border-radius:6px 6px 0 0;position:relative;overflow:hidden;min-height:2px}
+.stubb i{position:absolute;left:0;right:0;bottom:0;background:var(--solid)}
 .stub b{font-size:13px}.stub small{color:var(--mute);font-size:12px}
 .stuli{line-height:1.9;padding-left:20px}
 .stulock{position:relative}
 .stublur{filter:blur(5px);pointer-events:none;user-select:none}
-.stulockm{position:absolute;inset:30px 10px auto;background:var(--card);border:2px solid #14213d;border-radius:14px;padding:16px;text-align:center;box-shadow:0 8px 30px #0003}
+.stulockm{position:absolute;inset:30px 10px auto;background:var(--card);border:2px solid var(--solid);border-radius:14px;padding:16px;text-align:center;box-shadow:0 8px 30px #0003}
 .wkpick.lock{opacity:.8}
 .wkpick .wklk{font-size:12px;color:#b45309;font-weight:700}
 .wkm-mail{background:var(--card)}.wkm-mail i{height:10px;margin:5px 8px 0;background:#e9e9e9}.wkm-mail i:first-child{background:#2b5797;height:12px;margin:0}
@@ -338,7 +338,13 @@ body.exam .bkgrid[open] div{display:grid;grid-template-columns:repeat(10,1fr);ga
 .dvbox .opt.dvhit:active{transform:scale(.98)}
 .dvbox .opt.sel{outline:3px solid var(--hi,#7fd6a8);outline-offset:1px}
 
-</style>
+
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) a:not([class]){color:var(--blue)}}
+:root[data-theme="dark"] a:not([class]){color:var(--blue)}
+/* 表單元件：底色與文字色要一起給。只給文字色，沒設底的會變成近白字配瀏覽器預設白底；
+   只改底色，文字又會是預設黑。有自己底色的（行內樣式、class）specificity 較高不受影響。 */
+input,select,textarea{background:var(--card);color:var(--ink)}
+input::placeholder,textarea::placeholder{color:var(--mute)}</style>
 <script>
 // 在畫面繪製前套好主題，不然深色模式會先閃一下白底，夜裡特別刺眼
 (function(){try{var t=localStorage.getItem('oshb_theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
@@ -355,7 +361,7 @@ body.exam .bkgrid[open] div{display:grid;grid-template-columns:repeat(10,1fr);ga
 <script src="../plan.js?v=a78e04"></script>
 <script src="../tts.js?v=36cf86"></script>
 <script>window.PGT = window.PGT || function (k, d) { return d == null ? "" : d; };</script>
-<script src="plus.js?v=54eda7"></script>
+<script src="plus.js?v=44b788"></script>
 <script>
 // ===== 職安乙級陪考：題目產生器（純邏輯，無 DOM） =====
 const R = (a, b, s = 1) => a + s * Math.floor(Math.random() * (Math.floor((b - a) / s + 1e-9) + 1));
@@ -2032,7 +2038,7 @@ function bkPdf() {
   if (!isPro()) { gcEv('pdf-locked', '錯題PDF點到贊助'); return unlockView('錯題本匯出 PDF 是贊助會員功能：可以印出來通勤、午休時看。'); }
   bkLoad().then(() => {
     const st = bkStat(), L = bkAll().filter(q => st[q.id] && st[q.id][2] === 1), M = window.BANK116.meta;
-    const html = `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>職安乙級錯題本</title><style>body{font-family:'Noto Sans TC',sans-serif;margin:18mm;font-size:12pt;color:#111}h1{font-size:18pt;margin:0 0 4px}p.m{color:#555;margin:0 0 12px}.q{break-inside:avoid;border-bottom:1px solid #ccc;padding:8px 0}.q b{color:#14213d}.a{color:#1e7b34;font-weight:700}@media print{.np{display:none}}</style></head><body><h1>職安乙級學科・我的錯題本（${L.length} 題）</h1><p class="m">${new Date().toLocaleDateString('zh-TW')}・職安小家教・答案以技能檢定中心公告為準</p><button class="np" onclick="print()">🖨 列印／另存 PDF</button>${L.map((q, i) => `<div class="q"><b>${i + 1}. [${M.sec[q.sec] || q.sec}] ${q.id}</b><br>${bkEsc(q.q)}<br>${q.o.map((o, j) => `(${j + 1}) ${bkEsc(o)}`).join('　')}<br><span class="a">答案：${q.ans.split('').map(x => '(' + x + ')').join('')}</span></div>`).join('')}</body></html>`;
+    const html = `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>職安乙級錯題本</title><style>body{font-family:'Noto Sans TC',sans-serif;margin:18mm;font-size:12pt;color:var(--ink)}h1{font-size:18pt;margin:0 0 4px}p.m{color:var(--mute);margin:0 0 12px}.q{break-inside:avoid;border-bottom:1px solid #ccc;padding:8px 0}.q b{color:var(--ink)}.a{color:var(--ok);font-weight:700}@media print{.np{display:none}}</style></head><body><h1>職安乙級學科・我的錯題本（${L.length} 題）</h1><p class="m">${new Date().toLocaleDateString('zh-TW')}・職安小家教・答案以技能檢定中心公告為準</p><button class="np" onclick="print()">🖨 列印／另存 PDF</button>${L.map((q, i) => `<div class="q"><b>${i + 1}. [${M.sec[q.sec] || q.sec}] ${q.id}</b><br>${bkEsc(q.q)}<br>${q.o.map((o, j) => `(${j + 1}) ${bkEsc(o)}`).join('　')}<br><span class="a">答案：${q.ans.split('').map(x => '(' + x + ')').join('')}</span></div>`).join('')}</body></html>`;
     const w = window.open('', '_blank'); if (!w) { alert('瀏覽器擋住了新視窗，請允許彈出視窗後再試'); return; }
     w.document.write(html); w.document.close(); setTimeout(() => { try { w.print(); } catch (e) { } }, 600);
     gcEv('pdf-export', '錯題本匯出PDF');
@@ -2169,7 +2175,7 @@ function statusCard() {
   if (!window.BANK116 && !statusCard.ld) { statusCard.ld = 1; bkLoad().then(() => { const el = document.getElementById('mystat'); if (el) el.outerHTML = statusCard(); }).catch(() => { }); }
   const head = !ps ? '載入中…' : ps.done ? `🎯 預估學科 <b style="font-size:22px;color:${ps.score >= 60 ? '#1e9e54' : '#f2b705'}">${ps.score}</b> 分（及格 60）${(() => { const w = ps.secs.filter(x => x.d).sort((a, b) => a.acc - b.acc)[0]; return w ? `・最該補：<b>${w.name.replace('共同：', '')}</b>` : ''; })()}` : '🎯 先練 20 題官方題庫，就能看到<b>預估分數</b>與<b>弱點心智圖</b>';
   const chip = (ic, t, js, lock) => `<button class="chipb" onclick="${js}">${ic} ${t}${lock ? ' 🔒' : ''}</button>`;
-  return `<div class="panel" id="mystat" style="margin:6px 0 4px;padding:12px 14px;background:#14213d;color:#fff;border-color:#14213d"><div style="font-size:15px;line-height:1.6">${head}</div>
+  return `<div class="panel" id="mystat" style="margin:6px 0 4px;padding:12px 14px;background:var(--solid);color:#fff;border-color:var(--solid)"><div style="font-size:15px;line-height:1.6">${head}</div>
   <div class="chips">${chip('🧠', '弱點心智圖', "gcEv('home-mindmap','首頁心智圖');go('rec')", !pro)}${chip('📌', '今日該複習', 'srsStart()')}${chip('❌', '我的錯題', 'wrongHub()')}${chip('🃏', '口訣閃卡', 'fcHome()')}${chip('🖨', '錯題本 PDF', 'bkPdf()', !pro)}${chip('🚗', '行車用聽的', 'driveHome()')}${chip('💼', '認真工作', 'wkHome()')}${chip('🌙', '睡前故事', 'sleepHome()')}${chip('☁️', 'Google 同步', "go('rec')")}${(() => { const [ic, tx] = themeLabel(themeGet()); return chip(ic, tx, 'themeCycle()'); })()}${chip('📲', '加到主畫面', 'pwaInstall()')}${chip('⏰', '每天提醒我', 'remindIcs()')}${chip('❓', '使用導覽', 'window.PinganSync&&PinganSync.tour(1)')}</div></div>`;
 }
 /* 🏁 考前衝刺計畫：設定考試日期，每天自動排好今日進度（自動打勾、連續天數） */
@@ -2248,7 +2254,7 @@ function fcShow() {
   const m = x.m, lv = fcLv(), mast = Object.values(lv).filter(v => v >= FC_LEVEL).length, doing = Object.values(lv).filter(v => v > 0 && v < FC_LEVEL).length;
   $('#app').innerHTML = `<div class="prog"><i style="width:${Math.round(FC.i / FC.L.length * 100)}%"></i></div><p class="sub" style="margin:6px 0">🃏 口訣閃卡 ${FC.i + 1}/${FC.L.length}・已熟記 ${mast}/${MEMO.length} 張・點卡片翻面</p>
   <div id="fcc" class="panel" onclick="fcFlip()" style="min-height:260px;display:flex;flex-direction:column;justify-content:center;text-align:center;cursor:pointer;border:3px solid ${FC.flip ? '#1e9e54' : '#14213d'}">
-  ${FC.flip ? `<div style="font-size:30px;font-weight:900;color:#1e9e54">${m.a}</div><div style="font-size:14px;margin-top:10px">${m.ex}</div><div style="font-size:12px;color:var(--mut);margin-top:8px">${m.src}</div>` : `<div style="font-size:20px;font-weight:700;line-height:1.6">${m.q}</div><div style="font-size:13px;color:var(--mut);margin-top:12px">想一下答案，再點一下翻面</div>`}</div>
+  ${FC.flip ? `<div style="font-size:30px;font-weight:900;color:var(--ok)">${m.a}</div><div style="font-size:14px;margin-top:10px">${m.ex}</div><div style="font-size:12px;color:var(--mut);margin-top:8px">${m.src}</div>` : `<div style="font-size:20px;font-weight:700;line-height:1.6">${m.q}</div><div style="font-size:13px;color:var(--mut);margin-top:12px">想一下答案，再點一下翻面</div>`}</div>
   ${FC.flip ? `<p class="sub" style="margin:8px 0 2px">${(lv[x.m.k] || 0) >= FC_LEVEL ? `⭐ 這張已經熟記了（記住 ${lv[x.m.k]} 次），之後不會一直出現` : '按「記住了」就會加進已熟記'}</p>
   <div class="row"><button class="btn" style="flex:1;border-color:#c0392b" onclick="fcRate(0)">😵 還不熟</button><button class="btn pri" style="flex:1" onclick="fcRate(1)">😎 記住了</button></div>` : ''}
   <div class="row"><button class="btn ghost" onclick="go('home')">結束</button></div>`;
@@ -2401,7 +2407,7 @@ function feedback(q, i) {
   const keyH = `<div class="stage"><h3><span>重點</span>正確答案與關鍵${q.formula.expr !== '—' ? '公式' : '觀念'}</h3><p style="margin:0 0 6px">正確答案：<b>${c.text}</b></p>${q.formula.expr !== '—' ? `<div class="formula">${q.formula.expr}</div><p style="margin:6px 0 0">口訣：<b>${q.formula.mnemonic}</b></p>` : `<p style="margin:0">${q.formula.plain}</p>`}</div>${figHtml(q)}` + (typeof lawCards === 'function' && q.src ? lawCards(q.src) : '');
   if (o.correct) {
     h += keyH.replace('<span>重點</span>正確答案與關鍵', '<span>重點</span>你答對了，先記住這個');
-    h += `<div class="stage"><h3><span>延伸</span>其他選項的常見誤區</h3><p style="margin:0 0 4px">這些錯誤選項代表常見的錯法，考試時要避開：</p><ul>${q.opts.filter(x => !x.correct).map(x => `<li><b>${x.text}</b>：${x.type}。${x.why}</li>`).join('')}</ul><p style="margin:6px 0 0;color:#64748b">先別急著認定學會，變形題也做對才算真的掌握。</p></div>`;
+    h += `<div class="stage"><h3><span>延伸</span>其他選項的常見誤區</h3><p style="margin:0 0 4px">這些錯誤選項代表常見的錯法，考試時要避開：</p><ul>${q.opts.filter(x => !x.correct).map(x => `<li><b>${x.text}</b>：${x.type}。${x.why}</li>`).join('')}</ul><p style="margin:6px 0 0;color:var(--mute)">先別急著認定學會，變形題也做對才算真的掌握。</p></div>`;
   } else {
     h += `<div class="stage"><h3><span>階段一</span>錯誤診斷</h3><span class="etype">${o.type}</span><p style="margin:4px 0 0">你選了 <b>${o.text}</b>：${o.why}</p></div>` + keyH;
   }
@@ -2469,7 +2475,7 @@ function mkResumeCard() {
   const r = mkHave(); if (!r) return '';
   const done = r.m.list.filter(x => x.chosen != null).length, d = Math.round((Date.now() - r.ts) / 6e4);
   const ago = d < 1 ? '剛剛' : d < 60 ? d + ' 分鐘前' : d < 1440 ? Math.round(d / 60) + ' 小時前' : Math.round(d / 1440) + ' 天前';
-  return `<div class="panel" style="margin:0 0 14px;background:#fff8e1;border:2px solid #f0c040">
+  return `<div class="panel" style="margin:0 0 14px;background:var(--hi2);border:2px solid #f0c040">
   <b style="font-size:17px">📌 上次的模擬考沒寫完</b>
   <p style="margin:6px 0;font-size:15px">停在<b>第 ${r.m.i + 1} / ${r.m.list.length} 題</b>，已作答 ${done} 題（${ago}）。</p>
   <div class="row"><button class="btn pri" onclick="mkResume()">▶ 接著寫</button><button class="btn ghost" onclick="mkDrop()">丟掉，重新開始</button></div></div>`;
@@ -2616,13 +2622,13 @@ let curTool = 'sling';
 function toolsHtml() {
   const t = TOOLS[curTool];
   const fields = t.f.map(([id, lab, u, d, opts]) => opts
-    ? `<label style="display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--ink2)">${lab}<select id="${id}" onchange="calcRun()" style="font:inherit;padding:8px;border:2px solid var(--line);border-radius:8px;background:#fff">${opts.map(o => `<option value="${o[0]}"${o[0] === d ? ' selected' : ''}>${o[1]}</option>`).join('')}</select></label>`
+    ? `<label style="display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--ink2)">${lab}<select id="${id}" onchange="calcRun()" style="font:inherit;padding:8px;border:2px solid var(--line);border-radius:8px;background:var(--card)">${opts.map(o => `<option value="${o[0]}"${o[0] === d ? ' selected' : ''}>${o[1]}</option>`).join('')}</select></label>`
     : `<label style="display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--ink2)">${lab}${u ? `（${u}）` : ''}<input id="${id}" type="number" step="any" inputmode="decimal" value="${d}" oninput="calcRun()" style="font:inherit;padding:8px;border:2px solid var(--line);border-radius:8px"></label>`).join('');
   return `<div class="panel" id="tools"><h2>🧮 計算工具</h2><p style="margin:0 0 10px;color:var(--mute);font-size:14px">輸入現場或題目的數字，馬上算出結果。結果僅供學習與初步評估，正式判定請以法規及專業評估為準。</p>
-  <label style="display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--ink2);margin-bottom:12px">選擇工具<select onchange="curTool=this.value;$('#tools').outerHTML=toolsHtml();calcRun()" style="font:inherit;font-weight:700;padding:10px;border:2px solid var(--ink);border-radius:10px;background:#fff">${Object.entries(TOOLS).map(([k, v]) => `<option value="${k}"${k === curTool ? ' selected' : ''}>${v.name}</option>`).join('')}</select></label>
+  <label style="display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--ink2);margin-bottom:12px">選擇工具<select onchange="curTool=this.value;$('#tools').outerHTML=toolsHtml();calcRun()" style="font:inherit;font-weight:700;padding:10px;border:2px solid var(--ink);border-radius:10px;background:var(--card)">${Object.entries(TOOLS).map(([k, v]) => `<option value="${k}"${k === curTool ? ' selected' : ''}>${v.name}</option>`).join('')}</select></label>
   <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px">${fields}</div>
   <div id="calcOut" class="card30" style="margin-top:12px;line-height:1.8"></div>
-  <h2 style="margin-top:20px">📎 官方資料</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px">${LINKS.map(l => `<a href="${l[1]}" target="_blank" rel="noopener" style="display:block;text-decoration:none;color:var(--ink);background:#fafbfd;border:1px solid var(--line);border-radius:10px;padding:10px 12px"><b>${l[0]}</b><br><small style="color:var(--mute)">${l[2]}</small></a>`).join('')}</div></div>`;
+  <h2 style="margin-top:20px">📎 官方資料</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px">${LINKS.map(l => `<a href="${l[1]}" target="_blank" rel="noopener" style="display:block;text-decoration:none;color:var(--ink);background:var(--sub);border:1px solid var(--line);border-radius:10px;padding:10px 12px"><b>${l[0]}</b><br><small style="color:var(--mute)">${l[2]}</small></a>`).join('')}</div></div>`;
 }
 function calcRun() { const o = document.getElementById('calcOut'); if (!o) return; try { o.innerHTML = TOOLS[curTool].run(); } catch (e) { o.innerHTML = '請確認輸入的數字。'; } }
 function toolsView() { mock = null; drill = null; setNav('tools'); $('#app').innerHTML = `<h1>計算工具</h1><p class="sub">練習題算完想驗證，或現場想快速估算，都可以用這裡。</p>` + toolsHtml() + sponsor() + foot(); calcRun(); window.scrollTo(0, 0); say('present', '選一個工具、輸入數字就會即時算出來。下面有勞動部和法規的官方連結，要查條文可以直接點。'); }
@@ -2694,12 +2700,12 @@ function uWent(e) {
   const c = $('#umemo');
   if (c && !c.checked) { if (e) e.preventDefault(); $('#umemomsg').textContent = '↑ 請先勾選「我知道了」，再前往贊助。'; const b = c.closest('div'); b.scrollIntoView({ block: 'center', behavior: 'smooth' }); b.classList.add('uflash'); setTimeout(() => b.classList.remove('uflash'), 1800); gcEv('sponsor-memo-need', '前往贊助前未勾選截圖提醒'); return false; }
   uagSave('sponsor'); gcEv('sponsor-go', '確認前往贊助');
-  setTimeout(() => { $('#ugo2').innerHTML = `<div style="margin-top:10px;background:#f4fbf7;border:2px solid var(--ok);border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.6">✅ 已開啟 Portaly 贊助頁。<br>付款完成後：到 Email 打開 Portaly 的<b>感謝信</b>，<b>截圖</b>，再回到這一頁上傳開通。（付款後的「謝謝你」頁面沒有金額和編號，截那頁無法開通）<br>⚠️ <b>我們不會另外寄解鎖信給你</b>，系統也不會自動開通——一定要你自己回到這一頁上傳截圖。<br>💡 支持編號是<b>解鎖過一次之後</b>換手機、平板時用的，第一次開通請用截圖。<div class="row" style="margin-top:8px"><button class="btn pri" onclick="ujumpTo('ushotbox')">📷 我付好了，上傳截圖</button><button class="btn ghost" onclick="ujumpTo('ucode')">🔢 輸入支持編號</button></div></div>`; }, 0);
+  setTimeout(() => { $('#ugo2').innerHTML = `<div style="margin-top:10px;background:var(--okbg);border:2px solid var(--ok);border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.6">✅ 已開啟 Portaly 贊助頁。<br>付款完成後：到 Email 打開 Portaly 的<b>感謝信</b>，<b>截圖</b>，再回到這一頁上傳開通。（付款後的「謝謝你」頁面沒有金額和編號，截那頁無法開通）<br>⚠️ <b>我們不會另外寄解鎖信給你</b>，系統也不會自動開通——一定要你自己回到這一頁上傳截圖。<br>💡 支持編號是<b>解鎖過一次之後</b>換手機、平板時用的，第一次開通請用截圖。<div class="row" style="margin-top:8px"><button class="btn pri" onclick="ujumpTo('ushotbox')">📷 我付好了，上傳截圖</button><button class="btn ghost" onclick="ujumpTo('ucode')">🔢 輸入支持編號</button></div></div>`; }, 0);
   return true;
 }
 function sponsorGo() {
   if (!uagOk()) return uagNeed();
-  $('#ugo2').innerHTML = `<div class="uconf"><b>再確認一次</b>${PGT('tab', '<div id="utab" style="margin:8px 0;background:#fdecea;border:2px solid #b42318;border-radius:10px;padding:8px 12px;font-size:16px;line-height:1.6;color:#7a1c12">⚠️ <b>到 Portaly 後，請先點「單筆贊助」再付款。</b><br>付款頁一打開是「每月定額贊助」，沒有改的話，<b>每個月都會自動扣款</b>。</div>')}<ul><li>贊助為自願支持，用於作者持續新增功能與考題，款項由 Portaly 代收，${PGT('uconf', '依方案開通：<b>單項 100 元／月</b>（3 個月 249）、<b>全包 300 元／月</b>（3 個月 749、1 年 2,990），到期前再付一次就往後延')}。</li><li>付款並通過驗證後立即解鎖，之後不適用 7 日內無條件退款；<b>重複付款或無法解鎖</b>仍可透過 Portaly 創作者頁面聯繫作者退款。</li><li>題目與解析僅供練習，不保證考試結果；本網頁與勞動部、技能檢定中心無關。</li></ul><div style="margin:8px 0;background:#fff3cd;border:2px solid #f2b705;border-radius:10px;padding:8px 12px;font-size:15px;line-height:1.6">📌 <b>付款完成後，一定要做這一步才會開通：</b><ol style="margin:4px 0;padding-left:22px"><li>打開 Portaly 寄到你 Email 的<b>感謝信</b>（信裡有<b>金額</b>和<b>支持編號</b>；沒看到請找垃圾郵件匣）</li><li><b>截圖這封信</b>，或<b>記下支持編號</b></li><li>回到<b>這一頁</b>：② 上傳截圖，或 ③ 輸入支持編號</li></ol>⚠️ 付款後出現的「謝謝你，工安夥伴！」那一頁<b>沒有編號</b>，截那頁沒辦法開通。只付款、沒回來這頁，<b>不會自動開通</b>。<label style="display:flex;gap:8px;align-items:flex-start;margin-top:8px;cursor:pointer;font-weight:700"><input type="checkbox" id="umemo" style="width:22px;height:22px;flex:none;margin-top:2px" onchange="$('#ugoGo').classList.toggle('dim',!this.checked);$('#umemomsg').textContent=''"> 我知道了：付款時選「${PGT('tabw', '單筆贊助')}」；付款後要到 Email 找感謝信（截圖或記下支持編號），再回到這一頁開通</label><div id="umemomsg" style="color:#b42318;font-size:14px;font-weight:700" aria-live="polite"></div></div><div class="row" style="margin-top:6px"><a class="btn pri dim" id="ugoGo" href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored" onclick="return uWent(event)">前往贊助</a><button class="btn ghost" onclick="$('#ugo2').innerHTML=''">取消</button></div></div>`;
+  $('#ugo2').innerHTML = `<div class="uconf"><b>再確認一次</b>${PGT('tab', '<div id="utab" style="margin:8px 0;background:var(--ngbg);border:2px solid #b42318;border-radius:10px;padding:8px 12px;font-size:16px;line-height:1.6;color:#7a1c12">⚠️ <b>到 Portaly 後，請先點「單筆贊助」再付款。</b><br>付款頁一打開是「每月定額贊助」，沒有改的話，<b>每個月都會自動扣款</b>。</div>')}<ul><li>贊助為自願支持，用於作者持續新增功能與考題，款項由 Portaly 代收，${PGT('uconf', '依方案開通：<b>單項 100 元／月</b>（3 個月 249）、<b>全包 300 元／月</b>（3 個月 749、1 年 2,990），到期前再付一次就往後延')}。</li><li>付款並通過驗證後立即解鎖，之後不適用 7 日內無條件退款；<b>重複付款或無法解鎖</b>仍可透過 Portaly 創作者頁面聯繫作者退款。</li><li>題目與解析僅供練習，不保證考試結果；本網頁與勞動部、技能檢定中心無關。</li></ul><div style="margin:8px 0;background:var(--hi2);border:2px solid #f2b705;border-radius:10px;padding:8px 12px;font-size:15px;line-height:1.6">📌 <b>付款完成後，一定要做這一步才會開通：</b><ol style="margin:4px 0;padding-left:22px"><li>打開 Portaly 寄到你 Email 的<b>感謝信</b>（信裡有<b>金額</b>和<b>支持編號</b>；沒看到請找垃圾郵件匣）</li><li><b>截圖這封信</b>，或<b>記下支持編號</b></li><li>回到<b>這一頁</b>：② 上傳截圖，或 ③ 輸入支持編號</li></ol>⚠️ 付款後出現的「謝謝你，工安夥伴！」那一頁<b>沒有編號</b>，截那頁沒辦法開通。只付款、沒回來這頁，<b>不會自動開通</b>。<label style="display:flex;gap:8px;align-items:flex-start;margin-top:8px;cursor:pointer;font-weight:700"><input type="checkbox" id="umemo" style="width:22px;height:22px;flex:none;margin-top:2px" onchange="$('#ugoGo').classList.toggle('dim',!this.checked);$('#umemomsg').textContent=''"> 我知道了：付款時選「${PGT('tabw', '單筆贊助')}」；付款後要到 Email 找感謝信（截圖或記下支持編號），再回到這一頁開通</label><div id="umemomsg" style="color:#b42318;font-size:14px;font-weight:700" aria-live="polite"></div></div><div class="row" style="margin-top:6px"><a class="btn pri dim" id="ugoGo" href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored" onclick="return uWent(event)">前往贊助</a><button class="btn ghost" onclick="$('#ugo2').innerHTML=''">取消</button></div></div>`;
   return false;
 }
 function unlockView(why) {
@@ -2707,7 +2713,7 @@ function unlockView(why) {
   const nFig = new Set(MEMO.map(m => m.fig)).size;
   const fdr = !(window.PinganPlan && PinganPlan.on()); // 12/25 前：創始會員（18 個小家教全開）；之後換成方案制，考試清單由方案表列出
   const row = (k, v, n) => `<div style="display:flex;gap:10px;align-items:baseline;margin:6px 0"><b style="flex:none;background:${n ? '#14213d' : '#e6ebf3'};color:${n ? '#f2b705' : '#14213d'};border-radius:6px;padding:1px 8px;font-size:14px">${k}</b><span>${v}</span></div>`;
-  const all18 = `<div id="uall" style="margin:10px 0 0;padding:10px 14px;border-radius:12px;border:2px solid #14213d;background:#fff;color:#14213d;font-size:15px;line-height:1.55"><b style="font-size:17px">贊助一次，這 18 個小家教全部包含</b>
+  const all18 = `<div id="uall" style="margin:10px 0 0;padding:10px 14px;border-radius:12px;border:2px solid var(--solid);background:var(--card);color:var(--ink);font-size:15px;line-height:1.55"><b style="font-size:17px">贊助一次，這 18 個小家教全部包含</b>
   <p style="margin:8px 0 0;font-weight:700">🆕 新增 11 種考試</p>${row('營造', '營造業工地主任、建築工程管理（甲乙）、營造工程管理（甲乙）、室內裝修工程管理乙級', 1)}${row('消防', '消防設備士、消防設備師、防火管理人', 1)}${row('品管', '公共工程品管人員（土木、機電）', 1)}${row('稽核', 'ISO 45001、ISO 14001 稽核員', 1)}
   <p style="margin:10px 0 0;font-weight:700">原有 7 個</p>${row('職安', '職安乙級、甲安・甲衛、工安／職衛技師、作業環境監測乙級')}${row('其他', '就業服務乙級、空水廢毒、淨零碳規劃管理師')}</div>`;
   $('#app').innerHTML = `<div class="panel unlock"><h1 style="margin:0 0 6px">${fdr ? '👑 創始會員：18 個小家教一次全開' : '🔓 解鎖圖解解析與行車模式・不限次數'}</h1>${why ? `<p class="enote" style="margin-top:0">${why}</p>` : ''}
@@ -2718,7 +2724,7 @@ function unlockView(why) {
   ${UAGREE}
   <div class="row" style="align-items:center"><button class="btn pri dim" id="ugo" onclick="sponsorGo()">${PGT('ugo', '🔓 選好方案，前往付款')}</button><small id="ugohint" class="ugohint">↑ 請先勾選上方兩項確認</small></div><div id="ugo2"></div>
   ${window.PinganSync ? PinganSync.card() : ''}
-  <p style="margin:10px 0 0;padding:9px 12px;background:#fff8e1;border:2px solid #f0c040;border-radius:10px;font-size:15px">❓ <b>不知道怎麼操作？</b>看 <a href="../unlock.html"><b>贊助後怎麼開通（圖文說明）</b></a>：感謝信在哪、截圖要拍什麼、換手機怎麼辦。</p><div class="panel" id="ushotbox" style="margin:12px 0 0;background:#f4fbf7;border:2px solid var(--ok)"><b style="font-size:18px">② 已贊助？上傳贊助成功截圖，立即解鎖</b>${PGT('pick')}
+  <p style="margin:10px 0 0;padding:9px 12px;background:var(--hi2);border:2px solid #f0c040;border-radius:10px;font-size:15px">❓ <b>不知道怎麼操作？</b>看 <a href="../unlock.html"><b>贊助後怎麼開通（圖文說明）</b></a>：感謝信在哪、截圖要拍什麼、換手機怎麼辦。</p><div class="panel" id="ushotbox" style="margin:12px 0 0;background:var(--okbg);border:2px solid var(--ok)"><b style="font-size:18px">② 已贊助？上傳贊助成功截圖，立即解鎖</b>${PGT('pick')}
   <p style="font-size:13px;margin:4px 0">${PGT('up2', '在 Portaly 付款（單項 100、全包 300 元起）')}後，截下 Portaly 寄到 Email 的<b>感謝信</b>（要看得到金額和「支持編號」）、或<b>綠界電子發票</b>頁面上傳，AI 會檢查平台、金額與日期（14 天內），通過就馬上解鎖。截圖只用來判斷，<b>不會儲存</b>；付款後的「謝謝你」頁面沒有金額和編號，請用感謝信；姓名可先塗掉，但請保留<b>金額</b>與<b>贊助編號</b>。同一張截圖或同一筆贊助最多可解鎖 3 次。</p>
   <div class="row" style="margin-top:6px;align-items:center"><button class="btn pri ushotb" type="button" onclick="ushotPick()">📷 選擇贊助成功截圖上傳</button><small id="ushothint" class="ugohint">↑ 請先勾選上方兩項確認</small></div><input type="file" id="ushot" accept="image/*" disabled onchange="unlockShot(this)" style="display:none"><div id="ushotmsg" style="font-size:14px;margin-top:6px"></div></div>
   <p style="font-size:16px;margin:14px 0 4px"><b>③ 或輸入贊助碼／支持編號（擇一即可）</b><br><small style="font-size:13px">贊助碼：作者給你的 PE-XXXX-XXXX；支持編號：Portaly 感謝信上的那串英數字。</small></p>
@@ -2741,7 +2747,7 @@ function syncAfterShot(j) {
   // 截圖解鎖成功：用讀到的贊助編號自動開啟跨裝置同步
   if (!j || !j.member || !window.PinganSync) return '';
   PinganSync.login(j.member).catch(() => { });
-  return `<div style="margin-top:8px;padding:10px;border-radius:10px;background:#eef4ff;border:1px solid #2459c7;font-size:14px">☁️ <b>已開啟跨裝置同步</b>：在手機、平板、電腦的解鎖頁輸入你的贊助編號 <b style="font-family:monospace">${String(j.member).replace(/[<>&]/g, '')}</b>，就會自動解鎖並同步學習紀錄（最多 5 台）。</div>`;
+  return `<div style="margin-top:8px;padding:10px;border-radius:10px;background:var(--bluebg);border:1px solid #2459c7;font-size:14px">☁️ <b>已開啟跨裝置同步</b>：在手機、平板、電腦的解鎖頁輸入你的贊助編號 <b style="font-family:monospace">${String(j.member).replace(/[<>&]/g, '')}</b>，就會自動解鎖並同步學習紀錄（最多 5 台）。</div>`;
 }
 async function unlockShot(inp) {
   const f = inp.files && inp.files[0], m = $('#ushotmsg'); if (!f) return;
@@ -2776,7 +2782,7 @@ async function unlockTry() {
     gcEv('unlock-id', '輸入支持編號'); m.textContent = '查詢支持編號中…';
     const r = await PinganSync.login(($('#ucode').value || '').trim());
     if (!r.ok) { m.innerHTML = '<span style="color:#c0392b">' + String(r.why || '查不到這個支持編號').replace(/[<>&]/g, '') + '。請確認是 Portaly 感謝信上的「支持編號」，或改上傳贊助截圖。</span>'; return; }
-    m.innerHTML = '<span style="color:#1e7b34">✅ 已解鎖' + (localStorage.getItem('sync_g') ? '並綁定 Google 帳號' : '') + '，頁面即將重新整理…</span>'; setTimeout(() => location.reload(), 1200); return;
+    m.innerHTML = '<span style="color:var(--ok)">✅ 已解鎖' + (localStorage.getItem('sync_g') ? '並綁定 Google 帳號' : '') + '，頁面即將重新整理…</span>'; setTimeout(() => location.reload(), 1200); return;
   }
   if (!uagOk()) return uagNeed();
   try {
@@ -2978,12 +2984,12 @@ function dvItems(set) {
 function dvUi(st) { const e = $('#dvst'); if (e) e.textContent = st; }
 
 /* ===== ✍️ 術科問答 AI 批改（oshb/qa.js 延遲載入） ===== */
-function qaHome() { if (typeof dvStop === 'function') { dvStop(); DV = null; } mock = null; drill = null; if (typeof qaList === 'function') return qaList(); $('#app').innerHTML = '<div class="panel">載入中…</div>'; const sc = document.createElement('script'); sc.src = 'qa.js?v=1'; sc.onload = () => qaList(); sc.onerror = () => { $('#app').innerHTML = '<div class="panel">題目載入失敗，請檢查網路後再試一次。</div>'; }; document.head.appendChild(sc); }
+function qaHome() { if (typeof dvStop === 'function') { dvStop(); DV = null; } mock = null; drill = null; if (typeof qaList === 'function') return qaList(); $('#app').innerHTML = '<div class="panel">載入中…</div>'; const sc = document.createElement('script'); sc.src = 'qa.js?v=45c71e'; sc.onload = () => qaList(); sc.onerror = () => { $('#app').innerHTML = '<div class="panel">題目載入失敗，請檢查網路後再試一次。</div>'; }; document.head.appendChild(sc); }
 /* ===== 🌙 睡前法規小故事（oshb/stories.js 延遲載入；前 SL_FREE 篇免費） ===== */
 const SL_FREE = 3; let SL = null;
 function slPrefs() { try { return Object.assign({ tm: '30', r: 0.95 }, JSON.parse(localStorage.getItem('oshb_slp') || '{}')); } catch (e) { return { tm: '30', r: 0.95 }; } }
 function slDone() { try { return JSON.parse(localStorage.getItem('oshb_sl_done') || '{}'); } catch (e) { return {}; } }
-function slLoad(cb) { if (window.SL_STORIES) return cb(); const sc = document.createElement('script'); sc.src = 'stories.js?v=1'; sc.onload = cb; sc.onerror = () => { $('#app').innerHTML = '<div class="panel">故事載入失敗，請檢查網路後再試一次。</div>'; }; document.head.appendChild(sc); }
+function slLoad(cb) { if (window.SL_STORIES) return cb(); const sc = document.createElement('script'); sc.src = 'stories.js?v=dd867b'; sc.onload = cb; sc.onerror = () => { $('#app').innerHTML = '<div class="panel">故事載入失敗，請檢查網路後再試一次。</div>'; }; document.head.appendChild(sc); }
 
 function slVoices() {
   const vs = (speechSynthesis.getVoices() || []).filter(v => /^(zh|cmn)/i.test(v.lang));
@@ -3117,7 +3123,7 @@ function dvDoneAdd(it) {
 function dvDoneClear() { try { localStorage.removeItem(DV_RESUME()); } catch (e) { } }
 function dvResumeCard(set) {
   const r = dvDone(); if (!r || r.set !== set || !r.h.length) return '';
-  return `<label class="dvopt" style="background:#fff8e1;border-color:#f0c040"><input type="checkbox" id="dvSkipDone" checked> 📌 接著上次聽：跳過已經聽過的 <b>${r.h.length}</b> 題</label>
+  return `<label class="dvopt" style="background:var(--hi2);border-color:#f0c040"><input type="checkbox" id="dvSkipDone" checked> 📌 接著上次聽：跳過已經聽過的 <b>${r.h.length}</b> 題</label>
   <p style="font-size:13px;color:var(--mute);margin:4px 0 0">想整輪從頭重聽就把勾拿掉，<a href="javascript:void 0" onclick="dvDoneClear();driveHome()">或清掉紀錄</a>。</p>`;
 }
 let dvSkipN = 0;   // 這一輪跳過了幾題（題庫每次重洗，題號要靠這個才接得起來）
@@ -3238,8 +3244,8 @@ const bkStat = () => { try { return JSON.parse(localStorage.getItem('oshb_bk') |
 const bkSave = s => { try { localStorage.setItem('oshb_bk', JSON.stringify(s)); } catch (e) { } };
 function bkLoad() {
   if (window.BANK116) return Promise.resolve(window.BANK116);
-  if (!window.EXPL_FIX) { const f = document.createElement('script'); f.src = 'explfix.js?v=97d347'; document.head.appendChild(f); } // 作者校正解析（學員回報後查核）
-  return new Promise((ok, ng) => { const s = document.createElement('script'); s.src = 'bank116.js?v=2'; s.onload = () => ok(window.BANK116); s.onerror = () => ng(new Error('load')); document.head.appendChild(s); });
+  if (!window.EXPL_FIX) { const f = document.createElement('script'); f.src = 'explfix.js?v=ef00ec'; document.head.appendChild(f); } // 作者校正解析（學員回報後查核）
+  return new Promise((ok, ng) => { const s = document.createElement('script'); s.src = 'bank116.js?v=02a90a'; s.onload = () => ok(window.BANK116); s.onerror = () => ng(new Error('load')); document.head.appendChild(s); });
 }
 const bkQ = r => ({ id: r[0], sec: r[0].split('-')[0], ans: r[1], multi: r[1].length > 1, q: r[2], o: r.slice(3, 7), isNew: !!r[7] });
 const bkAll = () => window.BANK116.q.map(bkQ);
@@ -3319,7 +3325,7 @@ function bkShow() {
   const S = BKS, q = S.list[S.i]; if (!q) return bkEnd();
   S.pick = S.pick || ''; const rc = S.recite && S.mode === 'prac', rev = S.rev || (rc && !S.hide);
   const st = bkStat()[q.id];
-  $('#app').innerHTML = `<div class="prog"><i style="width:${Math.round(S.i / S.list.length * 100)}%"></i></div><div class="panel"><div class="badges"><span class="bd lv">${S.title}</span><span class="bd">${((S.base || 0) + S.i) % S.list.length + 1} / ${S.list.length}</span>${q.multi ? '<span class="bd" style="background:#fff3c4">複選題・全對才給分</span>' : '<span class="bd">單選</span>'}${q.isNew ? '<span class="bd">🆕 116 新增</span>' : ''}${st ? `<span class="bd">做過 ${st[0]} 次</span>` : ''}${typeof bkFam === 'function' ? (f => `<span class="bd" style="background:${f[1]}">熟悉度：${f[0]}</span>`)(bkFam(st)) : ''}${rc ? '<span class="bd" style="background:#e6efff">📖 背誦模式</span>' : ''}</div>
+  $('#app').innerHTML = `<div class="prog"><i style="width:${Math.round(S.i / S.list.length * 100)}%"></i></div><div class="panel"><div class="badges"><span class="bd lv">${S.title}</span><span class="bd">${((S.base || 0) + S.i) % S.list.length + 1} / ${S.list.length}</span>${q.multi ? '<span class="bd" style="background:var(--hi2)">複選題・全對才給分</span>' : '<span class="bd">單選</span>'}${q.isNew ? '<span class="bd">🆕 116 新增</span>' : ''}${st ? `<span class="bd">做過 ${st[0]} 次</span>` : ''}${typeof bkFam === 'function' ? (f => `<span class="bd" style="background:${f[1]}">熟悉度：${f[0]}</span>`)(bkFam(st)) : ''}${rc ? '<span class="bd" style="background:var(--bluebg)">📖 背誦模式</span>' : ''}</div>
   <div class="stem">${bkEsc(q.q)}</div>${bkOptHtml(q, S.pick, rev)}
   ${rev ? `<div class="bkres ${rc || S.lastOk ? 'ok' : 'ng'}">${rc ? '📖' : S.lastOk ? '✅ 答對了，' : '❌ 答錯了，'}答案是 <b>${q.ans.split('').map(n => '①②③④'[n - 1]).join('')}</b>${q.multi && !S.lastOk && !rc ? '（複選題要全部選對才給分）' : ''}</div><p style="font-size:13px;color:var(--mute)">題號 ${q.id}｜答案以技能檢定中心公告為準。</p>${explBox(q.id)}${typeof bkNoteBox === 'function' ? bkNoteBox(q.id) : ''}` : ''}
   <div class="row">${S.i ? '<button class="btn" onclick="bkGo(-1)">◀ 上一題</button>' : ''}${rc ? `<button class="btn ghost" onclick="BKS.hide=!BKS.hide;bkShow()">${S.hide ? '👁 看答案' : '🙈 遮住答案'}</button>` : ''}${rev || rc ? `<button class="btn pri" onclick="bkGo(1)">${S.i + 1 < S.list.length ? '下一題 ▶' : '看結果'}</button>` : `<button class="btn pri" onclick="bkCheck()" ${S.pick ? '' : 'disabled'}>${q.multi ? '確定答案' : '確定'}</button>`}</div>
@@ -3404,7 +3410,7 @@ async function bkMockResume() {
 function bkMockShow() {
   const S = BKS, N = S.list.length, q = S.list[S.i], picked = S.ans[S.i] || '', nDone = Object.values(S.ans).filter(Boolean).length, lk = S.opt.instant && S.lock[S.i];
   const tm = S.opt.timed ? '⏱ 剩 ' + mmss(Math.max(0, S.lim - (Date.now() - S.t0))) : '⏱ 已用 ' + mmss(S.used0 + Date.now() - S.t0);
-  $('#app').innerHTML = `<div class="prog"><i style="width:${Math.round(nDone / N * 100)}%"></i></div><div class="panel"><div class="badges"><span class="bd lv">第 ${S.i + 1} / ${N} 題</span><span class="bd" id="bkT">${tm}</span><span class="bd">${q.multi ? '複選（2 分，全對才給分）' : '單選（1 分）'}</span><span class="bd">已答 ${nDone}</span>${S.flag[S.i] ? '<span class="bd" style="background:#ffe3e3">🚩 已標記</span>' : ''}</div>
+  $('#app').innerHTML = `<div class="prog"><i style="width:${Math.round(nDone / N * 100)}%"></i></div><div class="panel"><div class="badges"><span class="bd lv">第 ${S.i + 1} / ${N} 題</span><span class="bd" id="bkT">${tm}</span><span class="bd">${q.multi ? '複選（2 分，全對才給分）' : '單選（1 分）'}</span><span class="bd">已答 ${nDone}</span>${S.flag[S.i] ? '<span class="bd" style="background:var(--ngbg)">🚩 已標記</span>' : ''}</div>
   <div class="stem">${bkEsc(q.q)}</div>${bkOptHtml(q, picked, !!lk)}
   ${lk ? `<div class="bkres ${picked === q.ans ? 'ok' : 'ng'}">${picked === q.ans ? '✅ 答對了' : '❌ 答錯了'}，答案是 <b>${q.ans.split('').map(n => '①②③④'[n - 1]).join('')}</b></div>` : S.opt.instant && q.multi && picked ? '<div class="row"><button class="btn" onclick="BKS.lock[BKS.i]=1;bkMockShow()">確定答案</button></div>' : ''}
   <div class="row"><button class="btn" onclick="bkMockGo(-1)" ${S.i ? '' : 'disabled'}>◀ 上一題</button><button class="btn pri" onclick="bkMockGo(1)">${S.i === N - 1 ? '檢查後交卷' : '下一題 ▶'}</button><button class="btn ghost" onclick="BKS.flag[BKS.i]=!BKS.flag[BKS.i];bkMockShow()">${S.flag[S.i] ? '取消標記' : '🚩 標記'}</button></div>
@@ -3518,7 +3524,7 @@ function stuReport(back) {
   const bars = W.map(x => `<div class="stub"><div class="stubb" style="height:${Math.round(x.n / mx * 120)}px" title="${x.k}"><i style="height:${x.n ? Math.round(x.o / x.n * 100) : 0}%"></i></div><b>${x.n}</b><small>${x.wd}</small></div>`).join('');
   const diff = n - pn, best = W.reduce((a, x) => x.n > a.n ? x : a, W[0]);
   const full = `<div class="stucards"><div><b>${n}</b><small>本週練習題數</small></div><div><b>${n ? Math.round(o / n * 100) : 0}%</b><small>答對率</small></div><div><b>${st}</b><small>連續學習天數</small></div><div><b>${wn}</b><small>目前錯題</small></div></div>
-  <h3>每天練習量</h3><div class="stubars">${bars}</div><p style="font-size:13px;color:#666">深色部分是答對的比例。</p>
+  <h3>每天練習量</h3><div class="stubars">${bars}</div><p style="font-size:13px;color:var(--mute)">深色部分是答對的比例。</p>
   <ul class="stuli"><li>和上週比：${pn ? (diff >= 0 ? `多練了 <b>${diff}</b> 題 👍` : `少了 <b>${-diff}</b> 題，這週加把勁`) : '上週沒有紀錄，這週是新的開始'}</li>
   <li>練最多的一天：${best.n ? `星期${best.wd}（${best.n} 題）` : '還沒有'}</li>
   <li>行車模式 ${W.reduce((a, x) => a + x.d, 0)} 題、認真工作模式 ${W.reduce((a, x) => a + x.w, 0)} 題</li>
@@ -3543,7 +3549,7 @@ function wkHome() {
   <p id="wkprog" style="font-size:14px;margin:8px 0 0;color:#3d4752"></p>
   <label style="display:block;font-size:14px;margin-top:8px;${pro ? '' : 'opacity:.75'}"><input type="checkbox" id="wkwf" ${pro && p.wf ? 'checked' : ''} ${pro ? '' : 'disabled'}> ❌ 錯題優先：先出答錯過的題目（目前 <b id="wkwn">0</b> 題，連續答對 2 次自動移出）${pro ? '' : `・<b>贊助者專屬</b> <a href="javascript:void 0" onclick="gcEv('work-unlock-wrong','認真工作錯題優先解鎖');unlockView('贊助解鎖後，認真工作模式不限題數，可開「錯題優先」，還能自訂公司名稱、檢查人、檢查區域。')">🔓 贊助解鎖</a>`}</label>
   <details class="wkcus" ${pro ? 'open' : ''}><summary>🎨 自訂偽裝內容${pro ? '' : '（贊助者專屬）'}</summary>
-  <p style="font-size:13px;color:#666;margin:6px 0">表單上的公司名稱、檢查人、檢查區域改成你自己公司的樣子，被看到更像真的。</p>
+  <p style="font-size:13px;color:var(--mute);margin:6px 0">表單上的公司名稱、檢查人、檢查區域改成你自己公司的樣子，被看到更像真的。</p>
   <div class="wkcf"><label>公司名稱<input id="wkco" maxlength="20" placeholder="例：平安營造股份有限公司" value="${wkE(cu.co || '')}" ${pro ? '' : 'disabled'}></label><label>檢查人<input id="wkwho" maxlength="10" placeholder="例：陳○○" value="${wkE(cu.who || '')}" ${pro ? '' : 'disabled'}></label><label>檢查區域<input id="wkarea" maxlength="16" placeholder="例：二期工區 3F" value="${wkE(cu.area || '')}" ${pro ? '' : 'disabled'}></label></div>
   ${pro ? '' : `<button class="btn" style="margin-top:8px" onclick="gcEv('work-unlock-custom','認真工作自訂偽裝解鎖');unlockView('贊助解鎖後，認真工作模式不限題數，還能自訂公司名稱、檢查人、檢查區域。')">🔓 贊助解鎖</button>`}</details>
   <p style="font-size:14px;margin:10px 0 0">${pro ? '✅ 已贊助：不限題數。' : `免費版每天 ${WK_FREE} 題，今天還剩 <b>${left}</b> 題；贊助後不限題數。`}</p>
@@ -3745,21 +3751,21 @@ if (/^#unlock/.test(location.hash)) { const uh = location.hash.split('-'); gcEv(
 <!-- pingan-tools start -->
 <!-- 這一塊由 tools/tools_list.py 產生，要改請改那支再執行 -->
 <style>
-#pinganTools{box-sizing:border-box;max-width:560px;margin:28px auto 0;padding:2px 14px;border-radius:14px;background:#fff;border:1px solid #d8dee6;box-shadow:0 2px 10px rgba(0,0,0,.08);font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#1f2933;line-height:1.4;position:relative;z-index:1;clear:both;text-align:left}
+#pinganTools{box-sizing:border-box;max-width:560px;margin:28px auto 0;padding:2px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.08);font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:var(--ink);line-height:1.4;position:relative;z-index:1;clear:both;text-align:left}
 #pinganTools details{margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
-#pinganTools .ptl-r{box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;min-height:50px;margin:0;padding:6px 2px;border:0;background:none;color:#1f2933!important;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer;list-style:none}
+#pinganTools .ptl-r{box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;min-height:50px;margin:0;padding:6px 2px;border:0;background:none;color:var(--ink)!important;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer;list-style:none}
 #pinganTools .ptl-r::-webkit-details-marker{display:none}
 #pinganTools .ptl-r::before{content:none}
 #pinganTools .ptl-r::after{content:"";flex:0 0 auto;width:8px;height:8px;margin:0 4px;border:solid #7b8794;border-width:0 2px 2px 0;transform:rotate(-45deg)}
 #pinganTools details>.ptl-r::after{transform:translateY(-2px) rotate(45deg)}
 #pinganTools details[open]>.ptl-r::after{transform:translateY(2px) rotate(-135deg)}
-#pinganTools .ptl-l{border-top:1px solid #e4e7eb}
+#pinganTools .ptl-l{border-top:1px solid var(--line)}
 #pinganTools .ptl-i{font-size:19px;flex:0 0 auto}
 #pinganTools .ptl-n{flex:1 1 auto;min-width:0}
-#pinganTools .ptl-d{font-size:12px;font-weight:400;color:#52606d;display:block}
+#pinganTools .ptl-d{font-size:12px;font-weight:400;color:var(--mute);display:block}
 #pinganTools .ptl-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:0 0 12px}
-#pinganTools .ptl-g a{display:flex;gap:6px;align-items:center;min-height:44px;padding:4px 8px;border:1px solid #e4e7eb;border-radius:10px;text-decoration:none;color:#1f2933!important;background:#f8f9fa;font-size:14px;font-weight:700}
-#pinganTools .ptl-g a:hover{border-color:#d9480f;background:#fff4e6}
+#pinganTools .ptl-g a{display:flex;gap:6px;align-items:center;min-height:44px;padding:4px 8px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink)!important;background:var(--sub);font-size:14px;font-weight:700}
+#pinganTools .ptl-g a:hover{border-color:#d9480f;background:var(--hi2)}
 @media (max-width:360px){#pinganTools .ptl-g{grid-template-columns:1fr}}
 @media (max-width:600px){#pinganTools{margin:20px 12px 0}}
 @media print{#pinganTools{display:none!important}}
@@ -3771,13 +3777,13 @@ if (/^#unlock/.test(location.hash)) { const uh = location.hash.split('-'); gcEv(
 <!-- pingan-tools end -->
 <!-- pingan-fb-card start -->
 <style>
-#pinganFbCard{box-sizing:border-box;max-width:560px;margin:28px auto 24px;padding:16px 18px;border-radius:14px;background:#fff;border:1px solid #d8dee6;box-shadow:0 2px 10px rgba(0,0,0,.08);font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#1f2933;text-align:center;line-height:1.6;position:relative;z-index:1;clear:both}
+#pinganFbCard{box-sizing:border-box;max-width:560px;margin:28px auto 24px;padding:16px 18px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.08);font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:var(--ink);text-align:center;line-height:1.6;position:relative;z-index:1;clear:both}
 #pinganFbCard .pfb-t{font-size:17px;font-weight:800;margin:0 0 4px}
-#pinganFbCard .pfb-d{font-size:14px;color:#52606d;margin:0 0 12px}
+#pinganFbCard .pfb-d{font-size:14px;color:var(--mute);margin:0 0 12px}
 #pinganFbCard a{display:inline-block;min-height:44px;line-height:44px;padding:0 22px;border-radius:999px;background:#1877f2;color:#fff!important;font-weight:700;font-size:15px;text-decoration:none}
 #pinganFbCard a:hover{background:#166fe5}
 #pinganFbCard .pfb-row{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap}
-#pinganFbCard .pfb-qr{display:flex;flex-direction:column;align-items:center;font-size:12px;color:#52606d}
+#pinganFbCard .pfb-qr{display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--mute)}
 #pinganFbCard .pfb-qr svg{width:132px;height:132px;display:block}
 @media (max-width:600px){#pinganFbCard{margin:12px 12px 170px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;text-align:left}#pinganFbCard .pfb-t{font-size:15px;margin:0;line-height:1.4}#pinganFbCard .pfb-d{grid-column:1;font-size:12px;margin:0;line-height:1.4}#pinganFbCard .pfb-row{display:contents}#pinganFbCard a{grid-column:1;justify-self:start;min-height:40px;line-height:40px;padding:0 16px;font-size:14px;margin-top:4px}#pinganFbCard .pfb-qr{grid-column:2;grid-row:1/4;font-size:11px}#pinganFbCard .pfb-qr svg{width:92px;height:92px}}
 </style>
@@ -3793,7 +3799,7 @@ if (/^#unlock/.test(location.hash)) { const uh = location.hash.split('-'); gcEv(
 <script>/* pingan-gc-fb：統計粉專卡片點擊 */
 (function(){try{var c=document.getElementById("pinganFbCard");if(!c)return;c.addEventListener("click",function(e){if(!e.target.closest("a"))return;try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:"fb-card"+location.pathname,title:"粉專卡片點擊",event:true})}catch(x){}})}catch(e){}})();
 </script>
-<script src="../fb.js?v=75fc94" defer></script>
+<script src="../fb.js?v=28899f" defer></script>
 <script src="../track.js?v=b69b28" defer></script>
 <script src="../cmap.js?v=558e00" defer></script>
 <script src="../sync.js?v=ead367" defer></script>
