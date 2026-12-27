@@ -33,6 +33,7 @@ const plEv = (k, t) => { if (typeof gcEv === 'function') gcEv(k, t); };
 .tshint{font-size:13px;color:var(--mute,#667);margin:2px 0 6px}
 .tstf{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed #e3e6ec}
 .tsb{display:flex;gap:6px;flex:0 0 auto}
+.sdwb{margin:-6px 0 4px;font-size:14px;padding:8px 12px;width:100%;justify-content:center}
 .tsb button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:17px;cursor:pointer}
 .tsb button.on{border-color:var(--blue);background:var(--bluebg);color:var(--ink);box-shadow:0 0 0 2px var(--blue)}
 .tsopt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:10px;margin:6px 0;border:1px solid #d6dbe4;border-radius:10px;background:var(--card);font:inherit;color:inherit;cursor:pointer}
@@ -250,19 +251,25 @@ function tsFill(q, v, blank) {
   return (q.slice(0, i) + (blank ? '＿＿＿' : put) + after).replace(/[？?]\s*$/, '');
 }
 function tsStmt(m, truth) { const v = truth ? m.a : plPick(m.d); return { s: tsFill(m.q, v) + '。', ok: !!truth, m }; }
-function tsGTf() {
-  const P = plShuf(tsMemoPool()).slice(0, 5), tr = plShuf([1, 1, 0, 0, Math.random() < .5 ? 1 : 0]);
+/* W＝只練錯題時傳進來的法規數值錯題池；不夠組一題就用一般池補滿 */
+let tsTopped = 0;   // 只練錯題時，錯題不夠而用一般題補了幾筆（要據實告訴使用者）
+const tsMemoPick = (n, W) => { const all = tsMemoPool(); if (!W) return plShuf(all).slice(0, n); const w = plShuf(W).slice(0, n); if (w.length >= n) return w; tsTopped += n - w.length; return w.concat(plShuf(all.filter(m => !W.includes(m))).slice(0, n - w.length)); };
+function tsGTf(W) {
+  const P = tsMemoPick(5, W), tr = plShuf([1, 1, 0, 0, Math.random() < .5 ? 1 : 0]);
   return { t: '⭕ 是非題', items: [{ ty: 'tf', st: P.map((m, k) => tsStmt(m, tr[k])), ans: [], pts: 2 }] };
 }
-function tsGChoice() {
-  const C = plShuf(CONCEPTS.filter(c => c.d && c.d.length >= 3)).slice(0, 2);
+function tsGChoice(W, o) {
+  const CA = CONCEPTS.filter(c => c.d && c.d.length >= 3);
+  const CW = o ? CA.filter(c => o[sdwKey('c:', c.q)]) : null;
+  if (CW && CW.length < 2) tsTopped += 2 - CW.length;
+  const C = plShuf(CW && CW.length >= 2 ? CW : CA).slice(0, 2);
   const sc = C.map(c => { const o = plShuf([c.a].concat(c.d.slice(0, 3).map(d => Array.isArray(d) ? d[0] : d))); return { ty: 'sc', stem: c.q, opts: o, a: o.indexOf(c.a), ans: -1, pts: 3, ex: c.ex }; });
-  const P = plShuf(tsMemoPool()).slice(0, 4), nT = Math.random() < .5 ? 2 : 3, tr = plShuf(P.map((m, k) => k < nT)), st = P.map((m, k) => tsStmt(m, tr[k]));
+  const P = tsMemoPick(4, W), nT = Math.random() < .5 ? 2 : 3, tr = plShuf(P.map((m, k) => k < nT)), st = P.map((m, k) => tsStmt(m, tr[k]));
   return { t: '🔘 選擇題（單選＋複選）', items: sc.concat({ ty: 'mc', stem: '下列敘述何者正確？', opts: st.map(x => x.s), a: st.map((x, k) => x.ok ? k : -1).filter(k => k >= 0), ans: [], pts: 4, st }) };
 }
-function tsGMatch() {
+function tsGMatch(W) {
   for (let n = 0; n < 30; n++) {
-    const P = plShuf(tsMemoPool()).slice(0, 4), ans = P.map(m => m.a); if (new Set(ans).size < 4) continue;
+    const P = tsMemoPick(4, W), ans = P.map(m => m.a); if (P.length < 4 || new Set(ans).size < 4) continue;
     const ext = plShuf([].concat(...P.map(m => m.d)).filter(d => !ans.includes(d))).filter((d, i, a) => a.indexOf(d) === i).slice(0, 2), opts = plShuf(ans.concat(ext));
     return { t: '🔗 配合題', items: [{ ty: 'match', stems: P.map(m => tsFill(m.q, m.a, true)), opts, a: ans.map(x => opts.indexOf(x)), ans: [], pts: 2.5, P }] };
   }
@@ -276,6 +283,56 @@ function tsGLink(L) {
   L = L || plPick(TS_LINK); let r; do { r = plShuf([0, 1, 2, 3]); } while (r.every((x, i) => x === i));
   return { t: '🔀 連連看', items: [{ ty: 'link', stem: L.t, left: L.p.map(p => p[0]), right: r.map(i => L.p[i][1]), a: [0, 1, 2, 3].map(i => r.indexOf(i)), ans: [], pts: 2.5 }] };
 }
+/* ── 單練錯題紀錄（學員許願：單練要記錯題、事後能只練錯的）──
+   七種題型的「一題」定義不同：排序／連連看／單選是一整題，是非／複選／配合是由
+   多筆法規數值組出來的，所以錯題記到「那一筆數值」而不是整組。計算與填空本來就
+   走 rec()，這裡只多記 gen 讓單練能篩。
+   鍵用雜湊壓短，否則整段題幹存進 localStorage 會太肥。 */
+const SDW_K = 'oshb_sdw';
+const sdwH = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+const sdwKey = (ty, t) => ty + sdwH(String(t || ''));
+function sdwGet() { try { return JSON.parse(localStorage.getItem(SDW_K) || '{}') || {}; } catch (e) { return {}; } }
+function sdwSet(o) { try { localStorage.setItem(SDW_K, JSON.stringify(o)); } catch (e) { } }
+/* 答錯就記、答對就移除 */
+function sdwMark(ty, t, wrong) {
+  const k = sdwKey(ty, t), o = sdwGet();
+  if (wrong) { if (o[k]) return; o[k] = 1; } else { if (!o[k]) return; delete o[k]; }
+  sdwSet(o);
+}
+const sdwHas = (ty, t) => !!sdwGet()[sdwKey(ty, t)];
+/* 某個單練題型目前累積幾題錯題 */
+function sdwCount(ty) {
+  const o = sdwGet(), has = (p, t) => !!o[sdwKey(p, t)];
+  if (ty === 'order') return TS_ORDER.filter(x => has('o:', x.t)).length;
+  if (ty === 'link') return TS_LINK.filter(x => has('l:', x.t)).length;
+  if (ty === 'choice') return CONCEPTS.filter(c => has('c:', c.q)).length + tsMemoPool().filter(m => has('m:', m.q)).length;
+  if (ty === 'tf' || ty === 'match') return tsMemoPool().filter(m => has('m:', m.q)).length;
+  if (ty === 'fill' || ty === 'calc') return Object.keys(o).filter(k => k.indexOf('g:') === 0).length;
+  return 0;
+}
+/* 一組題目作答完，把每一筆的對錯寫進錯題清單 */
+function sdwRecord(items) {
+  const o = sdwGet(); let dirty = false;
+  const put = (ty, t, wrong) => {
+    const k = sdwKey(ty, t);
+    if (wrong) { if (!o[k]) { o[k] = 1; dirty = true; } }
+    else if (o[k]) { delete o[k]; dirty = true; }
+  };
+  items.forEach(x => {
+    switch (x.ty) {
+      case 'order': put('o:', x.stem, tsPts(x) <= 0); break;
+      case 'link': x.left.forEach((_, k) => { if (x.ans[k] !== x.a[k]) put('l:', x.stem, true); });
+        if (x.left.every((_, k) => x.ans[k] === x.a[k])) put('l:', x.stem, false); break;
+      case 'sc': put('c:', x.stem, x.ans !== x.a); break;
+      case 'tf': (x.st || []).forEach((st, k) => { if (st && st.m) put('m:', st.m.q, x.ans[k] !== (st.ok ? 'O' : 'X')); }); break;
+      case 'mc': (x.st || []).forEach((st, k) => { if (st && st.m) put('m:', st.m.q, x.ans.includes(k) !== !!st.ok); }); break;
+      case 'match': (x.P || []).forEach((m, k) => { if (m) put('m:', m.q, x.ans[k] !== x.a[k]); }); break;
+      case 'num': if (x.q && x.q.gen) put('g:', x.q.gen, tsPts(x) <= 0); break;
+    }
+  });
+  if (dirty) sdwSet(o);
+}
+
 const TS_DRILL = [
   ['order', '🔢', '排序題', '步驟與優先順序・錯一個就全錯，最該練'],
   ['link', '🔀', '連連看', '左右四組配對'],
@@ -288,16 +345,28 @@ const TS_DRILL = [
 function sDrillHome() {
   setNav('mock'); drill = null; mock = null; TS = null; clearInterval(tsTick);
   $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">🎯 術科題型單練</h1><p class="sub">術科模擬考是 7 種題型混著出。這裡一次只練一種、不限時間，做完馬上逐題檢討——想補哪一型就練哪一型。</p>
-  <div class="grid comp list1">${TS_DRILL.map(([k, ic, nm, d]) => `<button class="ucard" onclick="sDrill('${k}')"><span class="ic">${ic}</span><b>${nm}</b><small>${d}</small></button>`).join('')}</div>
+  <div class="grid comp list1">${TS_DRILL.map(([k, ic, nm, d]) => { const w = sdwCount(k); return `<button class="ucard" onclick="sDrill('${k}')"><span class="ic">${ic}</span><b>${nm}</b><small>${d}</small>${w ? `<small><b class="rx">錯題 ${w} 題</b></small>` : ''}</button>${w ? `<button class="btn ghost sdwb" onclick="sDrill('${k}',1)">🎯 只練${nm}錯過的（${w}）</button>` : ''}`; }).join('')}</div>
+  ${TS_DRILL.some(([k]) => sdwCount(k)) ? '<p class="sub" style="margin:6px 0 0">錯題是你之前在單練或術科模擬考答錯的；再練一次答對就會自動移除。</p>' : '<p class="sub" style="margin:6px 0 0">練過之後，答錯的會記下來，這裡就會出現「只練錯過的」。</p>'}
   <div class="row"><button class="btn" onclick="sMock()">改做完整術科模擬考</button><button class="btn ghost" onclick="go('home')">回首頁</button></div></div>` + foot();
   window.scrollTo(0, 0); plEv('sdrill-open', '術科題型單練頁');
 }
-function sDrill(ty) {
+function sDrill(ty, only) {
   setNav('mock'); drill = null; mock = null;
   const N = 5, groups = [];
+  /* only＝只練錯過的。各題型的錯題池不一樣：排序／連連看／單選篩整題，
+     是非／複選／配合篩「那一筆法規數值」，計算／填空篩題目產生器。
+     錯題不夠出一組時不硬湊，下面會用一般題補滿並在說明裡講清楚。 */
+  const o = only ? sdwGet() : null;
+  const wr = (p, t) => !only || !!o[sdwKey(p, t)];
+  const MEMO_W = only ? tsMemoPool().filter(m => o[sdwKey('m:', m.q)]) : null;
+  let topped = 0; tsTopped = 0;
+  /* 錯題很少時不要把同幾筆重複出滿 5 組 */
+  const per = { tf: 5, choice: 4, match: 4 }[ty];
+  const NG = (only && per && MEMO_W) ? Math.max(1, Math.min(N, Math.ceil(MEMO_W.length / per))) : N;
+  const pool = (all, p, key) => { if (!only) return all; const w = all.filter(x => o[sdwKey(p, key(x))]); if (w.length >= N) return w; topped += N - w.length; return w.concat(plShuf(all.filter(x => !o[sdwKey(p, key(x))])).slice(0, N - w.length)); };
   const fill1 = () => { const it = []; for (let g = 0; g < 40 && it.length < 2; g++) { const x = tsItem('memo'); if (x) it.push(x); } return it.length === 2 ? { t: '✏️ 填空題（法規數值）', items: it } : null; };
-  if (ty === 'order') plShuf(TS_ORDER).slice(0, N).forEach(o => groups.push(tsGOrder(o)));
-  else if (ty === 'link') plShuf(TS_LINK).slice(0, N).forEach(l => groups.push(tsGLink(l)));
+  if (ty === 'order') plShuf(pool(TS_ORDER, 'o:', x => x.t)).slice(0, N).forEach(o2 => groups.push(tsGOrder(o2)));
+  else if (ty === 'link') plShuf(pool(TS_LINK, 'l:', x => x.t)).slice(0, N).forEach(l => groups.push(tsGLink(l)));
   else if (ty === 'fill') { for (let k = 0; k < N; k++) { const g = fill1(); if (g) groups.push(g); } }
   else if (ty === 'calc') {
     for (const [, u] of plShuf(Object.entries(UNITS).filter(([k]) => !['concept', 'memo'].includes(k)))) {
@@ -305,12 +374,14 @@ function sDrill(ty) {
       const gs = plShuf(u.gens), it = []; for (const g of gs.concat(gs)) { const x = tsItem(g); if (x) it.push(x); if (it.length === 2) break; }
       if (it.length === 2) groups.push({ t: `🧮 計算題｜${u.icon} ${u.name}`, calc: true, items: it });
     }
-  } else { const f = { tf: tsGTf, choice: tsGChoice, match: tsGMatch }[ty]; if (f) for (let k = 0; k < N; k++) groups.push(f()); }
+  } else { const f = { tf: tsGTf, choice: tsGChoice, match: tsGMatch }[ty]; if (f) for (let k = 0; k < NG; k++) { const g = f(MEMO_W, o); if (g) groups.push(g); } }
   if (!groups.length) { alert('這個題型目前出不出來，先換一種練習。'); return sDrillHome(); }
-  TS = { g: groups, i: 0, t0: Date.now(), end: Date.now() + 864e5, sel: null, lk: null, tool: null, draw: null, er: false, drill: ty };
-  clearInterval(tsTick); tsShow(); plEv('sdrill-start', '術科題型單練開始：' + ty);
+  TS = { g: groups, i: 0, t0: Date.now(), end: Date.now() + 864e5, sel: null, lk: null, tool: null, draw: null, er: false, drill: ty, only: !!only };
+  clearInterval(tsTick); tsShow(); plEv(only ? 'sdrill-wrong' : 'sdrill-start', (only ? '只練錯題：' : '術科題型單練開始：') + ty);
   const nm = (TS_DRILL.find(d => d[0] === ty) || [, , ''])[2];
-  say('cross', `只練<b>${nm}</b>，共 ${groups.length} 題組、不限時間。做完按「看結果」會逐題檢討，排序題還會告訴你對了幾個位置。`);
+  say('cross', only
+    ? `只練<b>${nm}</b>裡你答錯過的，共 ${groups.length} 題組。` + (topped ? `錯題不夠，補了 ${topped} 組一般題。` : '') + (tsTopped ? `錯題不夠出滿，補了 ${tsTopped} 筆一般題。` : '') + `這一輪答對的會從錯題清單移除。`
+    : `只練<b>${nm}</b>，共 ${groups.length} 題組、不限時間。做完按「看結果」會逐題檢討，排序題還會告訴你對了幾個位置。`);
 }
 function sMock() {
   setNav('mock'); drill = null; mock = null;
@@ -467,13 +538,14 @@ function tsEnd(timeout) {
   if (!timeout) { const un = tsLeft(); if (un && !confirm(`還有 ${un} 題沒作答完，確定${DR ? '看結果' : '交卷'}？`)) return; }
   clearInterval(tsTick); examEnd(); const T = TS; TS = null;
   let sc = 0, mx = 0; T.g.forEach(g => { g.sc = 0; g.mx = 0; g.items.forEach(x => { const p = tsPts(x); g.sc += p; g.mx += tsMax(x); sc += p; mx += tsMax(x); if (x.ty === 'num') rec(x.q, p > 0, '', { variant: false, drill: false }); }); });
+  try { sdwRecord([].concat(...T.g.map(g => g.items))); } catch (e) { }   // 七種題型都記錯題，答對的自動移除
   sc = Math.round(sc * 10) / 10; mx = Math.round(mx * 10) / 10; const pc = mx ? Math.round(sc / mx * 100) : 0;
   const used = Math.min(Date.now() - T.t0, 100 * 60000);
   if (DR) {
     const nm = (TS_DRILL.find(d => d[0] === DR) || [, '', '這個題型'])[2];
     $('#app').innerHTML = `<div class="panel"><h1 style="margin-top:0">🎯 ${nm}單練結果</h1><div class="verdict ${pc >= 60 ? 'ok' : 'ng'}" style="font-size:22px">${pc}%　${tsFmt(sc)} / ${tsFmt(mx)} 分</div><p class="sub">練了 ${T.g.length} 題組，花了 ${mmss(used)}。複選、排序全對才給分；數值題容許 ±2% 誤差。</p>
     ${T.g.map((g, k) => `<div class="stage"><h3><span>第 ${k + 1} 題組</span>${g.t}・${tsFmt(g.sc)} / ${tsFmt(g.mx)} 分${g.flag ? ' 🚩' : ''}</h3>${g.items.map(tsRev).join('')}</div>`).join('')}
-    <div class="row"><button class="btn pri" onclick="sDrill('${DR}')">再練一輪</button><button class="btn" onclick="sDrillHome()">換題型</button><button class="btn ghost" onclick="go('home')">回首頁</button></div></div>` + sponsor();
+    <div class="row"><button class="btn pri" onclick="sDrill('${DR}')">再練一輪</button>${sdwCount(DR) ? `<button class="btn" onclick="sDrill('${DR}',1)">🎯 只練錯過的（${sdwCount(DR)}）</button>` : ''}<button class="btn" onclick="sDrillHome()">換題型</button><button class="btn ghost" onclick="go('home')">回首頁</button></div></div>` + sponsor();
     window.scrollTo(0, 0); plEv('sdrill-end', '術科題型單練結束：' + DR);
     say(pc >= 60 ? 'clap' : 'pointup', pc >= 60 ? `${nm} ${pc}%，這個題型你抓到了。` : `${nm} ${pc}%，再練一輪，紅色的題目看一下正確順序。`);
     return;
