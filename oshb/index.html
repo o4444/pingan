@@ -33,8 +33,11 @@
 body{margin:0;font-family:"Noto Sans TC",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;-webkit-font-smoothing:antialiased}
 header{background:var(--solid);color:#fff;position:sticky;top:0;z-index:5}
 .hwrap{max-width:880px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.thbtn{order:2;margin-left:auto;font-size:19px;line-height:1;background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:9px;padding:6px 9px;cursor:pointer}
+.thbtn:hover{background:rgba(255,255,255,.26)}
+.logo{order:1}header nav{order:3;width:100%}
 .logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:18px;cursor:pointer}
-.logo .tag{background:var(--hi);color:var(--ink);font-size:12px;padding:2px 8px;border-radius:4px;font-weight:900}
+.logo .tag{background:var(--hi);color:var(--solid);font-size:12px;padding:2px 8px;border-radius:4px;font-weight:900}
 nav{margin-left:auto;display:flex;gap:4px}
 nav button{background:transparent;border:0;color:#c9d1e3;font:inherit;font-weight:500;padding:6px 12px;border-radius:6px;cursor:pointer}
 nav button.on,nav button:hover{background:#ffffff1a;color:#fff}
@@ -62,7 +65,7 @@ h2{font-size:19px;margin:0 0 10px}
 .badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .bd{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--line);color:var(--ink2)}
 .bd.lv{background:var(--solid);color:#fff}
-.bd.var{background:var(--hi);color:var(--ink)}
+.bd.var{background:var(--hi);color:var(--solid)}
 .stem{font-size:18px;font-weight:500;margin:4px 0 16px}
 .opts{display:grid;gap:10px}
 .opt{display:flex;gap:12px;align-items:center;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:12px 14px;font:inherit;font-size:16px;cursor:pointer;color:var(--ink);transition:.12s}
@@ -79,7 +82,7 @@ h2{font-size:19px;margin:0 0 10px}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .btn{font:inherit;font-weight:700;border-radius:10px;padding:10px 16px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
 .btn.pri{background:var(--solid);color:#fff}
-.btn.yel{background:var(--hi);border-color:var(--hi)}
+.btn.yel{background:var(--hi);border-color:var(--hi);color:var(--solid)}
 .btn.ghost{border-color:var(--line)}
 .btn:hover{filter:brightness(.95)}
 .hint{margin-top:12px;background:var(--bluebg);border-radius:10px;padding:10px 14px;color:var(--blue);font-size:15px}
@@ -125,7 +128,7 @@ table.ut td{border-bottom:1px solid #f0d980;padding:4px 6px}
 .tbub b.nm{display:block;font-size:12px;color:var(--mute);margin-bottom:2px}
 .tbub .x{position:absolute;top:3px;right:7px;border:0;background:none;font-size:15px;color:var(--mute);cursor:pointer}
 .tbub .act{margin-top:7px;display:flex;gap:6px;flex-wrap:wrap}
-.tbub .act button{font:inherit;font-size:13px;font-weight:700;border:2px solid var(--ink);background:var(--hi);border-radius:8px;padding:3px 9px;cursor:pointer}
+.tbub .act button{font:inherit;font-size:13px;font-weight:700;border:2px solid var(--solid);background:var(--hi);color:var(--solid);border-radius:8px;padding:3px 9px;cursor:pointer}
 .tutor.min .tbub{display:none}
 /* v4 安安老師：預設只顯示小頭像，新訊息亮紅點；贊助頁與計算工具頁隱藏 */
 .tutor.min img,.tutor.min img[data-p]{height:56px!important;width:56px;object-fit:cover;object-position:50% 6%;border-radius:50%;background:var(--card);border:2px solid var(--ink);margin:0 4px 10px 0;box-shadow:0 4px 12px #14213d33}
@@ -343,8 +346,9 @@ body.exam .bkgrid[open] div{display:grid;grid-template-columns:repeat(10,1fr);ga
 </head>
 <body>
 <header><div class="hwrap"><div class="logo" onclick="go('home')">⛑️ <b class="brand">陪考小家教</b> <span class="tag">職安乙級</span></div>
-<nav><button data-v="home" onclick="go('home')">練習・模考</button><button data-v="drive" onclick="driveHome();gcEv('nav-drive','導覽列行車模式')">🚗 行車</button><button data-v="work" onclick="wkHome();gcEv('nav-work','導覽列認真工作')">💼 認真工作</button><button data-v="sleep" onclick="sleepHome();gcEv('nav-sleep','導覽列睡前故事')">🌙 睡前</button><button data-v="rec" onclick="go('rec')">學習紀錄</button></nav></div><div class="stripe"></div></header>
+<button id="thbtn" class="thbtn" onclick="themeCycle()" aria-label="切換深色模式" title="切換深色模式">🌓</button><nav><button data-v="home" onclick="go('home')">練習・模考</button><button data-v="drive" onclick="driveHome();gcEv('nav-drive','導覽列行車模式')">🚗 行車</button><button data-v="work" onclick="wkHome();gcEv('nav-work','導覽列認真工作')">💼 認真工作</button><button data-v="sleep" onclick="sleepHome();gcEv('nav-sleep','導覽列睡前故事')">🌙 睡前</button><button data-v="rec" onclick="go('rec')">學習紀錄</button></nav></div><div class="stripe"></div></header>
 <main id="app"></main>
+<script>document.addEventListener('DOMContentLoaded',function(){try{thBtnSync()}catch(e){}});</script>
 <!--SERIES-START-->
 <!--SERIES-END-->
 <div class="tutor" id="tutor"><div class="tbub" id="tbub"></div><img id="timg" alt="安安老師" title="點我收合／展開"></div>
@@ -2131,9 +2135,16 @@ function themeSet(v) {
   else document.documentElement.setAttribute('data-theme', v);
 }
 function themeLabel(v) { return v === 'dark' ? ['🌙', '深色模式'] : v === 'light' ? ['☀️', '淺色模式'] : ['🌓', '深色模式']; }
+// 表頭那顆鈕的圖示要跟著目前狀態走，不然按完看不出現在是哪一態
+function thBtnSync() {
+  const b = document.getElementById('thbtn'); if (!b) return;
+  const v = themeGet(), ic = v === 'dark' ? '🌙' : v === 'light' ? '☀️' : '🌓';
+  b.textContent = ic;
+  b.title = b.setAttribute('aria-label', '切換深色模式（目前：' + (v === 'dark' ? '深色' : v === 'light' ? '淺色' : '跟隨系統') + '）') || '切換深色模式（目前：' + (v === 'dark' ? '深色' : v === 'light' ? '淺色' : '跟隨系統') + '）';
+}
 function themeCycle() {
   const nx = { auto: 'dark', dark: 'light', light: 'auto' }[themeGet()];
-  themeSet(nx); gcEv('theme-' + nx, '切換主題：' + nx);
+  themeSet(nx); gcEv('theme-' + nx, '切換主題：' + nx); thBtnSync();
   const sysDark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
   say('wave', nx === 'dark' ? '已切換為<b>深色模式</b>。再按一次會變淺色，第三次回到跟隨系統。' : nx === 'light' ? '已切換為<b>淺色模式</b>。再按一次回到跟隨系統。' : '已改為<b>跟隨系統設定</b>，目前系統是' + (sysDark ? '深色' : '淺色') + '。');
   if (typeof home === 'function' && !document.querySelector('.dvbox')) home();
@@ -3283,7 +3294,7 @@ function bkSearch() {
   BKS = { list: L.slice(0, 200), i: 0, mode: 'prac', title: `「${kw}」相關 ${L.length} 題`, ok: 0, n: 0, recite: typeof plRecite === 'function' && plRecite() }; bkShow();
 }
 function bkStart(k, how) {
-  const st = bkStat(); let L = bkAll(), title;
+  const st = bkStat(); let L = bkAll(), title, base = 0;
   if (k === 'wrong') { L = L.filter(q => st[q.id] && st[q.id][2] === 1); title = '❌ 錯題本（答對就移出）'; }
   else if (k === 'new') { L = L.filter(q => q.isNew); title = '🆕 116 年新增題'; }
   else if (k === 'unseen') { L = shuffle(L.filter(q => !st[q.id])).slice(0, 20); title = '🌱 還沒做過的題目'; }
@@ -3292,10 +3303,11 @@ function bkStart(k, how) {
   else { L = L.filter(q => q.sec === k); title = window.BANK116.meta.sec[k]; }
   if (how === 'most') { L = L.slice().sort((a, b) => (st[b.id][0] - st[b.id][1]) - (st[a.id][0] - st[a.id][1])); title = '❌ 我的錯題（最常錯的優先）'; }
   if (how === 'multi') { L = L.filter(q => q.multi); title = (title || '') + '・只做複選'; }   // 2026-12-24 學員：複選要全對才給分，想單獨練
-  else if (how === 'rand') L = shuffle(L.slice()).slice(0, 20);
-  else if (!['wrong', 'new', 'unseen', 'fav', 'note'].includes(k)) { const first = L.findIndex(q => !st[q.id]); if (first > 0 && confirm(`從第 ${first + 1} 題（還沒做過的第一題）繼續？\n按「取消」從第 1 題開始。`)) L = L.slice(first).concat(L.slice(0, first)); }
+  // 下面這行以前是 else if，接在 multi 後面，害「只做複選」永遠接不到下面的續做分支，每次都從第 1 題開始
+  if (how === 'rand') L = shuffle(L.slice()).slice(0, 20);
+  else if (!['wrong', 'new', 'unseen', 'fav', 'note'].includes(k)) { const first = L.findIndex(q => !st[q.id]); if (first > 0 && confirm(`從第 ${first + 1} 題（還沒做過的第一題）繼續？\n按「取消」從第 1 題開始。`)) { L = L.slice(first).concat(L.slice(0, first)); base = first; } }
   if (!L.length) { alert('目前沒有符合的題目'); return; }
-  BKS = { list: L, i: 0, mode: 'prac', title, ok: 0, n: 0, wrongBook: k === 'wrong', recite: typeof plRecite === 'function' && plRecite() };
+  BKS = { list: L, i: 0, base, mode: 'prac', title, ok: 0, n: 0, wrongBook: k === 'wrong', recite: typeof plRecite === 'function' && plRecite() };
   gcEv('bank-start-' + k, '題庫練習 ' + k); bkShow();
 }
 function bkOptHtml(q, picked, reveal) {
@@ -3307,7 +3319,7 @@ function bkShow() {
   const S = BKS, q = S.list[S.i]; if (!q) return bkEnd();
   S.pick = S.pick || ''; const rc = S.recite && S.mode === 'prac', rev = S.rev || (rc && !S.hide);
   const st = bkStat()[q.id];
-  $('#app').innerHTML = `<div class="prog"><i style="width:${Math.round(S.i / S.list.length * 100)}%"></i></div><div class="panel"><div class="badges"><span class="bd lv">${S.title}</span><span class="bd">${S.i + 1} / ${S.list.length}</span>${q.multi ? '<span class="bd" style="background:#fff3c4">複選題・全對才給分</span>' : '<span class="bd">單選</span>'}${q.isNew ? '<span class="bd">🆕 116 新增</span>' : ''}${st ? `<span class="bd">做過 ${st[0]} 次</span>` : ''}${typeof bkFam === 'function' ? (f => `<span class="bd" style="background:${f[1]}">熟悉度：${f[0]}</span>`)(bkFam(st)) : ''}${rc ? '<span class="bd" style="background:#e6efff">📖 背誦模式</span>' : ''}</div>
+  $('#app').innerHTML = `<div class="prog"><i style="width:${Math.round(S.i / S.list.length * 100)}%"></i></div><div class="panel"><div class="badges"><span class="bd lv">${S.title}</span><span class="bd">${((S.base || 0) + S.i) % S.list.length + 1} / ${S.list.length}</span>${q.multi ? '<span class="bd" style="background:#fff3c4">複選題・全對才給分</span>' : '<span class="bd">單選</span>'}${q.isNew ? '<span class="bd">🆕 116 新增</span>' : ''}${st ? `<span class="bd">做過 ${st[0]} 次</span>` : ''}${typeof bkFam === 'function' ? (f => `<span class="bd" style="background:${f[1]}">熟悉度：${f[0]}</span>`)(bkFam(st)) : ''}${rc ? '<span class="bd" style="background:#e6efff">📖 背誦模式</span>' : ''}</div>
   <div class="stem">${bkEsc(q.q)}</div>${bkOptHtml(q, S.pick, rev)}
   ${rev ? `<div class="bkres ${rc || S.lastOk ? 'ok' : 'ng'}">${rc ? '📖' : S.lastOk ? '✅ 答對了，' : '❌ 答錯了，'}答案是 <b>${q.ans.split('').map(n => '①②③④'[n - 1]).join('')}</b>${q.multi && !S.lastOk && !rc ? '（複選題要全部選對才給分）' : ''}</div><p style="font-size:13px;color:var(--mute)">題號 ${q.id}｜答案以技能檢定中心公告為準。</p>${explBox(q.id)}${typeof bkNoteBox === 'function' ? bkNoteBox(q.id) : ''}` : ''}
   <div class="row">${S.i ? '<button class="btn" onclick="bkGo(-1)">◀ 上一題</button>' : ''}${rc ? `<button class="btn ghost" onclick="BKS.hide=!BKS.hide;bkShow()">${S.hide ? '👁 看答案' : '🙈 遮住答案'}</button>` : ''}${rev || rc ? `<button class="btn pri" onclick="bkGo(1)">${S.i + 1 < S.list.length ? '下一題 ▶' : '看結果'}</button>` : `<button class="btn pri" onclick="bkCheck()" ${S.pick ? '' : 'disabled'}>${q.multi ? '確定答案' : '確定'}</button>`}</div>
