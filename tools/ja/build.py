@@ -29,6 +29,8 @@ cut('function passEstHtml(cert) {', "\ndocument.addEventListener('keydown'", "fu
 SHARED = 'site pro tok code ai_day dev consent grade_api teacher tts_voice'.split()
 s, _n = re.subn(r'\n<script>/\* 上次選甲安.*?</script>', '', s); assert _n == 1
 sub("const SITE = 'pe'", "const SITE = 'ja'")
+# 睡前故事的站別前綴（localStorage 與顯示名稱）；sleep.js 內有 SL_SITE === 'ja' 的分支
+sub("window.SL_SITE = 'pe'", "window.SL_SITE = 'ja'")
 i = s.index('<script>'); s = s[:i] + re.sub(r'\bpe_(?!(?:' + '|'.join(SHARED) + r')\b)', 'ja_', s[i:])
 
 # ---- 114、115 年免費 ----
@@ -72,7 +74,9 @@ sub("題目依你的錯題與弱科從歷屆題、趨勢題中挑選", "題目�
 sub("，並附一題趨勢題", "")
 sub("把 ${p.year} 年其他科也寫完，才能算整年六科平均是否達 ${PASS} 分：", "再寫 ${p.year} 年其他梯次，確認每份都能達 ${PASS} 分：")
 sub("🔓 贊助解鎖全部年份", "🔓 贊助解鎖不限次 AI")
-sub("所有年度整份考卷與不限次快速模式", "不限次 AI 批改、快速與行車模式，113 年以前的年度考卷也包含在內；技師小家教同步解鎖")
+# 這條在 12/25 改方案制（PR #232）之後就失效了，而 sub() 一不符就中止，
+# 所以 build.py 從那天起整支跑不動，ja 一直靠手動編輯維持。
+# 新的文案是方案制價格（單項 100／全包 300），兩站通用、不需要改寫，故移除這條。
 sub("所有歷屆年度的<b>整份原題考卷</b>（之後新增的年份也包含）", "113 年以前（持續新增）的<b>整份術科考卷</b>（114、115 年全部免費）；同一台裝置上，技師小家教也會一起解鎖")
 sub("就能寫所有年度的整份考卷，快速模式也不限次數", "AI 批改、快速和行車模式就不限次數")
 sub("已贊助解鎖：所有年度整份考卷、AI 批改", "已贊助解鎖：AI 批改")
