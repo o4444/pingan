@@ -68,7 +68,7 @@ window.TTWork = (function () {
   // 統一成 { id, q, o:[選項], a:[正確的第幾個], why:[錯在哪], ex, multi, rec(對錯, 選錯的第幾個) }；開始時才產生，計算題每次換數字
   function make(x) {
     if (x.calc) { const q = makeQuestion(x.gen), f = q.formula || {}; return { id: x.id, q: q.stem, o: q.opts.map((y) => y.text), a: [q.opts.findIndex((y) => y.correct)], why: q.opts.map((y) => y.why), ex: [].concat(q.steps || []).join('；') + (f.mnemonic && f.mnemonic !== '—' ? '。口訣：' + f.mnemonic : ''), rec: (ok, k) => ttAnswer({ calcQ: q }, ok, ok ? undefined : (q.opts[k] || {}).type) }; }
-    const v = X.view(x); return { id: x.id, q: v.q, multi: x.multi, o: v.o.map((y) => y.t), a: v.o.map((y, i) => (y.ok ? i : -1)).filter((i) => i >= 0), why: v.o.map((y) => y.why), ex: v.ex, rec: (ok, k) => ttAnswer(x, ok, ok ? undefined : (v.o[k] || {}).type || C.miss) };
+    const v = X.view(x); return { id: x.id, q: v.q, multi: x.multi, o: v.o.map((y) => y.t), a: v.o.map((y, i) => (y.ok ? i : -1)).filter((i) => i >= 0), why: v.o.map((y) => y.why), ex: x.c.keep ? v.ex.replace(/\(([A-D])\)/g, (m, k) => `(${'ABCD'.indexOf(k) + 1})`) : v.ex, rec: (ok, k) => ttAnswer(x, ok, ok ? undefined : (v.o[k] || {}).type || C.miss) };
   }
   function mark(it) { // 額度、輪替次數、錯題（連續答對 2 次移出）、每週學習報告
     lsPut('wk_day_' + C.P, { d: X.day(0), n: used() + 1 });
@@ -94,7 +94,7 @@ window.TTWork = (function () {
     <div class="row">${rest ? `<button class="btn pri" onclick="wkStart()">${T('start')}</button>` : '<button class="btn pri" onclick="wkLock()">🔓 贊助解鎖</button>'}<button class="btn" onclick="stuReport('work')">📊 本週學習報告</button><button class="btn ghost" onclick="go('home')">${X.T('home')}</button></div>
     <details class="wkcus" ${pro ? 'open' : ''}><summary>🎨 換成你公司的樣子${pro ? '' : '（贊助會員）'}</summary><p class="sub">表單上的公司、人員、區域改成你自己的，全系列小家教共用這組設定。</p>
     <div class="wkcf">${[['wkco', '公司名稱', 'co', 20, '例：平安股份有限公司'], ['wkwho', '人員姓名', 'who', 10, '例：陳○○'], ['wkarea', '區域或單位', 'area', 16, '例：二期工區 3F']].map(([i, n, k, m, h]) => `<label>${n}<input id="${i}" maxlength="${m}" placeholder="${h}" value="${X.esc(cu[k] || '')}" ${pro ? '' : 'disabled'}></label>`).join('')}</div>${pro ? '' : '<button class="btn" style="margin-top:10px" onclick="wkLock(\'custom\')">🔓 贊助解鎖</button>'}</details>
-    <p class="sub" style="margin:14px 0 0">電腦快速鍵：1～4 作答、Enter 下一題、Esc 老闆鍵；連點兩下最上面那一條也可以。題目和觀念題庫相同，是作者自編練習題，不是官方題庫。</p></div>` + X.tail();
+    <p class="sub" style="margin:14px 0 0">電腦快速鍵：1～4 作答、Enter 下一題、Esc 老闆鍵；連點兩下最上面那一條也可以。題目和觀念題庫相同。${C.note || '作者自編練習題，不是官方題庫。'}</p></div>` + X.tail();
     info(); scrollTo(0, 0);
   }
   function info() { const s = $id('wksrc').value, bad = wrongIds(); $id('wkprog').textContent = '🔁 ' + round(s); $id('wkwn').textContent = pool(s).filter((x) => bad.has(x.id)).length; }

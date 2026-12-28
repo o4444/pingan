@@ -66,6 +66,7 @@ window.TTStat = (function () {
       p.secs.forEach((x) => { const s = x.u ? unitStat(x.u) : { r: 0, d: 0 }, a = sm(s); sc += x.w * a; w += x.w; d += s.d; if (x.u) us.push({ u: x.u, w: x.w, s, gain: Math.max(0, x.w * (GOOD - a)), paper: p }); });
       return { t: p.t, pass: p.pass, score: Math.round(sc / w * 100), d: Math.round(d), ok: d >= need };
     });
+    if (E.alt && P.some((p) => p.ok)) us.splice(0, us.length, ...us.filter((x) => P[E.papers.indexOf(x.paper)].ok)); // alt＝各科不必全考（例：初級、中級擇一），只建議有在練的科目
     us.sort((a, b) => b.gain - a.gain);
     return { E, P, us, need, any: P.some((p) => p.ok), left: Math.max(1, need - Math.max(...P.map((p) => p.d))) };
   }

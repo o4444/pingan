@@ -2,3 +2,7 @@
 .bd.mul{background:var(--blue);color:#fff}.opt.ok.miss{border-style:dashed}
 .qf{width:calc(var(--w)*1.15em);max-width:100%;height:auto;vertical-align:middle;background:#fff}.qfb{display:block;margin:10px 0 0}.qfb .qf{display:block;margin:0 0 8px}.stem sub,.stem sup,.opt sub,.opt sup,.verdict sub,.verdict sup,.sc sub,.sc sup,.stage sub,.stage sup{font-size:.72em;line-height:0}
 .opt.sel{border-color:var(--blue);background:var(--bluebg)}.opt.sel .k{background:var(--blue);color:#fff}
+/* 程式碼、輸出畫面：保留縮排，太長就左右滑（iPAS 程式題） */
+code.pre{display:block;margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--sub);font-family:'JetBrains Mono',Consolas,monospace;font-size:13.5px;font-weight:400;line-height:1.6;white-space:pre;overflow:auto;max-height:62vh;overflow-wrap:normal;max-width:100%;box-sizing:border-box}
+.stem code.pre{white-space:pre;overflow-wrap:normal;margin:10px 0}.opt{min-width:0;overflow-wrap:anywhere}.opt>*{min-width:0}.opt .k{flex:none}.opt code.pre{margin:0;padding:8px 10px;font-size:12.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.qt{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse;margin:10px 0;font-size:.86em}.qt th,.qt td{border:1px solid var(--line);padding:6px 10px;text-align:left}.qt th{background:var(--sub)}
