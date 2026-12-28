@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'unsafe-inline'; img-src 'self' blob: data: https://pingan.goatcounter.com; style-src 'self' 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://pingan.mrchenshenhao.workers.dev; script-src 'self' https://gc.zgo.at 'unsafe-inline'; img-src 'self' blob: data: https://pingan.goatcounter.com; style-src 'self' 'unsafe-inline'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>危險作業申報小幫手｜116/1/1 起作業前要評估、防護、通報</title>
 <link rel="icon" href="../icon.png">
@@ -72,6 +72,15 @@ th{background:var(--sub)}
 .mic.rec .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--ng);animation:mp 1s infinite}
 @keyframes mp{0%,100%{opacity:1}50%{opacity:.25}}
 .mictip{font-size:.85rem;color:var(--mute);margin:6px 0 0}
+/* 一次講完（贊助解鎖）：回報聽到什麼、還缺什麼 */
+.bigmic{display:block;width:100%;font-size:17px;padding:15px;margin:10px 0 0}
+.heard{background:var(--bluebg);border-left:4px solid var(--blue);padding:10px 12px;border-radius:0 8px 8px 0;margin:10px 0;font-size:.95rem}
+.askbox{background:var(--hi2);border:2px solid var(--hi);border-radius:12px;padding:12px 14px;margin:10px 0}
+.askbox b{font-size:1.05rem}
+.miss{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.miss span{background:var(--ngbg);color:var(--ink);border:1px solid var(--ng);border-radius:999px;padding:3px 10px;font-size:.86rem}
+.diff{background:var(--sub);border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;font-size:.93rem}
+.diff button{font-size:14px;padding:7px 12px;margin-left:8px}
 .orgbox{background:var(--okbg);border:2px solid var(--ok);border-radius:12px;padding:12px 14px;margin:10px 0}
 .orgbox b{font-size:1.05rem}
 .orgbox .ol{margin:4px 0;font-size:.95rem}
@@ -148,7 +157,7 @@ th{background:var(--sub)}
 <div class="card noprint wait" id="c3">
   <h2><span class="step">3</span> <span class="sic" aria-hidden="true">📋</span> 這趟工程的基本資料</h2>
   <p class="lock" id="p3">先選作業地點。</p>
-  <div id="w3" style="display:none"><div id="form1"></div></div>
+  <div id="w3" style="display:none"><div id="bigwrap"></div><div id="form1"></div></div>
 </div>
 
 <div class="card noprint wait" id="c4">
@@ -908,6 +917,102 @@ function micInit(){
     : '這個瀏覽器不支援語音輸入（Firefox 就不支援）。用 Chrome 或 Safari 開，每一格下面會多一顆「🎤 用講的」。';
 }
 
+
+/* ── B：一次講完，AI 幫你分欄（贊助解鎖，每天免費 3 次）──────────
+   語音轉文字還是在瀏覽器做（不花錢），只把「文字」送去拆欄位。
+   三個刻意的設計：
+   1. 已經有內容的欄位不自動蓋掉，改成問你要不要換
+   2. AI 聽不確定的一律列成「還缺」，寧可回頭問，也不要猜一個地址填進去
+   3. 失敗或額度用完，一格一格的麥克風照樣能用 */
+var API = 'https://pingan.mrchenshenhao.workers.dev';
+var fillDev = null, fillSaid = '', fillBusy = false;
+function fillId(){ if (fillDev) return fillDev;
+  try { fillDev = localStorage.getItem('report_dev') || (Math.random().toString(36).slice(2) + Date.now().toString(36));
+        localStorage.setItem('report_dev', fillDev); } catch (e) { fillDev = 'x' + Date.now().toString(36); }
+  return fillDev; }
+function fillHave(){ var o = {}; FIELDS.forEach(function(f){ o[f[0]] = (($('#f_'+f[0])||{}).value||'').trim(); });
+  var ci = $('#city').value; o.city = ci === '' ? '' : CITY[+ci][0]; return o; }
+
+function bigMic(btn){
+  if (!SRC) return;
+  if (micOn === btn) { micStop(); return; }
+  micStop();
+  var r; try { r = new SRC(); } catch (e) { return; }
+  r.lang = 'zh-TW'; r.continuous = true; r.interimResults = true;
+  var got = '';
+  r.onresult = function(ev){ var fin = '';
+    for (var i = ev.resultIndex; i < ev.results.length; i++) if (ev.results[i].isFinal) fin += ev.results[i][0].transcript;
+    if (fin) got += fin; };
+  r.onerror = function(){ micStop(); $('#fillmsg').innerHTML = '<p class="mictip">沒聽清楚，再按一次試試，或用每一格下面的「🎤 用講的」。</p>'; };
+  r.onend = function(){ if (micOn === btn) { micStop(); if (got.trim()) sendFill(got.trim()); } };
+  btn._r = r; micOn = btn;
+  btn.classList.add('rec'); btn.innerHTML = '<span class="dot"></span>聽你說…（講完按這裡）';
+  try { r.start(); } catch (e) { micStop(); }
+}
+async function sendFill(said){
+  if (fillBusy) return; fillBusy = true;
+  fillSaid = said;
+  $('#fillmsg').innerHTML = '<p class="mictip">整理中…</p>';
+  var j;
+  try {
+    var res = await fetch(API + '/fill', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ said: said, have: fillHave(), dev: fillId() }) });
+    j = await res.json();
+  } catch (e) { j = { ok: false, why: '連不上，這裡收訊可能不好。欄位還是可以一格一格用講的。' }; }
+  fillBusy = false;
+  if (!j || !j.ok) { $('#fillmsg').innerHTML = '<div class="warn">' + esc((j && j.why) || '沒成功，再試一次。') + '</div>'; return; }
+  showFill(j);
+  gc('rep-fillai', '一次講完分欄');
+}
+function showFill(j){
+  var h = '', wrote = 0, diffs = [];
+  Object.keys(j.fill || {}).forEach(function(k){
+    var v = j.fill[k];
+    if (k === 'city') {
+      var i = CITY.findIndex(function(c){ return c[0] === v; });
+      if (i < 0) return;
+      if ($('#city').value === '') { $('#city').value = i; onCity(); wrote++; }
+      else if (CITY[+$('#city').value][0] !== v) diffs.push(['city', '作業所在縣市', CITY[+$('#city').value][0], v, i]);
+      return;
+    }
+    var el = $('#f_' + k); if (!el) return;
+    if (!el.value.trim()) { el.value = v; wrote++; }
+    else if (el.value.trim() !== v) diffs.push(['f_' + k, (FIELDS.find(function(f){ return f[0] === k; }) || [,k])[1], el.value.trim(), v, null]);
+  });
+  if (j.heard) h += '<div class="heard">👂 我聽到的是：' + esc(j.heard) + '<br><small>聽錯的話直接改欄位，或再講一次。</small></div>';
+  if (wrote) h += '<p class="mictip">已填入 ' + wrote + ' 格。</p>';
+  /* 原本就有內容的不自動蓋掉，讓使用者自己決定 */
+  diffs.forEach(function(d, i){
+    h += '<div class="diff"><b>' + esc(d[1]) + '</b> 原本是「' + esc(d[2]) + '」，我聽到的是「' + esc(d[3]) + '」'
+       + '<button class="sec" onclick="takeDiff(' + i + ')">換成新的</button></div>';
+  });
+  window._diffs = diffs;
+  if (j.missing && j.missing.length) {
+    h += '<div class="askbox">' + (j.ask ? '<b>' + esc(j.ask) + '</b>' : '<b>還缺這些</b>')
+       + '<div class="miss">' + j.missing.map(function(m){ return '<span>' + esc(m) + '</span>'; }).join('') + '</div>'
+       + '<p class="mictip" style="margin-top:8px">按上面那顆麥克風直接回答就好。</p></div>';
+  } else {
+    h += '<div class="good">✅ 該有的都有了，往下看第 3 步確認一下。</div>';
+  }
+  if (j.left != null) h += '<p class="mictip">今天免費還剩 ' + j.left + ' 次；贊助解鎖後不限次數。一格一格講的那個一直都免費。</p>';
+  $('#fillmsg').innerHTML = h;
+  flow();
+}
+function takeDiff(i){
+  var d = (window._diffs || [])[i]; if (!d) return;
+  if (d[0] === 'city') { $('#city').value = d[4]; onCity(); }
+  else { var el = $('#' + d[0]); if (el) el.value = d[3]; }
+  flow();
+  var b = document.querySelectorAll('.diff')[i]; if (b) b.innerHTML = '<b>' + esc(d[1]) + '</b> 已換成「' + esc(d[3]) + '」';
+}
+function bigMicHTML(){
+  if (!SRC) return '';
+  return '<button type="button" class="mic bigmic" id="bigmic" onclick="bigMic(this)">🎤 一次講完，我幫你分欄</button>' +
+    '<p class="mictip">例：「我後天要去台中大里修鐵皮屋頂漏水，阿明工程行，我是陳師傅電話零九…」講完再按一次。' +
+    '每天免費 3 次，贊助解鎖不限次數。<b>一格一格講的永遠免費。</b></p>' +
+    '<div id="fillmsg"></div>';
+}
+
 function build(){
   var h = '', g = '';
   TYPES.forEach(function(t){
@@ -919,6 +1024,7 @@ function build(){
   h += '<p style="margin:16px 0 0;font-size:.88rem;color:var(--mute)">'+esc(OTHER_NOTE)+'</p>';
   $('#pick').innerHTML = h;
   $('#city').innerHTML = '<option value="">請選擇</option>' + CITY.map(function(c,i){ return '<option value="'+i+'">'+esc(c[0])+'</option>'; }).join('');
+  $('#bigwrap').innerHTML = bigMicHTML();
   $('#form1').innerHTML = FIELDS.map(function(f){
     return '<div class="f"><label for="f_'+f[0]+'">'+esc(f[1])+(f[2]?' <span class="hint">'+esc(f[2])+'</span>':'')+
       '</label><input type="'+(f[3]==='d'?'date':'text')+'" id="f_'+f[0]+'" oninput="flow()">'+

@@ -230,6 +230,15 @@ export class PeQuota extends DurableObject {
     return { ok: true, left: n - c(dev, "#expl") };
   }
   explBack(dev, ip) { const day = today(); for (const d of [dev, "ip:" + ip]) this.sql.exec("UPDATE batch SET n=MAX(0,n-1) WHERE day=? AND dev=? AND id='#expl'", day, d); return true; }
+  /* 申報小幫手「一次講完自動分欄」的每日免費次數；與 #expl 分開計，考生的解析額度不會被工程行吃掉 */
+  fillTake(dev, ip, n, ipN) {
+    const day = today(), c = (d, id) => (this.one("SELECT n FROM batch WHERE day=? AND dev=? AND id=?", day, d, id) || {}).n || 0;
+    if (c(dev, "#fill") >= n) return { ok: false, left: 0 };
+    if (c("ip:" + ip, "#fill") >= ipN) return { ok: false, left: 0, ip: true };
+    for (const d of [dev, "ip:" + ip]) this.sql.exec("INSERT INTO batch VALUES (?,?,?,1) ON CONFLICT DO UPDATE SET n=n+1", day, d, "#fill");
+    return { ok: true, left: n - c(dev, "#fill") };
+  }
+  fillBack(dev, ip) { const day = today(); for (const d of [dev, "ip:" + ip]) this.sql.exec("UPDATE batch SET n=MAX(0,n-1) WHERE day=? AND dev=? AND id='#fill'", day, d); return true; }
   memberAdd(h, src) { this.sql.exec("INSERT INTO member (h, devs, data, t, src, c) VALUES (?, '[]', NULL, 0, ?, ?) ON CONFLICT DO NOTHING", h, src || "", Date.now()); return true; }
   memberAddFree(h) { this.sql.exec("INSERT INTO member (h, devs, data, t, src, pro, c) VALUES (?, '[]', NULL, 0, 'gfree', 0, ?) ON CONFLICT DO NOTHING", h, Date.now()); return true; }
   memberPro(h) { const r = this.one("SELECT pro FROM member WHERE h=?", h); return r ? r.pro !== 0 : null; }

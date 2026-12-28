@@ -343,7 +343,7 @@ async function handle(req, env) {
       return json({ providers: available });
     }
 
-    const route = url.pathname === "/grade" ? "grade" : url.pathname === "/analyze" ? "analyze" : url.pathname === "/unlock" ? "unlock" : url.pathname === "/ocr" ? "ocr" : url.pathname === "/redeem" ? "redeem" : url.pathname === "/member" ? "member" : url.pathname === "/sync" ? "sync" : url.pathname === "/gauth" ? "gauth" : url.pathname === "/explain" ? "explain" : url.pathname === "/model" ? "model" : url.pathname === "/report" ? "report" : url.pathname === "/bug" ? "bug" : url.pathname === "/exam" ? "exam" : url.pathname === "/exam-submit" ? "exam-submit" : "";
+    const route = url.pathname === "/grade" ? "grade" : url.pathname === "/analyze" ? "analyze" : url.pathname === "/unlock" ? "unlock" : url.pathname === "/ocr" ? "ocr" : url.pathname === "/redeem" ? "redeem" : url.pathname === "/member" ? "member" : url.pathname === "/sync" ? "sync" : url.pathname === "/gauth" ? "gauth" : url.pathname === "/explain" ? "explain" : url.pathname === "/fill" ? "fill" : url.pathname === "/model" ? "model" : url.pathname === "/report" ? "report" : url.pathname === "/bug" ? "bug" : url.pathname === "/exam" ? "exam" : url.pathname === "/exam-submit" ? "exam-submit" : "";
     if (req.method !== "POST" || !route) {
       return json({ error: "not found" }, 404);
     }
@@ -411,7 +411,7 @@ async function handle(req, env) {
       return r.ok ? json(r) : json({ ok: false, why: r.why }, r.code || 400);
     }
     let p, provider, stage = "main", grade = null, unlock = false, ocr = false, model = false;
-    if (route === "redeem" || route === "member" || route === "sync" || route === "gauth" || route === "explain") {
+    if (route === "redeem" || route === "member" || route === "sync" || route === "gauth" || route === "explain" || route === "fill") {
       /* 下面限速後處理，避免被暴力猜碼 */
     } else if (route === "unlock" || route === "ocr") {
       const m = typeof body.image === "string" && body.image.length <= MAX_IMAGE_CHARS
@@ -461,6 +461,7 @@ async function handle(req, env) {
 
     if (route === "member" || route === "sync" || route === "gauth") return json(await memberRoute(env, route, body || {}));
     if (route === "explain") return json(await explainRoute(env, req, body || {}, available));
+    if (route === "fill") return json(await fillRoute(env, req, body || {}, available));
     if (route === "redeem") {
       const ok = (await isAuthorCode(body.code)) || (await checkCode(env, body.code));
       if (ok && body.tok) { try { const q = peStub(env); const [th, sg] = String(body.tok).split("."); if (q && th && sg && sg === (await q.memberSig(th)) && (await q.memberHas(th))) await q.memberSetPro(th); } catch { } }
@@ -941,6 +942,7 @@ async function googleSub(env, cred) {
  * 題目由伺服器自己從網站讀（不吃前端傳來的題目，避免被拿去問別的）；同一題的解析存起來全站共用
  * 免費每台裝置每天 EXPL_FREE 題（同一網路 EXPL_IP 題），贊助者（有效 AI 權杖）不限 */
 const EXPL_FREE = 3, EXPL_IP = 40, BANK_URL = "https://o4444.github.io/pingan/oshb/bank116.js";
+const FILL_FREE = 3, FILL_IP = 40;   // 申報小幫手「一次講完自動分欄」每天免費次數
 let BANK_CACHE = null, BANK_AT = 0;
 async function bankQ(qid) {
   if (!BANK_CACHE || Date.now() - BANK_AT > 6 * 36e5) {
@@ -986,6 +988,68 @@ async function explainRoute(env, req, b, available) {
     await q.explPut(qid, exp); try { await q.note(["all", pro ? "pro" : "free", "r:explain", "e:" + r.engine]); } catch { }
     return { ok: true, exp, left };
   } catch (e) { await back(); return { ok: false, why: "AI 解析暫時失敗，請稍後再試" }; }
+}
+/* ── 申報小幫手：師傅用講的，AI 拆進欄位，並回報還缺什麼 ──
+   只做「把話分到欄位」這件事，不替使用者編內容。聽不確定的一律丟進 missing，
+   寧可回頭問師傅，也不要猜一個地址或日期填進去——那種錯誤印出來沒人看得出來。 */
+const FILL_KEYS = ["name", "site", "unit", "d1", "d2", "boss", "sub", "city"];
+const FILL_CN = { name: "作業名稱", site: "作業地點", unit: "施作單位", d1: "開始日期", d2: "結束日期", boss: "通報者姓名與電話", sub: "承攬商", city: "作業所在縣市" };
+function fillPrompt(said, have) {
+  const cur = FILL_KEYS.map(k => `${FILL_CN[k]}（${k}）：${have && have[k] ? have[k] : "（空白）"}`).join("\n");
+  return `你是台灣職業安全衛生「危險作業通報」的填表助手。師傅用講的描述一件工程，你要把內容分到欄位。
+
+目前欄位狀態：
+${cur}
+
+師傅這次說的話：
+「${said}」
+
+規則：
+1. 只填你從這段話中「確實聽到」的內容。沒聽到就不要填，也不要沿用你的常識去補。
+2. 絕對不要自己編地址、公司名、電話或日期。聽到「明天」「下禮拜一」這種相對日期，就填進 missing 並在 ask 裡問確切幾月幾號。
+3. 日期格式一律 YYYY-MM-DD。今天是 ${new Date().toISOString().slice(0, 10)}。
+4. 縣市（city）只能是台灣 22 個縣市之一的全名，例如「臺中市」「宜蘭縣」。聽不出來就不要填。
+5. missing 放「還沒有內容、而且這次也沒聽到」的欄位中文名。
+6. ask 是一句話，問 missing 裡最重要的那一項，用工地講話的口氣，20 字以內。全部都有了就給空字串。
+7. heard 用一句話複述你聽懂了什麼，讓師傅可以檢查你有沒有聽錯。
+
+只輸出 JSON，不要有其他文字：
+{"fill":{"name":"","site":"","unit":"","d1":"","d2":"","boss":"","sub":"","city":""},"missing":["..."],"ask":"...","heard":"..."}
+沒有要填的欄位就省略不要放進 fill。`;
+}
+async function fillRoute(env, req, b, available) {
+  const said = String(b.said || "").trim();
+  if (said.length < 2 || said.length > 800) return { ok: false, why: "請再講一次，太短或太長了" };
+  const q = peStub(env); if (!q) return { ok: false, why: "服務尚未啟用" };
+  let pro = false; try { pro = !!(b.tok && (await q.verify(b.tok))); } catch { }
+  let left = null, spent = null;
+  if (!pro) {
+    const dev = typeof b.dev === "string" && /^[A-Za-z0-9-]{8,64}$/.test(b.dev) ? await sha("dev:" + b.dev) : null;
+    if (!dev) return { ok: false, why: "裝置代碼不正確，請重新整理頁面" };
+    const iph = await sha(ipKey(req.headers.get("CF-Connecting-IP") || "unknown"));
+    const t = await q.fillTake(dev, iph, FILL_FREE, FILL_IP); spent = [dev, iph];
+    if (!t.ok) return { ok: false, quota: true, why: t.ip ? "這個網路今天的免費次數已用完" : `今天的免費次數（${FILL_FREE} 次）已用完。欄位還是可以用「🎤 用講的」一格一格講，那個不限次數。` };
+    left = t.left;
+  }
+  const back = async () => { if (spent) try { await q.fillBack(...spent); } catch { } };
+  if (!available.includes("auto")) { await back(); return { ok: false, why: "AI 服務暫時無法使用，請用一格一格講的方式" }; }
+  try {
+    const r = await runAuto(env, "main", { prompt: fillPrompt(said, b.have || {}), temp: 0 },
+      (t) => { const j = parseJSON(t); return !!j && typeof j === "object" && (j.fill || j.missing); });
+    const j = parseJSON(r.text) || {};
+    const fill = {};
+    FILL_KEYS.forEach(k => { const v = j.fill && j.fill[k]; if (typeof v === "string" && v.trim()) fill[k] = v.trim().slice(0, 120); });
+    // 日期格式不對就不要填，改成缺
+    ["d1", "d2"].forEach(k => { if (fill[k] && !/^\d{4}-\d{2}-\d{2}$/.test(fill[k])) delete fill[k]; });
+    try { await q.note(["all", pro ? "pro" : "free", "r:fill", "e:" + r.engine]); } catch { }
+    return {
+      ok: true, fill,
+      missing: Array.isArray(j.missing) ? j.missing.slice(0, 8).map(x => String(x).slice(0, 20)) : [],
+      ask: typeof j.ask === "string" ? j.ask.slice(0, 60) : "",
+      heard: typeof j.heard === "string" ? j.heard.slice(0, 120) : "",
+      left
+    };
+  } catch (e) { await back(); return { ok: false, why: "這次沒聽懂，再講一次，或用一格一格講的方式" }; }
 }
 async function memberRoute(env, route, b) {
   const q = peStub(env); if (!q) return { ok: false, why: "同步服務尚未啟用" };
