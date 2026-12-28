@@ -67,7 +67,7 @@
     ITEMS = []; BY = {};
     C.bank().forEach(([unit, gen, list]) => list.forEach((c, i) => {
       const id = hash(c.q); if (BY[id]) return;
-      const it = { id, unit, gen, i, c, multi: !!c.m, img: /<img/.test(c.q + (c.a || '') + JSON.stringify(c.m || c.d || '')) }; BY[id] = it; ITEMS.push(it);
+      const it = { id, unit, gen, i, c, multi: !!c.m, img: /<img|<code class="pre"|<table/.test(c.q + (c.a || '') + JSON.stringify(c.m || c.d || '')) }; BY[id] = it; ITEMS.push(it);
     }));
   }
   // fix：選項用固定順序（考卷、分享圖卡大家看到的要一樣）；平常練習每次重新洗牌。上線後不要改這一行，舊考卷的答案會對不上
@@ -76,6 +76,7 @@
     const c = it.c, t = (C.tr && C.tr(it.unit, it.i)) || null;
     const o = it.multi ? c.m.map((x, i) => { const y = t && t.m && t.m[i]; return { t: y ? y[0] : x[0], ok: !!x[1], type: x[2] || C.miss, why: (y && y[1]) || x[3] || '' }; })
       : [{ t: t ? t.a : c.a, ok: true }].concat(c.d.map((x, i) => { const y = t && t.d && t.d[i]; return { t: y ? y[0] : x[0], ok: false, type: x[1], why: y ? y[1] : x[2] }; }));
+    if (c.keep) return { q: c.q, ex: c.ex, o: c.o.map((x) => o.find((y) => y.t === x)) }; // 官方題照原卷順序（解析用 (A)～(D) 指選項）
     return { q: t ? t.q : c.q, ex: t ? t.ex : c.ex, o: fix ? order(it.id, o) : shuf(o) };
   }
   const here = () => { const u = C.units && C.units(), L = u ? ITEMS.filter((x) => u.includes(x.unit)) : ITEMS; if (!C.tr || lang() === 'zh') return L; const M = L.filter((x) => C.tr(x.unit, x.i)); return M.length ? M : L; }; // 外語版只出有翻譯的題（官方題庫只有中文）
@@ -306,7 +307,7 @@
     const ld = (u) => new Promise((ok, ng) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => { s.remove(); ng(); }; document.head.appendChild(s); });
     const has = typeof sleepHome === 'function';
     if (!has || !window.SL_STORIES) app().innerHTML = '<div class="panel">🌙 故事載入中…</div>';
-    (has ? Promise.resolve() : ld('../pe/sleep.js?v=2')).then(() => (window.SL_STORIES ? 0 : ld('stories.js?v=1'))).then(() => {
+    (has ? Promise.resolve() : ld('../pe/sleep.js?v=4')).then(() => (window.SL_STORIES ? 0 : ld('stories.js?v=1'))).then(() => {
       if (!setNav.__sl) { const o = setNav; window.setNav = function (v) { if (v !== 'sleep' && typeof slStop === 'function') slStop(); return o.apply(this, arguments); }; window.setNav.__sl = 1; }
       sleepHome();
     }).catch(() => { app().innerHTML = '<div class="panel">故事載入失敗，請檢查網路後再試一次。<div class="row"><button class="btn pri" onclick="TT.sleep()">再試一次</button><button class="btn" onclick="go(\'home\')">回首頁</button></div></div>'; });

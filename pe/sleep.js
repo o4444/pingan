@@ -48,7 +48,7 @@ function sleepHome() {
   setNav('sleep'); window.scrollTo(0, 0);
   const p = slPrefs(), done = slDone(), pro = slPro(), pk = slHasPk(), name = slCfg().name || (window.SL_SITE === 'ja' ? '甲安／甲衛' : '技師');
   const cards = SL_STORIES.map((x, i) => `<button class="slcard" onclick="slOpen(${i})"><span class="ic">${x.ic}</span><span><b>${i + 1}. ${x.t}</b><small>${x.sub}・${x.law}・約 ${x.min} 分鐘${done[x.id] ? '・✓ 聽過' : ''}</small></span>${i >= SL_FREE && !pro ? '<span class="lk">🔒 贊助</span>' : ''}</button>`).join('');
-  $('#app').innerHTML = `<div class="slwrap"><h1>🌙 睡前法規小故事・${name}</h1><p class="sub">${slCfg().intro || '每篇都是真實發生過的事故：先聽故事，再聽「為什麼會出事」的原理，最後是對應的管理觀念、法規和一句口訣。'}關燈、躺好，聽著聽著就記住了。</p>
+  $('#app').innerHTML = `<div class="slwrap"><h1>🌙 ${slCfg().title || '睡前法規小故事'}・${name}</h1><p class="sub">${slCfg().intro || '每篇都是真實發生過的事故：先聽故事，再聽「為什麼會出事」的原理，最後是對應的管理觀念、法規和一句口訣。'}關燈、躺好，聽著聽著就記住了。</p>
   <div class="slset"><label>⏱ 定時關閉 <select id="slTm" onchange="slSavePrefs()">${[['15', '15 分鐘'], ['30', '30 分鐘'], ['45', '45 分鐘'], ['one', '聽完這篇就停'], ['all', '全部播完']].map(([v, t]) => `<option value="${v}" ${p.tm === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
   <label>語速 <select id="slR" onchange="slSavePrefs()">${[[0.85, '慢'], [0.95, '睡前（建議）'], [1.05, '正常']].map(([v, t]) => `<option value="${v}" ${Math.abs(+p.r - v) < 0.03 ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>
   <div class="slset"><label>🗣 聲音 <select id="slV" style="max-width:230px" onchange="slSavePrefs()">${slVoiceOpts()}</select></label><button class="slcard" onclick="slTest()" style="width:auto;margin:0;padding:6px 12px">▶ 試聽</button></div>

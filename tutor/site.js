@@ -13,7 +13,7 @@ const LV = {}; // 技能檢定官方題庫：單元 → 級別（bank.js 的 lv�
 const FOLD = {}, FOLDO = {}; // 單元 → 收合組名（bank.js 的 fold）；FOLDO＝這次開著的組
 if (window.SITE_BANK) {
   const add = [];
-  [].concat(window.SITE_BANK).forEach(B => B.units.forEach(u => { if (B.fold) FOLD[u[0]] = B.fold; CB[u[0]] = offQ(B.q.filter(x => x[0].startsWith(u[0] + '-')), B.src, B.all).map(x => { delete x.off; x.of = u[3] || u[2]; return x; }); add.push(u.slice(0, 3)); if (B.lv) LV[u[0]] = B.lv; if (u[3]) PAPERS.push([u[0], u[1], u[3], B.src]); }));
+  [].concat(window.SITE_BANK).forEach(B => B.units.forEach(u => { if (B.fold) FOLD[u[0]] = B.fold; CB[u[0]] = offQ(B.q.filter(x => x[0].startsWith(u[0] + '-')), B.src, B.all, B.keep).map(x => { delete x.off; x.of = u[3] || u[2]; return x; }); add.push(u.slice(0, 3)); if (B.lv) LV[u[0]] = B.lv; if (u[3]) PAPERS.push([u[0], u[1], u[3], B.src]); }));
   SITE.units.unshift(...add);
 }
 if (SITE.folds) { Object.assign(FOLD, SITE.folds); FOLDO[Object.values(SITE.folds)[0]] = true; } // 自編單元也能收合（單元多的站，例如 aiap 照考試科目分組）
@@ -21,10 +21,11 @@ const UNITS = {};
 SITE.units.forEach(([k, icon, name]) => { if (!CB[k]) return console.error('沒有這個單元的題庫', k); UNITS[k] = { name, icon, gens: ['c_' + k], con: CB[k].length }; });
 (SITE.calc || []).forEach(([k, icon, name, gens]) => { UNITS[k] = { name, icon, gens }; gens.forEach(g => { CALC_UNIT[g] = k; if (!G[g]) console.error('沒有這個計算題', g); }); });
 const CONCEPTS = Object.keys(UNITS).filter(k => UNITS[k].con).flatMap(k => CB[k]);
+const inOrder = (c, l) => c.keep ? c.o.map(t => l.find(x => x.text === t)) : l; // 官方題照原卷的選項順序（解析有用 (A)～(D) 指選項）
 function conceptQ(k, i) {
   const c = CB[k][i];
   return { unit: k, level: 0, title: UNITS[k].name, stem: c.q, isCon: true, multi: !!c.m, memo: c.memo, row: c.row, of: c.of && `${c.of} 第 ${c.no} 題`, known: [], formula: { expr: '—', vars: '—', cond: '—', plain: c.ex, mnemonic: c.m ? '複選題：四個選項各自判斷對或錯，全部選對才給分' : c.memo ? '這題考數字：想想速記表裡同一組的其他數字' : '先刪掉說得太絕對的選項，再比較剩下的' },
-    steps: [], check: '', answer: null, opts: c.m ? shuffle(c.m.map(([text, correct, type, why]) => ({ text, correct, type, why }))) : textOptions(c.a, c.d.map(x => ({ text: x[0], type: x[1], why: x[2] }))), card: {} };
+    steps: [], check: '', answer: null, opts: inOrder(c, c.m ? shuffle(c.m.map(([text, correct, type, why]) => ({ text, correct, type, why }))) : textOptions(c.a, c.d.map(x => ({ text: x[0], type: x[1], why: x[2] })))), card: {} };
 }
 const RECENT = {};
 /* ☑️ 只練複選題（2026-12-24 學員建議）：學科的複選要全對才給分，想單獨練。
@@ -302,7 +303,7 @@ function startMock(n) {
     ${(SITE.mocks || []).length ? `<h2 style="margin:18px 0 6px">📋 照科目考</h2><p style="font-size:14px;color:var(--mute);margin:0 0 8px">題數和時間比照正式考試，單元比重照評鑑範圍估計。</p><div class="grid">${SITE.mocks.map((m, i) => `<button class="ucard dark" onclick="startMockSec(${i})"><span class="ic">${m.ic}</span><b>${m.t}</b><small>${m.n} 題，限時 ${m.min} 分鐘，${m.pass} 分及格</small></button>`).join('')}</div>` : ''}
     ${lvs().length ? `<h2 style="margin:18px 0 6px">🏛️ 照考試格式：學科 80 題</h2><p style="font-size:14px;color:var(--mute);margin:0 0 8px">全部出官方題庫：單選 60 題（含共同科目 16 題）各 1 分、複選 20 題各 2 分，限時 100 分鐘，60 分及格。各工作項目的題數照題庫比例分配。</p><div class="grid">${lvs().map(v => `<button class="ucard dark" onclick="startMock80('${v}')"><span class="ic">🏛️</span><b>${v}學科模擬考</b><small>單選 60＋複選 20，限時 100 分鐘</small></button>`).join('')}</div>` : ''}
     ${lvs().length && lvs().some(v => Object.keys(LV).some(k => LV[k] === v && CB[k].some(c => c.m))) ? `<h2 style="margin:18px 0 6px">☑️ 只考複選題</h2><p style="font-size:14px;color:var(--mute);margin:0 0 8px">複選要全對才給分，最容易失分。抽 20 題官方複選題，不計時。</p><div class="grid">${lvs().filter(v => Object.keys(LV).some(k => LV[k] === v && CB[k].some(c => c.m))).map(v => `<button class="ucard" onclick="startMockMulti('${v}')"><span class="ic">☑️</span><b>${v}複選 20 題</b><small>官方題庫，全對才給分</small></button>`).join('')}</div>` : ''}
-    ${PAPERS.length ? `<h2 style="margin:18px 0 6px">📄 官方原卷</h2><p style="font-size:14px;color:var(--mute);margin:0 0 8px">照原卷題號與選項順序作答，不限時、會記錄花了多久。送分、多重答案和一定要看圖的題目已拿掉。</p><div class="grid">${foldCards(PAPERS, p => p[0], ([k, ic, nm]) => `<button class="ucard" onclick="startPaper('${k}')"><span class="ic">${ic}</span><b>${nm}</b><small>${CB[k].length} 題</small></button>`)}</div>` : ''}
+    ${PAPERS.length ? `<h2 style="margin:18px 0 6px">📄 官方原卷</h2><p style="font-size:14px;color:var(--mute);margin:0 0 8px">${SITE.paperNote || '照原卷題號與選項順序作答，不限時、會記錄花了多久。送分、多重答案和一定要看圖的題目已拿掉。'}</p><div class="grid">${foldCards(PAPERS, p => p[0], ([k, ic, nm]) => `<button class="ucard" onclick="startPaper('${k}')"><span class="ic">${ic}</span><b>${nm}</b><small>${CB[k].length} 題</small></button>`)}</div>` : ''}
     ${SITE.essay ? `<h2 style="margin:18px 0 6px">✍️ 申論題</h2><div class="grid">${essayCard()}</div>` : ''}
     <p style="font-size:14px;color:var(--mute);margin-bottom:0">${M.note}</p></div>` + sponsor() + foot(); window.scrollTo(0, 0); return;
   }
@@ -681,10 +682,10 @@ function dvUnits() { const c = typeof curCert !== 'undefined' ? curCert : null; 
 const dvConGen = g => /^(c_|con)/.test(g);
 const dvIsCon = u => !!u.con || u.gens.some(dvConGen);
 function dvMk(q, seen, out) {
-  if (/<img|<code/.test(q.stem + (q.opts || []).map(o => o.text).join(''))) return true; // 要看圖的題目不念
+  if (/<img|<code|<table/.test(q.stem + (q.opts || []).map(o => o.text).join(''))) return true; // 要看圖的題目不念
   const s = dvStrip(q.stem); if (!q.opts || q.multi || seen.has(s)) return false; seen.add(s);
   const o = q.opts.map(x => x.text), c = q.opts.findIndex(x => x.correct); if (c < 0 || o.length > 6) return true;
-  const a = o[c], ex = dvStrip((q.formula && q.formula.plain && q.formula.plain !== '—') ? q.formula.plain : (q.answer || ''));
+  const a = o[c], ex = dvStrip((q.formula && q.formula.plain && q.formula.plain !== '—') ? q.formula.plain.replace(/<br><small[\s\S]*$/, '') : (q.answer || '')); // 題目出處不念
   const allNum = o.every(t => /^\s*\d/.test(dvStrip(t)));
   if (allNum && dvNums(a).length) out.push({ kind: 'num', q: q.stem, a, nums: dvNums(String(a).replace(/（[^）]*）|\([^)]*\)/g, '')), or: /或/.test(a), ex });
   else out.push({ kind: 'mc', q: q.stem, opts: o, c, a, ex });
