@@ -10,10 +10,11 @@ const FIG = s => String(s).replace(/((?:\{\{\w+:[\d.]+:[\d.]+\}\})+)$/, m => /:(
 // keep＝解析裡用 (A)～(D) 指官方選項：出題時不打亂選項（見 site.js conceptQ）
 const offQ = (L, src, all, keep) => L.filter(x => all || (x[1].length === 1 && !x.slice(3, 7).some(o => /以上(皆|均)|^.{0,4}皆(是|非|可|對|錯)|[①②③④A-D]\s*(皆|均)/.test(o))))
     .map(x => {
-      const o = x.slice(3, 7).map(FIG), S = [...x[1]].map(n => n - 1), a = S.map(i => o[i]).join('</b>、<b>');
+      const o = x.slice(3, 7).map(FIG), alt = x[1].includes('|'), S = x[1].match(/\d/g).map(n => n - 1), a = S.map(i => o[i]).join('</b>、<b>'); // 「2|4」＝官方公告 B 或 D 都給分（單選）
       const b = { q: FIG(x[2]), ex: x[7] ? `${x[7]}<br><small style="opacity:.75">題目與答案：${src}；解析為本站自編。</small>` : `答案：<b>${a}</b>。（${src}，官方未附解析）`, off: 1, o, no: x[0].slice(x[0].indexOf('-') + 1), ...(keep ? { keep: 1 } : {}) };
-      if (S.length > 1) b.m = o.map((t, i) => [t, S.includes(i), MISS, S.includes(i) ? '這一項要選。' : '這一項不在官方答案裡。']);
-      else { b.a = o[S[0]]; b.d = o.filter((_, i) => i !== S[0]).map(t => [t, ERR.concept, `正確是「${o[S[0]]}」。`]); }
+      if (alt) b.alt = S.map(i => o[i]);
+      if (S.length > 1 && !alt) b.m = o.map((t, i) => [t, S.includes(i), MISS, S.includes(i) ? '這一項要選。' : '這一項不在官方答案裡。']);
+      else { b.a = o[S[0]]; b.d = o.filter((_, i) => !S.includes(i)).map(t => [t, ERR.concept, `正確是「${o[S[0]]}」。`]); }
       return b;
     });
 const MISS_TIP = '複選題要全對才給分：每個選項獨立判斷對或錯，不要因為已經選了兩個就停。';

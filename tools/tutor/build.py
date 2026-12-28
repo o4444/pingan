@@ -6,7 +6,7 @@
 """
 import glob, hashlib, json, os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-V = 24  # tutor/ 下新檔案的版本號，改了 site.js／lib.js／pool 就加 1
+V = 25  # tutor/ 下新檔案的版本號，改了 site.js／lib.js／pool 就加 1
 
 def _dark(hexc, L, smax=None):
     """把品牌色換算成深色模式用的同色系深色。L 是目標亮度。"""
@@ -252,6 +252,19 @@ def aibank():
     return ('/* 由 tools/tutor/build.py 產生，原稿在 tools/tutor/raw/aiap_official.json */\n// 題目與答案：經濟部 iPAS AI 應用規劃師能力鑑定 114、115 年公告試題；解析為本站自編。keep＝不打亂選項（解析有用 (A)～(D) 指選項）\nwindow.SITE_BANK = [\n'
             + ',\n'.join('{"src":%s,"all":1,"keep":1,"fold":%s,"units":%s,"q":[\n%s\n]}' % (json.dumps(f'經濟部 iPAS AI 應用規劃師{lv}能力鑑定公告試題', ensure_ascii=False), json.dumps(f'🏛️ 官方試題｜{lv}（114、115 年）', ensure_ascii=False), json.dumps([u for u, _ in L], ensure_ascii=False), ',\n'.join(json.dumps(x, ensure_ascii=False, separators=(',', ':')) for _, q in L for x in q)) for lv, L in B.items()) + '\n];\n')
 
+# 淨零碳規劃管理師官方公告試題（netzero 是舊單頁，只產生 bank.js）。代號固定不可再改（作答紀錄用它當 key），新卷往後加；答案 "13"＝複選，"2|4"＝官方公告兩個都給分
+NZQ = {'115-3-1': 'na', '115-3-2': 'nb', '115-2-1': 'nc', '115-2-2': 'nd', '115-1-1': 'ne', '115-1-2': 'nf', '115-m2-1': 'ng', '115-m2-2': 'nh', '115-m1-1': 'ni', '115-m1-2': 'nj'}
+NZS = {'1': '淨零碳規劃管理基礎概論', '2': '淨零碳盤查規範與程序概要', 'm1': '節能減碳技術實務', 'm2': '碳管理制度實務'}
+def nzbank():
+    D = json.load(open(os.path.join(ROOT, 'tools/tutor/raw/netzero_official.json'), encoding='utf-8')); assert set(D) == set(NZQ), set(D) ^ set(NZQ)
+    B = {'初級': [], '中級': []}
+    for k, u in NZQ.items():
+        y, t, sb = k.split('-'); lv = '中級' if t[0] == 'm' else '初級'; n = t.lstrip('m'); nm = NZS[t[0] * (lv == '中級') + sb]; cn = '一二'[int(sb) - 1]
+        assert [x[0] for x in D[k]] == list(range(1, 51)) and all(re.fullmatch(r'[1-4]{1,4}|[1-4]\|[1-4]', x[1]) and len(set(x[3:7])) == 4 and x[7] for x in D[k]), k
+        B[lv].append(([u, '🏛️', f'{y} 年第 {n} 次｜科目{cn} {nm}', f'{y} 年第 {n} 次 {lv}科目{cn} {nm}'], [[f'{u}-{x[0]}', *x[1:]] for x in D[k]]))
+    return ('/* 由 tools/tutor/build.py 產生，原稿在 tools/tutor/raw/netzero_official.json */\n// 題目與答案：經濟部 iPAS 淨零碳規劃管理師能力鑑定 115 年公告試題（答案以該次考試公告時的法規為準）；解析為本站自編。keep＝不打亂選項（解析有用 (A)～(D) 指選項）\nwindow.SITE_BANK = [\n'
+            + ',\n'.join('{"lv":%s,"src":%s,"units":%s,"q":[\n%s\n]}' % (json.dumps(lv, ensure_ascii=False), json.dumps(f'經濟部 iPAS 淨零碳規劃管理師{lv}能力鑑定 115 年公告試題', ensure_ascii=False), json.dumps([u for u, _ in L], ensure_ascii=False), ',\n'.join(json.dumps(x, ensure_ascii=False, separators=(',', ':')) for _, q in L for x in q)) for lv, L in B.items()) + '\n];\n')
+
 # 技能檢定官方學科題庫：站 → [(檔名, 級別, 代號, 收合組名)]。資料由 tools/bank/pdf2bank.py tech 產生；修法加註放 tools/bank/law/<檔名>.txt（題號|說明）
 OFF = dict(
   bcm=[('069001A11', '建築工程管理甲級', 'a', '🏛️ 甲級官方題庫'), ('069002A11', '建築工程管理乙級', 'b', '🏛️ 乙級官方題庫')],
@@ -459,6 +472,7 @@ def main():
         papers = essay(name); open(os.path.join(ROOT, 'tutor/pool', name + '.js'), 'w', encoding='utf-8').write(essay_js(papers))
         for k, (n, own, ext) in ESSAY.items():
             if n == name: next(s for s in SITES if s['key'] == k)['essay'] = dict(file=name, own=own, ext=ext, role={r: ROLE[r] for r in own + ext}, n=sum(len(p['q']) for p in papers if p['r'] in own), yr='、'.join(map(str, sorted({p['y'] for p in papers}))) + ' 年', v=V)
+    open(os.path.join(ROOT, 'netzero/bank.js'), 'w', encoding='utf-8').write(nzbank())
     for k in OFFW: open(os.path.join(ROOT, k, 'bank.js'), 'w', encoding='utf-8').write(offbank(k))
     for s in SITES:
         d = os.path.join(ROOT, s['key']); os.makedirs(d, exist_ok=True)

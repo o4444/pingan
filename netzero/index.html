@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="經濟部 iPAS 淨零碳規劃管理師免費陪考網頁：碳排放、碳費、碳足跡計算題隨機出題，觀念題錯誤診斷、三段式解析與錯題特訓。">
+<meta name="description" content="經濟部 iPAS 淨零碳規劃管理師（初級、中級）免費陪考網頁：官方公告試題附白話解析、可整份照原卷作答，碳排放、碳費、碳足跡計算題隨機出題，錯誤診斷與錯題特訓。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="淨零碳規劃管理師 AI 陪考小家教">
-<meta property="og:description" content="iPAS 淨零碳規劃管理師：排放量、碳費、減量目標、碳足跡計算題隨機出題，加上淨零政策與盤查規範觀念題，答錯會診斷錯因並針對弱點特訓。">
+<meta property="og:description" content="iPAS 淨零碳規劃管理師初級、中級：官方公告試題附白話解析、可整份照原卷作答，排放量、碳費、碳足跡計算題隨機出題，答錯會診斷錯因並針對弱點特訓。">
 <meta property="og:url" content="https://o4444.github.io/pingan/netzero/">
 <meta property="og:image" content="https://o4444.github.io/pingan/netzero/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -96,6 +96,19 @@ table.ut td{border-bottom:1px solid #f0d980;padding:4px 6px}
 .stat small{color:var(--mute)}
 .lrow{display:grid;grid-template-columns:130px 1fr 70px;gap:10px;align-items:center;margin:8px 0;font-size:15px}
 .lrow .bar{margin:0;height:10px}
+.cert{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+.cert button{font:inherit;font-weight:700;font-size:15px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;min-height:44px;cursor:pointer}
+.cert button.on{background:var(--solid);border-color:var(--ink);color:#fff}
+.ufold{grid-column:1/-1;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.ufold summary{display:flex;align-items:center;flex-wrap:wrap;gap:2px 10px;padding:14px 16px;cursor:pointer;list-style:none;min-height:44px}
+.ufold summary::-webkit-details-marker{display:none}
+.ufold summary::after{content:'▾';margin-left:auto;color:var(--mute);transition:.15s}
+.ufold[open] summary::after{transform:rotate(180deg)}
+.ufold summary b{font-size:17px}.ufold summary small{color:var(--mute)}
+.ufold>.grid{padding:0 12px 12px;margin:0}
+.mkno{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin-top:10px}
+.mkno button{font:inherit;font-weight:700;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
+.mkno button.on{background:var(--bluebg);border-color:var(--blue)}.mkno button.cur{outline:3px solid var(--blue);outline-offset:-1px}
 .rv{border-top:1px solid var(--line);padding:12px 0}
 .rv summary{cursor:pointer;font-weight:500}
 .foot{color:var(--mute);font-size:13px;margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
@@ -190,11 +203,15 @@ input::placeholder,textarea::placeholder{color:var(--mute)}
 </head>
 <body>
 <header><div class="hwrap"><div class="logo" onclick="go('home')">🌱 <b class="brand">陪考小家教</b> <span class="tag">iPAS 淨零碳</span></div>
-<button id="thbtn" class="thbtn" onclick="themeCycle()" aria-label="切換深色模式">🌓</button><nav><button data-v="home" onclick="go('home')">練習</button><button data-v="mock" onclick="startMock()">模擬考</button><button data-v="drive" onclick="driveHome();dvGc('nav-drive','導覽列行車模式')">🚗 行車</button><button data-v="work" onclick="wkHome();dvGc('nav-work','導覽列認真工作')">💼 認真工作</button><button data-v="sleep" onclick="TT.sleep();dvGc('nav-sleep','導覽列睡前故事')">🌙 睡前</button><button data-v="tools" onclick="go('tools')">計算工具</button><button data-v="rec" onclick="go('rec')">學習紀錄</button></nav></div><div class="stripe"></div></header>
+<button id="thbtn" class="thbtn" onclick="themeCycle()" aria-label="切換深色模式">🌓</button><nav><button data-v="home" onclick="go('home')">練習</button><button data-v="mock" onclick="mockHome()">模擬考</button><button data-v="drive" onclick="driveHome();dvGc('nav-drive','導覽列行車模式')">🚗 行車</button><button data-v="work" onclick="wkHome();dvGc('nav-work','導覽列認真工作')">💼 認真工作</button><button data-v="sleep" onclick="TT.sleep();dvGc('nav-sleep','導覽列睡前故事')">🌙 睡前</button><button data-v="tools" onclick="go('tools')">計算工具</button><button data-v="rec" onclick="go('rec')">學習紀錄</button></nav></div><div class="stripe"></div></header>
 <main id="app"></main>
 <!--SERIES-START-->
 <!--SERIES-END-->
 <div class="tutor" id="tutor"><div class="tbub" id="tbub"></div><div class="tcol"><img id="timg" alt="安安老師" title="點我收合／展開"><div class="tsw" role="group" aria-label="選擇老師"><button data-g="f" onclick="setTeacher('f')">女老師</button><button data-g="m" onclick="setTeacher('m')">男老師</button></div></div></div>
+<link rel="stylesheet" href="../tutor/off.css?v=25">
+<!-- 官方公告試題（tools/tutor/build.py 產生）；轉換、複選判斷在 off.js -->
+<script src="../tutor/off.js?v=25"></script>
+<script src="bank.js?v=1"></script>
 <script src="../plan.js?v=d6d703"></script>
 <script src="../tts.js?v=08b020"></script>
 <script>window.PGT = window.PGT || function (k, d) { return d == null ? "" : d; };</script>
@@ -744,14 +761,39 @@ function conQ(list, unit, title) {
 G.conA = () => conQ(CON_A, 'conA', '觀念｜淨零政策與基礎概論');
 G.conB = () => conQ(CON_B, 'conB', '觀念｜盤查規範與程序');
 
+// 🏛️ 官方公告試題：CB[卷代號]＝題目，LV＝初級／中級，PAPERS＝整份原卷
+const CB = {}, LV = {}, OFFU = {}, PAPERS = [];
+GENERIC_CARD[MISS] = MISS_TIP;
+(window.SITE_BANK || []).forEach(B => B.units.forEach(([k, icon, name, full]) => {
+  LV[k] = B.lv; CB[k] = offQ(B.q.filter(x => x[0].startsWith(k + '-')), B.src, 1, 1).map(c => { delete c.off; c.of = full; return c; });
+  OFFU[k] = { cert: B.lv === '中級' ? 'sr' : 'jr', name, icon, gens: ['c_' + k], con: CB[k].length, off: 1 }; PAPERS.push([k, icon, full, B.lv]);
+}));
+function conceptQ(k, i) { // 官方題：選項照原卷順序（解析用 (A)～(D) 指選項）；alt＝官方公告兩個答案都給分
+  const c = CB[k][i], O = c.m ? c.m.map(([text, correct, type, why]) => ({ text, correct, type, why })) : c.o.map(t => { const d = c.d.find(x => x[0] === t); return d ? { text: t, correct: false, type: d[1], why: c.alt ? `官方公告答案是「${c.alt.join('」或「')}」。` : d[2] } : { text: t, correct: true }; });
+  return { unit: k, level: 0, title: `第 ${c.no} 題`, stem: c.q, ex: c.ex, isCon: true, off: 1, no: c.no, multi: !!c.m, alt: !!c.alt, known: [], formula: { expr: '—', vars: '—', cond: '—', plain: c.ex, mnemonic: c.m ? '複選題：四個選項各自判斷對或錯，全部選對才給分' : '先刪掉說得太絕對的選項，再比較剩下的' }, steps: [], check: '', answer: null, opts: O, card: {} };
+}
+const OFFR = {}; // 最近出過的題，避免馬上重複
+Object.keys(OFFU).forEach(k => { G['c_' + k] = () => { const n = CB[k].length, q = OFFR[k] = OFFR[k] || []; let i = 0; for (let t = 0; t < 40; t++) { i = Math.floor(Math.random() * n); if (!q.includes(i)) break; } q.push(i); if (q.length > Math.min(40, n - 1)) q.shift(); return conceptQ(k, i); }; });
+
+const CERTS = { // 沒寫 cert 的單元（計算題）初級、中級都會出現
+  all: { n: '全部', icon: '📚', full: '初級＋中級' },
+  jr: { n: '初級', icon: '🌱', full: '初級' },
+  sr: { n: '中級', icon: '🌳', full: '中級' }
+};
 const UNITS = {
-  conA: { name: '淨零基礎概論', icon: '🌏', gens: ['conA'], con: CON_A.length },
-  conB: { name: '盤查規範與程序', icon: '📋', gens: ['conB'], con: CON_B.length },
+  conA: { cert: 'jr', name: '淨零基礎概論', icon: '🌏', gens: ['conA'], con: CON_A.length },
+  conB: { cert: 'jr', name: '盤查規範與程序', icon: '📋', gens: ['conB'], con: CON_B.length },
   emit: { name: '排放量計算', icon: '🏭', gens: ['fuel', 'elec', 'refrig', 'gwp', 'carbon'] },
   price: { name: '碳費與碳權', icon: '💰', gens: ['fee', 'offset', 'trec'] },
   target: { name: '減量目標與節能', icon: '📉', gens: ['intensity', 'target', 'gap', 'led', 'motor'] },
-  pcf: { name: '碳足跡與占比', icon: '👣', gens: ['pcf', 'share'] }
+  pcf: { name: '碳足跡與占比', icon: '👣', gens: ['pcf', 'share'] },
+  ...OFFU
 };
+let curCert = (() => { try { const c = localStorage.getItem('nz_cert'); return CERTS[c] ? c : 'all'; } catch (e) { return 'all'; } })(); // 報考級別
+function setCert(c) { curCert = CERTS[c] ? c : 'all'; try { localStorage.setItem('nz_cert', curCert); } catch (e) { } const nv = document.querySelector('nav button.on'); if (nv && nv.dataset.v === 'mock') mockHome(); else home(); }
+const certUnits = () => Object.entries(UNITS).filter(([k, u]) => curCert === 'all' || !u.cert || u.cert === curCert);
+const certGens = () => certUnits().flatMap(([k, u]) => u.gens);
+function certBar() { return `<div class="cert" role="group" aria-label="選擇報考級別">${Object.entries(CERTS).map(([k, c]) => `<button class="${k === curCert ? 'on' : ''}" aria-pressed="${k === curCert}" onclick="setCert('${k}')">${c.icon} ${c.n}</button>`).join('')}</div>`; }
 
 function makeQuestion(genKey) { const q = G[genKey](); q.gen = genKey; return q; }
 
@@ -796,7 +838,7 @@ const ALLGENS = Object.values(UNITS).flatMap(u => u.gens);
 const NOCALC_K = 'pk_nocalc';
 const noCalc = () => { try { return localStorage.getItem(NOCALC_K) === '1'; } catch (e) { return false; } };
 const CONSET = () => { const s = new Set(); Object.values(UNITS).forEach(u => (u.gens || []).forEach(g => { if (u.con || /^c_/.test(g)) s.add(g); })); return s; };
-const genPool = () => { if (!noCalc()) return ALLGENS; const s = CONSET(), r = ALLGENS.filter(g => s.has(g)); return r.length ? r : ALLGENS; };
+const genPool = () => { const A = certGens(); if (!noCalc()) return A; const s = CONSET(), r = A.filter(g => s.has(g)); return r.length ? r : A; };
 const calcUnitN = () => { const s = CONSET(); return (ALLGENS.some(g => s.has(g)) && ALLGENS.some(g => !s.has(g))) ? ALLGENS.filter(g => !s.has(g)).length : 0; };
 
 function toggleNoCalc(el) {
@@ -844,22 +886,40 @@ function sponsor() { const pro = (() => { try { return localStorage.getItem('pe_
 
 function home() {
   setNav('home');
-  const wk = weakGens(), nGen = ALLGENS.length, nCon = CONCEPTS.length;
-  let h = mkResumeCard() + `<h1>今天想練哪一單元？</h1><p class="sub">${nGen} 種題型（計算題數據每次隨機、觀念題 ${nCon} 題，涵蓋初級科目一、二與中級常考計算）。答錯會找出錯在哪，再出一題同考點的變形題給你驗證。</p><div class="grid">`;
+  const wk = weakGens(), us = certUnits(), own = us.filter(([k, u]) => !u.off), nGen = own.reduce((a, [, u]) => a + (u.con ? 0 : u.gens.length), 0), nCon = own.reduce((a, [, u]) => a + (u.con || 0), 0);
+  let h = mkResumeCard() + `<h1>今天想練哪一單元？</h1>${certBar()}<p class="sub">選你要考的級別就好。${nGen} 種計算題型（數據每次隨機）${nCon ? `、自編觀念題 ${nCon} 題` : ''}，加上 115 年 🏛️ 官方公告試題（可以整份照原卷作答）。答錯會找出錯在哪，再出一題同考點的題目給你驗證。</p><div class="grid">`;
   if (wk.length) h += `<button class="ucard" style="border:2px solid #7a3cd6" onclick="startDrill()"><span class="ic">🎯</span><b>錯題特訓</b><small>${wk.length} 個考點待加強 · 連續答對 2 次才算精熟</small></button>`;
-  for (const [k, u] of Object.entries(UNITS)) {
-    const p = pct(S.units[k]);
   if (calcUnitN()) h += `<label class="nocalc"><input type="checkbox" ${noCalc() ? 'checked' : ''} onchange="toggleNoCalc(this)"><span>🚫 跳過計算題，只練觀念與法規（綜合隨機、模擬考都會跳過）</span></label>`;
+  for (const [k, u] of own) {
+    const p = pct(S.units[k]);
     h += `<button class="ucard" onclick="startUnit('${k}')"><span class="ic">${u.icon}</span><b>${u.name}</b><small>${u.con ? u.con + ' 題' : u.gens.length + ' 種題型'}${p !== null ? ` · 正確率 ${p}%（${S.units[k].n} 題）` : ' · 尚未練習'}</small><div class="bar"><i style="width:${p || 0}%"></i></div></button>`;
   }
-  h += `<button class="ucard yel" onclick="startUnit('all')"><span class="ic">🎲</span><b>綜合隨機</b><small>所有考點混著出</small></button>
+  h += offFold() + `<button class="ucard yel" onclick="startUnit('all')"><span class="ic">🎲</span><b>綜合隨機</b><small>${CERTS[curCert].full}所有考點混著出</small></button>
   <button class="ucard dark" onclick="startMock()"><span class="ic">📝</span><b>模擬考 10 題</b><small>作答完才公布答案與解析</small></button>
   <button class="ucard" onclick="driveHome()" style="border:2px solid #f5b700"><span class="ic">🚗</span><b>行車模式</b><small>用聽的練觀念題，開口作答・每天免費 40 題</small></button><button class="ucard" onclick="favHome()"><span class="ic">⭐</span><b>我的收藏${favN() ? "・" + favN() + " 題" : ""}</b><small>自己加進來想重點複習的題目</small></button></div>`;
   const w = weakHtml(); if (w) h += `<div class="panel" style="margin-top:16px"><h2>📌 下次建議複習</h2>${w}</div>`;
   h += toolsHtml() + sponsor() + foot(); $('#app').innerHTML = h; calcRun();
   if (wk.length) { const te = topErr(); say('wave', `歡迎回來！你有 <b>${wk.length}</b> 個考點還沒練熟${te ? `，最常犯的是「${te[0]}」` : ''}。先來錯題特訓吧！`, [['🎯 開始錯題特訓', 'startDrill()']]); }
   else if (S.total.n) say('face', `目前沒有待加強的考點，表現不錯！來一回模擬考檢驗看看？`, [['📝 模擬考', 'startMock()']]);
-  else say('wave', `嗨！我是<b>安安老師</b>，陪你準備 iPAS 淨零碳規劃管理師。<br>先挑一個單元開始；答錯時我會告訴你錯在哪，再出變形題讓你練。`);
+  else say('wave', `嗨！我是<b>安安老師</b>，陪你準備 iPAS 淨零碳規劃管理師。<br>先在上方選初級或中級，再挑一個單元開始；答錯時我會告訴你錯在哪，再出變形題讓你練。`);
+}
+const FOLDO = {}; // 這次開著的收合組
+function offFold(paper) { // 官方公告試題：初級、中級各收成一條；paper＝模擬考選單，點了直接整份作答
+  return ['初級', '中級'].map(v => { const L = PAPERS.filter(p => p[3] === v && (curCert === 'all' || UNITS[p[0]].cert === curCert)); if (!L.length) return '';
+    const d = L.filter(([k]) => S.units[k] && S.units[k].n).length, open = FOLDO[v] == null ? paper || curCert !== 'all' : FOLDO[v], best = paperBest();
+    return `<details class="ufold"${open ? ' open' : ''} ontoggle="FOLDO['${v}']=this.open"><summary><b>🏛️ 官方公告試題｜${v}</b><small>115 年 ${L.length} 份${d ? ` · 練過 ${d} 份` : ''}</small></summary><div class="grid">${L.map(([k]) => { const u = UNITS[k], p = pct(S.units[k]); if (paper) return `<button class="ucard" onclick="startPaper('${k}')"><span class="ic">📄</span><b>${u.name}</b><small>${u.con} 題，正式考試 ${v === '中級' ? 90 : 75} 分鐘${best[k] ? ` · 上次 ${best[k][0]} 分` : ''}</small></button>`; return `<button class="ucard" onclick="paperHome('${k}')"><span class="ic">${u.icon}</span><b>${u.name}</b><small>${u.con} 題${p !== null ? ` · 正確率 ${p}%（${S.units[k].n} 題）` : ' · 尚未練習'}</small><div class="bar"><i style="width:${p || 0}%"></i></div></button>`; }).join('')}</div></details>`; }).join('');
+}
+function mockHome() { // 模擬考選單：快速 10 題、整份官方原卷
+  setNav('mock'); mock = null; drill = null; cur = null; clearInterval(paperTick._t);
+  $('#app').innerHTML = `${mkResumeCard()}<h1>📝 模擬考</h1>${certBar()}<p class="sub">作答中不會顯示對錯，交卷才公布成績與解析。免費，不限次數。</p><div class="grid"><button class="ucard dark" onclick="startMock()"><span class="ic">⚡</span><b>快速 10 題</b><small>${CERTS[curCert].full}範圍，觀念題${noCalc() ? '' : '＋計算題'}混著出</small></button>${offFold('paper')}</div>` + sponsor() + foot(); window.scrollTo(0, 0);
+}
+function paperHome(k) { // 一份官方試題：整份照原卷，或抽著練
+  const P = PAPERS.find(x => x[0] === k); if (!P) return home(); setNav('home'); mock = null; drill = null; cur = null;
+  const n = CB[k].filter(c => c.m).length, b = paperBest()[k];
+  $('#app').innerHTML = `${mkResumeCard()}<div class="panel"><h1 style="margin-top:0">🏛️ ${P[2]}</h1><p class="sub">${CB[k].length} 題${n ? `，其中複選 ${n} 題（要全對才給分）、含題組題` : '，全部單選'}。題目與答案是 iPAS 官方公告，解析是本站自編。${b ? `<br>上次照原卷作答：<b>${b[0]} 分</b>（${b[1]}）` : ''}</p>
+  <div class="grid"><button class="ucard dark" onclick="startPaper('${k}')"><span class="ic">📄</span><b>整份照原卷作答</b><small>題號、選項順序都和原卷一樣，交卷才公布答案。正式考試限時 ${P[3] === '中級' ? 90 : 75} 分鐘，這裡只計時、不強制交卷</small></button>
+  <button class="ucard yel" onclick="startUnit('${k}')"><span class="ic">🎲</span><b>隨機抽著練</b><small>一次一題，答完馬上看解析</small></button></div>
+  <p style="font-size:14px;color:var(--mute)">⚠️ 官方註明：相關法規可能修訂，答案以該次考試公告時的法規內容為準。</p><div class="row"><button class="btn ghost" onclick="go('home')">回單元選單</button></div></div>` + sponsor() + foot(); window.scrollTo(0, 0);
 }
 function weakHtml() {
   const gs = Object.entries(S.gens).filter(([k, g]) => G[k] && g.n >= 1).sort((a, b) => a[1].c / a[1].n - b[1].c / b[1].n);
@@ -888,9 +948,10 @@ function startDrill(gens) {
   mock = null; drill = buildDrill(gens, '錯題特訓'); drillQ();
 }
 function startDrillType(type) {
-  const cand = ALLGENS.filter(g => TYPEMAP[g].has(type));
+  const cand = certGens().filter(g => TYPEMAP[g].has(type));
   const sc = g => { const s = S.gens[g]; return s ? ((s.et && s.et[type]) || 0) * 3 + s.w - (s.st || 0) : 0; };
   const gens = shuffle(cand.slice()).sort((a, b) => sc(b) - sc(a)).slice(0, 5);
+  if (!gens.length) { say('stand', '這個級別目前沒有這類錯誤的題型，換個級別或先練習看看！'); return; }
   mock = null; drill = buildDrill(gens, `「${type}」特訓`); drill.type = type; drillQ();
 }
 function drillQ() {
@@ -909,9 +970,8 @@ function drillEnd() {
   say(still.length ? 'desk' : 'clap', still.length ? `還有 <b>${still.length}</b> 個考點沒穩定，再來一回就會更熟！` : `全部精熟了，很棒！可以用模擬考驗收。`, still.length ? [['🎯 再一回', 'startDrill()']] : [['📝 模擬考', 'startMock()']]);
 }
 
-function qHead(q, extra = '') { return `<div class="badges"><span class="bd lv">Level ${q.level}</span><span class="bd">${UNITS[q.unit].icon} ${UNITS[q.unit].name}</span><span class="bd">${q.title}</span>${extra}</div><div class="stem">${q.stem}</div>`; }
-function optsHtml(q, fn) { return `<div class="opts">${q.opts.map((o, i) => `<button class="opt" data-i="${i}" onclick="${fn}(${i})"><span class="k">${L[i]}</span><span class="num">${o.text}</span></button>`).join('')}</div>`; }
-
+function qHead(q, extra = '') { const u = UNITS[q.unit]; return `<div class="badges"><span class="bd lv">${q.off ? '🏛️ 官方原題' : 'Level ' + q.level}</span>${q.multi ? MUL : ''}<span class="bd">${u.icon} ${q.off ? LV[q.unit] + '｜' : ''}${u.name}</span><span class="bd">${q.title}</span>${extra}</div><div class="stem">${q.stem}</div>`; }
+function optsHtml(q, fn) { const b = q.opts.map((o, i) => `<button class="opt" data-i="${i}" onclick="${q.multi && fn === 'answer' ? 'pickOpt' : fn}(${i})"><span class="k">${L[i]}</span><span class="num">${o.text}</span></button>`).join(''); return `<div class="opts">${b}</div>${q.multi && fn === 'answer' ? `<div class="row" id="msub"><button class="btn pri" onclick="answer(-1)">送出答案（已選 <span id="mcnt">0</span> 個）</button></div>` : ''}`; }
 const ASK_TIPS = {
   0: '觀念題：先想想題目在問哪一個制度、標準或定義。',
   1: '這題是基本換算，先確認單位，再套公式。',
@@ -965,35 +1025,41 @@ function favHome() {
   window.scrollTo(0, 0);
 }
 function ask(q) {
-  setNav(drill ? '' : 'home'); cur = q; cur.chosen = null;
-  const extra = (drill ? `<span class="bd dr">${drill.label} ${drill.i + 1}/${drill.queue.length}</span>` : '') + (isVariant && !drill ? '<span class="bd var">變形題</span>' : '');
+  setNav(drill ? '' : 'home'); cur = q; cur.chosen = null; cur.sel = [];
+  const extra = (drill ? `<span class="bd dr">${drill.label} ${drill.i + 1}/${drill.queue.length}</span>` : '') + (isVariant && !drill && !q.off ? '<span class="bd var">變形題</span>' : '');
   $('#app').innerHTML = `<div class="panel">${qHead(q, extra)}${optsHtml(q, 'answer')}${!q.isCon ? calcBox() : ''}
   <div class="row"><button class="btn ghost" onclick="showHint(this)">💡 給我一點提示</button><button class="btn ghost" onclick="go('home')">${drill ? '結束特訓' : '回單元選單'}</button></div></div><div id="fb"></div>` + sponsor();
   window.scrollTo(0, 0);
   const g = S.gens[q.gen];
-  let tip = ASK_TIPS[q.level] || ASK_TIPS[2];
+  let tip = q.multi ? '這題是<b>複選</b>：四個選項各自判斷，選好再按「送出答案」。' : ASK_TIPS[q.level] || ASK_TIPS[2];
   if (g && g.et) { const e = Object.entries(g.et).sort((a, b) => b[1] - a[1])[0]; if (e && (g.st || 0) < 2) tip = `這個考點你之前犯過「<b>${e[0]}</b>」，這次特別注意！`; }
   if (drill && drill.type) tip = `專練「<b>${drill.type}</b>」：作答前先檢查這一類的陷阱。`;
   say(drill ? 'tablet' : 'think', tip);
 }
 function showHint(btn) { btn.outerHTML = `<div class="hint">💡 提示：${cur.formula.mnemonic}</div>`; say('pointup', `口訣：<b>${cur.formula.mnemonic}</b>`); }
 function answer(i) {
-  if (cur.chosen !== null) return; cur.chosen = i; const o = cur.opts[i];
+  if (cur.chosen !== null) return;
+  if (cur.multi) { if (i !== -1) return pickOpt(i); if (!cur.sel.length) return say('pointup', '至少要選一個選項，再按「送出答案」。'); cur.chosen = cur.sel.slice().sort(); } else { if (i < 0) return; cur.chosen = i; }
+  const o = verdict(cur);
   rec(cur, o.correct, o.type, { variant: isVariant, drill: !!drill });
   if (drill) { drill.n++; if (o.correct) drill.ok++; else if (drill.queue.length < 20) drill.queue.push(cur.gen); }
-  markOpts(cur, i);
+  markOpts(cur);
   const st4 = drill
-    ? `<div class="panel"><div class="stage" style="margin:0"><h3><span>階段四</span>${o.correct ? '繼續特訓' : '已加入稍後重考'}</h3><p style="margin:0 0 6px">${o.correct ? '答對了，下一題繼續。' : '這個考點會換一組數據，排在後面再考一次。'}</p><div class="row"><button class="btn yel" onclick="drillNext()">▶ 下一題（${drill.i + 2 > drill.queue.length ? '看結果' : (drill.i + 2) + '/' + drill.queue.length}）</button><button class="btn ghost" onclick="go('home')">結束特訓</button></div></div></div>`
-    : `<div class="panel"><div class="stage" style="margin:0"><h3><span>階段四</span>變形題刻意練習</h3><p style="margin:0 0 6px">同一個考點、換一組數據再做一次，確認是真的學會。</p><div class="row"><button class="btn yel" onclick="variant()">▶ 來一題變形題</button><button class="btn" onclick="isVariant=false;next()">換一個考點</button>${!o.correct ? `<button class="btn" style="border-color:#7a3cd6;color:#7a3cd6" onclick="startDrillType('${o.type}')">🎯 針對「${o.type}」特訓</button>` : ''}<button class="btn ghost" onclick="go('home')">回首頁</button></div></div></div>`;
-  $('#fb').innerHTML = feedback(cur, i) + st4 + `<div class="row">${favBtnHtml(cur)}</div>`;
+    ? `<div class="panel"><div class="stage" style="margin:0"><h3><span>階段四</span>${o.correct ? '繼續特訓' : '已加入稍後重考'}</h3><p style="margin:0 0 6px">${o.correct ? '答對了，下一題繼續。' : (cur.off ? '這一份會換一題，排在後面再考一次。' : '這個考點會換一組數據，排在後面再考一次。')}</p><div class="row"><button class="btn yel" onclick="drillNext()">▶ 下一題（${drill.i + 2 > drill.queue.length ? '看結果' : (drill.i + 2) + '/' + drill.queue.length}）</button><button class="btn ghost" onclick="go('home')">結束特訓</button></div></div></div>`
+    : `<div class="panel"><div class="stage" style="margin:0"><h3><span>階段四</span>${cur.off ? '再練一題' : '變形題刻意練習'}</h3><p style="margin:0 0 6px">${cur.off ? '同一份官方試題再抽一題，確認是真的懂。' : '同一個考點、換一組數據再做一次，確認是真的學會。'}</p><div class="row"><button class="btn yel" onclick="variant()">▶ ${cur.off ? '再抽一題' : '來一題變形題'}</button><button class="btn" onclick="isVariant=false;next()">換一個考點</button>${!o.correct ? `<button class="btn" style="border-color:#7a3cd6;color:#7a3cd6" onclick="startDrillType('${o.type}')">🎯 針對「${o.type}」特訓</button>` : ''}<button class="btn ghost" onclick="go('home')">回首頁</button></div></div></div>`;
+  $('#fb').innerHTML = feedback(cur) + st4 + `<div class="row">${favBtnHtml(cur)}</div>`;
   $('#fb').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  if (o.correct) say(isVariant ? 'clap' : 'thumb', isVariant ? '變形題也答對了，這個考點越來越穩！' : '答對了！先別急著認定學會，<b>變形題</b>也對才算數。', drill ? [['▶ 下一題', 'drillNext()']] : [['▶ 變形題', 'variant()']]);
+  if (cur.off) say(o.correct ? 'thumb' : 'pointup', o.correct ? '答對了！解析也看一眼，確認不是猜對的。' : (cur.multi ? '複選題要全對才給分，看一下漏了哪個。' : '看一下解析，下次就會了。'), drill ? [['▶ 下一題', 'drillNext()']] : [['▶ 再抽一題', 'variant()']]);
+  else if (o.correct) say(isVariant ? 'clap' : 'thumb', isVariant ? '變形題也答對了，這個考點越來越穩！' : '答對了！先別急著認定學會，<b>變形題</b>也對才算數。', drill ? [['▶ 下一題', 'drillNext()']] : [['▶ 變形題', 'variant()']]);
   else say('pointup', `這題是「<b>${o.type}</b>」。${o.why}<br>往下看三段式解析和觀念卡。`, drill ? [['▶ 下一題', 'drillNext()']] : [['▶ 變形題', 'variant()'], ['🎯 同類錯誤特訓', `startDrillType('${o.type}')`]]);
 }
-function markOpts(q, i) { document.querySelectorAll('.opt').forEach((b, j) => { b.disabled = true; if (q.opts[j].correct) b.classList.add('ok'); else if (j === i) b.classList.add('ng'); }); }
-
-function feedback(q, i) {
-  const o = q.opts[i], ci = q.opts.findIndex(x => x.correct), c = q.opts[ci];
+function offFeedback(q) { // 官方題：答案＋診斷＋解析
+  const none = q.chosen == null, o = none ? { correct: false } : verdict(q);
+  return `<div class="panel"><div class="verdict ${o.correct ? 'ok' : 'ng'}">${o.correct ? '✔ 答對了！' : none ? '— 沒作答' : '✘ 答錯了'}　正確答案：${ansText(q)}${q.alt ? '（官方公告任一個都給分）' : ''}</div>${none ? '' : `<div class="stage"><h3><span>階段一</span>錯誤診斷</h3>${o.correct ? `<p style="margin:4px 0 0">${q.multi ? '全部選對。複選題每個選項都要各自判斷，漏一個或多一個都不給分。' : '觀念正確。'}</p>` : `<span class="etype">${o.type}</span><p style="margin:4px 0 0">${q.multi ? '' : `你選了 <b>${o.text}</b>。`}${o.why}</p>`}</div>`}<div class="stage"><h3><span>${none ? '重點' : '階段二'}</span>解析</h3><div class="sc">${q.formula.plain}</div></div></div>`;
+}
+function feedback(q) {
+  if (q.off) return offFeedback(q);
+  const i = q.chosen, o = q.opts[i], ci = q.opts.findIndex(x => x.correct), c = q.opts[ci];
   let h = `<div class="panel"><div class="verdict ${o.correct ? 'ok' : 'ng'}">${o.correct ? '✔ 答對了！' : '✘ 答錯了'}　正確答案：(${L[ci]}) ${c.text}</div>`;
   h += `<div class="stage"><h3><span>階段一</span>錯誤診斷</h3>`;
   h += o.correct ? `<span class="etype okt">觀念正確</span><p style="margin:4px 0 0">先別急著認定學會，變形題做對了才算數。其他選項各代表一種錯法：</p><ul>${q.opts.filter(x => !x.correct).map(x => `<li><b>${x.text}</b>：${x.type}。${x.why}</li>`).join('')}</ul>`
@@ -1016,10 +1082,11 @@ function card(q, o) {
 // ---------- 模擬考 ----------
 function startMock() {
   setNav('mock'); drill = null;
-  const calc = shuffle(ALLGENS.filter(g => !/^con/.test(g))).slice(0, 4);
-  const list = calc.concat(['conA', 'conA', 'conA', 'conB', 'conB', 'conB']).map(makeQuestion);
-  mock = { list: shuffle(list), i: 0 }; mockQ();
-  say('cross', '模擬考開始！一共 10 題，<b>全部作答完才公布答案</b>。觀念題 6 題、計算題 4 題，計算題記得先統一單位（kg／t、度／MWh）。');
+  clearInterval(paperTick._t);
+  const set = CONSET(), A = certGens(), calc = noCalc() ? [] : shuffle(A.filter(g => !set.has(g))).slice(0, 4), cp = shuffle(A.filter(g => set.has(g))), used = {}, cons = [];
+  for (let i = 0; cons.length < 10 - calc.length; i++) { let q, t = 0; do { q = makeQuestion(cp[i % cp.length]); t++; } while (used[q.stem] && t < 20); used[q.stem] = 1; cons.push(q); } // 觀念題不重複抽同一題
+  mock = { list: shuffle(calc.map(makeQuestion).concat(cons)), i: 0 }; mockQ();
+  say('cross', `模擬考開始！範圍：<b>${CERTS[curCert].full}</b>，一共 10 題，<b>全部作答完才公布答案</b>。觀念題 ${cons.length} 題（含官方公告試題）${calc.length ? `、計算題 ${calc.length} 題，計算題記得先統一單位（kg／t、度／MWh）` : ''}。`);
 }
 /* 📌 接著上次（2026-12-24 學員建議：跳出畫面重進時不用從第一題重來）
    模擬考整份題目連同已選的答案一起存，回來原樣接續。 */
@@ -1035,15 +1102,15 @@ function mkHave() {
   try {
     const r = JSON.parse(localStorage.getItem(MK_RESUME) || 'null');
     if (!r || r.v !== 1 || !r.m || !r.m.list || !r.m.list.length) return null;
-    if (r.m.i >= r.m.list.length - 1 && r.m.list.filter(x => x.chosen != null).length >= r.m.list.length) { mkClear(); return null; }
+    if (!r.m.paper && r.m.i >= r.m.list.length - 1 && r.m.list.filter(x => x.chosen != null).length >= r.m.list.length) { mkClear(); return null; }
     if (Date.now() - r.ts > RESUME_DAYS * 864e5) { mkClear(); return null; }
     return r;
   } catch (e) { return null; }
 }
 function mkResume() {
   const r = mkHave(); if (!r) return;
-  mock = r.m; if (mock.t0) mock.t0 = Date.now() - (r.ts - r.t0);
-  
+  mock = r.m; drill = null; if (mock.t0) mock.t0 = Date.now() - (r.ts - r.t0);
+  if (mock.paper) { clearInterval(paperTick._t); paperTick._t = setInterval(paperTick, 1000); }
   mkGc('mock-resume', '接著寫上次的考卷');
   mockQ(); window.scrollTo(0, 0);
 }
@@ -1052,32 +1119,71 @@ function mkResumeCard() {
   const done = r.m.list.filter(x => x.chosen != null).length, d = Math.round((Date.now() - r.ts) / 6e4);
   const ago = d < 1 ? '剛剛' : d < 60 ? d + ' 分鐘前' : d < 1440 ? Math.round(d / 60) + ' 小時前' : Math.round(d / 1440) + ' 天前';
   return `<div class="panel" style="margin:0 0 14px;background:#fff8e1;border:2px solid #f0c040">
-  <b style="font-size:17px">📌 上次的模擬考沒寫完</b>
+  <b style="font-size:17px">📌 上次的${r.m.name || '模擬考'}沒寫完</b>
   <p style="margin:6px 0;font-size:15px">停在<b>第 ${r.m.i + 1} / ${r.m.list.length} 題</b>，已作答 ${done} 題（${ago}）。</p>
   <div class="row"><button class="btn pri" onclick="mkResume()">▶ 接著寫</button><button class="btn ghost" onclick="mkDrop()">丟掉，重新開始</button></div></div>`;
 }
 function mkDrop() { if (!confirm('這份沒寫完的考卷會刪掉，確定嗎？')) return; mkClear(); mkGc('mock-drop', '丟掉未完成考卷'); home(); }
-function mockQ() { mkSave();
-  const q = mock.list[mock.i]; cur = q;
-  $('#app').innerHTML = `<div class="prog"><i style="width:${mock.i * 10}%"></i></div><div class="panel"><div class="badges"><span class="bd lv">第 ${mock.i + 1} / 10 題</span></div>${qHead(q)}${optsHtml(q, 'mockAns')}${!q.isCon ? calcBox() : ''}<div class="row"><button class="btn ghost" onclick="go('home')">放棄模擬考</button></div></div>` + sponsor();
+function mockQ() { mkSave(); if (mock.paper) return paperQ();
+  const q = mock.list[mock.i], N = mock.list.length; cur = q; q.sel = [];
+  $('#app').innerHTML = `<div class="prog"><i style="width:${mock.i / N * 100}%"></i></div><div class="panel"><div class="badges"><span class="bd lv">第 ${mock.i + 1} / ${N} 題</span></div>${qHead(q)}${optsHtml(q, 'answer').replace(/onclick="answer\(/g, 'onclick="mockAns(')}${!q.isCon ? calcBox() : ''}<div class="row"><button class="btn ghost" onclick="go('home')">放棄模擬考</button></div></div>` + sponsor();
   window.scrollTo(0, 0);
 }
 function mockAns(i) {
-  const q = mock.list[mock.i]; if (q.chosen != null) return; q.chosen = i; rec(q, q.opts[i].correct, q.opts[i].type);
-  document.querySelectorAll('.opt').forEach((b, j) => { b.disabled = true; if (j === i) b.style.borderColor = 'var(--ink)'; });
-  setTimeout(() => { mock.i++; mock.i < 10 ? mockQ() : mockEnd(); }, 250);
+  if (mock.paper) return paperAns(i);
+  const q = mock.list[mock.i]; if (q.chosen != null) return;
+  if (q.multi) { if (i !== -1) return pickOpt(i); if (!q.sel.length) return say('pointup', '至少要選一個選項，再按「送出答案」。'); q.chosen = q.sel.slice().sort(); } else { if (i < 0) return; q.chosen = i; }
+  const v = verdict(q); rec(q, v.correct, v.type);
+  document.querySelectorAll('#app .opt').forEach((b, j) => { b.disabled = true; if ([].concat(q.chosen).includes(j)) b.style.borderColor = 'var(--ink)'; });
+  setTimeout(() => { if (!mock) return; mock.i++; mock.i < mock.list.length ? mockQ() : mockEnd(); }, 250);
 }
+// ---------- 整份官方原卷：可以回上一題、跳題，交卷才公布答案 ----------
+const PB_KEY = 'nz_paper', paperBest = () => { try { return JSON.parse(localStorage.getItem(PB_KEY) || '{}'); } catch (e) { return {}; } };
+const mmss = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+function paperTick() { if (!mock || !mock.paper) return clearInterval(paperTick._t); const e = $('#mkT'); if (e) e.textContent = '⏱ ' + mmss((Date.now() - mock.t0) / 1000); }
+function startPaper(k) {
+  const P = PAPERS.find(x => x[0] === k); if (!P) return home(); const r = mkHave(); if (r && !confirm('上次還有一份沒寫完，開始新的會蓋掉它，確定嗎？')) return;
+  setNav('mock'); drill = null; clearInterval(paperTick._t);
+  mock = { paper: k, name: P[2], t0: Date.now(), i: 0, list: CB[k].map((c, i) => { const q = conceptQ(k, i); q.gen = 'c_' + k; return q; }) };
+  paperTick._t = setInterval(paperTick, 1000); mkGc('paper', '照原卷作答 ' + k); mockQ();
+  say('cross', `<b>${P[2]}</b>，共 ${mock.list.length} 題，<b>交卷才公布答案</b>。不會的先跳過，最後再回來。`);
+}
+function paperQ() {
+  const l = mock.list, q = l[mock.i], done = l.filter(x => x.chosen != null).length; cur = q;
+  $('#app').innerHTML = `<div class="prog"><i style="width:${done / l.length * 100}%"></i></div><div class="panel"><div class="badges"><span class="bd lv">原卷第 ${q.no} / ${l.length} 題</span>${q.multi ? MUL : ''}<span class="bd">已答 ${done}</span><span class="bd" id="mkT">⏱ ${mmss((Date.now() - mock.t0) / 1000)}</span></div><div class="stem">${q.stem}</div>${optsHtml(q, 'paperAns')}
+  <div class="row">${mock.i ? '<button class="btn" onclick="paperGo(-1)">◀ 上一題</button>' : ''}${mock.i < l.length - 1 ? '<button class="btn pri" id="mkNext" onclick="paperGo(1)">下一題 ▶</button>' : ''}<button class="btn yel" onclick="paperSubmit()">交卷</button></div>
+  <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">題號總覽</summary><div class="mkno">${l.map((x, i) => `<button class="${x.chosen != null ? 'on' : ''}${i === mock.i ? ' cur' : ''}" onclick="mock.i=${i};mockQ()">${i + 1}</button>`).join('')}</div></details>
+  <div class="row"><button class="btn ghost" onclick="paperQuit()">先離開（進度會留著）</button></div></div>`;
+  paperMark(); window.scrollTo(0, 0);
+}
+function paperMark() { const q = mock.list[mock.i]; document.querySelectorAll('#app .opt').forEach((b, j) => b.classList.toggle('sel', q.multi ? (q.chosen || []).includes(j) : j === q.chosen)); const n = $('#mkNext'); if (n) n.textContent = q.chosen == null ? '先跳過 ▶' : '下一題 ▶'; }
+function paperAns(i) { const q = mock.list[mock.i]; if (i < 0 || !q.opts[i]) return; if (q.multi) { const s = (q.chosen || []).slice(), k = s.indexOf(i); if (k >= 0) s.splice(k, 1); else s.push(i); q.chosen = s.length ? s.sort() : null; } else q.chosen = i; paperMark(); mkSave(); }
+function paperGo(d) { mock.i = Math.max(0, Math.min(mock.list.length - 1, mock.i + d)); mockQ(); }
+function paperQuit() { mkSave(); clearInterval(paperTick._t); mkGc('mock-pause', '離開但保留進度'); go('home'); }
+function paperSubmit() { const n = mock.list.filter(x => x.chosen == null).length; if (confirm(n ? `還有 ${n} 題沒作答，確定要交卷嗎？` : '確定要交卷嗎？')) paperEnd(); }
+function paperEnd() {
+  clearInterval(paperTick._t); mkClear(); const k = mock.paper, l = mock.list, N = l.length, used = (Date.now() - mock.t0) / 1000;
+  l.forEach(q => { if (q.chosen != null) { const v = verdict(q); rec(q, v.correct, v.type); } });
+  const sc = l.filter(right).length, pt = Math.round(sc / N * 100), b = paperBest(); b[k] = [pt, new Date().toLocaleDateString('sv')]; try { localStorage.setItem(PB_KEY, JSON.stringify(b)); } catch (e) { }
+  const grp = [['單選', l.filter(q => !q.multi)], ['複選', l.filter(q => q.multi)]].filter(x => x[1].length);
+  $('#app').innerHTML = `<h1>${mock.name}：${pt} 分</h1><p class="sub">${pt >= 70 ? '🎉 達到 70 分合格標準！' : '離 70 分還差一點，'}答錯的排在前面，點開可以看解析。${grp.length > 1 ? '這裡每題同分、複選要全對才算對，實際配分以官方為準。' : ''}</p>
+  <div class="stat"><div><b>${sc}/${N}</b><small>答對題數</small></div><div><b>${mmss(used)}</b><small>作答時間</small></div>${grp.length > 1 ? grp.map(([t, x]) => `<div><b>${x.filter(right).length}/${x.length}</b><small>${t}</small></div>`).join('') : ''}<div><b>${l.filter(q => q.chosen == null).length}</b><small>沒作答</small></div></div>
+  <div class="panel">${l.map((q, n) => ({ q, n })).sort((a, c) => right(a.q) - right(c.q) || a.n - c.n).map(({ q }) => `<details class="rv"><summary>${right(q) ? '✔' : q.chosen == null ? '—' : '✘'} 第 ${q.no} 題｜${stemShort(q)}…</summary><div style="margin-top:10px">${q.multi ? MUL : ''}<div class="stem">${q.stem}</div>${feedback(q)}${window.TT && TT.star ? `<div class="row">${TT.star(q)}</div>` : ''}</div></details>`).join('')}</div>
+  <div class="row"><button class="btn" onclick="startPaper('${k}')">再考一次</button><button class="btn" onclick="startUnit('${k}')">🎲 抽著練這一份</button><button class="btn ghost" onclick="go('rec')">看學習紀錄</button><button class="btn ghost" onclick="go('home')">回首頁</button></div>` + sponsor() + foot();
+  mock = null; window.scrollTo(0, 0); say(pt >= 70 ? 'clap' : 'desk', pt >= 70 ? `${pt} 分，達到合格標準！` : `${pt} 分。先把答錯的解析看完，隔天再考一次。`);
+}
+const stemShort = q => dvStrip(String(q.stem).replace(/<div class="qg">[\s\S]*?<\/div>/, '')).slice(0, 34); // 列表用：略過題組共用說明
 function mockEnd() { mkClear();
-  const l = mock.list, sc = l.filter(q => q.opts[q.chosen].correct).length; const et = {};
-  const wrongGens = [...new Set(l.filter(q => !q.opts[q.chosen].correct).map(q => q.gen))];
-  l.forEach(q => { const o = q.opts[q.chosen]; if (!o.correct) et[o.type] = (et[o.type] || 0) + 1; });
-  const wu = {}; l.forEach(q => { if (!q.opts[q.chosen].correct) wu[q.unit] = (wu[q.unit] || 0) + 1; });
+  const l = mock.list, sc = l.filter(right).length, N = l.length; const et = {};
+  const wrongGens = [...new Set(l.filter(q => !right(q)).map(q => q.gen))];
+  l.forEach(q => { const o = verdict(q); if (!o.correct) et[o.type] = (et[o.type] || 0) + 1; });
+  const wu = {}; l.forEach(q => { if (!right(q)) wu[q.unit] = (wu[q.unit] || 0) + 1; });
   const wuS = Object.entries(wu).sort((a, b) => b[1] - a[1]);
   let h = `<h1>模擬考成績：${sc * 10} 分</h1><p class="sub">${sc >= 6 ? '及格！' : '還差一點，'}答錯的題目點開可以看完整解析。</p>`;
   h += `<div class="stat"><div><b>${sc}/10</b><small>答對題數</small></div>${Object.entries(et).map(([k, v]) => `<div><b>${v}</b><small>${k}</small></div>`).join('')}</div>`;
-  if (wrongGens.length) h += `<div class="panel" style="border:2px solid #7a3cd6"><h2>🎯 針對這次錯題特訓</h2><p style="margin-top:0">建議優先複習：${wuS.map(([u, n]) => `<b>${UNITS[u].icon} ${UNITS[u].name}</b>（錯 ${n} 題）`).join('、')}。<br>特訓會把這 ${wrongGens.length} 個考點各換數據再出 2 次，答錯的會排到後面重考。</p><div class="row"><button class="btn pri" onclick="startDrill(${JSON.stringify(wrongGens).replace(/"/g, '&quot;')})">開始錯題特訓（${Math.max(wrongGens.length * 2, 6)} 題起）</button></div></div>`;
+  if (wrongGens.length) h += `<div class="panel" style="border:2px solid #7a3cd6"><h2>🎯 針對這次錯題特訓</h2><p style="margin-top:0">建議優先複習：${wuS.map(([u, n]) => `<b>${UNITS[u].icon} ${UNITS[u].name}</b>（錯 ${n} 題）`).join('、')}。<br>特訓會把這 ${wrongGens.length} 個考點各再出 2 次（計算題換數據、官方試題換一題），答錯的會排到後面重考。</p><div class="row"><button class="btn pri" onclick="startDrill(${JSON.stringify(wrongGens).replace(/"/g, '&quot;')})">開始錯題特訓（${Math.max(wrongGens.length * 2, 6)} 題起）</button></div></div>`;
   h += `<div class="panel">`;
-  l.forEach((q, n) => { const o = q.opts[q.chosen]; h += `<details class="rv"><summary>${o.correct ? '✔' : '✘'} 第 ${n + 1} 題｜${q.title}${o.correct ? '' : `<span class="bd" style="margin-left:6px;background:var(--ngbg);color:var(--ng)">${o.type}</span>`}</summary><div style="margin-top:10px">${qHead(q)}${feedback(q, q.chosen)}<button class="btn yel" onclick="startGen('${q.gen}')">▶ 練這個考點的變形題</button></div></details>`; });
+  l.forEach((q, n) => { const o = verdict(q); h += `<details class="rv"><summary>${o.correct ? '✔' : '✘'} 第 ${n + 1} 題｜${q.off ? stemShort(q) + '…' : q.title}${o.correct ? '' : `<span class="bd" style="margin-left:6px;background:var(--ngbg);color:var(--ng)">${o.type}</span>`}</summary><div style="margin-top:10px">${qHead(q)}${feedback(q)}<button class="btn yel" onclick="startGen('${q.gen}')">▶ ${q.off ? '抽這一份的其他題' : '練這個考點的變形題'}</button></div></details>`; });
   h += `</div><div class="row"><button class="btn" onclick="startMock()">再考一次</button><button class="btn ghost" onclick="go('rec')">看學習紀錄</button></div>` + sponsor() + foot();
   $('#app').innerHTML = h; mock = null; window.scrollTo(0, 0);
   if (wrongGens.length) say('desk', `${sc * 10} 分！錯最多的是<b>${UNITS[wuS[0][0]].name}</b>。我幫你把錯的 ${wrongGens.length} 個考點排成特訓，要現在練嗎？`, [['🎯 開始特訓', `startDrill(${JSON.stringify(wrongGens).replace(/"/g, '&quot;')})`]]);
@@ -1210,7 +1316,7 @@ function records() {
   const te = topErr();
   say('present', t.n ? `你已經練了 <b>${t.n}</b> 題，正確率 ${pct(t)}%。${te ? `最該加強的是「<b>${te[0]}</b>」。` : ''}` : '還沒有紀錄喔，先去練幾題吧！', te ? [['🎯 針對特訓', `startDrillType('${te[0]}')`]] : []);
 }
-function foot() { return `<div class="foot">題目由程式依公式隨機產生，作為練習用途，並非 iPAS 官方題庫；碳費費率、電力係數等制度數值請以<a href="https://www.cca.gov.tw/" target="_blank" rel="noopener">環境部氣候變遷署</a>、<a href="https://www.moeaea.gov.tw/" target="_blank" rel="noopener">經濟部能源署</a>最新公告為準。考試資訊：<a href="https://ipd.nat.gov.tw/ipas/certification/NZ/exam-info" target="_blank" rel="noopener">iPAS 淨零碳規劃管理師</a>。快捷鍵：作答時可按 1–4 或 A–D。　<a href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored">☕ 贊助作者</a></div>`; }
+function foot() { return `<div class="foot">標示「🏛️ 官方原題」的題目與答案，來自經濟部 iPAS 公告的 115 年試題，解析是本站自編；相關法規可能修訂，答案以該次考試公告時的法規為準。其他題目由程式隨機產生或本站自編，作為練習用途；碳費費率、電力係數等制度數值請以<a href="https://www.cca.gov.tw/" target="_blank" rel="noopener">環境部氣候變遷署</a>、<a href="https://www.moeaea.gov.tw/" target="_blank" rel="noopener">經濟部能源署</a>最新公告為準。考試資訊：<a href="https://ipd.nat.gov.tw/ipas/certification/NZ/exam-info" target="_blank" rel="noopener">iPAS 淨零碳規劃管理師</a>。快捷鍵：作答時可按 1–4 或 A–D。　<a href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored">☕ 贊助作者</a></div>`; }
 
 // ---------- 🚗 行車模式（共用版）：手機比對答案，不連 AI，免費不限 ----------
 const DV_P = 'netzero';
@@ -1342,6 +1448,7 @@ function dvUnits() { const c = typeof curCert !== 'undefined' ? curCert : null; 
 const dvConGen = g => /^(c_|con)/.test(g);
 const dvIsCon = u => !!u.con || u.gens.some(dvConGen);
 function dvMk(q, seen, out) {
+  if (q.alt || /<img|<table|class="qg"/.test(q.stem + (q.opts || []).map(o => o.text).join(''))) return true; // 要看圖表、題組說明太長、官方給兩個答案的題目不念
   const s = dvStrip(q.stem); if (!q.opts || q.multi || seen.has(s)) return false; seen.add(s);
   const o = q.opts.map(x => x.text), c = q.opts.findIndex(x => x.correct); if (c < 0 || o.length > 6) return true;
   const a = o[c], ex = dvStrip((q.formula && q.formula.plain && q.formula.plain !== '—') ? q.formula.plain : (q.answer || ''));
@@ -1545,7 +1652,8 @@ home();
 <script>/* 共用模組設定（說明見 tutor/core.js） */
 TT.init({
   P: 'netzero', name: 'iPAS 淨零碳規劃管理師',
-  bank: () => [['conA', 'conA', CON_A], ['conB', 'conB', CON_B]], src: (q) => (q.isCon ? q.stem : null),
+  bank: () => [['conA', 'conA', CON_A], ['conB', 'conB', CON_B]].concat(Object.keys(OFFU).map(k => [k, 'c_' + k, CB[k].filter(c => !c.alt)])),
+  units: () => certUnits().map(([k]) => k), src: (q) => (q.isCon && !q.alt ? q.stem : null),
   work: {
     sys: '永續管理系統', crumb: '永續管理 › 溫室氣體盤查 › 數據蒐集', form: '盤查數據蒐集紀錄表', no: 'GHG-R-0', f: ['填表日期', '盤查單位', '填表人', '資料項目'], res: ['已確認', '待補件'],
     file: '盤查數據彙整', tabs: ['數據彙整', '單據清單', '單位窗口'], meet: '淨零推動小組會議', chair: '副總經理', gantt: '盤查工作進度表',
@@ -1553,12 +1661,15 @@ TT.init({
     job: ['啟動會議', '盤查範圍確認', '排放源清單整理', '單據蒐集', '數據輸入', '數據交叉比對', '盤查清冊編製', '報告書撰寫', '內部查證', '外部查證準備', '減量方案評估', '節能設備汰換', '教育訓練'],
     pool: [['電費單', '整年單據齊全', '缺一期，已請總務課補印'], ['天然氣費單', '單據齊全', '一張影本模糊，重掃中'], ['柴油領用紀錄', '與採購單相符', '一筆數量待核對'], ['公務車加油紀錄', '已彙整', '兩張發票遺失，洽加油站補開'], ['冷媒填充紀錄', '廠商已提供', '廠商尚未回傳明細'], ['滅火器更換清冊', '已核對', '缺更換日期，已補填'], ['員工人數及工時', '人資課已提供', '外包人員工時待補'], ['緊急發電機用油', '已登錄', '測試紀錄缺一個月'], ['排放源清單', '現場已確認', '新增一台鍋爐，已列入'], ['廢棄物清運量', '與清運單相符', '一個月數量異常，查詢中'], ['原料採購量', '採購課已提供', '單位不一致，換算中'], ['運輸里程', '物流課已彙整', '一家貨運商未回覆'], ['員工通勤問卷', '回收率良好', '兩個單位尚未填寫'], ['差旅紀錄', '會計課已提供', '一筆行程待確認'], ['再生能源單據', '已存檔', '一份證明文件待補'], ['設備節能清單', '已更新', '空壓機資料待補'], ['數據佐證資料夾', '檔名一致', '三個檔案待重新命名'], ['前次查證意見', '已全數回覆', '一項改善中']],
   },
-  social: { pass: 70, short: '淨零碳規劃管理師', note: '題目是作者自編練習題，不是 iPAS 官方題庫。' },
+  social: { pass: 70, short: '淨零碳規劃管理師', note: '標示「官方公告試題」的來自經濟部 iPAS 公告的 115 年試題，解析為本站自編；其他是本站自編練習題。' },
   sleep: { intro: '每篇都是真實發生過的歷史，從溫室氣體、碳足跡到碳費：先聽故事，再聽背後的原理，最後是考點、法規和一句口訣。' },
-  exam: () => ({
-    short: '淨零碳<br>初級', rule: '初級兩科各 100 分，每科 70 分及格；同時報考兩科時，平均 70 分且單科不低於 60 分也算及格（113 年簡章，報名前請看最新簡章）。科內比重是本站估計：觀念 60%、計算 40%。「節能」類計算比較接近中級範圍。',
-    papers: [{ t: '科目一 基礎概論', pass: 70, secs: [{ u: 'conA', w: 60 }, { u: 'price', w: 20 }, { u: 'target', w: 20 }] }, { t: '科目二 盤查規範', pass: 70, secs: [{ u: 'conB', w: 60 }, { u: 'emit', w: 20 }, { u: 'pcf', w: 20 }] }],
-  }),
+  exam: () => {
+    const p = (t, w) => ({ t, pass: 70, secs: Object.entries(w).map(([u, x]) => ({ u, w: x })) });
+    const jr = [p('初級科目一 基礎概論', { na: 20, nc: 20, ne: 20, conA: 20, price: 10, target: 10 }), p('初級科目二 盤查規範', { nb: 20, nd: 20, nf: 20, conB: 20, emit: 10, pcf: 10 })];
+    const sr = [p('中級科目一 節能減碳技術', { ng: 40, ni: 40, target: 20 }), p('中級科目二 碳管理制度', { nh: 40, nj: 40, price: 20 })];
+    return { short: '淨零碳<br>' + CERTS[curCert].n, alt: curCert === 'all' ? 1 : 0, papers: curCert === 'jr' ? jr : curCert === 'sr' ? sr : jr.concat(sr),
+      rule: '每科 100 分。初級兩科一起考：平均 70 分且每科不低於 60 分；分開考則每科要 70 分。中級兩科都要 70 分（115 年簡章，報名前請看最新版本）。以官方公告試題為主、加上同範圍的自編題與計算題估分，比重為本站估計。' };
+  },
 });</script>
 <script>
 /* 深色模式：三態（跟隨系統／深色／淺色）。表頭右上角那顆鈕按一下換一態。 */

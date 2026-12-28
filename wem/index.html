@@ -1311,9 +1311,9 @@ function home() {
   const nGen = us.filter(([k, u]) => !u.con).reduce((s, [k, u]) => s + u.gens.length, 0), nCon = us.reduce((s, [k, u]) => s + (u.con || 0), 0);
   let h = mkResumeCard() + `<h1>今天想練哪一科？</h1>${certBar()}<p class="sub" style="margin-top:-4px">一般只會報考其中一類，選你要考的就好；共同科目兩類都會考。</p><p class="sub">目前：<b>${certName()}</b>　${nGen} 種計算題型（數據每次隨機）＋ 觀念題 ${nCon.toLocaleString()} 題，其中 🏛️ 官方學科題庫 <b>${us.filter(([k]) => LV[k]).reduce((a, [, u]) => a + u.con, 0)} 題</b>（含複選）、共同科目 ${CB.com.length} 題。答錯會找出錯在哪，再出一題同考點的變形題給你驗證。</p><div class="grid">`;
   if (wk.length) h += `<button class="ucard" style="border:2px solid #7a3cd6" onclick="startDrill()"><span class="ic">🎯</span><b>錯題特訓</b><small>${wk.length} 個考點待加強 · 連續答對 2 次才算精熟</small></button>`;
+  if (calcUnitN()) h += `<label class="nocalc"><input type="checkbox" ${noCalc() ? 'checked' : ''} onchange="toggleNoCalc(this)"><span>🚫 跳過計算題，只練觀念與法規（綜合隨機、模擬考都會跳過）</span></label>`;
   for (const [k, u] of us) {
     const p = pct(S.units[k]);
-  if (calcUnitN()) h += `<label class="nocalc"><input type="checkbox" ${noCalc() ? 'checked' : ''} onchange="toggleNoCalc(this)"><span>🚫 跳過計算題，只練觀念與法規（綜合隨機、模擬考都會跳過）</span></label>`;
     h += `<button class="ucard" onclick="startUnit('${k}')"><span class="ic">${u.icon}</span><b>${u.name}</b><small>${u.cert === 'com' ? '📚 ' : ''}${u.con ? u.con + ' 題' : u.gens.length + ' 種題型'}${p !== null ? ` · 正確率 ${p}%（${S.units[k].n} 題）` : ' · 尚未練習'}</small><div class="bar"><i style="width:${p || 0}%"></i></div></button>`;
   }
   h += `<button class="ucard yel" onclick="startUnit('all')"><span class="ic">🎲</span><b>綜合隨機</b><small>${CERTS[curCert].n}＋共同科目所有考點混著出</small></button>
