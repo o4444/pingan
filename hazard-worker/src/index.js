@@ -868,6 +868,8 @@ async function checkCode(env, code) {
 /* ===== 會員：用贊助編號（或解鎖碼）跨裝置同步解鎖與學習資料 =====
  * 不收集 Email／姓名；伺服器只存編號的雜湊、裝置代碼（最多 MEMBER_DEVS 台）與學習資料 JSON（上限 300 KB） */
 const MEMBER_DEVS = 5, MEMBER_SWAP = 3, MEMBER_MAX = 300000; // 滿 5 台時自動登出最久沒用的那台，30 天內最多 3 次
+// Google 帳號是本人的，不像贊助編號可以抄給別人；公司電腦每天清除瀏覽資料、用無痕視窗，每次登入都會算成新裝置（2026-12-29 學員考前被鎖）→ 放寬到 30 天 60 次
+const MEMBER_SWAP_G = 60;
 const memNorm = (id) => String(id || "").toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1");
 const memHash = async (id) => sha("mem:" + memNorm(id));
 /* 💳 方案制（SUB_CUTOFF 起）：截圖開通依金額給單項／全包的期限，不再發永久解鎖碼；截圖上看得到 12/25 前的付款日期仍算創始會員 */
@@ -919,9 +921,10 @@ async function planUnlock(env, u, body, grant) {
   const st = (await q.memberPlans(target)) || { pro: false, plans: {} }, live = planLive(st.plans);
   return { ok: true, plan: true, granted, plans: st.plans, pro: st.pro, member: u.oid || undefined, token: st.pro ? await issueToken(env) : live ? await q.issueExp(live) : undefined };
 }
-async function memberIn(env, q, h, dev) {
-  const r = await q.memberLogin(h, dev, MEMBER_DEVS, MEMBER_SWAP);
-  if (!r.ok) return { ok: false, full: !!r.full, why: r.full ? `這個帳號已在 ${MEMBER_DEVS} 台裝置登入，30 天內也已自動換過 ${MEMBER_SWAP} 次新裝置。請到頁面最下方「🐞 回報給作者」選「贊助或解鎖問題」，附上贊助編號，作者會幫你重設裝置` : "登入失敗" };
+async function memberIn(env, q, h, dev, google) {
+  const swap = google ? MEMBER_SWAP_G : MEMBER_SWAP, r = await q.memberLogin(h, dev, MEMBER_DEVS, swap);
+  if (!r.ok && r.full && !google && (await q.gHas(h))) return { ok: false, full: true, why: "這個贊助編號最近在太多裝置登入過。你已經綁定 Google 帳號，請改按「使用 Google 帳戶登入」，就能直接開通這台裝置" };
+  if (!r.ok) return { ok: false, full: !!r.full, why: r.full ? `這個帳號已在 ${MEMBER_DEVS} 台裝置登入，30 天內也已自動換過 ${swap} 次新裝置。請到頁面最下方「🐞 回報給作者」選「贊助或解鎖問題」，附上贊助編號，作者會幫你重設裝置` : "登入失敗" };
   const live = planLive(r.plans);
   return { ok: true, tok: h + "." + (await q.memberSig(h)), data: r.data || null, t: r.t || 0, n: r.n, pro: r.pro, plans: r.plans || {}, g: await q.gHas(h), token: r.pro ? await issueToken(env) : live ? await q.issueExp(live) : undefined };
 }
@@ -1084,7 +1087,7 @@ async function memberRoute(env, route, b) {
     if (!h || !(await q.memberHas(h))) { // 沒綁贊助的 Google 帳號：開一個免費會員，只同步學習紀錄
       h = await sha("gm:" + g); await q.memberAddFree(h); await q.gSet(g, h);
     }
-    return await memberIn(env, q, h, dev);
+    return await memberIn(env, q, h, dev, true);
   }
   const [h, sig] = String(b.tok || "").split(".");
   if (!h || !sig || sig !== (await q.memberSig(h))) return { ok: false, why: "請重新輸入贊助編號登入" };
