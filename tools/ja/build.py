@@ -66,6 +66,7 @@ sub("取材自高考、地方特考、公共衛生師等相關考試，不是技
 sub("查考選部原卷", "技能檢定中心")
 cut('技師考試（工業安全技師、職業衛生技師）全部為申論題', '申論題', '甲安、甲衛術科為問答與計算題；本頁題目依公告試題改寫。')
 s = s.replace('考選部考畢試題查詢', '技能檢定中心')
+s = s.replace('https://wwwq.moex.gov.tw/exam/wFrmExamQandASearch.aspx" target="_blank" rel="noopener">技能檢定中心', 'https://www.wdasec.gov.tw/" target="_blank" rel="noopener">技能檢定中心')  # 頁尾原卷連結也要換
 sub("題目依考選部公開之考畢試題整理改寫", "題目依技能檢定中心公開之試題整理改寫")
 
 sub("，趨勢題為依公開資訊推導之模擬題。申論題由 AI", "。問答題由 AI")
