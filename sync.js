@@ -321,6 +321,8 @@ html.pg-pro .spon{display:block!important;text-align:center}html.pg-pro .spon>*{
     document.getElementById('mthok').onclick = () => { b.remove(); gc('founder-monthly-ok', '創始會員每月扣款提醒：知道了'); };
     gc('founder-monthly-show', '創始會員每月扣款提醒顯示');
   })();
+  // 從其他小家教跳到 oshb/#unlock-… 時，解鎖頁比這支程式先畫好，Google 登入卡會空著 → 載入後補上（2026-12-29）
+  try { const c = document.getElementById('synccard'); if (c && !c.firstChild) c.outerHTML = PS.card(); } catch (e) { }
   try { wishNotice(); } catch (e) { }
   // 已登入：開頁時拉一次雲端資料（每 10 分鐘最多一次），之後每 5 分鐘、離開頁面時上傳
   if (PS.on()) {

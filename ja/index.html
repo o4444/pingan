@@ -5338,7 +5338,7 @@ function trendHtml() {
   const diff = last[last.length - 1].s - last[0].s;
   return `<div class="panel"><h2>📈 模擬考成績趨勢</h2><svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:520px;height:auto" role="img" aria-label="最近 ${last.length} 次整份考卷成績趨勢"><line x1="10" x2="${W - 10}" y1="${Y(60)}" y2="${Y(60)}" stroke="#d33" stroke-dasharray="4 3"/><polyline fill="none" stroke="#2b6cb0" stroke-width="2.5" points="${last.map((x, i) => X(i) + ',' + Y(x.s)).join(' ')}"/>${last.map((x, i) => `<circle cx="${X(i)}" cy="${Y(x.s)}" r="3.5" fill="${x.s >= 60 ? '#2f855a' : '#c53030'}"><title>${esc(x.n)}：${x.s} 分</title></circle>`).join('')}</svg><p style="margin:4px 0 0;font-size:14px">最近 ${last.length} 次：${last.map(x => `<b style="color:var(${x.s >= 60 ? '--ok' : '--ng'})">${x.s}</b>`).join(' → ')}　${diff > 0 ? `比第一次進步 <b>${diff}</b> 分 👍` : diff < 0 ? `比第一次少 ${-diff} 分，回頭看錯題本` : '持平'}（紅虛線＝60 分及格）</p></div>`;
 }
-function foot() { return `<div class="foot">甲安、甲衛術科為問答與計算題；本頁題目依公告試題改寫。問答題；本頁題目依技能檢定中心歷屆試題整理。問答題由 AI 依評分要點批改，分數僅供練習參考。原卷請至<a href="https://wwwq.moex.gov.tw/exam/wFrmExamQandASearch.aspx" target="_blank" rel="noopener">技能檢定中心</a>；法規數值請以<a href="https://law.moj.gov.tw/" target="_blank" rel="noopener">全國法規資料庫</a>現行條文為準。　<a href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored">☕ 贊助作者</a>　<a href="../pe/privacy.html">🔒 隱私權政策</a>　<a href="../pe/copyright.html">© 著作權聲明</a><br>© 2026 AI宅運用・甲級術科小家教。本站整理編寫之解析、評分要點、題型與程式，未經同意請勿轉載、改作或商用；歡迎分享本站網址。</div>`; }
+function foot() { return `<div class="foot">甲安、甲衛術科為問答與計算題；本頁題目依公告試題改寫。問答題；本頁題目依技能檢定中心歷屆試題整理。問答題由 AI 依評分要點批改，分數僅供練習參考。原卷請至<a href="https://www.wdasec.gov.tw/" target="_blank" rel="noopener">技能檢定中心</a>；法規數值請以<a href="https://law.moj.gov.tw/" target="_blank" rel="noopener">全國法規資料庫</a>現行條文為準。　<a href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored">☕ 贊助作者</a>　<a href="../pe/privacy.html">🔒 隱私權政策</a>　<a href="../pe/copyright.html">© 著作權聲明</a><br>© 2026 AI宅運用・甲級術科小家教。本站整理編寫之解析、評分要點、題型與程式，未經同意請勿轉載、改作或商用；歡迎分享本站網址。</div>`; }
 // 原站提示：被整頁搬到其他網域時，提醒使用者內容可能不是最新版（本機開檔、App 內不顯示）
 (function () {
   const h = location.hostname; if (!/^https?:$/.test(location.protocol) || !h || h === 'o4444.github.io' || h === 'localhost' || h === '127.0.0.1' || window.Capacitor) return;
@@ -7641,7 +7641,7 @@ window.addEventListener('hashchange', xqBoot);
 <script src="../cmap.js?v=c65317" defer></script>
 <script src="../cxg.js?v=a58e4d" defer></script>
 <script src="../fml.js?v=74e3ac" defer></script>
-<script src="../sync.js?v=82e2c6" defer></script>
+<script src="../sync.js?v=dee4a8" defer></script>
 <script>
 /* 🌙 睡前法規小故事：點導覽列才載入共用模組與本站故事。
    sleep.js 是 pe 與 ja 共用，只有一份放在 pe/，所以路徑寫成 ../pe/ 讓兩站都解得到

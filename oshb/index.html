@@ -2725,7 +2725,7 @@ function unlockView(why) {
   <p style="font-size:14px;margin:6px 0;color:var(--mute)">免費版照樣可用：所有練習題、模擬考、錯題特訓、計算工具與 26 種計算示意圖、行車模式每天 ${DV_FREE} 題；法規圖解免費 ${FIG_FREE} 次（已用 ${Math.min(FIG_FREE, figUsed())} 次）。</p>
   ${UAGREE}
   <div class="row" style="align-items:center"><button class="btn pri dim" id="ugo" onclick="sponsorGo()">${PGT('ugo', '🔓 選好方案，前往付款')}</button><small id="ugohint" class="ugohint">↑ 請先勾選上方兩項確認</small></div><div id="ugo2"></div>
-  ${window.PinganSync ? PinganSync.card() : ''}
+  ${window.PinganSync ? PinganSync.card() : '<div id="synccard"></div>'}
   <p style="margin:10px 0 0;padding:9px 12px;background:var(--hi2);border:2px solid #f0c040;border-radius:10px;font-size:15px">❓ <b>不知道怎麼操作？</b>看 <a href="../unlock.html"><b>贊助後怎麼開通（圖文說明）</b></a>：感謝信在哪、截圖要拍什麼、換手機怎麼辦。</p><div class="panel" id="ushotbox" style="margin:12px 0 0;background:var(--okbg);border:2px solid var(--ok)"><b style="font-size:18px">② 已贊助？上傳贊助成功截圖，立即解鎖</b>${PGT('pick')}
   <p style="font-size:13px;margin:4px 0">${PGT('up2', '在 Portaly 付款（單項 100、全包 300 元起）')}後，截下 Portaly 寄到 Email 的<b>感謝信</b>（要看得到金額和「支持編號」）、或<b>綠界電子發票</b>頁面上傳，AI 會檢查平台、金額與日期（14 天內），通過就馬上解鎖。截圖只用來判斷，<b>不會儲存</b>；付款後的「謝謝你」頁面沒有金額和編號，請用感謝信；姓名可先塗掉，但請保留<b>金額</b>與<b>贊助編號</b>。同一張截圖或同一筆贊助最多可解鎖 3 次。</p>
   <div class="row" style="margin-top:6px;align-items:center"><button class="btn pri ushotb" type="button" onclick="ushotPick()">📷 選擇贊助成功截圖上傳</button><small id="ushothint" class="ugohint">↑ 請先勾選上方兩項確認</small></div><input type="file" id="ushot" accept="image/*" disabled onchange="unlockShot(this)" style="display:none"><div id="ushotmsg" style="font-size:14px;margin-top:6px"></div></div>
@@ -3806,7 +3806,7 @@ if (/^#unlock/.test(location.hash)) { const uh = location.hash.split('-'); gcEv(
 <script src="../cmap.js?v=c65317" defer></script>
 <script src="../cxg.js?v=a58e4d" defer></script>
 <script src="../fml.js?v=74e3ac" defer></script>
-<script src="../sync.js?v=82e2c6" defer></script>
+<script src="../sync.js?v=dee4a8" defer></script>
 <script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });</script>
 </body>
 </html>
