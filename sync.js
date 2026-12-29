@@ -213,9 +213,9 @@ html.pg-pro .spon{display:block!important;text-align:center}html.pg-pro .spon>*{
     d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(10,18,40,.6);display:flex;align-items:center;justify-content:center;padding:16px';
     const close = (k) => { ls.set('pk_tour', '1'); d.remove(); gc('tour-' + k, '首次導覽' + k); };
     const draw = () => {
-      d.innerHTML = `<div style="background:var(--card);color:#14213d;max-width:420px;width:100%;border-radius:16px;padding:20px 18px;box-shadow:0 10px 40px rgba(0,0,0,.35);font-size:15px;line-height:1.7">
+      d.innerHTML = `<div style="background:var(--card,#fff);color:var(--ink,#14213d);max-width:420px;width:100%;border-radius:16px;padding:20px 18px;box-shadow:0 10px 40px rgba(0,0,0,.35);font-size:15px;line-height:1.7">
       <div style="font-size:12px;color:#888">${i + 1} / ${S.length}</div><div style="font-size:20px;font-weight:900;margin:4px 0 8px">${S[i][0]}</div><div>${S[i][1]}</div>
-      <div style="display:flex;gap:8px;margin-top:14px"><button id="pkt-skip" style="flex:1;padding:10px;border-radius:10px;border:2px solid #d9dde6;background:var(--card);font-size:15px">${i ? '上一步' : '略過'}</button><button id="pkt-next" style="flex:2;padding:10px;border-radius:10px;border:0;background:#14213d;color:#fff;font-size:15px;font-weight:700">${i < S.length - 1 ? (i === 1 ? '先不登入，下一步' : '下一步') : '開始練習 🚀'}</button></div></div>`;
+      <div style="display:flex;gap:8px;margin-top:14px"><button id="pkt-skip" style="flex:1;padding:10px;border-radius:10px;border:2px solid #d9dde6;background:var(--card,#fff);color:inherit;font-size:15px">${i ? '上一步' : '略過'}</button><button id="pkt-next" style="flex:2;padding:10px;border-radius:10px;border:0;background:#14213d;color:#fff;font-size:15px;font-weight:700">${i < S.length - 1 ? (i === 1 ? '先不登入，下一步' : '下一步') : '開始練習 🚀'}</button></div></div>`;
       d.querySelector('#pkt-skip').onclick = () => { if (i) { i--; draw(); } else close('skip'); };
       d.querySelector('#pkt-next').onclick = () => { if (i < S.length - 1) { i++; draw(); } else close('done'); };
       if (i === 1) setTimeout(() => PS.gmount(), 0);

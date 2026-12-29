@@ -517,7 +517,7 @@ function tsCalcSol(q) {
   }
   if (q.steps && q.steps.length) h += `<ol class="steps" style="margin:6px 0 0">${q.steps.map((t) => `<li>${t}</li>`).join('')}</ol>`;
   if (q.check) h += `<p style="margin:6px 0 0">🔎 ${plE(q.check)}</p>`;
-  return h + '</div></details>';
+  return h + (window.CXG ? CXG.card(q) : '') + '</div></details>'; // 計算機按法（cxg.js）
 }
 function tsRev(x) {
   const mk = c => `<span class="${c ? 'rk' : 'rx'}">${c ? '✔' : '✘'}</span>`, your = v => v == null || v === '' ? '未作答' : v;
