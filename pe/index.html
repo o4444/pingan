@@ -8169,7 +8169,7 @@ function calcHtml() {
   const us = calcUnits(); if (!us.length) return '<p>這個類科沒有計算題。</p>';
   const st = g => (S.gens[g] && S.gens[g].st) || 0;
   let h = `<div class="panel"><h2 style="margin:0 0 4px">🧮 計算題練習</h2><p style="margin:0;font-size:14px">申論考試每年都有計算題。每次<b>數字隨機</b>，作答後看已知條件、公式、逐步計算、驗算與口訣；同一考點連續答對 2 次算「精熟」。考試時請寫出<b>公式 → 代入 → 單位 → 答案</b>，步驟有分。</p>
-  <div class="row">${['ise', 'ohe'].filter(c => us.some(([k, u]) => u.cert === c)).map(c => `<button class="btn pri" onclick="startCalc('mix-${c}')">🎲 ${CERTS[c].n}綜合 10 題</button>`).join('')}</div></div>`;
+  <div class="row">${['ise', 'ohe'].filter(c => us.some(([k, u]) => u.cert === c)).map(c => `<button class="btn pri" onclick="startCalc('mix-${c}')">🎲 ${CERTS[c].n}綜合 10 題</button>`).join('')}${window.PinganFml ? PinganFml.btn() : ''}</div></div>`;
   h += us.map(([k, u]) => { const m = u.gens.filter(g => st(g) >= 2).length; return `<div class="panel"><div class="lrow"><span><b>${u.icon} ${esc(u.name)}</b><br><small style="color:var(--mute)">${CERTS[u.cert].n}・${u.gens.length} 種題型・已精熟 ${m}</small></span><button class="btn" onclick="startCalc('${k}')">練這單元</button></div>
   <details><summary style="font-size:14px">📐 公式表</summary><table class="etab" style="font-size:13px">${u.gens.map(g => { let f = {}, t = g; try { const q = makeQuestion(g); f = q.formula || {}; t = q.title; } catch (e) {} return `<tr><td><b>${esc(t.replace(/^[^｜]*｜/, ''))}</b><br>${f.expr || ''}${f.mnemonic ? `<br><small>💡 ${f.mnemonic}</small>` : ''}</td><td style="width:70px"><button class="btn ghost" onclick="calcOne('${g}')">練</button></td></tr>`; }).join('')}</table></details></div>`; }).join('');
   return h;
@@ -10959,6 +10959,7 @@ window.addEventListener('hashchange', xqBoot);
 <script src="../track.js?v=b69b28" defer></script>
 <script src="../cmap.js?v=c65317" defer></script>
 <script src="../cxg.js?v=a58e4d" defer></script>
+<script src="../fml.js?v=74e3ac" defer></script>
 <script src="../sync.js?v=82e2c6" defer></script>
 <script>
 /* 🌙 睡前法規小故事：點導覽列才載入共用模組與本站故事。
