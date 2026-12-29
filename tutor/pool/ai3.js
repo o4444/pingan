@@ -94,7 +94,7 @@ const aiK = (c) => [`TP = ${c.tp}（真的沒戴、有抓到）`, `FP = ${c.fp}�
 K('aiacc', 1, '指標｜準確率', () => {
   const c = aiCM(), v = (c.tp + c.tn) / c.all * 100;
   return { s: c.txt + '準確率（Accuracy）是多少？', known: aiK(c), expr: 'Accuracy = (TP + TN) ÷ 全部', plain: '全部裡面判對的比例。', mn: '「判對的 ÷ 全部」',
-    steps: [`判對 = ${c.tp} + ${c.tn} = ${c.tp + c.tn}`, `全部 = ${c.all}`, `= <b>${f(v, 1)}%</b>`],
+    steps: [`判對 = ${c.tp} + ${c.tn} = ${c.tp + c.tn}`, `全部 = ${c.tp} + ${c.fp} + ${c.fn} + ${c.tn} = ${c.all}`, `準確率 = ${c.tp + c.tn} ÷ ${c.all} = <b>${f(v, 1)}%</b>`],
     ans: v, unit: '%', dec: 1, d: [[c.tp / (c.tp + c.fp) * 100, ERR.concept, '這是精確率。'], [c.tp / (c.tp + c.fn) * 100, ERR.concept, '這是召回率。'], [(c.fp + c.fn) / c.all * 100, ERR.read, '這是錯誤率。'], [c.tn / c.all * 100, ERR.read, '漏加 TP。'], [c.tp / c.all * 100, ERR.read, '只算 TP，漏加 TN。']] };
 });
 K('aiprec', 2, '指標｜精確率', () => {
@@ -112,7 +112,7 @@ K('airec', 2, '指標｜召回率', () => {
 K('aif1', 3, '指標｜F1 分數', () => {
   const p = R(50, 90, 5) / 100; let r = R(40, 95, 5) / 100; if (Math.abs(p - r) < .15) r = p > .7 ? p - .3 : p + .3; const v = 2 * p * r / (p + r);
   return { s: `某分類模型的精確率為 ${f(p, 2)}、召回率為 ${f(r, 2)}。F1 分數是多少？`, known: [`P = ${f(p, 2)}`, `R = ${f(r, 2)}`], expr: 'F1 = 2 × P × R ÷ (P + R)', vars: 'P 精確率、R 召回率', plain: '調和平均，會偏向比較小的那個。', mn: '「兩倍相乘，除以相加」',
-    steps: [`2 × ${f(p, 2)} × ${f(r, 2)} = ${f(2 * p * r, 3)}`, `P + R = ${f(p + r, 2)}`, `F1 = <b>${f(v, 3)}</b>`], check: 'F1 一定介於 P 和 R 之間，而且比兩者的平均小一點 ✔',
+    steps: [`2 × ${f(p, 2)} × ${f(r, 2)} = ${f(2 * p * r, 3)}`, `P + R = ${f(p, 2)} + ${f(r, 2)} = ${f(p + r, 2)}`, `F1 = ${f(2 * p * r, 3)} ÷ ${f(p + r, 2)} = <b>${f(v, 3)}</b>`], check: 'F1 一定介於 P 和 R 之間，而且比兩者的平均小一點 ✔',
     ans: v, unit: '', dec: 3, d: [[(p + r) / 2, ERR.concept, '用了一般平均；F1 是調和平均。'], [p * r, ERR.concept, '只有相乘，沒有除以 P + R。'], [p * r / (p + r), ERR.math, '漏乘 2。'], [Math.min(p, r), ERR.concept, '直接取較小的那個，不是調和平均。']] };
 });
 K('aiiou', 2, '影像｜IoU', () => {
@@ -130,31 +130,31 @@ K('aiz', 1, '資料｜Z 分數', () => {
 K('aimm', 1, '資料｜最小最大正規化', () => {
   const lo = R(10, 30, 5), hi = lo + R(4, 10) * 10, x = lo + R(2, 8) / 10 * (hi - lo), v = (x - lo) / (hi - lo);
   return { s: `某欄位最小值 ${lo}、最大值 ${hi}。數值 ${f(x, 1)} 經最小最大正規化（縮放到 0～1）後是多少？`, known: [`x = ${f(x, 1)}`, `min = ${lo}`, `max = ${hi}`], expr: "x' = (x − min) ÷ (max − min)", plain: '看它落在最小到最大之間的幾成。', mn: '「減最小，除全距」',
-    steps: [`x − min = ${f(x - lo, 1)}`, `max − min = ${hi - lo}`, `= <b>${f(v, 2)}</b>`],
+    steps: [`x − min = ${f(x, 1)} − ${lo} = ${f(x - lo, 1)}`, `max − min = ${hi} − ${lo} = ${hi - lo}`, `x' = ${f(x - lo, 1)} ÷ ${hi - lo} = <b>${f(v, 2)}</b>`],
     ans: v, unit: '', dec: 2, d: [[x / hi, ERR.concept, '直接除以最大值，沒有減最小值。'], [(hi - x) / (hi - lo), ERR.read, '算成離最大值的距離。'], [(x - lo) / hi, ERR.concept, '分母要用全距，不是最大值。'], [lo / hi, ERR.read, '沒有用到題目給的數值 x。']] };
 });
 K('aiiqr', 2, '資料｜IQR 離群值上限', () => {
   const q1 = R(20, 40, 2), q3 = q1 + R(10, 30, 2), v = q3 + 1.5 * (q3 - q1);
   return { s: `一組資料的 Q1 = ${q1}、Q3 = ${q3}。依盒鬚圖的 1.5 倍 IQR 規則，超過多少就視為離群值？`, known: [`Q1 = ${q1}`, `Q3 = ${q3}`], expr: '上限 = Q3 + 1.5 × IQR', cond: 'IQR = Q3 − Q1', plain: '從 Q3 再往上 1.5 個四分位距。', mn: '「三加一點五倍，一減一點五倍」',
-    steps: [`IQR = ${q3} − ${q1} = ${q3 - q1}`, `1.5 × ${q3 - q1} = ${1.5 * (q3 - q1)}`, `上限 = <b>${v}</b>`],
+    steps: [`IQR = ${q3} − ${q1} = ${q3 - q1}`, `1.5 × ${q3 - q1} = ${1.5 * (q3 - q1)}`, `上限 = ${q3} + ${1.5 * (q3 - q1)} = <b>${v}</b>`],
     ans: v, unit: '', dec: 1, d: [[q3 + (q3 - q1), ERR.concept, 'IQR 忘了乘 1.5。'], [q1 + 1.5 * (q3 - q1), ERR.read, '從 Q1 起算了，上限要從 Q3 加。'], [q3 + 3 * (q3 - q1), ERR.concept, '3 倍是「極端離群值」的門檻。'], [1.5 * q3, ERR.concept, '直接把 Q3 乘 1.5。']] };
 });
 K('aibay', 3, '機率｜貝氏定理', () => {
   const p = R(1, 5) / 100, se = R(90, 98, 2) / 100, fp = R(4, 12, 2) / 100, a = p * se, b = (1 - p) * fp, v = a / (a + b) * 100;
   return { s: `設備故障率 ${f(p * 100, 0)}%。故障時警報會響的機率 ${f(se * 100, 0)}%，沒故障時誤響的機率 ${f(fp * 100, 0)}%。現在警報響了，設備真的故障的機率約多少？`, known: [`P(故障) = ${f(p, 2)}`, `P(響∣故障) = ${f(se, 2)}`, `P(響∣正常) = ${f(fp, 2)}`], expr: 'P(故障∣響) = P(響∣故障)P(故障) ÷ P(響)', cond: 'P(響) 要把「真的故障而響」和「誤響」加起來。', plain: '故障本來就少，所以很多警報其實是誤響。', mn: '「真的響 ÷ 全部響」',
-    steps: [`真的響 = ${f(p, 2)} × ${f(se, 2)} = ${f(a, 4)}`, `誤響 = ${f(1 - p, 2)} × ${f(fp, 2)} = ${f(b, 4)}`, `${f(a, 4)} ÷ ${f(a + b, 4)} = <b>${f(v, 1)}%</b>`],
+    steps: [`真的響 = ${f(p, 2)} × ${f(se, 2)} = ${f(a, 4)}`, `誤響 = ${f(1 - p, 2)} × ${f(fp, 2)} = ${f(b, 4)}`, `P(故障∣響) = ${f(a, 4)} ÷ (${f(a, 4)} + ${f(b, 4)}) = <b>${f(v, 1)}%</b>`],
     ans: v, unit: '%', dec: 1, d: [[se * 100, ERR.concept, '這是「故障時會響」的機率，方向相反。'], [a * 100, ERR.concept, '沒有除以警報響的總機率。'], [b / (a + b) * 100, ERR.read, '這是警報響但其實沒故障的機率。'], [p * 100, ERR.concept, '這是還沒看到警報前的故障率，沒有用到警報的資訊。']] };
 });
 K('ailift', 3, '關聯規則｜提升度', () => {
   const n = 1000, a = R(20, 40, 5) * 10, b = R(20, 40, 5) * 10, l = R(5, 9) / 4, ab = Math.min(Math.round(a * b / n * l), Math.min(a, b) - 20), v = ab * n / (a * b);
   return { s: `${n} 筆交易中，買 A 的有 ${a} 筆、買 B 的有 ${b} 筆、同時買 A 和 B 的有 ${ab} 筆。規則「A → B」的提升度（Lift）是多少？`, known: [`P(A) = ${a / n}`, `P(B) = ${b / n}`, `P(A,B) = ${ab / n}`], expr: 'Lift = P(A,B) ÷ [P(A) × P(B)]', plain: '買了 A 之後，買 B 的機率變成平常的幾倍。', mn: '「信賴度再除以 B 的比例」',
-    steps: [`信賴度 = ${ab} ÷ ${a} = ${f(ab / a, 3)}`, `÷ P(B) ${b / n} = <b>${f(v, 2)}</b>`], check: '大於 1 代表正向關聯 ✔',
+    steps: [`信賴度 = ${ab} ÷ ${a} = ${f(ab / a, 3)}`, `提升度 = 信賴度 ÷ P(B) = ${f(ab / a, 3)} ÷ ${b / n} = <b>${f(v, 2)}</b>`], check: '大於 1 代表正向關聯 ✔',
     ans: v, unit: '', dec: 2, d: [[ab / a, ERR.concept, '這是信賴度（Confidence）。'], [ab / n, ERR.concept, '這是支持度（Support）。'], [ab / b, ERR.read, '除錯邊，這是「B → A」的信賴度。']] };
 });
 K('aigini', 2, '決策樹｜Gini 不純度', () => {
   const n = 20, a = R(3, 9), p = a / n, v = 1 - p * p - (1 - p) * (1 - p);
   return { s: `決策樹某節點有 ${n} 筆資料，其中 A 類 ${a} 筆、B 類 ${n - a} 筆。這個節點的 Gini 不純度是多少？`, known: [`p(A) = ${f(p, 2)}`, `p(B) = ${f(1 - p, 2)}`], expr: 'Gini = 1 − Σ p²', plain: '越接近 0 越純；兩類各半時最大，是 0.5。', mn: '「一減平方和」',
-    steps: [`p(A)² = ${f(p * p, 4)}`, `p(B)² = ${f((1 - p) * (1 - p), 4)}`, `1 − 兩者相加 = <b>${f(v, 3)}</b>`],
+    steps: [`p(A)² = ${f(p, 2)}² = ${f(p * p, 4)}`, `p(B)² = ${f(1 - p, 2)}² = ${f((1 - p) * (1 - p), 4)}`, `Gini = 1 − ${f(p * p, 4)} − ${f((1 - p) * (1 - p), 4)} = <b>${f(v, 3)}</b>`],
     ans: v, unit: '', dec: 3, d: [[1 - v, ERR.read, '忘了用 1 去減。'], [p * (1 - p), ERR.math, '少乘 2；兩類時 Gini = 2p(1 − p)。'], [1 - p, ERR.concept, '沒有取平方和。']] };
 });
 K('aiconv', 3, 'CNN｜卷積輸出尺寸', () => {
@@ -166,7 +166,7 @@ K('aiconv', 3, 'CNN｜卷積輸出尺寸', () => {
 K('aiparam', 2, '神經網路｜參數量', () => {
   const a = pick([10, 20, 64, 100, 128]), b = pick([8, 16, 32, 50]), v = a * b + b;
   return { s: `全連接層輸入 ${a} 個特徵、輸出 ${b} 個神經元，含偏差項（bias）。這一層共有幾個可訓練參數？`, known: [`輸入 ${a}`, `輸出 ${b}`], expr: '參數 = 輸入 × 輸出 + 輸出', plain: '每條連線一個權重，每個輸出神經元再加一個偏差。', mn: '「相乘，再加一份輸出」',
-    steps: [`權重 = ${a} × ${b} = ${fmt(a * b)}`, `偏差 = ${b}`, `合計 = <b>${fmt(v)}</b>`],
+    steps: [`權重 = ${a} × ${b} = ${fmt(a * b)}`, `偏差 = ${b}`, `合計 = ${fmt(a * b)} + ${b} = <b>${fmt(v)}</b>`],
     ans: v, unit: '個', dec: 0, d: [[a + b, ERR.concept, '用加的；每個輸入都要連到每個輸出，應相乘。'], [a * b * 2, ERR.math, '權重只算一次。'], [(a + b) * b, ERR.concept, '偏差是每個輸出一個，不是和輸入相加。'], [a * b / 2, ERR.math, '不需要除以 2。']] };
 });
 K('aiiter', 1, '訓練｜總更新次數', () => {
@@ -184,7 +184,7 @@ K('aivram', 2, '部署｜模型權重記憶體', () => {
 K('aitok', 2, '成本｜API 每月費用', () => {
   const n = R(1, 5) * 1000, i = R(4, 12) * 100, o = R(2, 6) * 100, pi = R(1, 5) * 20, po = pi * R(3, 5), d = 30, v = (n * d * i * pi + n * d * o * po) / 1e6;
   return { s: `客服機器人每天 ${fmt(n)} 次對話，每次輸入 ${i} tokens、輸出 ${o} tokens。假設單價為輸入每百萬 tokens ${pi} 元、輸出每百萬 tokens ${po} 元，一個月（30 天）約多少元？`, known: [`每月對話 = ${fmt(n * d)} 次`, `輸入單價 ${pi} 元、輸出單價 ${po} 元（每百萬 tokens）`], expr: '費用 = 輸入量 × 輸入單價 + 輸出量 × 輸出單價', cond: '題目的單價是假設值，實際請查供應商公告。', plain: '輸入、輸出分開算，再加起來。', mn: '「進出分開算，別忘乘三十」',
-    steps: [`輸入 = ${fmt(n * d * i / 1e6, 1)} 百萬 × ${pi} = ${fmt(n * d * i * pi / 1e6)} 元`, `輸出 = ${fmt(n * d * o / 1e6, 1)} 百萬 × ${po} = ${fmt(n * d * o * po / 1e6)} 元`, `合計 = <b>${fmt(v)} 元</b>`],
+    steps: [`輸入 = ${fmt(n * d * i / 1e6, 1)} 百萬 × ${pi} = ${fmt(n * d * i * pi / 1e6)} 元`, `輸出 = ${fmt(n * d * o / 1e6, 1)} 百萬 × ${po} = ${fmt(n * d * o * po / 1e6)} 元`, `合計 = ${fmt(n * d * i * pi / 1e6)} + ${fmt(n * d * o * po / 1e6)} = <b>${fmt(v)} 元</b>`],
     ans: v, unit: '元', dec: 0, d: [[n * d * (i + o) * pi / 1e6, ERR.read, '輸出也用輸入單價計算。'], [v / 30, ERR.read, '這只是一天的費用。'], [n * d * i * pi / 1e6, ERR.read, '漏算輸出的費用。']] };
 });
 K('airoi', 2, '導入｜投資報酬率', () => {

@@ -1030,7 +1030,7 @@ G.eiIncome = () => { // 投保薪資 8 成要高於最低工資：收入＋給�
     stem: L('ei.stem', { w: fm(w), b: fm(b), i: fm(i), mw: fm(MINW) }),
     known: [L('ei.k1', { i: fm(i), mw: fm(MINW) }), L('ei.k2', { c: fm(c) }), askK('ei.k3')],
     formula: { expr: L('ei.fx'), vars: L('ei.fv'), cond: L('ei.fc'), plain: L('ei.fp'), mnemonic: L('ei.fm') },
-    steps: [L('ei.s1', { i: fm(i), b: fm(b), t: fm(i + b) }), L('ei.s2', { c: fm(c), d: fm(d) }), L('ei.s3', { b: fm(b), d: fm(d) }) + B(fm(ans) + ' ' + Y())],
+    steps: [L('ei.s1', { i: fm(i), b: fm(b), t: fm(i + b) }), L('ei.s2', { c: fm(c), d: `${fm(i + b)} − ${fm(c)} = ${fm(d)}` }), L('ei.s3', { b: fm(b), d: fm(d) }) + B(fm(ans) + ' ' + Y())],
     check: L('ei.ck', { t: fm(ans + i) }), answer: ans, opts: numOptions(ans, [
       { v: b, type: ERR.concept, why: L('ei.w1') },
       { v: Math.max(0, b - Math.max(0, i + b - w)), type: ERR.law, why: L('ei.w2') },
@@ -1093,7 +1093,7 @@ G.otPay = () => {
     unit: 'labor', level: 3, calc: true, title: L('ot.title'),
     stem: L('ot.stem', { M: fm(M), x }), known: [L('ot.k1', { M: fm(M), h: f(h, 2) }), L('ot.k2', { x })],
     formula: { expr: L('ot.fx'), vars: L('ot.fv'), cond: L('ot.fc'), plain: L('ot.fp'), mnemonic: L('ot.fm') },
-    steps: [L('ot.s0', { h: f(h, 2) }), L('ot.s1', { h: f(h, 2), n: Math.min(x, 2), v: f(h * 4 / 3 * Math.min(x, 2), 2) }), ...(x > 2 ? [L('ot.s2', { n: x - 2, h: f(h, 2), v: f(h * 5 / 3 * (x - 2), 2) })] : []), L('ot.s3') + B(fm(ans) + ' ' + Y())],
+    steps: [L('ot.s0', { h: f(h, 2) }), L('ot.s1', { h: f(h, 2), n: Math.min(x, 2), v: f(h * 4 / 3 * Math.min(x, 2), 2) }), ...(x > 2 ? [L('ot.s2', { n: x - 2, h: f(h, 2), v: f(h * 5 / 3 * (x - 2), 2) })] : []), L('ot.s3') + (x > 2 ? f(h * 4 / 3 * 2, 2) + ' + ' + f(h * 5 / 3 * (x - 2), 2) + ' = ' : '') + B(fm(ans) + ' ' + Y())],
     check: L('ot.ck', { x }), answer: ans, opts: numOptions(ans, [
       { v: Math.round(h * x * 4 / 3), type: ERR.law, why: L('ot.w1') },
       { v: Math.round(h * x * 2), type: ERR.law, why: L('ot.w2') },
@@ -1111,7 +1111,7 @@ G.restOT = () => {
     unit: 'labor', level: 3, calc: true, title: L('ro.title'),
     stem: L('ro.stem', { M: fm(M), x }), known: [L('ro.k1', { h: f(h, 2) }), L('ro.k2', { x })],
     formula: { expr: L('ro.fx'), vars: L('ro.fv'), cond: L('ro.fc'), plain: L('ro.fp'), mnemonic: L('ro.fm') },
-    steps: [L('ro.s1', { h: f(h, 2), v: f(h * 8 / 3, 2) }), L('ot.s2', { n: x - 2, h: f(h, 2), v: f(h * 5 / 3 * (x - 2), 2) }), L('ot.s3') + B(fm(ans) + ' ' + Y())],
+    steps: [L('ro.s1', { h: f(h, 2), v: f(h * 8 / 3, 2) }), L('ot.s2', { n: x - 2, h: f(h, 2), v: f(h * 5 / 3 * (x - 2), 2) }), L('ot.s3') + f(h * 8 / 3, 2) + ' + ' + f(h * 5 / 3 * (x - 2), 2) + ' = ' + B(fm(ans) + ' ' + Y())],
     check: L('ro.ck'), answer: ans, opts: numOptions(ans, [
       { v: old, type: ERR.law, why: L('ro.w1') },
       { v: Math.round(h * x * 2), type: ERR.concept, why: L('ro.w2') },
@@ -2707,7 +2707,8 @@ TT.init({
 <script src="../fb.js?v=795f4e" defer></script>
 <script src="../track.js?v=b69b28" defer></script>
 <script src="../cmap.js?v=c65317" defer></script>
-<script src="../sync.js?v=3840a3" defer></script>
+<script src="../cxg.js?v=a58e4d" defer></script>
+<script src="../sync.js?v=be212d" defer></script>
 
 <script>
 /* 深色模式：三態（跟隨系統／深色／淺色）。表頭右上角那顆鈕按一下換一態。 */

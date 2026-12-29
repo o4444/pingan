@@ -363,7 +363,7 @@ input::placeholder,textarea::placeholder{color:var(--mute)}</style>
 <script src="../plan.js?v=d6d703"></script>
 <script src="../tts.js?v=08b020"></script>
 <script>window.PGT = window.PGT || function (k, d) { return d == null ? "" : d; };</script>
-<script src="plus.js?v=9e31f6"></script>
+<script src="plus.js?v=d39adf"></script>
 <script>
 // ===== 職安乙級陪考：題目產生器（純邏輯，無 DOM） =====
 const R = (a, b, s = 1) => a + s * Math.floor(Math.random() * (Math.floor((b - a) / s + 1e-9) + 1));
@@ -656,8 +656,8 @@ G.heat = (o = {}) => {
     known: [`${out ? '戶外有日曬' : '室內或戶外無日曬'}`, `Tnwb = ${f(nwb, 1)}°C`, `Tg = ${f(g, 1)}°C`, `Ta = ${f(a, 1)}°C${out ? '' : '（本題用不到）'}`, '求：WBGT'],
     formula: { expr: out ? 'WBGT = 0.7 Tnwb + 0.2 Tg + 0.1 Ta' : 'WBGT = 0.7 Tnwb + 0.3 Tg', vars: 'Tnwb：自然濕球；Tg：黑球；Ta：乾球', cond: '有日曬用三項式；室內或戶外無日曬用兩項式。（高溫作業勞工作息時間標準）', plain: '濕球（流汗散熱難不難）占七成最重要，其次是輻射熱（黑球）。', mnemonic: '「濕七、黑二乾一（曬）；濕七、黑三（不曬）」' },
     steps: out
-      ? [`0.7 × ${f(nwb, 1)} = ${f(0.7 * nwb, 2)}`, `0.2 × ${f(g, 1)} = ${f(0.2 * g, 2)}`, `0.1 × ${f(a, 1)} = ${f(0.1 * a, 2)}`, `WBGT = <b>${f(ans, 1)} °C</b>`]
-      : [`0.7 × ${f(nwb, 1)} = ${f(0.7 * nwb, 2)}`, `0.3 × ${f(g, 1)} = ${f(0.3 * g, 2)}`, `<span class="warn">⚠ 無日曬：乾球溫度不代入</span>`, `WBGT = <b>${f(ans, 1)} °C</b>`],
+      ? [`0.7 × ${f(nwb, 1)} = ${f(0.7 * nwb, 2)}`, `0.2 × ${f(g, 1)} = ${f(0.2 * g, 2)}`, `0.1 × ${f(a, 1)} = ${f(0.1 * a, 2)}`, `WBGT = ${f(0.7 * nwb, 2)} + ${f(0.2 * g, 2)} + ${f(0.1 * a, 2)} = <b>${f(ans, 1)} °C</b>`]
+      : [`0.7 × ${f(nwb, 1)} = ${f(0.7 * nwb, 2)}`, `0.3 × ${f(g, 1)} = ${f(0.3 * g, 2)}`, `<span class="warn">⚠ 無日曬：乾球溫度不代入</span>`, `WBGT = ${f(0.7 * nwb, 2)} + ${f(0.3 * g, 2)} = <b>${f(ans, 1)} °C</b>`],
     check: 'WBGT 應介於濕球與黑球溫度之間 ✔',
     answer: ans, opts: numOptions(ans, [
       { v: other, type: ERR.read, why: `題目是「${out ? '有日曬' : '無日曬'}」，選錯公式。` },
@@ -698,7 +698,7 @@ G.statFSI = () => {
     stem: `某事業單位勞工 ${N} 人，全年工作 ${days} 日、每日 ${hr} 小時，全年失能傷害 ${n} 人次，總損失工作日數 ${lost} 日，其總合傷害指數 FSI 為何？`,
     known: [`總經歷工時 = ${N} × ${days} × ${hr}`, `失能傷害 ${n} 人次`, `損失日數 ${lost} 日`, '求：FSI'],
     formula: { expr: 'FSI = √(FR × SR ÷ 1000)', vars: 'FR = 次數×10⁶÷工時；SR = 損失日數×10⁶÷工時', cond: 'FR 取至小數第二位、SR 取整數（以下不計）；FSI 本工具取至小數第二位，實際依題目要求。', plain: '把「多常發生」與「多嚴重」合成一個指標。', mnemonic: '「頻率乘嚴重，除千再開根」' },
-    steps: [`總經歷工時 = ${H.toLocaleString()} 小時`, `FR = ${n} × 10⁶ ÷ ${H.toLocaleString()} = ${f(n * 1e6 / H, 4)} → ${FR.toFixed(2)}`, `SR = ${lost} × 10⁶ ÷ ${H.toLocaleString()} = ${f(lost * 1e6 / H, 2)} → ${SR}`, `FSI = √(${FR.toFixed(2)} × ${SR} ÷ 1000) = √${f(FR * SR / 1000, 4)} = <b>${FSI.toFixed(2)}</b>`],
+    steps: [`總經歷工時 = ${N} × ${days} × ${hr} = ${H.toLocaleString()} 小時`, `FR = ${n} × 10⁶ ÷ ${H.toLocaleString()} = ${f(n * 1e6 / H, 4)} → ${FR.toFixed(2)}`, `SR = ${lost} × 10⁶ ÷ ${H.toLocaleString()} = ${f(lost * 1e6 / H, 2)} → ${SR}`, `FSI = √(${FR.toFixed(2)} × ${SR} ÷ 1000) = √${f(FR * SR / 1000, 4)} = <b>${FSI.toFixed(2)}</b>`],
     check: 'FSI 通常是小於 FR 的小數 ✔',
     answer: FSI, opts: numOptions(FSI, [
       { v: Math.sqrt(FR * SR), type: ERR.concept, why: '漏了 ÷ 1000。' },
@@ -738,7 +738,7 @@ G.dilution = () => {
     stem: `${s.n}（分子量 ${s.mw}）每小時蒸發量 ${W} g，欲將作業場所濃度控制在 ${C} ppm（25°C、1 atm），所需理論換氣量為多少 m³/min？（不考慮安全係數）`,
     known: [`W = ${W} g/hr`, `M = ${s.mw}`, `C = ${C} ppm`, '25°C → 24.45 L/mol', '求：Q（m³/min）'],
     formula: { expr: 'Q（m³/min）= 24.45 × 10³ × W ÷ (60 × M × C)', vars: 'W：g/hr；M：分子量；C：ppm', cond: '穩定狀態、完全混合；實務需再乘安全係數 K。', plain: '每小時產生的蒸氣體積，要用多少新鮮空氣稀釋到目標濃度。', mnemonic: '「二四四五乘千乘W，除六十、分子量、濃度」' },
-    steps: [`分子：24.45 × 10³ × ${W} = ${(24.45e3 * W).toLocaleString()}`, `分母：60 × ${s.mw} × ${C} = ${f(60 * s.mw * C, 1)}`, `Q = <b>${f(Q, 2)} m³/min</b>`],
+    steps: [`分子：24.45 × 10³ × ${W} = ${(24.45e3 * W).toLocaleString()}`, `分母：60 × ${s.mw} × ${C} = ${f(60 * s.mw * C, 1)}`, `Q = 分子 ÷ 分母 = ${(24.45e3 * W).toLocaleString()} ÷ ${f(60 * s.mw * C, 1)} = <b>${f(Q, 2)} m³/min</b>`],
     check: '濃度目標越低（C 越小），需要的換氣量越大 ✔',
     answer: Q, opts: numOptions(Q, [
       { v: 24.45e3 * W / (s.mw * C), type: ERR.unit, why: '少了 ÷60，算出來是 m³/hr。' },
@@ -787,7 +787,7 @@ G.noiseAdd = () => {
     stem: `某作業場所有 ${k} 部機器同時運轉，單獨運轉時在同一測點之音壓級分別為 ${Ls.join('、')} dBA，同時運轉時該點之合成音壓級約為多少 dBA？`,
     known: Ls.map((L, i) => `L${i + 1} = ${L} dBA`).concat(['求：合成音壓級 L（dBA）']),
     formula: { expr: 'L = 10 × log₁₀( Σ 10^(Lᵢ ÷ 10) )', vars: 'Lᵢ：各音源音壓級（dBA）', cond: '各音源互不相干（一般機器噪音）。', plain: 'dB 不能直接相加，要先還原成「能量」相加，再換回 dB。', mnemonic: '「先除十取十次方，加總再取 log 乘十」' },
-    steps: Ls.map((L, i) => `10^(${L}/10) = ${(Math.pow(10, L / 10)).toExponential(3)}`).concat([`Σ = ${sum.toExponential(3)}`, `L = 10 × log₁₀(${sum.toExponential(3)}) = <b>${f(Lt, 1)} dBA</b>`]),
+    steps: [`Σ = ${Ls.map(L => `10^(${L}/10)`).join(' + ')} = ${sum.toExponential(3)}（${Ls.map(L => (Math.pow(10, L / 10)).toExponential(3)).join(' + ')}）`, `L = 10 × log₁₀(${sum.toExponential(3)}) = <b>${f(Lt, 1)} dBA</b>`],
     check: `合成值應比最大的 ${mx} dBA 大，但最多大約 +${f(10 * log10(k), 1)} dB（${k} 個相同音源時）✔`,
     answer: Lt, opts: numOptions(Lt, [
       { v: Ls.reduce((a, b) => a + b, 0), type: ERR.concept, why: 'dB 是對數單位，不能直接算術相加。' },
@@ -905,7 +905,7 @@ G.chemTWA = () => {
     stem: `某勞工一日暴露於${s.n}之情形為：${seg.map(x => `${x.c} ppm ${x.h} 小時`).join('、')}${total < 8 ? `，其餘 ${8 - total} 小時未暴露` : ''}。其八小時日時量平均濃度為多少 ppm？`,
     known: seg.map((x, i) => `C${i + 1} = ${x.c} ppm，t${i + 1} = ${x.h} hr`).concat(total < 8 ? [`未暴露 ${8 - total} hr（C = 0）`] : []).concat(['求：TWA（ppm）']),
     formula: { expr: 'TWA = Σ(Cᵢ × tᵢ) ÷ 8', vars: 'Cᵢ：各時段濃度；tᵢ：時間（hr）', cond: '八小時日時量平均，分母固定 8 小時。', plain: '把每段「濃度 × 時間」加起來，攤平到 8 小時。', mnemonic: '「濃度乘時間，加總除以八」' },
-    steps: seg.map((x, i) => `C${i + 1}t${i + 1} = ${x.c} × ${x.h} = ${f(x.c * x.h, 1)}`).concat([`Σ = ${f(sumCT, 1)} ppm·hr`, `<span class="warn">⚠ 分母用 8 小時</span>`, `TWA = ${f(sumCT, 1)} ÷ 8 = <b>${f(TWA, 1)} ppm</b>`]),
+    steps: seg.map((x, i) => `C${i + 1}t${i + 1} = ${x.c} × ${x.h} = ${f(x.c * x.h, 1)}`).concat([`Σ = ${seg.map(x => f(x.c * x.h, 1)).join(' + ')} = ${f(sumCT, 1)} ppm·hr`, `<span class="warn">⚠ 分母用 8 小時</span>`, `TWA = ${f(sumCT, 1)} ÷ 8 = <b>${f(TWA, 1)} ppm</b>`]),
     check: 'TWA 應介於最低與最高時段濃度之間（有未暴露時段時可更低）✔',
     answer: TWA, opts: numOptions(TWA, dists, 1, 'ppm'),
     card: { [ERR.read]: '「八小時日時量平均」分母一律 8；只工作 6 小時也除 8（其餘時間濃度為 0）。' }
@@ -924,7 +924,7 @@ G.heatTWA = () => {
     stem: `某勞工一小時內在不同地點作業：${w.map((x, i) => `WBGT ${f(x, 1)}°C 處 ${mins[i]} 分鐘`).join('、')}，其時量平均 WBGT 為多少 °C？`,
     known: w.map((x, i) => `WBGT${i + 1} = ${f(x, 1)}°C，t${i + 1} = ${mins[i]} min`).concat(['求：時量平均 WBGT']),
     formula: { expr: 'WBGTₐᵥ = Σ(WBGTᵢ × tᵢ) ÷ Σtᵢ', vars: 'tᵢ：在各處停留時間', cond: '依時間加權平均；分母為總時間。', plain: '在熱的地方待越久，平均越接近那個溫度。', mnemonic: '「溫度乘分鐘，加總除總分鐘」' },
-    steps: w.map((x, i) => `${f(x, 1)} × ${mins[i]} = ${f(x * mins[i], 1)}`).concat([`Σ = ${f(ans * 60, 1)}`, `÷ 60 = <b>${f(ans, 1)} °C</b>`]),
+    steps: w.map((x, i) => `${f(x, 1)} × ${mins[i]} = ${f(x * mins[i], 1)}`).concat([`Σ = ${w.map((x, i) => f(x * mins[i], 1)).join(' + ')} = ${f(ans * 60, 1)}`, `÷ 60 = <b>${f(ans, 1)} °C</b>`]),
     check: '平均值介於最低與最高 WBGT 之間 ✔',
     answer: ans, opts: numOptions(ans, [
       { v: w.reduce((a, b) => a + b, 0) / k, type: ERR.concept, why: '停留時間不同，要時間加權，不能直接平均。' },
@@ -944,7 +944,7 @@ G.statSR = () => {
     stem: `某事業單位勞工 ${N} 人，全年工作 ${days} 日、每日 ${hr} 小時，全年失能傷害總損失工作日數 ${lost} 日，其失能傷害嚴重率 SR 為何？（小數點以下不計）`,
     known: [`總經歷工時 = ${N} × ${days} × ${hr}`, `總損失日數 = ${lost} 日`, '求：SR'],
     formula: { expr: 'SR = 總損失工作日數 × 10⁶ ÷ 總經歷工時', vars: '單位：日／百萬工時', cond: 'SR 小數點以下不計。', plain: '每一百萬工時損失了幾天工作日。', mnemonic: '「嚴重看天數」' },
-    steps: [`總經歷工時 = ${H.toLocaleString()}`, `SR = ${lost} × 10⁶ ÷ ${H.toLocaleString()} = ${f(lost * 1e6 / H, 3)}`, `小數點以下不計 → <b>${SR}</b>`],
+    steps: [`總經歷工時 = ${N} × ${days} × ${hr} = ${H.toLocaleString()}`, `SR = ${lost} × 10⁶ ÷ ${H.toLocaleString()} = ${f(lost * 1e6 / H, 3)}`, `小數點以下不計 → <b>${SR}</b>`],
     check: 'SR 通常是比 FR 大很多的整數 ✔',
     answer: SR, opts: numOptions(SR, [
       { v: Math.floor(lost * 1e5 / H), type: ERR.concept, why: '要 × 10⁶（每百萬工時）。' },
@@ -1026,7 +1026,7 @@ G.craneBoom = () => {
     stem: `移動式起重機吊桿長 ${L} m，吊桿底部支點離地 ${h0} m，以仰角 ${th}° 作業（全伸吊桿）。吊桿頂端正上方有 ${kv} kV 架空高壓線，離地 ${f(line, 1)} m，題目給定應保持安全距離 ${safe} m。下列判斷何者正確？（sin ${th}° = ${f(Math.sin(rad), 4)}，cos ${th}° = ${f(Math.cos(rad), 4)}）`,
     known: [`L = ${L} m，仰角 θ = ${th}°`, `支點高 h₀ = ${h0} m`, `電線高 ${f(line, 1)} m`, `應保持 ${safe} m（題目給定）`, '求：吊桿頂端高度、與電線距離、是否足夠'],
     formula: { expr: '頂端高度 H = h₀ + L × sin θ；作業半徑 R = L × cos θ；淨距 = 電線高度 − H', vars: 'θ：吊桿與水平面夾角（仰角）', cond: '未計鋼索、吊鉤與吊物擺動，實際淨距更小；安全距離依台電與法規要求。', plain: '仰角越大，吊桿越直、頂端越高，越靠近上方電線；仰角小則伸得遠但半徑大、容量下降。', mnemonic: '「高看 sin、遠看 cos」' },
-    steps: [`sin ${th}° = ${f(Math.sin(rad), 4)} → L × sin θ = ${f(L * Math.sin(rad), 2)} m`, `H = ${h0} + ${f(L * Math.sin(rad), 2)} = ${f(H, 2)} m`, `淨距 = ${f(line, 1)} − ${f(H, 2)} = ${f(clr, 2)} m ${ok ? '≥' : '<'} ${safe} m → <b>${ok ? '符合' : '不足'}</b>`, `（作業半徑 R = ${L} × cos ${th}° = ${f(Rr, 1)} m）`],
+    steps: [`L × sin θ = ${L} × ${f(Math.sin(rad), 4)} = ${f(L * Math.sin(rad), 2)} m（題目給 sin ${th}° = ${f(Math.sin(rad), 4)}）`, `H = ${h0} + ${f(L * Math.sin(rad), 2)} = ${f(H, 2)} m`, `淨距 = ${f(line, 1)} − ${f(H, 2)} = ${f(clr, 2)} m ${ok ? '≥' : '<'} ${safe} m → <b>${ok ? '符合' : '不足'}</b>`, `（作業半徑 R = ${L} × cos ${th}° = ${f(Rr, 1)} m）`],
     check: `${ok ? '即使距離足夠，仍應派監視人員並考慮吊物擺動' : '距離不足：應降低仰角／改變位置、申請停電或裝設防護線管，並派監視人員'} ✔`,
     answer: null, opts: textOptions(ct, [
       { text: `吊桿頂端高約 ${f(L * Math.sin(rad), 1)} m，距電線 ${f(line - L * Math.sin(rad), 1)} m，${line - L * Math.sin(rad) >= safe ? '符合' : '不足'}安全距離`, type: ERR.read, why: '漏加吊桿底部支點離地高度 h₀。' },
@@ -1059,7 +1059,7 @@ G.shock = (o = {}) => {
     stem: `勞工站在地面，因${c.label}而感電，假設人體電阻（含接觸電阻）為 ${Rb} Ω，通過人體之電流約為多少 mA？`,
     known: [`電壓 ${c.v.toLocaleString()} V${c.phase ? `（三相線電壓，對地電壓 = ${c.v.toLocaleString()} ÷ √3 = ${f(Vg, 0)} V）` : '（對地）'}`, `人體電阻 R = ${Rb} Ω`, '求：I（mA）'],
     formula: { expr: 'I = V ÷ R（三相系統接觸單一相：V = 線電壓 ÷ √3）', vars: 'I：安培（×1000 = mA）；R：人體＋接觸電阻（Ω）', cond: '簡化估算；實際電流受鞋、地面、接觸面積與潮濕程度影響，潮濕時電阻大幅下降。', plain: '電壓越高、身體越濕（電阻越低），通過的電流越大。', mnemonic: '「電流＝電壓除電阻，A 換 mA 乘一千」' },
-    steps: (c.phase ? [`<span class="warn">⚠ 對地電壓 = ${c.v.toLocaleString()} ÷ 1.732 = ${f(Vg, 0)} V</span>`] : []).concat([`I = ${f(Vg, 0)} ÷ ${Rb} = ${f(Vg / Rb, 3)} A`, `<span class="warn">⚠ × 1000 → mA</span>`, `I ≈ <b>${f(I, 0)} mA</b> → ${lvl}`]),
+    steps: (c.phase ? [`<span class="warn">⚠ 對地電壓 = ${c.v.toLocaleString()} ÷ 1.732 = ${f(Vg, 0)} V</span>`] : []).concat([`I = ${f(Vg, 0)} ÷ ${Rb} = ${f(Vg / Rb, 4)} A`, `<span class="warn">⚠ 換成 mA：× 1000 = <b>${f(I, 0)} mA</b></span> → ${lvl}`]),
     check: `參考：約 1 mA 有刺痛感、約 16 mA 肌肉無法自由活動、約 23 mA 呼吸困難、約 100 mA 可能心室顫動（60 Hz、成年男性參考值）。本題 ${f(I, 0)} mA → ${lvl} ✔`,
     answer: I, opts: numOptions(I, dists, 0, 'mA'),
     card: { [ERR.concept]: '三相系統：人站在地上碰到一條相線，承受「相電壓（對地電壓）」＝ 線電壓 ÷ √3。22.8 kV → 約 13.2 kV；11.4 kV → 約 6.6 kV。', [ERR.unit]: '1 A = 1000 mA。感電門檻多以 mA 表示，漏電斷路器高敏感度型為 30 mA 以下、0.1 秒內動作。' }
@@ -1858,7 +1858,7 @@ const REV = {
       stem: `某室內作業場所長 ${L} m、寬 ${Wd} m、高 ${H} m，欲達到每小時換氣 ${n} 次，整體換氣風機風量至少應為多少 m³/min？`,
       known: [`體積 = ${L} × ${Wd} × ${H} = ${f(Vol, 1)} m³`, `ACH = ${n} 次/hr`, '求：Q（m³/min）'],
       formula: { expr: 'Q（m³/hr）= ACH × 體積；Q（m³/min）= ACH × 體積 ÷ 60', vars: '—', cond: 'ACH = Q ÷ V 的反向運用。', plain: '每小時要把房間換幾遍，就要準備幾倍房間體積的風量。', mnemonic: '「次數乘體積，再除六十變每分」' },
-      steps: [`體積 = ${f(Vol, 1)} m³`, `每小時風量 = ${n} × ${f(Vol, 1)} = ${f(n * Vol, 1)} m³/hr`, `<span class="warn">⚠ ÷ 60 → m³/min</span>`, `Q = <b>${f(Q, 2)} m³/min</b>`],
+      steps: [`體積 = ${L} × ${Wd} × ${H} = ${f(Vol, 1)} m³`, `每小時風量 = ${n} × ${f(Vol, 1)} = ${f(n * Vol, 1)} m³/hr`, `<span class="warn">⚠ 換成每分鐘：÷ 60 = <b>${f(Q, 2)} m³/min</b></span>`],
       check: '答案 × 60 ÷ 體積，應回到題目的換氣次數 ✔',
       answer: Q, opts: numOptions(Q, [
         { v: n * Vol, type: ERR.unit, why: '算出的是 m³/hr，題目要 m³/min，要再 ÷ 60。' },
@@ -3804,7 +3804,8 @@ if (/^#unlock/.test(location.hash)) { const uh = location.hash.split('-'); gcEv(
 <script src="../fb.js?v=795f4e" defer></script>
 <script src="../track.js?v=b69b28" defer></script>
 <script src="../cmap.js?v=c65317" defer></script>
-<script src="../sync.js?v=3840a3" defer></script>
+<script src="../cxg.js?v=a58e4d" defer></script>
+<script src="../sync.js?v=be212d" defer></script>
 <script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });</script>
 </body>
 </html>

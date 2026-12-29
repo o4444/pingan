@@ -523,7 +523,7 @@ G.pSub = () => {
     stem: `某機器運轉時測得音壓級 ${T} dBA，機器停止時背景噪音為 ${bg} dBA。機器本身產生之音壓級約為多少 dBA？`,
     known: [`L總 = ${T} dBA`, `L背景 = ${bg} dBA`, `兩者相差 ${f(T - bg, 1)} dB`, '求：機器音壓級'],
     formula: { expr: 'L機器 = 10 log(10^(L總/10) − 10^(L背景/10))', vars: 'L總：運轉時測值；L背景：停機時測值', cond: '相差 10 dB 以上不需修正；相差小於 3 dB 量測誤差大，結果不可靠。', plain: '把總能量扣掉背景能量，剩下的才是機器的。', mnemonic: '「能量相減不是分貝相減」' },
-    steps: [`10^(${T}/10) − 10^(${bg}/10) = ${(Math.pow(10, T / 10) - Math.pow(10, bg / 10)).toExponential(4)}`, `L機器 = 10 log(…) = <b>${fmt(ans, 1)} dBA</b>`],
+    steps: [`10^(${T}/10) − 10^(${bg}/10) = ${(Math.pow(10, T / 10) - Math.pow(10, bg / 10)).toExponential(4)}`, `L機器 = 10 × log(${(Math.pow(10, T / 10) - Math.pow(10, bg / 10)).toExponential(4)}) = <b>${fmt(ans, 1)} dBA</b>`],
     check: '機器值一定比總值小，但不會小於總值減掉兩者差距 ✔',
     answer: ans, opts: dbOptions(ans, [
       { v: T - bg, type: ERR.concept, why: '分貝不能直接相減。' },
@@ -577,7 +577,7 @@ G.pDose = (o = {}) => {
     stem: `某勞工一日工作 8 小時，噪音暴露為：${seg.map(x => `${x.L} dBA ${x.t} 小時`).join('、')}。其噪音暴露劑量為多少 %？`,
     known: seg.map(x => `${x.L} dBA：${x.L < 80 ? '低於 80 dBA，不納入計算' : `容許 ${f(permT(x.L), 2)} hr，實際 ${x.t} hr`}`).concat(['求：劑量 D（%）']),
     formula: { expr: 'D = t₁/T₁ + t₂/T₂ + … ；Tᵢ = 8 ÷ 2^((Lᵢ − 90)/5)', vars: 'tᵢ：實際暴露時間；Tᵢ：該音壓級容許時間', cond: '80 dBA 以上才納入計算；D ≧ 100% 即超過容許標準，≧ 50%（相當 85 dBA）須戴防音防護具並實施聽力保護計畫。', plain: '每一段「用掉了該音量允許時間的幾成」加起來，就是當天用掉的噪音額度。', mnemonic: '「實際除容許，80 以下不算」' },
-    steps: used.map(x => `${x.L} dBA：${x.t} ÷ ${f(permT(x.L), 2)} = ${f(x.t / permT(x.L), 3)}`).concat([`D = <b>${fmt(D * 100, 1)}%</b>${D > 0 ? `（相當 TWA = 16.61 log(${f(D, 3)}) + 90 = ${f(twa, 1)} dBA）` : ''}`, D >= 1 ? '≧ 100% → 超過容許暴露標準' : D >= 0.5 ? '≧ 50% → 應使勞工戴用防音防護具並納入聽力保護計畫' : '< 50%']),
+    steps: used.map(x => `${x.L} dBA：${x.t} ÷ ${f(permT(x.L), 2)} = ${f(x.t / permT(x.L), 3)}`).concat([`D = (${used.map(x => f(x.t / permT(x.L), 3)).join(' + ')}) × 100% = <b>${fmt(D * 100, 1)}%</b>${D > 0 ? `（相當 TWA = 16.61 log(${f(D, 3)}) + 90 = ${f(twa, 1)} dBA）` : ''}`, D >= 1 ? '≧ 100% → 超過容許暴露標準' : D >= 0.5 ? '≧ 50% → 應使勞工戴用防音防護具並納入聽力保護計畫' : '< 50%']),
     check: '劑量 100% 等於 90 dBA 暴露滿 8 小時 ✔',
     answer: D * 100, opts: numOptions(D * 100, [
       { v: Dall * 100, type: ERR.law, why: '低於 80 dBA 的時段不納入劑量計算。' },
@@ -626,7 +626,7 @@ G.pLeq = () => {
     stem: `某作業點 8 小時之噪音：${seg.map(x => `${x.L} dBA ${x.t} 小時`).join('、')}。以等能量原則（3 dB 交換率）計算之均能音量 Leq 為多少 dBA？`,
     known: seg.map(x => `${x.L} dBA × ${x.t} hr`).concat(['等能量：3 dB 交換率', '求：Leq']),
     formula: { expr: 'Leq = 10 log[Σ(tᵢ × 10^(Lᵢ/10)) ÷ T]', vars: 'tᵢ：各段時間；T：總時間', cond: 'Leq 是能量平均（ISO、環保噪音常用），與我國職安法規 5 dB 交換率的 TWA 不同。', plain: '把每段噪音能量依時間加權平均，再換回分貝。', mnemonic: '「能量乘時間、平均後取 10 log」' },
-    steps: [`Σ tᵢ10^(Lᵢ/10) = ${e.toExponential(4)}`, `÷ 8 = ${(e / 8).toExponential(4)}`, `Leq = 10 log(${(e / 8).toExponential(4)}) = <b>${fmt(leq, 1)} dBA</b>`],
+    steps: [`Σ tᵢ10^(Lᵢ/10) = ${seg.map(x => `${x.t} × 10^${x.L / 10}`).join(' + ')} = ${e.toExponential(4)}`, `÷ 8 = ${(e / 8).toExponential(4)}`, `Leq = 10 log(${(e / 8).toExponential(4)}) = <b>${fmt(leq, 1)} dBA</b>`],
     check: 'Leq 會偏向較大的那一段，比算術平均高 ✔',
     answer: leq, opts: dbOptions(leq, [
       { v: seg.reduce((a, x) => a + x.L * x.t, 0) / 8, type: ERR.concept, why: '分貝不能做算術加權平均。' },
@@ -643,7 +643,7 @@ G.pWBGT = (o = {}) => {
     stem: `某${sun ? '戶外有日曬' : '室內'}作業場所測得自然濕球溫度 ${tnwb}°C、黑球溫度 ${tg}°C、乾球溫度 ${ta}°C。該處綜合溫度熱指數（WBGT）為多少 °C？`,
     known: [`Tnwb = ${tnwb}°C`, `Tg = ${tg}°C`, `Ta = ${ta}°C`, sun ? '戶外有日曬：0.7 Tnwb + 0.2 Tg + 0.1 Ta' : '戶內或戶外無日曬：0.7 Tnwb + 0.3 Tg'],
     formula: { expr: sun ? 'WBGT = 0.7 Tnwb + 0.2 Tg + 0.1 Ta' : 'WBGT = 0.7 Tnwb + 0.3 Tg', vars: 'Tnwb：自然濕球；Tg：黑球；Ta：乾球', cond: '有日曬才加乾球溫度項；係數合計都是 1。', plain: '濕球代表濕度與散熱難易，占 7 成最重要；黑球代表輻射熱。', mnemonic: '「濕七黑三；有太陽，黑二乾一」' },
-    steps: sun ? [`0.7 × ${tnwb} = ${f(0.7 * tnwb, 2)}`, `0.2 × ${tg} = ${f(0.2 * tg, 2)}`, `0.1 × ${ta} = ${f(0.1 * ta, 2)}`, `WBGT = <b>${fmt(w, 2)}°C</b>`] : [`0.7 × ${tnwb} = ${f(0.7 * tnwb, 2)}`, `0.3 × ${tg} = ${f(0.3 * tg, 2)}`, `WBGT = <b>${fmt(w, 2)}°C</b>`],
+    steps: sun ? [`0.7 × ${tnwb} = ${f(0.7 * tnwb, 2)}`, `0.2 × ${tg} = ${f(0.2 * tg, 2)}`, `0.1 × ${ta} = ${f(0.1 * ta, 2)}`, `WBGT = ${f(0.7 * tnwb, 2)} + ${f(0.2 * tg, 2)} + ${f(0.1 * ta, 2)} = <b>${fmt(w, 2)}°C</b>`] : [`0.7 × ${tnwb} = ${f(0.7 * tnwb, 2)}`, `0.3 × ${tg} = ${f(0.3 * tg, 2)}`, `WBGT = ${f(0.7 * tnwb, 2)} + ${f(0.3 * tg, 2)} = <b>${fmt(w, 2)}°C</b>`],
     check: 'WBGT 會介於濕球與黑球溫度之間 ✔',
     answer: w, opts: numOptions(w, [
       sun ? { v: 0.7 * tnwb + 0.3 * tg, type: ERR.read, why: '戶外有日曬要用含乾球溫度的公式（0.7/0.2/0.1）。' } : { v: 0.7 * tnwb + 0.2 * tg + 0.1 * ta, type: ERR.read, why: '室內或無日曬用 0.7 Tnwb + 0.3 Tg，不加乾球。' },
@@ -680,7 +680,7 @@ G.pLux = () => {
     stem: `一點光源光度為 ${I} 燭光（cd），距工作面 ${d} m${th ? `，光線入射角（與法線夾角）為 ${th}°` : '，垂直照射'}。工作面照度為多少 lux？`,
     known: [`I = ${I} cd`, `d = ${d} m`, `θ = ${th}°（cos θ = ${f(Math.cos(th * Math.PI / 180), 3)}）`],
     formula: { expr: 'E = I × cos θ ÷ d²', vars: 'I：光度（cd）；d：距離（m）；θ：入射角', cond: '點光源照度與距離平方成反比（逆平方定律）。', plain: '距離加倍、照度剩 1/4；斜射時要乘 cos θ。', mnemonic: '「光度乘餘弦，除距離平方」' },
-    steps: [`d² = ${f(d * d, 2)}`, `E = ${I} × ${f(Math.cos(th * Math.PI / 180), 3)} ÷ ${f(d * d, 2)} = <b>${fmt(E, 1)} lux</b>`],
+    steps: [`d² = ${d}² = ${f(d * d, 2)}`, `E = ${I} × ${f(Math.cos(th * Math.PI / 180), 3)} ÷ ${f(d * d, 2)} = <b>${fmt(E, 1)} lux</b>`],
     check: '距離越遠、斜射角越大，照度越低 ✔',
     answer: E, opts: numOptions(E, [
       { v: I * Math.cos(th * Math.PI / 180) / d, type: ERR.concept, why: '要除以距離「平方」。' },
@@ -876,7 +876,7 @@ G.cGM = () => {
     stem: `同一相似暴露族群 ${n} 位勞工之 8 小時時量平均濃度為 ${xs.join('、')} ppm。其幾何平均濃度為多少 ppm？`,
     known: [`數據：${xs.join('、')} ppm（n = ${n}）`, '作業環境數據呈對數常態分布，以幾何平均描述集中趨勢'],
     formula: { expr: 'GM = (x₁ × x₂ × … × xₙ)^(1/n) = exp(Σ ln xᵢ ÷ n)', vars: 'xᵢ：各樣本濃度；n：樣本數', cond: '對數常態分布數據用幾何平均，幾何平均 ≦ 算術平均。', plain: '先取對數再平均，最後還原；可以降低少數極端高值的影響。', mnemonic: '「連乘開 n 次方」' },
-    steps: [`Σ ln xᵢ = ${f(xs.reduce((a, x) => a + Math.log(x), 0), 4)}`, `÷ ${n} = ${f(Math.log(gm), 4)}`, `GM = e^${f(Math.log(gm), 4)} = <b>${fmt(gm, 1)} ppm</b>`],
+    steps: [`Σ ln xᵢ = ${xs.map(x => `ln(${x})`).join(' + ')} = ${f(xs.reduce((a, x) => a + Math.log(x), 0), 4)}`, `÷ ${n} = ${f(Math.log(gm), 4)}`, `GM = e^${f(Math.log(gm), 4)} = <b>${fmt(gm, 1)} ppm</b>`],
     check: `幾何平均一定不大於算術平均（${fmt(am, 1)} ppm）✔`,
     answer: gm, opts: numOptions(gm, [
       { v: am, type: ERR.concept, why: '這是算術平均；對數常態數據要用幾何平均。' },
@@ -903,7 +903,7 @@ G.cDil = () => {
     stem: `某作業場所每小時蒸發${s.n}（分子量 ${s.m}）${W} g，欲使其濃度維持在容許濃度 ${pel} ppm，所需理論換氣量為多少 m³/min？（25°C、1 atm）`,
     known: [`W = ${W} g/hr`, `M = ${s.m}`, `目標濃度 = ${pel} ppm`, '求：Q（m³/min）'],
     formula: { expr: 'Q = 24.45 × 10³ × W ÷ (60 × M × C)', vars: 'W：蒸發量（g/hr）；M：分子量；C：目標濃度（ppm）', cond: '假設完全混合；實務另乘安全係數 K。', plain: '每分鐘產生的蒸氣體積，要用多少新鮮空氣稀釋到目標濃度。', mnemonic: '「24.45 千乘 W，除 60、M、C」' },
-    steps: [`分子：24.45 × 1,000 × ${W} = ${fmt(24.45 * 1000 * W)}`, `分母：60 × ${s.m} × ${pel} = ${fmt(60 * s.m * pel)}`, `Q = <b>${fmt(Q, 2)} m³/min</b>`],
+    steps: [`分子：24.45 × 1,000 × ${W} = ${fmt(24.45 * 1000 * W)}`, `分母：60 × ${s.m} × ${pel} = ${fmt(60 * s.m * pel)}`, `Q = 分子 ÷ 分母 = ${fmt(24.45 * 1000 * W)} ÷ ${fmt(60 * s.m * pel)} = <b>${fmt(Q, 2)} m³/min</b>`],
     check: '目標濃度越低，所需換氣量越大 ✔',
     answer: Q, opts: numOptions(Q, [
       { v: 24.45 * 1000 * W / (s.m * pel), type: ERR.unit, why: 'W 是每小時，要除 60 換成每分鐘。' },
@@ -2178,7 +2178,8 @@ TT.init({
 <script src="../fb.js?v=795f4e" defer></script>
 <script src="../track.js?v=b69b28" defer></script>
 <script src="../cmap.js?v=c65317" defer></script>
-<script src="../sync.js?v=3840a3" defer></script>
+<script src="../cxg.js?v=a58e4d" defer></script>
+<script src="../sync.js?v=be212d" defer></script>
 
 <script>
 /* 深色模式：三態（跟隨系統／深色／淺色）。表頭右上角那顆鈕按一下換一態。 */

@@ -661,7 +661,7 @@ G.dHHV = () => {
     stem: `某廢棄物元素分析（重量 %）：C ${C}%、H ${H}%、O ${O}%、S ${S}%。依 Dulong 公式 HHV = 81C + 342.5(H − O/8) + 22.5S（kcal/kg），其高位發熱量約為多少 kcal/kg？`,
     known: [`C = ${C}、H = ${H}、O = ${O}、S = ${S}（直接代百分比數字）`, `H − O/8 = ${H} − ${f(O / 8, 3)} = ${f(H - O / 8, 3)}`, '求：HHV'],
     formula: { expr: 'HHV = 81C + 342.5(H − O/8) + 22.5S', vars: 'C、H、O、S：元素重量百分比（代入數字，不用換小數）', cond: 'O/8 代表已和氫結合成水、不能再放熱的氫。', plain: '碳、氫、硫燒了會放熱；氧會先「綁走」一部分氫，所以要扣掉 O/8。', mnemonic: '「81 碳、342.5 有效氫（H − O/8）、22.5 硫」' },
-    steps: [`81 × ${C} = ${fmt(81 * C, 1)}`, `342.5 × ${f(H - O / 8, 3)} = ${fmt(342.5 * (H - O / 8), 1)}`, `22.5 × ${S} = ${fmt(22.5 * S, 1)}`, `合計 = <b>${fmt(v, 0)} kcal/kg</b>`],
+    steps: [`81 × ${C} = ${fmt(81 * C, 1)}`, `342.5 × ${f(H - O / 8, 3)} = ${fmt(342.5 * (H - O / 8), 1)}`, `22.5 × ${S} = ${fmt(22.5 * S, 1)}`, `合計 = ${fmt(81 * C, 1)} + ${fmt(342.5 * (H - O / 8), 1)} + ${fmt(22.5 * S, 1)} = <b>${fmt(v, 0)} kcal/kg</b>`],
     check: '一般都市垃圾高位發熱量約數千 kcal/kg ✔',
     answer: v, opts: numOptions(v, [
       { v: 81 * C + 342.5 * H + 22.5 * S, type: ERR.concept, why: '忘了扣 O/8；氧已結合的氫不能再放熱。' },
@@ -723,7 +723,7 @@ G.dMix = () => {
     stem: `某垃圾組成（濕基重量比）：${names.map((n, i) => `${n} ${fs[i]}%（${fmt(H[i])} kcal/kg）`).join('、')}。混合垃圾的平均低位發熱量為多少 kcal/kg？`,
     known: names.map((n, i) => `${n}：${fs[i]}% × ${fmt(H[i])}`).concat(['求：加權平均發熱量']),
     formula: { expr: 'H混合 = Σ（重量分率 × 各組成發熱量）', vars: '重量分率：百分比 ÷ 100', cond: '各組成比例加總必須 = 100%。', plain: '依照每種垃圾占的比例，把熱值加權平均。', mnemonic: '「比例乘熱值，加總再除 100」' },
-    steps: names.map((n, i) => `${n}：${fs[i] / 100} × ${fmt(H[i])} = ${fmt(fs[i] * H[i] / 100, 0)}`).concat([`合計 = <b>${fmt(v, 0)} kcal/kg</b>`]),
+    steps: names.map((n, i) => `${n}：${fs[i] / 100} × ${fmt(H[i])} = ${fmt(fs[i] * H[i] / 100, 0)}`).concat([`合計 = ${names.map((n, i) => fmt(fs[i] * H[i] / 100, 0)).join(' + ')} = <b>${fmt(v, 0)} kcal/kg</b>`]),
     check: '答案必定介於最低（廚餘）與最高（塑膠）熱值之間 ✔',
     answer: v, opts: numOptions(v, [
       { v: H.reduce((s, x) => s + x, 0) / 4, type: ERR.concept, why: '不能直接取算術平均，要依重量比例加權。' },
@@ -861,7 +861,7 @@ G.tMix = () => {
     stem: `某作業場所同時測得 ${cs.map(x => `${x.n} ${x.c} ppm（容許濃度 ${x.p} ppm）`).join('、')}，假設具相加效應。Σ(C/容許濃度) 為多少？`,
     known: cs.map(x => `${x.n}：${x.c} ÷ ${x.p} = ${f(x.c / x.p, 3)}`).concat(['求：Σ（C/PEL）']),
     formula: { expr: '相加效應 = Σ（Cᵢ ÷ PELᵢ）', vars: 'Cᵢ：實測濃度；PELᵢ：各物質容許濃度', cond: 'Σ > 1 即判定超過容許濃度。', plain: '每種物質各自用掉多少「額度」，全部加起來不能超過 1。', mnemonic: '「各除各的，加總不超過 1」' },
-    steps: cs.map(x => `${x.c}/${x.p} = ${f(x.c / x.p, 3)}`).concat([`Σ = <b>${fmt(v, 2)}</b>　→ ${v > 1 ? '大於 1，超過容許濃度' : '不超過 1，未超過容許濃度'}`]),
+    steps: cs.map(x => `${x.c}/${x.p} = ${f(x.c / x.p, 3)}`).concat([`Σ = ${cs.map(x => f(x.c / x.p, 3)).join(' + ')} = <b>${fmt(v, 2)}</b>　→ ${v > 1 ? '大於 1，超過容許濃度' : '不超過 1，未超過容許濃度'}`]),
     check: '比值沒有單位；判斷基準是 1 ✔',
     answer: v, opts: numOptions(v, [
       { v: cs.reduce((s, x) => s + x.c, 0) / cs.reduce((s, x) => s + x.p, 0), type: ERR.concept, why: '不能把濃度和容許濃度各自加總再相除。' },
@@ -2484,7 +2484,8 @@ TT.init({
 <script src="../fb.js?v=795f4e" defer></script>
 <script src="../track.js?v=b69b28" defer></script>
 <script src="../cmap.js?v=c65317" defer></script>
-<script src="../sync.js?v=3840a3" defer></script>
+<script src="../cxg.js?v=a58e4d" defer></script>
+<script src="../sync.js?v=be212d" defer></script>
 
 <script>
 /* 深色模式：三態（跟隨系統／深色／淺色）。表頭右上角那顆鈕按一下換一態。 */

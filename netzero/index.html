@@ -343,7 +343,7 @@ G.gwp = () => {
     stem: `某廢水處理場全年排放 CH₄ ${c} 公噸、N₂O ${n} 公噸。若採 IPCC ${gw.v} 之 GWP（CH₄ = ${gw.ch4}、N₂O = ${gw.n2o}），合計為多少 tCO₂e？`,
     known: [`CH₄ = ${c} t，GWP = ${gw.ch4}`, `N₂O = ${n} t，GWP = ${gw.n2o}`, '求：tCO₂e'],
     formula: { expr: 'CO₂e = Σ（各氣體質量 × 該氣體 GWP）', vars: 'GWP：100 年全球暖化潛勢', cond: '各氣體要用自己的 GWP；同一份清冊 GWP 版本要一致。', plain: '把不同氣體都換成「等於多少噸 CO₂」再加總。', mnemonic: '「各乘各的 GWP，再相加」' },
-    steps: [`CH₄：${c} × ${gw.ch4} = ${fmt(c * gw.ch4, 1)}`, `N₂O：${n} × ${gw.n2o} = ${fmt(n * gw.n2o, 1)}`, `合計 = <b>${fmt(E, 1)} tCO₂e</b>`],
+    steps: [`CH₄：${c} × ${gw.ch4} = ${fmt(c * gw.ch4, 1)}`, `N₂O：${n} × ${gw.n2o} = ${fmt(n * gw.n2o, 1)}`, `合計 = ${fmt(c * gw.ch4, 1)} + ${fmt(n * gw.n2o, 1)} = <b>${fmt(E, 1)} tCO₂e</b>`],
     check: '換算後一定比原本質量大很多 ✔',
     answer: E, opts: numOptions(E, [
       { v: c * gw.n2o + n * gw.ch4, type: ERR.concept, why: 'CH₄ 與 N₂O 的 GWP 套反了。' },
@@ -537,7 +537,7 @@ G.motor = () => {
     stem: `一台輸出 ${P} kW 的馬達效率 ${e1}%，汰換為效率 ${e2}% 的高效率馬達，年運轉 ${fmt(h)} 小時（輸出相同），電價 ${pr} 元/度，新馬達含安裝 ${fmt(cost)} 元。簡單回收年限約為幾年？`,
     known: [`輸出 P = ${P} kW`, `η舊 = ${e1}%、η新 = ${e2}%`, `運轉 ${fmt(h)} hr/年、電價 ${pr} 元/度`, `投資 = ${fmt(cost)} 元`, '求：回收年限'],
     formula: { expr: '節電 = P × h × (1/η舊 − 1/η新)；回收年限 = 投資 ÷ 年節省電費', vars: 'P：輸出功率；η：效率（小數）', cond: '輸入功率 = 輸出 ÷ 效率；不能直接用效率差相乘。', plain: '效率越高，同樣輸出吃的電越少；省下的電費多久能把投資賺回來。', mnemonic: '「輸出除效率是耗電，投資除年省是年限」' },
-    steps: [`舊耗電 = ${P} ÷ ${e1 / 100} = ${f(P / (e1 / 100), 2)} kW；新耗電 = ${P} ÷ ${e2 / 100} = ${f(P / (e2 / 100), 2)} kW`, `年節電 = (${f(P / (e1 / 100), 2)} − ${f(P / (e2 / 100), 2)}) × ${fmt(h)} = ${fmt(kwh)} 度`, `年省電費 = ${fmt(kwh)} × ${pr} = ${fmt(money)} 元`, `回收年限 = ${fmt(cost)} ÷ ${fmt(money)} = <b>${f(pb, 2)} 年</b>`],
+    steps: [`舊耗電 = ${P} ÷ ${e1 / 100} = ${f(P / (e1 / 100), 2)} kW；新耗電 = ${P} ÷ ${e2 / 100} = ${f(P / (e2 / 100), 2)} kW`, `年節電 = (${P} ÷ ${e1 / 100} − ${P} ÷ ${e2 / 100}) × ${fmt(h)} = ${fmt(kwh)} 度`, `年省電費 = ${fmt(kwh)} × ${pr} = ${fmt(money)} 元`, `回收年限 = ${fmt(cost)} ÷ ${fmt(money)} = <b>${f(pb, 2)} 年</b>`],
     check: '高效率馬達回收年限通常數年內 ✔',
     answer: pb, opts: numOptions(pb, [
       { v: cost / (P * h * (e2 - e1) / 100 * pr), type: ERR.concept, why: '用「輸出 × 效率差」算節電；應比較輸入功率 P/η 的差。' },
@@ -557,7 +557,7 @@ G.pcf = () => {
     stem: `某產品採「搖籃到大門」計算。一批次生產 ${fmt(N)} 件，使用原料 ${fmt(m)} kg（係數 ${efm} kgCO₂e/kg），原料由貨車運送 ${km} km（係數 ${tkef} kgCO₂e/延噸公里），生產用電 ${fmt(kwh)} 度（${ef} kgCO₂e/度）。每件產品碳足跡為多少 kgCO₂e？`,
     known: [`原料 = ${fmt(m)} kg = ${mt} t`, `運輸 = ${mt} t × ${km} km`, `用電 = ${fmt(kwh)} 度`, `功能單位：每 1 件`, '求：kgCO₂e/件'],
     formula: { expr: '每件碳足跡 = (原料 + 運輸 + 用電) ÷ 件數', vars: '延噸公里 = 貨重（t）× 距離（km）', cond: '貨重要用公噸；搖籃到大門不含使用與廢棄階段。', plain: '把整批次各階段的碳排加總，再平均到每一件（功能單位）。', mnemonic: '「階段加總，再除件數」' },
-    steps: [`原料 = ${fmt(m)} × ${efm} = ${fmt(mat, 1)} kg`, `運輸 = ${mt} t × ${km} km × ${tkef} = ${fmt(tr, 2)} kg`, `用電 = ${fmt(kwh)} × ${ef} = ${fmt(el, 1)} kg`, `合計 = ${fmt(tot, 1)} kg ÷ ${fmt(N)} 件 = <b>${f(per, 3)} kgCO₂e/件</b>`],
+    steps: [`原料 = ${fmt(m)} × ${efm} = ${fmt(mat, 1)} kg`, `運輸 = ${mt} t × ${km} km × ${tkef} = ${fmt(tr, 2)} kg`, `用電 = ${fmt(kwh)} × ${ef} = ${fmt(el, 1)} kg`, `合計 = ${fmt(mat, 1)} + ${fmt(tr, 2)} + ${fmt(el, 1)} = ${fmt(tot, 1)} kg`, `每件 = ${fmt(tot, 1)} ÷ ${fmt(N)} 件 = <b>${f(per, 3)} kgCO₂e/件</b>`],
     check: '數值應以「每件」表示，比整批次小很多 ✔',
     answer: per, opts: numOptions(per, [
       { v: tot, type: ERR.read, why: '這是整批次的總量；功能單位是「每件」，要 ÷ 件數。' },
@@ -1714,6 +1714,7 @@ document.addEventListener('DOMContentLoaded',thBtnSync);
 <script src="../fb.js?v=795f4e" defer></script>
 <script src="../track.js?v=b69b28" defer></script>
 <script src="../cmap.js?v=c65317" defer></script>
-<script src="../sync.js?v=3840a3" defer></script>
+<script src="../cxg.js?v=a58e4d" defer></script>
+<script src="../sync.js?v=be212d" defer></script>
 </body>
 </html>

@@ -8,7 +8,7 @@
 import hashlib, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SHARED = ['cmap.js', 'sync.js', 'track.js', 'fb.js', 'plan.js', 'tts.js', 'pack.js']
+SHARED = ['cmap.js', 'sync.js', 'track.js', 'fb.js', 'plan.js', 'tts.js', 'pack.js', 'cxg.js']
 
 def h6(p):
     return hashlib.sha1(p.read_bytes()).hexdigest()[:6]
