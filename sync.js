@@ -291,22 +291,37 @@ html.pg-pro .spon{display:block!important;text-align:center}html.pg-pro .spon>*{
     const a = document.getElementById('subntcgo'); if (a) a.onclick = () => { gc('notice-go', '改制預告點擊解鎖'); try { if (window.goatcounter) goatcounter.count({ path: 'sponsor' + location.pathname, title: '改制預告→贊助', event: true }); } catch (e) { } PS.unlockGo(); };
     gc(pro ? 'notice-pro' : 'notice-show', pro ? '改制預告（創始會員）' : '改制預告顯示');
   })();
-  // 🎉 年底永久（使用者 2026-12-30）：12/31 前 300 元全部永久。只給還沒解鎖的人看，每天可關閉一次；1/1 零點自動消失，換回許願池公告
+  // 🎉 感謝公告（使用者 2026-12-30）：年底永久＋近期新增與修正。
+  // 還沒解鎖的人：12/31 前看到 300 元永久＋倒數，每天可關閉一次；會員與 1/1 之後的人：只看感謝與近期更新，按 ✕ 就不再出現，NEWS_END 起停止
+  const NEWS_ID = '1230', NEWS_END = Date.parse('2027-01-11T00:00:00+08:00');
+  const NEWS = {
+    add: [['📐 公式總整理：遮住自己背，不熟的收起來', '../oshb/#fml'], ['🧮 計算題一步步帶你按計算機'], ['📝 甲安甲衛、技師紙筆練習：寫在紙上，直接看答案', '../ja/'], ['🤖 AI 應用規劃師官方試題', '../aiap/'], ['🌱 淨零碳規劃管理師官方試題', '../netzero/'], ['👂 甲安甲衛、技師行車模式可以只聽不答'], ['🌓 深色模式，晚上看不刺眼'], ['🔁 模擬考、行車模式接著上次練']],
+    fix: ['Google 登入換裝置，不再常被鎖', '甲級、技師免費題數用完，也看得到解析', '行車模式暫停、跳過都正常了', '甲安甲衛睡前故事打得開了'],
+  };
   function dealNotice() {
-    const P = window.PinganPlan; if (!P || !P.deal || !P.deal() || !document.body || ls.get('pe_pro') || ['spremind', 'subnotice', 'dealntc'].some((i) => document.getElementById(i))) return false;
-    const day = new Date(Date.now() + 288e5).toISOString().slice(0, 10); if (ls.get('sync_deal') === day) return false;
-    const b = document.createElement('div'); b.id = 'dealntc'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', '年底永久方案公告');
-    b.style.cssText = 'position:relative;z-index:9990;background:#14213d;color:#fff;font-size:15px;line-height:1.6;padding:10px 48px 10px 14px;border-bottom:3px solid #f2b705';
-    b.innerHTML = '🎉 <b>謝謝大家支持！沒趕上的，1/1 前 300 元就能<span style="color:#f2b705">永久解鎖</span>全部小家教</b>（付一次，不是月費）<br><span id="dealcd" role="timer" style="font-variant-numeric:tabular-nums">12/31 晚上 12 點前付款都算</span>　<a href="javascript:void 0" id="dealgo" style="color:#f2b705;font-weight:700;display:inline-block;padding:4px 0">看怎麼開通 →</a>';
+    const P = window.PinganPlan, now = Date.now(); if (!P || !P.deal || !P.on() || !document.body) return false;
+    const deal = P.deal() && !ls.get('pe_pro'), id = deal ? 'dealntc' : 'newsntc';
+    if (['spremind', 'subnotice', 'mthnotice', 'dealntc', 'newsntc'].some((i) => document.getElementById(i))) return false;
+    const day = new Date(now + 288e5).toISOString().slice(0, 10); if (deal ? ls.get('sync_deal') === day : ls.get('sync_news') === NEWS_ID || now >= NEWS_END) return false;
+    const b = document.createElement('div'); b.id = id; b.setAttribute('role', 'region'); b.setAttribute('aria-label', deal ? '年底永久方案公告' : '近期更新公告');
+    b.style.cssText = 'position:relative;z-index:9990;background:#14213d;color:#fff;font-size:15px;line-height:1.6;padding:10px 48px 6px 14px;border-bottom:3px solid #f2b705';
+    const Y = 'color:#f2b705;font-weight:700', month = '12/29 以前買月費的，也改成永久，不用再付。';
+    const top = deal ? `🎉 <b>感謝大家的支持！沒趕上的，1/1 前 300 元就能<span style="color:#f2b705">永久解鎖</span>全部小家教</b>（付一次，不是月費）。${month}<br><span id="dealcd" role="timer" style="font-variant-numeric:tabular-nums">12/31 晚上 12 點前付款都算</span>　<a href="javascript:void 0" id="dealgo" style="${Y};display:inline-block;padding:4px 0">看怎麼開通 →</a>`
+      : `🎉 <b>感謝大家的支持！</b>${ls.get('pe_pro') ? month : ''}最近新增了功能，也修好大家回報的問題。`;
+    const li = 'margin:5px 0;padding-left:1.5em;text-indent:-1.5em';
+    b.innerHTML = `${top}<details id="newsmore"><summary style="${Y};cursor:pointer;padding:9px 0">📋 近期新增與修正</summary><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 28px;padding-bottom:10px"><div><b>新增</b>${NEWS.add.map(([t, u]) => `<div style="${li}">${u ? `<a href="${u}" style="color:#fff;text-decoration:underline;text-underline-offset:3px">${t}</a>` : t}</div>`).join('')}</div><div><b>大家回報，修好了</b>${NEWS.fix.map((t) => `<div style="${li}">✅ ${t}</div>`).join('')}</div></div></details>`;
     const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', '關閉公告');
     x.style.cssText = 'position:absolute;right:0;top:0;width:44px;height:44px;background:none;border:0;color:#fff;font-size:18px;cursor:pointer';
-    x.onclick = () => { ls.set('sync_deal', day); b.remove(); gc('deal-close', '年底永久公告關閉'); };
+    x.onclick = () => { if (deal) ls.set('sync_deal', day); else ls.set('sync_news', NEWS_ID); b.remove(); gc(deal ? 'deal-close' : 'news-close', deal ? '年底永久公告關閉' : '近期更新公告關閉'); };
     b.appendChild(x); document.body.insertBefore(b, document.body.firstChild);
-    const cd = document.getElementById('dealcd'), p2 = (n) => String(n).padStart(2, '0');
-    const tick = () => { const t = Math.floor((P.LIFE_END - Date.now()) / 1000); if (!b.isConnected) return clearInterval(iv); if (t <= 0) { clearInterval(iv); if (!P.deal()) { b.remove(); wishNotice(); } return; } cd.textContent = `⏰ 剩 ${Math.floor(t / 3600)} 小時 ${p2(Math.floor(t % 3600 / 60))} 分`; };
-    const iv = setInterval(tick, 5000); tick();
-    document.getElementById('dealgo').onclick = () => { gc('deal-go', '年底永久公告點擊'); PS.unlockGo(); };
-    gc('deal-show', '年底永久公告顯示'); return true;
+    let seen = 0; document.getElementById('newsmore').ontoggle = (e) => { if (e.target.open && !seen++) gc('news-open', '看近期新增與修正'); };
+    if (deal) {
+      const cd = document.getElementById('dealcd'), p2 = (n) => String(n).padStart(2, '0');
+      const tick = () => { const t = Math.floor((P.LIFE_END - Date.now()) / 1000); if (!b.isConnected) return clearInterval(iv); if (t <= 0) { clearInterval(iv); if (!P.deal()) { b.remove(); if (!dealNotice()) wishNotice(); } return; } cd.textContent = `⏰ 剩 ${Math.floor(t / 3600)} 小時 ${p2(Math.floor(t % 3600 / 60))} 分`; };
+      const iv = setInterval(tick, 5000); tick();
+      document.getElementById('dealgo').onclick = () => { gc('deal-go', '年底永久公告點擊'); PS.unlockGo(); };
+    }
+    gc(deal ? 'deal-show' : 'news-show', deal ? '年底永久公告顯示' : '近期更新公告顯示'); return true;
   }
   // 🎁 許願池公告（2026-12-24 使用者要求）：12/25 零點接在改制倒數後面出現，會員也看得到；按 ✕ 或點進去就不再出現。結束日改 STOP
   function wishNotice() {
