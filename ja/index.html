@@ -62,6 +62,7 @@ nav button{white-space:nowrap}
 .etab td:last-child,.etab th:last-child{text-align:right;white-space:nowrap;font-weight:700}.etab small{color:var(--mute)}
 .eok{color:var(--ok)}.ehalf{color:#b07800}.eng{color:var(--ng)}
 .eref{background:var(--bluebg);border-radius:10px;padding:12px 14px;font-size:15px}.eref .lvt{color:var(--mute);font-size:12px;white-space:nowrap}.lawbox{margin-top:8px;border:1px dashed #b9c3d6;border-radius:10px;padding:8px 12px;font-size:13.5px}.lawbox ul{margin:4px 0;padding-left:20px}.lawbox a{color:var(--blue)}.lawnote{background:var(--hi2);border-radius:8px;padding:6px 10px;margin-top:6px}.lawchk{margin:6px 0 0;font-size:12px;color:var(--mute)}
+.pmode{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}.pmode button{font:inherit;font-weight:700;font-size:15px;line-height:1.35;min-height:56px;padding:8px 6px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}.pmode button small{display:block;font-weight:400;font-size:12.5px;opacity:.85}.pmode button.on{background:var(--solid);border-color:var(--solid);color:#fff}.pmode[hidden],.penonly,.pen .typonly{display:none}.pen .penonly{display:block}.pkc{display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px;cursor:pointer}.pkc input{width:20px;height:20px;flex:none;margin:2px 0 0}.pks{font-weight:700;margin:8px 0 14px}.pkbox{margin-top:10px}
 .ptimer{position:sticky;top:64px;z-index:5;display:inline-block;margin-top:8px;background:var(--solid);color:#fff;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700}.ptimer.over{background:var(--ng)}
 .nocalc{display:flex;gap:8px;align-items:center;margin:8px 0;padding:9px 12px;border:2px solid var(--line);border-radius:10px;font-size:15px;cursor:pointer;background:var(--card)}
 .nocalc input{width:18px;height:18px;flex:none}
@@ -4876,7 +4877,7 @@ function calcHtml() {
   const us = calcUnits(); if (!us.length) return '<p>這個類科沒有計算題。</p>';
   const st = g => (S.gens[g] && S.gens[g].st) || 0;
   let h = `<div class="panel"><h2 style="margin:0 0 4px">🧮 計算題練習</h2><p style="margin:0;font-size:14px">問答考試每年都有計算題。每次<b>數字隨機</b>，作答後看已知條件、公式、逐步計算、驗算與口訣；同一考點連續答對 2 次算「精熟」。考試時請寫出<b>公式 → 代入 → 單位 → 答案</b>，步驟有分。</p>
-  <div class="row">${['ise', 'ohe'].filter(c => us.some(([k, u]) => u.cert === c)).map(c => `<button class="btn pri" onclick="startCalc('mix-${c}')">🎲 ${CERTS[c].n}綜合 10 題</button>`).join('')}</div></div>`;
+  <div class="row">${['ise', 'ohe'].filter(c => us.some(([k, u]) => u.cert === c)).map(c => `<button class="btn pri" onclick="startCalc('mix-${c}')">🎲 ${CERTS[c].n}綜合 10 題</button>`).join('')}${window.PinganFml ? PinganFml.btn() : ''}</div></div>`;
   h += us.map(([k, u]) => { const m = u.gens.filter(g => st(g) >= 2).length; return `<div class="panel"><div class="lrow"><span><b>${u.icon} ${esc(u.name)}</b><br><small style="color:var(--mute)">${CERTS[u.cert].n}・${u.gens.length} 種題型・已精熟 ${m}</small></span><button class="btn" onclick="startCalc('${k}')">練這單元</button></div>
   <details><summary style="font-size:14px">📐 公式表</summary><table class="etab" style="font-size:13px">${u.gens.map(g => { let f = {}, t = g; try { const q = makeQuestion(g); f = q.formula || {}; t = q.title; } catch (e) {} return `<tr><td><b>${esc(t.replace(/^[^｜]*｜/, ''))}</b><br>${f.expr || ''}${f.mnemonic ? `<br><small>💡 ${f.mnemonic}</small>` : ''}</td><td style="width:70px"><button class="btn ghost" onclick="calcOne('${g}')">練</button></td></tr>`; }).join('')}</table></details></div>`; }).join('');
   return h;
@@ -5337,7 +5338,7 @@ function trendHtml() {
   const diff = last[last.length - 1].s - last[0].s;
   return `<div class="panel"><h2>📈 模擬考成績趨勢</h2><svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:520px;height:auto" role="img" aria-label="最近 ${last.length} 次整份考卷成績趨勢"><line x1="10" x2="${W - 10}" y1="${Y(60)}" y2="${Y(60)}" stroke="#d33" stroke-dasharray="4 3"/><polyline fill="none" stroke="#2b6cb0" stroke-width="2.5" points="${last.map((x, i) => X(i) + ',' + Y(x.s)).join(' ')}"/>${last.map((x, i) => `<circle cx="${X(i)}" cy="${Y(x.s)}" r="3.5" fill="${x.s >= 60 ? '#2f855a' : '#c53030'}"><title>${esc(x.n)}：${x.s} 分</title></circle>`).join('')}</svg><p style="margin:4px 0 0;font-size:14px">最近 ${last.length} 次：${last.map(x => `<b style="color:var(${x.s >= 60 ? '--ok' : '--ng'})">${x.s}</b>`).join(' → ')}　${diff > 0 ? `比第一次進步 <b>${diff}</b> 分 👍` : diff < 0 ? `比第一次少 ${-diff} 分，回頭看錯題本` : '持平'}（紅虛線＝60 分及格）</p></div>`;
 }
-function foot() { return `<div class="foot">甲安、甲衛術科為問答與計算題；本頁題目依公告試題改寫。問答題；本頁題目依技能檢定中心歷屆試題整理。問答題由 AI 依評分要點批改，分數僅供練習參考。原卷請至<a href="https://wwwq.moex.gov.tw/exam/wFrmExamQandASearch.aspx" target="_blank" rel="noopener">技能檢定中心</a>；法規數值請以<a href="https://law.moj.gov.tw/" target="_blank" rel="noopener">全國法規資料庫</a>現行條文為準。　<a href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored">☕ 贊助作者</a>　<a href="../pe/privacy.html">🔒 隱私權政策</a>　<a href="../pe/copyright.html">© 著作權聲明</a><br>© 2026 AI宅運用・甲級術科小家教。本站整理編寫之解析、評分要點、題型與程式，未經同意請勿轉載、改作或商用；歡迎分享本站網址。</div>`; }
+function foot() { return `<div class="foot">甲安、甲衛術科為問答與計算題；本頁題目依公告試題改寫。問答題；本頁題目依技能檢定中心歷屆試題整理。問答題由 AI 依評分要點批改，分數僅供練習參考。原卷請至<a href="https://www.wdasec.gov.tw/" target="_blank" rel="noopener">技能檢定中心</a>；法規數值請以<a href="https://law.moj.gov.tw/" target="_blank" rel="noopener">全國法規資料庫</a>現行條文為準。　<a href="${SPONSOR}" target="_blank" rel="noopener noreferrer sponsored">☕ 贊助作者</a>　<a href="../pe/privacy.html">🔒 隱私權政策</a>　<a href="../pe/copyright.html">© 著作權聲明</a><br>© 2026 AI宅運用・甲級術科小家教。本站整理編寫之解析、評分要點、題型與程式，未經同意請勿轉載、改作或商用；歡迎分享本站網址。</div>`; }
 // 原站提示：被整頁搬到其他網域時，提醒使用者內容可能不是最新版（本機開檔、App 內不顯示）
 (function () {
   const h = location.hostname; if (!/^https?:$/.test(location.protocol) || !h || h === 'o4444.github.io' || h === 'localhost' || h === '127.0.0.1' || window.Capacitor) return;
@@ -5842,7 +5843,7 @@ function essayHome(subj) {
 let essayView = (() => { try { return localStorage.getItem('ja_essay_view2') || 'full'; } catch (e) { return 'full'; } })();
 function essaySetView(v) { essayView = v; try { localStorage.setItem('ja_essay_view2', v); } catch (e) {} essayHome(); }
 const essayQBtnHtml = q => { const r = S.essay[q.id]; const p = r ? Math.round(r.last / q.score * 100) : null, lk = essayLocked(q); return `<button class="eq${lk ? ' lock' : ''}" onclick="essayAsk('${q.id}')">${lk ? '<span class="bd lk">🔒</span> ' : ''}${srcBadge(q)} <span class="bd">${q.score} 分</span><br><span>${esc(q.title)}</span><small>${r ? `最近 ${r.last}／${q.score}（${p}%）・最佳 ${r.best}・作答 ${r.n} 次` : essayDraft(q.id) ? '📝 有草稿' : '尚未作答'}</small>${r ? `<div class="bar"><i style="width:${p}%;background:${p >= 80 ? 'var(--ok)' : p >= 60 ? 'var(--hi)' : 'var(--ng)'}"></i></div>` : ''}</button>`; };
-function paperBtnHtml(p) { const r = (S.papers || {})[p.id], lk = paperLocked(p); return `<button class="eq${lk ? ' lock' : ''}" onclick="paperStart('${p.id}')">${lk ? '<span class="bd lk">🔒 贊助解鎖</span> ' : ''}<span class="bd src past">📜 ${p.year} 年</span> <span class="bd">${CERTS[p.cert].icon} ${CERTS[p.cert].n}</span><br><b>${esc(p.name)}</b>（${p.qs.length} 題・${p.min} 分鐘）<small>${r ? `最近 ${r.last} 分・最佳 ${r.best} 分・${r.best >= PASS ? '✅ 達及格標準' : '尚未達 60 分'}` : '尚未作答'}</small></button>`; }
+function paperBtnHtml(p) { const r = (S.papers || {})[p.id], lk = paperLocked(p); return `<button class="eq${lk ? ' lock' : ''}" onclick="paperStart('${p.id}')">${lk ? '<span class="bd lk">🔒 贊助解鎖</span> ' : ''}<span class="bd src past">📜 ${p.year} 年</span> <span class="bd">${CERTS[p.cert].icon} ${CERTS[p.cert].n}</span><br><b>${esc(p.name)}</b>（${p.qs.length} 題・${p.min} 分鐘）<small>${r ? `最近 ${r.last} 分・最佳 ${r.best} 分・${r.best >= PASS ? '✅ 達及格標準' : '尚未達 60 分'}` : (S.pen || {})[p.id] ? `📝 紙筆練過・${new Date(S.pen[p.id].t).toLocaleDateString('zh-TW')}` : '尚未作答'}</small></button>`; }
 let qSearch = '';
 function qSearchRun(v) { qSearch = String(v || '').trim(); const box = $('#qsres'); if (box) box.innerHTML = qSearchHtml(); }
 function qSearchHtml() {
@@ -5885,7 +5886,7 @@ function essayAsk(id) {
   $('#app').innerHTML = `<div class="panel"><div class="badges"><span class="bd">${CERTS[s.cert].icon} ${CERTS[s.cert].n}・${s.n}</span><span class="bd lv">配分 ${q.score} 分</span>${srcBadge(q)}${qTypeBadge(q)}</div>${fixBanner(q)}${xqBanner(q)}<div class="stem">${esc(q.title)}</div>${srcNote(q)}
   ${ESSAY_NOTE}${archHtml(q)}<textarea id="eans" class="eans" maxlength="${ESSAY_MAX}" placeholder="在這裡作答。建議分點寫：一、… 二、…，每點先寫關鍵字，再補一兩句說明。" oninput="essayInput()">${esc(d)}</textarea>${micHtml('eans')}${drawHtml('E_' + q.id)}
   <div class="ecount"><span id="ecnt">${d.length}</span> / ${ESSAY_MAX} 字　草稿會自動存在這台裝置</div>
-  <div class="row"><button class="btn pri" id="egrade" onclick="essayGrade()">📤 交卷批改</button><button class="btn ghost" onclick="essayHome(essaySubj)">回題目列表</button></div></div><div id="efb"></div>` + sponsor();
+  <div class="row"><button class="btn pri" id="egrade" onclick="essayGrade()">📤 交卷批改</button><button class="btn" onclick="essayKey()" title="先寫在紙上，不打字也能對答案">👀 直接看答案</button><button class="btn ghost" onclick="essayHome(essaySubj)">回題目列表</button></div></div><div id="efb"></div>` + sponsor();
   drawAutoOpen('E_' + q.id); window.scrollTo(0, 0);
   say('think', `先想一下這題要點大概有幾個，再分點寫。${gradeApi() ? '' : '<br>（AI 批改服務尚未設定，交卷後會改成對照要點自己評分。）'}`);
 }
@@ -5925,7 +5926,7 @@ async function essayGrade() {
 function essaySelf(why) {
   voiceStop(); const q = essayCur; if (!q) return;
   const t = $('#eans'); if (t) essayDraft(q.id, t.value);
-  $('var(--okbg)').innerHTML = `<div class="panel"><h2>⏸ 這次還沒批改</h2>${why ? `<p class="enote" style="margin-top:0">${why}</p>` : ''}<p style="font-size:14px;margin-top:0">答案和畫的圖都已保留在這台裝置，稍後再按「重新送 AI 批改」即可，不用重寫。</p><div class="row"><button class="btn pri" onclick="essayGrade()">🔁 重新送 AI 批改</button></div></div>${explainOne(q)}`;
+  $('#efb').innerHTML = `<div class="panel"><h2>⏸ 這次還沒批改</h2>${why ? `<p class="enote" style="margin-top:0">${why}</p>` : ''}<p style="font-size:14px;margin-top:0">答案和畫的圖都已保留在這台裝置，稍後再按「重新送 AI 批改」即可，不用重寫。</p><div class="row"><button class="btn pri" onclick="essayGrade()">🔁 重新送 AI 批改</button></div></div>${explainOne(q)}`;
   $('#efb').scrollIntoView({ behavior: 'smooth' });
 }
 
@@ -6234,7 +6235,7 @@ const PASS_RULE = `術科測試成績以 <b>60 分</b>以上為及格；學科�
 function paperListHtml() {
   const ps = PAPERS.filter(paperInCert); if (!ps.length) return '';
   const yrs = FULL_YEARS.filter(y => paperInCert({ cert: y.cert })).map(y => { const done = y.ids.filter(id => (S.papers || {})[id]), sc = done.map(id => S.papers[id].best), avg = sc.length ? Math.round(sc.reduce((a, b) => a + b, 0) / y.ids.length * 10) / 10 : 0; return `<div class="enote" style="background:var(--bluebg);border-color:#b9d3f5;color:var(--ink)"><b>🎓 ${y.year} 年${CERTS[y.cert].n}整年 6 科</b>：已完成 ${done.length}／6 科${done.length ? `，六科平均（未寫的科目以 0 分計）<b>${avg}</b> 分` : ''}${done.length === 6 ? (sc.some(x => x === 0) ? '　✘ 有科目 0 分，不及格' : avg >= PASS ? '　✅ 達 60 分及格標準' : `　距 60 分差 ${Math.round((PASS - avg) * 10) / 10} 分`) : '　寫完 6 科即可看整年是否及格'}</div>`; }).join('');
-  return `<div class="panel" style="border:2px solid var(--blue)"><h2>📅 年度考卷：測自己能不能及格</h2>${yrs}<p style="margin-top:0;font-size:14px">一次寫完某年某科的整份考卷（共 100 分），交卷後逐題批改、算出總分，對照及格標準 ${PASS} 分。</p>${ps.map(p => { const r = (S.papers || {})[p.id]; return `<button class="eq" onclick="paperStart('${p.id}')"><span class="bd src past">📜 ${p.year} 年</span> <span class="bd">${CERTS[p.cert].icon} ${CERTS[p.cert].n}</span><br><b>${esc(p.name)}</b>（${p.qs.length} 題・${p.min} 分鐘）<small>${r ? `最近 ${r.last} 分・最佳 ${r.best} 分・${r.best >= PASS ? '✅ 達及格標準' : '尚未達 60 分'}` : '尚未作答'}</small></button>`; }).join('')}<details style="font-size:13px;color:var(--mute)"><summary>及格標準怎麼算？</summary><p>${PASS_RULE}</p></details></div>`;
+  return `<div class="panel" style="border:2px solid var(--blue)"><h2>📅 年度考卷：測自己能不能及格</h2>${yrs}<p style="margin-top:0;font-size:14px">一次寫完某年某科的整份考卷（共 100 分），交卷後逐題批改、算出總分，對照及格標準 ${PASS} 分。</p>${ps.map(p => { const r = (S.papers || {})[p.id]; return `<button class="eq" onclick="paperStart('${p.id}')"><span class="bd src past">📜 ${p.year} 年</span> <span class="bd">${CERTS[p.cert].icon} ${CERTS[p.cert].n}</span><br><b>${esc(p.name)}</b>（${p.qs.length} 題・${p.min} 分鐘）<small>${r ? `最近 ${r.last} 分・最佳 ${r.best} 分・${r.best >= PASS ? '✅ 達及格標準' : '尚未達 60 分'}` : (S.pen || {})[p.id] ? `📝 紙筆練過・${new Date(S.pen[p.id].t).toLocaleDateString('zh-TW')}` : '尚未作答'}</small></button>`; }).join('')}<details style="font-size:13px;color:var(--mute)"><summary>及格標準怎麼算？</summary><p>${PASS_RULE}</p></details></div>`;
 }
 const pYr = p => p.mine ? '🎯 個人' : p.year + ' 年';
 function paperStart(id) {
@@ -6243,16 +6244,52 @@ function paperStart(id) {
   const qs = p.qs.map(essayById);
   $('#app').innerHTML = `<div class="panel"><div class="badges"><span class="bd src past">📜 ${pYr(p)} ${CERTS[p.cert].full || CERTS[p.cert].n}</span><span class="bd lv">${esc(p.name)}・100 分</span></div>
   <p style="margin:6px 0 0;font-size:14px">考試時間 ${p.min} 分鐘（倒數僅供參考，時間到不會自動交卷）。${p.mine ? '題目依你的錯題從歷屆題中挑選' : (n => `題目依 ${p.year} 年公告試題整理${n ? `，其中 ${n} 題為改寫或改編（題號旁有標示）` : ''}`)(qs.filter(q => srcLevel(q) !== 'orig').length)}，原卷請見<a href="${MOEX_Q}" target="_blank" rel="noopener">技能檢定中心</a>。</p>
-  <div class="ptimer" id="ptimer">⏱ 剩餘 ${p.min}:00</div>${ESSAY_NOTE}</div>
-  ${qs.map((q, n) => `<div class="panel"><div class="badges"><span class="bd lv">第 ${n + 1} 題・${q.score} 分</span>${p.mine || srcLevel(q) !== 'orig' ? srcBadge(q) : ''}</div><div class="stem">${esc(q.title)}</div><textarea id="pa${n}" class="eans" maxlength="${ESSAY_MAX}" placeholder="作答區（分點寫：一、二、三…）" oninput="paperInput(${n})">${esc(essayDraft('P:' + p.id + ':' + q.id))}</textarea>${micHtml('pa' + n)}${drawHtml('P_' + p.id + '_' + q.id)}<div class="ecount"><span id="pc${n}">0</span> / ${ESSAY_MAX} 字</div></div>`).join('')}
-  <div class="panel"><div class="row" style="margin-top:0"><button class="btn pri" id="psubmit" onclick="paperSubmit()">📤 整份交卷批改</button><button class="btn ghost" onclick="paperQuit()">離開（草稿會保留）</button></div><div id="pprog" style="margin-top:8px;font-size:14px"></div></div><div id="pfb"></div>` + sponsor();
+  <div class="ptimer" id="ptimer">⏱ 剩餘 ${p.min}:00</div>${paperModeHtml()}<div class="typonly">${ESSAY_NOTE}</div></div>
+  ${qs.map((q, n) => `<div class="panel"><div class="badges"><span class="bd lv">第 ${n + 1} 題・${q.score} 分</span>${p.mine || srcLevel(q) !== 'orig' ? srcBadge(q) : ''}</div><div class="stem">${esc(q.title)}</div><div class="typonly"><textarea id="pa${n}" class="eans" maxlength="${ESSAY_MAX}" placeholder="作答區（分點寫：一、二、三…）" oninput="paperInput(${n})">${esc(essayDraft('P:' + p.id + ':' + q.id))}</textarea>${micHtml('pa' + n)}${drawHtml('P_' + p.id + '_' + q.id)}<div class="ecount"><span id="pc${n}">0</span> / ${ESSAY_MAX} 字</div></div><div class="penonly"><button class="btn" id="pkb${n}" onclick="paperKey(${n})">👀 看第 ${n + 1} 題答案</button><div class="pkbox" id="pk${n}" hidden></div></div></div>`).join('')}
+  <div class="panel penonly"><div class="row" style="margin-top:0"><button class="btn pri" onclick="paperKeyAll()">👀 一次看全部答案</button><button class="btn ghost" onclick="paperQuit()">離開</button></div><div id="pktot"></div></div>
+  <div class="panel typonly"><div class="row" style="margin-top:0"><button class="btn pri" id="psubmit" onclick="paperSubmit()">📤 整份交卷批改</button><button class="btn ghost" onclick="paperQuit()">離開（草稿會保留）</button></div><div id="pprog" style="margin-top:8px;font-size:14px"></div></div><div id="pfb"></div>` + sponsor();
   qs.forEach((q, n) => { $('#pc' + n).textContent = $('#pa' + n).value.length; delete DRAW['P_' + p.id + '_' + q.id]; drawAutoOpen('P_' + p.id + '_' + q.id); });
   clearInterval(paperTimer); paperTimer = setInterval(() => { const el = $('#ptimer'); if (!el || !paperCur) return clearInterval(paperTimer); const left = p.min * 60 - Math.floor((Date.now() - paperCur.start) / 1000); el.textContent = left > 0 ? `⏱ 剩餘 ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : '⏱ 時間到！可以繼續寫完再交卷'; if (left <= 0) el.classList.add('over'); }, 1000);
-  window.scrollTo(0, 0);
-  say('cross', `${pYr(p)}${CERTS[p.cert].n}「${p.name}」整份考卷，共 ${qs.length} 題。<br>像正式考試一樣，先把會的寫完，<b>每題都要寫</b>（空白一題就少 20 分），寫完按最下面的「整份交卷」。`);
+  window.scrollTo(0, 0); $('#app').classList.toggle('pen', paperPen);
+  if (paperPen) say('cross', `${pYr(p)}${CERTS[p.cert].n}「${p.name}」紙筆練習，共 ${qs.length} 題。<br>先寫在紙上，寫完再按「<b>看答案</b>」核對。`);
+  else say('cross', `${pYr(p)}${CERTS[p.cert].n}「${p.name}」整份考卷，共 ${qs.length} 題。<br>像正式考試一樣，先把會的寫完，<b>每題都要寫</b>（空白一題就少 20 分），寫完按最下面的「整份交卷」。`);
 }
 function paperInput(n) { const p = paperCur && paperCur.p; if (!p) return; const t = $('#pa' + n); $('#pc' + n).textContent = t.value.length; clearTimeout(paperInput['_' + n]); paperInput['_' + n] = setTimeout(() => essayDraft('P:' + p.id + ':' + p.qs[n], t.value), 400); }
 function paperQuit() { voiceStop(); clearInterval(paperTimer); paperCur = null; essayHome(); }
+// ---------- 📝 紙筆練習：寫在紙上，直接看答案（不打字、不用 AI、不扣免費題數） ----------
+let paperPen = (() => { try { return localStorage.getItem('ja_paper_pen') === '1'; } catch (e) { return false; } })();
+function paperModeHtml() {
+  const b = (on, v, t, d) => `<button type="button" class="${on ? 'on' : ''}" aria-pressed="${on}" onclick="paperMode(${v})">${t}<small>${d}</small></button>`;
+  return `<div class="pmode" id="pmode" role="group" aria-label="作答方式">${b(!paperPen, 0, '✍️ 線上作答', '打字、拍照、用講的，AI 批改')}${b(paperPen, 1, '📝 紙筆練習', '寫在紙上，直接看答案')}</div><p class="enote penonly" style="margin-bottom:0">先在紙上寫完，再按每題下面的「看答案」核對。這個模式不用打字，不會用到 AI，也不扣免費題數。</p>`;
+}
+function paperMode(v) {
+  if (paperPen === !!v) return; paperPen = !!v; voiceStop();
+  try { localStorage.setItem('ja_paper_pen', v ? '1' : '0'); } catch (e) {}
+  $('#app').classList.toggle('pen', paperPen); document.querySelectorAll('#pmode button').forEach((b, i) => { const on = !!i === paperPen; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  gcEv('paper-mode-' + (v ? 'pen' : 'type'), '整份考卷作答方式'); toast(v ? '已切換：紙筆練習，直接看答案' : '已切換：線上作答，打過的字都還在');
+}
+function paperKey(n, all) {
+  const c = paperCur; if (!c) return; const q = essayById(c.p.qs[n]), box = $('#pk' + n), btn = $('#pkb' + n);
+  if (!box.innerHTML) box.innerHTML = `<div class="explain">${REF_NOTE}<b>評分要點</b>（整點都寫到才打勾，自動加總；只寫到一部分的自己斟酌）${q.pts.map((x, i) => `<label class="pkc"><input type="checkbox" data-n="${n}" data-s="${x[1]}" onchange="paperTick()"><span>${esc(ptT(q, i))}（${x[1]} 分）</span></label>`).join('')}<p class="pks" id="pks${n}"></p>${String(q.ref || '').trim() ? '<b>參考答案</b>' : ''}${refHTML(q)}</div>`;
+  box.hidden = all ? false : !box.hidden; btn.textContent = box.hidden ? `👀 看第 ${n + 1} 題答案` : `🙈 收起第 ${n + 1} 題答案`;
+  if (!all) gcEv('paper-key', '紙筆練習看單題答案'); paperTick();
+}
+function paperKeyAll() {
+  const c = paperCur; if (!c) return; c.p.qs.forEach((_, n) => paperKey(n, true)); gcEv('paper-key-all', '紙筆練習看全部答案'); paperTick(); $('#pk0').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function paperTick() { // 自己勾的分數只存「紙筆練過」，不混進 AI 成績與及格預測
+  const c = paperCur; if (!c) return; let tot = 0, seen = 0;
+  c.p.qs.forEach((id, n) => { const el = $('#pks' + n); if (!el) return; seen++; const g = Math.round([...document.querySelectorAll(`.pkc input[data-n="${n}"]:checked`)].reduce((a, x) => a + Number(x.dataset.s), 0) * 2) / 2; tot += g; el.textContent = `第 ${n + 1} 題自己算：${g}／${essayById(id).score} 分`; });
+  const done = seen === c.p.qs.length;
+  if (done && !c.penMin) { clearInterval(paperTimer); c.penMin = Math.max(1, Math.round((Date.now() - c.start) / 60000)); $('#ptimer').textContent = `⏱ 作答約 ${c.penMin} 分鐘`; $('#ptimer').classList.remove('over'); }
+  if (done) { S.pen = S.pen || {}; S.pen[c.p.id] = { t: Date.now(), s: tot }; save(); }
+  $('#pktot').innerHTML = seen ? `<p class="pks" style="margin-bottom:4px">自己對答案：${tot}／100 分${done ? `・作答約 ${c.penMin} 分鐘` : `（看過 ${seen}／${c.p.qs.length} 題）`}</p><p style="margin:0;font-size:14px;color:var(--mute)">自己勾的分數不列入成績統計。想知道寫得夠不夠完整，切到「線上作答」，把紙上的答案拍照就能給 AI 批改。</p>` : '';
+}
+function essayKey() { // 單題：先寫在紙上，直接看答案
+  const q = essayCur, b = $('#efb'); if (!q || !b) return; voiceStop();
+  if (!b.innerHTML) { b.innerHTML = explainOne(q, '這次沒有用 AI，不扣免費題數。對照評分要點，看看紙上漏了哪些。'); gcEv('essay-key', '單題直接看答案'); }
+  b.scrollIntoView({ behavior: 'smooth' });
+}
 
 // ---------- 🧰 實務工具 → 問答練習（工法圖解、製程安全圖解、職災案例庫的「去練習」連結） ----------
 // 連結格式：pe/#px=<encodeURIComponent(JSON)>，JSON：{ from, back, item, kind:'tool'|'case', subj:[工安科目, 職衛科目], t, pts:[[要點, 分數]], ref, kw:[關鍵詞] }
@@ -6353,7 +6390,7 @@ async function paperSubmit() {
   if ((empty.length || short) && !confirmInline(`${empty.length ? `第 ${empty.join('、')} 題還沒寫，空白會以 0 分計。` : ''}${short ? `免費版一題算一次，今天還可批改 ${aiLeft()} 題，這份有 ${todo} 題要批改，超過的題目今天只會顯示解析。` : ''}仍要交卷嗎？`)) return;
   ans.forEach((a, n) => essayDraft('P:' + p.id + ':' + qs[n].id, $('#pa' + n).value));
   if (!isPro() && aiLeft() <= 0) { c.quota = true; } else { aiTake('整份考卷'); c.quota = false; }
-  voiceStop(); c.done = true; clearInterval(paperTimer); gcEv('paper-submit', '年度考卷交卷'); c.mins = Math.round((Date.now() - c.start) / 60000);
+  voiceStop(); c.done = true; $('#pmode').hidden = true; clearInterval(paperTimer); gcEv('paper-submit', '年度考卷交卷'); c.mins = Math.round((Date.now() - c.start) / 60000);
   document.querySelectorAll('textarea[id^="pa"]').forEach(t => { t.readOnly = true; });
   const btn = $('#psubmit'); btn.disabled = true;
   c.res = []; const prog = $('#pprog');
@@ -7603,7 +7640,8 @@ window.addEventListener('hashchange', xqBoot);
 <script src="../track.js?v=b69b28" defer></script>
 <script src="../cmap.js?v=c65317" defer></script>
 <script src="../cxg.js?v=a58e4d" defer></script>
-<script src="../sync.js?v=82e2c6" defer></script>
+<script src="../fml.js?v=74e3ac" defer></script>
+<script src="../sync.js?v=dee4a8" defer></script>
 <script>
 /* 🌙 睡前法規小故事：點導覽列才載入共用模組與本站故事。
    sleep.js 是 pe 與 ja 共用，只有一份放在 pe/，所以路徑寫成 ../pe/ 讓兩站都解得到
