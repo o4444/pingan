@@ -84,7 +84,7 @@ ${allRow}</table>
     pick() {
       const h = /#unlock-([a-z]+)/.exec(location.hash || ''), def = h && (SINGLE.includes(h[1]) || h[1] === 'all') ? h[1] : HERE || 'all';
       const o = (k, t) => `<option value="${k}" ${k === def ? 'selected' : ''}>${t}</option>`;
-      return `<label style="display:block;margin:8px 0;font-size:15px"><b>這筆付款要開通：</b><select id="uplan" style="display:block;width:100%;margin-top:4px;padding:10px;border-radius:10px;border:1px solid #9aa5b8;font:inherit">${o('all', P.deal() ? '全包永久（300 元，到 12/31 止）' : '全包（300／月、749／3 個月、2,990／年）')}${SINGLE.map((k) => o(k, '單項：' + NAME[k] + '（100／月、249／3 個月）')).join('')}</select><small style="color:#555">金額會自動對應：300 元起是全包 1 個月；選單項並付 249 元是單項 3 個月。</small></label>`;
+      return `<label style="display:block;margin:8px 0;font-size:15px"><b>這筆付款要開通：</b><select id="uplan" style="display:block;width:100%;margin-top:4px;padding:10px;border-radius:10px;border:1px solid #9aa5b8;font:inherit">${o('all', P.deal() ? '全包永久（300 元，到 12/31 止）' : '全包（300／月、749／3 個月、2,990／年）')}${SINGLE.map((k) => o(k, '單項：' + NAME[k] + '（100／月、249／3 個月）')).join('')}</select><small style="color:#555">${P.deal() ? '金額會自動對應：12/31 前（含）付滿 300 元就是全部永久，選哪一個都一樣；單項 100 元是 1 個月、249 元是 3 個月。' : '金額會自動對應：300 元起是全包 1 個月；選單項並付 249 元是單項 3 個月。'}</small></label>`;
     },
     /** 各頁價格文字：12/25 前顯示原文字，之後換成方案制 */
     t(k, d) {
