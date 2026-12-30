@@ -121,7 +121,7 @@ a{color:var(--b)}
 <section id="detail" aria-live="polite"></section>
 <p class="note">案例取自職安衛粉專危害分析，陸續增加中；情境依粉專主題重建，細節請搭配影片觀看。法規依全國法規資料庫現行條文整理為白話重點，引用前請以官方最新條文為準；本工具不取代個案的危害評估與專業判斷。<br>溝通話術採 SBIA 四步（情境 S、行為 B、影響 I、請求 A），想先練習可玩 <a href="../sbia/">工地溝通對戰</a>；更多事故影片見 <a href="../cases/">職災案例宣導庫</a>。</p>
 </main>
-<script src="../plan.js?v=d6d703"></script>
+<script src="../plan.js?v=2f4aa5"></script>
 <script src="engine.js"></script>
 <script src="fb.js?v=795f4e"></script>
 <script src="c1.js"></script>
@@ -324,7 +324,7 @@ function detail(){const c=D.find(x=>x.id===cur),el=$('#detail');if(!c){el.classN
  if(LOCK(c)){el.querySelectorAll('.sec').forEach((s,k)=>{if(k>=2&&!s.classList.contains('lk'))s.remove()});const p=el.querySelector('#prt');if(p)p.remove();}
  el.querySelectorAll('[data-n]').forEach(x=>{const f=()=>hot(x.dataset.n);x.addEventListener('click',f);x.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}})});
 }
-function lockBox(){return `<div class="sec lk" style="border:2px dashed #f2b705;border-radius:14px;padding:16px;background:light-dark(#fff9db,#2b2610)"><h3>🔒 ③～⑧ 為全包會員內容</h3><p>危害因素分析、可能事故、法規與適用條件、工程改善、管理教育措施、現場溝通話術，以及 A4 列印，需要<b>全包方案</b>（300 元／月，3 個月、1 年另有優惠）。12/25 前贊助的創始會員自動解鎖。</p><p>目前可免費試看 ${FREE.size} 個案例（卡片標「免費試看」）。</p><p><a class="btn" href="../oshb/#unlock-all" data-k="toolbox-unlock">🔓 開通全包</a> <a class="btn ghost" href="https://portaly.cc/o4444/support" target="_blank" rel="noopener sponsored">看方案價格</a></p></div>`}
+function lockBox(){return `<div class="sec lk" style="border:2px dashed #f2b705;border-radius:14px;padding:16px;background:light-dark(#fff9db,#2b2610)"><h3>🔒 ③～⑧ 為全包會員內容</h3><p>危害因素分析、可能事故、法規與適用條件、工程改善、管理教育措施、現場溝通話術，以及 A4 列印，需要<b>全包方案</b>（${window.PinganPlan&&PinganPlan.deal&&PinganPlan.deal()?'300 元永久，付一次，到 12/31 止':'300 元／月，3 個月、1 年另有優惠'}）。12/25 前贊助的創始會員自動解鎖。</p><p>目前可免費試看 ${FREE.size} 個案例（卡片標「免費試看」）。</p><p><a class="btn" href="../oshb/#unlock-all" data-k="toolbox-unlock">🔓 開通全包</a> <a class="btn ghost" href="https://portaly.cc/o4444/support" target="_blank" rel="noopener sponsored">看方案價格</a></p></div>`}
 function hot(n){document.querySelectorAll('#detail [data-n]').forEach(x=>x.classList.toggle('hot',x.dataset.n===n))}
 function open(id){cur=id;history.replaceState(null,'','#'+id);detail();$('#detail').scrollIntoView({behavior:'smooth',block:'start'});try{goatcounter.count({path:'toolbox-case'+location.pathname,title:'工具箱｜開啟 '+id,event:true})}catch(e){}}
 $('#chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;flt=b.dataset.h;chips();grid()};

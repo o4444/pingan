@@ -24,7 +24,7 @@
 <meta name="theme-color" content="#0c2f3d">
 <link rel="apple-touch-icon" href="app-icon-192.png">
 <title>甲安／甲衛術科 AI 陪考小家教</title>
-<script src="../plan.js?v=d6d703"></script>
+<script src="../plan.js?v=2f4aa5"></script>
 <script src="../tts.js?v=08b020"></script>
 <script>window.PGT = window.PGT || function (k, d) { return d == null ? "" : d; };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -6843,13 +6843,14 @@ async function unlockShot(inp) {
     const j = await r.json().catch(() => ({}));
     if (j.ok && j.plan && window.PinganPlan) { PinganPlan.acct(j); uagSave('screenshot'); gcEv('unlock-plan', '方案開通成功'); syncAfterShot(j); m.innerHTML = PinganPlan.msg(j) + (window.PinganSync && PinganSync.afterUnlock ? PinganSync.afterUnlock(j) : '') + '<div class="row"><button class="btn pri" onclick="location.reload()">開始使用</button></div>'; return; }
     if (j.ok) {
+      if (window.PinganPlan) PinganPlan.acct({ pro: true, token: j.token }); // 永久資格：以前買過月費的裝置到期也不會被收回
       localStorage.setItem('pe_pro', '1'); if (j.token) lsSet('pe_tok', j.token); uagSave('screenshot'); gcEv('unlock-shot', '截圖解鎖成功');
       const sx = syncAfterShot(j);
       if (j.code) { try { localStorage.setItem('pe_code', j.code); } catch (e) {} }
-      if (window.PinganSync && PinganSync.afterUnlock && (j.code || j.member)) { m.innerHTML = `<span style="color:var(--ok)">✅ 確認贊助，解鎖成功！感謝支持。</span>${PinganSync.afterUnlock(j)}<div class="row"><button class="btn pri" onclick="essayHome()">開始寫考卷</button></div>`; return; }
-      if (j.code) { m.innerHTML = `<span style="color:var(--ok)">✅ 確認贊助，解鎖成功！感謝支持。</span><br>你的<b>跨裝置解鎖碼</b>：<b style="font-family:monospace;font-size:18px">${esc(j.code)}</b><br><small>請截圖或抄下來；換手機或清除瀏覽資料後，在本頁輸入這組碼即可再次解鎖（也可在「學習紀錄 → 備份與換手機」查看）。</small>${sx}<div class="row"><button class="btn pri" onclick="essayHome()">開始寫考卷</button></div>`; return; }
-      if (sx) { m.innerHTML = '<span style="color:var(--ok)">✅ 確認贊助，解鎖成功！感謝支持。</span>' + sx + '<div class="row"><button class="btn pri" onclick="essayHome()">開始</button></div>'; return; }
-      m.innerHTML = '<span style="color:var(--ok)">✅ 確認贊助，解鎖成功！感謝支持。</span>'; setTimeout(() => essayHome(), 1200); return;
+      if (window.PinganSync && PinganSync.afterUnlock && (j.code || j.member)) { m.innerHTML = `<span style="color:var(--ok)">✅ 確認贊助，全部小家教永久解鎖！感謝支持。</span>${PinganSync.afterUnlock(j)}<div class="row"><button class="btn pri" onclick="essayHome()">開始寫考卷</button></div>`; return; }
+      if (j.code) { m.innerHTML = `<span style="color:var(--ok)">✅ 確認贊助，全部小家教永久解鎖！感謝支持。</span><br>你的<b>跨裝置解鎖碼</b>：<b style="font-family:monospace;font-size:18px">${esc(j.code)}</b><br><small>請截圖或抄下來；換手機或清除瀏覽資料後，在本頁輸入這組碼即可再次解鎖（也可在「學習紀錄 → 備份與換手機」查看）。</small>${sx}<div class="row"><button class="btn pri" onclick="essayHome()">開始寫考卷</button></div>`; return; }
+      if (sx) { m.innerHTML = '<span style="color:var(--ok)">✅ 確認贊助，全部小家教永久解鎖！感謝支持。</span>' + sx + '<div class="row"><button class="btn pri" onclick="essayHome()">開始</button></div>'; return; }
+      m.innerHTML = '<span style="color:var(--ok)">✅ 確認贊助，全部小家教永久解鎖！感謝支持。</span>'; setTimeout(() => essayHome(), 1200); return;
     }
     if (j.member) { const si = document.getElementById('ucode'); if (si) { si.value = j.member; ujumpTo('ucode'); } }
     if (j.why) m.innerHTML = `<span style="color:var(--ng)">沒有通過：${j.why.map(esc).join('；')}。</span><br>請改用 Portaly 寄到 Email 的<b>感謝信</b>截圖再試（付款後的「謝謝你，工安夥伴！」頁面沒有金額和編號，無法驗證）；若確定已贊助，請私訊作者附上截圖，作者會給你解鎖碼。`;
@@ -6886,6 +6887,7 @@ async function unlockTry() {
     }
     if (ok) lsSet('pe_code', $('#ucode').value.trim().toUpperCase()); // 留存解鎖碼，之後可自動換發權杖
     if (!ok) { m.innerHTML = '<span style="color:var(--ng)">解鎖碼不正確，請確認後再試。</span>'; return; }
+    if (window.PinganPlan) PinganPlan.acct({ pro: true });
     localStorage.setItem('pe_pro', '1'); uagSave('code'); gcEv('unlock-code', '解鎖碼解鎖成功');
     m.innerHTML = '<span style="color:var(--ok)">✅ 解鎖成功！</span>';
     setTimeout(() => essayHome(), 800);
@@ -7638,10 +7640,10 @@ window.addEventListener('hashchange', xqBoot);
 <script>/* 贊助點擊統計（與其他頁一致：sponsor + 路徑） */document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href*="portaly.cc"]');if(!a)return;try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:"sponsor"+location.pathname,title:"贊助點擊",event:true})}catch(x){}},true);</script>
 <script src="../fb.js?v=795f4e" defer></script>
 <script src="../track.js?v=b69b28" defer></script>
-<script src="../cmap.js?v=c65317" defer></script>
+<script src="../cmap.js?v=bd40b3" defer></script>
 <script src="../cxg.js?v=a58e4d" defer></script>
 <script src="../fml.js?v=74e3ac" defer></script>
-<script src="../sync.js?v=dee4a8" defer></script>
+<script src="../sync.js?v=50d453" defer></script>
 <script>
 /* 🌙 睡前法規小故事：點導覽列才載入共用模組與本站故事。
    sleep.js 是 pe 與 ja 共用，只有一份放在 pe/，所以路徑寫成 ../pe/ 讓兩站都解得到

@@ -17,8 +17,9 @@
 .pk-d{border:0;border-radius:16px;padding:20px;max-width:min(420px,calc(100vw - 32px));background:var(--card);color:var(--ink);font:16px/1.7 "Noto Sans TC",sans-serif}.pk-d::backdrop{background:rgba(0,0,0,.55)}.pk-d h3{margin:0 0 6px;font-size:19px;color:#1b1f24}.pk-d p{margin:6px 0;color:#1b1f24}.pk-d button{min-height:46px;padding:0 18px;border-radius:12px;border:2px solid #ced4da;background:var(--card);color:#1b1f24;font:700 15px "Noto Sans TC",sans-serif;cursor:pointer}.pk-d .r{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .pk-box a:focus-visible,.pk-d a:focus-visible,.pk-d button:focus-visible{outline:3px solid #f08c00;outline-offset:2px}@media print{.pk-box,.pk-ban,.pk-line,.pk-d{display:none!important}}`;
   document.head.appendChild(css);
-  const go = (t) => `<a class="pk-go" href="${U}" data-pk="go">🔓 ${t || '開通全包（300 元／月）'}</a>`;
-  const more = '3 個月、1 年另有優惠。12/25 前贊助的創始會員自動解鎖。已經開通過？也是到開通頁，把方案帶到這台裝置。';
+  const deal = P && P.deal && P.deal(); // 年底永久：12/31 前 300 元
+  const go = (t) => `<a class="pk-go" href="${U}" data-pk="go">🔓 ${t || (deal ? '300 元永久解鎖（到 12/31 止）' : '開通全包（300 元／月）')}</a>`;
+  const more = (deal ? '付一次，全部小家教和實作包永久解鎖。' : '3 個月、1 年另有優惠。') + '12/25 前贊助的創始會員自動解鎖。已經開通過？也是到開通頁，把方案帶到這台裝置。';
   const box = (t, b, f) => `<div class="pk-box"><h3>🔒 ${t}</h3>${b ? `<p>${b}</p>` : ''}${f ? `<p>${f}</p>` : ''}<p>${go()}</p><small>${more}</small></div>`;
   const line = (t) => `<div class="pk-line">🔒 ${t}　<a href="${U}" data-pk="go">開通全包 ›</a></div>`;
   function ask(t, b) {

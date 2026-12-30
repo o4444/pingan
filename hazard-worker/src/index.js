@@ -28,6 +28,7 @@
  *   GROQ_MODELS         預設 qwen/qwen3.8-27b,openai/gpt-oss-120b,openai/gpt-oss-20b（off 停用）
  *   FOUNDER_MIN         創始會員最低金額（預設 200）：12/25 前只收 200 以上；12/25 前付款但未滿 200，12/25 起依方案制開通（100＝單項 1 個月）
  *   SUB_CUTOFF          方案制開始時間（預設 2026-12-25T00:00:00+08:00）：之後截圖開通依金額給單項 100／全包 300（月）、249／749（3 個月）、2,990（全包 1 年），不再發永久解鎖碼；截圖上日期在這之前的仍算創始會員
+ *   LIFE_MIN／LIFE_END  年底永久（使用者 2026-12-30 決定）：LIFE_END（預設 2027-01-01T00:00:00+08:00）前付款滿 LIFE_MIN（預設 300）元＝全部小家教永久，跟創始會員同一種資格
  *   PRO_MIN_AMOUNT      （已停用，改用 FOUNDER_MIN）
  *   PRO_MAX_DAYS        贊助日期需在幾天內（預設 14）
  *   PRO_RECIPIENT       截圖上需出現的平台／收款者關鍵字，逗號分隔（預設 portaly,o4444,ai宅運用）
@@ -524,11 +525,12 @@ async function handle(req, env) {
         if (!u.ok && u.again && u.oid) { u.member = u.oid; try { const q = peStub(env); const [th, sg] = String(body.tok || "").split(".");
           if (q && th && sg && sg === (await q.memberSig(th)) && (await q.memberHas(th))) { // 同一張截圖再傳一次＋已登入：把這筆贊助升級到目前帳號
             await q.memberSetPro(th); await q.gSet("id:" + (await memHash(u.oid)), th); u.ok = true; u.again = false; u.upgraded = true; u.token = await issueToken(env); delete u.member; }
+          else if (q) await lifeSet(q, u.oid); // 沒登入：先把資格升級好，等他用支持編號登入
         } catch { } }
         if (u.ok) { u.code = await makeCode(env); u.token = await issueToken(env); try { const q = peStub(env); if (q) {
           const [th, sg] = String(body.tok || "").split("."); const h0 = th && sg && sg === (await q.memberSig(th)) && (await q.memberHas(th)) ? th : null;
           if (h0) { await q.memberSetPro(h0); if (u.oid) await q.gSet("id:" + (await memHash(u.oid)), h0); u.upgraded = true; } // 已登入（例如免費 Google 帳號）：直接升級同一個帳號
-          else if (u.oid) { await q.memberAdd(await memHash(u.oid), "shot"); u.member = u.oid; }
+          else if (u.oid) { await lifeSet(q, u.oid); u.member = u.oid; }
         } } catch { } }
         delete u.oid;
         await note([u.ok ? "pay" : "payx"]); // 贊助截圖驗證成功／失敗次數（儀表板「完成贊助」）
@@ -594,7 +596,7 @@ function parseJSON(t) {
 }
 async function judgeUnlock(env, o, b64, pre) {
   // 方案制（pre）最低 100（單項），金額夠不夠所選方案由 pre 判斷；12/25 前（創始會員）最低 200
-  const min = pre ? 100 : founderMin(env);
+  const min = pre || paidEarly(env, o) ? 100 : founderMin(env);
   const days = parseInt(env.PRO_MAX_DAYS || "14", 10) || 14;
   const keys = String(env.PRO_RECIPIENT || "portaly,o4444,ai宅運用,ai宅").toLowerCase().split(",").map((s) => s.trim()).filter(Boolean);
   const why = [];
@@ -895,11 +897,24 @@ export function shotDate(o, now = Date.now()) {
   if (t && t - now > 2 * 864e5) { const back = mk(y - 1); if (back) t = back; } // 跨年：12 月的截圖在 1 月才上傳
   return t;
 }
+/** 12/25～12/29 已經買月費的人（使用者 2026-12-30 決定：不論金額都改成永久；12/30 起要滿 300 元）。已開通的由 quota.js 一次改好，這裡處理還沒上傳截圖的 */
+const paidEarly = (env, o, now = Date.now()) => { const d = shotDate(o, now); return d >= planCut(env) && d < Date.parse("2026-12-30T00:00:00+08:00"); };
 export function planMode(env, o, now = Date.now()) {
   const cut = planCut(env); if (now < cut) return false;
   // 截圖上讀得到 12/25 前的付款日期＋金額達門檻（200）＝創始會員；未滿 200 一律走方案制（100＝單項）
   const d = shotDate(o, now);
-  return !(d && d < cut && (Number(o && o.amount) || 0) >= founderMin(env));
+  const amt = Number(o && o.amount) || 0;
+  if (d && d < cut && amt >= founderMin(env)) return false;
+  if (paidEarly(env, o, now) && amt >= 100) return false;
+  // 年底永久：付款日在 LIFE_END 前且滿 LIFE_MIN；截圖讀不到日期時，看上傳當下是不是還在期限內（還沒到 1/1，付款一定更早）
+  const end = Date.parse(env.LIFE_END || "2027-01-01T00:00:00+08:00") || 0;
+  return !(amt >= (parseInt(env.LIFE_MIN || "300", 10) || 300) && (d || now) < end);
+}
+/** 這筆贊助是永久資格：支持編號對應的帳號（含已併入 Google 的）一律改成永久。先買月費、同一張截圖再傳一次的人也會升級 */
+async function lifeSet(q, oid) {
+  const h = await memHash(oid), a = await q.gGet("id:" + h);
+  if (a && (await q.memberHas(a))) { await q.memberSetPro(a); return; }
+  await q.memberAdd(h, "shot"); await q.memberSetPro(h);
 }
 async function planUnlock(env, u, body, grant) {
   const q = peStub(env); if (!q) return { ok: false, why: ["開通服務暫時無法使用，請稍後再試"] };
