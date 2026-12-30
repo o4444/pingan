@@ -8832,9 +8832,10 @@ function archHtml(q, open) {
   <details style="margin-top:6px"><summary><b>通用得分要訣</b></summary><ol style="margin:6px 0;padding-left:22px"><li><b>破題</b>：一兩句定義或背景；有法源就寫「依○○法第○條」。</li><li><b>分點作答</b>：用「一、二、三、」，每點先寫<b>關鍵詞</b>，再補一句說明或實例（閱卷照要點給分，關鍵詞要明顯）。</li><li><b>圖表加分</b>：流程、程序、比較題畫簡單流程圖或表格。</li><li><b>計算題</b>：公式 → 代入 → 單位 → 答案，並寫一句結果判讀。</li><li><b>結論</b>：一句管理建議或總結（例如 PDCA、持續改善）。</li></ol></details>
   <small style="color:var(--mute)">題型為依題目文字自動判斷；字數為一般建議，不是考選部規定；寫完整要點比寫多字重要。</small></details>`;
 }
+const MODEL_V = { s1122a4: 2 }; // 參考答案改過的題：版號加 1，學員手機裡存的舊示範答案就不再使用
 async function modelShow(id) {
   const q = essayById(id), out = $('#mdlOut'), b = $('#mdlBtn'); if (!q || !out) return;
-  const k = 'pe_model:' + id; let t = ''; try { t = localStorage.getItem(k) || ''; } catch (e) {}
+  const k = 'pe_model:' + id + (MODEL_V[id] ? '.v' + MODEL_V[id] : ''); let t = ''; try { t = localStorage.getItem(k) || ''; } catch (e) {}
   if (!t) {
     const api = gradeApi(); if (!api) { out.textContent = '尚未設定 AI 服務。'; return; }
     if (!aiTake('高分示範答案')) return;
