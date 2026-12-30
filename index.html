@@ -2351,7 +2351,7 @@ const ks=Object.keys(SITES),job=k=>`<button class="job" data-s="${k}"><span clas
 MEME.reg();lpReg();const mmN=MEME.count(),mmT=MEME.total(),IS=ST.insp||{},ib=ST.quick?(IS.bestQ||0):(IS.best||0),rcT=Object.keys(RC).length,PU="https://portaly.cc/o4444/support";
 app.innerHTML=`<div class="lp"><header class="lphd"><img src="${LPIMG.logo}" width="250" height="78" alt="${bi("平安收工 工地工安實戰訓練中心","Clock Out Safe — site safety training centre")}"><h1 class="sr">${bi("平安收工，工地工安的一天","Clock Out Safe: A Day in Site Safety")}</h1></header>`+
 `<div class="lphero"><img src="${LPIMG.hero}" width="876" height="316" alt="${bi("每一次正確判斷，都是一次成功的避災！","Every right call is an accident avoided.")}"><button type="button" class="go" id="lpgo" aria-label="${bi("開始訓練：選擇模式","Start training: choose a mode")}"></button></div>`+
-`<nav class="lpx" aria-label="${bi("陪考小家教","Licence exam tutors")}"><p><b>🎓 ${bi("考證照？陪考小家教每天免費練","Licence exam? Practise free every day")}</b><a href="#pgCmap" id="lpxall" data-k="lpx-all">${bi("全部 18 種","All 18")} →</a></p><div><a href="oshb/" data-k="lpx-oshb"><i aria-hidden="true">📗</i>${bi("職安乙級","OSH Class B")}</a><a href="pe/" data-k="lpx-pe"><i aria-hidden="true">🎓</i>${bi("工安／職衛技師","PE")}</a><a href="ja/" data-k="lpx-ja"><i aria-hidden="true">🏅</i>${bi("甲安／甲衛","OSH Class A")}</a></div></nav>`+
+`<nav class="lpx" aria-label="${bi("陪考小家教","Licence exam tutors")}"><p><b>🎓 ${bi("考證照？陪考小家教每天免費練","Licence exam? Practise free every day")}</b><a href="#pgCmap" id="lpxall" data-k="lpx-all">${bi("全部 18 種","All 18")} →</a></p><div><a href="oshb/" data-k="lpx-oshb"><i aria-hidden="true">📗</i>${bi("職安乙級","OSH Class B")}</a><a href="pe/" data-k="lpx-pe"><i aria-hidden="true">🎓</i>${bi("工安／職衛技師","PE")}</a><a href="ja/" data-k="lpx-ja"><i aria-hidden="true">🏅</i>${bi("甲安／甲衛","OSH Class A")}</a></div>${LPDEAL()?`<a href="oshb/?src=home-life#unlock-all" data-k="lpx-deal" id="lpxdeal" style="display:block;margin-top:10px;padding:10px 12px;border-radius:10px;background:#14213d;color:#fff;font-weight:700;line-height:1.5;text-decoration:none">🎉 ${bi("感謝大家的支持！1/1 前 300 元，全部小家教永久解鎖","Thank you! NT$300 unlocks every tutor for good, until 31 Dec")} <span style="color:#ffc928">${bi("看怎麼開通","See how")} →</span></a>`:""}</nav>`+
 `<div class="lptile"><button type="button" class="lt" id="lpmm"><span class="li" aria-hidden="true">🎴</span><span class="ll">迷因卡收集</span><b>${mmN} / ${mmT}</b><span class="bar"><i style="width:${mmT?mmN/mmT*100:0}%"></i></span></button>`+
 `<div class="lt"><span class="li" aria-hidden="true">🔍</span><span class="ll">巡檢最佳</span><b>${ib||"—"}</b><span class="m">${ib?`<span>${ST.quick?"⚡ 體驗版":"訓練版"}</span>`:`<span>尚未挑戰</span>`}</span></div>`+
 `<div class="lt"><span class="li" aria-hidden="true">✅</span><span class="ll">完工場次</span><b>${sx.win}</b><span class="m"><span>🏆 金安獎</span> ${sx.gold}</span></div>`+
@@ -3300,6 +3300,8 @@ function labRedraw(){const d=$("#lab");if(!d||!LABT)return;d.innerHTML=labInner(
 const SHARE_URL="https://o4444.github.io/pingan/";
 const GN=["平安收工，工地工安的一天","Clock Out Safe: A Day in Site Safety"];
 const bi=(z,e)=>LANG=="en"?e:z;
+/* 年底永久方案（到 12/31 止，跟 plan.js 的 LIFE_END 一致）：還沒解鎖的人才顯示，1/1 起自動消失 */
+const LPDEAL=()=>{try{return Date.now()<Date.parse("2027-01-01T00:00:00+08:00")&&!localStorage.getItem("pe_pro")}catch(e){return false}};
 const TL=()=>(C.t=C.t||{s:0,n:0,a:0,g:0,r:[]});
 const SHF='system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';
 let SHST=null,SHDL=null;
