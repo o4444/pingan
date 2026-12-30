@@ -92,6 +92,13 @@ export class PeQuota extends DurableObject {
     // 裝置自動替換紀錄（JSON 時間陣列）：滿額時自動登出最久沒用的裝置，30 天內最多 MEMBER_SWAP 次
     try { this.sql.exec("ALTER TABLE member ADD COLUMN rs TEXT"); } catch { }
     try { this.sql.exec("ALTER TABLE member ADD COLUMN c INTEGER"); } catch { } // 開通時間（這版之後才記；更早的會員是 null）
+    // 使用者 2026-12-30 決定：這之前買月費的會員全部改成永久。只跑一次；改了哪些記在 meta，要還原時查得到
+    try {
+      if (!this.one("SELECT 1 AS x FROM meta WHERE k='life1230'")) {
+        const hs = this.planMembers().map((m) => m.h); this.planMembersSetPro();
+        this.sql.exec("INSERT INTO meta VALUES ('life1230', ?)", JSON.stringify({ at: Date.now(), n: hs.length, hs }));
+      }
+    } catch { /* 失敗不影響服務，下次啟動再試 */ }
   }
   one(q, ...a) { return this.sql.exec(q, ...a).toArray()[0]; }
 

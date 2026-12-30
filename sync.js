@@ -291,6 +291,23 @@ html.pg-pro .spon{display:block!important;text-align:center}html.pg-pro .spon>*{
     const a = document.getElementById('subntcgo'); if (a) a.onclick = () => { gc('notice-go', '改制預告點擊解鎖'); try { if (window.goatcounter) goatcounter.count({ path: 'sponsor' + location.pathname, title: '改制預告→贊助', event: true }); } catch (e) { } PS.unlockGo(); };
     gc(pro ? 'notice-pro' : 'notice-show', pro ? '改制預告（創始會員）' : '改制預告顯示');
   })();
+  // 🎉 年底永久（使用者 2026-12-30）：12/31 前 300 元全部永久。只給還沒解鎖的人看，每天可關閉一次；1/1 零點自動消失，換回許願池公告
+  function dealNotice() {
+    const P = window.PinganPlan; if (!P || !P.deal || !P.deal() || !document.body || ls.get('pe_pro') || ['spremind', 'subnotice', 'dealntc'].some((i) => document.getElementById(i))) return false;
+    const day = new Date(Date.now() + 288e5).toISOString().slice(0, 10); if (ls.get('sync_deal') === day) return false;
+    const b = document.createElement('div'); b.id = 'dealntc'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', '年底永久方案公告');
+    b.style.cssText = 'position:relative;z-index:9990;background:#14213d;color:#fff;font-size:15px;line-height:1.6;padding:10px 48px 10px 14px;border-bottom:3px solid #f2b705';
+    b.innerHTML = '🎉 <b>謝謝大家支持！沒趕上的，1/1 前 300 元就能<span style="color:#f2b705">永久解鎖</span>全部小家教</b>（付一次，不是月費）<br><span id="dealcd" role="timer" style="font-variant-numeric:tabular-nums">12/31 晚上 12 點前付款都算</span>　<a href="javascript:void 0" id="dealgo" style="color:#f2b705;font-weight:700;display:inline-block;padding:4px 0">看怎麼開通 →</a>';
+    const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', '關閉公告');
+    x.style.cssText = 'position:absolute;right:0;top:0;width:44px;height:44px;background:none;border:0;color:#fff;font-size:18px;cursor:pointer';
+    x.onclick = () => { ls.set('sync_deal', day); b.remove(); gc('deal-close', '年底永久公告關閉'); };
+    b.appendChild(x); document.body.insertBefore(b, document.body.firstChild);
+    const cd = document.getElementById('dealcd'), p2 = (n) => String(n).padStart(2, '0');
+    const tick = () => { const t = Math.floor((P.LIFE_END - Date.now()) / 1000); if (!b.isConnected) return clearInterval(iv); if (t <= 0) { clearInterval(iv); if (!P.deal()) { b.remove(); wishNotice(); } return; } cd.textContent = `⏰ 剩 ${Math.floor(t / 3600)} 小時 ${p2(Math.floor(t % 3600 / 60))} 分`; };
+    const iv = setInterval(tick, 5000); tick();
+    document.getElementById('dealgo').onclick = () => { gc('deal-go', '年底永久公告點擊'); PS.unlockGo(); };
+    gc('deal-show', '年底永久公告顯示'); return true;
+  }
   // 🎁 許願池公告（2026-12-24 使用者要求）：12/25 零點接在改制倒數後面出現，會員也看得到；按 ✕ 或點進去就不再出現。結束日改 STOP
   function wishNotice() {
     const now = Date.now(), AT = (window.PinganPlan && PinganPlan.AT) || Date.parse('2026-12-25T00:00:00+08:00'), STOP = Date.parse('2027-02-01T00:00:00+08:00');
@@ -314,7 +331,7 @@ html.pg-pro .spon{display:block!important;text-align:center}html.pg-pro .spon>*{
     if (!founder || ls.get('sync_mth')) return;
     const b = document.createElement('div'); b.id = 'mthnotice'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', '創始會員提醒');
     b.style.cssText = 'position:relative;z-index:9990;background:var(--hi2);color:#4a2c12;font-size:15px;line-height:1.6;padding:12px 14px;border-bottom:3px solid #b42318';
-    b.innerHTML = `<div style="max-width:760px;margin:0 auto">👑 <b>創始會員提醒（只提醒這一次）</b><br>贊助時如果選到<b>「每月定額贊助」</b>，Portaly 每個月都會自動扣款。請到信箱找 <b>Portaly 寄的信</b>，點信裡的<b>取消連結</b>。取消後創始會員資格不變，一樣永久不用月費。選「單筆贊助」的人不用處理。
+    b.innerHTML = `<div style="max-width:760px;margin:0 auto">👑 <b>永久會員提醒（只提醒這一次）</b><br>贊助時如果選到<b>「每月定額贊助」</b>，Portaly 每個月都會自動扣款。請到信箱找 <b>Portaly 寄的信</b>，點信裡的<b>取消連結</b>。取消後永久資格不變，一樣不用月費。選「單筆贊助」的人不用處理。
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" id="mthok" style="background:#14213d;color:#fff;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer">知道了</button></div></div>`;
     document.body.insertBefore(b, document.body.firstChild);
     ls.set('sync_mth', 'ok'); // 顯示過就算提醒過
@@ -323,7 +340,7 @@ html.pg-pro .spon{display:block!important;text-align:center}html.pg-pro .spon>*{
   })();
   // 從其他小家教跳到 oshb/#unlock-… 時，解鎖頁比這支程式先畫好，Google 登入卡會空著 → 載入後補上（2026-12-29）
   try { const c = document.getElementById('synccard'); if (c && !c.firstChild) c.outerHTML = PS.card(); } catch (e) { }
-  try { wishNotice(); } catch (e) { }
+  try { if (!dealNotice()) wishNotice(); } catch (e) { }
   // 已登入：開頁時拉一次雲端資料（每 10 分鐘最多一次），之後每 5 分鐘、離開頁面時上傳
   if (PS.on()) {
     const last = +ls.get('sync_pull') || 0;

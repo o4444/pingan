@@ -360,7 +360,7 @@ input::placeholder,textarea::placeholder{color:var(--mute)}</style>
 <!--SERIES-START-->
 <!--SERIES-END-->
 <div class="tutor" id="tutor"><div class="tbub" id="tbub"></div><img id="timg" alt="安安老師" title="點我收合／展開"></div>
-<script src="../plan.js?v=d6d703"></script>
+<script src="../plan.js?v=2f4aa5"></script>
 <script src="../tts.js?v=08b020"></script>
 <script>window.PGT = window.PGT || function (k, d) { return d == null ? "" : d; };</script>
 <script src="plus.js?v=d39adf"></script>
@@ -2761,9 +2761,9 @@ async function unlockShot(inp) {
     const r = await fetch(api + '/unlock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image, tok: localStorage.getItem('sync_tok') || '', plan: (document.getElementById('uplan') || {}).value || '' }), signal: AbortSignal.timeout ? AbortSignal.timeout(90000) : undefined });
     const j = await r.json().catch(() => ({}));
     if (j.ok && j.plan && window.PinganPlan) { PinganPlan.acct(j); uagSave('screenshot'); gcEv('unlock-plan', '方案開通成功'); syncAfterShot(j); m.innerHTML = PinganPlan.msg(j) + (window.PinganSync && PinganSync.afterUnlock ? PinganSync.afterUnlock(j) : '') + '<div class="row"><button class="btn pri" onclick="location.reload()">開始使用</button></div>'; return; }
-    if (j.ok) { localStorage.setItem('pe_pro', '1'); if (j.token) localStorage.setItem('pe_tok', j.token); if (j.code) localStorage.setItem('pe_code', j.code); uagSave('screenshot'); gcEv('unlock-shot', '截圖解鎖成功');
+    if (j.ok) { if (window.PinganPlan) PinganPlan.acct({ pro: true, token: j.token }); localStorage.setItem('pe_pro', '1'); if (j.token) localStorage.setItem('pe_tok', j.token); if (j.code) localStorage.setItem('pe_code', j.code); uagSave('screenshot'); gcEv('unlock-shot', '截圖解鎖成功');
       const sx = syncAfterShot(j); // 自動用贊助編號登入同步（副作用）；畫面改由 afterUnlock 先引導綁 Google
-      m.innerHTML = '<span style="color:var(--ok)">✅ 確認贊助，解鎖成功！感謝支持。</span>' + (window.PinganSync && PinganSync.afterUnlock ? PinganSync.afterUnlock(j) : (j.code ? `<br>你的<b>跨裝置解鎖碼</b>：<b style="font-family:monospace;font-size:18px">${String(j.code).replace(/[<>&]/g, '')}</b>` : '') + sx) + '<div class="row"><button class="btn pri" onclick="go(\'home\')">回首頁開始練習</button></div>'; return; }
+      m.innerHTML = '<span style="color:var(--ok)">✅ 確認贊助，全部小家教永久解鎖！感謝支持。</span>' + (window.PinganSync && PinganSync.afterUnlock ? PinganSync.afterUnlock(j) : (j.code ? `<br>你的<b>跨裝置解鎖碼</b>：<b style="font-family:monospace;font-size:18px">${String(j.code).replace(/[<>&]/g, '')}</b>` : '') + sx) + '<div class="row"><button class="btn pri" onclick="go(\'home\')">回首頁開始練習</button></div>'; return; }
     if (j.member) { const si = document.getElementById('ucode'); if (si) { si.value = j.member; ujumpTo('ucode'); } }
     if (j.why) m.innerHTML = `<span style="color:var(--ng)">沒有通過：${j.why.map(x => String(x).replace(/[<>&]/g, '')).join('；')}。</span><br>請改用 Portaly 寄到 Email 的<b>感謝信</b>截圖再試（付款後的「謝謝你，工安夥伴！」頁面沒有金額和編號，無法驗證）；若確定已贊助，請私訊作者附上截圖，作者會給你解鎖碼。`;
     else m.textContent = r.status === 429 ? '太頻繁了，請稍等一分鐘再試。' : '解鎖服務暫時無法使用（' + (j.detail || j.error || r.status) + '），請稍後再試或私訊作者取得解鎖碼。';
@@ -2799,6 +2799,7 @@ async function unlockTry() {
       ok = !!j.ok; if (j.token) try { localStorage.setItem('pe_tok', j.token); } catch (e) { }
     }
     if (!ok) { m.innerHTML = '<span style="color:var(--ng)">解鎖碼不正確，請確認後再試（請確認是 PE 開頭、含 3 組或 2 組英數字的碼；0 和 O、1 和 I 容易看錯）。</span>'; return; }
+    if (window.PinganPlan) PinganPlan.acct({ pro: true });
     try { localStorage.setItem('pe_code', ($('#ucode').value || '').trim().toUpperCase()); } catch (e) { }
     localStorage.setItem('pe_pro', '1'); uagSave('code'); gcEv('unlock-code', '解鎖碼解鎖成功');
     m.innerHTML = '<span style="color:var(--ok)">✅ 解鎖成功！</span>';
@@ -3803,10 +3804,10 @@ if (/^#unlock/.test(location.hash)) { const uh = location.hash.split('-'); gcEv(
 </script>
 <script src="../fb.js?v=795f4e" defer></script>
 <script src="../track.js?v=b69b28" defer></script>
-<script src="../cmap.js?v=c65317" defer></script>
+<script src="../cmap.js?v=bd40b3" defer></script>
 <script src="../cxg.js?v=a58e4d" defer></script>
 <script src="../fml.js?v=74e3ac" defer></script>
-<script src="../sync.js?v=dee4a8" defer></script>
+<script src="../sync.js?v=50d453" defer></script>
 <script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });</script>
 </body>
 </html>
