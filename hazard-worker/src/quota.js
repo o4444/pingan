@@ -47,14 +47,14 @@ export function planParse(s) { let o = {}; try { o = JSON.parse(s || "{}") || {}
 export function planLive(p, now = Date.now()) { return Math.max(0, ...Object.values(p || {}).filter((t) => t > now)); }
 /**
  * 依付款金額與學員選的方案決定開通內容：
- * 2027-01-02 起（使用者 2027-01-01 決定）：單項 200＝1 個月、300＝考試季 90 天；全包 500＝1 個月、749＝3 個月、2,990＝1 年（都多給 5 天寬限，避免扣款日差幾天就斷）
- * old＝付款日在調價前：照舊價，全包 300＝1 個月；單項 100＝1 個月、200＝2 個月、249＝3 個月。舊價沒有「單項 300」，所以選單項付 300 一律當考試季
+ * 2027-01-02 起（使用者 2027-01-01 決定）：單項 200＝1 個月、300＝考試季 90 天；全包只有 500＝1 個月（3 個月、1 年方案同日取消；一次付多個月的金額就照月數開，例：1,000＝2 個月）。都多給 5 天寬限，避免扣款日差幾天就斷
+ * old＝付款日在調價前：照舊價，全包 300＝1 個月、749＝3 個月、2,990＝1 年；單項 100＝1 個月、200＝2 個月、249＝3 個月。舊價沒有「單項 300」，所以選單項付 300 一律當考試季
  */
 export function planGrant(amount, plan, old = false) {
   const a = Number(amount) || 0, one = PLAN_KEYS.includes(plan) && plan !== "all" ? plan : "";
-  if (a >= 2990) return { key: "all", days: 370 };
-  if (a >= 749) return { key: "all", days: 95 };
-  if (a >= 500) return { key: "all", days: 35 };
+  if (old && a >= 2990) return { key: "all", days: 370 };
+  if (old && a >= 749) return { key: "all", days: 95 };
+  if (a >= 500) return { key: "all", days: old ? 35 : Math.min(12, Math.floor(a / 500)) * 30 + 5 };
   if (a >= 300 && one) return { key: one, days: 95 };
   if (old) {
     if (a >= 300) return { key: "all", days: 35 };
