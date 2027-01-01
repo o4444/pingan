@@ -508,9 +508,9 @@ async function handle(req, env) {
     }
     // 記錄全站用量（/usage 頁），失敗不影響批改
     const note = async (keys) => { try { const s = peStub(env); if (s) await s.note(keys); } catch { /* 忽略 */ } };
-    const run = async (...a) => {
+    const run = async (env, stage, p, valid) => {
       try {
-        const r = await runAuto(...a);
+        const r = await runAuto(env, stage, p, valid, route);
         await note(["all", pro ? "pro" : "free", "r:" + route, "e:" + r.engine, ...errKeys(r.errs)]);
         return r;
       } catch (e) { await note(["fail", ...errKeys(e && e.errs)]); throw e; }
@@ -650,28 +650,28 @@ function autoChain(env, stage) {
   if (env.GEMINI_API_KEY) {
     const main = env.GEMINI_MODEL || DEFAULT_MODEL.gemini;
     const lite = env.GEMINI_LITE_MODEL || DEFAULT_MODEL.geminiLite;
-    if (stage !== "zoom") c.push({ name: main, run: (p) => callGemini(env, main, p) });
-    if (lite !== "off" && lite !== main) c.push({ name: lite, run: (p) => callGemini(env, lite, p) });
-    if (stage === "zoom" && lite === "off") c.push({ name: main, run: (p) => callGemini(env, main, p) });
+    if (stage !== "zoom") c.push({ name: main, run: (p, g) => callGemini(env, main, p, true, g) });
+    if (lite !== "off" && lite !== main) c.push({ name: lite, run: (p, g) => callGemini(env, lite, p, true, g) });
+    if (stage === "zoom" && lite === "off") c.push({ name: main, run: (p, g) => callGemini(env, main, p, true, g) });
   }
   const list = (v, d) => (v === "off" ? [] : String(v || d).split(",").map((x) => x.trim()).filter(Boolean));
   // Gemma 4：同一把 Gemini 金鑰，免費額度大（Gemma 不支援 JSON 模式，靠提示詞要求 JSON）
   if (env.GEMINI_API_KEY && stage !== "zoom") for (const m of list(env.GEMMA_MODELS, DEFAULT_MODEL.gemmas))
-    c.push({ name: m, run: (p) => callGemini(env, m, p, false) });
+    c.push({ name: m, run: (p, g) => callGemini(env, m, p, false, g) });
   // 免費備援（只處理文字；讀照片、危害辨識看圖時會跳過）
   if (env.MISTRAL_API_KEY && stage !== "zoom") for (const m of list(env.MISTRAL_MODELS, DEFAULT_MODEL.mistrals))
-    c.push({ name: m, textOnly: true, run: (p) => callOAI("https://api.mistral.ai/v1/chat/completions", env.MISTRAL_API_KEY, m, p) });
+    c.push({ name: m, textOnly: true, run: (p, g) => callOAI("https://api.mistral.ai/v1/chat/completions", env.MISTRAL_API_KEY, m, p, {}, g) });
   if (env.GROQ_API_KEY && stage !== "zoom") for (const m of list(env.GROQ_MODELS, DEFAULT_MODEL.groqs))
-    c.push({ name: m, textOnly: true, run: (p) => callOAI("https://api.groq.com/openai/v1/chat/completions", env.GROQ_API_KEY, m, p, { max_completion_tokens: 4000, ...(/gpt-oss/.test(m) ? { reasoning_effort: "low" } : { reasoning_format: "hidden" }) }) });
+    c.push({ name: m, textOnly: true, run: (p, g) => callOAI("https://api.groq.com/openai/v1/chat/completions", env.GROQ_API_KEY, m, p, { max_completion_tokens: 4000, ...(/gpt-oss/.test(m) ? { reasoning_effort: "low" } : { reasoning_format: "hidden" }) }, g) });
   if (env.AI) c.push({ name: "workers-ai", run: (p) => callCF(env, p) });
   return c;
 }
 
 /** OpenAI 相容介面（Mistral、Groq），只送文字，要求回 JSON */
-async function callOAI(endpoint, key, model, p, extra = {}) {
+async function callOAI(endpoint, key, model, p, extra = {}, signal = AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)) {
   const r = await fetch(endpoint, {
     method: "POST",
-    signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+    signal,
     headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
     body: JSON.stringify({ model, temperature: p.temp ?? 0.2, response_format: { type: "json_object" }, messages: [{ role: "user", content: p.prompt }], ...extra }),
   });
@@ -681,36 +681,58 @@ async function callOAI(endpoint, key, model, p, extra = {}) {
   return String(t).replace(/<think>[\s\S]*?<\/think>/g, "").trim();
 }
 
-async function runAuto(env, stage, p, valid) {
-  valid = valid || ((t) => /"hazards"/.test(t));
-  const errs = [];
-  for (const step of autoChain(env, stage)) {
-    const q = step.textOnly && (p.b64 || p.dataUrl) ? p.textAlt : p; // 只處理文字的服務：有文字版就改送文字版（附原圖的批改），沒有就跳過（讀照片）
-    if (!q) continue;
-    try {
-      const text = await step.run(q);
-      if (!valid(text)) {
-        const e = new Error("no json");
-        e.status = 502;
-        e.detail = "reply is not the expected JSON";
-        throw e;
-      }
-      return { text, engine: step.name, errs };
-    } catch (e) {
-      errs.push({ name: step.name, status: (e && e.status) || 0, detail: String((e && (e.detail || e.message)) || "").replace(/\s+/g, " ").slice(0, 90) });
-    }
-  }
-  const e = new Error("all engines failed");
-  e.status = errs.length && errs.every((x) => x.status === 429) ? 429 : 502;
-  e.detail = errs.length ? errs.map((x) => x.name + " " + x.status + " " + x.detail).join(" | ") : "no engine configured";
-  e.errs = errs;
-  throw e;
+/* 等待規則（2027-01-01 學員回報：看解析寫 15 秒，實際等到 5 分鐘）
+ * 原本一家一家排隊，每家最多等 60 秒才換下一家，前面幾家塞車就會等好幾分鐘。
+ * 現在：hedge 毫秒沒回應就同時問下一家（最多 4 家一起），誰先給出合格的答案就用誰，其他的取消；per＝單一家上限；total＝整體上限（要小於網頁的等待上限） */
+const WAIT = { explain: [6e3, 25e3, 45e3], fill: [6e3, 25e3, 45e3], model: [15e3, 45e3, 75e3], grade: [30e3, 60e3, 110e3], ocr: [12e3, 35e3, 42e3], unlock: [12e3, 35e3, 80e3], other: [25e3, 60e3, 110e3] };
+const MAX_LIVE = 4, SLOW_MS = 180e3;
+const SLOW = new Map(); // 逾時或被後面的超過的引擎：3 分鐘內排到最後面（同一個 Worker 執行個體的記憶體，不寫資料庫）
+/** 依序試各引擎，回傳第一個合格的結果。steps：[{ name, run(signal) }] */
+export function raceChain(steps, valid, [hedge, per, total], slow = SLOW) {
+  const now = Date.now(), order = [...steps.filter((x) => !(slow.get(x.name) > now)), ...steps.filter((x) => slow.get(x.name) > now)];
+  return new Promise((ok, no) => {
+    const errs = [], live = new Set(); let i = 0, done = false, timer = null, end = null;
+    const finish = (f, v) => { if (done) return; done = true; clearTimeout(timer); clearTimeout(end); for (const x of live) x.c.abort(); f(v); };
+    const fail = () => {
+      const e = new Error("all engines failed");
+      e.status = errs.length && errs.every((x) => x.status === 429) ? 429 : 502;
+      e.detail = errs.length ? errs.map((x) => x.name + " " + x.status + " " + x.detail).join(" | ") : "no engine configured";
+      e.errs = errs; return e;
+    };
+    const next = () => {
+      if (done) return; clearTimeout(timer);
+      if (i >= order.length) { if (!live.size) finish(no, fail()); return; }
+      if (live.size >= MAX_LIVE) { timer = setTimeout(next, hedge); return; }
+      const step = order[i++], x = { name: step.name, c: new AbortController(), t: Date.now() }, to = setTimeout(() => x.c.abort(), per); live.add(x);
+      const cut = new Promise((_, r) => x.c.signal.addEventListener("abort", () => r(new Error("timeout"))));
+      let job; try { job = Promise.resolve(step.run(x.c.signal)); } catch (e) { job = Promise.reject(e); }
+      job.catch(() => { }); // 被取消後才回來的錯誤不用管
+      Promise.race([job, cut]).then((text) => {
+        if (!valid(text)) { const e = new Error("no json"); e.status = 502; e.detail = "reply is not the expected JSON"; throw e; }
+        if (done) return;
+        slow.delete(x.name); live.delete(x); for (const y of live) if (y.t < x.t) { slow.set(y.name, Date.now() + SLOW_MS); errs.push({ name: y.name, status: 0, detail: "slow" }); }
+        finish(ok, { text, engine: x.name, errs });
+      }).catch((e) => {
+        if (done) return; live.delete(x);
+        if (x.c.signal.aborted) slow.set(x.name, Date.now() + SLOW_MS);
+        errs.push({ name: x.name, status: (e && e.status) || 0, detail: String((e && (e.detail || e.message)) || "").replace(/\s+/g, " ").slice(0, 90) }); next();
+      }).finally(() => clearTimeout(to));
+      timer = setTimeout(next, hedge);
+    };
+    end = setTimeout(() => { for (const x of live) { slow.set(x.name, Date.now() + SLOW_MS); errs.push({ name: x.name, status: 0, detail: "timeout" }); } finish(no, fail()); }, total);
+    next();
+  });
+}
+async function runAuto(env, stage, p, valid, route) {
+  // 只處理文字的服務：有文字版就改送文字版（附原圖的批改），沒有就跳過（讀照片）
+  const steps = autoChain(env, stage).map((s) => ({ s, q: s.textOnly && (p.b64 || p.dataUrl) ? p.textAlt : p })).filter((x) => x.q).map(({ s, q }) => ({ name: s.name, run: (signal) => s.run(q, signal) }));
+  return raceChain(steps, valid || ((t) => /"hazards"/.test(t)), WAIT[route] || WAIT.other);
 }
 
-async function callGemini(env, model, p, json = true) {
+async function callGemini(env, model, p, json = true, signal = AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)) {
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
     method: "POST",
-    signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+    signal,
     headers: { "x-goog-api-key": env.GEMINI_API_KEY, "Content-Type": "application/json" },
     body: JSON.stringify({
       contents: [{ role: "user", parts: p.b64 ? [{ text: p.prompt }, { inline_data: { mime_type: p.mime, data: p.b64 } }] : [{ text: p.prompt }] }],
@@ -1004,11 +1026,11 @@ async function explainRoute(env, req, b, available) {
   const x = await bankQ(qid).catch(() => null); if (!x) { await back(); return { ok: false, why: "找不到這一題" }; }
   if (!available.includes("auto")) { await back(); return { ok: false, why: "AI 服務暫時無法使用" }; }
   try {
-    const r = await runAuto(env, "main", { prompt: explPrompt(x), temp: 0.2 }, (t) => { const j = parseJSON(t); return !!j && typeof j.exp === "string" && j.exp.length > 40; });
+    const r = await runAuto(env, "main", { prompt: explPrompt(x), temp: 0.2 }, (t) => { const j = parseJSON(t); return !!j && typeof j.exp === "string" && j.exp.length > 40; }, "explain");
     const exp = String(parseJSON(r.text).exp).replace(/\r/g, "").slice(0, 1200);
     await q.explPut(qid, exp); try { await q.note(["all", pro ? "pro" : "free", "r:explain", "e:" + r.engine]); } catch { }
     return { ok: true, exp, left };
-  } catch (e) { await back(); return { ok: false, why: "AI 解析暫時失敗，請稍後再試" }; }
+  } catch (e) { await back(); return { ok: false, busy: true, why: "AI 現在太忙，這次沒有產生解析（不算次數）" }; }
 }
 /* ── 申報小幫手：師傅用講的，AI 拆進欄位，並回報還缺什麼 ──
    只做「把話分到欄位」這件事，不替使用者編內容。聽不確定的一律丟進 missing，
@@ -1056,7 +1078,7 @@ async function fillRoute(env, req, b, available) {
   if (!available.includes("auto")) { await back(); return { ok: false, why: "AI 服務暫時無法使用，請用一格一格講的方式" }; }
   try {
     const r = await runAuto(env, "main", { prompt: fillPrompt(said, b.have || {}), temp: 0 },
-      (t) => { const j = parseJSON(t); return !!j && typeof j === "object" && (j.fill || j.missing); });
+      (t) => { const j = parseJSON(t); return !!j && typeof j === "object" && (j.fill || j.missing); }, "fill");
     const j = parseJSON(r.text) || {};
     const fill = {};
     FILL_KEYS.forEach(k => { const v = j.fill && j.fill[k]; if (typeof v === "string" && v.trim()) fill[k] = v.trim().slice(0, 120); });

@@ -5547,13 +5547,15 @@ async function modelShow(id) {
   if (!t) {
     const api = gradeApi(); if (!api) { out.textContent = '尚未設定 AI 服務。'; return; }
     if (!aiTake('高分示範答案')) return;
-    b.disabled = true; out.textContent = '⏳ AI 撰寫示範答案中，約 20～40 秒…';
+    b.disabled = true; const t0 = Date.now(); out.innerHTML = '<span role="status">⏳ AI 撰寫示範答案中…<b id="mdlt">0</b> 秒<br><small>通常 20～40 秒，人多時最多等 75 秒</small></span>';
+    const iv = setInterval(() => { const e = $('#mdlt'); if (e) e.textContent = Math.round((Date.now() - t0) / 1000); else clearInterval(iv); }, 1000);
     try {
-      const r = await fetch(api + '/model', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: aiBody({ q: { title: q.title, score: q.score, points: ptPts(q), ref: q.ref.replace(/<br>/g, '\n').replace(/<[^>]+>/g, ''), ...lawForAI(q) } }) });
+      const r = await fetch(api + '/model', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout ? AbortSignal.timeout(90000) : undefined, body: aiBody({ q: { title: q.title, score: q.score, points: ptPts(q), ref: q.ref.replace(/<br>/g, '\n').replace(/<[^>]+>/g, ''), ...lawForAI(q) } }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.text) throw aiErr(r, j, '示範答案產生失敗');
       aiUse(); t = j.text; try { localStorage.setItem(k, t); } catch (e) {}
     } catch (e) { out.innerHTML = `<p class="enote" role="alert">示範答案這次沒有產生。${aiMsg(e)}</p>`; b.disabled = false; b.textContent = '🔁 重試：看高分示範答案'; return; }
+    finally { clearInterval(iv); }
   }
   b.style.display = 'none'; gcEv('model-answer', '高分示範答案');
   out.innerHTML = `<div class="card30"><h4>✨ 高分示範答案（${t.length} 字）</h4><div style="white-space:pre-wrap;font-size:15px;line-height:1.8">${esc(t)}</div><p class="refnote" style="margin-top:8px">⚠️ 由 AI 依本題評分要點與參考答案改寫成考場格式，供學習答題結構；非官方答案，法規條次與數值請以全國法規資料庫為準。</p></div>`;
