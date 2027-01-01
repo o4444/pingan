@@ -117,6 +117,10 @@
     '#pgCmap .cm-t{margin-top:4px}#pgCmap .cm-t summary{min-height:44px;font-size:16px}#pgCmap .cm-t div{flex-direction:column;gap:4px}#pgCmap .cm-t a{width:100%;min-height:44px;padding:4px 5px;font-size:16px}' +
     '#pgCmap .cm-note{font-size:15.5px;margin-top:12px}#pgCmap .cm-legend{font-size:15.5px}#pgCmap .cm-legend{display:block}' +
     '#pgCmap .cm-l{display:none}#pgCmap .cm-s{display:inline}#pgCmap .cm-h .cm-p{display:none}}' +
+    '#pgCmap .cm-fold{display:none}' +
+    '@media(max-width:700px){#pgCmap .cm-fold{display:flex;width:100%;align-items:center;gap:10px;text-align:left;font:inherit;color:inherit;background:none;border:0;padding:4px 2px;min-height:48px;cursor:pointer}#pgCmap .cm-fold b{display:block;font-size:18px}#pgCmap .cm-fold small{display:block;font-size:14px;color:var(--mute,#5a6378)}#pgCmap .cm-fold i{margin-left:auto;font-style:normal;font-size:18px}' +
+    '#pgCmap>h2{display:none}#pgCmap:not(.open)>:not(.cm-fold){display:none}#pgCmap.open .cm-fold i{transform:rotate(180deg)}' +
+    '.pfb-qr{display:none!important}}' + // 手機上不用掃自己螢幕的 QR Code，留按鈕就好
     'body.exam #pgCmap{display:none!important}@media print{#pgCmap{display:none!important}}';
 
   function build() {
@@ -126,7 +130,8 @@
     // DOM 順序（讀屏、鍵盤）：主線 → 已上線 → 即將推出；畫面位置由 grid 決定
     var soon = function (n) { return n.s === '即將推出'; }, ext = function (n) { return !!n.ext; };
     var order = [NODES[1]].concat(NODES.filter(function (n) { return !n.main && !soon(n) && !ext(n); }), NODES.filter(soon), NODES.filter(ext));
-    s.innerHTML = '<h2>🗺️ 職安衛職涯地圖</h2><p class="cm-sub">' + nm('從職安乙級一路往上考，也能往監測、環保、淨零、營造、品管、消防、稽核擴張。點方框就能開始練，綠色是對應的工具。', '點方框就能開始練，點「🧰 工具」看對應工具') + '</p>' +
+    // 手機先收成一行（首頁太長），點開才展開；開過就記住
+    s.innerHTML = '<button type="button" class="cm-fold" aria-expanded="false"><span>🗺️</span><span><b>職安衛職涯地圖</b><small>' + '下一張考什麼？點開看全部小家教' + '</small></span><i aria-hidden="true">▾</i></button><h2>🗺️ 職安衛職涯地圖</h2><p class="cm-sub">' + nm('從職安乙級一路往上考，也能往監測、環保、淨零、營造、品管、消防、稽核擴張。點方框就能開始練，綠色是對應的工具。', '點方框就能開始練，點「🧰 工具」看對應工具') + '</p>' +
       '<p class="cm-legend"><i style="background:#e8590c"></i>你在這裡<i style="border:1px solid var(--line);background:var(--card)"></i>可以練</p>' +
       '<div class="cm-wrap"><svg aria-hidden="true"></svg><div class="cm-g"><div class="cm-core"><b>' + nm('🦺 職安衛職涯', '🦺 職涯') + '</b><small>' + nm('你的下一張證照', '下一張證照') + '</small></div>' +
       order.map(node).join('') + '</div></div>' +
@@ -138,6 +143,9 @@
       var gc = window.goatcounter, p = 'cmap-' + a.getAttribute('data-k');
       if (gc && gc.count) { try { gc.count({ path: p, title: '職涯地圖點擊', event: true }); } catch (x) { } }
     });
+    var t = s.querySelector('.cm-fold'), fold = function (on) { s.classList.toggle('open', on); t.setAttribute('aria-expanded', on); try { on ? localStorage.setItem('pk_cmap', '1') : localStorage.removeItem('pk_cmap'); } catch (x) { } if (on) draw(s); };
+    t.onclick = function () { var on = !s.classList.contains('open'); fold(on); var gc = window.goatcounter; if (on && gc && gc.count) { try { gc.count({ path: 'cmap-open', title: '展開職涯地圖', event: true }); } catch (x) { } } };
+    try { if (localStorage.getItem('pk_cmap') || location.hash === '#pgCmap') fold(true); } catch (x) { }
     draw(s);
     if (window.ResizeObserver) new ResizeObserver(function () { draw(s); }).observe(s.querySelector('.cm-g'));
     else window.addEventListener('resize', function () { draw(s); });
