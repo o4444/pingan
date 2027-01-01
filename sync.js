@@ -293,27 +293,29 @@ html.pg-pro .spon{display:block!important;text-align:center}html.pg-pro .spon>*{
   })();
   // 🎉 感謝公告（使用者 2026-12-30）：年底永久＋近期新增與修正。
   // 還沒解鎖的人：12/31 前看到 300 元永久＋倒數，每天可關閉一次；會員與 1/1 之後的人：只看感謝與近期更新，按 ✕ 就不再出現，NEWS_END 起停止
-  const NEWS_ID = '1230', NEWS_END = Date.parse('2027-01-11T00:00:00+08:00');
+  const NEWS_ID = '1230', PRICE_ID = '0101', NEWS_END = Date.parse('2027-01-11T00:00:00+08:00');
   const NEWS = {
     add: [['📐 公式總整理：遮住自己背，不熟的收起來', '../oshb/#fml'], ['🧮 計算題一步步帶你按計算機'], ['📝 甲安甲衛、技師紙筆練習：寫在紙上，直接看答案', '../ja/'], ['🤖 AI 應用規劃師官方試題', '../aiap/'], ['🌱 淨零碳規劃管理師官方試題', '../netzero/'], ['👂 甲安甲衛、技師行車模式可以只聽不答'], ['🌓 深色模式，晚上看不刺眼'], ['🔁 模擬考、行車模式接著上次練']],
     fix: ['Google 登入換裝置，不再常被鎖', '甲級、技師免費題數用完，也看得到解析', '行車模式暫停、跳過都正常了', '甲安甲衛睡前故事打得開了'],
   };
   function dealNotice() {
     const P = window.PinganPlan, now = Date.now(); if (!P || !P.deal || !P.on() || !document.body) return false;
-    const deal = P.deal() && !ls.get('pe_pro'), id = deal ? 'dealntc' : 'newsntc';
+    const mem = !!ls.get('pe_pro'), deal = P.deal() && !mem, nid = mem ? NEWS_ID : PRICE_ID, id = deal ? 'dealntc' : 'newsntc';
     if (['spremind', 'subnotice', 'mthnotice', 'dealntc', 'newsntc'].some((i) => document.getElementById(i))) return false;
-    const day = new Date(now + 288e5).toISOString().slice(0, 10); if (deal ? ls.get('sync_deal') === day : ls.get('sync_news') === NEWS_ID || now >= NEWS_END) return false;
+    const day = new Date(now + 288e5).toISOString().slice(0, 10); if (deal ? ls.get('sync_deal') === day : ls.get('sync_news') === nid || now >= NEWS_END) return false;
     const b = document.createElement('div'); b.id = id; b.setAttribute('role', 'region'); b.setAttribute('aria-label', deal ? '年底永久方案公告' : '近期更新公告');
     b.style.cssText = 'position:relative;z-index:9990;background:#14213d;color:#fff;font-size:15px;line-height:1.6;padding:10px 48px 6px 14px;border-bottom:3px solid #f2b705';
     const Y = 'color:#f2b705;font-weight:700', month = '12/29 以前買月費的，也改成永久，不用再付。';
     const top = deal ? `🎉 <b>感謝大家的支持！沒趕上的，1/1 前 300 元就能<span style="color:#f2b705">永久解鎖</span>全部小家教</b>（付一次，不是月費）。${month}<br><span id="dealcd" role="timer" style="font-variant-numeric:tabular-nums">12/31 晚上 12 點前付款都算</span>　<a href="javascript:void 0" id="dealgo" style="${Y};display:inline-block;padding:4px 0">看怎麼開通 →</a>`
-      : `🎉 <b>感謝大家的支持！</b>${ls.get('pe_pro') ? month : ''}最近新增了功能，也修好大家回報的問題。`;
+      : mem ? `🎉 <b>感謝大家的支持！</b>${month}最近新增了功能，也修好大家回報的問題。`
+      : `🎯 <b>新方案：<span style="color:#f2b705">單項考試季 ${P.PR.s} 元／90 天</span></b>，只考一科最划算。單項 ${P.PR.m} 元／月、全包 ${P.PR.am} 元／月，每天一樣有免費的可以練。<br><a href="javascript:void 0" id="pricego" style="${Y};display:inline-block;padding:4px 0">看方案 →</a>`; // 2027-01-01 調價
     const li = 'margin:5px 0;padding-left:1.5em;text-indent:-1.5em';
     b.innerHTML = `${top}<details id="newsmore"><summary style="${Y};cursor:pointer;padding:9px 0">📋 近期新增與修正</summary><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 28px;padding-bottom:10px"><div><b>新增</b>${NEWS.add.map(([t, u]) => `<div style="${li}">${u ? `<a href="${u}" style="color:#fff;text-decoration:underline;text-underline-offset:3px">${t}</a>` : t}</div>`).join('')}</div><div><b>大家回報，修好了</b>${NEWS.fix.map((t) => `<div style="${li}">✅ ${t}</div>`).join('')}</div></div></details>`;
     const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', '關閉公告');
     x.style.cssText = 'position:absolute;right:0;top:0;width:44px;height:44px;background:none;border:0;color:#fff;font-size:18px;cursor:pointer';
-    x.onclick = () => { if (deal) ls.set('sync_deal', day); else ls.set('sync_news', NEWS_ID); b.remove(); gc(deal ? 'deal-close' : 'news-close', deal ? '年底永久公告關閉' : '近期更新公告關閉'); };
+    x.onclick = () => { if (deal) ls.set('sync_deal', day); else ls.set('sync_news', nid); b.remove(); gc(deal ? 'deal-close' : 'news-close', deal ? '年底永久公告關閉' : '近期更新公告關閉'); };
     b.appendChild(x); document.body.insertBefore(b, document.body.firstChild);
+    { const a = document.getElementById('pricego'); if (a) a.onclick = () => { gc('price-go', '考試季方案公告點擊'); PS.unlockGo(); }; }
     let seen = 0; document.getElementById('newsmore').ontoggle = (e) => { if (e.target.open && !seen++) gc('news-open', '看近期新增與修正'); };
     if (deal) {
       const cd = document.getElementById('dealcd'), p2 = (n) => String(n).padStart(2, '0');

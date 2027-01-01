@@ -18,7 +18,7 @@
 .pk-box a:focus-visible,.pk-d a:focus-visible,.pk-d button:focus-visible{outline:3px solid #f08c00;outline-offset:2px}@media print{.pk-box,.pk-ban,.pk-line,.pk-d{display:none!important}}`;
   document.head.appendChild(css);
   const deal = P && P.deal && P.deal(); // 年底永久：12/31 前 300 元
-  const go = (t) => `<a class="pk-go" href="${U}" data-pk="go">🔓 ${t || (deal ? '300 元永久解鎖（到 12/31 止）' : '開通全包（300 元／月）')}</a>`;
+  const go = (t) => `<a class="pk-go" href="${U}" data-pk="go">🔓 ${t || (deal ? '300 元永久解鎖（到 12/31 止）' : `開通全包（${(P && P.PR && P.PR.am) || 500} 元／月）`)}</a>`;
   const more = (deal ? '付一次，全部小家教和實作包永久解鎖。' : '3 個月、1 年另有優惠。') + '12/25 前贊助的創始會員自動解鎖。已經開通過？也是到開通頁，把方案帶到這台裝置。';
   const box = (t, b, f) => `<div class="pk-box"><h3>🔒 ${t}</h3>${b ? `<p>${b}</p>` : ''}${f ? `<p>${f}</p>` : ''}<p>${go()}</p><small>${more}</small></div>`;
   const line = (t) => `<div class="pk-line">🔒 ${t}　<a href="${U}" data-pk="go">開通全包 ›</a></div>`;
