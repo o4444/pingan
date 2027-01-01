@@ -236,6 +236,7 @@ export class PeQuota extends DurableObject {
   /** 會員（贊助編號／解鎖碼的雜湊）：跨裝置同步解鎖與學習資料；最多 MEMBER_DEVS 台裝置 */
   /** 官方題庫 AI 解析：快取（同一題全站共用）＋免費每台裝置每天 n 題 */
   explGet(qid) { return (this.one("SELECT text FROM expl WHERE qid=?", qid) || {}).text || null; }
+  explRows(after, n) { return this.sql.exec("SELECT qid, text FROM expl WHERE qid>? ORDER BY qid LIMIT ?", after, n).toArray(); }
   explPut(qid, text) { this.sql.exec("INSERT INTO expl VALUES (?, ?, ?) ON CONFLICT(qid) DO UPDATE SET text=excluded.text, t=excluded.t", qid, text, Date.now()); return true; }
   explTake(dev, ip, n, ipN) {
     const day = today(), c = (d, id) => (this.one("SELECT n FROM batch WHERE day=? AND dev=? AND id=?", day, d, id) || {}).n || 0;
