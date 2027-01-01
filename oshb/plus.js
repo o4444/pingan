@@ -765,7 +765,7 @@ function plusRoute() {
 /* ===================== 題庫首頁加的按鈕、離開確認 ===================== */
 function bankPlus(all, st) {
   const nu = all.filter(q => !st[q.id]).length, nf = Object.keys(plFav()).length, nn = Object.keys(plNotes()).length;
-  return `<div class="row"><button class="btn" onclick="bkStart('unseen','seq')" ${nu ? '' : 'disabled'}>🌱 只練沒做過的（${nu}）<br><small>每次隨機 20 題</small></button><button class="btn" onclick="bkStart('fav','seq')" ${nf ? '' : 'disabled'}>⭐ 我的收藏（${nf}）</button><button class="btn" onclick="bkStart('note','seq')" ${nn ? '' : 'disabled'}>📝 有筆記（${nn}）</button></div>
+  return `<div class="row"><button class="btn" onclick="${nu ? "bkStart('unseen','seq')" : "bkNone('全部題目都做過了，可以改練錯題或模擬考。')"}">🌱 只練沒做過的（${nu}）<br><small>每次隨機 20 題</small></button><button class="btn" onclick="${nf ? "bkStart('fav','seq')" : "bkNone('還沒有收藏的題目。作答時按「☆ 收藏這題」就會放進來。')"}">⭐ 我的收藏（${nf}）</button><button class="btn" onclick="${nn ? "bkStart('note','seq')" : "bkNone('還沒有筆記。答完題目後可以在「我的筆記」寫口訣。')"}">📝 有筆記（${nn}）</button></div>
   <label style="display:flex;gap:8px;align-items:center;font-size:14px;margin:6px 0"><input type="checkbox" ${plRecite() ? 'checked' : ''} onchange="plReciteSet(this.checked)">📖 背誦模式：題目直接顯示答案、不計分（考前快速看一輪）</label>
   <div class="row"><button class="btn ghost" onclick="texHome()">📝 出考卷：老師隨堂考・同學互相挑戰（掃 QR 作答、自動計分）</button></div>`;
 }

@@ -206,18 +206,20 @@ html.pg-pro .spon{display:block!important;text-align:center}html.pg-pro .spon>*{
     const S = [
       ['👋 歡迎來到陪考小家教', `作者自己也是考生，這套工具是為了自己準備考試做的。<b>主打陪伴</b>：讓你每天練一點、不枯燥、不放棄。<br><br>3 個步驟，馬上上手 👉`],
       ['① 先用 Google 登入（免費）', `學習紀錄、錯題、進度會跟著帳號走，換手機、電腦都接得上。之後贊助解鎖也會綁在帳號上，<b>不用再找編號</b>。<div id="gbtn" style="min-height:44px;margin-top:10px"></div><div id="syncmsg" style="font-size:13px;margin-top:6px"></div>${INAPP ? '<div style="font-size:12px;color:#c0392b">LINE、FB 裡開的網頁不能用 Google 登入，請改用 Chrome 或 Safari。</div>' : ''}`],
-      ['② 先練 10 題，測測程度', oshb ? '從首頁的「📚 官方題庫」開始，練完 20 題，首頁就會出現<b>預估分數</b>和<b>最該補的科目</b>。也可以設定<b>考試日期</b>，每天幫你排好進度。' : essay ? '從首頁挑一題申論或數值題寫寫看，AI 會逐點批改、告訴你漏了哪些要點。設定<b>考試日期</b>後，每天幫你排好要寫哪一份考卷。' : '從首頁挑一個單元開始練，答錯的會自動進錯題本，下次優先出現。'],
+      [oshb ? '② 先練 20 題，測測程度' : '② 先練幾題，測測程度', oshb ? '最後按「開始練習」就會直接出 20 題官方題庫。練完首頁就會出現<b>預估分數</b>和<b>最該補的科目</b>。也可以設定<b>考試日期</b>，每天幫你排好進度。' : essay ? '從首頁挑一題申論或數值題寫寫看，AI 會逐點批改、告訴你漏了哪些要點。設定<b>考試日期</b>後，每天幫你排好要寫哪一份考卷。' : '從首頁挑一個單元開始練，答錯的會自動進錯題本，下次優先出現。'],
       ['③ 看自己哪裡要加強', `${oshb ? '首頁「我的備考狀態」可以看<b>弱點心智圖</b>、<b>今日該複習</b>、<b>我的錯題</b>。' : '「學習紀錄」可以看每週進度和錯題。'}通勤可以開<b>行車模式</b>用聽的練${oshb || essay ? '，睡前可以聽<b>法規小故事</b>' : ''}。<br><br>有問題或想要的功能，頁面上都可以回報。加油，我們一起考上！`]
     ];
     let i = 0; const d = document.createElement('div'); d.id = 'pktour';
     d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(10,18,40,.6);display:flex;align-items:center;justify-content:center;padding:16px';
+    // 「開始練習」：職安乙級直接出 20 題；其他站捲到可以開始練的地方
+    const start = () => { try { if (oshb && typeof window.bkStart === 'function') return void window.bkLoad().then(() => window.bkStart('all', 'rand')).catch(() => window.bankHome()); const e = document.querySelector('#try1, #tttry, #app .bkhero, #app .ucard, #app .grid'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { } };
     const close = (k) => { ls.set('pk_tour', '1'); d.remove(); gc('tour-' + k, '首次導覽' + k); };
     const draw = () => {
       d.innerHTML = `<div style="background:var(--card,#fff);color:var(--ink,#14213d);max-width:420px;width:100%;border-radius:16px;padding:20px 18px;box-shadow:0 10px 40px rgba(0,0,0,.35);font-size:15px;line-height:1.7">
       <div style="font-size:12px;color:#888">${i + 1} / ${S.length}</div><div style="font-size:20px;font-weight:900;margin:4px 0 8px">${S[i][0]}</div><div>${S[i][1]}</div>
       <div style="display:flex;gap:8px;margin-top:14px"><button id="pkt-skip" style="flex:1;padding:10px;border-radius:10px;border:2px solid #d9dde6;background:var(--card,#fff);color:inherit;font-size:15px">${i ? '上一步' : '略過'}</button><button id="pkt-next" style="flex:2;padding:10px;border-radius:10px;border:0;background:#14213d;color:#fff;font-size:15px;font-weight:700">${i < S.length - 1 ? (i === 1 ? '先不登入，下一步' : '下一步') : '開始練習 🚀'}</button></div></div>`;
       d.querySelector('#pkt-skip').onclick = () => { if (i) { i--; draw(); } else close('skip'); };
-      d.querySelector('#pkt-next').onclick = () => { if (i < S.length - 1) { i++; draw(); } else close('done'); };
+      d.querySelector('#pkt-next').onclick = () => { if (i < S.length - 1) { i++; draw(); } else { close('done'); start(); } };
       if (i === 1) setTimeout(() => PS.gmount(), 0);
     };
     draw(); document.body.appendChild(d); gc('tour-open', '首次導覽開啟');
