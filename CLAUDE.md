@@ -24,6 +24,11 @@
 - 有選擇題（`.opts`）或申論計算機的畫面會自動出現，不用改各站程式；新站在 fml.js 後面加一行 `pad.js` 就有。
 - 同一題以題幹（`.stem`／`.ezq`）辨認，換題就是新的一張；只存在記憶體，不上傳、不計分。
 
+## 法規名稱比對（lawcheck.js）
+- AI 解析（Worker `/explain`）寫的法規名稱和條號，顯示前會跟現行法規清單比對，查不到的不顯示。
+- 修法、新增條號或法規改名後跑 `python3 -B tools/lawcheck/build.py`（會重新下載全國法規資料庫的整理版）；只改比對程式（`tools/lawcheck/tpl.js`）加 `--tpl`。`oshb/lawcheck.js`、`hazard-worker/src/lawcheck.js` 是產生出來的，不要直接改。
+- 只擋「不存在」的；引用錯條的要寫進 `oshb/explfix.js`。
+
 ## 甲級術科（ja）
 - `ja/index.html` 由 `python3 -B tools/ja/build.py` 從 `pe/index.html` 產生（再跑 `tools/series.py`），不要直接改。
 

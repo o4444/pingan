@@ -74,6 +74,7 @@
  */
 
 import { PeQuota, FREE_STOP, FREE_USES, isAuthorCode, ipKey, EXAM_DAY_MAX, BOARD_FREE_DAY, planGrant, planLive } from "./quota.js";
+import "./lawcheck.js"; // 現行法規清單（globalThis.LAWCHK），由 tools/lawcheck/build.py 產生
 export { PeQuota };
 
 const DEFAULT_ORIGINS = "https://o4444.github.io";
@@ -290,6 +291,12 @@ async function handle(req, env) {
         if (env.USAGE_KEY && url.searchParams.get("key") !== env.USAGE_KEY) return new Response(JSON.stringify({ error: "key" }), { status: 403, headers: h });
         const q = peStub(env);
         if (!q) return new Response(JSON.stringify({ error: "unavailable" }), { status: 503, headers: h });
+        // &expl=題號（第一頁給 0）：檢查已存的 AI 解析有幾題寫了查不到的法規，一次 150 題；只有統計和被拿掉的名稱
+        if (url.searchParams.has("expl")) {
+          const rows = await q.explRows(String(url.searchParams.get("expl")).slice(0, 12), 150), cut = {}; let fixed = 0;
+          for (const r of rows) { const log = []; LAWCHK.clean(r.text, log); if (log.length) { fixed++; for (const k of new Set(log)) cut[k] = (cut[k] || 0) + 1; } }
+          return new Response(JSON.stringify({ n: rows.length, fixed, cut, next: rows.length === 150 ? rows[149].qid : null }), { headers: h });
+        }
         const st = await q.stats(parseInt(url.searchParams.get("days") || "60", 10) || 60), stop = freeStop(env), d = st.days[st.today] || {};
         return new Response(JSON.stringify({ today: st.today, used: d.all || 0, stop, left: stop ? Math.max(0, stop - (d.all || 0)) : null, day: d, days: st.days, freeDevices: st.freeDevices, freePerDevice: FREE_USES, engines: autoChain(env, "main").map((x) => x.name), limits: engineLimits(env) }), { headers: h });
       }
@@ -995,6 +1002,8 @@ async function bankQ(qid) {
   }
   const r = BANK_CACHE.map.get(qid); return r ? { r, sec: BANK_CACHE.meta.sec[qid.split("-")[0]] || "" } : null;
 }
+// AI 只能從這裡挑法規名稱；寫了清單外的，lawcheck.js 會再用 1,700 多部現行法規比對，查不到就拿掉
+const EXPL_LAWS = "職業安全衛生法、職業安全衛生法施行細則、職業安全衛生設施規則、營造安全衛生設施標準、職業安全衛生管理辦法、職業安全衛生教育訓練規則、勞工健康保護規則、勞工作業環境監測實施辦法、勞工作業場所容許暴露標準、危害性化學品標示及通識規則、危害性化學品評估及分級管理辦法、優先管理化學品之指定及運作管理辦法、管制性化學品之指定及運作許可管理辦法、新化學物質登記管理辦法、有機溶劑中毒預防規則、特定化學物質危害預防標準、鉛中毒預防規則、四烷基鉛中毒預防規則、粉塵危害預防標準、缺氧症預防規則、高溫作業勞工作息時間標準、高架作業勞工保護措施標準、重體力勞動作業勞工保護措施標準、精密作業勞工視機能保護設施標準、異常氣壓危害預防標準、女性勞工母性健康保護實施辦法、妊娠與分娩後女性及未滿十八歲勞工禁止從事危險性或有害性工作認定標準、起重升降機具安全規則、鍋爐及壓力容器安全規則、高壓氣體勞工安全規則、危險性機械及設備安全檢查規則、機械設備器具安全標準、機械設備器具安全資訊申報登錄辦法、機械設備器具監督管理辦法、機械類產品型式驗證實施及監督管理辦法、危險性工作場所審查及檢查辦法、製程安全評估定期實施辦法、職業安全衛生標示設置準則、職場霸凌防治措施準則、勞動檢查法、勞動檢查法施行細則、勞動基準法、勞動基準法施行細則、勞工請假規則、勞資會議實施辦法、勞工職業災害保險及保護法、勞工保險條例、就業保險法、性別平等工作法、性騷擾防治法、職工福利金條例、就業服務法、個人資料保護法、營業秘密法、著作權法、專利法、商標法、公平交易法、中華民國刑法、貪污治罪條例、洗錢防制法、公職人員利益衝突迴避法、公益揭弊者保護法、證人保護法、政府採購法、行政程序法、菸害防制法、傳染病防治法、環境基本法、環境影響評估法、環境教育法、空氣污染防制法、空氣品質標準、室內空氣品質管理法、水污染防治法、放流水標準、噪音管制法、廢棄物清理法、資源循環推動法、土壤及地下水污染整治法、毒性及關注化學物質管理法、飲用水管理條例、海洋污染防治法、氣候變遷因應法、能源管理法、再生能源發展條例、電業法、用戶用電設備裝置規則、自來水法、建築法、消防法、各類場所消防安全設備設置標準";
 function explPrompt(x) {
   const [id, ans, q, ...o] = x.r;
   return `你是「職業安全衛生管理乙級」學科講師。以下是技能檢定中心公告的學科測試參考題目與官方答案（工作項目：${x.sec}，題號 ${id}）。
@@ -1004,9 +1013,10 @@ function explPrompt(x) {
 請用繁體中文寫給考生看的解析，只輸出 JSON：{"exp":"解析文字"}。解析格式（共 250 字以內、不要用 Markdown 標題）：
 【為什麼】一到兩句說明官方答案為什麼對，講原理。
 【其他選項】每個錯誤選項一句說明錯在哪。
-【法規依據】只寫你有把握的法規名稱與條號；沒把握的只寫法規名稱，絕對不要編造條號。
+【法規依據】只能從下面的【可用法規】挑，名稱一字不差；條號有把握才寫，沒把握只寫法規名稱。這題是一般常識、或清單裡沒有直接相關的法規，就整段不寫。其他段落也不要提清單以外的法規名稱。
 【記憶口訣】一句好記的口訣。
-如果你認為現行法規可能已修正、與官方答案不一致，最後加一句「⚠️ 法規可能已修正，作答仍以官方答案為準」。`;
+如果你認為現行法規可能已修正、與官方答案不一致，最後加一句「⚠️ 法規可能已修正，作答仍以官方答案為準」。
+【可用法規】${EXPL_LAWS}`;
 }
 async function explainRoute(env, req, b, available) {
   const qid = String(b.qid || ""); if (!/^[sc]\d-\d{1,4}$/.test(qid)) return { ok: false, why: "題號不正確" };
@@ -1021,13 +1031,13 @@ async function explainRoute(env, req, b, available) {
     if (!t.ok) return { ok: false, quota: true, why: t.ip ? "這個網路今天的免費 AI 解析已用完" : `今天的免費 AI 解析（${EXPL_FREE} 題）已用完，贊助解鎖後不限題數` };
     left = t.left;
   }
-  const cached = await q.explGet(qid); if (cached) return { ok: true, exp: cached, cached: true, left };
+  const cached = await q.explGet(qid); if (cached) return { ok: true, exp: LAWCHK.clean(cached), cached: true, left };   // 以前存的解析也比對，查不到的法規不顯示
   const back = async () => { if (spent) try { await q.explBack(...spent); } catch { } };
   const x = await bankQ(qid).catch(() => null); if (!x) { await back(); return { ok: false, why: "找不到這一題" }; }
   if (!available.includes("auto")) { await back(); return { ok: false, why: "AI 服務暫時無法使用" }; }
   try {
     const r = await runAuto(env, "main", { prompt: explPrompt(x), temp: 0.2 }, (t) => { const j = parseJSON(t); return !!j && typeof j.exp === "string" && j.exp.length > 40; }, "explain");
-    const exp = String(parseJSON(r.text).exp).replace(/\r/g, "").slice(0, 1200);
+    const exp = LAWCHK.clean(String(parseJSON(r.text).exp).replace(/\r/g, "").slice(0, 1200));
     await q.explPut(qid, exp); try { await q.note(["all", pro ? "pro" : "free", "r:explain", "e:" + r.engine]); } catch { }
     return { ok: true, exp, left };
   } catch (e) { await back(); return { ok: false, busy: true, why: "AI 現在太忙，這次沒有產生解析（不算次數）" }; }
