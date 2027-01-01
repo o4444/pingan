@@ -2111,15 +2111,17 @@ function explBox(id) {
   return `<div id="expl"><button class="btn" style="border-color:#7a3cd6" onclick="explGet('${id}')">💡 AI 解析：為什麼是這個答案？${isPro() ? '' : '<small style="font-weight:400">（免費每天 3 題）</small>'}</button></div>`;
 }
 async function explGet(id) {
-  const el = document.getElementById('expl'); if (el) el.innerHTML = '<p>💡 AI 解析產生中…（約 5～15 秒）</p>';
+  const el = document.getElementById('expl'), t0 = Date.now(), again = `<button class="btn" style="border-color:#7a3cd6" onclick="explGet('${id}')">🔁 再試一次</button>`; if (el) el.innerHTML = '<p role="status">💡 AI 解析產生中…<b id="explt">0</b> 秒<br><small>通常 5～15 秒，人多時最多等 45 秒</small></p>';
+  const iv = setInterval(() => { const e = document.getElementById('explt'); if (e) e.textContent = Math.round((Date.now() - t0) / 1000); else clearInterval(iv); }, 1000);
   gcEv('expl-ask', '官方題庫AI解析');
   try {
-    const r = await fetch(gradeApi() + '/explain', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ qid: id, dev: devId(), tok: localStorage.getItem('pe_tok') || '' }) });
+    const r = await fetch(gradeApi() + '/explain', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout ? AbortSignal.timeout(60000) : undefined, body: JSON.stringify({ qid: id, dev: devId(), tok: localStorage.getItem('pe_tok') || '' }) });
     const j = await r.json().catch(() => ({}));
-    if (!j.ok) { if (el) el.innerHTML = `<p style="color:var(--ng)">${bkEsc(j.why || ('暫時無法取得解析（' + r.status + '）'))}</p>${j.quota ? `<button class="btn pri" onclick="gcEv('expl-locked','AI解析額度用完');unlockView('AI 解析免費每天 3 題；贊助解鎖後官方題庫每一題都能看 AI 解析。')">🔓 贊助解鎖不限題數</button>` : ''}`; return; }
+    if (!j.ok) { if (el) el.innerHTML = `<p style="color:var(--ng)">${bkEsc(j.why || ('暫時無法取得解析（' + r.status + '）'))}</p>${j.quota ? '' : again}${j.quota ? `<button class="btn pri" onclick="gcEv('expl-locked','AI解析額度用完');unlockView('AI 解析免費每天 3 題；贊助解鎖後官方題庫每一題都能看 AI 解析。')">🔓 贊助解鎖不限題數</button>` : ''}`; return; }
     const m = explLS(); m[id] = j.exp; try { localStorage.setItem('oshb_expl', JSON.stringify(m)); } catch (e) { }
     if (el) el.outerHTML = explBox(id) + (j.left != null ? `<p style="font-size:13px;color:var(--mute)">今天還可以免費看 ${j.left} 題 AI 解析。</p>` : '');
-  } catch (e) { if (el) el.innerHTML = '<p style="color:var(--ng)">連不上解析服務（公司網路可能會擋），請改用手機網路再試。</p>'; }
+  } catch (e) { const slow = e && e.name === 'TimeoutError'; if (slow) gcEv('expl-slow', 'AI解析等太久'); if (el) el.innerHTML = `<p style="color:var(--ng)">${slow ? 'AI 現在太忙，這次沒有等到解析。' : '連不上解析服務（公司網路可能會擋），請改用手機網路再試。'}</p>${again}`; }
+  finally { clearInterval(iv); }
 }
 /* 🖥 考場畫面模式：模擬考時隱藏網站外框，改成仿電腦測試的作答畫面（頂端固定列＋題號總覽展開） */
 const examOn = () => { try { return localStorage.getItem('oshb_exam') === '1'; } catch (e) { return false; } };
