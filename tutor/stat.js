@@ -152,8 +152,19 @@ window.TTStat = (function () {
   }
   function streak(p) {
     const L = X.get('sprint_ok', []), d0 = X.day(0);
-    if (p.t.length && p.t.every((x) => x.have >= x.n) && !L.includes(d0)) { L.push(d0); X.put('sprint_ok', L.slice(-60)); X.ev('sprint-done', '今日衝刺完成'); }
-    let n = 0; for (let i = 0; i < 60; i++) { if (L.includes(X.day(-i))) n++; else if (i) break; } return n;
+    if (p.t.length && p.t.every((x) => x.have >= x.n) && !L.includes(d0)) { L.push(d0); X.put('sprint_ok', L.slice(-400)); X.ev('sprint-done', '今日衝刺完成'); }
+    return streakCalc(L, X.day);
+  }
+  /* 🛟 補簽：每連續 7 天送 1 次（最多存 2 次），漏掉一天自動用掉 1 次，連續天數不歸零。只用「完成日期」算，不另外存，換裝置同步也一致 */
+  function streakCalc(L, day) {
+    const S = new Set(L); let n = 0, fz = 0, run = 0, used = false;
+    for (let i = 400; i >= 0; i--) {
+      if (S.has(day(-i))) { n++; if (++run % 7 === 0) fz = Math.min(2, fz + 1); }
+      else if (i === 0) break;                                   // 今天還沒做完，不算漏
+      else if (n && fz) { fz--; if (i === 1) used = true; }
+      else n = fz = run = 0;
+    }
+    return { n, fz, used };
   }
   function preview(left) {
     const L = conUnits().filter((u) => u !== focusUnit()).slice(0, 4), out = []; if (!L.length) L.push(focusUnit());
@@ -169,7 +180,7 @@ window.TTStat = (function () {
     if (!p) return `<div class="panel ttsp none" id="ttsp"><b>🏁 ${T('exset')}</b>${form('')}</div>`;
     const k = streak(p);
     return `<div class="panel ttsp" id="ttsp"><div class="hd"><b>🏁 ${p.left > 0 ? T('days', p.left) : zh() ? '考前衝刺計畫' : T('date')}</b><button class="btn ghost" onclick="TT.exEdit()">${T('edit')}</button></div>${EDIT || p.left < 0 ? form(p.left < 0 ? '' : ed) : ''}
-    ${zh() ? `<p class="sub">${p.phase}</p>` : ''}${k ? `<p class="sub">${T('streak', k)}</p>` : ''}
+    ${zh() ? `<p class="sub">${p.phase}</p>` : ''}${k.n ? `<p class="sub">${T('streak', k.n)}${k.fz ? `・🛟 ${zh() ? `補簽 ${k.fz} 次` : '× ' + k.fz}` : ''}</p>${k.used && zh() ? '<p class="sub">🛟 昨天漏了一天，已自動用掉 1 次補簽，紀錄沒有中斷</p>' : ''}` : zh() ? '<p class="sub">每天全部完成就累積連續天數；每連續 7 天送 1 次補簽，漏一天也不會歸零</p>' : ''}
     ${p.t.map((x) => { const ok = x.have >= x.n; return `<button class="tk${ok ? ' ok' : ''}" onclick="TT.ev('sprint-go-${x.k}','衝刺計畫去練');${x.js}"><span>${ok ? '✅' : '⬜'} <b>${x.a}</b>${x.s ? `<small>${x.s}</small>` : ''}</span><span>${x.have}/${x.n}</span></button>`; }).join('')}${zh() && p.left > 0 ? preview(p.left) : ''}</div>`;
   }
   const redraw = () => { const e = document.getElementById('ttsp'); if (e) e.outerHTML = sprint(); };

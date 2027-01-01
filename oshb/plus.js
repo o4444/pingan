@@ -22,6 +22,7 @@ const plEv = (k, t) => { if (typeof gcEv === 'function') gcEv(k, t); };
 .lawc>b{display:block;margin-bottom:4px}
 .lawa{display:block;padding:8px 10px;margin:4px 0;border-radius:8px;background:var(--card);border:1px solid #dbe3f1;text-decoration:none;color:var(--ink)}
 .lawa small{display:block;color:var(--mute);font-size:12px}
+.lawt{margin:-2px 0 8px;padding:8px 12px;border-left:4px solid #7a3cd6;background:var(--card,#fff);border-radius:0 8px 8px 0;font-size:15px;line-height:1.65}.lawt p{margin:0 0 4px}.lawt p.lawk{padding-left:2em;text-indent:-2em}.lawt mark{background:#ffe89a;color:#14213d;padding:1px 2px}.lawt summary{cursor:pointer;font-size:14px;padding:8px 0;min-height:40px;color:var(--blue,#1d4ed8)}.lawt .lawe{color:var(--ng,#b3261e);font-size:14px}
 .lawm{display:block;font-size:12px;color:var(--mute,#667);margin-top:4px}
 .bknote{margin:8px 0}.bknote summary{cursor:pointer;font-weight:700}
 .bknote textarea{width:100%;box-sizing:border-box;margin-top:6px;padding:8px;border:1px solid var(--line,#ccd);border-radius:8px;font:inherit}
@@ -91,6 +92,8 @@ const PL_LAWS = [
   ['機械設備器具安全標準', [], {}, ''], ['高架作業勞工保護措施標準', [], {}, ''], ['異常氣壓危害預防標準', [], {}, ''],
   ['重體力勞動作業勞工保護措施標準', [], {}, ''], ['精密作業勞工視機能保護設施標準', [], {}, ''], ['勞工職業災害保險及保護法', [], {}, ''],
 ];
+// 條文原文索引（../lawtext/index.js）：有收錄的法規一律連到全國法規資料庫那一條，修正日期也用資料庫的
+(() => { const T = window.LAWTEXT && LAWTEXT.laws; if (!T) return; const have = {}; PL_LAWS.forEach(L => { have[L[0]] = 1; const t = T[L[0]]; if (t) { L[2] = { pc: t[0], t: 1 }; L[3] = t[1]; } }); for (const n in T) if (!have[n]) PL_LAWS.push([n, [], { pc: T[n][0], t: 1 }, T[n][1]]); })();
 let plLawIx = null;
 function plLawIdx() {
   if (plLawIx) return plLawIx;
@@ -120,13 +123,38 @@ function lawRefs(text) {
     const url = L[2].pc ? `https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=${L[2].pc}&flno=${fl}`
       : L[2].mol ? `https://laws.mol.gov.tw/FLAW/FLAWDOC01.aspx?id=${L[2].mol}&flno=${fl}`
         : 'https://www.google.com/search?q=' + encodeURIComponent(`${L[0]} 第 ${fl} 條 全國法規資料庫`);
-    out.push({ name: L[0], fl, url, ver: L[3] });
+    const tail = s.slice(re.lastIndex).match(/^\s*(?:第\s*([0-9０-９一二三四五六七八九十]+)\s*項)?\s*(?:第\s*([0-9０-９一二三四五六七八九十]+)\s*款)?/) || [];
+    out.push({ name: L[0], fl, url, ver: L[3], pc: L[2].t ? L[2].pc : '', x: tail[1] ? plCn(tail[1]) : 0, k: tail[2] ? plCn(tail[2]) : 0 });
   }
   return out;
 }
-function lawCards(text) {
-  const R = lawRefs(text); if (!R.length) return '';
-  return `<div class="lawc"><b>📜 法規依據</b>${R.map(r => `<a class="lawa" href="${r.url}" target="_blank" rel="noopener" onclick="plEv('law-card','法規依據卡片')"><b>${r.name}</b> 第 ${r.fl} 條 ↗${r.ver ? `<small>現行版本：民國 ${r.ver} 修正</small>` : ''}</a>`).join('')}<small class="lawm">點開看條文全文。版本日期是作者 115 年 12 月查詢全國法規資料庫的結果，之後若再修正以官網為準。</small></div>`;
+/* 條文原文：看到哪一部法規才載入那一部（lawtext/<代碼>.json） */
+const LAWT = {};
+const lawGet = pc => LAWT[pc] || (LAWT[pc] = fetch(`../lawtext/${pc}.json?v=${LAWTEXT.date}`).then(r => { if (!r.ok) throw r.status; return r.json(); }).catch(e => { delete LAWT[pc]; throw e; }));
+const LAW_K = /^\s*[一二三四五六七八九十]+、/;
+/** 條文 → 先看的重點與全文：有寫第幾款就只帶出那一款，沒寫就看整條（太長先收起來） */
+function lawPick(txt, x, k) {
+  const G = []; txt.split('\n').forEach(l => { if (LAW_K.test(l) || /^\s*[（(][一二三四五六七八九十]+[）)]/.test(l)) { if (G.length) return void G[G.length - 1].push(l); } G.push([l]); });   // 一項＝開頭那一行＋底下各款
+  const fmt = (L, hit) => L.map(l => `<p${LAW_K.test(l) ? ' class="lawk"' : ''}>${l === hit ? `<mark>${plE(l)}</mark>` : plE(l)}</p>`).join('');
+  const g = G[(x || 0) - 1] || (k ? G.find(a => a.filter(l => LAW_K.test(l)).length >= k) : null) || null, hit = g && k ? g.filter(l => LAW_K.test(l))[k - 1] : null;
+  const all = fmt(txt.split('\n'), hit);
+  if (hit) { let i = g.indexOf(hit) + 1; const sub = []; while (i < g.length && !LAW_K.test(g[i])) sub.push(g[i++]); return { top: fmt([g[0], hit, ...sub], hit), all: txt.length > g[0].length + hit.length + sub.join('').length + 10 ? all : '' }; }
+  if (txt.length <= 260) return { top: all, all: '' };
+  const first = x && g ? g[0] : G[0][0]; return { top: `<p>${plE(first.length > 200 ? first.slice(0, 200) + '…' : first)}</p>`, all };
+}
+function lawFill() {
+  document.querySelectorAll('.lawt[data-pc]').forEach(async el => {
+    const { pc, fl, x, k } = el.dataset; delete el.dataset.pc;
+    try {
+      const d = await lawGet(pc), t = d.a[fl]; if (!t) return el.remove();
+      const p = lawPick(t, +x, +k), fut = d.e && new RegExp(`(^|[^0-9-])${fl}([^0-9-]|$)`).test(d.e[1]) && d.e[0] > new Date(Date.now() + 288e5).toISOString().slice(0, 10).replace(/-/g, '');
+      el.innerHTML = `${fut ? `<p class="lawe">⚠️ 這一條有部分還沒施行：${plE(d.e[1])}</p>` : ''}${p.top}${p.all ? `<details><summary>看第 ${fl} 條全文</summary>${p.all}</details>` : ''}`;
+    } catch (e) { el.remove(); }   // 離線或載入失敗：上面的連結還在
+  });
+}
+function lawCards(text, ai) {
+  const R = lawRefs(text); if (!R.length) return ''; setTimeout(lawFill, 0);
+  return `<div class="lawc"><b>📜 法規依據</b>${R.map(r => `<a class="lawa" href="${r.url}" target="_blank" rel="noopener" onclick="plEv('law-card','法規依據卡片')"><b>${r.name}</b> 第 ${r.fl} 條 ↗${r.ver ? `<small>現行版本：民國 ${r.ver} 修正</small>` : ''}</a>${r.pc ? `<div class="lawt" data-pc="${r.pc}" data-fl="${r.fl}" data-x="${r.x || 0}" data-k="${r.k || 0}"><small>條文載入中…</small></div>` : ''}`).join('')}<small class="lawm">${ai ? '解析是 AI 寫的，請對照上面的條文；內容對不上，請按「發現錯誤請回報」。' : ''}${window.LAWTEXT ? `條文取自全國法規資料庫（${LAWTEXT.date} 的版本），之後若再修正以官網為準。` : '點開看條文全文，之後若再修正以官網為準。'}</small></div>`;
 }
 
 /* ===================== 2. ⭐ 收藏、📝 筆記、熟悉度、📖 背誦模式 ===================== */

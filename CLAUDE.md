@@ -28,6 +28,7 @@
 - AI 解析（Worker `/explain`）寫的法規名稱和條號，顯示前會跟現行法規清單比對，查不到的不顯示。
 - 修法、新增條號或法規改名後跑 `python3 -B tools/lawcheck/build.py`（會重新下載全國法規資料庫的整理版）；只改比對程式（`tools/lawcheck/tpl.js`）加 `--tpl`。`oshb/lawcheck.js`、`hazard-worker/src/lawcheck.js` 是產生出來的，不要直接改。
 - 只擋「不存在」的；引用錯條的要寫進 `oshb/explfix.js`。
+- 同一支程式也會產生條文原文 `lawtext/`（法規＝Worker 的 `EXPL_LAWS`），解析下方的法規卡片會帶出那一條；`EXPL_LAWS` 加了法規要重跑。
 
 ## 甲級術科（ja）
 - `ja/index.html` 由 `python3 -B tools/ja/build.py` 從 `pe/index.html` 產生（再跑 `tools/series.py`），不要直接改。

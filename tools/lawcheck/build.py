@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""產生 AI 解析用的現行法規清單：oshb/lawcheck.js、hazard-worker/src/lawcheck.js（兩份相同）。
+"""產生 AI 解析用的現行法規清單：oshb/lawcheck.js、hazard-worker/src/lawcheck.js（兩份相同），
+以及解析下方顯示的條文原文：lawtext/<代碼>.json、lawtext/index.js（法規＝Worker 的 EXPL_LAWS 清單）。
 
 資料：github.com/kong0107/mojLawSplitJSON（全國法規資料庫開放資料，每週更新）。
   python3 -B tools/lawcheck/build.py            # 重新下載並產生
@@ -47,7 +48,7 @@ def load():
     paths = [f"FalVMingLing/{x['PCode']}.json" for x in idx]
     git('-c', 'fetch.negotiationAlgorithm=noop', 'fetch', '-q', 'origin', '--no-tags', '--no-write-fetch-head', '--filter=blob:none', '--stdin', input='\n'.join(tree[p] for p in paths))
     git('checkout', 'HEAD', '--pathspec-from-file=-', input='\n'.join(paths))
-    return [(x['name'], json.load(open(SRC / p, encoding='utf-8-sig'))) for x, p in zip(idx, paths)], git('log', '-1', '--format=%cs').strip()
+    return [(x['name'], json.load(open(SRC / p, encoding='utf-8-sig'))) for x, p in zip(idx, paths)], git('log', '-1', '--format=%cs').strip(), {x['name']: x['PCode'] for x in idx}
 
 
 def arts(j):
@@ -67,12 +68,44 @@ def arts(j):
     return f"{mx};{','.join(sub)};{','.join(dele)}".rstrip(';') if mx else ''
 
 
+def roc(d):
+    d = str(d or '')
+    return f'{int(d[:4]) - 1911}/{int(d[4:6])}/{int(d[6:8])}' if re.fullmatch(r'\d{8}', d) else ''
+
+
+def texts(rows, date, pcode):
+    """條文原文：一部法規一個檔，網頁看到哪一部才載入"""
+    names = re.search(r'EXPL_LAWS = "([^"]+)"', (ROOT / 'hazard-worker/src/index.js').read_text(encoding='utf-8'))[1].split('、')
+    out, by, idx = ROOT / 'lawtext', dict(rows), {}
+    out.mkdir(exist_ok=True)
+    for f in out.glob('*.json'):
+        f.unlink()
+    for n in names:
+        j, pc, a = by[n], pcode[n], {}
+        for x in j.get('法規內容') or []:
+            m = re.search(r'(\d+)(?:-(\d+))?', x.get('條號') or '')
+            if m:
+                a[m[0]] = re.sub(r'[ \t\u3000]*\r?\n', '\n', x.get('條文內容') or '').strip()
+        idx[n] = [pc, roc(j.get('最新異動日期'))]
+        o = {'n': n, 'd': idx[n][1], 'a': a}
+        if str(j.get('生效日期') or '') > date.replace('-', ''):   # 有條文還沒施行（99991231＝施行日另定）
+            o['e'] = [str(j.get('生效日期')), re.sub(r'\s+', '', re.sub(r'／|/', '', j.get('生效內容') or ''))]
+        (out / f'{pc}.json').write_text(json.dumps(o, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+    s = '/* 條文原文索引（tools/lawcheck/build.py 產生，不要直接改）：名稱 → [法規資料庫代碼, 最新修正日期] */\nwindow.LAWTEXT = ' + json.dumps({'date': date, 'laws': idx}, ensure_ascii=False, separators=(',', ':')) + ';\n'
+    (out / 'index.js').write_text(s, encoding='utf-8')
+    return s
+
+
+def stamp(page, name, s):
+    page.write_text(re.sub(re.escape(name) + r'\?v=\w+', name + '?v=' + hashlib.sha1(s.encode()).hexdigest()[:6], page.read_text(encoding='utf-8')), encoding='utf-8')
+
+
 def main():
     tpl = (HERE / 'tpl.js').read_text(encoding='utf-8')
     if '--tpl' in sys.argv:
         d = json.loads(re.search(r'^  const DATA = (\{.*\});$', OUT[0].read_text(encoding='utf-8'), re.M)[1])
     else:
-        rows, date = load()
+        rows, date, pcode = load()
         laws, old = {}, {}
         for n, j in rows:
             if str(j.get('廢止註記') or '').strip():
@@ -88,12 +121,12 @@ def main():
         for v in ALIAS.values():
             assert v in laws, v
         d = {'date': date, 'laws': laws, 'old': old}
+        stamp(ROOT / 'oshb/index.html', 'lawtext/index.js', texts(rows, date, pcode))
     js = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':'))
     s = tpl.replace('/*DATA*/', js(d)).replace('/*ALIAS*/', js(ALIAS))
     for f in OUT:
         f.write_text(s, encoding='utf-8')
-    page = ROOT / 'oshb/index.html'   # 換掉網頁裡的版本號，手機才會抓新的
-    page.write_text(re.sub(r'lawcheck\.js\?v=\w+', 'lawcheck.js?v=' + hashlib.sha1(s.encode()).hexdigest()[:6], page.read_text(encoding='utf-8')), encoding='utf-8')
+    stamp(ROOT / 'oshb/index.html', 'lawcheck.js', s)   # 換掉網頁裡的版本號，手機才會抓新的
     print(f"現行法規 {len(d['laws'])} 部、舊名稱 {len(d['old'])} 個，資料日期 {d['date']}，{len(s.encode()) // 1024} KB")
 
 

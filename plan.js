@@ -60,7 +60,7 @@
     },
     msg(j) {
       const g = j && j.granted, p = (j && j.plans) || {};
-      const head = g ? `✅ 已開通「${NAME[g.key] || g.key}」，有效到 <b>${day(p[g.key])}</b>。` : '✅ 這筆付款之前已經開通過，已把方案帶到這台裝置（不會重複延長）。';
+      const head = g ? `✅ 已開通「${NAME[g.key] || g.key}」，有效到 <b>${day(p[g.key])}</b>。` : '✅ 這筆付款之前已經開通過，已把方案帶到這台裝置（不會重複延長）。' + (j && j.nodate ? '<br>如果這是<b>每月定額的新一期扣款</b>：截圖上看不到付款日期，沒辦法確認。請把信件上方的日期一起截進來，再傳一次就會延長。' : '');
       return `<span style="color:var(--ok,#1e7b34)">${head}</span><br><small>到期前再付一次，會從到期日往後延。${P.status() ? '<br>' + P.status() : ''}</small>`;
     },
     /** 價格表（開通頁最上方） */
@@ -81,7 +81,7 @@ ${allRow}</table>
 <p style="font-size:13px;margin:4px 0">單項可選：${SINGLE.map((k) => NAME[k]).join('、')}。工安做什麼免費；實作包（案例工具箱、工法圖解、製程圖解、賈維斯）含在全包。</p>
 <ol style="font-size:14px;margin:6px 0;padding-left:22px"><li>按下方按鈕到 Portaly，選「<b>自訂支持的金額</b>」輸入方案金額${deal ? '（永久 300；單項 100 或 249）；<b>永久一定要用「單筆贊助」</b>，單項月費才可以選每月定額' : `（單項 ${PR.m} 或 ${PR.s}；全包 ${PR.am}）；月費可選<b>每月定額</b>自動扣款，<b>考試季用單筆</b>`}</li><li>到 Email 打開 Portaly 的<b>感謝信</b></li><li>回到這一頁，在「②」<b>選方案</b>、上傳感謝信截圖，馬上開通</li></ol>
 <p style="font-size:14px;margin:6px 0;padding:8px 10px;border-radius:8px;background:var(--hi2);border:2px solid #f0c040">❓ 付完款不知道下一步？看 <a href="../unlock.html" style="color:#8a5300"><b>贊助後怎麼開通（圖文說明）</b></a>：找感謝信、上傳截圖、換手機怎麼辦。</p>
-<p style="font-size:13px;margin:4px 0;color:#555">${deal ? '單項到期前再付一次就從到期日往後延；不續就自動回到免費版。' : '到期前再付一次就從到期日往後延；不續就自動回到免費版。'}12/25 前贊助的創始會員${deal ? '、年底付 300 元的永久會員' : ''}永久不用付。</p>
+<p style="font-size:13px;margin:4px 0;color:#555">${deal ? '單項到期前再付一次就從到期日往後延；不續就自動回到免費版。' : '到期前再付一次就從到期日往後延；不續就自動回到免費版。'}12/25 前贊助的創始會員、年底付 300 元的永久會員，都永久不用再付。</p>
 <p style="font-size:14px;margin:6px 0">🎁 想要的新功能、題庫或考試，可以寫到<a href="../wish/">許願池</a>，會先做大額贊助會員的願望。</p></div>`;
     },
     /** 上傳截圖前選方案（預設：從哪一站來就選哪一站） */
