@@ -27,7 +27,8 @@
  *   GROQ_API_KEY        選填：免費方案，接在 Mistral 之後（只處理文字）
  *   GROQ_MODELS         預設 qwen/qwen3.8-27b,openai/gpt-oss-120b,openai/gpt-oss-20b（off 停用）
  *   FOUNDER_MIN         創始會員最低金額（預設 200）：12/25 前只收 200 以上；12/25 前付款但未滿 200，12/25 起依方案制開通（100＝單項 1 個月）
- *   SUB_CUTOFF          方案制開始時間（預設 2026-12-25T00:00:00+08:00）：之後截圖開通依金額給單項 100／全包 300（月）、249／749（3 個月）、2,990（全包 1 年），不再發永久解鎖碼；截圖上日期在這之前的仍算創始會員
+ *   SUB_CUTOFF          方案制開始時間（預設 2026-12-25T00:00:00+08:00）：之後截圖開通依金額給單項或全包的期限（金額對照在 quota.js 的 planGrant），不再發永久解鎖碼；截圖上日期在這之前的仍算創始會員
+ *   PRICE_AT            調價時間（預設 2027-01-02T00:00:00+08:00）：付款日在這之前照舊價（單項 100／月、全包 300／月）開通
  *   LIFE_MIN／LIFE_END  年底永久（使用者 2026-12-30 決定）：LIFE_END（預設 2027-01-01T00:00:00+08:00）前付款滿 LIFE_MIN（預設 300）元＝全部小家教永久，跟創始會員同一種資格
  *   PRO_MIN_AMOUNT      （已停用，改用 FOUNDER_MIN）
  *   PRO_MAX_DAYS        贊助日期需在幾天內（預設 14）
@@ -207,7 +208,7 @@ async function handle(req, env) {
     }
     // 今天走方案制開通的名單＋把其中該算創始會員的改回來（需 USAGE_KEY）。
     // 方案制 2026-12-25 零點才上線，所以 pro=0 又有方案的，一定都是上線之後開通的。
-    // days 是用到期日往回推的當初核發天數：65＝付 200（創始會員價）、35＝付 100 單項或 300 全包、95＝249／749、370＝2,990。
+    // days 是用到期日往回推的當初核發天數：65＝付 200（創始會員價）、35＝一個月（單項 200、全包 500；調價前 100／300）、95＝單項考試季 300（調價前單項 249、全包 749）、370＝調價前全包 2,990。
     // 用 Portaly 後台的支持編號查這個人在我們這邊是什麼狀態（系統不存姓名與 Email，只能靠編號對）
     if (req.method === "GET" && url.pathname === "/member-find") {
       const o = req.headers.get("Origin") || "";
@@ -520,7 +521,7 @@ async function handle(req, env) {
       if (unlock) {
         const r = await run(env, stage, p, (t) => !!parseJSON(t));
         const o = parseJSON(r.text) || {}, pm = planMode(env, o); let grant = null;
-        const u = await judgeUnlock(env, o, p.b64, pm ? (amt) => { grant = planGrant(amt, String(body.plan || "")); return grant.err || ""; } : null);
+        const u = await judgeUnlock(env, o, p.b64, pm ? (amt) => { grant = planGrant(amt, String(body.plan || ""), priceOld(env, o)); return grant.err || ""; } : null);
         if (pm && (u.ok || (u.again && u.oid))) { const v = await planUnlock(env, u, body, grant); await note([v.ok ? "pay" : "payx", "plan"]); return json(v); }
         if (!u.ok && u.again && u.oid) { u.member = u.oid; try { const q = peStub(env); const [th, sg] = String(body.tok || "").split(".");
           if (q && th && sg && sg === (await q.memberSig(th)) && (await q.memberHas(th))) { // 同一張截圖再傳一次＋已登入：把這筆贊助升級到目前帳號
@@ -899,6 +900,8 @@ export function shotDate(o, now = Date.now()) {
 }
 /** 12/25～12/29 已經買月費的人（使用者 2026-12-30 決定：不論金額都改成永久；12/30 起要滿 300 元）。已開通的由 quota.js 一次改好，這裡處理還沒上傳截圖的 */
 const paidEarly = (env, o, now = Date.now()) => { const d = shotDate(o, now); return d >= planCut(env) && d < Date.parse("2026-12-30T00:00:00+08:00"); };
+/** 付款日在調價前（讀不到日期時看上傳當下）：照舊價開通 */
+export const priceOld = (env, o, now = Date.now()) => (shotDate(o, now) || now) < (Date.parse(env.PRICE_AT || "2027-01-02T00:00:00+08:00") || 0);
 export function planMode(env, o, now = Date.now()) {
   const cut = planCut(env); if (now < cut) return false;
   // 截圖上讀得到 12/25 前的付款日期＋金額達門檻（200）＝創始會員；未滿 200 一律走方案制（100＝單項）

@@ -47,18 +47,26 @@ export function planParse(s) { let o = {}; try { o = JSON.parse(s || "{}") || {}
 export function planLive(p, now = Date.now()) { return Math.max(0, ...Object.values(p || {}).filter((t) => t > now)); }
 /**
  * 依付款金額與學員選的方案決定開通內容：
- * 全包 2,990＝1 年、749＝3 個月、300＝1 個月（使用者 2026-12-23 由 200／499／1,990 等比例調整）；單項 249＝3 個月、200＝2 個月、100＝1 個月（多給幾天寬限，避免扣款日差幾天就斷）
+ * 2027-01-02 起（使用者 2027-01-01 決定）：單項 200＝1 個月、300＝考試季 90 天；全包只有 500＝1 個月（3 個月、1 年方案同日取消；一次付多個月的金額就照月數開，例：1,000＝2 個月）。都多給 5 天寬限，避免扣款日差幾天就斷
+ * old＝付款日在調價前：照舊價，全包 300＝1 個月、749＝3 個月、2,990＝1 年；單項 100＝1 個月、200＝2 個月、249＝3 個月。舊價沒有「單項 300」，所以選單項付 300 一律當考試季
  */
-export function planGrant(amount, plan) {
+export function planGrant(amount, plan, old = false) {
   const a = Number(amount) || 0, one = PLAN_KEYS.includes(plan) && plan !== "all" ? plan : "";
-  if (a >= 2990) return { key: "all", days: 370 };
-  if (a >= 749) return { key: "all", days: 95 };
-  if (a >= 300) return { key: "all", days: 35 };
-  if (a >= 249 && one) return { key: one, days: 95 };
-  if (a >= 200 && one) return { key: one, days: 65 };
-  if (a >= 100 && one) return { key: one, days: 35 };
-  if (a >= 100) return { err: `全包是 300 元／月，這筆 ${a} 元可以開通一個單項（${a >= 249 ? 3 : a >= 200 ? 2 : 1} 個月），請在上方選擇要開通哪一個小家教` };
-  return { err: `金額需達 100 元（讀到 ${a || "無"}）` };
+  if (old && a >= 2990) return { key: "all", days: 370 };
+  if (old && a >= 749) return { key: "all", days: 95 };
+  if (a >= 500) return { key: "all", days: old ? 35 : Math.min(12, Math.floor(a / 500)) * 30 + 5 };
+  if (a >= 300 && one) return { key: one, days: 95 };
+  if (old) {
+    if (a >= 300) return { key: "all", days: 35 };
+    if (a >= 249 && one) return { key: one, days: 95 };
+    if (a >= 200 && one) return { key: one, days: 65 };
+    if (a >= 100 && one) return { key: one, days: 35 };
+    if (a >= 100) return { err: `這筆 ${a} 元可以開通一個單項（${a >= 249 ? 3 : a >= 200 ? 2 : 1} 個月），請在上方選擇要開通哪一個小家教` };
+    return { err: `金額需達 100 元（讀到 ${a || "無"}）` };
+  }
+  if (a >= 200 && one) return { key: one, days: 35 };
+  if (a >= 200) return { err: `全包是 500 元／月，這筆 ${a} 元可以開通一個單項（${a >= 300 ? "考試季 90 天" : "1 個月"}），請在上方選擇要開通哪一個小家教` };
+  return { err: `單項是 200 元／月（讀到 ${a || "無"}）。1/1 以前付款的照舊價開通，請改傳看得到付款日期的感謝信；調價前就訂每月定額的人，請按頁面最下面的「回報給作者」，會幫你處理` };
 }
 export const FREE_USES = 5; // 免費版每台裝置每天可批改幾題（須與 pe/index.html 的 FREE_AI 一致）
 export const FREE_PHOTOS = 20; // 免費版每台裝置每天可讀幾張照片（一題最多 4 張）

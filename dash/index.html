@@ -218,7 +218,7 @@ tr.grp td{background:var(--bg);font-weight:700;font-size:14px}
 </section>
 <section class="ai" id="pmcard">
   <h2><span>👑 會員管理</span></h2>
-  <details class="info" style="margin:0 0 8px"><summary>ℹ️ 怎麼看、怎麼改</summary><p><b>系統不存姓名與 Email</b>（Google 登入只存帳號代碼的雜湊），贊助編號也只存雜湊、反推不回來，所以這裡的代號看不出是誰。要對到人，到 <b>Portaly 後台</b>看姓名、金額、日期與支持編號，再把支持編號貼到下面的查詢框。<br><b>👑 創始會員</b>＝永久，18 個小家教全開，不會到期。<b>📅 方案制</b>＝按方案到期，後面是各方案剩餘天數。<b>🆓 免費</b>＝登入過但還沒解鎖。<br>方案制是 12/25 零點才上線的，所以「📅 方案制」裡的人全都是今天開通的。天數可以反推他付多少：<b>65 天＝付 200 元</b>（截止前的創始會員價，方案制沒有這一檔），標成「應為創始會員」；35 天＝100 單項或 300 全包、95 天＝249／749、370 天＝2,990 全包一年。<br>每一列右邊的按鈕可以兩邊互換，按錯了改回來就好。改完請對方重新整理頁面或重新登入。<br>代號是贊助編號的雜湊，看不出是誰——系統不存姓名和 Email。</p></details>
+  <details class="info" style="margin:0 0 8px"><summary>ℹ️ 怎麼看、怎麼改</summary><p><b>系統不存姓名與 Email</b>（Google 登入只存帳號代碼的雜湊），贊助編號也只存雜湊、反推不回來，所以這裡的代號看不出是誰。要對到人，到 <b>Portaly 後台</b>看姓名、金額、日期與支持編號，再把支持編號貼到下面的查詢框。<br><b>👑 創始會員</b>＝永久，18 個小家教全開，不會到期。<b>📅 方案制</b>＝按方案到期，後面是各方案剩餘天數。<b>🆓 免費</b>＝登入過但還沒解鎖。<br>方案制是 12/25 零點才上線的，所以「📅 方案制」裡的人全都是今天開通的。天數可以反推他付多少：<b>65 天＝付 200 元</b>（截止前的創始會員價），標成「應為創始會員」；35 天＝一個月（單項 200、全包 500；1/1 以前是 100、300）、95 天＝單項考試季 300（1/1 以前是單項 249、全包 749）、370 天＝1/1 以前的 2,990 全包一年。<br>每一列右邊的按鈕可以兩邊互換，按錯了改回來就好。改完請對方重新整理頁面或重新登入。<br>代號是贊助編號的雜湊，看不出是誰——系統不存姓名和 Email。</p></details>
   <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn pmf pri" data-f="all">全部</button><button class="btn pmf" data-f="founder">👑 創始會員</button><button class="btn pmf" data-f="plan">📅 方案制</button><button class="btn pmf" data-f="free">🆓 免費</button></div>
   <div class="row" style="margin-top:6px"><input id="pmFind" class="search" style="max-width:280px" placeholder="貼上 Portaly 的支持編號來查這個人" autocomplete="off"> <button class="btn" id="pmFindGo">查詢</button></div>
   <div class="row" style="margin-top:6px"><button class="btn" id="pmAll">把方案制的全部改成創始會員</button></div>
@@ -909,7 +909,7 @@ $("#pmcard").addEventListener("click", (e) => {
 $("#pmAll").addEventListener("click", async () => {
   const k = aiKey(), msg = $("#pmMsg");
   if (!k) { msg.textContent = "請先在上方錯誤回報卡輸入 USAGE_KEY。"; return; }
-  if (!confirm("把目前所有方案制會員，全部改成永久的創始會員？\n\n包含真的來買 300 元全包月費、2,990 元全包一年的人，他們也會變成永久。\n改完可以逐個按「改成方案制」還原。")) return;
+  if (!confirm("把目前所有方案制會員，全部改成永久的創始會員？\n\n包含真的來買單項月費、考試季 300 元、全包月費的人，他們也會變成永久。\n改完可以逐個按「改成方案制」還原。")) return;
   $("#pmAll").disabled = true; msg.textContent = "處理中…";
   try {
     const r = await fetch(PMW + "/make-founder?key=" + encodeURIComponent(k) + "&all=1", { cache: "no-store" });
