@@ -558,7 +558,7 @@ async function handle(req, env) {
       }
       if (model) {
         const r = await run(env, stage, p, (t) => { const j = parseJSON(t); return !!j && typeof j.answer === "string" && j.answer.length > 80; });
-        return json({ text: String(parseJSON(r.text).answer).replace(/\r/g, "").slice(0, 6000), engine: r.engine });
+        return json({ text: LAWCHK.prose(String(parseJSON(r.text).answer).replace(/\r/g, "").slice(0, 6000)), engine: r.engine });   // 示範答案：查不到的法規、條號拿掉
       }
       if (grade) {
         const r = await run(env, stage, p, (t) => !!parseGrade(t, grade));
@@ -1271,10 +1271,10 @@ function parseGrade(text, g) {
     const x = byI.get(i) || {};
     let got = Number(x.got);
     got = Number.isFinite(got) ? Math.round(Math.min(pt.s, Math.max(0, got)) * 2) / 2 : 0;
-    return { i, got, max: pt.s, note: String(x.note || (byI.has(i) ? "" : "未評到此要點，以 0 分計")).slice(0, 120), fix: got < pt.s ? String(x.fix || "").slice(0, 100) : "", err: got < pt.s && ERR_TAGS.includes(String(x.err || "").trim()) ? String(x.err).trim() : "" };
+    return { i, got, max: pt.s, note: String(x.note || (byI.has(i) ? "" : "未評到此要點，以 0 分計")).slice(0, 120), fix: got < pt.s ? LAWCHK.prose(String(x.fix || "")).slice(0, 100) : "", err: got < pt.s && ERR_TAGS.includes(String(x.err || "").trim()) ? String(x.err).trim() : "" };
   });
   const total = Math.round(points.reduce((s, x) => s + x.got, 0) * 2) / 2;
-  const tips = (Array.isArray(j.tips) ? j.tips : []).map((t) => String(t).slice(0, 120)).filter(Boolean).slice(0, 3);
+  const tips = (Array.isArray(j.tips) ? j.tips : []).map((t) => LAWCHK.prose(String(t)).slice(0, 120)).filter(Boolean).slice(0, 3);
   const out = { points, total, max: g.score, comment: String(j.comment || "").slice(0, 200), tips };
   if (g.type && Array.isArray(j.arch)) {
     const arch = [];

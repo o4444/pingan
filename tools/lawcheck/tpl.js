@@ -84,5 +84,15 @@
       }).join('').replace(/\s+$/, '');
     } catch (e) { return text; }
   }
-  g.LAWCHK = { date: DATA.date, clean, artOk, resolve, has: (n) => !!find(n), size: L.size };
+  /** 示範答案、批改建議這類整篇文章：拿掉查不到的條號；「依○○規定」的○○查不到就改成「相關法規」。評語可能在引用考生寫錯的內容，不要用這支 */
+  function prose(text, log = []) {
+    if (typeof text !== 'string' || !text) return text;
+    try {
+      return body(text, log).replace(new RegExp(`([\\u4e00-\\u9fff（）]{2,40})((?:（[^）]{0,18}(?:修正|公布|發布|施行)[^）]{0,6}）)?》?\\s*)(${ART})`, 'g'), (all, run, mid, a) => {
+        const r = resolve(plain(run)), h = r.end; if (!h || r.bad) return all;
+        if (h.old || !artOk(h.n, a)) { log.push(h.n + a.replace(/\s/g, '')); return run + mid.replace(/\s+$/, ''); } return all;
+      });
+    } catch (e) { return text; }
+  }
+  g.LAWCHK = { date: DATA.date, clean, prose, artOk, resolve, has: (n) => !!find(n), size: L.size };
 })(globalThis);

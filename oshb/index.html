@@ -380,8 +380,9 @@ input::placeholder,textarea::placeholder{color:var(--mute)}</style>
 <script src="../plan.js?v=423e10"></script>
 <script src="../tts.js?v=08b020"></script>
 <script>window.PGT = window.PGT || function (k, d) { return d == null ? "" : d; };</script>
-<script src="../lawtext/index.js?v=dce13e"></script>
-<script src="plus.js?v=921cd3"></script>
+<script src="../lawtext/index.js?v=1cf048"></script>
+<script src="../lawref.js?v=b1db4e"></script>
+<script src="plus.js?v=c99afa"></script>
 <script>
 // ===== 職安乙級陪考：題目產生器（純邏輯，無 DOM） =====
 const R = (a, b, s = 1) => a + s * Math.floor(Math.random() * (Math.floor((b - a) / s + 1e-9) + 1));
@@ -2142,7 +2143,7 @@ function explCk() {
   const V = '0101', done = () => { try { localStorage.setItem('oshb_explck', V); } catch (e) { } };
   try { if (localStorage.getItem('oshb_explck') === V) return; } catch (e) { return; }
   if (!Object.keys(explLS()).length) return done();
-  const f = document.createElement('script'); f.src = 'lawcheck.js?v=a673a2';
+  const f = document.createElement('script'); f.src = 'lawcheck.js?v=8faf5b';
   f.onload = () => { const m = explLS(); let n = 0; for (const k in m) { const c = LAWCHK.clean(m[k]); if (c !== m[k]) { m[k] = c; n++; } } try { if (n) localStorage.setItem('oshb_expl', JSON.stringify(m)); } catch (e) { return; } done(); const el = document.querySelector('#expl[data-q]'); if (n && el) { const q = el.dataset.q, L = document.querySelector('#expl + .lawc'); if (L) L.remove(); el.outerHTML = explBox(q); } };
   document.head.appendChild(f);
 }
@@ -3887,7 +3888,7 @@ if (/^#unlock/.test(location.hash)) { const uh = location.hash.split('-'); gcEv(
 <script src="../cxg.js?v=a58e4d" defer></script>
 <script src="../fml.js?v=74e3ac" defer></script>
 <script src="../pad.js?v=826561" defer></script>
-<script src="../sync.js?v=0f095f" defer></script>
+<script src="../sync.js?v=a2935b" defer></script>
 <script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });</script>
 </body>
 </html>
