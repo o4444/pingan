@@ -27,10 +27,11 @@ for p in rows('p1',7):
     o=order(p[0],p[0],p[1:4]); v=(W+M)[H(p[0])%12]
     k=au('a',[[v,f'{"ABCD"[i]}.  {t}',.9 if i else .2,1] for i,t in enumerate(o)]); out['p1'].append([k,fig,zh,o,o.index(p[0]),p[4],p[5],p[6]])
 # Part 2
-out['p2']=[]
-for p in rows('p2',8):
+for f in ('p2','os'):
+  out[f]=[]
+  for p in rows(f,8):
     o=order(p[0],p[1],p[2:4]); h=H(p[0]); a,b=(W,M) if h&1 else (M,W); q,r=a[(h>>4)%6],b[(h>>8)%6]
-    k=au('b',[[q,p[0],.2,1]]+[[r,f'{"ABC"[i]}.  {t}',1.0 if i==0 else .7,1] for i,t in enumerate(o)]); out['p2'].append([k,p[0],o,o.index(p[1]),p[4],p[5],p[6],p[7]])
+    k=au('b',[[q,p[0],.2,1]]+[[r,f'{"ABC"[i]}.  {t}',1.0 if i==0 else .7,1] for i,t in enumerate(o)]); out[f].append([k,p[0],o,o.index(p[1]),p[4],p[5],p[6],p[7]])
 # Part 3、4、6、7：一組一篇、好幾題
 def blocks(f):
     B=[]; sec=None
@@ -43,7 +44,7 @@ def blocks(f):
         if B: B[-1][sec].append(l)
     for b in B: b['t']='\n'.join(b['t']).strip(); b['zh']='\n'.join(b['zh']).strip(); assert b['q'] and b['zh'],b['h']
     return B
-for f,pre in (('p3','c'),('p4','t')):
+for f,pre in (('p3','c'),('od','c'),('p4','t'),('ot','t')):
     out[f]=[]
     for b in blocks(f):
         L=[l.split(': ',1) for l in b['t'].split('\n') if l.strip()]; h=H(b['h'][0]+b['h'][1]); vo={}
@@ -52,16 +53,17 @@ for f,pre in (('p3','c'),('p4','t')):
         k=au(pre,[[vo[w],t,.45 if i else .2,1] for i,(w,t) in enumerate(L)])
         nm={'W':'W','M':'M','W2':'W2','M2':'M2'}; tx=[[nm[w],t] for w,t in L]
         out[f].append([k,b['h'][1],tx,b['zh'],[r.split('|') for r in b['g'] if r.strip()],b['q']])
-out['p5']=[p for p in rows('p5',8)]
-for p in out['p5']: assert p[0].count('___')==1 and len(set(p[1:5]))==4,p
+for f in ('p5','oe'): out[f]=[p for p in rows(f,8)]
+for p in out['p5']+out['oe']: assert p[0].count('___')==1 and len(set(p[1:5]))==4,p
 out['p6']=[]
 for b in blocks('p6'):
     assert all(f'[{i}]' in b['t'] for i in range(1,5)) and [q[0] for q in b['q']]==list('1234'),b['h']; out['p6'].append([b['h'][1],b['h'][2],b['t'],b['zh'],b['q']])
-out['p7']=[]
-for b in blocks('p7'):
-    docs=[x.split('\n',1) for x in re.split(r'^## ',b['t'],flags=re.M) if x.strip()]; out['p7'].append([b['h'][0],b['h'][1],[[t.strip(),x.strip()] for t,x in docs],b['zh'],b['q']])
+for f in ('p7','or'):
+  out[f]=[]
+  for b in blocks(f):
+    docs=[x.split('\n',1) for x in re.split(r'^## ',b['t'],flags=re.M) if x.strip()]; out[f].append([b['h'][0],b['h'][1],[[t.strip(),x.strip()] for t,x in docs],b['zh'],b['q']])
 # 單字：短字單獨念容易不清楚，VO 是比過幾種聲音後挑的
-VO={'aisle':'af_heart','slip':'am_fenrir','trip':'af_bella','spill':'af_heart','tax':'am_fenrir','fare':'am_fenrir','fatigue':'am_michael','caught-in':'am_michael','shipment':'af_bella','scaffold':'af_heart','earplugs':'am_fenrir','customer':'am_michael','toolbox talk':'am_michael','face shield':'am_fenrir','fit test':'bf_emma'}
+VO={'light duties':'am_michael','manual handling':'am_michael','aisle':'af_heart','slip':'am_fenrir','trip':'af_bella','spill':'af_heart','tax':'am_fenrir','fare':'am_fenrir','fatigue':'am_michael','caught-in':'am_michael','shipment':'af_bella','scaffold':'af_heart','earplugs':'am_fenrir','customer':'am_michael','toolbox talk':'am_michael','face shield':'am_fenrir','fit test':'bf_emma'}
 out['v']=[]; u=None
 for p in rows('vocab',5):
     if isinstance(p,str): u,t=p[1:].split('|'); out['v'].append([u,t,[]]); continue
@@ -73,7 +75,7 @@ out['w']=[[au('w',[[(W+M)[H(p[1])%12],p[1],.2,1]]),*p] for p in rows('ew',8)]
 js='/* 由 tools/eng/build.py 產生，原稿在 tools/eng/*.txt。題目全部自編，不是官方試題；英文語音以 Kokoro-82M（Apache 2.0）合成 */\nwindow.ENG = {\n'+',\n'.join(f'"{k}":[\n'+',\n'.join(json.dumps(x,ensure_ascii=False,separators=(',',':')) for x in v)+'\n]' for k,v in out.items())+'\n};\n'
 open(os.path.join(ROOT,'tutor/pool/eng.js'),'w',encoding='utf-8').write(js)
 json.dump(AU,open(os.path.join(D,'au.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=0)
-n={k:sum(len(x[2]) for x in v) if k=='v' else sum(len(x[-1]) for x in v) if k in ('p3','p4','p6','p7') else len(v) for k,v in out.items()}
+n={k:sum(len(x[2]) for x in v) if k=='v' else sum(len(x[-1]) for x in v) if k in ('p3','p4','p6','p7','od','ot','or') else len(v) for k,v in out.items()}
 from collections import Counter
 print(n,'共',sum(n.values()),'題；音檔',len(AU)); print('正解位置 p1',Counter(x[4] for x in out['p1']),'p2',Counter(x[3] for x in out['p2']))
 d=os.path.join(ROOT,'eng/au'); have={x[:-4] for x in os.listdir(d)} if os.path.isdir(d) else set(); print('還沒錄',len(set(AU)-have),'；多餘',sorted(have-set(AU))[:5],len(have-set(AU)))

@@ -2365,6 +2365,1176 @@
 1
 ]
 ],
+"b02f350": [
+[
+"af_bella",
+"Has the gas test been done for this tank?",
+0.2,
+1
+],
+[
+"am_michael",
+"A.  The gas station is two blocks away from here.",
+1.0,
+1
+],
+[
+"am_michael",
+"B.  No, thanks, I've already had some tea.",
+0.7,
+1
+],
+[
+"am_michael",
+"C.  Yes, the reading's posted at the entrance.",
+0.7,
+1
+]
+],
+"b2a37fc": [
+[
+"bf_emma",
+"Who signed off on this lift plan?",
+0.2,
+1
+],
+[
+"bm_lewis",
+"A.  The crane supervisor did this morning.",
+1.0,
+1
+],
+[
+"bm_lewis",
+"B.  It's a very detailed plan, isn't it?",
+0.7,
+1
+],
+[
+"bm_lewis",
+"C.  We lifted it about three meters off the ground.",
+0.7,
+1
+]
+],
+"b72d509": [
+[
+"bf_emma",
+"Where's the nearest eyewash station?",
+0.2,
+1
+],
+[
+"am_michael",
+"A.  I wash my hands before lunch every day.",
+1.0,
+1
+],
+[
+"am_michael",
+"B.  The station opens at six in the morning.",
+0.7,
+1
+],
+[
+"am_michael",
+"C.  Next to the chemical store, on your left.",
+0.7,
+1
+]
+],
+"b783c4e": [
+[
+"af_sarah",
+"Why has this scaffold been red-tagged?",
+0.2,
+1
+],
+[
+"am_puck",
+"A.  About six meters high.",
+1.0,
+1
+],
+[
+"am_puck",
+"B.  It was painted red by the night shift crew.",
+0.7,
+1
+],
+[
+"am_puck",
+"C.  Two of the base plates are missing.",
+0.7,
+1
+]
+],
+"b9058a2": [
+[
+"af_kore",
+"Can I borrow your harness for ten minutes?",
+0.2,
+1
+],
+[
+"am_puck",
+"A.  For ten meters, I think.",
+1.0,
+1
+],
+[
+"am_puck",
+"B.  It's hard to hear you from up here on the deck.",
+0.7,
+1
+],
+[
+"am_puck",
+"C.  Sorry, everyone has to use their own.",
+0.7,
+1
+]
+],
+"becbc4d": [
+[
+"bm_lewis",
+"When does your hot work permit expire?",
+0.2,
+1
+],
+[
+"af_bella",
+"A.  The experts will arrive at noon.",
+1.0,
+1
+],
+[
+"af_bella",
+"B.  At five o'clock today.",
+0.7,
+1
+],
+[
+"af_bella",
+"C.  It gets very hot in the afternoon here in July.",
+0.7,
+1
+]
+],
+"b187fa0": [
+[
+"am_fenrir",
+"Is it OK to start grinding now?",
+0.2,
+1
+],
+[
+"bf_emma",
+"A.  Yes, I had it ground at the coffee shop.",
+1.0,
+1
+],
+[
+"bf_emma",
+"B.  Not until the fire watch gets here.",
+0.7,
+1
+],
+[
+"bf_emma",
+"C.  It's a very busy time of year.",
+0.7,
+1
+]
+],
+"b6a6f82": [
+[
+"am_michael",
+"What's the wind speed at the top of the tower?",
+0.2,
+1
+],
+[
+"af_sarah",
+"A.  It takes ten minutes to climb to the top.",
+1.0,
+1
+],
+[
+"af_sarah",
+"B.  No, the window's on the other side.",
+0.7,
+1
+],
+[
+"af_sarah",
+"C.  Eleven meters per second and rising.",
+0.7,
+1
+]
+],
+"bf7b184": [
+[
+"bm_fable",
+"Did anyone get hurt?",
+0.2,
+1
+],
+[
+"af_kore",
+"A.  They'll get here in about half an hour.",
+1.0,
+1
+],
+[
+"af_kore",
+"B.  Yes, he heard the alarm from the office.",
+0.7,
+1
+],
+[
+"af_kore",
+"C.  No, just a few scratches on the truck.",
+0.7,
+1
+]
+],
+"b32ee85": [
+[
+"af_heart",
+"How many people are working inside the vessel?",
+0.2,
+1
+],
+[
+"bm_lewis",
+"A.  Three, and one attendant outside.",
+1.0,
+1
+],
+[
+"bm_lewis",
+"B.  They've been working there since last spring.",
+0.7,
+1
+],
+[
+"bm_lewis",
+"C.  It's a cargo vessel from Singapore.",
+0.7,
+1
+]
+],
+"b8b0a98": [
+[
+"am_puck",
+"Shouldn't that hole be covered?",
+0.2,
+1
+],
+[
+"af_sarah",
+"A.  You're right. I'll get a cover and mark it.",
+1.0,
+1
+],
+[
+"af_sarah",
+"B.  The whole floor was finished in March.",
+0.7,
+1
+],
+[
+"af_sarah",
+"C.  He covered my shift last night.",
+0.7,
+1
+]
+],
+"b84ac0b": [
+[
+"af_heart",
+"Who's the competent person for this excavation?",
+0.2,
+1
+],
+[
+"am_fenrir",
+"A.  Mr. Rahman. He inspected it at seven.",
+1.0,
+1
+],
+[
+"am_fenrir",
+"B.  He's very confident about the exam results.",
+0.7,
+1
+],
+[
+"am_fenrir",
+"C.  It's about two meters deep at this end.",
+0.7,
+1
+]
+],
+"b37c060": [
+[
+"bm_george",
+"Could you hold the tag line for me?",
+0.2,
+1
+],
+[
+"af_sarah",
+"A.  There's a long line at the gate this morning.",
+1.0,
+1
+],
+[
+"af_sarah",
+"B.  Sure, which side do you want me on?",
+0.7,
+1
+],
+[
+"af_sarah",
+"C.  The price tag is still on it.",
+0.7,
+1
+]
+],
+"bf156ea": [
+[
+"bm_george",
+"Why did you stop the job?",
+0.2,
+1
+],
+[
+"bf_isabella",
+"A.  At the bus stop across from the gate.",
+1.0,
+1
+],
+[
+"bf_isabella",
+"B.  I'm looking for a job near the coast.",
+0.7,
+1
+],
+[
+"bf_isabella",
+"C.  The load was swinging over the walkway.",
+0.7,
+1
+]
+],
+"b488c60": [
+[
+"bm_fable",
+"Have you locked out the conveyor?",
+0.2,
+1
+],
+[
+"bf_emma",
+"A.  The keys are locked in the car again.",
+1.0,
+1
+],
+[
+"bf_emma",
+"B.  No, I didn't look out of the window.",
+0.7,
+1
+],
+[
+"bf_emma",
+"C.  Yes, and my tag's on the breaker.",
+0.7,
+1
+]
+],
+"b0e562e": [
+[
+"bm_fable",
+"Which respirator should I use for this job?",
+0.2,
+1
+],
+[
+"bf_emma",
+"A.  Yes, I use it almost every day.",
+1.0,
+1
+],
+[
+"bf_emma",
+"B.  The one listed on the risk assessment.",
+0.7,
+1
+],
+[
+"bf_emma",
+"C.  You should take a deep breath and relax.",
+0.7,
+1
+]
+],
+"be9cbbb": [
+[
+"bm_fable",
+"Is this cable supposed to be across the walkway?",
+0.2,
+1
+],
+[
+"af_kore",
+"A.  It's about a ten-minute walk from here.",
+1.0,
+1
+],
+[
+"af_kore",
+"B.  No, let's run it overhead.",
+0.7,
+1
+],
+[
+"af_kore",
+"C.  Yes, we have cable TV in the break room.",
+0.7,
+1
+]
+],
+"b73ebb9": [
+[
+"bm_lewis",
+"What should we do if the alarm goes off?",
+0.2,
+1
+],
+[
+"af_bella",
+"A.  Stop work and go to Assembly Point B.",
+1.0,
+1
+],
+[
+"af_bella",
+"B.  It went off the road near the bridge.",
+0.7,
+1
+],
+[
+"af_bella",
+"C.  I set my alarm for five thirty.",
+0.7,
+1
+]
+],
+"b151423": [
+[
+"af_heart",
+"How often are the slings inspected?",
+0.2,
+1
+],
+[
+"bm_fable",
+"A.  Before each use and every three months.",
+1.0,
+1
+],
+[
+"bm_fable",
+"B.  By a certified inspector from Taipei.",
+0.7,
+1
+],
+[
+"bm_fable",
+"C.  They were sitting on the swings in the park.",
+0.7,
+1
+]
+],
+"bbd2323": [
+[
+"am_michael",
+"Did you report the near miss?",
+0.2,
+1
+],
+[
+"af_heart",
+"A.  Yes, I nearly missed the last train home.",
+1.0,
+1
+],
+[
+"af_heart",
+"B.  I filled out the form right after it happened.",
+0.7,
+1
+],
+[
+"af_heart",
+"C.  She's been missing since this morning.",
+0.7,
+1
+]
+],
+"b74fb23": [
+[
+"am_puck",
+"Who do I see about a site access card?",
+0.2,
+1
+],
+[
+"af_heart",
+"A.  You can see the whole site from the roof.",
+1.0,
+1
+],
+[
+"af_heart",
+"B.  The security office behind the canteen.",
+0.7,
+1
+],
+[
+"af_heart",
+"C.  I paid for it with my credit card.",
+0.7,
+1
+]
+],
+"bda0fa5": [
+[
+"bf_emma",
+"Are we allowed to use this ladder?",
+0.2,
+1
+],
+[
+"bm_lewis",
+"A.  Only if it has a green inspection sticker.",
+1.0,
+1
+],
+[
+"bm_lewis",
+"B.  The letter arrived from the client yesterday.",
+0.7,
+1
+],
+[
+"bm_lewis",
+"C.  It was much louder than I expected.",
+0.7,
+1
+]
+],
+"b219844": [
+[
+"bm_lewis",
+"Why are you wearing two pairs of gloves?",
+0.2,
+1
+],
+[
+"af_sarah",
+"A.  There are two of us on this shift.",
+1.0,
+1
+],
+[
+"af_sarah",
+"B.  The inner pair is for the solvent.",
+0.7,
+1
+],
+[
+"af_sarah",
+"C.  I bought a pair of boots last weekend.",
+0.7,
+1
+]
+],
+"b4e2226": [
+[
+"bm_lewis",
+"When was this fire extinguisher last checked?",
+0.2,
+1
+],
+[
+"af_kore",
+"A.  It was the last day of the fire safety course.",
+1.0,
+1
+],
+[
+"af_kore",
+"B.  The date's on the tag.",
+0.7,
+1
+],
+[
+"af_kore",
+"C.  Near the emergency exit on every floor.",
+0.7,
+1
+]
+],
+"beed7b7": [
+[
+"am_fenrir",
+"Can we lift with this wind?",
+0.2,
+1
+],
+[
+"af_kore",
+"A.  No, I can't find it anywhere.",
+1.0,
+1
+],
+[
+"af_kore",
+"B.  Let's check the crane's load chart first.",
+0.7,
+1
+],
+[
+"af_kore",
+"C.  The lift is out of order, so take the stairs.",
+0.7,
+1
+]
+],
+"bac1be7": [
+[
+"af_bella",
+"What does the SDS say about skin contact?",
+0.2,
+1
+],
+[
+"am_michael",
+"A.  It says the meeting starts at half past two.",
+1.0,
+1
+],
+[
+"am_michael",
+"B.  Rinse with water for at least fifteen minutes.",
+0.7,
+1
+],
+[
+"am_michael",
+"C.  You can contact me by radio on channel four.",
+0.7,
+1
+]
+],
+"b868632": [
+[
+"af_bella",
+"Is the area below us clear?",
+0.2,
+1
+],
+[
+"am_fenrir",
+"A.  Yes, it's barricaded, and there's a spotter.",
+1.0,
+1
+],
+[
+"am_fenrir",
+"B.  It wasn't very clear in the photo you sent.",
+0.7,
+1
+],
+[
+"am_fenrir",
+"C.  The sky should clear up by this afternoon.",
+0.7,
+1
+]
+],
+"ba2e9da": [
+[
+"af_sarah",
+"How did the worker cut his hand?",
+0.2,
+1
+],
+[
+"am_fenrir",
+"A.  He's an old hand at this kind of job.",
+1.0,
+1
+],
+[
+"am_fenrir",
+"B.  They had to cut the budget again this year.",
+0.7,
+1
+],
+[
+"am_fenrir",
+"C.  He was changing a blade without gloves.",
+0.7,
+1
+]
+],
+"b6349d3": [
+[
+"am_michael",
+"Would you mind moving your truck?",
+0.2,
+1
+],
+[
+"af_bella",
+"A.  I've made up my mind about the truck.",
+1.0,
+1
+],
+[
+"af_bella",
+"B.  Not at all. Am I blocking the exit?",
+0.7,
+1
+],
+[
+"af_bella",
+"C.  Yes, we're moving to a new site next month.",
+0.7,
+1
+]
+],
+"b09fdce": [
+[
+"af_kore",
+"Who's going to brief the night shift?",
+0.2,
+1
+],
+[
+"am_michael",
+"A.  The night view from here is beautiful.",
+1.0,
+1
+],
+[
+"am_michael",
+"B.  I'll do it at the handover.",
+0.7,
+1
+],
+[
+"am_michael",
+"C.  It was a very brief meeting, only five minutes.",
+0.7,
+1
+]
+],
+"b79f440": [
+[
+"af_bella",
+"These drums don't have any labels.",
+0.2,
+1
+],
+[
+"bm_fable",
+"A.  The table is next to the door.",
+1.0,
+1
+],
+[
+"bm_fable",
+"B.  Then don't move them until we know what's inside.",
+0.7,
+1
+],
+[
+"bm_fable",
+"C.  He plays the drums in a band on weekends.",
+0.7,
+1
+]
+],
+"bf57b9e": [
+[
+"am_michael",
+"Should I use a step ladder or the platform?",
+0.2,
+1
+],
+[
+"af_heart",
+"A.  The platform. You'll need both hands free.",
+1.0,
+1
+],
+[
+"af_heart",
+"B.  The train leaves from platform three.",
+0.7,
+1
+],
+[
+"af_heart",
+"C.  Yes, please watch your step on the way down.",
+0.7,
+1
+]
+],
+"b0dbcd4": [
+[
+"bm_george",
+"How long can we stay in the heat?",
+0.2,
+1
+],
+[
+"bf_isabella",
+"A.  They stayed at a hotel near the beach.",
+1.0,
+1
+],
+[
+"bf_isabella",
+"B.  It's about forty meters from end to end.",
+0.7,
+1
+],
+[
+"bf_isabella",
+"C.  Take a break every thirty minutes today.",
+0.7,
+1
+]
+],
+"bebf6e5": [
+[
+"af_sarah",
+"Why isn't the exhaust fan running?",
+0.2,
+1
+],
+[
+"bm_lewis",
+"A.  I was exhausted after running ten kilometers.",
+1.0,
+1
+],
+[
+"bm_lewis",
+"B.  Maintenance has it locked out.",
+0.7,
+1
+],
+[
+"bm_lewis",
+"C.  He's a big fan of that baseball team.",
+0.7,
+1
+]
+],
+"bbf4baf": [
+[
+"af_heart",
+"Did the auditor find anything serious?",
+0.2,
+1
+],
+[
+"bm_lewis",
+"A.  Two minor nonconformities, that's all.",
+1.0,
+1
+],
+[
+"bm_lewis",
+"B.  I found my keys under the front seat.",
+0.7,
+1
+],
+[
+"bm_lewis",
+"C.  He's always serious when he's at work.",
+0.7,
+1
+]
+],
+"bdfd8b7": [
+[
+"am_puck",
+"Who should call the ambulance?",
+0.2,
+1
+],
+[
+"af_heart",
+"A.  The first aider, and someone should wait at the gate.",
+1.0,
+1
+],
+[
+"af_heart",
+"B.  The ambulance was parked outside the hospital.",
+0.7,
+1
+],
+[
+"af_heart",
+"C.  They called the project \"Blue Sky.\"",
+0.7,
+1
+]
+],
+"ba8be69": [
+[
+"am_michael",
+"Is your crew trained for confined space entry?",
+0.2,
+1
+],
+[
+"af_kore",
+"A.  We took the train, so there was plenty of space.",
+1.0,
+1
+],
+[
+"af_kore",
+"B.  All but the two new guys.",
+0.7,
+1
+],
+[
+"af_kore",
+"C.  The entry fee is ten dollars per person.",
+0.7,
+1
+]
+],
+"b09bb4b": [
+[
+"bm_george",
+"What's left on the punch list?",
+0.2,
+1
+],
+[
+"af_kore",
+"A.  Turn left at the end of the corridor.",
+1.0,
+1
+],
+[
+"af_kore",
+"B.  Just the handrail on level three.",
+0.7,
+1
+],
+[
+"af_kore",
+"C.  He was punched in the arm by accident.",
+0.7,
+1
+]
+],
+"b453e0c": [
+[
+"bf_isabella",
+"Can you show me your training certificate?",
+0.2,
+1
+],
+[
+"bm_fable",
+"A.  Yes, the show starts at eight o'clock.",
+1.0,
+1
+],
+[
+"bm_fable",
+"B.  The training was held in a large auditorium.",
+0.7,
+1
+],
+[
+"bm_fable",
+"C.  It's on my phone. Just a second.",
+0.7,
+1
+]
+],
+"bec43fb": [
+[
+"af_sarah",
+"Weren't you told about the overhead power line?",
+0.2,
+1
+],
+[
+"am_puck",
+"A.  The power went out twice during the storm.",
+1.0,
+1
+],
+[
+"am_puck",
+"B.  No, nobody mentioned it in the briefing.",
+0.7,
+1
+],
+[
+"am_puck",
+"C.  I told her to wait in line.",
+0.7,
+1
+]
+],
+"b9b71d5": [
+[
+"af_heart",
+"Where do I put this oily rag?",
+0.2,
+1
+],
+[
+"am_fenrir",
+"A.  I'll put you through to the manager now.",
+1.0,
+1
+],
+[
+"am_fenrir",
+"B.  It's an old rug from my office.",
+0.7,
+1
+],
+[
+"am_fenrir",
+"C.  In the red can with the lid.",
+0.7,
+1
+]
+],
+"b16105d": [
+[
+"af_kore",
+"Is anyone still unaccounted for?",
+0.2,
+1
+],
+[
+"am_fenrir",
+"A.  One person from the painting crew.",
+1.0,
+1
+],
+[
+"am_fenrir",
+"B.  No, I don't have a bank account here.",
+0.7,
+1
+],
+[
+"am_fenrir",
+"C.  The accounting office closes at five thirty.",
+0.7,
+1
+]
+],
+"baff40a": [
+[
+"bm_lewis",
+"Should we wait for the rescue team?",
+0.2,
+1
+],
+[
+"af_sarah",
+"A.  Yes, don't go in after him yourself.",
+1.0,
+1
+],
+[
+"af_sarah",
+"B.  The team won the game by two points.",
+0.7,
+1
+],
+[
+"af_sarah",
+"C.  He weighs about seventy kilograms.",
+0.7,
+1
+]
+],
+"b4e3760": [
+[
+"af_sarah",
+"When can we reopen this area?",
+0.2,
+1
+],
+[
+"am_puck",
+"A.  We opened a new branch in the area last year.",
+1.0,
+1
+],
+[
+"am_puck",
+"B.  It's open to anyone who's interested.",
+0.7,
+1
+],
+[
+"am_puck",
+"C.  As soon as the area has been cleaned and tested.",
+0.7,
+1
+]
+],
+"b42ef47": [
+[
+"am_puck",
+"How's the new guy doing?",
+0.2,
+1
+],
+[
+"af_kore",
+"A.  It's a brand-new model from Germany.",
+1.0,
+1
+],
+[
+"af_kore",
+"B.  He's doing the dishes in the break room.",
+0.7,
+1
+],
+[
+"af_kore",
+"C.  He asks good questions, and he's careful.",
+0.7,
+1
+]
+],
 "c784c82": [
 [
 "bf_emma",
@@ -2925,6 +4095,422 @@
 1
 ]
 ],
+"c10f9fa": [
+[
+"af_bella",
+"Thanks for showing me around, Mr. Lin. I'd like to start with your permit-to-work system. How do you control hot work on this site?",
+0.2,
+1
+],
+[
+"am_fenrir",
+"Every hot work job needs a permit, and it's only valid for one shift. The area supervisor and my team both have to sign it.",
+0.45,
+1
+],
+[
+"af_bella",
+"I see. And could you show me one that's active right now?",
+0.45,
+1
+],
+[
+"am_fenrir",
+"Sure. There's a welding job on level two. The permit's posted at the work area, and the fire watch stays for an hour after they finish.",
+0.45,
+1
+],
+[
+"af_bella",
+"Good. I'd like to talk to the fire watch, if that's all right. I want to hear in his own words what he'd do if something caught fire.",
+0.45,
+1
+],
+[
+"am_fenrir",
+"Of course. I can translate if you need me to.",
+0.45,
+1
+]
+],
+"c1b592b": [
+[
+"am_fenrir",
+"Hold on, everyone. Let's stop the lift for a minute.",
+0.2,
+1
+],
+[
+"af_heart",
+"What's wrong? We only have the crane until three.",
+0.45,
+1
+],
+[
+"am_fenrir",
+"I know, but two painters are working right under the path of the load. Nobody told them about the lift.",
+0.45,
+1
+],
+[
+"af_heart",
+"I thought the area was barricaded.",
+0.45,
+1
+],
+[
+"am_fenrir",
+"Only on the east side. We need to clear them out, close off the west side, and put a spotter there.",
+0.45,
+1
+],
+[
+"af_heart",
+"All right. That'll take about ten minutes. I'll call the painters' foreman now.",
+0.45,
+1
+],
+[
+"am_fenrir",
+"Thanks. I'd rather lose ten minutes than have someone hurt.",
+0.45,
+1
+]
+],
+"c08c578": [
+[
+"af_heart",
+"Thanks for coming in, Arun. You're not in trouble. We just want to understand what happened so it doesn't happen again.",
+0.2,
+1
+],
+[
+"bm_george",
+"OK. I was carrying a box of bolts down the stairs, and my foot slipped on the third step.",
+0.45,
+1
+],
+[
+"af_heart",
+"Was there anything on the step?",
+0.45,
+1
+],
+[
+"bm_george",
+"It was wet. They'd washed the floor upstairs, and the water ran down. I couldn't see it because of the box.",
+0.45,
+1
+],
+[
+"af_heart",
+"I see. Was there a sign, or had anyone told you about the cleaning?",
+0.45,
+1
+],
+[
+"bm_george",
+"No, there wasn't any sign. Usually they wash the floor after we leave.",
+0.45,
+1
+],
+[
+"af_heart",
+"That's really helpful. So the cleaning schedule changed. I'll talk to the cleaning crew next. How's your ankle?",
+0.45,
+1
+],
+[
+"bm_george",
+"Much better. The doctor says I can come back to normal work on Monday.",
+0.45,
+1
+]
+],
+"c45c206": [
+[
+"am_puck",
+"Good morning. I'm Steve, the site safety lead. Before you start, I need to see your crew's training cards and the risk assessment for the roof work.",
+0.2,
+1
+],
+[
+"af_sarah",
+"Here are the cards, six people. The risk assessment's in this folder.",
+0.45,
+1
+],
+[
+"am_puck",
+"Thanks. Let's see. You've listed falls from the edge, but what about the skylights? There are eight of them up there.",
+0.45,
+1
+],
+[
+"af_sarah",
+"Oh, we planned to just work around them.",
+0.45,
+1
+],
+[
+"am_puck",
+"I'm afraid that's not enough. They won't hold a person's weight. You'll need covers that are fixed in place, or guardrails around each one.",
+0.45,
+1
+],
+[
+"af_sarah",
+"Understood. We have plywood covers in the truck. I'll update the risk assessment and bring it back to you.",
+0.45,
+1
+],
+[
+"am_puck",
+"Great. Once I've reviewed it, I'll issue your permit.",
+0.45,
+1
+]
+],
+"ccc1a3c": [
+[
+"bf_isabella",
+"Hey, Marco, I need to restart the mixer, but there's a lock on the breaker with Dave's name on it. His shift ended an hour ago.",
+0.2,
+1
+],
+[
+"am_fenrir",
+"Don't cut it. Have you tried calling him?",
+0.45,
+1
+],
+[
+"bf_isabella",
+"Twice. He's not picking up.",
+0.45,
+1
+],
+[
+"am_fenrir",
+"OK. Then we follow the lock removal procedure. First, we make sure he's really left the site. I'll check with the gate. You go and look inside the mixer and around it.",
+0.45,
+1
+],
+[
+"bf_isabella",
+"All right. And then you sign the form?",
+0.45,
+1
+],
+[
+"am_fenrir",
+"Me and the shift manager, both of us. And Dave has to be told before he starts work tomorrow.",
+0.45,
+1
+]
+],
+"caea9ce": [
+[
+"af_kore",
+"So, Kevin, where are we on the corrective actions from last month's audit?",
+0.2,
+1
+],
+[
+"bm_george",
+"Out of twelve findings, nine are closed, and two will be done by Friday. The last one is the ventilation in the paint room. We're behind on that.",
+0.45,
+1
+],
+[
+"af_kore",
+"What's holding it up?",
+0.45,
+1
+],
+[
+"bm_george",
+"The new fan is stuck in customs. The supplier says it'll be another three weeks.",
+0.45,
+1
+],
+[
+"af_kore",
+"That's a long time. What are you doing in the meantime?",
+0.45,
+1
+],
+[
+"bm_george",
+"We've limited spraying to two hours a shift, and everyone in there wears a supplied-air respirator. We're also measuring solvent levels twice a day.",
+0.45,
+1
+],
+[
+"af_kore",
+"OK, good. Put that in writing for me, and add the new completion date.",
+0.45,
+1
+]
+],
+"ccd3082": [
+[
+"am_fenrir",
+"Control room, this is Ben in Building D. We've got a leak from a drum near the loading bay.",
+0.2,
+1
+],
+[
+"af_bella",
+"Copy that, Ben. Is anyone hurt?",
+0.45,
+1
+],
+[
+"am_fenrir",
+"No injuries. We've moved everybody back about thirty meters. It's sodium hydroxide, around twenty liters on the floor.",
+0.45,
+1
+],
+[
+"af_bella",
+"Is it going toward a drain?",
+0.45,
+1
+],
+[
+"am_fenrir",
+"There's one about five meters away. I've put a cover on it, but I haven't touched the spill.",
+0.45,
+1
+],
+[
+"af_bella",
+"Good. Stay upwind and keep people out. The response team is on the way. They'll need the safety data sheet.",
+0.45,
+1
+],
+[
+"am_fenrir",
+"I'll have it ready at the door.",
+0.45,
+1
+]
+],
+"cee32bc": [
+[
+"af_bella",
+"OK, let's go through the job steps for changing the filter. Step one, drain the line. What could go wrong?",
+0.2,
+1
+],
+[
+"bm_fable",
+"There might still be pressure in it. Last year, somebody got sprayed.",
+0.45,
+1
+],
+[
+"am_fenrir",
+"And the liquid's about seventy degrees, so burns are a risk, too.",
+0.45,
+1
+],
+[
+"af_bella",
+"Right. So how do we control that? Face shields and gloves?",
+0.45,
+1
+],
+[
+"bm_fable",
+"That's the last thing I'd rely on. Why don't we let it cool down first and open the bleed valve?",
+0.45,
+1
+],
+[
+"am_fenrir",
+"I agree. And we should put a gauge on it so that we can see it's at zero before anyone opens it.",
+0.45,
+1
+],
+[
+"af_bella",
+"I like that. Let's write it down. Then PPE is on top of that, not instead of it.",
+0.45,
+1
+]
+],
+"cd148d7": [
+[
+"am_puck",
+"Excuse me, are you the safety officer? It's my first week, and I'm not sure about something.",
+0.2,
+1
+],
+[
+"af_heart",
+"Yes, I'm Joyce. Go ahead.",
+0.45,
+1
+],
+[
+"am_puck",
+"My foreman asked me to clean inside that tank. He said it'd only take five minutes, so I don't need a permit.",
+0.45,
+1
+],
+[
+"af_heart",
+"I'm glad you asked. Any time you go into a tank, you need a permit, no matter how short the job is. Has the air been tested?",
+0.45,
+1
+],
+[
+"am_puck",
+"I don't think so.",
+0.45,
+1
+],
+[
+"af_heart",
+"Then please don't go in. I'll speak to your foreman myself. And don't worry, you did exactly the right thing.",
+0.45,
+1
+]
+],
+"c558789": [
+[
+"bf_emma",
+"Hi, Tom. I'm booking safety training for the new subcontractor. They've got four people who'll be working on the boom lift and two who'll go into the tanks.",
+0.2,
+1
+],
+[
+"bm_lewis",
+"The boom lift class is the long one. It takes the whole day.",
+0.45,
+1
+],
+[
+"bf_emma",
+"That's fine. But they can't start the tank work until the twelfth anyway, so there's no hurry for the other two.",
+0.45,
+1
+],
+[
+"bm_lewis",
+"OK. Just remember, everybody has to take the site induction first.",
+0.45,
+1
+],
+[
+"bf_emma",
+"Right. So all six on Monday, and then the four lift operators on the next day they can.",
+0.45,
+1
+]
+],
 "t38dfe8": [
 [
 "bf_isabella",
@@ -3025,6 +4611,70 @@
 [
 "am_puck",
 "Good afternoon. This is the emergency response team. In ten minutes, at two o'clock, we will conduct a chemical spill drill in Building C. This is only an exercise. When you hear the alarm, stop work, shut down your equipment, and walk to assembly point four on the west side of the parking area. Do not use the elevators. Today's wind is blowing from the west, so please avoid the usual meeting point near the river, which is downwind. Supervisors, count your team members and report the number to me by radio. We'll hold a short review in the cafeteria once the drill is over.",
+0.2,
+1
+]
+],
+"t71382c": [
+[
+"af_bella",
+"Welcome to the Marlow LNG tank project. I'm Grace, and this induction will take about forty minutes. Before anything else, three rules that can send you home on your first day. One, no work at height without being tied off one hundred percent of the time. Two, no entry into any tank, pit, or vessel without a permit. Three, no bypassing of safety devices, ever. Now, if you see something unsafe, you have the authority to stop the job. I mean it. Nobody here will be punished for stopping work in good faith. When we finish, you'll get a sticker for your hard hat. Without it, security won't let you through the inner gate.",
+0.2,
+1
+]
+],
+"t504eb0": [
+[
+"bm_fable",
+"Morning, team. Today's topic is falls. Last Thursday, on our sister site, a man stepped back to check his work and went through an opening. The cover had been moved, and nobody had put it back. He broke his leg. It could have been much worse. So here's what I want from you today. If you move a cover, you own it. Put it back, screw it down, and make sure the word \"hole\" is painted on top. If you find one that's loose, don't walk away. Stand there and call me. I'd rather get ten calls that turn out to be nothing than miss the one that matters.",
+0.2,
+1
+]
+],
+"t8a0e71": [
+[
+"af_sarah",
+"Good morning. It's going to be thirty-six degrees today, with high humidity, so let's talk about heat. We're moving the heavy lifting to before ten o'clock. From ten until three, you'll work thirty minutes and rest ten, in the shade, no exceptions. Drink a cup of water every fifteen to twenty minutes, even if you're not thirsty. Keep an eye on your partner. If he gets confused, stops making sense, or can't walk straight, that's an emergency, even if he's still sweating. Get him into the shade, cool him down with water, and call the first-aid number on your helmet. And if this is your first week back after a holiday, tell your foreman. Your body needs time to get used to the heat again.",
+0.2,
+1
+]
+],
+"td11a71": [
+[
+"am_michael",
+"Listen up, please. Starting today, there are new traffic rules in the warehouse. The yellow lines on the floor are for people. The blue lanes are for forklifts. If you need to cross a blue lane, use the marked crossings, stop, and make eye contact with the driver. Don't assume he's seen you. Drivers, your speed limit is now eight kilometers an hour, and you sound the horn at every corner. One more thing. I've seen people riding on the forks to reach the top shelves. That stops today. We have a proper platform for that, and the key is with Linda in the office.",
+0.2,
+1
+]
+],
+"t0e5b4f": [
+[
+"bf_isabella",
+"Hello, everyone. This is a safety alert from the regional EHS team. On March second, an electrician at our Penang plant received a shock while replacing a light fitting. He's recovering well. The circuit had been switched off, but it was not locked out, and another employee switched it back on. Our investigation also found that no one tested the wires before starting. Effective immediately, all sites must do three things. Review your lockout procedure with every electrician. Check that there are enough locks and tags. And confirm by March fifteenth that these steps are complete. The full report is on the EHS page of the intranet.",
+0.2,
+1
+]
+],
+"t170525": [
+[
+"am_puck",
+"Attention, please. Attention, please. This is not a drill. A gas leak has been detected in the process area. All personnel, stop work immediately. Turn off all engines and do not use your mobile phones. Walk, do not run, to Assembly Point A, near the north gate. Do not go to Assembly Point C, because it is downwind of the leak. Supervisors, bring your attendance sheets and report your head count to the emergency coordinator, who is wearing a green vest. Stay at the assembly point until you hear the all-clear. I repeat, this is not a drill.",
+0.2,
+1
+]
+],
+"t5e3173": [
+[
+"af_kore",
+"Thank you all for your time this week. Let me start with the positives. Your workers know their hazards, and several of them told us they had stopped a job and been thanked for it. That's rare. Now, the findings. We have no major nonconformities. We have three minor ones. First, two fire extinguishers were past their inspection date. Second, the training matrix doesn't include agency workers. Third, the noise survey is from four years ago, and two new machines have been added since then. You'll receive the written report within ten working days. Please send us your root cause analysis and action plan within thirty days after that. Any questions before we close?",
+0.2,
+1
+]
+],
+"t20059b": [
+[
+"am_puck",
+"Good afternoon. Here are the safety numbers for September. We worked a hundred and eighty thousand hours with no lost-time injuries. That makes four hundred and twelve days in a row. We did have two first-aid cases, both cuts to the hand. What I'm more interested in is this. Hazard reports went up from thirty-one to fifty-eight. Some of you may think that's bad news. It isn't. It means people are speaking up, and we fixed fifty-two of those hazards before anybody got hurt. So next month, we'll give a small prize for the best report, not for the lowest number of injuries.",
 0.2,
 1
 ]
@@ -5633,6 +7283,706 @@
 1
 ]
 ],
+"ve95b17": [
+[
+"bf_emma",
+"tag line.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"Use a tag line to control the load.",
+0.6,
+1
+]
+],
+"v3427d3": [
+[
+"am_michael",
+"load chart.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"Check the load chart before you lift.",
+0.6,
+1
+]
+],
+"v788283": [
+[
+"bf_emma",
+"outrigger.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"Extend the outriggers fully.",
+0.6,
+1
+]
+],
+"v5a3ba2": [
+[
+"bf_emma",
+"spotter.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"A spotter must guide the truck.",
+0.6,
+1
+]
+],
+"vcd8dca": [
+[
+"am_michael",
+"sling.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"Do not use a damaged sling.",
+0.6,
+1
+]
+],
+"vc97abe": [
+[
+"bf_emma",
+"shackle.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"Check that the shackle pin is tight.",
+0.6,
+1
+]
+],
+"vd87adc": [
+[
+"af_heart",
+"boom lift.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"You must wear a harness in a boom lift.",
+0.6,
+1
+]
+],
+"vd567f5": [
+[
+"af_heart",
+"drop zone.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Keep everyone out of the drop zone.",
+0.6,
+1
+]
+],
+"v875606": [
+[
+"af_heart",
+"blind spot.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Stay out of the driver's blind spot.",
+0.6,
+1
+]
+],
+"vdb1ff5": [
+[
+"am_michael",
+"line of fire.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"Keep your hands out of the line of fire.",
+0.6,
+1
+]
+],
+"vd29f01": [
+[
+"am_michael",
+"circuit breaker.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"Switch off the circuit breaker first.",
+0.6,
+1
+]
+],
+"v613610": [
+[
+"am_michael",
+"live wire.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"Never touch a live wire.",
+0.6,
+1
+]
+],
+"v176c55": [
+[
+"bf_emma",
+"grounding.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"Poor grounding can cause a shock.",
+0.6,
+1
+]
+],
+"v0e6022": [
+[
+"af_heart",
+"insulated tools.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Use insulated tools for this job.",
+0.6,
+1
+]
+],
+"vc502cf": [
+[
+"af_heart",
+"arc flash.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"An arc flash can cause serious burns.",
+0.6,
+1
+]
+],
+"v19288d": [
+[
+"bf_emma",
+"extension cord.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"Do not run an extension cord through water.",
+0.6,
+1
+]
+],
+"v2a32b2": [
+[
+"bf_emma",
+"stored energy.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"Release any stored energy before you start.",
+0.6,
+1
+]
+],
+"v742084": [
+[
+"af_heart",
+"compressed air.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Never clean your clothes with compressed air.",
+0.6,
+1
+]
+],
+"v40a2c3": [
+[
+"af_heart",
+"emergency stop.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Press the emergency stop if something goes wrong.",
+0.6,
+1
+]
+],
+"v72b8c6": [
+[
+"bf_emma",
+"machine guard.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"Put the machine guard back after cleaning.",
+0.6,
+1
+]
+],
+"v52f00b": [
+[
+"am_michael",
+"ergonomics.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"Good ergonomics prevents back pain.",
+0.6,
+1
+]
+],
+"v526fcd": [
+[
+"am_michael",
+"manual handling.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"Manual handling causes many back injuries.",
+0.6,
+1
+]
+],
+"vd545c8": [
+[
+"am_michael",
+"vibration.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"Vibration can damage the nerves in your hands.",
+0.6,
+1
+]
+],
+"v286356": [
+[
+"bf_emma",
+"hearing loss.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"Loud noise can cause hearing loss.",
+0.6,
+1
+]
+],
+"vf6a8ca": [
+[
+"bf_emma",
+"fumes.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"Do not breathe in welding fumes.",
+0.6,
+1
+]
+],
+"vff3410": [
+[
+"af_heart",
+"dehydration.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Headaches can be a sign of dehydration.",
+0.6,
+1
+]
+],
+"vc1f909": [
+[
+"af_heart",
+"medical checkup.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Workers have a medical checkup every year.",
+0.6,
+1
+]
+],
+"v0a7b54": [
+[
+"af_heart",
+"occupational disease.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Silicosis is an occupational disease.",
+0.6,
+1
+]
+],
+"vc143ce": [
+[
+"af_heart",
+"burnout.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Long hours can lead to burnout.",
+0.6,
+1
+]
+],
+"v99e200": [
+[
+"bf_emma",
+"unconscious.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"He was unconscious when we found him.",
+0.6,
+1
+]
+],
+"vd548c6": [
+[
+"bf_emma",
+"lost-time injury.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"We had no lost-time injuries this year.",
+0.6,
+1
+]
+],
+"vdead1f": [
+[
+"af_heart",
+"recordable case.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"A recordable case needs more than first aid.",
+0.6,
+1
+]
+],
+"v2e2a46": [
+[
+"am_michael",
+"first-aid case.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"It was only a first-aid case.",
+0.6,
+1
+]
+],
+"vd49466": [
+[
+"am_michael",
+"light duties.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"She is on light duties this week.",
+0.6,
+1
+]
+],
+"v602a09": [
+[
+"af_heart",
+"leading indicator.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Hazard reports are a leading indicator.",
+0.6,
+1
+]
+],
+"v20fb6d": [
+[
+"bf_emma",
+"trend.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"The chart shows a clear trend.",
+0.6,
+1
+]
+],
+"v29c155": [
+[
+"af_heart",
+"severity.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Rate the severity from one to five.",
+0.6,
+1
+]
+],
+"vdf48a7": [
+[
+"af_heart",
+"likelihood.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"What is the likelihood of a fall?",
+0.6,
+1
+]
+],
+"vdf73d7": [
+[
+"af_heart",
+"man-hours.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"We reached one million man-hours.",
+0.6,
+1
+]
+],
+"v346bc2": [
+[
+"am_michael",
+"target.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"Our target is zero serious injuries.",
+0.6,
+1
+]
+],
+"v10d72b": [
+[
+"am_michael",
+"method statement.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"Submit the method statement before you start.",
+0.6,
+1
+]
+],
+"v02d1bb": [
+[
+"am_michael",
+"lift plan.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"The lift plan must be approved in advance.",
+0.6,
+1
+]
+],
+"v2ecf27": [
+[
+"bf_emma",
+"training matrix.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"The training matrix shows who needs training.",
+0.6,
+1
+]
+],
+"v5e194e": [
+[
+"am_michael",
+"induction.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"Everyone must attend the induction.",
+0.6,
+1
+]
+],
+"va2f8e0": [
+[
+"bf_emma",
+"handover.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"Mention the hazard at the shift handover.",
+0.6,
+1
+]
+],
+"v7e7c06": [
+[
+"af_heart",
+"walk-through.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"We do a safety walk-through every Friday.",
+0.6,
+1
+]
+],
+"v405940": [
+[
+"af_heart",
+"punch list.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Three items are still on the punch list.",
+0.6,
+1
+]
+],
+"vebee09": [
+[
+"am_michael",
+"action plan.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"Send us your action plan by Monday.",
+0.6,
+1
+]
+],
+"vfe1839": [
+[
+"bf_emma",
+"sign off on.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"The engineer has to sign off on the design.",
+0.6,
+1
+]
+],
+"v62b9b9": [
+[
+"bf_emma",
+"follow up.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"I will follow up with the contractor.",
+0.6,
+1
+]
+],
 "waf04fd": [
 [
 "am_michael",
@@ -5949,6 +8299,166 @@
 [
 "af_sarah",
 "Would it be possible to move our meeting to next week?",
+0.2,
+1
+]
+],
+"w6fc825": [
+[
+"am_michael",
+"Before we go out, please put on this hard hat and vest.",
+0.2,
+1
+]
+],
+"wb91dc6": [
+[
+"am_fenrir",
+"Everyone out of the tank, please. There's no permit for this work.",
+0.2,
+1
+]
+],
+"wfeb26c": [
+[
+"bm_lewis",
+"The edge isn't protected. We need guardrails before anyone goes back up.",
+0.2,
+1
+]
+],
+"w460827": [
+[
+"am_fenrir",
+"No one was hurt, but it could have been serious.",
+0.2,
+1
+]
+],
+"wea8e92": [
+[
+"bm_lewis",
+"Yes, here are the training records for all twelve welders.",
+0.2,
+1
+]
+],
+"w973959": [
+[
+"af_bella",
+"That's a fair point. We'll fix it today and check the other areas as well.",
+0.2,
+1
+]
+],
+"wa43828": [
+[
+"af_heart",
+"Could you help me understand which requirement this is based on?",
+0.2,
+1
+]
+],
+"wc8c4de": [
+[
+"am_puck",
+"Can you walk me through the steps in your own words?",
+0.2,
+1
+]
+],
+"w748aa2": [
+[
+"af_sarah",
+"We had no lost-time injuries and two first-aid cases this month.",
+0.2,
+1
+]
+],
+"wc1039c": [
+[
+"bf_emma",
+"Nine of the twelve actions are closed.",
+0.2,
+1
+]
+],
+"wda0f55": [
+[
+"bf_emma",
+"Please submit your method statement and risk assessment before starting work.",
+0.2,
+1
+]
+],
+"w58f062": [
+[
+"bf_isabella",
+"Copy that. I'm on my way.",
+0.2,
+1
+]
+],
+"w19af62": [
+[
+"bm_fable",
+"Heads up! There's a load coming over.",
+0.2,
+1
+]
+],
+"waabc2e": [
+[
+"bf_emma",
+"He's awake and breathing, and his right leg is bleeding.",
+0.2,
+1
+]
+],
+"wc67c35": [
+[
+"bm_george",
+"We need an ambulance at Gate 3, 25 Harbor Road. A man has fallen about four meters.",
+0.2,
+1
+]
+],
+"wace5c4": [
+[
+"af_sarah",
+"We use engineering controls first. PPE is the last line of defense.",
+0.2,
+1
+]
+],
+"waf77ed": [
+[
+"am_puck",
+"Just a reminder that the corrective action was due yesterday.",
+0.2,
+1
+]
+],
+"wda3c02": [
+[
+"am_fenrir",
+"Last year, I stopped a roof job because the skylights weren't covered.",
+0.2,
+1
+]
+],
+"w86dea5": [
+[
+"af_heart",
+"I doubled the number of near-miss reports in one year.",
+0.2,
+1
+]
+],
+"wbdfc1f": [
+[
+"am_michael",
+"Would you mind proofreading this report for me?",
 0.2,
 1
 ]

@@ -1,7 +1,7 @@
 {
-  "name": "陪考小家教｜外商英文（準備 TOEIC® 聽力與閱讀測驗）",
-  "short_name": "陪考・外商英文",
-  "description": "外商英文（準備 TOEIC® 聽力與閱讀測驗）陪考：觀念題庫、數字速記表、今日該複習、口訣閃卡、模擬考、行車模式",
+  "name": "陪考小家教｜外商職安英文",
+  "short_name": "陪考・職安英文",
+  "description": "外商職安英文陪考：觀念題庫、數字速記表、今日該複習、口訣閃卡、模擬考、行車模式",
   "start_url": "./?src=pwa",
   "scope": "./",
   "display": "standalone",

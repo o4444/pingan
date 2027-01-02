@@ -19,7 +19,7 @@ def sess(n=1):
         o=ort.SessionOptions(); o.intra_op_num_threads=n; _s=ort.InferenceSession(D+'model.onnx',o)
     return _s
 # 念法修正：misaki 念錯的專有名詞、單念時重音不對的動詞
-FIX=[('Ms. Hsu','Ms. [Hsu](/ʃˈu/)'),('lockout/tagout','lockout tagout'),('Meyer','[Meyer](/mˈIəɹ/)'),('Kaohsiung','[Kaohsiung](/ɡˌWʃˈʊŋ/)')]
+FIX=[('Ms. Hsu','Ms. [Hsu](/ʃˈu/)'),('lockout/tagout','lockout tagout'),('Meyer','[Meyer](/mˈIəɹ/)'),('Arun','[Arun](/ɑɹˈun/)'),('Kaohsiung','[Kaohsiung](/ɡˌWʃˈʊŋ/)')]
 ONE={'increase.':'[increase](/ɪnkɹˈis/).','transfer.':'[transfer](/tɹænsfˈɜɹ/).','permit to work.':'[permit](/pˈɜɹmɪt/) to work.','record.':'[record](/ɹˈɛkəɹd/).'}
 def say(t,voice,speed=1.0):
     t=ONE.get(t,t)

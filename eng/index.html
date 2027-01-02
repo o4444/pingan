@@ -4,53 +4,53 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- 這頁由 tools/tutor/build.py 產生：站別設定改那支；功能在 tutor/site.js；題目在 tutor/pool/ -->
-<meta name="description" content="外商英文免費陪考網頁：準備 TOEIC® 聽力與閱讀測驗，照片描述、應答、對話、獨白都有英文語音，句子填空、段落填空、閱讀附解析；另有工地與工廠用得到的職安英文單字與情境，可用行車模式邊聽邊練。">
+<meta name="description" content="外商職安英文免費陪考網頁：稽核問答、工具箱會議、作業許可、JSA、安全資料表、事故報告、面試用的英文，對話與應答附美式、英式語音；另附 TOEIC® 聽力與閱讀測驗的題型練習，可用行車模式邊聽邊練。">
 <meta property="og:type" content="website">
-<meta property="og:title" content="外商英文（準備 TOEIC® 聽力與閱讀測驗） 陪考小家教">
-<meta property="og:description" content="外商英文免費陪考網頁：準備 TOEIC® 聽力與閱讀測驗，照片描述、應答、對話、獨白都有英文語音，句子填空、段落填空、閱讀附解析；另有工地與工廠用得到的職安英文單字與情境，可用行車模式邊聽邊練。">
+<meta property="og:title" content="外商職安英文 陪考小家教">
+<meta property="og:description" content="外商職安英文免費陪考網頁：稽核問答、工具箱會議、作業許可、JSA、安全資料表、事故報告、面試用的英文，對話與應答附美式、英式語音；另附 TOEIC® 聽力與閱讀測驗的題型練習，可用行車模式邊聽邊練。">
 <meta property="og:url" content="https://o4444.github.io/pingan/eng/">
 <meta property="og:image" content="https://o4444.github.io/pingan/eng/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>陪考小家教｜外商英文（準備 TOEIC® 聽力與閱讀測驗）</title>
+<title>陪考小家教｜外商職安英文</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="../tutor/site.css?v=27">
-<link rel="stylesheet" href="../tutor/off.css?v=27">
+<link rel="stylesheet" href="../tutor/site.css?v=28">
+<link rel="stylesheet" href="../tutor/off.css?v=28">
 <style>:root{--ink:#0b3b63;--hi:#ffc94d;--hi2:#fff7df;--solid:#0b3b63;--onhi:#0b3b63}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--solid:#0d4777;--hi2:#38311c}}:root[data-theme="dark"]{--solid:#0d4777;--hi2:#38311c}</style>
 <script>(function(){try{var t=localStorage.getItem('eng_theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 </head>
 <body>
-<header><div class="hwrap"><div class="logo" onclick="go('home')">🌐 <b class="brand">陪考小家教</b> <span class="tag">外商英文</span></div>
+<header><div class="hwrap"><div class="logo" onclick="go('home')">🌐 <b class="brand">陪考小家教</b> <span class="tag">外商職安英文</span></div>
 <button id="thbtn" class="thbtn" onclick="themeCycle()" aria-label="切換深色模式">🌓</button><nav><button data-v="home" onclick="go('home')">練習</button><button data-v="mock" onclick="startMock()">模擬考</button><button data-v="drive" onclick="driveHome();dvGc('nav-drive','導覽列行車模式')">🚗 行車</button><button data-v="work" onclick="wkHome();dvGc('nav-work','導覽列認真工作')">💼 認真工作</button><button data-v="tools" onclick="go('tools')">📏 單字</button><button data-v="rec" onclick="go('rec')">紀錄</button></nav></div><div class="stripe"></div></header>
 <main id="app"></main>
 <p class="en-tm" lang="en">TOEIC® is a registered trademark of ETS. This product is not endorsed or approved by ETS.</p>
 <div class="tutor" id="tutor"><div class="tbub" id="tbub"></div><div class="tcol"><img id="timg" alt="安安老師" title="點我收合／展開"><div class="tsw" role="group" aria-label="選擇老師"><button data-g="f" onclick="setTeacher('f')">女老師</button><button data-g="m" onclick="setTeacher('m')">男老師</button></div></div></div>
-<script src="../plan.js?v=928f3a"></script>
+<script src="../plan.js?v=fb0d17"></script>
 <script src="../tts.js?v=08b020"></script>
 <script>window.PGT = window.PGT || function (k, d) { return d == null ? "" : d; };
-const SITE = {"key": "eng", "name": "外商英文（準備 TOEIC® 聽力與閱讀測驗）", "intro": "🌐 進外商最常被問的英文成績，一站練完：聽力四大題都有<b>美式、英式發音的語音檔</b>，閱讀三大題附解析，再加外商最需要的<b>職安英文</b>（工具箱會議、作業許可、事故通報、稽核應答）。", "units": [["e5", "✏️", "Part 5 句子填空"], ["e6", "📝", "Part 6 段落填空"], ["e7", "📰", "Part 7 閱讀測驗"], ["e1", "🖼️", "Part 1 照片描述"], ["e2", "💬", "Part 2 應答問題"], ["e3", "👥", "Part 3 簡短對話"], ["e4", "📢", "Part 4 簡短獨白"], ["ev", "💼", "職場單字"], ["eo", "🦺", "職安英文單字"], ["ew", "🗣️", "外商職安英文情境"]], "calc": [], "tools": [], "extra": ["info.html", "📅", "2027 考試日期與準備順序", "14 場測驗的報名期間、題型、時間分配"], "mocks": [{"t": "聽力全真 Part 1～4", "ic": "🎧", "n": 100, "min": 45, "pass": 75, "w": {"e1": 6, "e2": 25, "e3": 39, "e4": 30}}, {"t": "閱讀全真 Part 5～7", "ic": "📖", "n": 100, "min": 75, "pass": 75, "w": {"e5": 30, "e6": 16, "e7": 54}}], "folds": {"e5": "📖 閱讀 Part 5～7", "e6": "📖 閱讀 Part 5～7", "e7": "📖 閱讀 Part 5～7", "e1": "🎧 聽力 Part 1～4", "e2": "🎧 聽力 Part 1～4", "e3": "🎧 聽力 Part 1～4", "e4": "🎧 聽力 Part 1～4", "ev": "🌐 單字與外商職安英文", "eo": "🌐 單字與外商職安英文", "ew": "🌐 單字與外商職安英文"}, "words": {"home": "每題都有解析，答錯的隔天會再考一次。", "memo": "單字表", "memoN": "個職場與職安單字，點一下聽發音", "memoTag": "🔤 單字", "conTag": "練習題", "drive": "聽英文應答與單字，開口作答・每天免費 40 題", "memoHide": "遮住中文，點一下才顯示（自我測驗）", "memoP": "點英文可以聽發音和例句，考前一次看完。", "secT": "📋 照正式考試格式", "secP": "題數、時間、大題順序比照正式考試。聽力可以把「🔁 自動」打開，換題就會播。", "dvAll": "全部（應答＋單字）"}, "goal": 1, "seq": 1, "drv": ["e2", "ev", "eo"], "tryLen": 170, "common": 0, "mock": {"n": 50, "min": 45, "pass": 75, "w": {"e1": 2, "e2": 7, "e3": 9, "e4": 6, "e5": 10, "e6": 4, "e7": 12}, "note": "測驗沒有及格線，成績是 10～990 分的量尺分數，換算方式只有主辦單位知道；本站只算答對率，以答對 75% 當練習目標。題目是本站自編，不是官方試題。"}, "links": [["2027 測驗日期與報名", "https://www.toeic.com.tw/toeic/listening-reading/event/2027-test-dates/", "臺灣區總代理忠欣公司：場次、報名期間、成績查詢日"], ["官方題型介紹（英文）", "https://www.ets.org/toeic/about/listening-reading.html", "主辦單位 ETS 的測驗說明"], ["勞動部 職業安全衛生署", "https://www.osha.gov.tw/", "對照中文職安用語與法規"]], "foot": "題目、文章、對話、插圖都是本站自編，不是官方試題，也沒有收錄任何考古題；英文語音為電腦合成。考試日期、報名與成績規定以<a href=\"https://www.toeic.com.tw/\" target=\"_blank\" rel=\"noopener\">臺灣區官網</a>公告為準。"};</script>
+const SITE = {"key": "eng", "name": "外商職安英文", "intro": "🌐 給想進外商的職安人員：稽核員問話、工具箱會議、作業許可、事故報告、面試，<b>上班真的會用到的英文</b>。對話和應答都有英文語音檔（美式、英式發音），通勤也能聽。後面另附 TOEIC® 聽力與閱讀測驗的題型練習，履歷要分數的人一起準備。", "units": [["ew", "🗣️", "開口說：現場、稽核、面試"], ["j1", "📻", "聽：工地應答"], ["j2", "👷", "聽：現場對話"], ["j3", "📣", "聽：工具箱會議與宣導"], ["j4", "📄", "讀：外商職安文件"], ["j5", "✍️", "寫：報告與信件用句"], ["eo", "🦺", "職安單字"], ["ev", "💼", "職場通用單字"], ["e1", "🖼️", "Part 1 照片描述"], ["e2", "💬", "Part 2 應答問題"], ["e3", "👥", "Part 3 簡短對話"], ["e4", "📢", "Part 4 簡短獨白"], ["e5", "✏️", "Part 5 句子填空"], ["e6", "📝", "Part 6 段落填空"], ["e7", "📰", "Part 7 閱讀測驗"]], "calc": [], "tools": [], "extra": ["info.html", "📅", "測驗日期與準備順序", "外商看什麼、2027 年 14 場測驗、八週怎麼排"], "mocks": [{"t": "聽力全真 Part 1～4", "ic": "🎧", "n": 100, "min": 45, "pass": 75, "w": {"e1": 6, "e2": 25, "e3": 39, "e4": 30}}, {"t": "閱讀全真 Part 5～7", "ic": "📖", "n": 100, "min": 75, "pass": 75, "w": {"e5": 30, "e6": 16, "e7": 54}}], "folds": {"ew": "🦺 外商職安英文", "j1": "🦺 外商職安英文", "j2": "🦺 外商職安英文", "j3": "🦺 外商職安英文", "j4": "🦺 外商職安英文", "j5": "🦺 外商職安英文", "eo": "🦺 外商職安英文", "ev": "💼 職場通用單字", "e1": "🎧 準備 TOEIC® 測驗：聽力 Part 1～4", "e2": "🎧 準備 TOEIC® 測驗：聽力 Part 1～4", "e3": "🎧 準備 TOEIC® 測驗：聽力 Part 1～4", "e4": "🎧 準備 TOEIC® 測驗：聽力 Part 1～4", "e5": "📖 準備 TOEIC® 測驗：閱讀 Part 5～7", "e6": "📖 準備 TOEIC® 測驗：閱讀 Part 5～7", "e7": "📖 準備 TOEIC® 測驗：閱讀 Part 5～7"}, "words": {"home": "每題都有解析，答錯的隔天會再考一次。", "memo": "單字表", "memoN": "個職安與職場單字，點一下聽發音", "memoTag": "🔤 單字", "conTag": "練習題", "drive": "聽工地應答與單字，開口作答・每天免費 40 題", "memoHide": "遮住中文，點一下才顯示（自我測驗）", "memoP": "點英文可以聽發音和例句，進場或面試前看一輪。", "secT": "📋 照 TOEIC® 測驗的格式", "secP": "上面兩種是外商職安英文；這裡的題數、時間、大題順序比照正式測驗。聽力可以把「🔁 自動」打開，換題就會播。", "dvAll": "全部（應答＋單字）"}, "goal": 1, "seq": 1, "drv": ["j1", "eo", "ev", "e2"], "tryLen": 170, "common": 0, "mock": {"n": 50, "min": 45, "pass": 75, "w": {"ew": 7, "j1": 8, "j2": 9, "j3": 6, "j4": 10, "j5": 6, "eo": 4}, "note": "外商職安英文沒有官方考試，這份是用來檢查「看得懂、聽得懂、說得對」到什麼程度，以答對 75% 當練習目標。題目全部是本站自編。"}, "links": [["職業安全衛生署", "https://www.osha.gov.tw/", "對照中文職安用語與法規"], ["2027 測驗日期與報名", "https://www.toeic.com.tw/toeic/listening-reading/event/2027-test-dates/", "臺灣區總代理忠欣公司：場次、報名期間、成績查詢日"], ["官方題型介紹（英文）", "https://www.ets.org/toeic/about/listening-reading.html", "主辦單位 ETS 的測驗說明"]], "foot": "題目、文件、對話、插圖都是本站自編，公司與人名為虛構；不是官方試題，也沒有收錄考古題。英文語音為電腦合成。題目中的數字（距離、時間、頻率）是各公司的現場規定示例，實務請以我國法規和貴公司規定為準。測驗日期與報名以<a href=\"https://www.toeic.com.tw/\" target=\"_blank\" rel=\"noopener\">臺灣區官網</a>公告為準。"};</script>
 <script src="../tutor/teacher.js?v=a01a93"></script>
-<script src="../tutor/lib.js?v=27"></script>
-<script src="../tutor/pool/eng.js?v=27"></script>
-<script src="../tutor/pool/calc.js?v=27"></script>
-<script src="../tutor/eng.js?v=f58976"></script>
+<script src="../tutor/lib.js?v=28"></script>
+<script src="../tutor/pool/eng.js?v=28"></script>
+<script src="../tutor/pool/calc.js?v=28"></script>
+<script src="../tutor/eng.js?v=108387"></script>
 <script src="../tutor/law.js?v=fcbbfe"></script>
-<script src="../tutor/off.js?v=27"></script>
-<script src="../tutor/site.js?v=28"></script>
+<script src="../tutor/off.js?v=28"></script>
+<script src="../tutor/site.js?v=29"></script>
 <script src="../tutor/stat.js?v=883491"></script>
 <script src="../tutor/work.js?v=7062ad"></script>
 <script src="../tutor/social.js?v=8c48b0"></script>
-<script src="../tutor/core.js?v=6a1de3"></script>
+<script src="../tutor/core.js?v=15c6ce"></script>
 <script>TT.init({
   P: SITE.key, name: SITE.name, note: '全部為作者自編練習題，不是官方試題。',
   bank: () => SITE.units.filter(([k]) => UNITS[k]).map(([k]) => [k, 'c_' + k, CB[k]]), src: (q) => (q.isCon ? q.stem : null),
   work: {"sys": "管理系統文件平台", "crumb": "文件管理 › 程序文件 › 年度審閱", "form": "文件審閱紀錄表", "no": "DOC-R-0", "f": ["審閱日期", "權責單位", "審閱人", "文件名稱"], "res": ["現行有效", "待修訂"], "file": "文件審閱清單", "tabs": ["審閱清單", "修訂紀錄", "單位窗口"], "meet": "管理系統推動會議", "chair": "管理代表", "gantt": "年度推動進度表", "from": ["管理部", "環安衛室", "品保部", "生產部", "廠務部", "人資部", "採購部", "文管中心"], "area": ["管理部", "生產一課", "生產二課", "廠務課", "倉儲課", "研發部", "採購部", "人資部"], "job": ["年度計畫", "文件盤點", "程序修訂", "目標追蹤", "法規資料更新", "教育訓練", "單位訪談", "資料彙整", "會議資料準備", "改善追蹤", "供應商資料更新", "表單整併", "年度總結"], "pool": [["文件管制程序", "內容現行", "附件編號待更新"], ["教育訓練程序", "內容現行", "表單改版，修訂中"], ["採購管理程序", "內容現行", "組織名稱待更新"], ["溝通程序", "內容現行", "窗口異動，更新中"], ["緊急應變程序", "內容現行", "聯絡電話待更新"], ["目標管理表", "進度已填", "一單位未回覆"], ["法規清單", "已更新", "兩項待確認適用性"], ["設備清冊", "與現場相符", "新設備待登錄"], ["承攬商名冊", "已更新", "一家資料待補"], ["會議紀錄", "已發布", "簽名頁待補"], ["訓練紀錄", "簽到完整", "測驗卷待歸檔"], ["改善通知單", "已結案", "一件待佐證"], ["校正紀錄", "已歸檔", "一份待回傳"], ["廢棄物單據", "已歸檔", "一張待核對"], ["化學品清單", "已更新", "一項待補登"], ["職務說明書", "已審閱", "新增職務待編寫"], ["意見箱彙整", "已回覆", "一件待回覆"], ["前次會議決議", "已完成", "一項進行中"]]},
-  social: {"pass": 75, "short": "外商英文", "note": "全部為作者自編練習題，不是官方試題。"},
+  social: {"pass": 75, "short": "外商職安英文", "note": "全部為作者自編練習題，不是官方試題。"},
   words: { bank: '英文題庫', flash: '單字閃卡' },
-  exam: () => ({"short": "外商英文<br>聽力・閱讀", "rule": "測驗沒有及格線，聽力、閱讀各 5～495 分，滿分 990；量尺分數的換算表沒有公開，所以這裡只估「答對率」，不換算成測驗分數。單元比重照正式測驗的題數：聽力 6／25／39／30 題，閱讀 30／16／54 題。", "papers": [{"t": "聽力", "pass": 75, "secs": [{"u": "e1", "w": 6}, {"u": "e2", "w": 25}, {"u": "e3", "w": 39}, {"u": "e4", "w": 30}]}, {"t": "閱讀", "pass": 75, "secs": [{"u": "e5", "w": 30}, {"u": "e6", "w": 16}, {"u": "e7", "w": 54}]}]}),
+  exam: () => ({"short": "外商<br>職安英文", "rule": "三項都只估「答對率」，以 75% 當練習目標。外商職安英文沒有官方考試，單元比重是本站估計；聽力、閱讀照 TOEIC® 正式測驗的題數（聽力 6／25／39／30 題，閱讀 30／16／54 題）。測驗成績是 10～990 分的量尺分數，沒有及格線，換算表也沒有公開，所以這裡不換算。", "papers": [{"t": "職安英文", "pass": 75, "secs": [{"u": "ew", "w": 18}, {"u": "j1", "w": 15}, {"u": "j2", "w": 14}, {"u": "j3", "w": 10}, {"u": "j4", "w": 20}, {"u": "j5", "w": 13}, {"u": "eo", "w": 10}]}, {"t": "測驗聽力", "pass": 75, "secs": [{"u": "e1", "w": 6}, {"u": "e2", "w": 25}, {"u": "e3", "w": 39}, {"u": "e4", "w": 30}]}, {"t": "測驗閱讀", "pass": 75, "secs": [{"u": "e5", "w": 30}, {"u": "e6", "w": 16}, {"u": "e7", "w": 54}]}]}),
 });</script>
 <!-- pingan-fb-card start -->
 <style>
@@ -77,9 +77,9 @@ const SITE = {"key": "eng", "name": "外商英文（準備 TOEIC® 聽力與閱�
 (function(){try{var c=document.getElementById("pinganFbCard");if(!c)return;c.addEventListener("click",function(e){if(!e.target.closest("a"))return;try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:"fb-card"+location.pathname,title:"粉專卡片點擊",event:true})}catch(x){}})}catch(e){}})();
 </script>
 <script>/* 贊助點擊統計（與其他頁一致：sponsor + 路徑） */document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href*="portaly.cc"]');if(!a)return;try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:"sponsor"+location.pathname,title:"贊助點擊",event:true})}catch(x){}},true);</script>
-<script src="../fb.js?v=439204" defer></script>
+<script src="../fb.js?v=8cfed0" defer></script>
 <script src="../track.js?v=b69b28" defer></script>
-<script src="../cmap.js?v=b210f6" defer></script>
+<script src="../cmap.js?v=8c2a97" defer></script>
 <script src="../cxg.js?v=a58e4d" defer></script>
 <script src="../fml.js?v=74e3ac" defer></script>
 <script src="../pad.js?v=826561" defer></script>

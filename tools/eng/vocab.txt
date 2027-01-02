@@ -200,3 +200,58 @@ finding|n.|稽核發現|All findings are listed in the report.|所有稽核發�
 contractor|n.|承攬商|The contractor must follow our rules.|承攬商要遵守我們的規定。
 performance|n.|績效|Safety performance has improved.|安全績效有進步。
 regulation|n.|法規|The new regulation takes effect in July.|新法規七月生效。
+@eo|吊掛與機具
+tag line|n.|（吊掛用）控制繩|Use a tag line to control the load.|用控制繩穩定吊物。
+load chart|n.|荷重表|Check the load chart before you lift.|吊掛前先查荷重表。
+outrigger|n.|外伸撐座|Extend the outriggers fully.|外伸撐座要完全伸出。
+spotter|n.|引導、看守人員|A spotter must guide the truck.|倒車一定要有人引導。
+sling|n.|吊索、吊帶|Do not use a damaged sling.|不要使用損壞的吊帶。
+shackle|n.|卸扣|Check that the shackle pin is tight.|確認卸扣的插銷鎖緊。
+boom lift|n.|曲臂式高空車|You must wear a harness in a boom lift.|在曲臂式高空車上一定要扣安全帶。
+drop zone|n.|墜落物危險區|Keep everyone out of the drop zone.|所有人都要離開墜落物危險區。
+blind spot|n.|視線死角|Stay out of the driver's blind spot.|不要待在駕駛的視線死角。
+line of fire|phr.|危險路徑（會被打到的位置）|Keep your hands out of the line of fire.|手不要放在會被打到的位置。
+@eo|電氣與能源
+circuit breaker|n.|斷路器|Switch off the circuit breaker first.|先關掉斷路器。
+live wire|n.|帶電的電線|Never touch a live wire.|絕對不要碰帶電的電線。
+grounding|n.|接地|Poor grounding can cause a shock.|接地不良可能造成感電。
+insulated tools|n.|絕緣工具|Use insulated tools for this job.|這項作業要用絕緣工具。
+arc flash|n.|電弧閃光|An arc flash can cause serious burns.|電弧閃光會造成嚴重燒燙傷。
+extension cord|n.|延長線|Do not run an extension cord through water.|延長線不要拉過積水。
+stored energy|n.|殘餘能量|Release any stored energy before you start.|開工前先釋放殘餘能量。
+compressed air|n.|壓縮空氣|Never clean your clothes with compressed air.|不要用壓縮空氣清潔衣服。
+emergency stop|n.|緊急停止鈕|Press the emergency stop if something goes wrong.|有狀況就按緊急停止鈕。
+machine guard|n.|機械護罩|Put the machine guard back after cleaning.|清潔後把機械護罩裝回。
+@eo|健康與人因
+ergonomics|n.|人因工程|Good ergonomics prevents back pain.|好的人因設計可以預防背痛。
+manual handling|n.|人工搬運|Manual handling causes many back injuries.|人工搬運造成很多背部傷害。
+vibration|n.|振動|Vibration can damage the nerves in your hands.|振動會傷害手部神經。
+hearing loss|n.|聽力損失|Loud noise can cause hearing loss.|巨大噪音會造成聽力損失。
+fumes|n.|燻煙|Do not breathe in welding fumes.|不要吸入電焊燻煙。
+dehydration|n.|脫水|Headaches can be a sign of dehydration.|頭痛可能是脫水的徵兆。
+medical checkup|n.|健康檢查|Workers have a medical checkup every year.|工人每年做健康檢查。
+occupational disease|n.|職業病|Silicosis is an occupational disease.|矽肺症是一種職業病。
+burnout|n.|過勞、身心耗竭|Long hours can lead to burnout.|長工時可能導致過勞。
+unconscious|adj.|失去意識的|He was unconscious when we found him.|我們發現他時，他已失去意識。
+@eo|指標與通報
+lost-time injury|n.|失能傷害|We had no lost-time injuries this year.|今年沒有失能傷害。
+recordable case|n.|可記錄案件|A recordable case needs more than first aid.|可記錄案件是超過急救程度的傷害。
+first-aid case|n.|急救案件|It was only a first-aid case.|那只是急救案件。
+light duties|n.|輕便工作|She is on light duties this week.|她這週做輕便工作。
+leading indicator|n.|領先指標|Hazard reports are a leading indicator.|危害通報是一種領先指標。
+trend|n.|趨勢|The chart shows a clear trend.|圖表顯示明顯的趨勢。
+severity|n.|嚴重度|Rate the severity from one to five.|嚴重度從一到五評分。
+likelihood|n.|發生可能性|What is the likelihood of a fall?|墜落的可能性有多高？
+man-hours|n.|工時（總人時）|We reached one million man-hours.|我們達到一百萬工時。
+target|n.|目標值|Our target is zero serious injuries.|我們的目標是零重大傷害。
+@eo|文件與會議
+method statement|n.|施工計畫書（工法說明）|Submit the method statement before you start.|開工前要提交施工計畫書。
+lift plan|n.|吊掛計畫|The lift plan must be approved in advance.|吊掛計畫必須事先核可。
+training matrix|n.|訓練矩陣（訓練需求表）|The training matrix shows who needs training.|訓練矩陣列出誰需要受訓。
+induction|n.|進場安全教育|Everyone must attend the induction.|每個人都要參加進場安全教育。
+handover|n.|交接|Mention the hazard at the shift handover.|交班時要提到這個危害。
+walk-through|n.|現場巡視|We do a safety walk-through every Friday.|我們每週五做安全巡視。
+punch list|n.|待改善清單|Three items are still on the punch list.|待改善清單上還有三項。
+action plan|n.|改善計畫|Send us your action plan by Monday.|星期一前把改善計畫寄給我們。
+sign off on|phr.|簽核|The engineer has to sign off on the design.|設計要由工程師簽核。
+follow up|phr.|追蹤後續|I will follow up with the contractor.|我會跟承包商追蹤後續。

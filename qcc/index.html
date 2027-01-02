@@ -17,8 +17,8 @@
 <title>陪考小家教｜公共工程品管人員（土木建築）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="../tutor/site.css?v=27">
-<link rel="stylesheet" href="../tutor/off.css?v=27">
+<link rel="stylesheet" href="../tutor/site.css?v=28">
+<link rel="stylesheet" href="../tutor/off.css?v=28">
 <style>:root{--ink:#1f3a5f;--hi:#6cc5ff;--hi2:#e6f5ff;--solid:#1f3a5f;--onhi:#1f3a5f}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--solid:#213d64;--hi2:#1c2d38}}:root[data-theme="dark"]{--solid:#213d64;--hi2:#1c2d38}</style>
 <script>(function(){try{var t=localStorage.getItem('qcc_theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 </head>
@@ -27,22 +27,22 @@
 <button id="thbtn" class="thbtn" onclick="themeCycle()" aria-label="切換深色模式">🌓</button><nav><button data-v="home" onclick="go('home')">練習</button><button data-v="mock" onclick="startMock()">模擬考</button><button data-v="drive" onclick="driveHome();dvGc('nav-drive','導覽列行車模式')">🚗 行車</button><button data-v="work" onclick="wkHome();dvGc('nav-work','導覽列認真工作')">💼 認真工作</button><button data-v="tools" onclick="go('tools')">📏 速記</button><button data-v="rec" onclick="go('rec')">紀錄</button></nav></div><div class="stripe"></div></header>
 <main id="app"></main>
 <div class="tutor" id="tutor"><div class="tbub" id="tbub"></div><div class="tcol"><img id="timg" alt="安安老師" title="點我收合／展開"><div class="tsw" role="group" aria-label="選擇老師"><button data-g="f" onclick="setTeacher('f')">女老師</button><button data-g="m" onclick="setTeacher('m')">男老師</button></div></div></div>
-<script src="../plan.js?v=928f3a"></script>
+<script src="../plan.js?v=fb0d17"></script>
 <script src="../tts.js?v=08b020"></script>
 <script>window.PGT = window.PGT || function (k, d) { return d == null ? "" : d; };
 const SITE = {"key": "qcc", "name": "公共工程品管人員（土木建築）", "intro": "", "units": [["qs", "✅", "品質管理制度"], ["qt", "📊", "品管統計"], ["pc", "📑", "採購與契約"], ["gt", "⛏️", "土方與基礎"], ["rc", "🧱", "混凝土・鋼筋・模板"], ["st", "🔩", "鋼構・瀝青・防水・泥作"], ["hv", "🚰", "給排水・空調・電梯"], ["sf", "🦺", "營造安全衛生"]], "calc": [["k4", "📈", "品管統計計算", ["sd", "cv", "cp", "cpk", "ucl", "fcr"]], ["k5", "🧪", "材料試驗與進度", ["fc", "wc", "compact", "rebar", "evm"]]], "tools": ["cpk", "evm", "conc"], "common": 0, "mock": {"n": 50, "min": 45, "pass": 60, "w": {"qs": 13, "qt": 7, "pc": 6, "gt": 4, "rc": 7, "st": 4, "hv": 2, "sf": 4, "k4": 2, "k5": 1}, "note": "結訓測驗為 100 題選擇題、90 分鐘；本站一回 50 題、45 分鐘，節奏相同。"}, "links": [["行政院公共工程委員會", "https://www.pcc.gov.tw/", "品質管理作業要點、品管人員訓練、施工綱要規範"], ["營造安全衛生設施標準", "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060014", "全文"], ["全國法規資料庫", "https://law.moj.gov.tw/", "查現行條文"]], "foot": "題目為作者自編練習題，不是官方題庫；訓練、測驗與回訓規定請以<a href=\"https://www.pcc.gov.tw/\" target=\"_blank\" rel=\"noopener\">行政院公共工程委員會</a>公告為準。"};</script>
 <script src="../tutor/teacher.js?v=a01a93"></script>
-<script src="../tutor/lib.js?v=27"></script>
-<script src="../tutor/pool/build.js?v=27"></script>
-<script src="../tutor/pool/qc.js?v=27"></script>
-<script src="../tutor/pool/calc.js?v=27"></script>
+<script src="../tutor/lib.js?v=28"></script>
+<script src="../tutor/pool/build.js?v=28"></script>
+<script src="../tutor/pool/qc.js?v=28"></script>
+<script src="../tutor/pool/calc.js?v=28"></script>
 <script src="../tutor/law.js?v=fcbbfe"></script>
-<script src="../tutor/off.js?v=27"></script>
-<script src="../tutor/site.js?v=28"></script>
+<script src="../tutor/off.js?v=28"></script>
+<script src="../tutor/site.js?v=29"></script>
 <script src="../tutor/stat.js?v=883491"></script>
 <script src="../tutor/work.js?v=7062ad"></script>
 <script src="../tutor/social.js?v=8c48b0"></script>
-<script src="../tutor/core.js?v=6a1de3"></script>
+<script src="../tutor/core.js?v=15c6ce"></script>
 <script>TT.init({
   P: SITE.key, name: SITE.name, note: '作者自編練習題，不是官方題庫。',
   bank: () => SITE.units.filter(([k]) => UNITS[k]).map(([k]) => [k, 'c_' + k, CB[k]]), src: (q) => (q.isCon ? q.stem : null),
@@ -75,9 +75,9 @@ const SITE = {"key": "qcc", "name": "公共工程品管人員（土木建築）"
 (function(){try{var c=document.getElementById("pinganFbCard");if(!c)return;c.addEventListener("click",function(e){if(!e.target.closest("a"))return;try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:"fb-card"+location.pathname,title:"粉專卡片點擊",event:true})}catch(x){}})}catch(e){}})();
 </script>
 <script>/* 贊助點擊統計（與其他頁一致：sponsor + 路徑） */document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href*="portaly.cc"]');if(!a)return;try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:"sponsor"+location.pathname,title:"贊助點擊",event:true})}catch(x){}},true);</script>
-<script src="../fb.js?v=439204" defer></script>
+<script src="../fb.js?v=8cfed0" defer></script>
 <script src="../track.js?v=b69b28" defer></script>
-<script src="../cmap.js?v=b210f6" defer></script>
+<script src="../cmap.js?v=8c2a97" defer></script>
 <script src="../cxg.js?v=a58e4d" defer></script>
 <script src="../fml.js?v=74e3ac" defer></script>
 <script src="../pad.js?v=826561" defer></script>
