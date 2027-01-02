@@ -42,16 +42,17 @@
     }
     Object.values(by).forEach(({ l, arts }) => (arts.length ? arts : ['']).forEach((a) => out.push({
       name: l[0], art: a,
-      url: l[2] ? (a ? `https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=${l[2]}&flno=${a}` : `https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=${l[2]}`)
+      url: !l[2] && X(l[0]) ? `https://law.moj.gov.tw/LawClass/${a ? 'LawSingle' : 'LawAll'}.aspx?pcode=${X(l[0])[0]}${a ? '&flno=' + a : ''}` : l[2] ? (a ? `https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=${l[2]}&flno=${a}` : `https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=${l[2]}`)
         : 'https://law.moj.gov.tw/Law/LawSearchResult.aspx?ty=ONEBAR&kw=' + encodeURIComponent(l[0]),
     })));
     return out.sort((a, b) => (b.art ? 1 : 0) - (a.art ? 1 : 0)).slice(0, 3);
   }
+  const X = (n) => (window.LawRef && window.LAWTEXT && LAWTEXT.laws[n]) || null;   // 有收錄條文原文的法規（lawref.js）
   window.TTLaw = {
     refs,
     html(text) {
       const R = refs(text); if (!R.length) return '';
-      return `<div class="ttlaw"><b>📜 法規依據</b>${R.map((r) => `<a href="${r.url}" target="_blank" rel="noopener" onclick="TT.ev('law-card','法規依據卡')"><b>${r.name}</b>${r.art ? ` 第 ${r.art} 條` : ''} ↗</a>`).join('')}<small>連到全國法規資料庫，請以現行條文為準。</small></div>`;
+      return `<div class="ttlaw"><b>📜 法規依據</b>${R.map((r) => `<a href="${r.url}" target="_blank" rel="noopener" onclick="TT.ev('law-card','法規依據卡')"><b>${r.name}</b>${r.art ? ` 第 ${r.art} 條` : ''} ↗</a>${r.art && X(r.name) ? LawRef.slot({ pc: X(r.name)[0], fl: r.art, x: 0, k: r.k || 0 }) : ''}`).join('')}<small>${R.some((r) => r.art && X(r.name)) ? LawRef.date() : '連到全國法規資料庫，請以現行條文為準。'}</small></div>`;
     },
   };
 })();

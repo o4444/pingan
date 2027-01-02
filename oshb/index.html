@@ -147,7 +147,7 @@ header{top:-42px}.hwrap{padding:8px 14px 6px;gap:6px 14px}
 body.quiz header{position:static}
 body.quiz .qbar{position:sticky;bottom:0;z-index:6;flex-wrap:nowrap;background:var(--card);padding:10px 58px 10px 0;margin-top:10px;border-top:1px solid var(--line);box-shadow:0 0 0 1px var(--card)}
 body.quiz .qbar .btn{flex:1 1 0;min-height:46px;padding:8px 6px}body.quiz .qbar .btn.pri{flex:2 1 0}
-body.quiz .tutor.min{bottom:0}body.quiz .tutor.min img,body.quiz .tutor.min img[data-p]{height:46px!important;width:46px;margin:0 6px 10px 0}body.quiz .tutor.min.new::after{bottom:44px}
+body.quiz .qbar~.row{padding-right:58px}body.quiz #expl .btn{max-width:calc(100% - 30px)}body.quiz .tutor.min{bottom:0}body.quiz .tutor.min img,body.quiz .tutor.min img[data-p]{height:46px!important;width:46px;margin:0 6px 10px 0}body.quiz .tutor.min.new::after{bottom:44px}
 /* 首頁、列表：安安老師靠在螢幕邊，只露一半，不壓到文字和勾選框；點一下就打開 */
 body:not(.quiz) .tutor.min{transform:translateX(34px)}body:not(.quiz) .tutor.min.new::after{right:auto;left:0}
 /* 按鈕排滿一行，寬度一致 */
@@ -201,7 +201,7 @@ details.more[open]>summary{border-bottom:1px solid var(--line);margin-bottom:6px
 .bkres{border-radius:10px;padding:10px 12px;margin:10px 0;font-weight:700}.bkres.ok{background:var(--okbg)}.bkres.ng{background:var(--ngbg)}
 .bkgrid div{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:8px}.bkgrid button{padding:6px 0;border:1px solid var(--line);border-radius:6px;background:#f2f3f6;font:inherit;font-size:12px}.bkgrid button.on{background:#dbe8ff}.bkgrid button.cur{outline:2px solid var(--ink)}
 .bkhero{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--solid);color:#fff;border:0;border-radius:14px;padding:14px 16px;margin:0 0 16px;font:inherit;cursor:pointer}.bkhero>span:first-child{font-size:32px}.bkhero b{display:block;font-size:18px}.bkhero small{display:block;opacity:.85;font-size:13px;margin-top:2px}.bkhero>span:last-child{margin-left:auto;font-size:28px}
-@media(max-width:430px){nav{gap:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}nav::-webkit-scrollbar{display:none}nav button{padding:6px 3px;font-size:14px;white-space:nowrap;flex:none}}
+@media(max-width:560px){nav{gap:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}nav::-webkit-scrollbar{display:none}nav button{padding:6px 3px;font-size:14px;white-space:nowrap;flex:none}}
 html.wkon,html.wkon body{overflow:hidden}
 /* 認真工作模式是「永遠淺色」的電腦桌面模擬，不跟著深色模式走。
    這裡就地把主題變數釘成淺色值，裡面所有吃 var(--card) 等等的規則就不會在深色下翻黑底配黑字。 */
@@ -377,10 +377,12 @@ input::placeholder,textarea::placeholder{color:var(--mute)}</style>
 <!--SERIES-START-->
 <!--SERIES-END-->
 <div class="tutor" id="tutor"><div class="tbub" id="tbub"></div><img id="timg" alt="安安老師" title="點我收合／展開"></div>
-<script src="../plan.js?v=e868ec"></script>
+<script src="../plan.js?v=423e10"></script>
 <script src="../tts.js?v=08b020"></script>
 <script>window.PGT = window.PGT || function (k, d) { return d == null ? "" : d; };</script>
-<script src="plus.js?v=d378e2"></script>
+<script src="../lawtext/index.js?v=1cf048"></script>
+<script src="../lawref.js?v=b1db4e"></script>
+<script src="plus.js?v=c99afa"></script>
 <script>
 // ===== 職安乙級陪考：題目產生器（純邏輯，無 DOM） =====
 const R = (a, b, s = 1) => a + s * Math.floor(Math.random() * (Math.floor((b - a) / s + 1e-9) + 1));
@@ -2141,7 +2143,7 @@ function explCk() {
   const V = '0101', done = () => { try { localStorage.setItem('oshb_explck', V); } catch (e) { } };
   try { if (localStorage.getItem('oshb_explck') === V) return; } catch (e) { return; }
   if (!Object.keys(explLS()).length) return done();
-  const f = document.createElement('script'); f.src = 'lawcheck.js?v=a673a2';
+  const f = document.createElement('script'); f.src = 'lawcheck.js?v=8faf5b';
   f.onload = () => { const m = explLS(); let n = 0; for (const k in m) { const c = LAWCHK.clean(m[k]); if (c !== m[k]) { m[k] = c; n++; } } try { if (n) localStorage.setItem('oshb_expl', JSON.stringify(m)); } catch (e) { return; } done(); const el = document.querySelector('#expl[data-q]'); if (n && el) { const q = el.dataset.q, L = document.querySelector('#expl + .lawc'); if (L) L.remove(); el.outerHTML = explBox(q); } };
   document.head.appendChild(f);
 }
@@ -2149,7 +2151,7 @@ const devId = () => { try { let d = localStorage.getItem('oshb_dev'); if (!d) { 
 const explFmt = t => bkEsc(t).replace(/【([^】]+)】/g, '<br><b>【$1】</b>').replace(/^<br>/, '').replace(/\n/g, '<br>');
 function explBox(id) {
   const fx = window.EXPL_FIX && window.EXPL_FIX[id], c = fx || explLS()[id];
-  if (c) return `<div class="expl" id="expl" data-q="${id}"><b>💡 ${fx ? '解析（作者已查核校正）' : 'AI 解析'}</b><div>${explFmt(c)}</div><small>${fx ? '已依全國法規資料庫現行條文查核；作答以官方答案為準。' : 'AI 依現行法規整理，僅供學習參考；作答以官方答案為準。'}<a href="javascript:void 0" onclick="const b=document.querySelector('#fbk>button');if(b){b.click();b.scrollIntoView({behavior:'smooth'})}">發現錯誤請回報</a></small></div>` + (typeof lawCards === 'function' ? lawCards(c) : '');
+  if (c) return `<div class="expl" id="expl" data-q="${id}"><b>💡 ${fx ? '解析（作者已查核校正）' : 'AI 解析'}</b><div>${explFmt(c)}</div><small>${fx ? '已依全國法規資料庫現行條文查核；作答以官方答案為準。' : 'AI 依現行法規整理，僅供學習參考；作答以官方答案為準。'}<a href="javascript:void 0" onclick="const b=document.querySelector('#fbk>button');if(b){b.click();b.scrollIntoView({behavior:'smooth'})}">發現錯誤請回報</a></small></div>` + (typeof lawCards === 'function' ? lawCards(c, !fx) : '');
   if (EXPL_P[id]) return `<div id="expl" data-p="${id}">${explWait(id)}</div>`;
   return `<div id="expl" data-p="${id}"><button class="btn" style="border-color:#7a3cd6" onclick="explGet('${id}')">💡 AI 解析：為什麼是這個答案？${isPro() ? '' : '<small style="font-weight:400">（免費每天 3 題）</small>'}</button></div>`;
 }
@@ -2251,15 +2253,26 @@ function sprintTasks() {
 }
 function sprintStreak() {
   let L = []; try { L = JSON.parse(localStorage.getItem('oshb_sprint_ok') || '[]'); } catch (e) { }
-  const p = sprintTasks(); if (p && p.T.every(x => x.have >= x.n)) { const d = srsDay(0); if (!L.includes(d)) { L.push(d); L = L.slice(-60); try { localStorage.setItem('oshb_sprint_ok', JSON.stringify(L)); } catch (e) { } gcEv('sprint-done', '今日衝刺完成'); } }
-  let n = 0; for (let i = 0; i < 60; i++) { const d = srsDay(-i); if (L.includes(d)) n++; else if (i) break; } return n;
+  const p = sprintTasks(); if (p && p.T.every(x => x.have >= x.n)) { const d = srsDay(0); if (!L.includes(d)) { L.push(d); L = L.slice(-400); try { localStorage.setItem('oshb_sprint_ok', JSON.stringify(L)); } catch (e) { } gcEv('sprint-done', '今日衝刺完成'); } }
+  return streakCalc(L, srsDay);
+}
+/* 🛟 補簽：每連續 7 天送 1 次（最多存 2 次），漏掉一天自動用掉 1 次，連續天數不歸零。只用「完成日期」算，不另外存，換裝置同步也一致 */
+function streakCalc(L, day) {
+  const S = new Set(L); let n = 0, fz = 0, run = 0, used = false;
+  for (let i = 400; i >= 0; i--) {
+    if (S.has(day(-i))) { n++; if (++run % 7 === 0) fz = Math.min(2, fz + 1); }
+    else if (i === 0) break;                                   // 今天還沒做完，不算漏
+    else if (n && fz) { fz--; if (i === 1) used = true; }
+    else n = fz = run = 0;
+  }
+  return { n, fz, used };
 }
 function sprintCard() {
   const p = sprintTasks();
   if (!p) return `<button class="ucard" style="border:2px dashed #e0b100;margin:0 0 6px;width:100%" onclick="exSet()"><span class="ic">🏁</span><b>設定考試日期，每天幫你排好進度</b><small>依剩下天數自動分配題庫、計算題、模擬考，做完自動打勾、累積連續天數</small></button>`;
   const sk = sprintStreak();
   return `<div class="panel" style="margin:0 0 6px;padding:10px 14px;border:2px solid #e0b100"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>🏁 ${p.left > 0 ? `距離考試 ${p.left} 天` : p.phase}</b><button class="btn" style="padding:4px 10px;font-size:13px" onclick="exSet()">改日期</button></div>
-  <div style="font-size:13px;color:var(--mut);margin:2px 0 6px">${p.left > 0 ? p.phase + '・' : ''}${sk ? `🔥 已連續完成 ${sk} 天` : '今天全部完成就開始累積連續天數'}</div>
+  <div style="font-size:13px;color:var(--mut);margin:2px 0 6px">${p.left > 0 ? p.phase + '・' : ''}${sk.n ? `🔥 已連續完成 ${sk.n} 天${sk.fz ? `・🛟 補簽 ${sk.fz} 次` : ''}${sk.used ? '<br>🛟 昨天漏了一天，已自動用掉 1 次補簽，紀錄沒有中斷' : ''}` : '今天全部完成就開始累積連續天數；每連續 7 天送 1 次補簽，漏一天也不會歸零'}</div>
   ${p.T.map(x => `<button class="chipb" style="display:flex;width:100%;justify-content:space-between;margin:4px 0;color:inherit;background:${x.have >= x.n ? 'var(--okbg)' : 'var(--card)'};border:2px solid ${x.have >= x.n ? '#1e9e54' : 'var(--line)'}" onclick="${x.js}"><span>${x.have >= x.n ? '✅' : '⬜'} ${x.t}</span><span>${x.have}/${x.n}</span></button>`).join('')}</div>`;
 }
 /* ❌ 我的錯題：所有錯題集中一處，依錯的次數排序 */
@@ -3875,7 +3888,7 @@ if (/^#unlock/.test(location.hash)) { const uh = location.hash.split('-'); gcEv(
 <script src="../cxg.js?v=a58e4d" defer></script>
 <script src="../fml.js?v=74e3ac" defer></script>
 <script src="../pad.js?v=826561" defer></script>
-<script src="../sync.js?v=f5f41f" defer></script>
+<script src="../sync.js?v=a2935b" defer></script>
 <script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });</script>
 </body>
 </html>

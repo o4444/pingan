@@ -558,7 +558,7 @@ async function handle(req, env) {
       }
       if (model) {
         const r = await run(env, stage, p, (t) => { const j = parseJSON(t); return !!j && typeof j.answer === "string" && j.answer.length > 80; });
-        return json({ text: String(parseJSON(r.text).answer).replace(/\r/g, "").slice(0, 6000), engine: r.engine });
+        return json({ text: LAWCHK.prose(String(parseJSON(r.text).answer).replace(/\r/g, "").slice(0, 6000)), engine: r.engine });   // 示範答案：查不到的法規、條號拿掉
       }
       if (grade) {
         const r = await run(env, stage, p, (t) => !!parseGrade(t, grade));
@@ -630,10 +630,10 @@ async function judgeUnlock(env, o, b64, pre) {
   if (store) {
     let fresh = true;
     try {
-      const ks = ["img:" + (await sha(b64.slice(0, 200000)))];
+      const ks = ["img:" + (await sha(b64.slice(0, 200000)))], max = Math.max(1, parseInt(env.CLAIM_MAX || "3", 10) || 3);
       const oid = String(o.order_id || "").replace(/\s/g, "");
       if (oid.length >= 4) ks.push("ord:" + (await sha(oid)));
-      fresh = await store.claim(ks, Math.max(1, parseInt(env.CLAIM_MAX || "3", 10) || 3));
+      fresh = pre ? await store.claimPlan(ks[0], ks[1] || "", d, max) : await store.claim(ks, max);   // 方案制：每月定額的下一期要能延長
       if (typeof fresh === "number") use = fresh;
     } catch { /* 故障時不阻擋 */ }
     if (!fresh) {
@@ -643,7 +643,7 @@ async function judgeUnlock(env, o, b64, pre) {
       return { ok: false, why: ["這張截圖／這筆贊助已經解鎖過 3 次了，請改輸入當時拿到的解鎖碼或贊助編號"] };
     }
   }
-  return { ok: true, amount: amt, use, oid: String(o.order_id || "").replace(/\s/g, "").length >= 4 ? String(o.order_id).replace(/\s/g, "") : "" };
+  return { ok: true, amount: amt, use, nodate: !d, oid: String(o.order_id || "").replace(/\s/g, "").length >= 4 ? String(o.order_id).replace(/\s/g, "") : "" };
 }
 
 async function sha(s) {
@@ -966,7 +966,7 @@ async function planUnlock(env, u, body, grant) {
     if (!target) return { ok: false, why: ["這筆付款已經用過了，請改用支持編號或 Google 登入同步"] };
   }
   const st = (await q.memberPlans(target)) || { pro: false, plans: {} }, live = planLive(st.plans);
-  return { ok: true, plan: true, granted, plans: st.plans, pro: st.pro, member: u.oid || undefined, token: st.pro ? await issueToken(env) : live ? await q.issueExp(live) : undefined };
+  return { ok: true, plan: true, granted, nodate: !granted && u.nodate ? true : undefined, plans: st.plans, pro: st.pro, member: u.oid || undefined, token: st.pro ? await issueToken(env) : live ? await q.issueExp(live) : undefined };
 }
 async function memberIn(env, q, h, dev, google) {
   const swap = google ? MEMBER_SWAP_G : MEMBER_SWAP, r = await q.memberLogin(h, dev, MEMBER_DEVS, swap);
@@ -1271,10 +1271,10 @@ function parseGrade(text, g) {
     const x = byI.get(i) || {};
     let got = Number(x.got);
     got = Number.isFinite(got) ? Math.round(Math.min(pt.s, Math.max(0, got)) * 2) / 2 : 0;
-    return { i, got, max: pt.s, note: String(x.note || (byI.has(i) ? "" : "未評到此要點，以 0 分計")).slice(0, 120), fix: got < pt.s ? String(x.fix || "").slice(0, 100) : "", err: got < pt.s && ERR_TAGS.includes(String(x.err || "").trim()) ? String(x.err).trim() : "" };
+    return { i, got, max: pt.s, note: String(x.note || (byI.has(i) ? "" : "未評到此要點，以 0 分計")).slice(0, 120), fix: got < pt.s ? LAWCHK.prose(String(x.fix || "")).slice(0, 100) : "", err: got < pt.s && ERR_TAGS.includes(String(x.err || "").trim()) ? String(x.err).trim() : "" };
   });
   const total = Math.round(points.reduce((s, x) => s + x.got, 0) * 2) / 2;
-  const tips = (Array.isArray(j.tips) ? j.tips : []).map((t) => String(t).slice(0, 120)).filter(Boolean).slice(0, 3);
+  const tips = (Array.isArray(j.tips) ? j.tips : []).map((t) => LAWCHK.prose(String(t)).slice(0, 120)).filter(Boolean).slice(0, 3);
   const out = { points, total, max: g.score, comment: String(j.comment || "").slice(0, 200), tips };
   if (g.type && Array.isArray(j.arch)) {
     const arch = [];

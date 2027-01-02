@@ -24,7 +24,7 @@
 <meta name="theme-color" content="#0c2f3d">
 <link rel="apple-touch-icon" href="app-icon-192.png">
 <title>甲安／甲衛術科 AI 陪考小家教</title>
-<script src="../plan.js?v=e868ec"></script>
+<script src="../plan.js?v=423e10"></script>
 <script src="../tts.js?v=08b020"></script>
 <script>window.PGT = window.PGT || function (k, d) { return d == null ? "" : d; };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -5413,6 +5413,7 @@ const LAW_RE = (() => {
   return new RegExp(alts.map(a => a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (a.endsWith('法') ? '(?![令規]|施行細則)' : '')).join('|'), 'g');
 })();
 const LAW_BY = (() => { const m = {}; LAW_VER.forEach(r => { const [n, , , ...ab] = r; [n, ...ab].forEach(a => { m[a] = r; }); }); return m; })();
+const LAW_ALIAS = (() => { const m = {}; LAW_VER.forEach(([n, , , ...ab]) => ab.forEach(a => { m[a] = n; })); return m; })();
 const lawUrl = r => r[2] ? `https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=${r[2]}` : 'https://law.moj.gov.tw/';
 const lawVerTxt = r => r[1] ? `${r[1]} ${r[2] === 'N0060070' || r[2] === 'N0060068' ? '發布' : r[2] === 'N0050031' ? '公布' : '修正'}` : '已停止適用';
 const qYear = q => { const m = /^(\d{3}) 年/.exec(q.src || ''); return m ? +m[1] : 0; };
@@ -5438,6 +5439,7 @@ function lawTag(html) {
 function lawBox(q) {
   const ls = qLaws(q), y = qYear(q), notes = qLawNotes(q); if (!ls.length && !notes.length) return '';
   let h = `<div class="lawbox">${ls.length ? '<b>📜 本題引用法規版本</b>' : ''}<ul>${ls.map(r => `<li><a href="${lawUrl(r)}" target="_blank" rel="noopener">${r[0]}</a>：${lawVerTxt(r)}</li>`).join('')}</ul>`;
+  if (window.LawRef) h += LawRef.fold([q.title, (q.pts || []).map(p => p[0]).join('、'), q.ref || ''].join('\n'), { alias: LAW_ALIAS, max: 8, note: '這裡是現在的條文；參考答案若寫「考試當時」，以當時條文為準。' });
   if (notes.length) h += `<div class="lawnote"><b>⚠️ ${y ? `本題為 ${y} 年考題，以下法規已修正` : '近期修法提醒'}</b>（參考答案若與下列不同：<b>已施行的以新規定為準；還沒施行的，從所列日期起才適用</b>）<ul>${notes.map(n => `<li><b>${n.law}</b>（${n.d}）：${n.t}</li>`).join('')}</ul></div>`;
   return h + `<p class="lawchk">版本為本站 ${LAW_CHECKED} 依全國法規資料庫查核，點法規名稱可看現行條文；考試以技能檢定中心公告之命題依據為準。</p></div>`;
 }
@@ -5558,7 +5560,7 @@ async function modelShow(id) {
     finally { clearInterval(iv); }
   }
   b.style.display = 'none'; gcEv('model-answer', '高分示範答案');
-  out.innerHTML = `<div class="card30"><h4>✨ 高分示範答案（${t.length} 字）</h4><div style="white-space:pre-wrap;font-size:15px;line-height:1.8">${esc(t)}</div><p class="refnote" style="margin-top:8px">⚠️ 由 AI 依本題評分要點與參考答案改寫成考場格式，供學習答題結構；非官方答案，法規條次與數值請以全國法規資料庫為準。</p></div>`;
+  out.innerHTML = `<div class="card30"><h4>✨ 高分示範答案（${t.length} 字）</h4><div style="white-space:pre-wrap;font-size:15px;line-height:1.8">${esc(t)}</div>${window.LawRef ? LawRef.fold(t, { alias: LAW_ALIAS, max: 8, note: '示範答案是 AI 寫的，條號請對照原文。' }) : ''}<p class="refnote" style="margin-top:8px">⚠️ 由 AI 依本題評分要點與參考答案改寫成考場格式，供學習答題結構；非官方答案，法規條次與數值請以全國法規資料庫為準。</p></div>`;
 }
 let essayCur = null, essaySubj = null;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -7647,7 +7649,10 @@ window.addEventListener('hashchange', xqBoot);
 <script src="../cxg.js?v=a58e4d" defer></script>
 <script src="../fml.js?v=74e3ac" defer></script>
 <script src="../pad.js?v=826561" defer></script>
-<script src="../sync.js?v=f5f41f" defer></script>
+<script src="../pick.js?v=cc018c" defer></script>
+<script src="../lawtext/index.js?v=1cf048" defer></script>
+<script src="../lawref.js?v=b1db4e" defer></script>
+<script src="../sync.js?v=a2935b" defer></script>
 <script>
 /* 🌙 睡前法規小故事：點導覽列才載入共用模組與本站故事。
    sleep.js 是 pe 與 ja 共用，只有一份放在 pe/，所以路徑寫成 ../pe/ 讓兩站都解得到

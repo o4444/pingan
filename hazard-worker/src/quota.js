@@ -41,6 +41,7 @@ export function examScore(ids, ans, picks) {
   return { score: max ? Math.round((got * 100) / max) : 0, right, n: ids.length, res, wrong, ansMap };
 }
 /* 方案制（2026-12-25 起）：單項各站代號、全包 all */
+export const CHG_GAP = 20 * 864e5, CHG_BASE = Date.parse("2027-01-02T00:00:00+08:00");
 export const PLAN_KEYS = ["all", "oshb", "ja", "pe", "wem", "esb", "env", "netzero", "bcm", "ccm", "idm", "smr", "qcc", "qcm", "fse", "fsp", "fpm", "isoh", "isoe", "gov", "aiap"];
 export function planParse(s) { let o = {}; try { o = JSON.parse(s || "{}") || {}; } catch { } const r = {}; for (const k of PLAN_KEYS) if (+o[k] > 0) r[k] = +o[k]; return r; }
 /** 方案中最晚的有效到期日（0＝沒有有效方案） */
@@ -330,6 +331,19 @@ export class PeQuota extends DurableObject {
     if (n >= max) return false;
     for (const k of keys) this.sql.exec("INSERT INTO used VALUES (?) ON CONFLICT DO NOTHING", n ? k + "#" + (n + 1) : k);
     return n + 1; // 第幾次使用（方案制只有第 1 次延長期限）
+  }
+  /**
+   * 方案制的防重複：每月定額每個月的通知信，支持編號可能都一樣，所以改看「支持編號＋付款日期」。
+   * 付款日期比這個編號上次算過的晚 20 天以上＝下一期扣款，當成新的一筆（回 1，可以延長）；
+   * 日期差不多＝同一張截圖在別台裝置再傳一次（不延長）。讀不到日期時照舊，只認第 1 次。
+   * 2027-01-02 以前開通的沒有記日期，用 CHG_BASE 當上次日期（最早的第二期約 1/25）
+   */
+  claimPlan(img, ord, d, max = 3, base = CHG_BASE) {
+    if (!ord) return this.claim([img], max);
+    const k = "chg:" + ord, rec = String((this.one("SELECT v FROM meta WHERE k=?", k) || {}).v || "").split(","), last = +rec[0] || 0, seq = +rec[1] || 1;
+    const key = (n) => (n > 1 ? ord + "@" + n : ord), put = (t, n) => this.sql.exec("INSERT INTO meta VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v=excluded.v", k, t + "," + n);
+    if (d && (last || this.usedHas(ord)) && d - (last || base) >= CHG_GAP && !this.usedHas(img)) { const n = this.claim([img, key(seq + 1)], max); if (n) put(d, seq + 1); return n; }
+    const n = this.claim([img, key(seq)], max); if (n && d && !last) put(d, seq); return n;
   }
 
   async key() {
