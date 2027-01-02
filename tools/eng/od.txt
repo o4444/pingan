@@ -1,0 +1,189 @@
+# 職安英文・現場對話（聽），格式同 p3.txt
+=== k01|稽核員問作業許可
+W: Thanks for showing me around, Mr. Lin. I'd like to start with your permit-to-work system. How do you control hot work on this site?
+M: Every hot work job needs a permit, and it's only valid for one shift. The area supervisor and my team both have to sign it.
+W: I see. And could you show me one that's active right now?
+M: Sure. There's a welding job on level two. The permit's posted at the work area, and the fire watch stays for an hour after they finish.
+W: Good. I'd like to talk to the fire watch, if that's all right. I want to hear in his own words what he'd do if something caught fire.
+M: Of course. I can translate if you need me to.
+[zh]
+女：林先生，謝謝你帶我看。先從作業許可制度開始。你們工地怎麼管動火作業？
+男：每一項動火都要許可，而且只在當班有效。區域主管和我的團隊都要簽。
+女：了解。可以給我看一張目前有效的嗎？
+男：好，二樓有電焊作業。許可貼在現場，火警監視人員在完工後還要留一小時。
+女：很好。方便的話我想跟火警監視人員談談，想聽他用自己的話說，起火時會怎麼做。
+男：當然。需要的話我可以翻譯。
+? Who most likely is the woman?|An auditor|A welder|A translator|A fire department officer|她要看制度、抽查現場、訪談人員，這是稽核員的做法。|推論
+? What does the man say about the permits?|They are valid for a single shift.|They are approved by the head office.|They must be renewed every week.|They are kept in the supervisor's office.|only valid for one shift。許可貼在現場，不是放辦公室。|細節定位
+? What does the woman want to do next?|Interview a worker|Review a training record|Take photographs of the site|Sign a permit|I'd like to talk to the fire watch。稽核常用「問、看、查」三種方式互相印證。|細節定位
+=== k02|叫停吊掛作業
+M: Hold on, everyone. Let's stop the lift for a minute.
+W: What's wrong? We only have the crane until three.
+M: I know, but two painters are working right under the path of the load. Nobody told them about the lift.
+W: I thought the area was barricaded.
+M: Only on the east side. We need to clear them out, close off the west side, and put a spotter there.
+W: All right. That'll take about ten minutes. I'll call the painters' foreman now.
+M: Thanks. I'd rather lose ten minutes than have someone hurt.
+[zh]
+男：大家等一下，吊掛先停。
+女：怎麼了？吊車只到三點。
+男：我知道，可是有兩個油漆工就在吊運路徑正下方，沒有人告訴他們要吊。
+女：我以為有圍起來。
+男：只圍了東側。要先請他們離開、封西側，再派一個人看守。
+女：好，大概要十分鐘。我現在打給油漆班領班。
+男：謝謝。寧可慢十分鐘，也不要有人受傷。
+? Why does the man stop the work?|People are below the load path.|The crane has broken down.|The wind is getting stronger.|The painters have not finished their job.|two painters are working right under the path of the load。|主旨
+? What does the woman say about the crane?|It is available for a limited time.|It was inspected at three o'clock.|It is too small for the load.|It belongs to the painting company.|We only have the crane until three。|細節定位
+? What will the woman do next?|Contact a foreman|Move the barricade herself|Return the crane early|Look for another spotter|I'll call the painters' foreman now。|細節定位
+=== k03|事故訪談
+W: Thanks for coming in, Arun. You're not in trouble. We just want to understand what happened so it doesn't happen again.
+M: OK. I was carrying a box of bolts down the stairs, and my foot slipped on the third step.
+W: Was there anything on the step?
+M: It was wet. They'd washed the floor upstairs, and the water ran down. I couldn't see it because of the box.
+W: I see. Was there a sign, or had anyone told you about the cleaning?
+M: No, there wasn't any sign. Usually they wash the floor after we leave.
+W: That's really helpful. So the cleaning schedule changed. I'll talk to the cleaning crew next. How's your ankle?
+M: Much better. The doctor says I can come back to normal work on Monday.
+[zh]
+女：Arun，謝謝你過來。不是要怪你，我們只是想了解經過，避免再發生。
+男：好。我抱著一箱螺栓下樓，第三階腳滑了。
+女：階梯上有東西嗎？
+男：是濕的。樓上洗地，水流下來。我抱著箱子看不到。
+女：了解。有告示牌嗎，或有人告訴你在清洗嗎？
+男：沒有。平常他們是等我們下班才洗地。
+女：很有幫助。所以是清洗時間改了。我接著去問清潔班。你的腳踝怎麼樣？
+男：好多了。醫生說星期一可以恢復正常工作。
+? Why does the woman say, "You're not in trouble"?|To encourage the man to speak openly|To tell him that his injury is minor|To explain why he was not paid|To apologize for being late|事故訪談開場先說明「不是要追究責任」，對方才願意說實話。|推論
+? What caused the man to slip?|Water on the stairs|A box left on a step|Worn-out shoes|Poor lighting upstairs|It was wet … the water ran down。箱子是擋住視線，不是滑倒的原因。|細節定位
+? What does the woman learn from the conversation?|Cleaning was done at an unusual time.|The warning sign had fallen down.|The man had not seen a doctor.|Another worker was also injured.|平常是下班後才洗，這次時間改了。這就是要往下追的變更。|推論
+=== k04|承攬商進場說明會
+M: Good morning. I'm Steve, the site safety lead. Before you start, I need to see your crew's training cards and the risk assessment for the roof work.
+W: Here are the cards, six people. The risk assessment's in this folder.
+M: Thanks. Let's see. You've listed falls from the edge, but what about the skylights? There are eight of them up there.
+W: Oh, we planned to just work around them.
+M: I'm afraid that's not enough. They won't hold a person's weight. You'll need covers that are fixed in place, or guardrails around each one.
+W: Understood. We have plywood covers in the truck. I'll update the risk assessment and bring it back to you.
+M: Great. Once I've reviewed it, I'll issue your permit.
+[zh]
+男：早安，我是現場安全主管 Steve。開工前我要看你們班組的訓練證和屋頂作業的風險評估。
+女：這是六個人的證，風險評估在資料夾裡。
+男：謝謝，我看看。你們列了邊緣墜落，那採光罩呢？上面有八個。
+女：喔，我們打算避開就好。
+男：恐怕不夠，採光罩撐不住一個人的重量。要用固定好的蓋板，或每個都圍護欄。
+女：了解。車上有夾板蓋板。我更新風險評估後再拿給你。
+男：很好，我審過就發許可。
+? What is missing from the risk assessment?|A hazard on the roof|The names of the workers|The date of the work|A list of tools|採光罩（skylight）沒有列進去。採光罩踏穿是屋頂作業常見的墜落原因。|細節定位
+? What does the man say about the skylights?|They cannot support a person.|They were replaced recently.|They are difficult to clean.|They are outside the work area.|They won't hold a person's weight。|細節定位
+? What must happen before the permit is issued?|A document must be revised and reviewed.|The crew must attend another course.|The skylights must be removed.|The client must visit the site.|她更新風險評估，他審過（reviewed）才發許可。|推論
+=== k05|上鎖掛牌出問題
+W: Hey, Marco, I need to restart the mixer, but there's a lock on the breaker with Dave's name on it. His shift ended an hour ago.
+M: Don't cut it. Have you tried calling him?
+W: Twice. He's not picking up.
+M: OK. Then we follow the lock removal procedure. First, we make sure he's really left the site. I'll check with the gate. You go and look inside the mixer and around it.
+W: All right. And then you sign the form?
+M: Me and the shift manager, both of us. And Dave has to be told before he starts work tomorrow.
+[zh]
+女：Marco，我要重啟攪拌機，可是斷路器上有 Dave 的鎖，他一小時前就下班了。
+男：別剪。你打給他了嗎？
+女：打了兩次，沒接。
+男：好，那照拆鎖程序走。先確定他真的離場了。我問大門，你去看攪拌機裡面和周圍。
+女：好。然後你簽表單？
+男：我和值班經理都要簽。而且 Dave 明天上工前一定要告訴他。
+? What is the problem?|A lock was left on some equipment.|A mixer has been damaged.|An employee is late for work.|A breaker needs to be replaced.|斷路器上留著已下班同事的鎖。|主旨
+? What will the man do first?|Contact the gate|Cut the lock|Call the shift manager at home|Inspect the mixer|I'll check with the gate。檢查攪拌機的是女生。|細節定位
+? According to the man, what must be done before tomorrow's shift?|Dave must be informed.|The mixer must be cleaned.|A new lock must be ordered.|The form must be sent to the client.|Dave has to be told before he starts work tomorrow。不然他會以為自己的鎖還在。|細節定位
+=== k06|向外籍主管報告進度
+W: So, Kevin, where are we on the corrective actions from last month's audit?
+M: Out of twelve findings, nine are closed, and two will be done by Friday. The last one is the ventilation in the paint room. We're behind on that.
+W: What's holding it up?
+M: The new fan is stuck in customs. The supplier says it'll be another three weeks.
+W: That's a long time. What are you doing in the meantime?
+M: We've limited spraying to two hours a shift, and everyone in there wears a supplied-air respirator. We're also measuring solvent levels twice a day.
+W: OK, good. Put that in writing for me, and add the new completion date.
+[zh]
+女：Kevin，上個月稽核的矯正措施進度如何？
+男：十二項裡九項結案，兩項星期五前完成。最後一項是噴漆室通風，落後了。
+女：卡在哪裡？
+男：新風機卡在海關，供應商說還要三星期。
+女：很久耶。這段期間你們怎麼處理？
+男：噴漆限制每班兩小時，進去的人都戴供氣式呼吸防護具，溶劑濃度每天測兩次。
+女：好。寫成書面給我，並加上新的完成日期。
+? How many findings have been closed?|Nine|Two|Three|Twelve|Out of twelve findings, nine are closed。|細節定位
+? Why has one action been delayed?|Some equipment has not arrived.|The budget was not approved.|A worker was injured.|The paint room is being used.|新風機卡在海關。|細節定位
+? What does the woman ask the man to do?|Write a summary of the temporary measures|Order a different fan|Stop all spraying immediately|Visit the customs office|Put that in writing：把暫時的控制措施寫成書面。|細節定位
+=== k07|化學品洩漏通報
+M: Control room, this is Ben in Building D. We've got a leak from a drum near the loading bay.
+W: Copy that, Ben. Is anyone hurt?
+M: No injuries. We've moved everybody back about thirty meters. It's sodium hydroxide, around twenty liters on the floor.
+W: Is it going toward a drain?
+M: There's one about five meters away. I've put a cover on it, but I haven't touched the spill.
+W: Good. Stay upwind and keep people out. The response team is on the way. They'll need the safety data sheet.
+M: I'll have it ready at the door.
+[zh]
+男：控制室，我是 D 棟的 Ben。卸貨區旁有一個桶子在漏。
+女：收到，Ben。有人受傷嗎？
+男：沒有。大家都退到三十公尺外了。是氫氧化鈉，地上大約二十公升。
+女：有流向排水溝嗎？
+男：五公尺外有一個，我蓋起來了，但沒有碰洩漏物。
+女：很好。待在上風處，不要讓人靠近。應變小組過去了，他們會需要安全資料表。
+男：我拿到門口等。
+? What is the man reporting?|A chemical leak|A fire in a building|A missing drum|A blocked drain|a leak from a drum。|主旨
+? What has the man already done?|Covered a drain|Cleaned the floor|Called an ambulance|Moved the drum outside|I've put a cover on it（排水溝）。他特別說沒有碰洩漏物。|細節定位
+? What will the man most likely do next?|Get a document|Put on a respirator|Open the loading bay doors|Measure the wind speed|準備安全資料表，在門口等。|推論
+=== k08|三人對話：風險評估討論
+W: OK, let's go through the job steps for changing the filter. Step one, drain the line. What could go wrong?
+M: There might still be pressure in it. Last year, somebody got sprayed.
+M2: And the liquid's about seventy degrees, so burns are a risk, too.
+W: Right. So how do we control that? Face shields and gloves?
+M: That's the last thing I'd rely on. Why don't we let it cool down first and open the bleed valve?
+M2: I agree. And we should put a gauge on it so that we can see it's at zero before anyone opens it.
+W: I like that. Let's write it down. Then PPE is on top of that, not instead of it.
+[zh]
+女：好，我們把換濾芯的步驟走一遍。第一步，排空管線。可能出什麼問題？
+男：裡面可能還有壓力，去年有人被噴到。
+男二：而且液體大約七十度，也有燙傷風險。
+女：對。那怎麼控制？面罩和手套？
+男：那是我最後才會靠的東西。先讓它冷卻，再開洩壓閥怎麼樣？
+男二：同意。還要裝壓力表，看到歸零才能打開。
+女：這個好，寫下來。防護具是再加一層，不是拿來代替。
+? What are the speakers doing?|Reviewing the hazards of a task|Repairing a broken valve|Interviewing an injured worker|Ordering protective equipment|逐步討論作業步驟、危害與控制，就是 JSA（工作安全分析）。|主旨
+? What do the men suggest?|Releasing the pressure before opening the line|Buying thicker gloves|Replacing the filter every year|Working at a higher temperature|先冷卻、開洩壓閥、看壓力表歸零。|細節定位
+? What does the woman mean when she says, "PPE is on top of that, not instead of it"?|Protective equipment is an extra layer.|The equipment should be kept on a shelf.|Face shields are not needed for the job.|Workers may choose what to wear.|防護具是最後一道，不能取代工程控制。這就是風險控制的優先順序。|推論
+=== k09|新人問題
+M: Excuse me, are you the safety officer? It's my first week, and I'm not sure about something.
+W: Yes, I'm Joyce. Go ahead.
+M: My foreman asked me to clean inside that tank. He said it'd only take five minutes, so I don't need a permit.
+W: I'm glad you asked. Any time you go into a tank, you need a permit, no matter how short the job is. Has the air been tested?
+M: I don't think so.
+W: Then please don't go in. I'll speak to your foreman myself. And don't worry, you did exactly the right thing.
+[zh]
+男：不好意思，您是安全人員嗎？我第一週上班，有件事不確定。
+女：對，我是 Joyce，請說。
+男：領班叫我進那個槽清潔，他說五分鐘就好，不用許可。
+女：還好你有問。只要進槽就要許可，不管時間多短。測過空氣了嗎？
+男：應該沒有。
+女：那請不要進去，我自己去跟你領班說。別擔心，你做得完全正確。
+? What was the man asked to do?|Clean the inside of a tank|Test the air in a building|Fill out a permit form|Train a new employee|My foreman asked me to clean inside that tank。|細節定位
+? What does the woman say about permits?|They are needed even for short jobs.|They take five minutes to complete.|They are issued by the foreman.|They are only for experienced workers.|no matter how short the job is。|細節定位
+? What will the woman do?|Talk to the man's supervisor|Enter the tank with the man|Cancel the man's training|Order a new gas detector|I'll speak to your foreman myself，foreman 就是他的主管。|細節定位
+=== k10|看圖表：訓練排程
+W: Hi, Tom. I'm booking safety training for the new subcontractor. They've got four people who'll be working on the boom lift and two who'll go into the tanks.
+M: The boom lift class is the long one. It takes the whole day.
+W: That's fine. But they can't start the tank work until the twelfth anyway, so there's no hurry for the other two.
+M: OK. Just remember, everybody has to take the site induction first.
+W: Right. So all six on Monday, and then the four lift operators on the next day they can.
+[g]
+課程 Course|日期 Date|時數 Hours
+Site induction|Mon., May 3|2
+Working at height|Tue., May 4|4
+Aerial lift operator|Wed., May 5|8
+Confined space entry|Mon., May 10|6
+[zh]
+女：嗨，Tom。我要幫新的分包商訂安全訓練。四個人要操作曲臂式高空車，兩個人要進槽。
+男：高空車那門比較長，要一整天。
+女：沒關係。而且他們十二號才能開始槽內作業，所以另外兩位不急。
+男：好。記得每個人都要先上進場安全教育。
+女：對。所以六個人星期一都上，然後四位高空車操作員接著上最近的那一班。
+? Look at the graphic. When will the four operators take their class?|On May 5|On May 3|On May 4|On May 10|boom lift 對應表上的 Aerial lift operator，5/5，8 小時也對得上「一整天」。|細節定位
+? What must all workers do first?|Attend an induction|Pass a medical check|Visit the tanks|Meet the subcontractor|everybody has to take the site induction first。|細節定位
+? What does the woman say about the tank work?|It will not begin right away.|It requires four people.|It has been canceled.|It will take eight hours.|十二號才能開始。|細節定位

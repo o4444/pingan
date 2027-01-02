@@ -5,7 +5,7 @@
   if (document.getElementById('pgCmap')) return;
   var me = document.currentScript;
   var base = me ? new URL('.', me.src).href : '/pingan/';
-  var here = (location.pathname.match(/\/(oshb|pe|ja|wem|esb|env|netzero|career|method|psm|bcm|ccm|idm|smr|qcc|qcm|fse|fsp|fpm|isoh|isoe|phch|sup|boss|pmg|gov|aiap)\//) || [])[1] || '';
+  var here = (location.pathname.match(/\/(oshb|pe|ja|wem|esb|env|netzero|career|method|psm|bcm|ccm|idm|smr|qcc|qcm|fse|fsp|fpm|isoh|isoe|phch|sup|boss|pmg|gov|aiap|eng)\//) || [])[1] || '';
   if (/\/phch\/edu\.html$/.test(location.pathname)) here = 'phch/edu.html';
   if (/\/unlock\.html$/.test(location.pathname)) here = 'unlock.html';
   if (/\/gov\/exam\.html$/.test(location.pathname)) here = 'gov/exam.html';
@@ -30,6 +30,7 @@
     { c: 'pmg', t: '🏢 物業・公寓大廈', sh: '🏢 物業', it: [['pmg', '公寓大廈管理服務人', '總幹事、防火避難、設備安全', '總幹事']] },
     { c: 'nz', t: '🌱 淨零碳', sh: '🌱 淨零', it: [['netzero', '淨零碳規劃管理師', '經濟部 iPAS', '淨零規劃']] },
     { c: 'ai', t: '🤖 AI 應用', sh: '🤖 AI', s: '職安也用得到', it: [['aiap', 'AI規劃師', 'iPAS AI 應用規劃師 初級、中級', 'AI規劃師']] },
+    { c: 'eng', t: '🌐 外商職安', sh: '🌐 外商', s: '英文用得到', it: [['eng', '外商職安英文', '稽核、會議、報告、面試', '職安英文']] },
     { c: 'fire', t: '🧯 消防', sh: '🧯 消防', it: [['fse', '消防設備士', '專技普考', '設備士'], ['fsp', '消防設備師', '專技高考', '設備師'], ['fpm', '防火管理人', '訓練取得', '防火管理人']] },
     { c: 'audit', t: '📋 管理系統稽核', sh: '📋 稽核', it: [['isoh', 'ISO 45001 稽核員', '職安衛管理系統', 'ISO 45001'], ['isoe', 'ISO 14001 稽核員', '環境管理系統', 'ISO 14001']] },
     { c: 'gov', t: '🏛️ 公職・國營職安類', sh: '🏛️ 公職・國營', s: '另一條出路', it: [['gov', '公職・國營職安類', '高普考、地特、經濟部聯招', '公職國營'], ['gov/exam.html', '我能考哪一種', '勾學歷和證照，看資格與時程', '考試資訊']] }

@@ -1,0 +1,257 @@
+# 單字：@單元|主題；英文|詞性|中文|例句|例句中譯。誘答由 build.py 從同主題其他字挑，所以同一主題不能有意思太接近的字
+@ev|人事與求職
+applicant|n.|應徵者|Each applicant will be interviewed by two managers.|每位應徵者都由兩位主管面試。
+qualification|n.|資格、資歷|She has excellent qualifications for the job.|她的資歷很適合這份工作。
+probation|n.|試用期|New employees are on probation for three months.|新進員工有三個月試用期。
+promotion|n.|升遷|He received a promotion after two years.|他兩年後升職了。
+resign|v.|辭職|The plant manager resigned last week.|廠長上星期辭職了。
+recruit|v.|招募|The company plans to recruit ten engineers.|公司打算招募十位工程師。
+salary|n.|薪水|Your salary will be paid on the fifth.|薪水五號發放。
+benefits|n.|福利|The benefits include health insurance.|福利包含健康保險。
+supervisor|n.|主管|Please report to your supervisor by noon.|請在中午前向主管回報。
+personnel|n.|人員、人事|Only authorized personnel may enter.|非授權人員不得進入。
+shift|n.|輪班的班次|The night shift starts at eleven.|晚班十一點開始。
+overtime|n.|加班|We worked overtime to finish the order.|我們加班趕完訂單。
+retire|v.|退休|Mr. Lee will retire in June.|李先生六月退休。
+résumé|n.|履歷表|Attach your résumé to the e-mail.|把履歷附在信裡。
+colleague|n.|同事|I had lunch with a colleague.|我和同事吃午餐。
+@ev|會議與簡報
+agenda|n.|議程|The agenda was sent out yesterday.|議程昨天寄出了。
+minutes|n.|會議紀錄|Who is taking the minutes today?|今天誰做會議紀錄？
+postpone|v.|延期|The meeting was postponed until Friday.|會議延到星期五。
+attend|v.|出席|More than fifty people attended the seminar.|五十多人出席研討會。
+handout|n.|講義|I made forty copies of the handout.|我印了四十份講義。
+proposal|n.|提案|The client accepted our proposal.|客戶接受了我們的提案。
+summarize|v.|摘要、總結|Let me summarize the main points.|我來總結重點。
+deadline|n.|截止期限|The deadline is next Monday.|截止日是下星期一。
+participant|n.|參加者|All participants will receive a certificate.|所有參加者都會拿到證書。
+consensus|n.|共識|We finally reached a consensus.|我們終於達成共識。
+objective|n.|目標|Our main objective is to cut costs.|我們的主要目標是降低成本。
+adjourn|v.|休會、散會|The meeting was adjourned at five.|會議五點散會。
+@ev|採購與出貨
+invoice|n.|請款單、發票|Please send the invoice to accounting.|請把請款單寄給會計部。
+quote|n.|報價|We asked three suppliers for a quote.|我們請三家供應商報價。
+supplier|n.|供應商|The supplier raised its prices.|供應商漲價了。
+shipment|n.|運送的貨物|The shipment arrived a day early.|貨早到了一天。
+warehouse|n.|倉庫|The goods are stored in the warehouse.|貨物存放在倉庫。
+inventory|n.|庫存|We check our inventory every month.|我們每個月盤點庫存。
+bulk|n.|大量|We buy paper in bulk.|我們大量採購紙張。
+defective|adj.|有瑕疵的|Defective items can be exchanged.|瑕疵品可以更換。
+refund|n.|退款|She asked for a full refund.|她要求全額退款。
+purchase|v.|購買|We purchased two new forklifts.|我們買了兩台新堆高機。
+customs|n.|海關|The package was held at customs.|包裹被海關扣留。
+warranty|n.|保固|The machine has a two-year warranty.|機器有兩年保固。
+negotiate|v.|談判、協商|They negotiated a lower price.|他們談到較低的價格。
+out of stock|phr.|缺貨|That model is out of stock.|那個型號缺貨。
+@ev|財務與合約
+budget|n.|預算|The project is over budget.|專案超出預算。
+expense|n.|支出、費用|Travel expenses will be reimbursed.|差旅費會核銷。
+revenue|n.|營收|Revenue grew by eight percent.|營收成長了 8%。
+profit|n.|利潤|The company made a small profit.|公司賺了一點利潤。
+audit|n.|稽核、查帳|The annual audit begins in May.|年度稽核五月開始。
+contract|n.|合約|Both sides signed the contract.|雙方簽了合約。
+deposit|n.|訂金|A 20 percent deposit is required.|需要付 20% 訂金。
+reimburse|v.|補還代墊款|The company will reimburse you for the taxi.|公司會還你計程車錢。
+lease|n.|租約|Our lease ends in June.|我們的租約六月到期。
+loan|n.|貸款|The bank approved the loan.|銀行核准了貸款。
+estimate|n.|估價|The contractor gave us an estimate.|承包商給了我們估價。
+balance|n.|餘額|You can check your balance online.|可以上網查餘額。
+renew|v.|續約|Please renew your membership by Friday.|請在星期五前續約會籍。
+tax|n.|稅|The price does not include tax.|價格不含稅。
+@ev|辦公室與設備
+stationery|n.|文具|Stationery is kept in the supply closet.|文具放在用品櫃。
+photocopier|n.|影印機|The photocopier is out of paper.|影印機沒紙了。
+maintenance|n.|維修保養|The elevator is closed for maintenance.|電梯維修中。
+install|v.|安裝|They installed a new air conditioner.|他們裝了新冷氣。
+facility|n.|設施、廠區|The facility is open 24 hours a day.|這個廠區 24 小時運作。
+furniture|n.|家具|The new furniture will arrive on Monday.|新家具星期一到。
+replace|v.|更換|Please replace the battery.|請更換電池。
+malfunction|n.|故障|A malfunction stopped the line.|一次故障讓產線停擺。
+headquarters|n.|總部|Our headquarters is in Chicago.|我們總部在芝加哥。
+extension|n.|分機|Dial extension 204 for help.|需要協助請撥分機 204。
+lobby|n.|大廳|Please wait in the lobby.|請在大廳等候。
+renovation|n.|翻修|The office is closed for renovation.|辦公室因翻修關閉。
+@ev|出差與交通
+itinerary|n.|行程表|I will e-mail you the itinerary.|我會把行程表寄給你。
+reservation|n.|預約、訂位|I have a reservation for two nights.|我訂了兩晚。
+departure|n.|出發|Departure is at seven fifteen.|七點十五分出發。
+boarding pass|n.|登機證|Please show your boarding pass.|請出示登機證。
+accommodation|n.|住宿|The fee includes accommodation.|費用包含住宿。
+luggage|n.|行李|You can leave your luggage here.|行李可以放這裡。
+delay|n.|延誤|There is a one-hour delay.|延誤一小時。
+transfer|v.|轉乘|Transfer to the red line at the next station.|下一站轉乘紅線。
+fare|n.|車資、票價|The fare is two dollars.|車資兩美元。
+destination|n.|目的地|We reached our destination at noon.|我們中午抵達目的地。
+aisle|n.|走道|I would like an aisle seat.|我想要走道的位子。
+shuttle|n.|接駁車|A free shuttle runs every 20 minutes.|免費接駁車每 20 分鐘一班。
+@ev|行銷與客服
+advertisement|n.|廣告|The advertisement will run for two weeks.|廣告會播兩週。
+survey|n.|問卷調查|Please complete a short survey.|請填一份簡短問卷。
+launch|v.|推出|We will launch the product in May.|我們五月推出產品。
+customer|n.|顧客|The customer wants a refund.|顧客想退款。
+complaint|n.|投訴|We received a complaint about noise.|我們收到噪音的投訴。
+feedback|n.|意見回饋|Thank you for your feedback.|謝謝您的意見。
+brochure|n.|宣傳小冊子|Take a brochure at the front desk.|櫃檯可以拿小冊子。
+discount|n.|折扣|Members get a 10 percent discount.|會員享九折。
+competitor|n.|競爭對手|Our competitor lowered its prices.|競爭對手降價了。
+loyalty|n.|忠誠度|The card rewards customer loyalty.|這張卡獎勵忠實顧客。
+inquiry|n.|詢問|We answer every inquiry within a day.|每則詢問我們一天內回覆。
+apologize|v.|道歉|We apologize for the delay.|延誤了，很抱歉。
+@ev|常考動詞與形容詞
+approve|v.|核准|The manager approved the plan.|經理核准了計畫。
+submit|v.|提交|Submit the form by Friday.|星期五前交表格。
+require|v.|要求、需要|This job requires travel.|這份工作需要出差。
+increase|v.|增加|Output increased by ten percent.|產量增加 10%。
+reduce|v.|減少|We need to reduce waste.|我們要減少浪費。
+confirm|v.|確認|Please confirm your appointment.|請確認您的約會。
+provide|v.|提供|Lunch will be provided.|會提供午餐。
+available|adj.|可用的、有空的|The room is available after three.|三點後教室可以用。
+temporary|adj.|暫時的|This is only a temporary office.|這只是臨時辦公室。
+annual|adj.|年度的|The annual report is ready.|年度報告好了。
+mandatory|adj.|強制的|The training is mandatory for all staff.|所有員工都必須受訓。
+reliable|adj.|可靠的|He is a reliable supplier.|他是可靠的供應商。
+accurate|adj.|準確的|The figures must be accurate.|數字必須準確。
+efficient|adj.|有效率的|The new process is more efficient.|新流程更有效率。
+valid|adj.|有效的|Your pass is valid for one year.|通行證有效期一年。
+@eo|危害與事故
+hazard|n.|危害|Report any hazard to your supervisor.|發現危害請向主管回報。
+near miss|n.|虛驚事件|We had two near misses last month.|上個月有兩件虛驚事件。
+injury|n.|受傷|No injuries were reported.|沒有人受傷。
+root cause|n.|根本原因|The team is looking for the root cause.|團隊正在找根本原因。
+slip|v.|滑倒|He slipped on the wet floor.|他在濕地板上滑倒。
+trip|v.|絆倒|She tripped over a cable.|她被電線絆倒。
+fall from height|phr.|墜落|Falls from height are a leading cause of death on site.|墜落是工地死亡的主要原因。
+electric shock|n.|感電|He received an electric shock.|他感電了。
+caught-in|adj.|被夾被捲的|Guards prevent caught-in accidents.|護罩可以防止被夾被捲。
+spill|n.|洩漏、潑灑|Clean up the oil spill at once.|馬上清掉漏油。
+fatality|n.|死亡事故|The site has had no fatalities.|工地沒有發生死亡事故。
+witness|n.|目擊者|Two witnesses gave statements.|兩名目擊者做了陳述。
+@eo|個人防護具
+hard hat|n.|安全帽|Wear your hard hat at all times.|隨時戴好安全帽。
+harness|n.|背負式安全帶|Inspect your harness before use.|使用前檢查安全帶。
+lanyard|n.|繫索|Attach the lanyard to the anchor point.|把繫索扣到錨定點。
+respirator|n.|呼吸防護具|A respirator is required in this area.|這一區必須戴呼吸防護具。
+safety goggles|n.|護目鏡|Put on safety goggles before grinding.|研磨前戴上護目鏡。
+earplugs|n.|耳塞|Earplugs are available at the door.|門口有耳塞可以拿。
+gloves|n.|手套|Wear cut-resistant gloves.|戴防割手套。
+steel-toe boots|n.|鋼頭安全鞋|Visitors must wear steel-toe boots.|訪客要穿鋼頭安全鞋。
+high-visibility vest|n.|反光背心|Flaggers wear a high-visibility vest.|指揮手要穿反光背心。
+face shield|n.|防護面罩|Use a face shield when handling acid.|處理酸液時要用面罩。
+fit test|n.|密合度測試|Everyone needs a fit test each year.|每人每年要做密合度測試。
+@eo|工地與高處作業
+scaffold|n.|施工架|The scaffold was inspected this morning.|施工架今天早上檢查過。
+ladder|n.|梯子|Keep three points of contact on a ladder.|爬梯時保持三點接觸。
+guardrail|n.|護欄|Install guardrails along the edge.|沿著邊緣裝護欄。
+opening|n.|開口|Cover every floor opening.|每個樓板開口都要加蓋。
+anchor point|n.|錨定點|The anchor point must be strong enough.|錨定點強度要夠。
+excavation|n.|開挖|Keep vehicles away from the excavation.|車輛要遠離開挖區。
+trench|n.|溝渠|Do not enter an unsupported trench.|沒有擋土支撐的溝不要進去。
+crane|n.|起重機|Never stand under a crane load.|不要站在吊物下方。
+rigging|n.|吊掛作業|Only trained workers may do rigging.|只有受過訓的人可以做吊掛。
+formwork|n.|模板|The formwork will be removed on Friday.|模板星期五拆。
+rebar|n.|鋼筋|Put caps on exposed rebar.|外露鋼筋要套護蓋。
+subcontractor|n.|分包商|All subcontractors must attend the meeting.|所有分包商都要參加會議。
+barricade|n.|圍籬、阻隔|Stay behind the barricade.|待在圍籬後面。
+@eo|作業許可與控制措施
+permit to work|n.|作業許可|You need a permit to work before you start.|開工前要有作業許可。
+hot work|n.|動火作業|Hot work is not allowed here.|這裡禁止動火。
+confined space|n.|局限空間|Test the air before entering a confined space.|進入局限空間前先測氣體。
+lockout/tagout|n.|上鎖掛牌|Use lockout/tagout before maintenance.|維修前要上鎖掛牌。
+risk assessment|n.|風險評估|Review the risk assessment every year.|風險評估每年檢討。
+control measure|n.|控制措施|Which control measures are in place?|目前有哪些控制措施？
+ventilation|n.|通風|Good ventilation reduces exposure.|良好通風可以降低暴露。
+isolation|n.|隔離（能源）|Confirm isolation with a test.|用測試確認已經隔離。
+toolbox talk|n.|工具箱會議|We hold a toolbox talk every morning.|我們每天早上開工具箱會議。
+stop work authority|n.|停工權|Everyone here has stop work authority.|這裡每個人都有停工權。
+standby person|n.|監視人員|The standby person must stay at the entrance.|監視人員必須留在入口。
+@eo|化學品與衛生
+flammable|adj.|易燃的|Keep flammable liquids away from heat.|易燃液體要遠離熱源。
+corrosive|adj.|腐蝕性的|This cleaner is corrosive.|這種清潔劑有腐蝕性。
+toxic|adj.|有毒的|The gas is toxic and has no smell.|這種氣體有毒又沒有味道。
+label|n.|標示|Read the label before use.|使用前先看標示。
+safety data sheet|n.|安全資料表|Keep the safety data sheet near the chemical.|安全資料表要放在化學品附近。
+exposure|n.|暴露|Limit your exposure to noise.|減少噪音暴露。
+solvent|n.|溶劑|Store the solvent in a metal cabinet.|溶劑要放在金屬櫃。
+dust|n.|粉塵|Wet cutting reduces dust.|濕式切割可以減少粉塵。
+heat stress|n.|熱危害|Drink water to prevent heat stress.|喝水預防熱危害。
+noise level|n.|噪音值|The noise level is above 85 decibels.|噪音超過 85 分貝。
+eyewash station|n.|洗眼設備|Use the eyewash station for 15 minutes.|用洗眼設備沖 15 分鐘。
+fatigue|n.|疲勞|Long shifts cause fatigue.|班次太長會疲勞。
+@eo|緊急應變
+evacuate|v.|疏散|Evacuate the building immediately.|立刻疏散大樓。
+assembly point|n.|集合點|Go to the assembly point and wait.|到集合點等候。
+fire extinguisher|n.|滅火器|The fire extinguisher is by the door.|滅火器在門邊。
+emergency exit|n.|緊急出口|Do not block the emergency exit.|不要擋住緊急出口。
+drill|n.|演練|We have a fire drill every six months.|我們每六個月做一次消防演練。
+first aid|n.|急救|She is trained in first aid.|她受過急救訓練。
+ambulance|n.|救護車|Call an ambulance right away.|馬上叫救護車。
+alarm|n.|警報|The alarm went off at noon.|中午警報響了。
+head count|n.|清點人數|Take a head count at the assembly point.|在集合點清點人數。
+rescue|n.|搶救|The rescue team arrived in five minutes.|搶救小組五分鐘到達。
+@eo|稽核與管理
+inspection|n.|檢查|The inspection takes about two hours.|檢查約兩小時。
+compliance|n.|符合法規|The audit checks legal compliance.|稽核會查是否符合法規。
+nonconformity|n.|不符合事項|The auditor found one minor nonconformity.|稽核員發現一項次要不符合。
+corrective action|n.|矯正措施|Corrective action is due by June 30.|矯正措施 6 月 30 日前完成。
+checklist|n.|檢查表|Use the checklist before each shift.|每次上工前用檢查表。
+procedure|n.|程序|Follow the written procedure.|照書面程序做。
+record|n.|紀錄|Keep training records for three years.|訓練紀錄保存三年。
+finding|n.|稽核發現|All findings are listed in the report.|所有稽核發現都列在報告裡。
+contractor|n.|承攬商|The contractor must follow our rules.|承攬商要遵守我們的規定。
+performance|n.|績效|Safety performance has improved.|安全績效有進步。
+regulation|n.|法規|The new regulation takes effect in July.|新法規七月生效。
+@eo|吊掛與機具
+tag line|n.|（吊掛用）控制繩|Use a tag line to control the load.|用控制繩穩定吊物。
+load chart|n.|荷重表|Check the load chart before you lift.|吊掛前先查荷重表。
+outrigger|n.|外伸撐座|Extend the outriggers fully.|外伸撐座要完全伸出。
+spotter|n.|引導、看守人員|A spotter must guide the truck.|倒車一定要有人引導。
+sling|n.|吊索、吊帶|Do not use a damaged sling.|不要使用損壞的吊帶。
+shackle|n.|卸扣|Check that the shackle pin is tight.|確認卸扣的插銷鎖緊。
+boom lift|n.|曲臂式高空車|You must wear a harness in a boom lift.|在曲臂式高空車上一定要扣安全帶。
+drop zone|n.|墜落物危險區|Keep everyone out of the drop zone.|所有人都要離開墜落物危險區。
+blind spot|n.|視線死角|Stay out of the driver's blind spot.|不要待在駕駛的視線死角。
+line of fire|phr.|危險路徑（會被打到的位置）|Keep your hands out of the line of fire.|手不要放在會被打到的位置。
+@eo|電氣與能源
+circuit breaker|n.|斷路器|Switch off the circuit breaker first.|先關掉斷路器。
+live wire|n.|帶電的電線|Never touch a live wire.|絕對不要碰帶電的電線。
+grounding|n.|接地|Poor grounding can cause a shock.|接地不良可能造成感電。
+insulated tools|n.|絕緣工具|Use insulated tools for this job.|這項作業要用絕緣工具。
+arc flash|n.|電弧閃光|An arc flash can cause serious burns.|電弧閃光會造成嚴重燒燙傷。
+extension cord|n.|延長線|Do not run an extension cord through water.|延長線不要拉過積水。
+stored energy|n.|殘餘能量|Release any stored energy before you start.|開工前先釋放殘餘能量。
+compressed air|n.|壓縮空氣|Never clean your clothes with compressed air.|不要用壓縮空氣清潔衣服。
+emergency stop|n.|緊急停止鈕|Press the emergency stop if something goes wrong.|有狀況就按緊急停止鈕。
+machine guard|n.|機械護罩|Put the machine guard back after cleaning.|清潔後把機械護罩裝回。
+@eo|健康與人因
+ergonomics|n.|人因工程|Good ergonomics prevents back pain.|好的人因設計可以預防背痛。
+manual handling|n.|人工搬運|Manual handling causes many back injuries.|人工搬運造成很多背部傷害。
+vibration|n.|振動|Vibration can damage the nerves in your hands.|振動會傷害手部神經。
+hearing loss|n.|聽力損失|Loud noise can cause hearing loss.|巨大噪音會造成聽力損失。
+fumes|n.|燻煙|Do not breathe in welding fumes.|不要吸入電焊燻煙。
+dehydration|n.|脫水|Headaches can be a sign of dehydration.|頭痛可能是脫水的徵兆。
+medical checkup|n.|健康檢查|Workers have a medical checkup every year.|工人每年做健康檢查。
+occupational disease|n.|職業病|Silicosis is an occupational disease.|矽肺症是一種職業病。
+burnout|n.|過勞、身心耗竭|Long hours can lead to burnout.|長工時可能導致過勞。
+unconscious|adj.|失去意識的|He was unconscious when we found him.|我們發現他時，他已失去意識。
+@eo|指標與通報
+lost-time injury|n.|失能傷害|We had no lost-time injuries this year.|今年沒有失能傷害。
+recordable case|n.|可記錄案件|A recordable case needs more than first aid.|可記錄案件是超過急救程度的傷害。
+first-aid case|n.|急救案件|It was only a first-aid case.|那只是急救案件。
+light duties|n.|輕便工作|She is on light duties this week.|她這週做輕便工作。
+leading indicator|n.|領先指標|Hazard reports are a leading indicator.|危害通報是一種領先指標。
+trend|n.|趨勢|The chart shows a clear trend.|圖表顯示明顯的趨勢。
+severity|n.|嚴重度|Rate the severity from one to five.|嚴重度從一到五評分。
+likelihood|n.|發生可能性|What is the likelihood of a fall?|墜落的可能性有多高？
+man-hours|n.|工時（總人時）|We reached one million man-hours.|我們達到一百萬工時。
+target|n.|目標值|Our target is zero serious injuries.|我們的目標是零重大傷害。
+@eo|文件與會議
+method statement|n.|施工計畫書（工法說明）|Submit the method statement before you start.|開工前要提交施工計畫書。
+lift plan|n.|吊掛計畫|The lift plan must be approved in advance.|吊掛計畫必須事先核可。
+training matrix|n.|訓練矩陣（訓練需求表）|The training matrix shows who needs training.|訓練矩陣列出誰需要受訓。
+induction|n.|進場安全教育|Everyone must attend the induction.|每個人都要參加進場安全教育。
+handover|n.|交接|Mention the hazard at the shift handover.|交班時要提到這個危害。
+walk-through|n.|現場巡視|We do a safety walk-through every Friday.|我們每週五做安全巡視。
+punch list|n.|待改善清單|Three items are still on the punch list.|待改善清單上還有三項。
+action plan|n.|改善計畫|Send us your action plan by Monday.|星期一前把改善計畫寄給我們。
+sign off on|phr.|簽核|The engineer has to sign off on the design.|設計要由工程師簽核。
+follow up|phr.|追蹤後續|I will follow up with the contractor.|我會跟承包商追蹤後續。

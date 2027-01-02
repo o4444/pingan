@@ -1,0 +1,76 @@
+# Part 2 應答問題：問句|正解|誤1|誤2|問句中譯|正解中譯|解析|錯因（選項順序由 build.py 固定排，音檔照同一個順序念）
+Where can I find the visitor badges?|In the top drawer of the reception desk.|He's visiting us from Singapore until Friday.|Yes, I found it very useful.|訪客識別證放在哪裡？|在接待櫃檯最上面的抽屜。|Where 問地點，要選地點。visiting 和 visitor、found 和 find 都是相似字陷阱。|相似音陷阱
+When is the quarterly report due?|By the end of next week.|It's about forty pages long, I think.|To the finance team.|季報什麼時候要交？|下週結束以前。|When 問時間。其他兩個回答的是長度和對象。|疑問詞聽錯
+Who's in charge of ordering office supplies?|I think Marcus handles that.|In the supply closet.|It's about twenty dollars for a box.|誰負責訂辦公用品？|我記得是 Marcus 在處理。|Who 問人。supply closet 重複了 supplies 的音，是陷阱。|相似音陷阱
+Why was the meeting postponed?|Because two directors are still traveling.|In conference room B.|Yes, I'll meet you there at half past nine.|會議為什麼延期？|因為有兩位主管還在出差。|Why 問原因。meet 和 meeting 是相似音。|相似音陷阱
+How long will the system upgrade take?|Roughly three hours.|It's on the third floor.|Every Monday morning.|系統升級要多久？|大約三小時。|How long 問時間長度；Every Monday 回答的是頻率。|疑問詞聽錯
+Would you like me to print the handouts?|That would be a big help, thanks.|He's a professional printer in Chicago.|With both hands.|要我把講義印出來嗎？|那就幫大忙了，謝謝。|對方主動幫忙，用感謝或婉拒來回答。print／printer、handouts／hands 是相似音。|相似音陷阱
+Haven't you submitted your travel expenses yet?|No, I'm still missing one receipt.|Yes, it was quite an expensive hotel.|Yes, by train.|你的差旅費還沒報嗎？|還沒，我少一張收據。|否定問句照事實回答：還沒就是 No。expenses／expensive 是相似音。|相似音陷阱
+Should we take a taxi or the subway?|The subway's faster at this hour.|Yes, we should.|It took about ten minutes to get here.|我們搭計程車還是捷運？|這個時間捷運比較快。|二選一的問句不能用 Yes／No 回答。|答非所問
+Do you know when the technician will arrive?|He said he'd call when he's on his way.|The technical manual is on our company website.|At the main entrance.|你知道技師什麼時候到嗎？|他說出發時會打電話。|間接回答也算對：雖然沒有說幾點，但合理回應了問題。technical 和 technician 是相似音。|間接回答
+What did you think of the new training video?|It was clearer than the old one.|On the company website.|Five trainees.|你覺得新的訓練影片怎麼樣？|比舊的清楚。|What did you think of 問看法。training／trainees 是相似音。|相似音陷阱
+Isn't this elevator supposed to go to the basement?|Only if you have an access card.|It's a very steep and narrow staircase.|Below average.|這部電梯不是會到地下室嗎？|要有門禁卡才行。|間接說明條件，等於回答了問題。|間接回答
+Could you look over this contract before noon?|Sure, just leave it on my desk.|A new contractor.|The office overlooks the river.|中午前可以幫我看一下這份合約嗎？|好，放我桌上就行。|請求句用同意或拒絕回答。contract／contractor、look over／overlook 是相似音。|相似音陷阱
+Whose laptop is this?|It might be Priya's.|On top of the cabinet.|Yes, it is.|這是誰的筆電？|可能是 Priya 的。|Whose 問所有人，不能用 Yes／No。laptop／on top of 是相似音。|相似音陷阱
+Which supplier did we choose?|The one that offers free delivery.|Yes, it was a really nice surprise.|About fifty units.|我們選了哪一家供應商？|提供免運費的那一家。|Which 問哪一個，The one that… 是常見的正解句型。|疑問詞聽錯
+The air conditioner in the lobby is making a strange noise.|I'll ask maintenance to check it.|It's a popular hobby among our staff.|No, it's not for sale.|大廳的冷氣有怪聲。|我請維修人員去看看。|直述句常常是在報告問題，正解是提出處理方式。lobby／hobby 是相似音。|相似音陷阱
+How often do you update the client database?|At the end of each month.|About two gigabytes.|By the sales team.|你多久更新一次客戶資料庫？|每個月底。|How often 問頻率。|疑問詞聽錯
+Can we reschedule our appointment for Thursday?|Let me check my calendar.|He was appointed last year.|No, I wasn't thirsty.|我們的約可以改到星期四嗎？|我看一下行事曆。|沒有直接說可以或不行，但合理。Thursday／thirsty、appointment／appointed 是相似音。|相似音陷阱
+Where did you park the delivery van?|Right behind the warehouse.|At half past four.|There's a lovely park not far away.|貨車停在哪裡？|倉庫正後方。|park 在問句是動詞「停車」，選項的 park 是公園。|相似音陷阱
+You've been to this restaurant before, haven't you?|Yes, a couple of times.|No, I'll take a rest later.|It opens at eleven.|你來過這家餐廳，對吧？|對，來過幾次。|附加問句照事實回答。restaurant／rest 是相似音。|相似音陷阱
+Who should I contact about the broken printer?|There's a help desk number on the wall.|Yes, they signed the contract with us last month.|It broke last night.|印表機壞了我該找誰？|牆上有服務台的電話。|沒有說人名，但告訴對方怎麼聯絡，屬於間接回答。|間接回答
+Did the shipment from Osaka arrive on time?|Actually, it came a day early.|No, by ship.|I work at the shipping department.|大阪的貨準時到嗎？|其實早到一天。|Actually 開頭常用來更正對方的假設。shipment／ship 是相似音。|相似音陷阱
+What's the fastest way to the convention center?|Take the express bus outside.|It's quite a conventional design.|Since last Friday.|去會議中心最快怎麼走？|搭外面的快捷公車。|What's the fastest way 問方法。convention／conventional 是相似音。|相似音陷阱
+Would you rather work the morning shift or the evening shift?|I prefer mornings.|The lift is out of order.|Yes, I would.|你想上早班還是晚班？|我比較喜歡早班。|二選一不能答 Yes。shift／lift 是相似音。|答非所問
+Why don't we hire a part-time assistant?|That's worth considering.|Because she was late this morning.|It's a higher floor.|我們要不要請一位兼職助理？|值得考慮。|Why don't we 是提議，不是問原因，所以 Because 是陷阱。hire／higher 同音。|相似音陷阱
+How many people signed up for the workshop?|More than we expected.|The sign is over there.|At a local shop.|有多少人報名工作坊？|比我們預期的多。|沒有說數字也可以回答數量。|間接回答
+Has the budget been approved yet?|We're still waiting for the director's signature.|Yes, they fly with a much bigger budget airline now.|It's been improved a lot.|預算核准了嗎？|還在等處長簽名。|意思等於「還沒」。approved／improved 是相似音。|相似音陷阱
+What time does the last train leave?|Let me look it up for you.|Platform nine.|To the airport.|末班車幾點開？|我幫你查一下。|「我查一下」「我不確定」這類回答很常是正解。|間接回答
+I can't open the file you sent me.|Try downloading the latest version.|We close at six.|There's a pile of documents on my desk.|我打不開你寄的檔案。|試著下載最新版。|對方說遇到問題，正解是提供解法。file／pile 是相似音。|相似音陷阱
+Is there a pharmacy near the hotel?|There's one across the street.|No, the farm is closed on weekdays.|Two nights, please.|飯店附近有藥局嗎？|對街就有一家。|pharmacy／farm 是相似音。|相似音陷阱
+When can we expect the final blueprints?|The architect is finishing them now.|They're usually printed in dark blue ink.|I expected a promotion.|最終版藍圖什麼時候會好？|建築師正在收尾。|間接回答「快好了」。blueprints／printed in blue 是相似音。|相似音陷阱
+Who's going to lead the tour of the plant?|Ms. Alvarez volunteered.|At the main gate.|Those plants need more water.|誰要帶工廠導覽？|Alvarez 女士自願帶。|plant 在這裡是「工廠」，不是植物。|相似音陷阱
+Don't forget to lock the storage room.|I already did.|In the next room.|It's in stock.|別忘了鎖儲藏室。|我鎖了。|提醒句的回應：已經做了。lock／stock 是相似音。|相似音陷阱
+How did your presentation go?|Better than I'd hoped.|I went by car.|It was a birthday present.|你的簡報如何？|比我期望的好。|How did … go 問進行得如何，不是問交通方式。|答非所問
+Are you attending the trade fair in May?|It depends on my workload.|No, that's not fair.|Maybe it's in the second drawer.|你五月要去商展嗎？|要看我的工作量。|It depends 是萬用的間接回答。May／Maybe、fair 一字兩義都是陷阱。|相似音陷阱
+Where should these boxes go?|Mr. Tan will show you.|They went home early.|Fifteen kilograms each.|這些箱子要放哪裡？|Tan 先生會帶你去放。|指引對方去找人，也是合理回答。|間接回答
+What kind of discount can you offer us?|Ten percent on orders over five hundred units.|We don't count them.|A very kind person.|你們可以給什麼折扣？|訂購超過五百件打九折。|discount／count、kind 一字兩義是陷阱。Ten percent (off) 是打九折。|相似音陷阱
+Shouldn't we turn off the projector?|Someone's using this room next.|Turn left at the corner.|The project is nearly finished.|我們不是該關掉投影機嗎？|等一下有人要用這間。|言外之意：不用關。projector／project 是相似音。|間接回答
+Could I get a copy of the floor plan?|I'll e-mail it to you right away.|Cream and sugar, please.|On the fourth floor.|可以給我一份樓層平面圖嗎？|我馬上寄給你。|copy／coffee 的情境陷阱，floor 重複也是陷阱。|相似音陷阱
+The client wants to move the deadline up.|Then we'd better start today.|They moved to Boston.|The line outside is far too long.|客戶想把期限提前。|那我們最好今天就開始。|move up 是「提前」。deadline／line 是相似音。|相似音陷阱
+Have you met the new regional manager?|We had lunch together yesterday.|No, he can't manage it.|It's cold in the northern region.|你見過新的區經理了嗎？|我們昨天一起吃午餐。|意思等於「見過了」。|間接回答
+What's the weather forecast for tomorrow's site visit?|Heavy rain in the afternoon.|I don't know whether he'll come.|It's within sight.|明天現場參訪的天氣預報如何？|下午有大雨。|weather／whether、site／sight 都是同音字。|相似音陷阱
+Who left these tools on the stairs?|I'll put them away right now.|He left the office an hour ago.|They're upstairs.|誰把工具放在樓梯上？|我馬上收走。|重點不在說出是誰，而是處理問題。|間接回答
+Can you recommend a good caterer?|The one we used last year was excellent.|Yes, the cat is mine, and she's very friendly.|I'd recommend it at ten.|你能推薦不錯的外燴廠商嗎？|去年找的那家很棒。|caterer／cat 是相似音。|相似音陷阱
+Why is the parking lot closed?|They're repainting the lines.|Quite a lot of cars.|It's very close to the train station.|停車場為什麼關閉？|他們正在重畫停車線。|Why 可以不用 Because 回答。closed／close to 是相似音。|相似音陷阱
+Is Mr. Ito still on the phone?|No, he just hung up.|He's a phone engineer.|Yes, it's still raining.|Ito 先生還在講電話嗎？|沒有，他剛掛掉。|still、phone 重複出現的選項反而是陷阱。|相似音陷阱
+How much will it cost to replace the window?|We haven't received a quote yet.|Next to the window.|We'll be back in about two weeks.|換掉窗戶要多少錢？|我們還沒拿到報價。|quote 是「報價」。問價錢時常見的間接回答。|間接回答
+Let's review the sales figures this afternoon.|I have a client meeting until four.|The view from there is really beautiful.|Yes, it's on sale.|我們今天下午來看銷售數字吧。|我跟客戶開會到四點。|說明自己四點前沒空。review／view、sales／sale 是相似音。|間接回答
+Which floor is the accounting department on?|It moved to the annex last month.|I have a savings account at that bank.|Yes, that's the one.|會計部在幾樓？|上個月搬到附屬大樓了。|更正對方的假設：不在這棟了。accounting／account 是相似音。|相似音陷阱
+Did you remember to book the conference room?|Oh no, it completely slipped my mind.|Yes, it's an interesting book about history.|About thirty chairs.|你記得訂會議室了嗎？|糟糕，我完全忘了。|slip my mind 是「忘記」。book 一字兩義。|相似音陷阱
+What should I wear to the factory tour?|Closed-toe shoes and long pants.|It wears out quickly.|At nine o'clock sharp.|參觀工廠要穿什麼？|包鞋和長褲。|wear 是「穿」，wear out 是「磨損」。|相似音陷阱
+Would you mind closing the door?|Not at all.|Yes, I made up my mind.|It's closed on Sundays.|你介意把門關上嗎？|不介意（好啊）。|Would you mind 問「介不介意」，同意幫忙要說 Not at all。|答非所問
+Where's the nearest place to charge my phone?|There's an outlet under that table.|They charged me twice.|He phoned me twice this morning.|最近可以充手機的地方在哪？|那張桌子下面有插座。|charge 一字兩義：充電、收費。|相似音陷阱
+We're out of toner again.|I ordered some this morning.|The tone of the letter was friendly.|We went out again.|碳粉又沒了。|我早上訂了。|out of 是「用完」。toner／tone 是相似音。|相似音陷阱
+When did you start working here?|Right after I graduated.|It works perfectly.|In the personnel office.|你什麼時候開始在這裡工作的？|一畢業就來了。|時間不一定是日期，也可以是 after＋事件。|疑問詞聽錯
+Isn't Dana supposed to be at the seminar?|She's feeling under the weather.|It's a seven-hour drive from here.|The chairs are broken.|Dana 不是應該在研討會嗎？|她身體不舒服。|under the weather 是「身體不適」。|間接回答
+Have the safety inspectors finished their rounds?|They're on the last building now.|It's a round table.|Yes, the water is safe to drink.|安全檢查人員巡完了嗎？|他們正在最後一棟。|意思是快好了。round 一字兩義。|相似音陷阱
+Do you want to drive, or should I?|My license has expired.|It has a long driveway.|In the parking garage.|你要開車，還是我來開？|我的駕照過期了。|言外之意：你開。二選一不能直接 Yes。|間接回答
+How do I get a refund for this item?|You'll need to show the original receipt.|It's really fun.|Those two items are already on the agenda.|這個商品要怎麼退款？|你需要出示收據正本。|refund／fun、item 一字兩義。|相似音陷阱
+Who approved these design changes?|They came straight from headquarters.|I don't have any change.|A famous designer.|這些設計變更是誰核准的？|直接由總公司決定的。|change 一字兩義：變更、零錢。|相似音陷阱
+The copier on this floor is jammed.|There's another one downstairs.|Strawberry jam, please.|I'll have a cup of coffee, too.|這層樓的影印機卡紙了。|樓下還有一台。|jam 一字兩義：卡紙、果醬。copier／coffee 是相似音。|相似音陷阱
+When will the results be announced?|Check the bulletin board on Friday.|It was a very loud announcement.|To all the applicants.|結果什麼時候公布？|星期五看公布欄。|用祈使句回答時間。|間接回答
+Could you work an extra shift this Saturday?|I'm sorry, I have a family event.|It's an extra large.|Yes, I worked there for three years.|這星期六可以多上一班嗎？|抱歉，我家裡有事。|請求的婉拒。|答非所問
+Why did they change the packaging?|To cut down on plastic waste.|I packed my suitcase.|Yes, they have.|他們為什麼改包裝？|為了減少塑膠垃圾。|Why 可以用 To＋動詞回答目的。packaging／packed 是相似音。|相似音陷阱
+Is this the line for registration?|No, that one's on the left.|I registered last week.|It's a straight line.|這是報到的隊伍嗎？|不是，左邊那排才是。|line 是「隊伍」。|相似音陷阱
+What happens if we miss the delivery window?|We'll be charged a late fee.|The window is open.|I miss my old team.|如果錯過送貨時段會怎樣？|會被收延遲費。|delivery window 是「送貨時段」，不是窗戶。|相似音陷阱
+How was the job interview?|They offered me the position on the spot.|I have a great view of the city from my room.|Three jobs are open.|面試如何？|他們當場就錄取我了。|on the spot 是「當場」。interview／view 是相似音。|相似音陷阱
+Should I send the invoice by mail or e-mail?|Either is fine.|Yes, send it.|In a loud voice.|請款單要寄紙本還是電子郵件？|都可以。|Either is fine 是二選一的萬用正解。invoice／voice 是相似音。|答非所問
+Where was this photograph taken?|At last year's awards dinner.|It takes an hour.|By a professional photographer.|這張照片在哪裡拍的？|在去年的頒獎晚宴。|By 回答的是「誰拍的」。|疑問詞聽錯
+You'll be at the client dinner tonight, won't you?|I wouldn't miss it.|I had it for lunch.|It was delicious.|你今晚會去客戶晚餐吧？|我一定到。|I wouldn't miss it 是「我不會錯過」，等於會去。|間接回答
+Has anyone fed the parking meter?|I put in two hours' worth.|About five meters long.|No, I'm not hungry.|有人投停車計時器了嗎？|我投了兩小時的錢。|feed the meter 是「投幣」。|相似音陷阱
+What's causing the delay at customs?|One of the forms wasn't signed.|It's an old custom.|They're some of our best customers.|海關為什麼延誤？|有一張表沒簽名。|customs（海關）、custom（習俗）、customer（顧客）是經典陷阱。|相似音陷阱
+Do we have enough chairs for everyone?|Ten more are being brought in.|She's the chairperson.|That's enough work for today, everyone.|椅子夠大家坐嗎？|正在再搬十張進來。|chairs／chairperson 是相似音。|相似音陷阱
+Who's picking up the guests from the airport?|The hotel is sending a car.|I picked the blue one over there.|At terminal two.|誰要去機場接客人？|飯店會派車。|Who 也可以用單位回答。pick up 接送／pick 挑選。|相似音陷阱
+Would it be possible to extend the warranty?|For an additional fee, yes.|The extension is 204.|It wasn't really worth the money.|保固可以延長嗎？|加價就可以。|extend／extension（分機）是陷阱。|相似音陷阱
+When was the last time this machine was serviced?|The sticker should have a date on it.|The service was excellent.|For the last time, no.|這台機器上次保養是什麼時候？|貼紙上應該有日期。|service 當動詞是「保養」。告訴對方去哪裡查，也是正解。|間接回答

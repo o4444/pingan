@@ -1,0 +1,51 @@
+# 職安英文・報告與信件用句：格式同 p5.txt
+The injured worker was ___ to the hospital by ambulance.|taken|took|taking|take|傷者由救護車送醫。|傷者是「被送去」，was＋過去分詞。|時態語態
+The incident ___ at approximately 10:20 a.m. in the cutting area.|occurred|was occurred|has occurred|occurring|事故約在上午 10:20 發生於裁切區。|occur 是不及物動詞，沒有被動。寫 was occurred 是報告裡最常見的錯誤。|時態語態
+No one was wearing eye protection at the time ___ the incident.|of|in|for|with|事故當時沒有人戴眼部防護具。|at the time of＋名詞「在…的時候」。|介系詞
+The worker ___ his balance and fell from the ladder.|lost|loosed|lose|missed|工人失去平衡，從梯子上摔下來。|lose one's balance「失去平衡」，過去式 lost。loose 是「鬆的」。|單字
+The area was ___ off until the investigation was complete.|cordoned|recorded|coordinated|accorded|調查完成前，該區域封鎖。|cordon off「用封鎖線圍起來」。|單字
+The root cause was a ___ of training for new employees.|lack|luck|leak|less|根本原因是新進員工缺乏訓練。|a lack of「缺乏」；luck 是運氣、leak 是洩漏。|相似字
+The guard had been removed ___ cleaning and was not replaced.|for|to|by|from|護罩為了清潔而拆下，沒有裝回。|for＋名詞／動名詞，說明目的。|介系詞
+To prevent recurrence, a pre-use checklist has been ___.|introduced|introduce|introduction|introducing|為避免再發生，已導入使用前檢查表。|has been＋過去分詞。to prevent recurrence「防止再發」是報告固定用語。|時態語態
+All contractors must ___ with the site safety rules.|comply|follow|obey|meet|所有承攬商都必須遵守現場安全規定。|comply 要加 with；follow、obey、meet 直接接受詞。|單字
+The findings of the audit are ___ in the table below.|summarized|summary|summarizing|summarize|稽核發現彙整如下表。|are＋過去分詞「被彙整」。|時態語態
+The corrective action is ___ for completion by June 30.|scheduled|schedule|scheduling|schedules|矯正措施預定 6 月 30 日前完成。|be scheduled for「預定」。|時態語態
+Please ensure ___ all visitors sign in at the gate.|that|what|of|for|請確保所有訪客在大門簽到。|ensure that＋子句。|連接詞
+The noise level exceeded the limit ___ 4 decibels.|by|at|with|on|噪音超過限值 4 分貝。|超出的幅度用 by。|介系詞
+Workers were ___ to silica dust during the cutting work.|exposed|exposing|exposure|expose|工人在切割時暴露於矽塵。|be exposed to「暴露於」，職業衛生報告必用。|時態語態
+The risk was reduced from high to low ___ installing a guardrail.|by|for|with|at|裝了護欄後，風險由高降為低。|by＋動名詞「藉由」。|介系詞
+There is ___ evidence that the alarm was tested last year.|no|none|not|nothing|沒有證據顯示警報器去年測試過。|名詞前用 no。There is no evidence that… 是稽核報告的標準寫法。|代名詞
+The supervisor was not ___ that the work had started.|aware|awake|known|beware|主管不知道作業已經開始。|be aware that「知道、察覺」。|單字
+The following items ___ immediate attention.|require|requires|requiring|is required|下列項目需要立即處理。|主詞 items 是複數，用 require。|時態語態
+Unless the permit is signed, work ___ not begin.|may|did|has|is|許可沒有簽核，不得開工。|may not「不得」，用在規定裡語氣正式。|時態語態
+The ladder was placed on ___ ground, which caused it to slip.|uneven|unequal|unfair|unlike|梯子放在不平的地面上，所以滑動。|uneven ground「不平的地面」。|單字
+We recommend that the procedure ___ updated every two years.|be|is|was|being|我們建議程序每兩年更新一次。|recommend that＋主詞＋原形動詞（省略 should）。|時態語態
+The worker had received training ___ to starting the job.|prior|before|ahead|advance|工人在開工前已接受過訓練。|prior to「在…之前」，比 before 正式；before 後面不加 to。|介系詞
+The chemical should be stored ___ from sources of ignition.|away|long|out|off|化學品應遠離火源存放。|stored away from「遠離…存放」。|介系詞
+The crane was operating ___ its rated capacity.|within|into|between|among|起重機在額定荷重內操作。|within＋範圍「在…之內」；超過是 beyond／over。|介系詞
+The injury was caused by ___ contact with a hot surface.|direct|directly|direction|directed|傷害是因為直接碰到高溫表面。|名詞 contact 前面用形容詞。|詞性
+The investigation team interviewed three ___ to the accident.|witnesses|witness|witnessed|witnessing|調查小組訪談了三位事故目擊者。|three 後面接複數名詞。a witness to「…的目擊者」。|詞性
+The emergency lights failed ___ on during the drill.|to turn|turning|turned|turn|演練時緊急照明沒有亮。|fail to＋原形動詞「沒有做到」。|時態語態
+Operators should ___ the machine off before cleaning it.|switch|swift|stitch|swing|操作員清潔前應把機器關掉。|switch off「關掉」，可以拆開：switch the machine off。|單字
+The number of first-aid cases ___ by 20 percent this year.|has fallen|have fallen|falling|were falling|今年急救案件減少了 20%。|The number of 當主詞用單數動詞；A number of 才用複數。|時態語態
+A number of hazards ___ identified during the walk-through.|were|was|has been|is|巡檢時發現了好幾項危害。|A number of「許多」用複數動詞。和 The number of 相反。|時態語態
+The worker reported that he ___ dizzy before he fell.|had felt|feels|has felt|will feel|工人表示他跌倒前覺得頭暈。|「覺得頭暈」發生在更早，用過去完成式。|時態語態
+Please refer to Appendix B ___ further details.|for|of|with|at|詳情請參閱附錄 B。|refer to … for further details 是報告固定用語。|介系詞
+The contractor has agreed ___ the damaged cables by tomorrow.|to replace|replacing|replace|replaced|承包商同意明天前更換損壞的電線。|agree to＋原形動詞。|時態語態
+The fire door was found ___ open with a chair.|propped|proper|prompted|prepared|發現防火門被椅子撐開。|be propped open「被撐開」，是稽核常見的缺失。|單字
+Housekeeping in the workshop has improved ___ since the last visit.|significantly|significant|significance|signify|上次訪查後，工場的整理整頓明顯改善。|housekeeping 在職安是「整理整頓」。修飾動詞用副詞。|詞性
+The platform is designed to ___ a maximum load of 500 kilograms.|support|supply|suppose|suspect|平台設計的最大荷重是 500 公斤。|support「支撐」。|相似字
+The injured person is expected to ___ to work on Monday.|return|turn|arrive|recover|傷者預計星期一回來上班。|return to work「復工、返回工作」。|單字
+Warning signs must be clearly ___ at all entrances.|displayed|display|displaying|displays|所有入口都必須清楚張貼警告標示。|must be＋過去分詞。|時態語態
+The team discussed ___ the hazard could be eliminated.|whether|although|unless|because of|團隊討論危害能不能消除。|discuss whether「討論是否」。eliminate（消除）是風險控制的第一順位。|連接詞
+If the hazard cannot be eliminated, the risk must be reduced ___ far as possible.|as|so|too|very|如果危害無法消除，就要盡可能降低風險。|as far as possible「盡可能」。|連接詞
+The inspection revealed several ___ that need to be corrected.|deficiencies|deficient|efficiency|deficiently|檢查發現好幾項需要改正的缺失。|several 後面接複數名詞；deficiency「缺失」和 efficiency「效率」只差兩個字母。|相似字
+No further action is ___ at this stage.|required|require|requiring|requirement|現階段不需要進一步處理。|is＋過去分詞。常用在報告結尾。|時態語態
+We would appreciate it if you ___ send us the updated risk assessment.|could|can|will|shall|如果您能寄更新後的風險評估給我們，將不勝感激。|We would appreciate it if you could… 是很客氣的請求。|語氣
+I am writing to ___ up on our discussion about the scaffold.|follow|look|hold|bring|來信是要跟進我們上次關於施工架的討論。|follow up on「跟進」。寫信開頭很好用。|單字
+Please accept our apologies for the delay in ___ to your report.|responding|respond|responded|response|延遲回覆您的報告，謹致歉意。|介系詞 in 後面用動名詞。|時態語態
+Attached is the report ___ you requested yesterday.|that|who|what|where|附件是您昨天要的報告。|先行詞是物，用 that／which。|關係詞
+The work will resume ___ the gas level returns to normal.|once|until|despite|during|氣體濃度恢復正常後就會復工。|once「一…就」。用 until 意思就反了。|連接詞
+The supervisor is ___ for making sure that permits are closed at the end of the shift.|responsible|response|responsibly|responsive|主管負責確認當班結束時許可都已結案。|be responsible for。close a permit 是「許可結案」。|詞性
+Employees have the right to refuse work that they believe ___ unsafe.|is|are|being|be|員工有權拒絕他們認為不安全的工作。|they believe 是插入語，真正的主詞是 work（單數）。|時態語態
+The meeting minutes will be ___ to all participants by tomorrow.|circulated|circled|calculated|circular|會議紀錄明天前會發給所有與會者。|circulate「傳閱、分發」。|相似字

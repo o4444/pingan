@@ -1,0 +1,25 @@
+# Part 1 照片描述（插圖自繪，圖檔 eng/fig/<代號>.svg）。@圖代號|畫面中文；正解|誤|誤|誤|正解中譯|解析|錯因
+@ladder|男子爬梯子靠著牆
+A man is climbing a ladder.|A man is carrying a ladder.|A man is painting a wall.|A man is opening a window.|一名男子正在爬梯子。|圖中人在梯子上往上爬。carrying（搬）a ladder 出現同一個名詞，動作卻不對。|動作聽錯
+The ladder is leaning against the wall.|The ladder is lying on the floor.|The ladder is being folded.|The ladder is next to a truck.|梯子靠在牆上。|lean against「靠著」。Part 1 也會問物品的狀態，不一定問人。|位置聽錯
+@meeting|四個人圍著桌子開會
+Some people are seated around a table.|Some people are standing in line.|Some people are setting the table.|Some people are leaving the room.|幾個人圍坐在桌子旁。|be seated「坐著」。setting the table 是「擺餐具」，用同一個 table 當陷阱。|動作聽錯
+One of the women is pointing at a screen.|One of the women is turning off a light.|One of the women is writing on a whiteboard.|One of the women is pouring some coffee.|其中一位女子指著螢幕。|point at「指著」。|動作聽錯
+@forklift|堆高機搬棧板
+A forklift is lifting some boxes.|A forklift is being repaired.|Some boxes are being opened.|A truck is being washed.|堆高機正在搬起一些箱子。|is being＋過去分詞是「正在被…」，圖中要真的有人在做那個動作才對。|時態語態
+The driver is wearing a helmet.|The driver is getting out of the vehicle.|The driver is holding a box.|The driver is talking on the phone.|駕駛戴著安全帽。|wearing 是「戴著」的狀態；putting on 才是「正在戴」。|動作聽錯
+@desk|女子用電腦
+A woman is typing on a keyboard.|A woman is packing a suitcase.|A woman is cleaning a desk.|A woman is answering the door.|一名女子正在打鍵盤。|動作和受詞都要對上畫面。|動作聽錯
+There is a plant on the desk.|There is a lamp on the floor.|There are some books on the chair.|There is a clock on the desk.|桌上有一盆植物。|There is… 句型描述物品位置，要同時聽物品和地點。|位置聽錯
+@bikes|腳踏車停成一排
+Some bicycles are parked in a row.|Some bicycles are being ridden.|Some people are waiting for a bus.|Some bicycles are on display in a shop.|幾輛腳踏車停成一排。|in a row「排成一列」。畫面沒有人，出現人物動作的選項都不對。|動作聽錯
+A building has several windows.|The windows are being cleaned.|A door has been left open.|Some flowers are in front of the door.|一棟建築有好幾扇窗戶。|沒有人在清潔，所以 being cleaned 不對。|時態語態
+@crane|起重機吊鋼梁
+A crane is lifting a steel beam.|A beam is being painted.|Workers are climbing the crane.|A crane is being loaded onto a truck.|起重機正在吊起一根鋼梁。|動作的主詞是起重機。|動作聽錯
+A worker is signaling with his arms.|A worker is holding an umbrella.|A worker is pushing a cart.|A worker is drinking some water.|一名工人用手臂打信號。|signal「打信號、指揮」。|動作聽錯
+@shelf|男子從架上拿箱子
+A man is reaching for a box on a shelf.|A man is sweeping the floor.|A man is assembling a shelf.|A man is sitting on a box.|一名男子伸手拿架上的箱子。|reach for「伸手去拿」，是 Part 1 高頻片語。|動作聽錯
+Boxes have been stacked on the shelves.|Boxes are scattered on the floor.|The shelves are empty.|The shelves are being installed.|箱子堆放在架子上。|have been stacked「已經被堆好」是狀態。scattered 是「散落」。|時態語態
+@handshake|兩人握手
+Two people are shaking hands.|Two people are washing their hands.|Two people are exchanging business cards.|Two people are waving at each other.|兩個人正在握手。|shake hands 握手、wash hands 洗手，hands 是陷阱字。|動作聽錯
+One of the men is holding a briefcase.|One of the men is taking off his jacket.|One of the men is opening a door.|One of the men is reading a newspaper.|其中一名男子提著公事包。|hold「拿著」。|動作聽錯

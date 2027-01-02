@@ -30,7 +30,8 @@ window.TTStat = (function () {
     f: ['口訣閃卡一輪', 'One round of flashcards', 'Isang round ng flashcards', 'Satu putaran kartu hafalan', 'Một lượt thẻ ghi nhớ', 'บัตรคำหนึ่งรอบ'],
     streak: ['🔥 已連續完成 {n} 天', '🔥 {n}-day streak', '🔥 {n} araw na sunod-sunod', '🔥 {n} hari berturut-turut', '🔥 {n} ngày liên tiếp', '🔥 ต่อเนื่อง {n} วัน'],
   };
-  const T = (k, n) => (TX[k][X.LG.indexOf(X.lang()) + 1] || TX[k][0]).replace('{n}', n);
+  const goal = () => typeof SITE !== 'undefined' && SITE.goal; // 沒有及格線的考試（外商英文）：改講「目標」
+  const T = (k, n) => (k === 'pass' && goal() ? '目標 {n}' : k === 'b' && goal() ? '題庫' : TX[k][X.LG.indexOf(X.lang()) + 1] || TX[k][0]).replace('{n}', n);
   const zh = () => X.lang() === 'zh';
 
   /* ---------- 作答統計 ---------- */
@@ -113,8 +114,8 @@ window.TTStat = (function () {
   /* ---------- 學習紀錄頁面板 ---------- */
   function panel() {
     const e = calc(), pro = X.pro(), W = e.us.filter((x) => x.gain >= 0.5);
-    let h = `<div class="panel" id="ttpass"><h2>🎯 及格預測</h2>`;
-    h += `<div class="ttsc">${e.P.map((p) => `<div><small>${p.t}</small>${p.ok ? `<b class="${p.score >= p.pass ? 'ok' : 'ng'}">${p.score}</b><small>分／及格 ${p.pass}</small>` : `<b class="na">—</b><small>再練 ${Math.max(1, e.need - p.d)} 題</small>`}</div>`).join('')}</div>`;
+    let h = `<div class="panel" id="ttpass"><h2>🎯 ${goal() ? '程度預估' : '及格預測'}</h2>`;
+    h += `<div class="ttsc">${e.P.map((p) => `<div><small>${p.t}</small>${p.ok ? `<b class="${p.score >= p.pass ? 'ok' : 'ng'}">${p.score}</b><small>分／${goal() ? '目標' : '及格'} ${p.pass}</small>` : `<b class="na">—</b><small>再練 ${Math.max(1, e.need - p.d)} 題</small>`}</div>`).join('')}</div>`;
     if (W.length) h += `<p>${T('weak')}：${W.slice(0, 2).map(weakTxt).join('、')}</p>`;
     h += `<details class="ttnote"><summary>分數怎麼估的？</summary><p>依你在本站練習題的答對率乘上配分估算，練得少時會偏保守。練習題是作者自編，不是官方題庫，請當作複習方向參考，不是保證分數。</p><p>${e.E.rule}</p></details>`;
     if (pro) {

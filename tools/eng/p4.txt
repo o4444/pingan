@@ -1,0 +1,98 @@
+# Part 4 簡短獨白，格式同 p3.txt
+=== t01|語音留言：牙醫改約
+W: Hello, this message is for Mr. Andrew Cole. This is Sandra from Lakeside Dental Clinic. I'm calling about your appointment with Dr. Meyer on Wednesday at two o'clock. Unfortunately, Dr. Meyer has to attend a conference that day, so we need to move your visit. She has openings on Thursday morning and Friday afternoon. Or, if you'd like to keep Wednesday, you could see Dr. Ruiz instead. Please call us back at five five five, zero one four two before five p.m. tomorrow to let us know what you prefer. We apologize for the inconvenience.
+[zh]
+您好，這是給 Andrew Cole 先生的留言。我是 Lakeside 牙醫診所的 Sandra，想跟您談星期三兩點 Meyer 醫師的約診。很抱歉，Meyer 醫師那天要參加研討會，所以要改時間。她星期四早上和星期五下午有空。如果您想維持星期三，也可以改看 Ruiz 醫師。請在明天下午五點前回電 555-0142 告訴我們您的選擇。造成不便，敬請見諒。
+? Why is the speaker calling?|To reschedule an appointment.|To confirm a payment.|To announce a new clinic.|To invite the listener to a conference.|we need to move your visit ＝改時間。|主旨
+? Who is Dr. Ruiz?|A dentist who is available on Wednesday.|A speaker who was invited to a conference.|A patient of the clinic.|The owner of the clinic.|想維持星期三可以改看 Ruiz 醫師，代表他那天有空。|推論
+? What is the listener asked to do?|Return a phone call.|Arrive early.|Fill out a form.|Send an e-mail.|Please call us back。|細節定位
+=== t02|機場廣播
+M: Attention, passengers on Flight four eighteen to Vancouver. Due to a mechanical check, departure has been delayed from ten fifteen to eleven forty. The gate has also been changed. Please proceed to Gate twenty-two instead of Gate fourteen. Passengers who have connecting flights in Vancouver should speak with a member of our staff at the service desk. As a courtesy, we are offering meal vouchers, which can be used at any restaurant in this terminal. Please have your boarding pass ready when you collect your voucher.
+[zh]
+搭乘 418 班機前往溫哥華的旅客請注意。因機械檢查，起飛時間由 10:15 延至 11:40。登機門也有更改，請由 14 號改到 22 號登機門。在溫哥華要轉機的旅客，請洽服務櫃檯人員。我們提供餐券，可在本航廈任何餐廳使用。領取時請準備好登機證。
+? What caused the delay?|A mechanical inspection.|Bad weather.|A late crew.|A security problem.|Due to a mechanical check。|細節定位
+? What should passengers with connecting flights do?|Talk to airline staff.|Go to Gate 14.|Buy a new ticket.|Call the airport in Vancouver.|speak with a member of our staff at the service desk。|細節定位
+? What is being offered to passengers?|Meal vouchers.|Free Internet access.|Seat upgrades.|Hotel rooms.|we are offering meal vouchers。|細節定位
+=== t03|工具箱會議
+M: Good morning, everyone. Before we start, a few quick points. First, the scaffold on the north side was inspected at six thirty and has a green tag, so it's safe to use. The one on the west side still has a red tag. Do not climb it until the inspector signs off. Second, we're expecting temperatures above thirty-four degrees this afternoon. Drink water every twenty minutes, and use the shaded rest area next to the site office. Finally, a concrete truck will be backing in at ten. Stay behind the barriers, and follow the signals of the flagger. Any questions? All right, let's sign the attendance sheet and get to work.
+[zh]
+大家早。開工前講幾件事。第一，北側施工架 6:30 檢查過，掛綠牌，可以使用。西側那座還掛紅牌，檢查員簽認前不要爬。第二，今天下午預計超過 34 度，每 20 分鐘喝一次水，使用工務所旁邊的遮陰休息區。最後，十點有預拌車倒車進場，請待在圍籬後面，聽指揮手的手勢。有問題嗎？好，簽名後開工。
+? Who most likely are the listeners?|Construction workers.|Truck drivers.|Television weather reporters.|Office visitors.|scaffold、concrete truck、site office 都是工地用語。|推論
+? What does the speaker say about the scaffold on the west side?|It should not be used yet.|It was removed this morning.|It has a green tag.|It is next to the site office.|紅牌、Do not climb it until the inspector signs off。|細節定位
+? What will happen at ten o'clock?|A vehicle will arrive.|An inspection will begin.|A rest area will open.|A meeting will be held.|a concrete truck will be backing in at ten。|細節定位
+=== t04|博物館導覽
+W: Welcome to the Harbor Railway Museum. My name is Beth, and I'll be your guide for the next hour. We'll begin in the main hall, where you'll see the first steam engine used in this city. After that, we'll walk through a dining car from the nineteen thirties. Please note that the car is narrow, so large bags must be left in the lockers by the entrance. You're welcome to take photographs, but please turn off your flash, because the light can damage the old paintings. At the end of the tour, don't miss our gift shop. Today only, all books are twenty percent off.
+[zh]
+歡迎來到港口鐵道博物館。我是 Beth，接下來一小時由我導覽。我們從大廳開始，您會看到本市第一台蒸汽火車頭。接著走過 1930 年代的餐車。車廂很窄，大型背包請放在入口旁的置物櫃。歡迎拍照，但請關閃光燈，因為光線會傷害古畫。導覽結束後別錯過紀念品店，只有今天，所有書籍八折。
+? Where does the talk take place?|At a museum.|On a train.|In a restaurant.|At a bookstore.|第一句就說 Harbor Railway Museum。|主旨
+? What are listeners asked to do with large bags?|Store them in lockers.|Carry them at all times.|Leave them on the train.|Place them on a table.|large bags must be left in the lockers。|細節定位
+? What is special about today?|Some items are discounted.|Admission is free.|A new exhibit is opening to the public.|The museum closes late.|所有書籍八折。twenty percent off ＝打八折。|細節定位
+=== t05|廣播廣告
+M: Is your office too hot in summer and too cold in winter? Then it's time to call ClearAir Solutions. For over fifteen years, we've helped small businesses lower their energy bills with modern heating and cooling systems. Our technicians will visit your office, measure your space, and recommend the system that fits your budget. And this month, the consultation is absolutely free. Don't just take our word for it. Visit our website to read reviews from hundreds of satisfied customers. Call ClearAir Solutions today, and feel the difference tomorrow.
+[zh]
+您的辦公室夏天太熱、冬天太冷嗎？該找 ClearAir Solutions 了。十五年多來，我們用新型冷暖氣系統幫小型企業降低電費。技師會到府丈量，推薦符合預算的系統。這個月諮詢完全免費。別只聽我們說，請上網看數百位滿意顧客的評論。今天就打給 ClearAir，明天就有感。
+? What is being advertised?|Heating and cooling systems.|Office furniture.|Energy drinks.|Professional cleaning services.|modern heating and cooling systems。|主旨
+? What is offered this month?|A free consultation.|A longer warranty.|Same-day installation.|A discount for new customers.|the consultation is absolutely free。|細節定位
+? What does the speaker encourage listeners to do online?|Read customer reviews.|Download a coupon.|Measure their office.|Watch a video.|Visit our website to read reviews。|細節定位
+=== t06|公司會議：新總部
+W: Thank you all for coming on such short notice. As you know, our lease on this building ends in June. After looking at several options, the board has decided to move our headquarters to the Riverside district. The new building is smaller, but it's right beside the subway station, and it has a much better ventilation system. Now, some of you have asked about parking. There will be fewer spaces, so the company will cover the full cost of a monthly transit pass for anyone who gives up a parking spot. Floor plans will be posted in the break room this afternoon. Please look them over and send your comments to Victor by Friday.
+[zh]
+謝謝大家臨時過來。這棟大樓的租約六月到期，看過幾個選擇後，董事會決定把總部搬到河濱區。新大樓比較小，但就在捷運站旁，通風系統也好很多。有人問停車，車位會變少，所以願意放棄車位的人，公司全額補助大眾運輸月票。平面圖今天下午會貼在休息室，請看過後，星期五前把意見給 Victor。
+? What is the main purpose of the talk?|To announce a relocation.|To introduce a new board member.|To explain a new parking fee.|To request repairs.|move our headquarters to the Riverside district。|主旨
+? What will the company pay for?|Public transportation passes.|Parking spaces.|Moving expenses for all staff members.|New office furniture.|transit pass ＝大眾運輸票。|細節定位
+? What are listeners asked to do by Friday?|Provide feedback on floor plans.|Sign a new lease.|Pack their belongings.|Visit the new building.|look them over and send your comments，comments ＝ feedback。|細節定位
+=== t07|看圖表：交通報導
+M: This is Greg Sloan with your Radio Nine traffic update. Drivers heading downtown this morning should be prepared for delays. Crews are resurfacing the bridge on Route six, and only one lane is open in each direction. That's adding about half an hour to the trip. If you can, take Route twelve instead. It's longer, but traffic is moving well there. The good news is that the work on Route six is expected to finish by this weekend. We'll have another update in twenty minutes. Right now, stay tuned for the weather with Carla Diaz.
+[g]
+路線 Route|目前車程 Travel time now
+Route 3|40 min
+Route 6|55 min
+Route 9|45 min
+Route 12|30 min
+[zh]
+這裡是第九電台路況，我是 Greg Sloan。今早往市中心的駕駛請預留時間。六號公路的橋正在重鋪路面，雙向各只剩一線，車程多半小時左右。可以的話改走十二號公路，路比較遠，但車流順暢。好消息是六號公路的工程預計這週末前完成。二十分鐘後再更新，接下來請聽 Carla Diaz 的氣象。
+? What is causing the delay?|Road work.|An accident.|Heavy rain.|A parade.|Crews are resurfacing the bridge ＝道路施工。|細節定位
+? Look at the graphic. How long will the trip take on the route the speaker recommends?|30 minutes|40 minutes|45 minutes|55 minutes|推薦走 Route 12，對照表格是 30 分鐘。|細節定位
+? What will listeners hear next?|A weather report.|A sports broadcast.|An interview.|An advertisement.|stay tuned for the weather。|細節定位
+=== t08|頒獎致詞
+W: Good evening, and welcome to our annual staff dinner. It's my pleasure to present this year's Safety Leadership Award. This person joined our Kaohsiung plant only four years ago as a shift supervisor. Since then, she has introduced a near-miss reporting system that has been adopted at all six of our plants. Last year alone, workers submitted more than nine hundred reports, and injuries dropped by nearly a third. When I asked her about the secret of her success, she said, "I just listen to the people doing the work." Please join me in congratulating Ms. Emily Tsai.
+[zh]
+晚安，歡迎參加年度員工晚宴。很榮幸頒發今年的安全領導獎。這位同仁四年前才以值班主管的身分加入高雄廠，後來推動虛驚事件通報制度，六個廠全部採用。光是去年，員工就提出九百多件通報，受傷件數減少將近三分之一。我問她成功的祕訣，她說：「我只是聽真正在做事的人怎麼說。」請和我一起恭喜 Emily 蔡。
+? What is the purpose of the speech?|To present an award.|To introduce a new manager.|To announce a retirement.|To explain a policy.|It's my pleasure to present this year's … Award。|主旨
+? What did Ms. Tsai do?|She started a reporting system.|She opened six plants.|She wrote a manual on plant safety.|She trained new drivers.|introduced a near-miss reporting system。|細節定位
+? What is mentioned about last year?|There were fewer injuries.|Sales increased by a third.|Nine hundred workers were hired.|A plant was closed.|injuries dropped by nearly a third ＝受傷減少。|細節定位
+=== t09|電話語音選單
+M: Thank you for calling Northgate Bank. Our offices are currently closed for the national holiday and will reopen on Tuesday at nine a.m. If you have lost your credit card, please press one to speak with an emergency representative. To check your account balance, press two. For information about loans, please leave your name and number after the tone, and a loan officer will return your call on the next business day. You can also manage your account at any time through our mobile app. Thank you for choosing Northgate Bank.
+[zh]
+感謝來電 Northgate 銀行。本行因國定假日休息，星期二上午九點恢復營業。信用卡遺失請按 1，由緊急服務人員接聽。查詢帳戶餘額請按 2。貸款資訊請在嗶聲後留下姓名電話，貸款專員會在下一個營業日回電。您也可以隨時用手機應用程式管理帳戶。感謝您選擇 Northgate 銀行。
+? Why is the bank closed?|It is a holiday.|It is being renovated.|It is outside business hours.|It is moving to a new location.|closed for the national holiday。|細節定位
+? What should callers do if they have lost a credit card?|Press one.|Leave a message.|Visit a branch.|Use the mobile app.|press one to speak with an emergency representative。|細節定位
+? What will a loan officer do?|Call customers back.|Visit customers at home.|Send an application form.|Approve loans by e-mail.|a loan officer will return your call。|細節定位
+=== t10|研討會開場
+W: Good morning, and thank you for attending the Green Building Forum. Before I introduce our first speaker, I have two announcements. The workshop on solar roofing, which was scheduled for Room B, has been moved to the auditorium because so many of you signed up. Also, if you ordered a vegetarian lunch, please show the green ticket in your welcome packet to the catering staff. Now, our first speaker has designed more than thirty energy-efficient schools, and her latest book was published just last week. Please welcome architect Hana Suzuki.
+[zh]
+早安，謝謝大家參加綠建築論壇。介紹第一位講者之前，有兩件事宣布。太陽能屋頂工作坊原訂 B 教室，因為報名人數太多，改到大禮堂。另外，訂素食午餐的人，請把報到資料袋裡的綠色餐券給外燴人員看。第一位講者設計過三十多所節能學校，最新著作上星期才出版。請歡迎建築師鈴木花。
+? Why was the workshop moved?|Many people registered for it.|Room B is being cleaned.|A speaker requested it.|The projector was broken.|because so many of you signed up ＝報名的人多。|細節定位
+? What should some listeners show to the catering staff?|A ticket.|A name badge.|A receipt.|A business card.|show the green ticket。|細節定位
+? Who is Hana Suzuki?|An architect.|A chef.|A school principal.|A publisher.|Please welcome architect Hana Suzuki。她設計學校，不是校長。|細節定位
+=== t11|言外之意：專案檢討
+M: Let's move on to the warehouse project. Installing the new racks was supposed to take three weeks, and we're now in week five. I spoke with the contractor yesterday, and he told me the floor wasn't level in two sections, so they had to grind it down first. Fine, these things happen. But we only found out because I called him. From now on, I want a written progress report every Friday, no exceptions. The good news is that the racks that are already up have passed the load test. If nothing else goes wrong, we should be able to move the stock in on the twentieth.
+[zh]
+接著談倉庫案。新貨架預計三星期裝完，現在已經第五週。我昨天和承包商談，他說有兩區地板不平，要先磨平。好，這種事難免。可是我們是因為我打電話才知道。從現在起，我要每週五一份書面進度報告，沒有例外。好消息是已經架好的貨架通過荷重測試。沒有別的狀況的話，二十號應該可以把存貨搬進去。
+? What problem does the speaker mention?|A project is behind schedule.|A contractor quit.|Some stock was damaged in a warehouse.|A budget was reduced.|預計三週、現在第五週 ＝進度落後。|主旨
+? What does the speaker imply when he says, "we only found out because I called him"?|He is unhappy with the lack of communication.|He enjoys talking to the contractor.|He thinks the whole floor should be replaced soon.|He wants to hire a different company.|言外之意：承包商應該主動報告，所以接著要求每週書面報告。|推論
+? What did the racks pass?|A load test.|A fire inspection.|A color check.|A price review.|have passed the load test。|細節定位
+=== t12|商店廣播
+W: Attention, shoppers. Home and Garden World will be closing in thirty minutes. Please bring your final selections to the checkout counters at the front of the store. Remember, this weekend we're holding our annual spring plant sale, with up to forty percent off trees, flowers, and gardening tools. Doors open one hour early, at eight o'clock, for members of our rewards program. Not a member yet? You can sign up for free at the customer service desk tonight. Thank you for shopping with us.
+[zh]
+各位顧客請注意，Home and Garden World 再三十分鐘打烊，請把選好的商品拿到前方結帳櫃檯。這週末是年度春季植物特賣，樹苗、花卉和園藝工具最低六折。會員可提早一小時、八點入場。還不是會員嗎？今晚可以在服務台免費加入。謝謝光臨。
+? What will happen in thirty minutes?|The store will close.|A sale will begin.|A demonstration will start.|The parking lot will open.|will be closing in thirty minutes。|細節定位
+? What benefit do members receive this weekend?|Early admission.|Free home delivery.|A free plant.|Extra parking.|Doors open one hour early … for members。|細節定位
+? How can listeners become members?|By visiting the customer service desk.|By spending a certain amount.|By calling a hotline.|By completing a short survey on the store's website.|sign up for free at the customer service desk。|細節定位
+=== t13|緊急應變演練
+M: Good afternoon. This is the emergency response team. In ten minutes, at two o'clock, we will conduct a chemical spill drill in Building C. This is only an exercise. When you hear the alarm, stop work, shut down your equipment, and walk to assembly point four on the west side of the parking area. Do not use the elevators. Today's wind is blowing from the west, so please avoid the usual meeting point near the river, which is downwind. Supervisors, count your team members and report the number to me by radio. We'll hold a short review in the cafeteria once the drill is over.
+[zh]
+午安，這裡是緊急應變小組。十分鐘後，也就是兩點，我們要在 C 棟進行化學品洩漏演練。這只是演習。聽到警報請停止作業、關閉設備，步行到停車場西側的四號集合點。不要搭電梯。今天吹西風，下風處的河邊集合點請避開。各主管清點人數，用無線電向我回報。演練結束後在員工餐廳做簡短檢討。
+? What is being announced?|A practice exercise.|A chemical delivery.|An equipment sale.|A parking restriction.|chemical spill drill、This is only an exercise。|主旨
+? What are listeners told to avoid?|The elevators.|The cafeteria.|The parking area.|The radio.|Do not use the elevators。集合點就在停車場，餐廳是檢討的地方。|細節定位
+? What are supervisors asked to do?|Report the number of people on their team.|Repair some equipment.|Check the direction of the wind.|Call the fire department.|count your team members and report the number。|細節定位

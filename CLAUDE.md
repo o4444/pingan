@@ -42,5 +42,11 @@
 ## 甲級術科（ja）
 - `ja/index.html` 由 `python3 -B tools/ja/build.py` 從 `pe/index.html` 產生（再跑 `tools/series.py`），不要直接改。
 
+## 外商職安英文（eng）
+- 題目原稿在 `tools/eng/*.txt`，改完跑 `python3 -B tools/eng/build.py`；改到要念的英文要重錄音檔，做法見 `tools/eng/README.md`。
+- 重點是外商職安工作用的英文（使用者 2027-01-02 指示），測驗題型排在後面打底。
+- 站名不能用「多益」或「TOEIC」（ETS 商標規定），內文可以寫「準備 TOEIC® 測驗」；題目一律自編，不收官方或坊間試題。
+- 共用引擎多了幾個設定（其他站也能用）：`SITE.words` 換用語、`goal` 沒有及格線、`seq` 模擬考照順序不打散、`drv` 行車模式可選的單元；題目欄位 `gp` 題組、`au` 音檔、`nf` 不進閃卡。
+
 ## 儀表板
 - https://o4444.github.io/pingan/dash/ ：流量（GoatCounter 公開計數）、使用漏斗、流量來源、技師 AI 用量（Worker `/usage?format=json`）。

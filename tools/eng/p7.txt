@@ -1,0 +1,287 @@
+# Part 7 閱讀。=== 代號|場景；## 文件類型（可多篇）；表格列用 | 分隔；[zh] 大意；? 題目|正解|誤|誤|誤|解析|錯因
+=== r01|員工餐廳公告
+## 公告 Notice
+CAFETERIA UPDATE
+Beginning March 1, the staff cafeteria will open at 7:00 a.m. instead of 7:30 a.m. to serve employees on the early shift. Hot breakfast items will be available until 9:00 a.m.
+Please note that cash will no longer be accepted. Use your employee badge to pay, and the amount will be deducted from your monthly salary. To set up this service, visit the HR office with your badge before February 25.
+[zh]
+三月一日起員工餐廳提早到 7:00 開，方便早班同仁，熱食早餐供應到 9:00。不再收現金，用員工證付款、從薪水扣。2 月 25 日前帶員工證到人資辦公室設定。
+? Why is the cafeteria changing its opening time?|To serve early-shift workers|To allow time for cleaning|To offer a wider choice of lunch items|To reduce staff costs|to serve employees on the early shift。|細節定位
+? What should employees do before February 25?|Visit the HR office|Pay their cafeteria bill|Order a new badge|Choose a meal plan|visit the HR office with your badge before February 25。|細節定位
+=== r02|簡訊對話
+## 簡訊 Text-message chain
+Aaron Pike (9:12 A.M.): Hi, Mei. I'm at the site, but the gate is locked and nobody's answering the intercom.
+Mei Chang (9:14 A.M.): Sorry about that! The guard is probably checking a delivery at the back entrance. Do you have the lift with you?
+Aaron Pike (9:15 A.M.): Yes, it's on the truck. The renter wants it back by four, so I'd like to get started.
+Mei Chang (9:16 A.M.): Understood. I'm two minutes away. I have a key.
+Aaron Pike (9:17 A.M.): You're the best. I'll move the truck so you can get through.
+[zh]
+Aaron 到工地，大門鎖著、對講機沒人接。Mei 說警衛可能在後門點收貨物，她再兩分鐘到，身上有鑰匙。Aaron 租的高空車四點前要還，想趕快開工，會先把卡車移開讓她過。
+? What problem does Mr. Pike report?|He cannot enter a site.|His truck has broken down.|A delivery has not arrived.|He has lost a key.|the gate is locked and nobody's answering。|主旨
+? What is indicated about the lift?|It is rented.|It is damaged.|It belongs to Ms. Chang.|It is at the back entrance.|The renter wants it back by four，代表是租來的。|推論
+? At 9:16 A.M., what does Ms. Chang most likely mean when she writes, "I have a key"?|She will open the gate.|She found a missing item.|She will drive the truck.|She wants to return the lift.|言外之意：她兩分鐘就到，有鑰匙可以開門。|推論
+=== r03|網路廣告
+## 廣告 Advertisement
+BRIGHTPATH LANGUAGE CENTER
+English for Engineers — Evening Course
+Do you read technical manuals in English every day but feel nervous speaking up in meetings? This eight-week course is made for you. Classes are limited to ten students and are taught by instructors who have worked in manufacturing or construction.
+• Tuesdays and Thursdays, 7:00–9:00 p.m.
+• Topics: toolbox talks, progress meetings, incident reports, e-mail
+• Fee: $420 (textbook included)
+Register before April 5 and save $40. Companies that enroll three or more employees may request a class at their own office.
+[zh]
+BrightPath 語言中心「工程師英文」夜間班：八週、每班最多十人，講師都有製造或營造業經驗。週二、四 7～9 點，主題有工具箱會議、進度會議、事故報告、電子郵件。學費 420 美元含教材，4 月 5 日前報名省 40 美元。公司一次報三人以上，可以要求到府開課。
+? For whom is the course mainly intended?|Engineers who want to improve their speaking|Teachers looking for a job|Students who are preparing to study at a university abroad|Managers hiring new engineers|開頭就點出：看得懂手冊，但開會不敢開口的人。|主旨
+? What is true about the instructors?|They have industry experience.|They wrote the textbook.|They teach classes only on weekends.|They are former students.|have worked in manufacturing or construction。|細節定位
+? How much will a student pay by registering on April 1?|$380|$420|$460|$40|420 減 40 ＝ 380。|推論
+=== r04|內部信件：差旅規定
+## 電子郵件 E-mail
+To: All sales staff
+From: Priya Nair
+Date: September 14
+Subject: Travel bookings
+Dear team,
+As of October 1, all business travel must be booked through TripDesk, our new online system. Bookings made on other websites will not be reimbursed. TripDesk compares prices automatically and sends a copy of each booking to your manager for approval. [1]
+Flights should be booked at least 14 days before departure. [2] If you must travel on shorter notice, write a brief explanation in the comments box.
+Two training sessions will be held on September 21 and 23. [3] Those who cannot attend may watch a recording, which will be posted on the company intranet. [4]
+Priya Nair
+Finance Manager
+[zh]
+10 月 1 日起，出差一律用新系統 TripDesk 訂，其他網站訂的不能報帳。系統會自動比價，並把每筆訂單傳給主管核准。機票至少要在出發前 14 天訂；臨時出差請在備註欄簡單說明。9 月 21、23 日有兩場訓練，不能參加的人可以看內部網站上的錄影。
+? What is the purpose of the e-mail?|To announce a new booking procedure|To invite sales staff to an annual conference|To report travel expenses|To recommend a hotel|all business travel must be booked through TripDesk。|主旨
+? What will happen if an employee books through another website?|The cost will not be paid back.|The price will be lower.|The manager will cancel the trip.|The booking will be sent to Ms. Nair.|will not be reimbursed ＝不能報銷。|細節定位
+? In which of the positions marked [1], [2], [3], and [4] does the following sentence best belong? "Tickets usually cost much more after that point."|[2]|[1]|[3]|[4]|that point 指的是「出發前 14 天」這個時間點，所以接在 [2]。|推論
+=== r05|產品評論
+## 網路評論 Online review
+Product: SureStep Work Boots, Model 7
+Reviewed by: Jamal Reeves — ★★★★☆
+I have worn these boots on construction sites for five months, often ten hours a day. They were comfortable from the very first day, which I can't say about my last pair. The soles grip well on wet concrete, and the steel toe has already saved my foot once, when a pipe rolled off a cart.
+My only complaint is the laces. They wore out after about eight weeks, and I had to replace them with stronger ones. When I wrote to the company about it, they answered within a day and mailed me two free pairs. I would buy these boots again.
+[zh]
+Jamal 穿這雙工作鞋在工地五個月，一天常常十小時。第一天就舒服，鞋底在濕的混凝土上抓地力好，鋼頭還救過他的腳一次（管子從推車滾下來）。唯一缺點是鞋帶，八週就磨壞。寫信給公司，一天內就回，還免費寄兩副。會再買。
+? What does Mr. Reeves suggest about his previous boots?|They were uncomfortable at first.|They were much more expensive.|They had stronger laces.|They lasted longer.|comfortable from the very first day, which I can't say about my last pair，言下之意上一雙一開始不舒服。|推論
+? What problem did Mr. Reeves have?|The laces did not last long.|The soles were slippery.|The boots arrived late.|The steel toe was too heavy.|They wore out after about eight weeks。|細節定位
+? The phrase "wore out" in the review is closest in meaning to|became damaged from use|were put on|went outside|became popular|wear out 是「磨損、用壞」，不是穿上。|單字
+=== r06|徵才廣告
+## 徵才 Job posting
+EHS SPECIALIST — Tavara Electronics, Hsinchu
+Tavara Electronics is seeking an EHS specialist to join its growing team. The successful candidate will carry out weekly inspections, lead incident investigations, and prepare monthly reports in English for the head office in Denmark.
+Requirements:
+• A degree in occupational safety, engineering, or a related field
+• At least three years of experience in a manufacturing environment
+• Strong written English; spoken Mandarin is required for daily work
+• Willingness to respond to emergencies outside normal hours
+Experience with ISO 45001 audits is an advantage but not essential.
+To apply, e-mail your résumé and a one-page cover letter to jobs@tavara.example by July 15. Interviews will be held online during the last week of July.
+[zh]
+Tavara 電子（新竹）徵 EHS 專員：每週巡檢、主導事故調查、每月用英文寫報告給丹麥總部。條件：職安、工程或相關科系學位；三年以上製造業經驗；英文書寫能力強，日常工作要會說中文；願意在下班時間處理緊急事件。有 ISO 45001 稽核經驗加分，但非必要。7 月 15 日前寄履歷和一頁求職信，七月最後一週線上面試。
+? What is one duty of the position?|Writing reports for the head office|Training staff in Denmark|Designing electronic parts|Translating product manuals into Danish|prepare monthly reports in English for the head office。|細節定位
+? What is NOT a requirement for the job?|Experience with ISO 45001 audits|Spoken Mandarin|A related degree|Manufacturing experience|an advantage but not essential ＝加分但非必要。NOT 題要逐項刪去。|細節定位
+? What should applicants send?|A résumé and a cover letter|Copies of their certificates|A monthly report|A recorded interview|résumé and a one-page cover letter。|細節定位
+=== r07|線上討論
+## 線上聊天 Online chat discussion
+Rita Gomez [10:02 A.M.]: Good morning. Where do we stand on the Fuji Road warehouse? The client's visiting tomorrow.
+Ben Adler [10:04 A.M.]: The shelving is up, and the floor markings will be finished by noon.
+Chloe Tran [10:05 A.M.]: The sprinkler test is scheduled for 2 P.M. today. If it passes, we can get the certificate this afternoon.
+Rita Gomez [10:07 A.M.]: What about the emergency lights? Two weren't working last week.
+Ben Adler [10:08 A.M.]: We replaced the batteries. I checked them myself this morning, and all of them come on.
+Rita Gomez [10:10 A.M.]: Excellent. Chloe, could you put together a folder with the test records? The client will want to see it.
+Chloe Tran [10:11 A.M.]: Will do. I'll add the sprinkler certificate as soon as I have it.
+[zh]
+客戶明天要來看富士路倉庫。Ben：貨架架好了，地面標線中午前完成；上週不亮的緊急照明換了電池，今早親自檢查過都會亮。Chloe：下午兩點測灑水設備，通過就能拿證書；她會整理測試紀錄的資料夾，拿到證書就補進去。
+? What are the writers mainly discussing?|Preparations for a client's visit|Hiring a new contractor|A delay in a delivery|A change in the location of a warehouse|The client's visiting tomorrow，接著逐項確認進度。|主旨
+? What did Mr. Adler do this morning?|He tested some lights.|He painted the floor.|He met the client.|He ordered some new batteries.|I checked them myself this morning。|細節定位
+? At 10:11 A.M., what does Ms. Tran most likely mean when she writes, "Will do"?|She will prepare a folder.|She will contact the client.|She will repair the lights.|She will run the test again.|回應上一句 put together a folder with the test records。|推論
+? What will probably happen this afternoon?|A test will be carried out.|The client will arrive.|Shelves will be installed.|A folder will be mailed.|sprinkler test … 2 P.M. today。|細節定位
+=== r08|報導：太陽能工廠
+## 文章 Article
+Local Factory Turns Its Roof into a Power Plant
+TAICHUNG — When Lowen Textiles moved into its current factory in 1998, nobody paid much attention to the roof. Today, it produces nearly a third of the electricity the company uses.
+The company began installing solar panels two years ago, after a sharp rise in energy prices. "We were looking for savings," says operations director Grace Yeh. "The environmental benefits were a bonus." The project cost about NT$24 million, and the company expects to recover that amount within seven years.
+The installation was not without challenges. Because the building is old, engineers first had to strengthen the roof. Work at height also meant strict safety rules: guardrails were put up along the edges, and covers were fixed over the skylights. No injuries were reported.
+Lowen is now sharing what it has learned. Last month, Ms. Yeh's team welcomed visitors from eleven other factories, several of which plan to start similar projects next year.
+[zh]
+台中的 Lowen 紡織 1998 年搬進現在的廠房，屋頂現在提供公司將近三分之一的用電。兩年前因電價大漲開始裝太陽能板，花約 2,400 萬元，預計七年內回本。廠房老舊，工程師得先補強屋頂；高處作業規定嚴格，邊緣架護欄、採光罩加蓋，沒有人受傷。上個月有十一家工廠來參觀，好幾家明年要做類似的案子。
+? Why did Lowen Textiles decide to install solar panels?|To lower its energy costs|To follow a new law|To attract visitors|To pay for repairs to an old roof|We were looking for savings；環保是額外的好處。|細節定位
+? What is mentioned as a difficulty of the project?|The building needed to be reinforced.|The panels arrived late.|Several workers were injured on the roof.|The budget was reduced.|first had to strengthen the roof，strengthen ＝ reinforce。|細節定位
+? The word "recover" in paragraph 2 is closest in meaning to|get back|cover again|feel better|look for|recover that amount 是「回收這筆錢」，不是康復。|單字
+? What is suggested about some of the visitors?|They intend to install solar panels.|They work for Lowen Textiles.|They sell roofing materials.|They live in the area near the factory.|several of which plan to start similar projects next year。|推論
+=== r09|保固說明
+## 說明 Warranty information
+VENTURA AIR PURIFIER — LIMITED WARRANTY
+Ventura guarantees this product against defects in materials and workmanship for 24 months from the date of purchase. If a defect appears during this period, we will repair or replace the unit free of charge.
+This warranty does not cover:
+– filters, which should be changed every six months
+– damage caused by dropping the unit or by exposure to water
+– units that have been repaired by anyone other than an authorized service center
+To make a claim, register your product at ventura.example and upload a photo of your receipt. Most claims are processed within three business days.
+[zh]
+Ventura 空氣清淨機有限保固：購買日起 24 個月內，材料或製造瑕疵免費維修或更換。不包括：濾網（每六個月要換）、摔落或泡水造成的損壞、由非授權維修中心修過的機器。申請保固請到網站註冊並上傳收據照片，多半三個工作天內處理。
+? What is covered by the warranty?|A motor that fails because of a manufacturing defect|A filter that is six months old|A unit that was dropped|A unit that was repaired last year by a local electrician|defects in materials and workmanship 才保固，其他三項都在排除清單。|細節定位
+? What must customers provide to make a claim?|Proof of purchase|The original box|A used filter|A photo of the damage|a photo of your receipt ＝ proof of purchase（購買證明），不是損壞的照片。|細節定位
+=== r10|會議紀錄
+## 會議紀錄 Meeting minutes
+Monthly Safety Committee — Minutes
+Date: April 12 · Chair: Helen Moss · Absent: Raj Patel (on leave)
+1. Incident review. Two near misses were reported in March, both involving forklifts at the corner near Dock 3. The committee agreed to install a convex mirror and a flashing warning light. Responsible: Tom Burke. Due: April 30.
+2. Hearing protection. Noise readings in the cutting area were above 85 decibels. Until the new enclosure is installed in June, earplugs are mandatory. Ms. Moss will order additional signs.
+3. Training. Only 62 percent of staff have completed the online fire safety course. Department heads will receive a list of those who have not finished it.
+Next meeting: May 10, 2:00 p.m., Room 5
+[zh]
+四月安全委員會紀錄。一、三月有兩件虛驚事件，都是堆高機在 3 號碼頭旁的轉角，決定裝凸面鏡和閃燈，Tom Burke 負責，4/30 前完成。二、切割區噪音超過 85 分貝，六月裝好隔音罩之前一定要戴耳塞，Moss 女士會加訂標示。三、只有 62% 的人完成線上消防課，會把未完成名單給各部門主管。下次開會 5/10 下午兩點。
+? What is indicated about the forklifts?|They were involved in two near misses.|They will be replaced in June.|They were used by staff without permission.|They are too noisy.|Two near misses … both involving forklifts。|細節定位
+? What will Mr. Burke most likely do in April?|Arrange for a mirror to be installed|Order warning signs for noise|Complete a fire safety course|Measure noise levels|凸面鏡與警示燈由 Tom Burke 負責，4/30 到期。訂標示的是 Moss 女士。|推論
+? What will department heads receive?|A list of employees|A set of earplugs|A training certificate|A noise report|a list of those who have not finished it。|細節定位
+=== d01|雙篇：訂單與抱怨
+## 訂單 Order form
+Redline Industrial Supply — Order No. 48213
+Customer: Marisa Cole, Oakfield Engineering · Order date: June 2
+Item | Quantity | Unit price | Total
+Safety glasses, clear | 50 | $4.00 | $200.00
+Cut-resistant gloves, size L | 30 | $9.00 | $270.00
+Ear muffs | 20 | $15.00 | $300.00
+Hard hats, white | 25 | $12.00 | $300.00
+Shipping: free on orders over $1,000 · Estimated delivery: June 8
+## 電子郵件 E-mail
+To: service@redline.example
+From: Marisa Cole
+Date: June 9
+Subject: Order No. 48213
+Hello,
+Our order arrived yesterday, right on schedule, and most of it was in good condition. However, the gloves are not the size we requested. We received 30 pairs in size M, which are too small for most of our crew.
+We have a new team starting on June 14, so we need the correct gloves before then. Could you ship them by express delivery? I would also like to know whether we have to send the wrong ones back. If possible, we would prefer to keep ten pairs for smaller workers and pay for them.
+Also, I noticed that we were charged $35 for shipping. Based on your policy, I believe this is a mistake.
+Thank you,
+Marisa Cole
+[zh]
+訂單：護目鏡 50、防割手套 L 號 30、耳罩 20、白色安全帽 25，合計 1,070 美元；滿 1,000 免運，預計 6/8 送達。信件：貨準時到，可是手套送成 M 號。6/14 有新團隊要上工，希望用快遞補寄，也想問錯的要不要退，最好能留十副給體型小的人並付錢。另外被收了 35 美元運費，依規定應該免運。
+? When did the order arrive?|On June 8|On June 2|On June 9|On June 14|信是 6/9 寫的，說 yesterday，而且 right on schedule，對照訂單預計 6/8。|推論
+? What problem does Ms. Cole mention about the gloves?|They are the wrong size.|They are the wrong color.|Some pairs are missing.|They were damaged in shipping.|We received 30 pairs in size M，訂的是 L。|細節定位
+? Why does Ms. Cole want express delivery?|New workers will start soon.|A safety inspection is planned.|She will be away on June 14.|The gloves are on sale.|a new team starting on June 14。|細節定位
+? What does Ms. Cole offer to do?|Pay for some of the incorrect items|Return all of the gloves|Cancel the order|Order more hard hats for the new team|prefer to keep ten pairs … and pay for them。|細節定位
+? Why does Ms. Cole believe the shipping charge is a mistake?|The order total was over $1,000.|The delivery was late.|She is a new customer.|She picked up the items herself.|兩篇對照：訂單寫滿 1,000 美元免運，200＋270＋300＋300＝1,070。|推論
+=== d02|雙篇：研討會行程與信件
+## 行程表 Schedule
+Regional Workplace Health Conference — Friday, November 6
+Time | Session | Speaker | Room
+9:00–10:00 | Heat stress: What the data tell us | Dr. Omar Farouk | Hall A
+10:15–11:15 | Preventing back injuries in warehouses | Julia Brandt | Room 2
+11:30–12:30 | Talking to workers about mental health | Dr. Wen Liu | Room 3
+12:30–1:30 | Lunch | – | Garden Terrace
+1:30–2:30 | Choosing the right respirator | Peter Nowak | Room 2
+2:45–3:45 | Panel discussion with all speakers | – | Hall A
+## 電子郵件 E-mail
+To: Conference staff
+From: Samuel Reed, Event Coordinator
+Date: November 4
+Subject: Changes for Friday
+Hello everyone,
+There are two changes to Friday's program. First, Ms. Brandt's flight does not land until 11 a.m., so she and Mr. Nowak have agreed to trade time slots. They will both stay in Room 2, so no equipment needs to be moved.
+Second, more than 120 people have registered for Dr. Liu's session, but her room holds only 80. Please move it to Hall A, which will be empty at that time.
+I will update the website this afternoon. Anna, could you print new signs for the doors? We will also need two volunteers to direct guests in the morning.
+Thanks,
+Samuel
+[zh]
+11/6 職場健康研討會行程，以及 11/4 的異動：Brandt 女士班機 11 點才到，和 Nowak 先生對調時段，兩人都留在 2 號教室。劉醫師的場次超過 120 人報名，原教室只能坐 80 人，改到 A 廳。Samuel 會更新網站，請 Anna 印門口的新標示，早上還需要兩位志工帶路。
+? When will Ms. Brandt give her talk?|At 1:30|At 10:15|At 11:30|At 2:45|她和 Nowak 先生對調，Nowak 原本是 1:30。雙篇題的重點就是把兩篇的資訊合起來。|推論
+? Why will Dr. Liu's session be moved?|The original room is too small.|The equipment is broken.|Her flight is delayed.|The room will be used for lunch.|120 人報名，只能坐 80 人。|細節定位
+? What is Anna asked to do?|Print signs|Update a website|Find volunteers|Call the speakers|could you print new signs for the doors。網站是 Samuel 自己更新。|細節定位
+? What will Mr. Nowak most likely talk about?|Protective breathing equipment|Lifting heavy boxes|Working safely in very hot conditions|Mental health|respirator 是「呼吸防護具」。|單字
+? In the e-mail, the word "holds" is closest in meaning to|has space for|keeps waiting|carries|controls|her room holds only 80 ＝容納。|單字
+=== m01|三篇：出租設備
+## 網頁 Web page
+HIGHLINE EQUIPMENT RENTAL
+Model | Maximum height | Daily rate | Weekly rate
+Scissor lift S6 | 6 m | $90 | $360
+Scissor lift S10 | 10 m | $130 | $520
+Boom lift B14 | 14 m | $210 | $840
+Boom lift B20 | 20 m | $320 | $1,280
+Delivery within 30 km is free for weekly rentals. All operators must show a valid training certificate. Cancellations made less than 48 hours before delivery are charged one day's rent.
+## 電子郵件 E-mail
+To: bookings@highline.example
+From: Daniel Osei, Marlow Painting
+Date: August 3
+Subject: Lift rental
+Hello,
+We will be painting the outside of a warehouse at 12 Mill Road starting Monday, August 10. The walls are 12 meters high, so we need a lift that can reach that height. We don't want to pay for more than we need. The job should take five days, so the weekly rate makes sense.
+The address is about 18 kilometers from your yard. Please deliver the lift by 7:30 a.m. My two operators both completed their training last year.
+Daniel Osei
+## 電子郵件 E-mail
+To: Daniel Osei
+From: Tina Marsh, Highline Equipment Rental
+Date: August 4
+Subject: RE: Lift rental
+Dear Mr. Osei,
+Thank you for your request. The model you need is reserved for you from August 10 to 14, and our driver will arrive at 7:00 a.m.
+One thing to keep in mind: strong winds are expected early next week. This lift must not be used when wind speed is above 12.5 meters per second. If the weather forces you to postpone, just let us know by noon on Friday, August 7, and there will be no charge.
+Please reply with copies of both operators' certificates so that I can complete the paperwork.
+Tina Marsh
+[zh]
+網頁：剪刀式 6 m／10 m，曲臂式 14 m／20 m，有日租、週租價；30 公里內週租免運費，操作人員要有有效訓練證明，48 小時內取消收一天租金。Daniel：8/10 起油漆 12 公尺高的倉庫外牆，不想租超過需要的，預計五天、用週租；離租車場 18 公里，早上 7:30 前送到，兩位操作員去年都受過訓。Tina：已保留 8/10～14，司機 7:00 到；下週初有強風，風速超過 12.5 m/s 不能用；8/7 中午前通知延期不收費；請回傳兩位的證書影本。
+? Which lift will Mr. Osei most likely rent?|Boom lift B14|Scissor lift S10|Boom lift B20|Scissor lift S6|牆高 12 公尺，又不想多花錢，所以是 14 公尺的 B14。|推論
+? How much will Mr. Osei pay for delivery?|Nothing|$90|$210|$840|30 公里內週租免運費，他離 18 公里又是週租。|推論
+? What does Ms. Marsh warn Mr. Osei about?|Windy weather|A price increase|A late delivery|A damaged lift|strong winds are expected。|細節定位
+? What is Mr. Osei asked to send?|Training certificates|A deposit|A map of the site|A signed contract|copies of both operators' certificates。|細節定位
+? By when must Mr. Osei contact Ms. Marsh to postpone without being charged?|Noon on August 7|7:00 A.M. on August 10|Noon on August 4|The end of the day on August 14|just let us know by noon on Friday, August 7, and there will be no charge。|細節定位
+=== m02|三篇：員工健康計畫
+## 公告 Notice
+WELLNESS MONTH AT CARDINAL FOODS
+This May, take a small step toward better health! Join any of the free lunchtime activities below. Each takes 30 minutes.
+Mondays: Stretching for desk workers (Room 210)
+Tuesdays: Healthy cooking demonstration (Cafeteria)
+Wednesdays: Walking group (meet at the front entrance)
+Thursdays: Quit-smoking support (Room 115)
+Employees who attend at least six activities will receive a water bottle. The employee with the most activities will win a bicycle. Sign up at the reception desk.
+## 電子郵件 E-mail
+To: Lisa Grant, Human Resources
+From: Hugo Martins
+Date: May 12
+Subject: Wellness Month
+Hi Lisa,
+I'm really enjoying the walking group. It's been great to meet people from other departments. Unfortunately, I work in the packaging area, and our lunch break starts at 1:00 p.m., half an hour after everyone else's. We always miss the first part of the activities.
+Would it be possible to offer a second session at 1:00? At least eight people on my team would come.
+Hugo
+## 電子郵件 E-mail
+To: Hugo Martins
+From: Lisa Grant
+Date: May 13
+Subject: RE: Wellness Month
+Hi Hugo,
+Thanks for the feedback. I've spoken with the instructors. The stretching and cooking instructors can both stay for a 1:00 session starting next week. The walking group doesn't have an instructor, so you're welcome to lead one yourself! If you do, I'll count each walk as two activities for you.
+Please tell your teammates. I'll put up a new notice this afternoon.
+Lisa
+[zh]
+Cardinal 食品五月健康月：週一伸展、週二健康料理、週三健走、週四戒菸支持，每次 30 分鐘。參加滿六次送水瓶，次數最多的人送腳踏車。Hugo 在包裝區，午休 1:00 才開始，總是錯過前半段，希望加開 1:00 場，組上至少八人會來。Lisa：伸展和料理老師下週起可以加開；健走沒有老師，歡迎 Hugo 自己帶，每帶一次算兩次活動。
+? On what day does Mr. Martins most likely take part in an activity?|Wednesday|Monday|Tuesday|Thursday|他參加 walking group，公告寫健走是星期三。|推論
+? Why does Mr. Martins write to Ms. Grant?|To request an additional session|To cancel his registration|To complain about one of the instructors|To report an injury|Would it be possible to offer a second session at 1:00。|主旨
+? When do the activities most likely begin?|At 12:30|At 1:00|At 11:30|At 1:30|他的午休 1:00 開始，比別人晚半小時，所以其他人是 12:30。|推論
+? What will happen next week?|A cooking session will be added.|A bicycle will be awarded.|The walking group will end.|A new employee will start.|stretching and cooking instructors can both stay for a 1:00 session starting next week。|細節定位
+? What will Mr. Martins receive for leading a walk?|Credit for two activities|A free lunch|A new bicycle|An extra day off|I'll count each walk as two activities for you。|細節定位
+=== m03|三篇：飯店訂房與活動
+## 網頁 Web page
+MERIDIAN BAY HOTEL — MEETING PACKAGES
+Package | Guests | Includes | Price per person
+Standard | up to 30 | Room, projector, coffee | $25
+Plus | up to 30 | Standard package and buffet lunch | $48
+Premier | up to 100 | Plus package and sound system | $62
+All packages include free parking. Reservations must be confirmed with a 20 percent deposit. Guests who stay overnight receive 10 percent off the room rate.
+## 電子郵件 E-mail
+To: events@meridianbay.example
+From: Yuki Tanabe, Norwell Pharma
+Date: January 11
+Subject: Training day on February 18
+Hello,
+I am organizing a one-day training course for 26 staff members on February 18. We will need a projector, coffee in the morning, and lunch. Four of our instructors are coming from Osaka the day before and will need single rooms for one night.
+Could you tell me whether the room has windows? Our last training was held in a basement, and people found it hard to stay awake.
+Yuki Tanabe
+## 評論 Guest review
+Posted by Yuki Tanabe on February 21 — ★★★★★
+We held a training day at Meridian Bay last week, and everything went smoothly. The Ocean Room was bright, with a wonderful view. Lunch was better than I expected, especially the fish. When our projector cable didn't fit the instructor's laptop, a staff member named Leo found an adapter in two minutes.
+The one thing I would change is the signs. Some of our staff had trouble finding the Ocean Room from the parking area. I have already booked the hotel for our next session in May.
+[zh]
+飯店會議方案：標準（30 人內、投影機、咖啡）25 美元；Plus 加自助午餐 48 美元；Premier（100 人內、加音響）62 美元，都含免費停車，先付 20% 訂金，住宿客房價九折。Yuki：2/18 為 26 人辦一天訓練，要投影機、早上咖啡、午餐；四位講師前一天從大阪來，要四間單人房；想知道教室有沒有窗戶，上次在地下室大家想睡。評論：一切順利，海洋廳明亮、景觀好、午餐好吃；投影線不合，員工 Leo 兩分鐘就找到轉接頭；希望標示清楚一點；五月已再預訂。
+? Which package did Ms. Tanabe most likely choose?|Plus|Standard|Premier|None of the packages|26 人、需要午餐但沒提音響，所以是 Plus。|推論
+? What is suggested about the instructors?|They received a discount on their rooms.|They arrived on February 18.|They brought their own projector and cables.|They work at the hotel.|講師有住宿，網頁寫住宿客房價九折。|推論
+? What did Ms. Tanabe dislike about a previous training event?|The room had no windows.|The food was cold.|The instructor was late.|The parking was expensive.|上次在地下室，所以她才問有沒有窗戶。|推論
+? What did Leo do?|He solved an equipment problem.|He prepared the lunch.|He gave a presentation on fish.|He parked some cars.|found an adapter in two minutes。|細節定位
+? What does Ms. Tanabe recommend that the hotel improve?|Its signs|Its food|Its parking fees|Its rooms|The one thing I would change is the signs。|細節定位

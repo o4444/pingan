@@ -1,0 +1,57 @@
+# 職安英文・工具箱會議與宣導（聽），格式同 p4.txt
+=== s01|進場安全教育
+W: Welcome to the Marlow LNG tank project. I'm Grace, and this induction will take about forty minutes. Before anything else, three rules that can send you home on your first day. One, no work at height without being tied off one hundred percent of the time. Two, no entry into any tank, pit, or vessel without a permit. Three, no bypassing of safety devices, ever. Now, if you see something unsafe, you have the authority to stop the job. I mean it. Nobody here will be punished for stopping work in good faith. When we finish, you'll get a sticker for your hard hat. Without it, security won't let you through the inner gate.
+[zh]
+歡迎來到 Marlow LNG 儲槽專案。我是 Grace，這場進場安全教育大約四十分鐘。先講三條規定，違反的話第一天就會請你離場。一、高處作業必須全程百分之百扣掛。二、沒有許可不得進入任何槽體、坑洞或容器。三、絕對不可以讓安全裝置失效。再來，看到不安全的情況，你有權叫停。我是說真的，基於善意叫停作業的人不會受罰。結束後會發一張安全帽貼紙，沒有貼紙，保全不會讓你進內門。
+? Who most likely are the listeners?|New workers on a site|Security guards|Visitors on a factory tour|Tank designers|induction 是「進場安全教育」，對象是新進場的人。|推論
+? What does the speaker say about stopping work?|Anyone may do it without being punished.|Only supervisors are allowed to do it.|It must be approved by the client first.|It should be reported to security.|you have the authority to stop the job … Nobody here will be punished。|細節定位
+? What do the listeners need in order to pass the inner gate?|A sticker|A signed permit|A new hard hat|A visitor badge|sticker for your hard hat。|細節定位
+=== s02|墜落防護
+M: Morning, team. Today's topic is falls. Last Thursday, on our sister site, a man stepped back to check his work and went through an opening. The cover had been moved, and nobody had put it back. He broke his leg. It could have been much worse. So here's what I want from you today. If you move a cover, you own it. Put it back, screw it down, and make sure the word "hole" is painted on top. If you find one that's loose, don't walk away. Stand there and call me. I'd rather get ten calls that turn out to be nothing than miss the one that matters.
+[zh]
+大家早，今天講墜落。上星期四，我們另一個工地有個人退後看自己的成果，從開口掉下去。蓋板被移開，沒有人放回去。他腿斷了，本來可能更嚴重。所以今天我要大家做到：誰移開蓋板，誰就負責。放回去、鎖好，上面要漆「開口」兩個字。發現鬆動的蓋板，不要走開，站在那裡打給我。我寧可接十通虛驚電話，也不要漏掉真正重要的那一通。
+? What happened last Thursday?|A worker fell through an opening.|A worker was hit by a falling object.|A cover was stolen from a site.|A new safety rule was introduced.|went through an opening。|細節定位
+? What does the speaker mean when he says, "If you move a cover, you own it"?|The person who moves it must put it back.|Workers can take old covers home.|Covers must be paid for by the crew.|Each worker should bring his own cover.|own 在這裡是「負起責任」，不是擁有。|推論
+? What should listeners do if they find a loose cover?|Stay there and call the speaker|Take it to the site office|Remove it and look inside|Write a report after work|Stand there and call me。|細節定位
+=== s03|熱危害預防
+W: Good morning. It's going to be thirty-six degrees today, with high humidity, so let's talk about heat. We're moving the heavy lifting to before ten o'clock. From ten until three, you'll work thirty minutes and rest ten, in the shade, no exceptions. Drink a cup of water every fifteen to twenty minutes, even if you're not thirsty. Keep an eye on your partner. If he gets confused, stops making sense, or can't walk straight, that's an emergency, even if he's still sweating. Get him into the shade, cool him down with water, and call the first-aid number on your helmet. And if this is your first week back after a holiday, tell your foreman. Your body needs time to get used to the heat again.
+[zh]
+早安。今天會到 36 度，濕度又高，所以來講熱危害。搬重物提早到十點前。十點到三點，做三十分鐘、休息十分鐘，在陰涼處，沒有例外。每 15 到 20 分鐘喝一杯水，不渴也要喝。注意你的搭檔。如果他意識不清、講話沒有條理，或走路不穩，就算還在流汗，也是緊急情況。把他移到陰涼處、用水降溫，打安全帽上的急救電話。如果你是放完假第一週回來，請告訴領班，身體要重新適應熱。
+? What change has been made to today's work?|Heavy lifting will be done earlier.|The shift will end at three o'clock.|Breaks will be taken indoors.|The crew will work in larger groups.|moving the heavy lifting to before ten o'clock。|細節定位
+? According to the speaker, what is a sign of an emergency?|Confusion|Thirst|Heavy sweating|Sore arms|gets confused。意識不清是熱中暑的警訊，就算還在流汗也要馬上處理。|細節定位
+? Who should speak to a foreman?|People returning from a holiday|People who have finished early|People who feel thirsty|People working on the night shift|剛休假回來的人要重新熱適應。|細節定位
+=== s04|堆高機與人車分流
+M: Listen up, please. Starting today, there are new traffic rules in the warehouse. The yellow lines on the floor are for people. The blue lanes are for forklifts. If you need to cross a blue lane, use the marked crossings, stop, and make eye contact with the driver. Don't assume he's seen you. Drivers, your speed limit is now eight kilometers an hour, and you sound the horn at every corner. One more thing. I've seen people riding on the forks to reach the top shelves. That stops today. We have a proper platform for that, and the key is with Linda in the office.
+[zh]
+請注意。今天起倉庫有新的動線規定。地上黃線給人走，藍色車道給堆高機。要穿越藍色車道，請走標示的穿越道，先停下來，跟駕駛對到眼，不要假設他看到你了。駕駛的速限改成時速八公里，每個轉角都要按喇叭。還有一件事，我看過有人站在貨叉上去拿高處的東西，從今天起不准。我們有專用的工作平台，鑰匙在辦公室的 Linda 那裡。
+? What is the talk mainly about?|Rules for moving around a warehouse|How to repair a forklift|A change in working hours|Painting lines on a floor|new traffic rules in the warehouse。|主旨
+? What should people do before crossing a blue lane?|Look at the driver|Sound a horn|Ask for a key|Put on a yellow vest|make eye contact with the driver。按喇叭的是駕駛。|細節定位
+? Why should listeners see Linda?|To get a key|To report an accident|To sign up for training|To borrow a forklift|高處作業平台的鑰匙在她那裡。|細節定位
+=== s05|事故快報
+W: Hello, everyone. This is a safety alert from the regional EHS team. On March second, an electrician at our Penang plant received a shock while replacing a light fitting. He's recovering well. The circuit had been switched off, but it was not locked out, and another employee switched it back on. Our investigation also found that no one tested the wires before starting. Effective immediately, all sites must do three things. Review your lockout procedure with every electrician. Check that there are enough locks and tags. And confirm by March fifteenth that these steps are complete. The full report is on the EHS page of the intranet.
+[zh]
+大家好，這是區域環安衛團隊的安全快報。三月二日，檳城廠一名電工更換燈具時感電，目前恢復良好。迴路已經關掉，但沒有上鎖，另一位員工又把它打開。調查也發現，開工前沒有人驗電。即刻起各廠要做三件事：和每位電工複習上鎖程序、確認鎖具和掛牌數量足夠、三月十五日前回報完成。完整報告在內部網站的環安衛頁面。
+? What caused the accident?|Power was restored by mistake.|A light fitting fell from the ceiling.|The wires were too old to be used.|An electrician was working alone.|關電但沒上鎖，被別人重新送電。|細節定位
+? What did the investigation also find?|The wires had not been tested.|There were not enough locks.|The report was sent late.|The electrician was not trained.|no one tested the wires before starting＝沒有驗電。|細節定位
+? What must all sites do by March 15?|Confirm that actions are complete|Send electricians to Penang|Replace all light fittings|Write a new procedure|confirm by March fifteenth that these steps are complete。|細節定位
+=== s06|疏散廣播
+M: Attention, please. Attention, please. This is not a drill. A gas leak has been detected in the process area. All personnel, stop work immediately. Turn off all engines and do not use your mobile phones. Walk, do not run, to Assembly Point A, near the north gate. Do not go to Assembly Point C, because it is downwind of the leak. Supervisors, bring your attendance sheets and report your head count to the emergency coordinator, who is wearing a green vest. Stay at the assembly point until you hear the all-clear. I repeat, this is not a drill.
+[zh]
+請注意，請注意，這不是演習。製程區偵測到瓦斯洩漏。所有人員立即停工，關閉所有引擎，不要使用手機。步行，不要奔跑，到北門附近的 A 集合點。不要去 C 集合點，那裡在洩漏處的下風處。主管請帶點名單，向穿綠背心的應變協調人回報人數。留在集合點，直到聽到解除通知。重複，這不是演習。
+? Why should people avoid Assembly Point C?|The wind is blowing toward it.|It is too close to the north gate.|It is already full of people.|It is being used for a drill.|downwind of the leak：在下風處，氣體會往那邊飄。|推論
+? How can the emergency coordinator be recognized?|By a green vest|By a white helmet|By a radio|By a name badge|who is wearing a green vest。|細節定位
+? What should people wait for before leaving the assembly point?|A signal that it is safe|A phone call from a manager|A new attendance sheet|The end of the shift|all-clear 是「解除警報」的通知。|單字
+=== s07|稽核總結會議
+W: Thank you all for your time this week. Let me start with the positives. Your workers know their hazards, and several of them told us they had stopped a job and been thanked for it. That's rare. Now, the findings. We have no major nonconformities. We have three minor ones. First, two fire extinguishers were past their inspection date. Second, the training matrix doesn't include agency workers. Third, the noise survey is from four years ago, and two new machines have been added since then. You'll receive the written report within ten working days. Please send us your root cause analysis and action plan within thirty days after that. Any questions before we close?
+[zh]
+謝謝大家這週的時間。先講優點：你們的工人清楚自己的危害，有好幾位告訴我們，他們叫停過作業，而且得到感謝，這很少見。接著是稽核發現。沒有主要不符合，有三項次要不符合：一、兩支滅火器超過檢查期限。二、訓練矩陣沒有納入派遣人員。三、噪音監測是四年前做的，之後新增了兩台機器。十個工作天內會收到書面報告，收到後三十天內請提出根本原因分析和改善計畫。結束前有問題嗎？
+? What does the speaker praise?|The workers' willingness to stop unsafe jobs|The low cost of the safety program|The number of fire extinguishers|The quality of the written report|stopped a job and been thanked for it。|細節定位
+? What is the problem with the noise survey?|It is out of date.|It was done by an agency.|It was never written down.|It shows very high readings.|四年前做的，之後又加了兩台機器。|推論
+? What must the listeners send after receiving the report?|An action plan|A training video|A list of new machines|A payment for the audit|root cause analysis and action plan。|細節定位
+=== s08|月會安全績效
+M: Good afternoon. Here are the safety numbers for September. We worked a hundred and eighty thousand hours with no lost-time injuries. That makes four hundred and twelve days in a row. We did have two first-aid cases, both cuts to the hand. What I'm more interested in is this. Hazard reports went up from thirty-one to fifty-eight. Some of you may think that's bad news. It isn't. It means people are speaking up, and we fixed fifty-two of those hazards before anybody got hurt. So next month, we'll give a small prize for the best report, not for the lowest number of injuries.
+[zh]
+午安，這是九月的安全數字。工作十八萬小時，沒有失能傷害，連續 412 天。有兩件急救案件，都是手部割傷。我更在意的是這個：危害通報從 31 件增加到 58 件。有人可能覺得是壞消息，其實不是，代表大家願意開口，而且其中 52 件在有人受傷前就改善了。所以下個月我們會獎勵最好的通報，而不是獎勵受傷件數最少的單位。
+? What does the speaker say about September?|There were no lost-time injuries.|There were fifty-two accidents.|The plant was closed for two days.|The hours worked went down.|no lost-time injuries。52 是已改善的危害件數。|細節定位
+? Why is the speaker pleased about the number of hazard reports?|It shows that people are willing to speak up.|It is lower than in the previous month.|It was praised by a customer.|It means that the work is finished.|It means people are speaking up。通報增加常常是好現象。|推論
+? What will be rewarded next month?|The best report|The fastest team|The fewest injuries|The longest working hours|best report, not for the lowest number of injuries。只獎勵零受傷，容易讓人隱匿不報。|細節定位

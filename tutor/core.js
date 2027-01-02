@@ -67,7 +67,7 @@
     ITEMS = []; BY = {};
     C.bank().forEach(([unit, gen, list]) => list.forEach((c, i) => {
       const id = hash(c.q); if (BY[id]) return;
-      const it = { id, unit, gen, i, c, multi: !!c.m, img: /<img|<code class="pre"|<table/.test(c.q + (c.a || '') + JSON.stringify(c.m || c.d || '')) }; BY[id] = it; ITEMS.push(it);
+      const it = { id, unit, gen, i, c, multi: !!c.m, img: !!(c.au || c.gp) || /<img|<code class="pre"|<table/.test(c.q + (c.a || '') + JSON.stringify(c.m || c.d || '')) }; BY[id] = it; ITEMS.push(it);
     }));
   }
   // fix：選項用固定順序（考卷、分享圖卡大家看到的要一樣）；平常練習每次重新洗牌。上線後不要改這一行，舊考卷的答案會對不上
@@ -111,7 +111,7 @@
     L.forEach((x) => { (by[x.unit] = by[x.unit] || []).push(x); const k = fam(s[x.id])[0]; F[k] = (F[k] || 0) + 1; });
     const nf = ITEMS.filter((x) => f[x.id]).length, nn = ITEMS.filter((x) => n[x.id]).length, rc = get('recite', 0);
     const qr = qzHave();
-    app().innerHTML = `${qr ? `<div class="panel" style="background:var(--hi2);border:2px solid #f0c040"><b style="font-size:17px">📌 上次看到第 ${qr.i + 1} 題</b><p style="margin:6px 0;font-size:15px">${qzName(qr.k)}・利用零碎時間接著看。</p><div class="row"><button class="btn pri" onclick="TT.resume()">▶ 接著看</button><button class="btn ghost" onclick="TT.dropRun()">從頭開始</button></div></div>` : ''}<div class="panel"><h1 style="margin-top:0">📚 ${T('bank')}</h1><p class="sub">${esc(C.name)}觀念題 <b>${L.length}</b> 題，${C.note || '作者自編練習題，不是官方題庫。'}</p>
+    app().innerHTML = `${qr ? `<div class="panel" style="background:var(--hi2);border:2px solid #f0c040"><b style="font-size:17px">📌 上次看到第 ${qr.i + 1} 題</b><p style="margin:6px 0;font-size:15px">${qzName(qr.k)}・利用零碎時間接著看。</p><div class="row"><button class="btn pri" onclick="TT.resume()">▶ 接著看</button><button class="btn ghost" onclick="TT.dropRun()">從頭開始</button></div></div>` : ''}<div class="panel"><h1 style="margin-top:0">📚 ${T('bank')}</h1><p class="sub">${esc(C.name)}${C.words ? '' : '觀念題'} <b>${L.length}</b> 題，${C.note || '作者自編練習題，不是官方題庫。'}</p>
     <div class="ttfam">${['新題', '不熟', '普通', '熟悉'].map((k, i) => `<span style="background:${['var(--sub)', 'var(--ngbg)', 'var(--hi2)', 'var(--okbg)'][i]}">${k} <b>${F[k] || 0}</b></span>`).join('')}</div>
     <div class="row"><button class="btn pri" onclick="TT.start('all','rand')">🎲 隨機 20 題</button><button class="btn" onclick="TT.start('unseen','rand')">🌱 沒做過的</button></div>
     <div class="row"><button class="btn" onclick="TT.srs()" ${D ? '' : 'disabled'}>📌 ${T('review')}（${D}）</button><button class="btn" onclick="TT.start('wrong')" ${W ? '' : 'disabled'}>❌ ${T('wrong')}（${W}）</button></div>
@@ -135,11 +135,12 @@
   function open(list, title, o) {
     leave(); QZ = Object.assign({ list, title, i: 0, n: 0, ok: 0, done: {}, recite: !!get('recite', 0) }, o); qzSave(); show();
   }
+  const blocks = (L) => { const M = new Map(); L.forEach((x) => { const g = x.c.gp || x.id; M.has(g) ? M.get(g).push(x) : M.set(g, [x]); }); return shuf([...M.values()]).flat(); }; // 題組（同一段音檔、同一篇文章）一起出
   function start(k, how, at) {
     const s = get('bk', {}), f = get('fav', {}), n = get('note', {}); let L, t;
     if (k === 'wrong') { L = wrongs(); t = '❌ ' + T('wrong'); } else if (k === 'fav') { L = ITEMS.filter((x) => f[x.id]); t = '⭐ 收藏'; } else if (k === 'note') { L = ITEMS.filter((x) => n[x.id]); t = '📝 有筆記'; }
     else if (k === 'all') { L = here(); t = '🎲 隨機'; } else if (k === 'unseen') { L = here().filter((x) => !s[x.id]); t = '🌱 沒做過的'; } else { L = ITEMS.filter((x) => x.unit === k); t = uname(k); }
-    if (how === 'rand') { const a = shuf(L.filter((x) => !x.c.off)), b = shuf(L.filter((x) => x.c.off)); L = shuf(a.length && b.length ? a.slice(0, 16).concat(b.slice(0, 4)) : L).slice(0, 20); } // off＝共同科目：混合練習最多占 4 題
+    if (how === 'rand') { const a = shuf(L.filter((x) => !x.c.off)), b = shuf(L.filter((x) => x.c.off)); L = L.some((x) => x.c.gp) ? blocks(L).slice(0, 20) : shuf(a.length && b.length ? a.slice(0, 16).concat(b.slice(0, 4)) : L).slice(0, 20); } // off＝共同科目：混合練習最多占 4 題
     else if (how === 'seq') { const a = L.findIndex((x) => !s[x.id]); if (a > 0) L = L.slice(a).concat(L.slice(0, a)); } // 從還沒做過的第一題接著做
     if (!L.length) return alert('目前沒有符合的題目');
     ev('bank-start-' + k, '觀念題庫練習'); open(L, t, Object.assign({ src: [k, how] }, k === 'wrong' ? { recite: false } : {}, at ? { i: Math.min(at, L.length - 1) } : {}));
@@ -202,14 +203,14 @@
   function hub() {
     leave(); ev('wrong-hub', '我的錯題總覽'); const a = wrongs().length, b = weakGens().filter((g) => !ITEMS.some((x) => x.gen === g)).length, c = typeof dvWN === 'function' ? dvWN() : 0;
     const r = (ic, t, n, s, js) => `<button class="ucard" onclick="${js}" ${n ? '' : 'disabled style="opacity:.55"'}><span class="ic">${ic}</span><b>${t}・${n}</b><small>${s}</small></button>`;
-    app().innerHTML = `<h1>❌ ${T('wrong')}</h1><p class="sub">答錯的題目都集中在這裡，最常錯的排最前面，答對就移出。</p>${a + b + c ? '' : '<div class="panel">目前沒有錯題，先去練幾題吧。</div>'}<div class="grid">${r('📚', '觀念題', a, '最常錯的優先', "TT.start('wrong')")}${r('🧮', '計算考點', b, '連續答對 2 次才算精熟', 'startDrill()')}${r('🚗', '行車模式錯題', c, '到行車模式選「我的錯題重聽」', 'driveHome()')}</div><div class="row"><button class="btn ghost" onclick="go('home')">${T('home')}</button></div>` + foot(); scrollTo(0, 0);
+    app().innerHTML = `<h1>❌ ${T('wrong')}</h1><p class="sub">答錯的題目都集中在這裡，最常錯的排最前面，答對就移出。</p>${a + b + c ? '' : '<div class="panel">目前沒有錯題，先去練幾題吧。</div>'}<div class="grid">${r('📚', C.words ? '題庫' : '觀念題', a, '最常錯的優先', "TT.start('wrong')")}${r('🧮', '計算考點', b, '連續答對 2 次才算精熟', 'startDrill()')}${r('🚗', '行車模式錯題', c, '到行車模式選「我的錯題重聽」', 'driveHome()')}</div><div class="row"><button class="btn ghost" onclick="go('home')">${T('home')}</button></div>` + foot(); scrollTo(0, 0);
   }
 
   /* ---------- 🃏 口訣閃卡：計算公式口訣＋一問一答的觀念 ---------- */
   function deck() {
     const u = C.units && C.units(), L = [];
     Object.entries(UNITS).forEach(([k, x]) => { if (u && !u.includes(k)) return; x.gens.forEach((g) => { if (ITEMS.some((y) => y.gen === g)) return; const q = G[g]({}), f = q.formula; if (f && f.expr && f.expr !== '—') L.push({ k: 'f_' + g, u: k, q: `🧮 ${q.title}<br><small>公式與口訣是什麼？</small>`, a: f.expr, x: `<b>${f.mnemonic}</b><br>${f.plain}` }); }); });
-    here().forEach((it) => { const c = it.c; if (it.multi || /下列|何者|哪|以下|敘述|正確|錯誤/.test(c.q) || c.a.length > 36) return; const v = view(it); L.push({ k: it.id, u: it.unit, q: v.q, a: v.o.find((x) => x.ok).t, x: v.ex, it }); });
+    here().forEach((it) => { const c = it.c; if (it.multi || c.nf || /下列|何者|哪|以下|敘述|正確|錯誤/.test(c.q) || c.a.length > 36) return; const v = view(it); L.push({ k: it.id, u: it.unit, q: v.q, a: v.o.find((x) => x.ok).t, x: v.ex, it }); });
     return L;
   }
   /* 🃏 閃卡進度（2026-12-24 學員：做幾題跳出去再進來又從頭來一遍）
@@ -259,7 +260,7 @@
   /* ---------- 👋 首頁先答一題（還沒做過題目的人） ---------- */
   // 借用職安乙級題庫的站（公職國營）第一題只出本站自編題，免得抽到不相干的共同科目
   function tryNew() { const F = (typeof SITE !== 'undefined' && SITE.folds) || null, osh = F ? Object.keys(F).filter((k) => F[k] !== Object.values(F)[0]) : typeof SITE !== 'undefined' && SITE.osh ? window.SITE_BANK.flatMap((b) => b.units.map((u) => u[0])) : [], // 有分科收合的站只從第一科出（aiap：初級科目一）
-    L = here().filter((x) => !x.multi && !x.c.off && !osh.includes(x.unit) && txt(x.c.q).length <= 50), it = L[Math.floor(Math.random() * L.length)]; TRY = it && { it, v: view(it), p: -1 }; }
+    L = here().filter((x) => !x.multi && !x.c.off && !osh.includes(x.unit) && !x.c.gp && !x.c.auo && txt(x.c.q).length <= ((typeof SITE !== 'undefined' && SITE.tryLen) || 50)), it = L[Math.floor(Math.random() * L.length)]; TRY = it && { it, v: view(it), p: -1 }; }
   function tryIn() {
     const { it, v, p } = TRY, rev = p >= 0, ok = rev && v.o[p].ok;
     return `<b>${T('try1')}</b><div class="stem" style="margin-top:8px">${v.q}</div><div class="opts">${v.o.map((x, j) => `<button class="opt${rev ? (x.ok ? ' ok' : j === p ? ' ng' : '') : ''}" ${rev ? 'disabled' : ''} onclick="TT.tryAns(${j})"><span class="k">${NUM[j]}</span><span>${x.t}</span></button>`).join('')}</div>${rev ? `<div class="ttres ${ok ? 'ok' : 'ng'}">${T(ok ? 'ok' : 'ng')}</div><p>${v.ex}</p>${law(it)}<div class="row"><button class="btn" onclick="TT.tryNext()">${T('again')}</button><button class="btn pri" onclick="TT.bank()">📚 ${T('bank')}</button></div>` : ''}`;
@@ -313,7 +314,7 @@
     }).catch(() => { app().innerHTML = '<div class="panel">故事載入失敗，請檢查網路後再試一次。<div class="row"><button class="btn pri" onclick="TT.sleep()">再試一次</button><button class="btn" onclick="go(\'home\')">回首頁</button></div></div>'; });
   }
   function init(cfg) {
-    C = cfg; build();
+    C = cfg; if (C.words) Object.entries(C.words).forEach(([k, v]) => { TX[k] = [v].concat(TX[k].slice(1)); }); build();
     document.head.insertAdjacentHTML('beforeend', `<style>
 .ttchips{display:flex;flex-wrap:wrap;gap:8px}.ttchips button{font:inherit;font-size:14px;font-weight:700;min-height:44px;padding:8px 13px;border-radius:999px;border:1px solid #ffffff55;background:#ffffff1a;color:#fff;cursor:pointer}
 #tthome{background:var(--solid);border-color:var(--ink);color:#fff;padding:14px}.ttdue{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;font:inherit;text-align:left;padding:12px 14px;margin-bottom:10px;border:0;border-radius:10px;background:var(--hi);color:var(--ink);cursor:pointer}.ttdue b{flex:1}

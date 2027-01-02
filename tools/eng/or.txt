@@ -1,0 +1,190 @@
+# 職安英文・外商職安文件閱讀，格式同 p7.txt
+=== q01|動火作業許可
+## 作業許可 Permit
+HOT WORK PERMIT No. HW-0417
+Location: Pipe Rack 3, Level 2
+Work: Welding of two pipe supports
+Valid: May 6, 8:00 a.m. – 5:00 p.m. (this shift only)
+Before work starts | Check
+Combustibles removed or covered within 11 meters | Yes
+Gas test completed (LEL 0%) | Yes
+Fire extinguisher at the work area | Yes
+Area below barricaded | No – see note
+Note: Level 1 cannot be fully closed because of deliveries. A spotter will be posted there, and fire blankets will be hung under the work area.
+Fire watch: S. Wong (during the work and for 60 minutes after it ends)
+Issued by: A. Meyer, Area Authority
+[zh]
+動火許可 HW-0417：3 號管架二樓，焊接兩個管支撐，5/6 當班 8:00～17:00 有效。11 公尺內可燃物已移除或覆蓋、已測氣體（LEL 0%）、現場有滅火器；下方沒有完全封閉，因為一樓要進貨，改派人看守並在下方掛防火毯。火警監視 S. Wong，作業中與結束後 60 分鐘。
+? How long is the permit valid?|For one shift|For one week|For sixty minutes|Until the welding is finished|this shift only。|細節定位
+? Why was the area below not completely closed?|Deliveries have to pass through it.|There were not enough barricades.|It is used as an assembly point.|The gas test had not been done there.|because of deliveries。|細節定位
+? If the welding ends at 4:00 p.m., until what time must S. Wong stay?|5:00 p.m.|4:00 p.m.|4:30 p.m.|6:00 p.m.|作業結束後再留 60 分鐘。|推論
+=== q02|安全資料表節錄
+## 安全資料表 Safety data sheet (extract)
+SECTION 2: HAZARDS IDENTIFICATION
+Signal word: Danger
+H225 Highly flammable liquid and vapor
+H319 Causes serious eye irritation
+H336 May cause drowsiness or dizziness
+SECTION 4: FIRST-AID MEASURES
+Inhalation: Move the person to fresh air. Get medical advice if the person feels unwell.
+Eye contact: Rinse carefully with water for several minutes. Remove contact lenses, if present and easy to do. Continue rinsing.
+Skin contact: Take off contaminated clothing. Rinse skin with water.
+SECTION 7: HANDLING AND STORAGE
+Keep away from heat, sparks, and open flames. No smoking. Ground containers when transferring the liquid. Keep the container tightly closed in a cool, well-ventilated place.
+[zh]
+安全資料表節錄。第 2 節危害辨識：警示語「危險」；高度易燃液體和蒸氣、造成嚴重眼睛刺激、可能造成困倦或暈眩。第 4 節急救：吸入移至新鮮空氣處；眼睛接觸用水小心沖洗數分鐘，可以的話取下隱形眼鏡繼續沖洗；皮膚接觸脫掉受污染衣物並沖水。第 7 節：遠離熱、火花、明火，禁菸；分裝時容器要接地；容器緊閉，放陰涼通風處。
+? What is the main physical hazard of this product?|It catches fire easily.|It burns the skin on contact.|It explodes when it is mixed with water.|It becomes solid at low temperatures.|Highly flammable liquid and vapor。|細節定位
+? What might happen to someone who breathes in the vapor?|The person may feel sleepy.|The person may lose his sense of smell.|The person may develop a fever.|The person may get a skin rash.|drowsiness or dizziness＝困倦或暈眩。|單字
+? What should be done when the liquid is moved to another container?|The containers should be grounded.|The liquid should be heated first.|The lid should be left open.|Contact lenses should be worn.|Ground containers when transferring the liquid：接地防靜電。ground 在這裡是動詞。|單字
+=== q03|事故初報
+## 事故初報 Initial incident report
+Incident No.: 2027-018 · Classification: Medical treatment case
+Date and time: January 14, 2:35 p.m. · Location: Workshop B, cutting area
+Injured person: Carpenter, 46 years old, 11 years of experience, subcontractor employee
+What happened: While cutting a piece of plywood with a table saw, the injured person reached over the blade to remove a small piece of wood. His left glove touched the blade, and he received a cut to his index finger. The wound needed four stitches. He returned to work the next day on light duties.
+Immediate actions: First aid was given on site. The saw was switched off and tagged out. The area was closed until an inspection was completed.
+What we know so far: The blade guard had been removed on January 12 to clean the saw and was not put back. No pre-use check was recorded for January 13 or 14.
+Next step: Full investigation led by the site EHS manager. Report due January 21.
+[zh]
+事故編號 2027-018，屬「醫療處置」案件。1/14 下午 2:35，B 工場裁切區。46 歲木工，11 年經驗，分包商員工。用圓盤鋸裁夾板時，手伸過鋸片去拿小木塊，左手手套碰到鋸片，食指割傷縫四針，隔天回來做輕便工作。現場急救、關機掛牌、封鎖到檢查完成。目前所知：護罩 1/12 為了清潔拆下沒有裝回；1/13、14 都沒有使用前檢查紀錄。由現場環安衛經理主導調查，1/21 前交報告。
+? What was the injured person doing when he was hurt?|Reaching for a piece of wood|Cleaning the saw|Putting on his gloves|Replacing the blade|reached over the blade to remove a small piece of wood。|細節定位
+? What is suggested about the saw?|It was used for two days without a guard.|It was bought on January 12.|It had been inspected that morning.|It was operated by a new employee.|護罩 1/12 拆下沒裝回，事故在 1/14，中間沒有檢查紀錄。|推論
+? What does the phrase "light duties" most likely mean?|Easier work that does not affect the injury|Work that is done only on the daytime shift|Repairing electric lights|Cleaning the workshop floor|light duties 是「輕便工作」，受傷後暫時調整的工作。|單字
+? What will happen by January 21?|An investigation report will be completed.|The saw will be replaced with a new one.|The worker will have another operation.|A new EHS manager will be hired.|Report due January 21。|細節定位
+=== q04|不符合事項通知
+## 不符合事項報告 Nonconformity report
+NCR No. 07 · Grade: Minor · Standard: ISO 45001, clause 8.1.4.2 (Contractors)
+Requirement (summary): Work with contractors to find the hazards of their activities and control the risks.
+Evidence: Three contractors were working in the boiler house on June 9. For one of them (insulation work), no risk assessment could be provided. The contractor's supervisor stated that he had not been asked for one.
+Statement of nonconformity: The process for reviewing contractors' risk assessments is not applied in all cases.
+Correction (immediate): Insulation work stopped until the risk assessment was reviewed on June 10.
+Root cause: The purchasing department issued the order directly. The EHS department was not informed because jobs under US$5,000 are not entered in the contractor system.
+Corrective action: All on-site work, regardless of value, will be entered in the system. Owner: Purchasing Manager. Due: July 15.
+[zh]
+不符合報告 07，次要，ISO 45001 第 8.1.4.2 條（承攬商）。6/9 鍋爐房有三家承攬商作業，其中保溫工程提不出風險評估，該承攬商主管說沒有人要求過。立即矯正：停工，6/10 審查風險評估後才復工。根本原因：採購部直接下單，5,000 美元以下的工作不進承攬商系統，環安衛部不知道。矯正措施：不論金額，所有現場作業都要登錄，採購經理負責，7/15 前完成。
+? What problem did the auditor find?|A contractor had no risk assessment.|A boiler had not been inspected.|A purchase order was too expensive.|A supervisor had not been trained.|no risk assessment could be provided。|細節定位
+? Why was the EHS department not informed about the job?|The cost of the job was low.|The order was sent to the wrong address.|The contractor refused to share it.|The job was done on a holiday.|5,000 美元以下不進系統。這就是要改的根本原因。|推論
+? What is the difference between the correction and the corrective action in this report?|One stopped the problem, and the other prevents it from happening again.|One was done by the auditor, and the other by the contractor.|One is required, and the other is optional.|One costs money, and the other is free.|correction 是當下改正，corrective action 是消除原因、防止再發。外商稽核一定分得很清楚。|單字
+=== q05|工作安全分析
+## 工作安全分析 Job safety analysis (JSA)
+Task: Replacing a pump motor (85 kg) · Team: 2 mechanics, 1 electrician
+Step | Hazard | Control
+1. Isolate the power | Electric shock | Lock out, tag out, and test for zero voltage
+2. Disconnect the cables | Cuts from sharp edges | Cut-resistant gloves
+3. Lift out the motor | Back injury; dropped load | Chain hoist (rated 250 kg); no one under the load
+4. Install the new motor | Pinched fingers | Keep hands clear; use a guide bar
+5. Restore the power | Unexpected start | Guard back in place; everyone clear; remove locks
+Reviewed with the team before starting: Yes. Signed by all three members.
+If the job changes, stop and review this JSA again.
+[zh]
+工作安全分析：更換泵浦馬達（85 公斤），兩名機械技工、一名電工。步驟一隔離電源（感電：上鎖掛牌、驗電歸零）；二拆電纜（割傷：防割手套）；三吊出馬達（背部受傷、荷件掉落：250 公斤鏈條吊車、下方淨空）；四裝新馬達（夾手指：手離開、用導桿）；五復電（意外啟動：護罩裝回、人員離開、拆鎖）。開工前全組討論並簽名；作業有變更就停工重新檢討。
+? What is used to lift the motor?|A chain hoist|A guide bar|A forklift|Two mechanics|Chain hoist (rated 250 kg)。|細節定位
+? At which step might workers hurt their fingers by trapping them?|Step 4|Step 1|Step 2|Step 5|pinched fingers＝夾到手指。|單字
+? What should the team do if the job is different from the plan?|Stop and go over the analysis again|Finish the job and then report it|Ask the electrician to sign again|Use a stronger chain hoist|If the job changes, stop and review this JSA again。|細節定位
+=== q06|客戶安全要求信
+## 電子郵件 E-mail
+To: All subcontractors
+From: Nora Lindqvist, Project EHS Manager
+Date: February 3
+Subject: Gloves and ladders – changes from February 15
+Dear partners,
+Hand injuries made up 40 percent of our first-aid cases last year, and most of them happened during simple tasks. From February 15, cut-resistant gloves (level C or higher) will be required for handling metal, glass, and cable trays. Cotton gloves will no longer be accepted for these tasks.
+We are also changing our rules on ladders. Ladders may be used only for access or for work lasting less than 15 minutes. For longer jobs, please use a platform or a mobile scaffold.
+I understand that this may require some new equipment. Until the end of March, you can borrow platforms from our tool store free of charge. Please contact Omar Haddad at extension 418.
+If you think one of your tasks cannot meet these rules, talk to me before the 15th, and we will look for a solution together.
+Regards,
+Nora
+[zh]
+給所有分包商：去年急救案件四成是手部受傷，多半發生在簡單的工作。2/15 起，搬運金屬、玻璃、電纜線槽要戴 C 級以上防割手套，不再接受棉手套。梯子只能用來上下或 15 分鐘以內的作業，更久的請用工作平台或移動式施工架。三月底前可向工具庫免費借平台，找 Omar（分機 418）。有做不到的作業，15 日前找我一起想辦法。
+? Why is the company changing its glove rules?|Many workers hurt their hands last year.|Cotton gloves have become much more expensive.|A client complained about the gloves.|The old gloves were uncomfortable.|40 percent of our first-aid cases。|細節定位
+? According to the e-mail, when may a ladder be used?|For a ten-minute job|For a half-day job|For carrying glass|For storing cable trays|less than 15 minutes 才可以。|推論
+? What can subcontractors do until the end of March?|Borrow platforms at no cost|Continue to use cotton gloves|Buy gloves at a discount|Attend a free ladder course|borrow platforms from our tool store free of charge。|細節定位
+? What is suggested about Ms. Lindqvist?|She is willing to discuss difficulties.|She works in the tool store.|She will visit each subcontractor.|She recently joined the project.|we will look for a solution together，語氣是合作，不是只下命令。|推論
+=== q07|安全觀察卡
+## 安全觀察卡 Safety observation card
+Date: August 19 · Area: Tank 2, roof · Observed by: Chen Yi-Ting
+What I saw (safe or at risk): Two welders had their harnesses clipped to a cable tray. The tray is thin and is not designed to hold a person.
+What I did: I asked them to come back to the walkway and explained the problem. They told me that the anchor points had been covered by insulation the day before, so they could not find them. I called the insulation foreman, and his team cut openings at each anchor point and marked them in yellow.
+Could it happen again? Yes, on Tanks 3 and 4. They will be insulated next month.
+Suggestion: Add "keep anchor points visible" to the insulation checklist.
+[zh]
+8/19，2 號槽頂。兩名電焊工把安全帶扣在電纜線槽上，線槽太薄，撐不住人。我請他們回到走道說明問題，他們說前一天錨定點被保溫材蓋住，找不到。我打給保溫領班，他的人在每個錨定點開口並漆黃色標示。3、4 號槽下個月也要做保溫，可能再發生。建議在保溫檢查表加上「錨定點要看得見」。
+? What was unsafe about the welders' actions?|They were attached to a weak support.|They were not wearing harnesses.|They were standing on insulation.|They were working without a permit.|線槽不是設計來承受人的重量。|細節定位
+? Why did the welders choose the cable tray?|The proper anchor points were hidden.|They had not been trained to use harnesses.|The harnesses were too short.|The foreman had told them to.|被保溫材蓋住了。問到「為什麼」，才找得到真正的原因。|細節定位
+? What does the observer recommend?|Changing a checklist|Replacing the cable tray|Punishing the welders|Delaying the work on Tank 3|在保溫檢查表加一項。|細節定位
+=== q08|會議前郵件往返：停工令
+## 電子郵件 E-mail
+To: Peter Hahn, Site Manager
+From: Lisa Kao, EHS Lead
+Date: October 7, 11:20 a.m.
+Subject: Stop work – excavation at Grid C4
+Peter,
+I stopped the excavation at C4 at 10:50 this morning. The trench is 2.3 meters deep with no shoring, and the soil pile is right at the edge. Two people were inside. Everyone is out, and nobody is hurt.
+To restart, we need (1) trench boxes or shoring, (2) the soil moved at least one meter back, and (3) a ladder within easy reach. I've attached photos.
+Lisa
+## 電子郵件 E-mail
+To: Lisa Kao
+From: Peter Hahn
+Date: October 7, 1:05 p.m.
+Subject: RE: Stop work – excavation at Grid C4
+Lisa,
+Thanks for acting quickly. That was the right call. The contractor says the trench boxes were delivered to Gate 2 by mistake, and they started without them so as not to lose time. I've told them that this is not acceptable.
+The boxes will be moved this afternoon. Could you meet me at C4 at 4:00 so we can check everything before they go back in? I'd also like ten minutes in tomorrow's coordination meeting to explain what happened to the other contractors.
+Peter
+[zh]
+Lisa 上午 10:50 叫停 C4 開挖：溝深 2.3 公尺、沒有擋土、土方堆在邊緣、裡面有兩個人；已全部撤出、沒有人受傷。復工條件：擋土箱或支撐、土方退一公尺以上、伸手可及的梯子。Peter 回覆：感謝，做得對。承包商說擋土箱誤送到 2 號門，為了不耽誤時間就先開工，已告知不可接受。下午搬過來，約 4:00 一起檢查，並想在明天協調會用十分鐘說明給其他承包商聽。
+? Why did Ms. Kao stop the work?|The trench had no support.|The contractor had no license.|A worker had been injured.|The equipment was too noisy.|no shoring（沒有擋土支撐）。|細節定位
+? Why had the contractor started without the trench boxes?|They did not want to fall behind.|They thought the soil was strong.|They had received permission to do so.|They could not afford to rent them.|so as not to lose time。趕進度是常見的真正原因。|細節定位
+? What does Mr. Hahn mean when he writes, "That was the right call"?|He supports Ms. Kao's decision.|He is glad that she telephoned him.|He wants her to call the contractor.|He thinks the message was too short.|right call 是「正確的決定」，不是電話。|單字
+? What will most likely happen at 4:00?|The trench will be inspected.|A meeting with all contractors will be held.|The trench boxes will be ordered.|The workers will go home.|check everything before they go back in。協調會是明天。|推論
+=== q09|外商職安職缺
+## 徵才 Job posting
+SITE EHS MANAGER – Offshore wind, Taichung Port
+Northsea Renewables is building a 50-turbine wind farm and needs an EHS manager for an 18-month contract.
+What you will do
+• Lead a team of four safety officers and coordinate with about 30 subcontractors
+• Chair the weekly safety meeting in English and Mandarin
+• Review lift plans and marine transfer procedures
+• Report directly to the project director and to our head office in Aarhus
+What you bring
+• 8+ years in construction or heavy industry, including 3 in a leading role
+• A national occupational safety license; NEBOSH or an equivalent certificate is preferred
+• Confident spoken and written English. You will present to senior management.
+• Willingness to go offshore when needed. Sea survival training will be provided.
+Apply with your CV and one example of a safety improvement you led, in English, no longer than one page.
+[zh]
+離岸風電（臺中港）徵現場環安衛經理，18 個月約聘。帶四位安全人員、協調約三十家分包商；每週安全會議用中英文主持；審查吊掛計畫和海上人員接駁程序；向專案總監和丹麥奧胡斯總部報告。條件：營造或重工業 8 年以上，其中 3 年帶人；有本國職安證照，有 NEBOSH 或同等證書更好；英文聽說讀寫流利、要向高階主管簡報；必要時出海，公司提供海上求生訓練。應徵附履歷和一頁以內、你主導過的安全改善案例（英文）。
+? What is indicated about the position?|It is for a limited period.|It is based in Denmark.|It requires experience at sea.|It is open to new graduates.|18-month contract。海上求生訓練由公司提供，不要求經驗。|推論
+? What qualification is preferred but not required?|A NEBOSH certificate|A national safety license|Eight years of experience|The ability to speak English|is preferred＝有更好，沒有也可以。|細節定位
+? What should applicants include with their CV?|A description of an improvement they led|A video of a safety meeting|A letter of recommendation from a former manager|A copy of a lift plan|one example of a safety improvement you led。可以先準備好一頁。|細節定位
+=== q10|三篇：承攬商評選
+## 評選標準 Contractor safety criteria
+Item | Minimum | Preferred
+Total recordable incident rate (TRIR), 3-year average | below 1.5 | below 0.8
+Safety officer on site | 1 per 50 workers | 1 per 25 workers
+Written safety program | Yes | Yes, in English
+Serious violations in the past 2 years | 0 | 0
+Contractors that do not meet all of the minimum requirements will not be considered.
+## 比較表 Comparison
+Company | TRIR | Officers / workers | Program | Serious violations
+Apex Steel | 0.7 | 2 / 80 | English | 0
+Boldway | 1.2 | 2 / 60 | Chinese | 0
+Crestline | 0.5 | 1 / 90 | English | 0
+Dawnfield | 0.9 | 3 / 70 | English | 1
+## 電子郵件 E-mail
+To: Procurement team
+From: Ivan Petrov, EHS Director
+Date: April 20
+Subject: Steel erection – safety review
+Hello all,
+I have finished the safety review. Two of the four companies can move on to the price stage.
+Between those two, I have a clear favorite. Its incident rate is low, its safety program is in English, and the site manager answered our questions in detail. The other company is acceptable, but if you choose it, I would ask for a translated safety program before work begins.
+One of the companies we rejected has an excellent incident rate. It simply does not have enough safety officers for the size of its crew. If it adds one more, we could look at it again for the next package.
+Ivan
+[zh]
+承攬商安全評選：三年平均 TRIR 要低於 1.5（0.8 以下更好）；安全人員每 50 人至少 1 位（每 25 人 1 位更好）；要有書面安全計畫（英文更好）；兩年內嚴重違規 0 件；不符最低要求就不考慮。比較：Apex 0.7、2/80、英文、0；Boldway 1.2、2/60、中文、0；Crestline 0.5、1/90、英文、0；Dawnfield 0.9、3/70、英文、1。Ivan：兩家進入價格階段，其中一家明顯較好（事故率低、計畫是英文）；另一家可以，但要先翻譯安全計畫；被淘汰的有一家事故率很好，只是安全人員不足。
+? Which company does Mr. Petrov most likely prefer?|Apex Steel|Boldway|Crestline|Dawnfield|通過的是 Apex 和 Boldway，事故率低又有英文計畫的是 Apex。|推論
+? Why was Dawnfield rejected?|It had a serious violation.|Its incident rate was too high.|It had too few safety officers.|Its program was not in English.|兩年內有一件嚴重違規，最低要求是 0。|推論
+? What would Boldway have to do before starting work?|Have a document translated|Hire another safety officer|Lower its price|Improve its incident rate|它的安全計畫是中文，要先翻譯。|推論
+? Which company might be considered for the next package?|Crestline|Apex Steel|Boldway|Dawnfield|事故率 0.5 很好，但 90 人只有 1 位安全人員，至少要 2 位。|推論
+? What does TRIR measure?|How often workers are hurt|How many officers are on a site|How quickly a project is finished|How much a company spends on safety|Total recordable incident rate：可記錄事故率，外商評選承攬商必看。|單字

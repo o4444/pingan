@@ -1,0 +1,119 @@
+# Part 5 句子填空：句子（___ 是空格）|正解|誤|誤|誤|中譯|解析|錯因
+The revised safety manual must be ___ to all employees before the end of the month.|distributed|distribute|distribution|distributing|修訂後的安全手冊必須在月底前發給全體員工。|手冊是「被發送」的，must be＋過去分詞是被動語態。|時態語態
+Ms. Chen responded ___ to the customer's complaint and offered a full refund.|promptly|prompt|prompted|promptness|陳女士迅速回應顧客的抱怨，並提供全額退費。|修飾動詞 responded 要用副詞 promptly。|詞性
+All visitors are required to wear identification badges ___ they are inside the plant.|while|during|despite|within|所有訪客在廠內時都必須配戴識別證。|後面是完整子句（they are…），要用連接詞 while；during、despite、within 後面接名詞。|連接詞
+The new production line is expected to increase ___ by fifteen percent.|output|outcome|outlook|outline|新產線預計讓產量增加 15%。|output 產量；outcome 結果；outlook 展望；outline 大綱。|單字
+Mr. Ortiz finished the cost estimate by ___ because his assistant was on leave.|himself|him|his|he|因為助理請假，Ortiz 先生自己完成了成本估算。|by oneself 是「獨自、靠自己」。|代名詞
+The warehouse will remain closed ___ the repairs are completed.|until|by|since|along|倉庫會關閉到維修完成為止。|remain closed 是持續的狀態，用 until「直到」。by 是「最晚在…之前」，後面也不接子句。|連接詞
+Employees who wish to attend the seminar should register in ___.|advance|advanced|advancing|advancement|想參加研討會的員工應該事先報名。|in advance 是固定片語「事先」。|單字
+The board will announce its final ___ on the merger next Tuesday.|decision|decide|decisive|decisively|董事會下星期二會宣布合併案的最後決定。|所有格 its 和形容詞 final 後面要接名詞。|詞性
+Sales in the third quarter were considerably ___ than analysts had predicted.|higher|high|highest|highly|第三季的銷售比分析師預測的高很多。|有 than 用比較級；considerably 可以修飾比較級。|比較級
+Please review the attached contract and return a signed copy ___ March 15.|by|until|within|during|請看過附件合約，並在 3 月 15 日前寄回簽名的影本。|「在某個期限前完成」用 by；until 是持續到某時；within 後面接一段時間。|介系詞
+The company has ___ three new branches since January.|opened|open|opening|opens|公司從一月以來開了三家新分店。|since＋時間點搭配現在完成式 has＋過去分詞。|時態語態
+___ the heavy rain, the outdoor ceremony went ahead as scheduled.|Despite|Although|Because|However|雖然下大雨，戶外典禮還是照常舉行。|後面是名詞片語 the heavy rain，用介系詞 Despite；Although 後面要接子句。|連接詞
+The technician ___ repaired the air conditioner left a detailed report.|who|which|whose|whom|修理冷氣的技師留下了詳細的報告。|先行詞是人，關係子句缺主詞，用 who。|關係詞
+We apologize for any ___ caused by the delay in shipping.|inconvenience|inconvenient|inconveniently|convenient|出貨延誤造成不便，我們深表歉意。|any 後面、caused 前面要放名詞。|詞性
+The hotel offers a shuttle service that runs ___ the airport and downtown.|between|among|across|toward|飯店提供往返機場和市中心的接駁車。|between A and B 是固定搭配。|介系詞
+Applicants must have at least five years of ___ experience in construction.|relevant|relative|related to|relation|應徵者必須有至少五年的營造相關經驗。|relevant experience 是「相關經驗」；relative 是「相對的」。|單字
+The maintenance team checks the fire extinguishers on a monthly ___.|basis|base|basic|basics|維護團隊每個月檢查滅火器。|on a monthly basis 是固定說法「每月」。|單字
+If the shipment ___ by Friday, we will contact the supplier directly.|does not arrive|will not arrive|did not arrive|not arrived|如果貨到星期五還沒到，我們會直接聯絡供應商。|if 條件子句談未來，要用現在簡單式。|時態語態
+Mr. Patel is responsible ___ training all new machine operators.|for|to|of|with|Patel 先生負責訓練所有新進的機台操作員。|be responsible for＋名詞／動名詞。|介系詞
+The restaurant is ___ located within walking distance of the convention center.|conveniently|convenient|convenience|inconvenient|餐廳地點方便，走路就能到會議中心。|修飾過去分詞 located 用副詞：conveniently located。|詞性
+Neither the manager nor the supervisors ___ aware of the schedule change.|were|was|is|has been|經理和主管們都不知道時程有變。|neither A nor B 的動詞看 B：supervisors 是複數，用 were。|時態語態
+The marketing department is looking for ___ ways to attract younger customers.|innovative|innovation|innovate|innovatively|行銷部門正在找創新的方法吸引年輕顧客。|名詞 ways 前面用形容詞。|詞性
+The invoice should be sent ___ the accounting department, not the sales office.|to|at|for|from|請款單應該寄給會計部，不是業務處。|send something to＋對象。|介系詞
+Only authorized personnel are ___ to enter the control room.|permitted|permission|permit|permitting|只有授權人員可以進入控制室。|be permitted to 是「被允許」。|時態語態
+The training session will cover ___ to handle chemicals safely.|how|what|that|which|訓練課會講解怎麼安全處理化學品。|how to＋動詞「如何」。|關係詞
+Ms. Rossi has worked here longer than ___ else in the department.|anyone|someone|other|no one|Rossi 女士在這部門待得比任何人都久。|比較級＋than anyone else「比其他任何人都…」。|代名詞
+The company's profits rose sharply, ___ its expenses stayed nearly the same.|while|so that|unless|in case|公司獲利大增，支出卻幾乎不變。|while 可以表示對比「而、卻」。|連接詞
+Workers should report any damaged equipment ___ to their supervisor.|immediately|immediate|immediacy|more immediate|員工發現設備損壞應立即向主管回報。|修飾動詞 report 用副詞。|詞性
+The elevator is temporarily out of ___, so please use the stairs.|service|servicing|serve|server|電梯暫停使用，請走樓梯。|out of service 是「停止服務、故障中」。|單字
+The project was completed two weeks ahead of ___.|schedule|scheduled|scheduling|schedules|專案比預定提早兩週完成。|ahead of schedule「比預定早」；落後是 behind schedule。|單字
+Before ___ the machine, make sure that the safety guard is in place.|starting|start|started|starts|啟動機器前，請確認安全護罩已裝好。|before 當介系詞時接動名詞。|時態語態
+Mr. Lin's presentation was so ___ that several investors asked for a meeting.|persuasive|persuade|persuasion|persuasively|林先生的簡報很有說服力，好幾位投資人要求會面。|was so＋形容詞＋that…。|詞性
+Customers can return any item within thirty days, ___ they have the receipt.|provided that|regardless of|as well as|in spite of|只要有收據，顧客可以在三十天內退回任何商品。|provided that「只要、以…為條件」後面接子句。|連接詞
+The city council has approved the ___ of a new public library.|construction|construct|constructive|constructed|市議會核准興建新的公立圖書館。|the ___ of 中間放名詞。|詞性
+The seminar will be held in the main auditorium ___ than in Room 204.|rather|other|instead|more|研討會會在大禮堂舉行，而不是 204 室。|rather than「而不是」；instead 要接 of。|單字
+Each of the applicants ___ interviewed by two managers.|was|were|have been|are|每位應徵者都由兩位主管面試。|主詞是 each，用單數動詞。|時態語態
+The new policy will take ___ on the first of October.|effect|affect|effective|effort|新政策十月一日生效。|take effect「生效」。affect 是動詞「影響」。|單字
+The consultant recommended that the company ___ its emergency plan every year.|review|reviews|reviewed|reviewing|顧問建議公司每年檢視緊急應變計畫。|recommend that＋主詞＋原形動詞（省略 should）。|時態語態
+Passengers are asked to keep their belongings with ___ at all times.|them|they|their|themselves'|請旅客隨時看管自己的物品。|介系詞 with 後面用受格。|代名詞
+The report contains detailed information ___ the causes of the accident.|regarding|regard|regards|regardless|報告詳細說明事故的原因。|regarding 是介系詞「關於」，等於 about。|介系詞
+Our latest smartphone is ___ lighter and more durable than the previous model.|both|either|neither|not only|我們最新的手機比前一款更輕也更耐用。|both A and B。|連接詞
+Due to a ___ in demand, the factory will reduce its working hours.|decline|recline|inclination|incline|因為需求下降，工廠會減少工時。|a decline in「…的下降」。|單字
+The manager asked everyone to submit ___ vacation requests by Monday.|their|them|theirs|they|經理請大家星期一前交休假申請。|名詞前面用所有格。|代名詞
+The factory has operated ___ an accident for more than two thousand days.|without|unless|except|besides|工廠已經超過兩千天沒有發生事故。|without＋名詞「沒有」。|介系詞
+It is ___ that all hard hats be inspected before each shift.|essential|essentially|essence|essentials|每次上工前務必檢查所有安全帽。|It is＋形容詞＋that。|詞性
+The conference room is large enough to ___ up to sixty people.|accommodate|accompany|accomplish|accumulate|會議室最多可容納六十人。|accommodate 容納；accompany 陪同；accomplish 完成；accumulate 累積。|單字
+The flight was canceled ___ technical problems.|because of|because|although|so that|班機因為技術問題取消。|後面是名詞，用 because of；because 接子句。|連接詞
+The documents ___ you requested are on your desk.|that|who|whose|what|你要的文件在你桌上。|先行詞是物、關係子句缺受詞，用 that／which；what 前面不能有先行詞。|關係詞
+Ms. Gupta will be promoted to regional director ___ April 1.|effective|effectively|effect|effecting|Gupta 女士 4 月 1 日起升任區域總監。|effective＋日期「自某日起生效」，是公告常見用法。|單字
+The survey results indicate that customers are ___ with our delivery service.|satisfied|satisfying|satisfaction|satisfy|調查結果顯示顧客滿意我們的配送服務。|人「感到」滿意用過去分詞 satisfied。|分詞
+The factory tour was so ___ that many visitors asked to come again.|interesting|interested|interest|interestingly|工廠導覽很有趣，許多訪客問能不能再來。|事物「令人」感到有趣用現在分詞 interesting。|分詞
+Please do not hesitate ___ us if you have any questions.|to contact|contacting|contact|contacted|有任何問題請儘管聯絡我們。|hesitate to＋原形動詞。|時態語態
+The gloves are made of a material that is highly ___ to heat.|resistant|resist|resistance|resistantly|這種手套的材質非常耐熱。|be resistant to「耐…、抗…」。|詞性
+By the time the ambulance arrived, the worker ___ first aid.|had received|receives|has received|will receive|救護車到之前，工人已經接受急救。|By the time＋過去式，主要子句用過去完成式。|時態語態
+The supplier agreed to lower its prices ___ we increased our order.|after|following|next|later|我們增加訂單後，供應商同意降價。|後面是子句，用連接詞 after；following 是介系詞。|連接詞
+The results of the audit will be kept ___ confidential.|strictly|strict|stricter|strictness|稽核結果會嚴格保密。|修飾形容詞 confidential 用副詞。|詞性
+The company offers a generous benefits package in ___ to a competitive salary.|addition|additional|additionally|add|除了有競爭力的薪水，公司還提供優厚的福利。|in addition to「除了…還有」。|單字
+Mr. Kim is one of the most ___ engineers in the industry.|respected|respect|respecting|respectfully|Kim 先生是業界最受敬重的工程師之一。|受人敬重用過去分詞當形容詞。|分詞
+Employees may choose to work from home ___ two days a week.|up to|as far|until|at most of|員工每週最多可以在家工作兩天。|up to＋數字「最多到」。|介系詞
+The architect made several changes to the plans ___ the client's request.|at|in|for|with|建築師應客戶要求改了幾處設計。|at someone's request「應某人要求」。|介系詞
+The gate will open automatically ___ you scan your card.|once|whether|in order|so|一刷卡，閘門就會自動打開。|once 當連接詞「一…就」。|連接詞
+The newly hired accountant has already proven to be a valuable ___ to the team.|addition|additional|adding|added|新聘的會計已經證明是團隊的得力成員。|形容詞 valuable 後面接名詞。|詞性
+The total cost of the repairs was ___ less than we had expected.|slightly|slight|slighter|slightest|維修總費用比我們預期的稍微少一點。|修飾比較級 less 用副詞。|詞性
+All expense reports must be accompanied ___ original receipts.|by|of|to|for|所有報帳單都要附上收據正本。|be accompanied by「附有、伴隨」。|介系詞
+The museum is open daily ___ on national holidays.|except|expect|accept|excepting for|博物館除了國定假日外每天開放。|except「除了」；expect 期待；accept 接受，三個字長得很像。|單字
+Mr. Davis ___ as plant manager for ten years before he retired.|served|serves|has served|is serving|Davis 先生退休前當了十年廠長。|before he retired 是過去的事，用過去式；現在完成式不能和已結束的過去時間連用。|時態語態
+The store will give a free tote bag to ___ spends more than fifty dollars.|whoever|whomever|whatever|whose|消費滿五十美元的人，商店送一個環保袋。|whoever＝anyone who，在子句裡當主詞。|關係詞
+We need to find a ___ solution to the parking problem.|practical|practice|practically|practitioner|我們需要找到實際可行的辦法解決停車問題。|名詞 solution 前用形容詞 practical「實際可行的」。|詞性
+The heavy machinery should only be operated by ___ trained workers.|properly|proper|property|properness|重型機械只能由受過適當訓練的工人操作。|修飾分詞 trained 用副詞。|詞性
+Sales representatives are encouraged to follow ___ with clients within two days.|up|on|out|over|鼓勵業務代表兩天內跟客戶後續聯絡。|follow up with someone「後續追蹤、聯絡」。|介系詞
+The new software makes it easier ___ inventory in real time.|to track|tracking|tracked|track|新軟體讓即時追蹤庫存更容易。|make it＋形容詞＋to V，it 是虛受詞。|時態語態
+The company decided to ___ the outdated equipment rather than repair it.|replace|replacing|replaced|replacement|公司決定汰換舊設備，而不是維修。|decide to＋原形動詞。|時態語態
+Demand for electric vehicles has grown ___ over the past five years.|steadily|steady|steadier|steadiness|過去五年電動車的需求穩定成長。|修飾動詞 has grown 用副詞。|詞性
+The workshop is intended for managers ___ teams include remote employees.|whose|who|which|that|工作坊是給團隊中有遠距員工的主管。|managers 的 teams，用所有格關係代名詞 whose。|關係詞
+There are still a ___ seats available for tomorrow's performance.|few|little|much|less|明天的演出還有一些座位。|seats 可數，用 a few；a little 接不可數。|單字
+The security guard asked to see ___ identification before letting us in.|our|us|ours|we|警衛讓我們進去前要求看證件。|名詞 identification 前用所有格。|代名詞
+___ submitting your application, please check that all sections are complete.|Before|Because|Although|Unless|交申請書之前，請檢查每一欄都填好了。|Before＋動名詞。其他三個要接子句。|連接詞
+The merger is ___ to create more than two hundred jobs.|likely|like|likeness|alike|合併案可能創造兩百多個工作。|be likely to「很可能」。|單字
+The instructions were written in ___ language so that everyone could follow them.|plain|plane|plan|plant|說明用淺白的文字寫，讓每個人都看得懂。|plain language「淺白的語言」。|單字
+The accident could have been prevented if the operator ___ the checklist.|had followed|followed|follows|has followed|如果操作員有照檢查表做，事故本來可以避免。|與過去事實相反：if＋過去完成式，主要子句 could have＋過去分詞。|時態語態
+The inspection team found ___ problems during its visit, so the plant received a perfect score.|no|none|not|nothing|檢查團隊訪視時沒有發現問題，所以工廠拿到滿分。|名詞 problems 前用 no；none 是代名詞。|代名詞
+The shipment is scheduled ___ at the port on Monday morning.|to arrive|arriving|arrive|arrival|貨物預定星期一早上到港。|be scheduled to＋原形動詞。|時態語態
+Ms. Weber's suggestions for improving productivity were ___ well received.|extremely|extreme|extremity|extremes|Weber 女士提高生產力的建議非常受歡迎。|修飾 well 用副詞。|詞性
+The lease agreement must be renewed ___ thirty days of its expiration.|within|by|since|until|租約必須在到期後三十天內續約。|within＋一段時間「在…之內」。|介系詞
+Although the two products look alike, ___ serve very different purposes.|they|them|their|themselves|這兩種產品雖然長得像，用途卻很不同。|缺主詞，用主格。|代名詞
+The hotel has recently ___ its lobby and guest rooms.|renovated|renovation|renovating|renovate|飯店最近翻修了大廳和客房。|has＋過去分詞，recently 常和現在完成式一起出現。|時態語態
+The guide spoke clearly ___ everyone in the group could hear her.|so that|in order to|as though|even if|導遊說話很清楚，好讓全團都聽得到。|so that＋子句「以便」；in order to 接原形動詞。|連接詞
+This discount cannot be combined with any ___ offer.|other|others|another one|each other|這個折扣不能和其他優惠併用。|any other＋單數名詞。|代名詞
+The factory's electricity ___ has dropped since solar panels were installed.|consumption|consumer|consume|consumable|裝了太陽能板以後，工廠的用電量下降了。|electricity consumption「用電量」是複合名詞。|單字
+Passengers must fasten their seat belts ___ the vehicle is moving.|whenever|however|whichever|whatever|車子行進時，乘客都必須繫安全帶。|whenever「每當」。|連接詞
+The project manager is confident ___ the building will be finished on time.|that|what|which|about|專案經理有信心大樓會準時完工。|be confident that＋完整子句；about 後面接名詞。|連接詞
+Mr. Sato has extensive knowledge ___ international shipping regulations.|of|at|to|by|佐藤先生對國際貨運法規很熟。|knowledge of。|介系詞
+Electricity use at the plant fell ___ twelve percent last year.|by|at|with|on|工廠去年用電量減少 12%。|增減的幅度用 by：fall by、rise by。|介系詞
+The manual explains the ___ for reporting workplace injuries.|procedure|proceeds|proceeding|proceed|手冊說明通報工作傷害的程序。|procedure for「…的程序」；proceeds 是「收益」。|單字
+Not only ___ the deadline, but the team also stayed under budget.|did they meet|they met|they did meet|have they meet|他們不但趕上期限，預算也沒有超支。|Not only 放句首要倒裝：did＋主詞＋原形動詞。|時態語態
+The items you ordered are currently out of ___ and will be available next week.|stock|store|supply chain|storage|您訂的商品目前缺貨，下星期會到貨。|out of stock「缺貨」。|單字
+The guest speaker shared several ___ stories from her early career.|inspiring|inspired|inspire|inspiration|來賓分享了她早年工作的幾個激勵人心的故事。|故事「令人」受到激勵，用現在分詞。|分詞
+All cleaning supplies must be stored in a ___ ventilated area.|well|good|better|goodly|所有清潔用品都必須放在通風良好的地方。|well-ventilated「通風良好的」，副詞 well 修飾過去分詞。|詞性
+The committee has not yet decided ___ to extend the deadline.|whether|if|unless|either|委員會還沒決定要不要延長期限。|whether to V「是否要」；if 後面不能接 to V。|連接詞
+Anyone working at height must be ___ to a secure anchor point at all times.|attached|attaching|attach|attachment|高處作業的人必須隨時扣在牢固的錨定點上。|人「被扣住」用過去分詞。|時態語態
+Ms. Dubois is the only employee who ___ both French and Japanese.|speaks|speak|speaking|are speaking|Dubois 女士是唯一會說法文和日文的員工。|the only employee 是單數，動詞用 speaks。|時態語態
+Our customer service team is available 24 hours a day to ___ your questions.|answer|reply|respond|speak|我們的客服團隊 24 小時為您解答問題。|answer 可以直接接受詞；reply、respond 要加 to。|單字
+The equipment should be inspected ___ for signs of wear.|regularly|regular|regularity|regulate|設備應該定期檢查有沒有磨損。|修飾動詞 inspected 用副詞。|詞性
+The train had already left ___ we reached the platform.|when|which|during|while that|我們到月台時，火車已經開走了。|when＋過去式，搭配過去完成式表示更早發生。|連接詞
+The price of raw materials has ___ doubled in the last three years.|nearly|near|nearby|nearest|過去三年原物料價格漲了將近一倍。|nearly「幾乎」是副詞；near 是「靠近」。|單字
+The company will reimburse employees ___ travel expenses related to training.|for|of|with|about|公司會補助員工受訓的交通費。|reimburse someone for something。|介系詞
+The seminar on time management was ___ attended than last year's.|better|best|well|good|今年時間管理研討會的出席率比去年好。|有 than 用比較級，well attended 的比較級是 better attended。|比較級
+Of the three proposals, Mr. Novak's is the ___ expensive.|least|less|little|fewer|三份提案裡，Novak 先生的最便宜。|Of the three 是三者比較，用最高級 the least。|比較級
+The earlier you book your ticket, the ___ you will pay.|less|least|little|fewer|越早訂票，付的錢越少。|The＋比較級, the＋比較級；錢不可數用 less。|比較級
+This model uses ___ as much electricity as the old one.|half|half of|a half of|halved|這個機型的用電只有舊款的一半。|half as much … as「只有…的一半」。|比較級
+The electrician turned off the power before ___ the wiring.|inspecting|inspected|inspect|inspection|電工檢查線路前先關掉電源。|before 後面接動名詞；用名詞 inspection 就不能再接受詞。|時態語態
+Workers are ___ from using mobile phones while driving forklifts.|prohibited|refused|allowed|disagreed|工人開堆高機時禁止使用手機。|be prohibited from V-ing「禁止做…」。allowed 要接 to V，意思也相反。|單字
+Please make sure that the lid is ___ closed before you turn on the mixer.|tightly|tight|tighten|tightness|開攪拌機前請確認蓋子蓋緊。|修飾分詞 closed 用副詞。|詞性
+The company's annual picnic has been postponed ___ further notice.|until|by|for|to|公司年度野餐延期，時間另行通知。|until further notice「直到另行通知」是固定說法。|介系詞
+It was Mr. Hall ___ first noticed the gas leak.|who|whom|whose|which|最先發現瓦斯外洩的是 Hall 先生。|It was … who 強調句，缺主詞用 who。|關係詞
+The manager praised the crew for ___ outstanding safety record.|its|it|it's|itself|經理稱讚這個班組優異的安全紀錄。|名詞前用所有格 its；it's 是 it is。|代名詞
+The chemicals should be kept away ___ direct sunlight.|from|of|by|with|化學品應該避免陽光直射。|keep away from「遠離」。|介系詞
+A copy of the evacuation route is posted ___ each exit.|near|nearly|next|closely|每個出口附近都貼有疏散路線圖。|near 當介系詞「在…附近」；next 要接 to。|介系詞
