@@ -1,0 +1,100 @@
+# Part 6 段落填空。=== 代號|場景|文件類型；[1]～[4] 是空格；[zh] 中譯；? 空格|正解|誤|誤|誤|解析|錯因
+=== g01|停電公告|公告 Notice
+To: All employees
+From: Facilities Department
+Subject: Scheduled power outage
+
+Please be advised that electricity to the main building will be [1] on Saturday, May 8, from 7:00 a.m. to noon. During this time, contractors will replace the electrical panels on the second floor.
+
+Before you leave on Friday, shut down your computer and unplug any [2] equipment at your desk. Food left in the break room refrigerators should also be taken home. [3].
+
+If you need to work on Saturday, please contact your supervisor [4] Thursday so that a desk in the annex can be reserved for you.
+[zh]
+主旨：預定停電。5 月 8 日星期六上午 7 點到中午，主大樓會停電，承包商要更換二樓的配電盤。星期五下班前請關電腦、拔掉桌上的電器插頭。休息室冰箱裡的食物也請帶回家。剩下的東西會丟掉。如果星期六要上班，請在星期四前聯絡主管，幫你保留附屬大樓的座位。
+? 1|turned off|turning off|turn off|to turn off|electricity 是被關掉，will be＋過去分詞。|時態語態
+? 2|electronic|electronically|electronics|electricity|名詞 equipment 前面用形容詞。|詞性
+? 3|Anything that remains will be thrown away|The new refrigerators have arrived|Lunch will be served in the cafeteria|The panels were installed last year|前一句請大家把食物帶回家，接著說留下的會丟掉，最順。|推論
+? 4|by|since|until|within|「最晚在星期四以前」用 by。|介系詞
+=== g02|感謝應徵信|信件 Letter
+Dear Mr. Alvarez,
+
+Thank you for your interest in the position of site safety coordinator at Halden Construction. We were impressed by your [1] and would like to invite you to an interview on June 3 at 10:00 a.m.
+
+The interview will last about one hour and will include a short written test. [2]. Please bring a copy of your professional certificates [3] a list of two references.
+
+If this time does not suit you, please let us know as soon as possible so that we can [4] another appointment.
+
+Sincerely,
+Karen Holt
+Human Resources
+[zh]
+Alvarez 先生您好，謝謝您對 Halden 營造工地安全協調員職位有興趣。您的資歷讓我們印象深刻，想邀請您 6 月 3 日上午 10 點來面試。面試約一小時，包含簡短筆試。不需要事先準備。請帶專業證照影本以及兩位推薦人名單。如果時間不方便，請盡快告訴我們，以便另外安排。
+? 1|qualifications|qualify|qualified|qualifying|所有格 your 後面接名詞：資歷。|詞性
+? 2|No special preparation is necessary|The position has already been filled|You passed the test with a high score|The office will be closed that day|前一句剛提到筆試，接著說不用特別準備，語意連貫。|推論
+? 3|as well as|in order to|even though|as soon as|連接兩個名詞（證照影本、推薦人名單）：as well as「以及」。|連接詞
+? 4|arrange|apply|attend|achieve|arrange an appointment「安排約會」。|單字
+=== g03|新產品新聞稿|新聞稿 Press release
+SINGAPORE, 12 March — Corvin Tools announced today that it will begin selling its newest cordless drill in Southeast Asia next month. The drill, [1] weighs only 1.1 kilograms, is designed for electricians who work in tight spaces.
+
+"Our customers told us that heavy tools make their arms tired," said product manager Lena Ho. "[2]." The battery can be fully charged in just twenty minutes, and it lasts [3] longer than that of the previous model.
+
+Corvin Tools will offer a two-year warranty on all purchases [4] before the end of June.
+[zh]
+新加坡 3 月 12 日電：Corvin 工具公司今天宣布，下個月開始在東南亞銷售最新的無線電鑽。電鑽只有 1.1 公斤，專為在狹窄空間工作的電工設計。產品經理 Lena Ho 說：「客戶告訴我們，工具太重手會痠。所以我們從減輕重量著手。」電池二十分鐘充飽，續航力比前一代長很多。六月底前購買，享兩年保固。
+? 1|which|who|whose|what|先行詞 The drill 是物，逗號後的非限定子句用 which。|關係詞
+? 2|So reducing weight was our first goal|Unfortunately, the price will go up|We will open a new store soon|Electricians are hard to find|前一句說太重會痠，接著說所以先求減重。|推論
+? 3|considerably|considerable|consider|considering|修飾比較級 longer 用副詞。|詞性
+? 4|made|make|making|to make|purchases (that are) made，購買是「被做出」的，用過去分詞。|分詞
+=== g04|健身房會員信|電子郵件 E-mail
+To: Dana Whitfield
+From: Peak Fitness Center
+Date: October 2
+Subject: Your membership
+
+Dear Ms. Whitfield,
+
+Our records show that your membership will [1] on October 31. We hope you have enjoyed using our facilities over the past year.
+
+If you renew before October 20, you will receive two [2] months at no extra cost. You can renew at the front desk or on our website. [3].
+
+Please note that the swimming pool will be closed for cleaning from October 10 to 14. We appreciate your [4] and look forward to seeing you soon.
+
+Peak Fitness Center
+[zh]
+Whitfield 女士您好，您的會籍 10 月 31 日到期，希望您過去一年用得愉快。10 月 20 日前續約，免費多送兩個月。可以在櫃檯或網站續約。兩種方式都只要幾分鐘。另外，游泳池 10 月 10 到 14 日清洗，暫停開放。謝謝您的體諒，期待再見到您。
+? 1|expire|expect|explore|expand|會籍「到期」用 expire。|單字
+? 2|additional|addition|additionally|add|名詞 months 前用形容詞：額外的。|詞性
+? 3|Either method takes only a few minutes|The pool is open every day|Your payment was refused|We have hired a new trainer|前一句提到兩種續約方式，Either method 剛好接上。|推論
+? 4|patience|patient|patiently|patients|所有格後面接名詞 patience「耐心、體諒」；patients 是「病人」。|詞性
+=== g05|承攬商須知|公告 Notice
+Attention, all contractors
+
+Starting Monday, every person who performs hot work at the Westbrook plant must hold a valid permit. Hot work [1] welding, cutting, and grinding.
+
+To obtain a permit, submit a request to the EHS office at least 24 hours [2] the job begins. A safety officer will visit the work area to confirm that flammable materials have been removed. [3].
+
+A trained fire watch must stay in the area for at least 60 minutes after the work is finished. Anyone who fails to follow these rules [4] to leave the site.
+[zh]
+各承攬商注意：星期一起，在 Westbrook 廠從事動火作業的人都必須持有有效許可。動火作業包括焊接、切割和研磨。申請許可要在開工至少 24 小時前向環安衛辦公室提出。安全人員會到現場確認易燃物已經移走。確認後才會簽發許可。作業結束後，受過訓練的火警監視人員至少要留守 60 分鐘。不遵守規定的人會被要求離場。
+? 1|includes|including|include|inclusion|主詞 Hot work 是單數，缺動詞，用 includes。|時態語態
+? 2|before|until|ahead|prior|後面是子句 the job begins，用連接詞 before；prior 要加 to 接名詞。|連接詞
+? 3|The permit will be signed only after this check|The plant was built thirty years ago|Welding machines are sold online|The safety officer is on vacation|前一句說安全人員會到場確認，接著說確認後才簽發。|推論
+? 4|will be asked|will ask|have asked|asking|違規的人是「被要求」離場，用未來被動。|時態語態
+=== g06|網路購物客服信|電子郵件 E-mail
+Dear Mr. Okoro,
+
+We are writing about the office chair you ordered on August 9. Unfortunately, the color you selected is no longer [1]. The manufacturer stopped producing it last month.
+
+We can send you the same chair in gray or navy blue. [2], we can cancel the order and return your money within five business days. [3].
+
+We are sorry for the trouble. To thank you for your understanding, we have added a 15 percent discount coupon to your account, which you can use on your next [4].
+
+Best regards,
+Mia Torres
+Customer Support, DeskDirect
+[zh]
+Okoro 先生您好，關於您 8 月 9 日訂的辦公椅，很抱歉，您選的顏色已經沒有了，製造商上個月停產。同一款可以改寄灰色或海軍藍。或者我們可以取消訂單，五個工作天內退款。請告訴我們您比較想要哪一種。造成困擾很抱歉，我們已經在您的帳戶加了一張 85 折優惠券，下次購物可以使用。
+? 1|available|capable|probable|comfortable|no longer available「不再供應」。|單字
+? 2|Alternatively|Therefore|For example|Similarly|前面提供一個方案，這裡提供另一個方案，用 Alternatively「或者」。|連接詞
+? 3|Please let us know which option you prefer|The chair is easy to assemble|We have moved to a larger office|Your order arrived last week|前面給了兩種方案，接著請對方選。|推論
+? 4|purchase|purchaser|purchased|purchasing|your next 後面接單數名詞。|詞性

@@ -1,0 +1,269 @@
+# Part 3 簡短對話。=== 代號|場景；說話者 W M W2 M2；[zh] 中譯；[g] 圖表（標題|欄…，一行一列）；? 題目|正解|誤|誤|誤|解析|錯因
+=== c01|辦公室設備故障
+W: Hi, Kenji. I tried to print the handouts for this afternoon's training session, but the printer keeps showing an error message.
+M: Oh, that printer's been acting up since Monday. I've already called the service company, and they're sending someone tomorrow morning.
+W: Tomorrow's too late. The session starts at two, and I need forty copies.
+M: You could use the print shop on the ground floor. They're usually quick, and they bill our department directly, so you won't have to pay out of your own pocket.
+W: Perfect. I'll e-mail them the file right now.
+[zh]
+女：嗨，Kenji。我要印今天下午訓練課的講義，可是印表機一直出現錯誤訊息。
+男：那台從星期一就怪怪的。我已經打給維修公司，他們明天早上會派人來。
+女：明天太晚了。課兩點開始，我需要四十份。
+男：你可以找一樓的影印店。他們通常很快，而且直接跟我們部門請款，你不用自己先付錢。
+女：太好了，我現在就把檔案寄給他們。
+? What problem are the speakers discussing?|A printer is not working properly.|An afternoon training session was canceled.|Some handouts contain errors.|An invoice was not paid.|女生說 the printer keeps showing an error message。|主旨
+? What does the man suggest the woman do?|Use a print shop in the building.|Call the service company again.|Postpone the training session.|Borrow a printer from another floor.|You could use the print shop on the ground floor，一樓就在同一棟。|細節定位
+? What will the woman most likely do next?|Send a file to a print shop.|Pay a bill at the front desk.|Meet a repair technician.|Distribute some handouts.|最後一句：I'll e-mail them the file right now。問「接下來做什麼」，答案多半在最後一句。|細節定位
+=== c02|訂會議餐點
+M: Good morning, Greenleaf Catering. How can I help you?
+W: Hello. I'm calling from Aldon Engineering. We ordered lunch for twenty-five people this Thursday, but a few more clients have confirmed, so we'll need enough for thirty-two.
+M: That's no problem. We just ask for changes at least forty-eight hours in advance, and you're well within that.
+W: Great. Also, three of the guests don't eat meat. Could you include some vegetarian options?
+M: Certainly. I'll update your order and send you a revised quote within the hour.
+[zh]
+男：早安，Greenleaf 外燴，您好。
+女：您好，這裡是 Aldon 工程公司。我們訂了這星期四 25 人份的午餐，可是又有幾位客戶確定要來，所以需要 32 人份。
+男：沒問題。我們只要求至少在 48 小時前更改，您還來得及。
+女：太好了。另外有三位客人不吃肉，可以加一些素食嗎？
+男：當然。我會更新訂單，一小時內把新的報價寄給您。
+? Why is the woman calling?|To change an order.|To complain about a delivery.|To cancel a lunch meeting.|To ask for directions.|人數從 25 改成 32，是修改訂單。|主旨
+? What does the man say about order changes?|They must be made at least two days ahead.|They require an extra payment.|They can only be made online.|They must be approved by the office manager.|at least forty-eight hours in advance ＝至少兩天前，這是換句話說。|細節定位
+? What does the man say he will do?|Send a new price estimate.|Visit the woman's office tomorrow.|Reserve a larger room.|Refund part of the cost.|revised quote 換成 new price estimate。|細節定位
+=== c03|工地會議改期
+W: David, have you heard from the crane company? The steel beams are supposed to go up on Wednesday.
+M: I just got off the phone with them. The forecast is calling for strong winds on Wednesday, so they won't lift anything that day. They can come Friday instead.
+W: Friday works, but then the welding crew will have nothing to do for two days.
+M: I thought about that. We could have them start on the handrails for the east stairway. The materials are already on site.
+W: Good thinking. Let me revise the schedule and send it to the subcontractors before lunch.
+[zh]
+女：David，吊車公司有回覆嗎？鋼梁預定星期三要吊上去。
+男：我剛跟他們講完電話。預報說星期三有強風，所以那天他們不吊。可以改星期五來。
+女：星期五可以，可是電焊班就有兩天沒事做。
+男：我想過了。可以請他們先做東側樓梯的扶手，材料已經在工地了。
+女：好主意。我來改進度表，午餐前寄給分包商。
+? What is causing a schedule change?|Weather conditions.|A shortage of materials.|A broken crane.|A late permit.|strong winds 屬於 weather conditions。|細節定位
+? What does the man suggest?|Assigning a crew to a different task.|Hiring a different crane company for the job.|Working over the weekend.|Ordering more steel beams.|請電焊班先做 handrails，也就是改派別的工作。|推論
+? What will the woman do before lunch?|Distribute an updated schedule.|Inspect the east stairway.|Telephone a supplier.|Meet with the welding crew.|revise the schedule and send it ＝ distribute an updated schedule。|細節定位
+=== c04|應徵與面試
+M: Thanks for coming in today, Ms. Novak. I see from your résumé that you spent six years at a chemical plant.
+W: That's right. I started as a laboratory assistant and moved into the environmental health and safety team after two years.
+M: This position involves quite a bit of travel. You'd be visiting our sites in Malaysia and Vietnam about once a month. Would that be an issue?
+W: Not at all. In my current role, I already audit plants in three countries.
+M: Excellent. Then the next step would be a video interview with our regional director, Ms. Okafor. My assistant will contact you to arrange a time.
+[zh]
+男：Novak 女士，謝謝你今天過來。從履歷看到你在化工廠待了六年。
+女：對。我一開始是實驗室助理，兩年後轉到環安衛團隊。
+男：這個職位要常出差，大概每個月要去一次馬來西亞和越南的廠區，會有問題嗎？
+女：完全不會。我現在的工作就要稽核三個國家的工廠。
+男：太好了。下一步是和我們的區域總監 Okafor 女士視訊面試，我的助理會跟你約時間。
+? What are the speakers mainly discussing?|A job opening.|A business trip.|A laboratory test.|A safety violation.|履歷、職位、下一輪面試，都是求才面試的關鍵字。|主旨
+? What does the man mention about the position?|It requires regular travel.|It is a temporary job.|It includes laboratory work.|It is based in Vietnam.|involves quite a bit of travel … about once a month。|細節定位
+? What will happen next?|The woman will be contacted about another interview.|The woman will tour a factory.|The man will contact the woman's previous employers.|The man will meet Ms. Okafor for lunch.|助理會聯絡她安排和總監的視訊面試。|細節定位
+=== c05|退換貨
+W: Excuse me. I bought these safety boots here last week, but the left one is already coming apart at the sole.
+M: I'm sorry to hear that. We've had a few complaints about that batch. Do you have your receipt with you?
+W: I have it on my phone. Here it is.
+M: Thank you. I can give you a full refund, or exchange them for another pair. This model over here costs a bit more, but I'd be happy to let you have it at no extra charge.
+W: That's very kind of you. Do you have them in size thirty-eight?
+[zh]
+女：不好意思，我上星期在這裡買了這雙安全鞋，可是左腳的鞋底已經開了。
+男：很抱歉。那一批我們收到好幾件抱怨。您有帶收據嗎？
+女：在我手機裡，這個。
+男：謝謝。可以全額退費，或換另一雙。這邊這款貴一點，但我可以不多收錢換給您。
+女：你人真好。有 38 號嗎？
+? What is the problem?|A product is defective.|A receipt is missing.|A store is out of stock.|A price was marked incorrectly.|鞋底開了（coming apart at the sole）＝商品有瑕疵。|主旨
+? What does the man offer to do?|Provide a more expensive item at no added cost.|Repair the boots by tomorrow.|Give the woman a discount coupon.|Ship the boots to her home.|costs a bit more … at no extra charge，這是換句話說。|細節定位
+? What does the woman ask about?|The availability of a size.|The price of a pair of boots.|The name of a manufacturer.|The store's opening hours.|最後問有沒有 size thirty-eight。|細節定位
+=== c06|員工訓練報名
+M: Hi, Farah. Did you see the e-mail about the forklift certification course? It's being offered on the tenth and the seventeenth.
+W: I did. My whole team needs it. Our certificates run out at the end of the month.
+M: Then you'd better register soon. Each session is limited to twelve people, and the one on the tenth is already half full.
+W: Hmm, there are eight of us. I suppose we'll have to go for the seventeenth, unless they're willing to add a session.
+M: It doesn't hurt to ask. Talk to Helen in human resources. She's the one organizing it.
+[zh]
+男：嗨，Farah。你有看到堆高機證照課程的信嗎？十號和十七號各開一班。
+女：看到了。我整組都要上，我們的證書月底到期。
+男：那你最好快報名。每班限十二人，十號那班已經半滿了。
+女：嗯，我們有八個人。看來只能選十七號，除非他們願意加開。
+男：問問看也沒損失。去找人資的 Helen，是她在辦的。
+? What does the woman say about her team?|Their certificates will expire soon.|They have just been hired.|They will be out of town on the tenth.|They have already completed a course.|run out at the end of the month ＝ expire soon。|細節定位
+? Why is the woman unable to choose the session on the tenth?|There are not enough places left.|She has a client meeting.|The instructor is unavailable that day.|The fee is too high.|12 人已滿一半，剩 6 位，可是她們有 8 人。要自己算一下。|推論
+? What does the man recommend?|Speaking with a colleague.|Registering online.|Paying a deposit.|Changing to another department.|Talk to Helen in human resources。|細節定位
+=== c07|三人對話：新產品包裝
+M: Thanks for joining me, Lucia and Omar. I'd like your thoughts on the new packaging for our cleaning products.
+W: I like the colors, but the instructions are hard to read. The print is tiny.
+M2: I agree with Lucia. And for anything containing bleach, the warning should be on the front, not the back.
+M: Good point. Our legal team actually said the same thing. What about the bottle itself?
+W: The handle is a big improvement. Customers in our survey said the old one was slippery.
+M: All right. I'll ask the designers to enlarge the text and move the warning. Let's look at the new version on Monday.
+[zh]
+男：Lucia、Omar，謝謝你們來。想聽聽你們對清潔產品新包裝的看法。
+女：我喜歡配色，可是使用說明很難讀，字太小了。
+男二：我同意 Lucia。而且含漂白水的產品，警語應該放正面，不是背面。
+男：有道理，我們法務也這麼說。瓶身呢？
+女：把手進步很多。問卷裡的顧客說舊的會滑。
+男：好，我請設計師把字放大、把警語移位置。星期一再看新版。
+? What is the purpose of the meeting?|To gather opinions on a design.|To plan a customer survey.|To discuss a legal case.|To introduce some new employees.|I'd like your thoughts on the new packaging。|主旨
+? What do the woman and Omar agree about?|The text is too small.|The colors are too bright.|The bottle is slippery.|The price is too high.|Lucia 說字太小，Omar 說 I agree with Lucia。|細節定位
+? What does the woman say about the handle?|It is better than the previous one.|It should be larger.|It is expensive to make.|It was suggested by the legal team.|a big improvement ＝比之前好。會滑的是舊的把手。|細節定位
+=== c08|看圖表：會議室
+W: Hi, this is Renata in marketing. I need to book a room for a client presentation on Tuesday morning. There'll be fifteen of us.
+M: Let me see. The Cedar Room is free, but it only seats ten.
+W: That won't work. We'll also need a video screen.
+M: In that case, there's only one room that's big enough and has a screen. It's a little farther from the elevators, though.
+W: That's fine. Could you also have some water and coffee sent up?
+M: Sure. I'll put in a request with the cafeteria.
+[g]
+會議室 Room|座位 Seats|螢幕 Screen
+Cedar|10|Yes
+Maple|16|No
+Birch|20|Yes
+Willow|12|Yes
+[zh]
+女：嗨，我是行銷部的 Renata。星期二早上要做客戶簡報，想訂會議室，我們有十五個人。
+男：我看看。Cedar 有空，可是只能坐十個人。
+女：那不行，我們還需要螢幕。
+男：這樣的話，夠大又有螢幕的只有一間，不過離電梯遠一點。
+女：沒關係。可以請人送水和咖啡上來嗎？
+男：好，我跟員工餐廳說。
+? Look at the graphic. Which room will the woman most likely use?|Birch|Maple|Willow|Cedar|15 人又要螢幕：Maple 沒螢幕、Willow 只有 12 位，只剩 Birch。|細節定位
+? What is the woman planning to do on Tuesday?|Give a presentation to clients.|Interview some applicants for a job.|Visit a cafeteria.|Repair a video screen.|a client presentation on Tuesday morning。|細節定位
+? What does the man say he will do?|Arrange for some refreshments.|Move some chairs.|Call the elevator company about repairs.|Send a calendar invitation.|water and coffee 換句話說就是 refreshments。|細節定位
+=== c09|出差安排
+M: Ingrid, your flight to Frankfurt on the ninth is booked, but I have some bad news about the hotel. The one near the exhibition hall is full because of the trade show.
+W: I was afraid of that. Is there anything else close by?
+M: There's a guesthouse about twenty minutes away by tram. It's clean, and it's actually sixty euros cheaper per night.
+W: I'll be carrying product samples, so I'd rather not take public transportation every day.
+M: You could rent a car. The savings on the room would almost cover it.
+W: That makes sense. Go ahead and reserve both, please.
+[zh]
+男：Ingrid，你九號去法蘭克福的機票訂好了，不過飯店有壞消息。展館旁邊那家因為商展客滿了。
+女：我就怕這樣。附近還有別的嗎？
+男：搭電車二十分鐘有一家民宿，很乾淨，而且每晚便宜六十歐元。
+女：我會帶產品樣品，不太想每天搭大眾運輸。
+男：可以租車，省下來的房錢差不多夠付。
+女：有道理，那兩個都幫我訂。
+? Why is the hotel near the exhibition hall unavailable?|It is fully booked.|It is being renovated.|It is too expensive.|It does not accept groups.|full because of the trade show。|細節定位
+? Why does the woman not want to take the tram?|She will have items to carry.|She dislikes crowds.|It does not run late in the evening.|It is too expensive.|I'll be carrying product samples。|細節定位
+? What does the woman ask the man to do?|Make reservations for a room and a car.|Cancel her flight.|Ship some samples to Frankfurt.|Contact the trade show organizer.|reserve both：民宿和租車兩個都訂。|推論
+=== c10|軟體問題
+W: IT support, this is Joanne.
+M: Hi, Joanne. I've been locked out of my account. I came back from vacation this morning, and my password doesn't work anymore.
+W: That's because everyone had to change their password last Friday. We sent a notice two weeks ago.
+M: I must have missed it. I need to submit my time sheet by noon. Is there any way to fix it quickly?
+W: I can reset it now. I'll send a code to your mobile phone. Just enter it on the log-in page, and you'll be asked to create a new password.
+M: Got it. The code just came through. Thanks for your help.
+[zh]
+女：資訊支援，我是 Joanne。
+男：嗨，Joanne。我的帳號被鎖住了。我今早休假回來，密碼就不能用了。
+女：因為上星期五大家都要換密碼，我們兩星期前有發通知。
+男：我一定是漏看了。我中午前要交工時表，有辦法快點處理嗎？
+女：我現在就重設。我會傳驗證碼到你的手機，在登入頁輸入後，系統會請你設新密碼。
+男：好，收到了，謝謝幫忙。
+? Why is the man calling?|He cannot access his account.|He lost his mobile phone.|He wants to request vacation time.|He received the wrong time sheet.|locked out of my account ＝登不進去。|主旨
+? What happened last Friday?|Employees were required to change their passwords.|A new employee joined the IT team.|The man went on vacation.|The whole computer system was shut down for repairs.|everyone had to change their password last Friday。|細節定位
+? What does the man need to do by noon?|Turn in a time sheet.|Visit the IT office.|Return a phone call.|Approve a vacation request.|submit 換成 turn in，都是「繳交」。|細節定位
+=== c11|供應商延遲
+M: Ms. Park, this is Tomas from Brightline Glass. I'm afraid the window panels for your office tower won't ship this week as planned.
+W: That's a concern. Our installers are scheduled to begin on Monday. What happened?
+M: One of our furnaces broke down. It's running again now, but we lost three days of production.
+W: Could you at least send what's finished? If the installers have enough for the lower floors, they can get started.
+M: We have about half the order ready. I could put it on a truck tomorrow, and I won't charge you for the second delivery.
+W: I'd appreciate that. Please send me the tracking information once it leaves.
+[zh]
+男：Park 女士，我是 Brightline 玻璃的 Tomas。您辦公大樓的窗板這星期恐怕沒辦法照原定時間出貨。
+女：這下麻煩了。我們的安裝人員星期一就要開始。怎麼回事？
+男：有一座熔爐故障，現在恢復運轉了，可是損失三天產能。
+女：可以至少先送做好的嗎？低樓層的夠用，他們就能開工。
+男：大約一半已經好了。我明天可以先出車，第二趟運費不收您錢。
+女：太感謝了。出車後請把貨運追蹤資訊給我。
+? What is the man calling about?|A delayed shipment.|A broken window.|A change in price.|An office relocation.|won't ship this week as planned。|主旨
+? What caused the problem?|Equipment failure.|A shortage of workers.|Bad weather.|An incorrect order form.|One of our furnaces broke down ＝設備故障。|細節定位
+? What does the man offer?|Free delivery of the remaining items.|A discount on a future order.|A full refund.|Help with installation.|I won't charge you for the second delivery：剩下的那一批免運費。|推論
+=== c12|言外之意：加班
+W: Are you still here, Paul? It's almost eight.
+M: I know. I'm trying to finish the slides for the board meeting. They want the figures broken down by region.
+W: By region? I did something like that for the investor report last month. All the numbers should still be in the shared folder.
+M: You're a lifesaver! That'll save me at least an hour.
+W: Happy to help. Just double-check the figures for the southern region. They were updated after I finished.
+[zh]
+女：Paul，你還在啊？快八點了。
+男：對啊，我在趕董事會的投影片，他們要把數字照區域分開。
+女：照區域？上個月的投資人報告我做過類似的，數字應該都還在共用資料夾。
+男：你救了我一命！這樣至少省一小時。
+女：別客氣。南區的數字要再確認一次，我做完之後有更新過。
+? What is the man working on?|A presentation for a meeting.|A report for investors.|An advertisement for the southern region.|A work schedule.|slides for the board meeting。投資人報告是女生上個月做的。|細節定位
+? Why does the man say, "You're a lifesaver"?|He is grateful for some useful information.|He was in a dangerous situation.|He wants the woman to stay late.|He admires the woman's training.|言外之意題：她說資料夾裡有現成數字，他很感謝。不是真的救命。|推論
+? What does the woman advise the man to do?|Verify some data.|Go home soon.|Create a new folder.|Call the southern office.|double-check the figures ＝ verify some data。|細節定位
+=== c13|辦公室搬遷
+M: The movers will be here at nine on Saturday. Has everyone packed up their desks?
+W: Almost. The design team still has a lot of samples to sort through. They're asking for more boxes.
+M: There's a stack by the loading dock. They can help themselves. What about the computers?
+W: The IT department wants us to leave them where they are. They'll disconnect everything Friday evening and label the cables.
+M: Good. And remind everyone to take any personal items home. The moving company isn't responsible for those.
+[zh]
+男：搬家公司星期六九點到。大家的桌子都打包好了嗎？
+女：差不多。設計組還有很多樣品要整理，他們說還要箱子。
+男：卸貨區旁邊有一疊，請他們自己拿。電腦呢？
+女：資訊部要我們原地放著。他們星期五晚上會把線全部拔掉、貼標籤。
+男：好。再提醒大家把私人物品帶回家，搬家公司不負責那些。
+? What are the speakers preparing for?|An office move.|A product launch.|A furniture sale.|A computer training course.|movers、packed up、boxes 都指向搬遷。|主旨
+? What does the design team need?|More boxes.|More time.|New computers.|Additional staff.|They're asking for more boxes。|細節定位
+? What are employees asked to do with personal items?|Take them home.|Label them clearly.|Leave them on their desks.|Put them by the loading dock.|take any personal items home。貼標籤的是電腦線。|細節定位
+=== c14|看圖表：工廠參訪行程
+W: Mr. Dale, here's the schedule for your plant visit tomorrow. We'll meet you at the front gate.
+M: Thank you. I have a train at three thirty, so I may have to leave before the final session.
+W: I see. In that case, we could switch the last two items. That way, you wouldn't miss the meeting with our engineers.
+M: That'd be ideal. The engineers are the main reason I'm coming.
+W: Then I'll let them know. By the way, please wear flat, closed shoes. We'll provide a helmet and safety glasses.
+[g]
+時間 Time|活動 Activity
+10:00|Safety briefing
+10:30|Assembly line tour
+1:30|Warehouse tour
+2:45|Meeting with engineers
+[zh]
+女：Dale 先生，這是您明天參觀工廠的行程，我們在大門口接您。
+男：謝謝。我三點半要搭火車，可能要在最後一場之前離開。
+女：了解。這樣的話，我們可以把最後兩項對調，您就不會錯過和工程師的會議。
+男：那最好。工程師就是我來的主要原因。
+女：那我通知他們。對了，請穿平底包鞋，安全帽和護目鏡由我們提供。
+? Look at the graphic. What will the man most likely do at 1:30?|Meet with engineers.|Tour a warehouse.|Attend a safety briefing.|Take a train.|最後兩項對調，所以 1:30 換成和工程師開會。圖表題常考「更動後」的結果。|推論
+? Why does the man need to leave early?|He has a train to catch.|He has another client meeting.|He is not feeling well.|He needs to return some equipment.|I have a train at three thirty。|細節定位
+? What is the man asked to do?|Wear suitable footwear.|Bring his own helmet.|Arrive before ten.|Sign a visitor log.|flat, closed shoes ＝ suitable footwear。安全帽由工廠提供。|細節定位
+=== c15|三人對話：報帳制度
+W: Before we finish, Nadia from accounting would like to say something about travel expenses.
+W2: Thanks. Starting next month, we're replacing paper expense forms with a mobile app. You just take a photo of the receipt, and the app fills in the amount.
+M: Will we still need to keep the original receipts?
+W2: Yes, for six months, in case of an audit.
+M: And how long will it take to get the money back?
+W2: About five days, compared with three weeks now.
+W: That's a welcome change. Nadia will be giving a short demonstration on Thursday at noon. Lunch will be provided.
+[zh]
+女：結束之前，會計部的 Nadia 想說一下差旅費的事。
+女二：謝謝。下個月起，紙本報帳單改成手機應用程式。只要拍收據，金額就會自動填好。
+男：收據正本還要留嗎？
+女二：要，留六個月，以備查帳。
+男：那多久可以拿到錢？
+女二：大約五天，現在是三星期。
+女：真是好消息。Nadia 星期四中午會做簡短示範，有供應午餐。
+? What is the main topic of the conversation?|A new way to report expenses.|A change in travel policy.|A new lunch menu.|The results of a recent audit.|紙本報帳單改成應用程式。|主旨
+? What are employees told to keep?|Original receipts.|Paper expense forms.|Photos of their trips.|Copies of their tickets.|男生問正本要不要留，Nadia 說要留六個月。|細節定位
+? What advantage of the new system is mentioned?|Faster reimbursement.|Lower travel costs.|Better security.|Fewer business trips.|五天 vs 三星期，reimbursement 是「核銷退款」。|推論
+=== c16|訪客報到
+M: Good morning. I'm here to see Ms. Hsu in the EHS department. My name is Carl Brandt.
+W: Welcome, Mr. Brandt. Ms. Hsu is expecting you, but she's just been called to the production floor. She should be back in about fifteen minutes.
+M: No problem. I'm a little early anyway.
+W: While you wait, could you watch this short safety video? All visitors have to see it before entering the plant. And I'll need you to sign in here.
+M: Of course. Is it all right if I leave my suitcase with you?
+W: Certainly. I'll keep it behind the desk.
+[zh]
+男：早安，我來找環安衛部的許小姐，我叫 Carl Brandt。
+女：Brandt 先生，歡迎。許小姐在等您，不過她剛被叫去生產現場，大概十五分鐘後回來。
+男：沒關係，我也早到了一點。
+女：等候時可以請您看這段安全短片嗎？所有訪客進廠前都要看。另外請在這裡簽到。
+男：好的。行李箱可以寄放在你這裡嗎？
+女：當然，我放在櫃檯後面。
+? Who most likely is the woman?|A receptionist.|A safety manager.|A truck driver.|A video producer.|接待訪客、簽到、寄放行李，都是櫃檯人員的工作。|推論
+? What does the woman ask the man to do?|Watch a video.|Put on a helmet.|Come back later.|Show his passport.|could you watch this short safety video。|細節定位
+? What does the man want to do?|Leave his luggage at the desk.|Take a photograph.|Call Ms. Hsu.|Change the time of his appointment.|leave my suitcase with you，suitcase 換成 luggage。|細節定位

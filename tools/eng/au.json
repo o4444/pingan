@@ -1,0 +1,5956 @@
+{
+"a329e3e": [
+[
+"bf_isabella",
+"A.  A man is painting a wall.",
+0.2,
+1
+],
+[
+"bf_isabella",
+"B.  A man is carrying a ladder.",
+0.9,
+1
+],
+[
+"bf_isabella",
+"C.  A man is opening a window.",
+0.9,
+1
+],
+[
+"bf_isabella",
+"D.  A man is climbing a ladder.",
+0.9,
+1
+]
+],
+"af12680": [
+[
+"bf_emma",
+"A.  The ladder is next to a truck.",
+0.2,
+1
+],
+[
+"bf_emma",
+"B.  The ladder is leaning against the wall.",
+0.9,
+1
+],
+[
+"bf_emma",
+"C.  The ladder is being folded.",
+0.9,
+1
+],
+[
+"bf_emma",
+"D.  The ladder is lying on the floor.",
+0.9,
+1
+]
+],
+"aa0168b": [
+[
+"af_heart",
+"A.  Some people are seated around a table.",
+0.2,
+1
+],
+[
+"af_heart",
+"B.  Some people are setting the table.",
+0.9,
+1
+],
+[
+"af_heart",
+"C.  Some people are leaving the room.",
+0.9,
+1
+],
+[
+"af_heart",
+"D.  Some people are standing in line.",
+0.9,
+1
+]
+],
+"a2a872e": [
+[
+"bm_fable",
+"A.  One of the women is turning off a light.",
+0.2,
+1
+],
+[
+"bm_fable",
+"B.  One of the women is writing on a whiteboard.",
+0.9,
+1
+],
+[
+"bm_fable",
+"C.  One of the women is pointing at a screen.",
+0.9,
+1
+],
+[
+"bm_fable",
+"D.  One of the women is pouring some coffee.",
+0.9,
+1
+]
+],
+"ace9b61": [
+[
+"af_kore",
+"A.  A forklift is being repaired.",
+0.2,
+1
+],
+[
+"af_kore",
+"B.  Some boxes are being opened.",
+0.9,
+1
+],
+[
+"af_kore",
+"C.  A forklift is lifting some boxes.",
+0.9,
+1
+],
+[
+"af_kore",
+"D.  A truck is being washed.",
+0.9,
+1
+]
+],
+"a40b107": [
+[
+"af_heart",
+"A.  The driver is wearing a helmet.",
+0.2,
+1
+],
+[
+"af_heart",
+"B.  The driver is holding a box.",
+0.9,
+1
+],
+[
+"af_heart",
+"C.  The driver is talking on the phone.",
+0.9,
+1
+],
+[
+"af_heart",
+"D.  The driver is getting out of the vehicle.",
+0.9,
+1
+]
+],
+"ab73d75": [
+[
+"af_heart",
+"A.  A woman is packing a suitcase.",
+0.2,
+1
+],
+[
+"af_heart",
+"B.  A woman is answering the door.",
+0.9,
+1
+],
+[
+"af_heart",
+"C.  A woman is typing on a keyboard.",
+0.9,
+1
+],
+[
+"af_heart",
+"D.  A woman is cleaning a desk.",
+0.9,
+1
+]
+],
+"afd6acf": [
+[
+"bm_fable",
+"A.  There is a lamp on the floor.",
+0.2,
+1
+],
+[
+"bm_fable",
+"B.  There is a plant on the desk.",
+0.9,
+1
+],
+[
+"bm_fable",
+"C.  There are some books on the chair.",
+0.9,
+1
+],
+[
+"bm_fable",
+"D.  There is a clock on the desk.",
+0.9,
+1
+]
+],
+"a311771": [
+[
+"am_fenrir",
+"A.  Some bicycles are on display in a shop.",
+0.2,
+1
+],
+[
+"am_fenrir",
+"B.  Some bicycles are parked in a row.",
+0.9,
+1
+],
+[
+"am_fenrir",
+"C.  Some people are waiting for a bus.",
+0.9,
+1
+],
+[
+"am_fenrir",
+"D.  Some bicycles are being ridden.",
+0.9,
+1
+]
+],
+"a576615": [
+[
+"af_heart",
+"A.  The windows are being cleaned.",
+0.2,
+1
+],
+[
+"af_heart",
+"B.  Some flowers are in front of the door.",
+0.9,
+1
+],
+[
+"af_heart",
+"C.  A door has been left open.",
+0.9,
+1
+],
+[
+"af_heart",
+"D.  A building has several windows.",
+0.9,
+1
+]
+],
+"ae1b686": [
+[
+"af_heart",
+"A.  A crane is lifting a steel beam.",
+0.2,
+1
+],
+[
+"af_heart",
+"B.  Workers are climbing the crane.",
+0.9,
+1
+],
+[
+"af_heart",
+"C.  A crane is being loaded onto a truck.",
+0.9,
+1
+],
+[
+"af_heart",
+"D.  A beam is being painted.",
+0.9,
+1
+]
+],
+"aabf23e": [
+[
+"bm_fable",
+"A.  A worker is signaling with his arms.",
+0.2,
+1
+],
+[
+"bm_fable",
+"B.  A worker is holding an umbrella.",
+0.9,
+1
+],
+[
+"bm_fable",
+"C.  A worker is drinking some water.",
+0.9,
+1
+],
+[
+"bm_fable",
+"D.  A worker is pushing a cart.",
+0.9,
+1
+]
+],
+"a6fbe86": [
+[
+"af_bella",
+"A.  A man is sweeping the floor.",
+0.2,
+1
+],
+[
+"af_bella",
+"B.  A man is assembling a shelf.",
+0.9,
+1
+],
+[
+"af_bella",
+"C.  A man is sitting on a box.",
+0.9,
+1
+],
+[
+"af_bella",
+"D.  A man is reaching for a box on a shelf.",
+0.9,
+1
+]
+],
+"abc9372": [
+[
+"bm_lewis",
+"A.  Boxes are scattered on the floor.",
+0.2,
+1
+],
+[
+"bm_lewis",
+"B.  The shelves are being installed.",
+0.9,
+1
+],
+[
+"bm_lewis",
+"C.  The shelves are empty.",
+0.9,
+1
+],
+[
+"bm_lewis",
+"D.  Boxes have been stacked on the shelves.",
+0.9,
+1
+]
+],
+"aadd961": [
+[
+"af_sarah",
+"A.  Two people are washing their hands.",
+0.2,
+1
+],
+[
+"af_sarah",
+"B.  Two people are waving at each other.",
+0.9,
+1
+],
+[
+"af_sarah",
+"C.  Two people are shaking hands.",
+0.9,
+1
+],
+[
+"af_sarah",
+"D.  Two people are exchanging business cards.",
+0.9,
+1
+]
+],
+"ac96af5": [
+[
+"bf_isabella",
+"A.  One of the men is opening a door.",
+0.2,
+1
+],
+[
+"bf_isabella",
+"B.  One of the men is holding a briefcase.",
+0.9,
+1
+],
+[
+"bf_isabella",
+"C.  One of the men is reading a newspaper.",
+0.9,
+1
+],
+[
+"bf_isabella",
+"D.  One of the men is taking off his jacket.",
+0.9,
+1
+]
+],
+"b4ffc6e": [
+[
+"af_heart",
+"Where can I find the visitor badges?",
+0.2,
+1
+],
+[
+"bm_fable",
+"A.  Yes, I found it very useful.",
+1.0,
+1
+],
+[
+"bm_fable",
+"B.  He's visiting us from Singapore until Friday.",
+0.7,
+1
+],
+[
+"bm_fable",
+"C.  In the top drawer of the reception desk.",
+0.7,
+1
+]
+],
+"bd06f39": [
+[
+"af_sarah",
+"When is the quarterly report due?",
+0.2,
+1
+],
+[
+"bm_fable",
+"A.  To the finance team.",
+1.0,
+1
+],
+[
+"bm_fable",
+"B.  It's about forty pages long, I think.",
+0.7,
+1
+],
+[
+"bm_fable",
+"C.  By the end of next week.",
+0.7,
+1
+]
+],
+"b6b05e4": [
+[
+"am_michael",
+"Who's in charge of ordering office supplies?",
+0.2,
+1
+],
+[
+"af_sarah",
+"A.  In the supply closet.",
+1.0,
+1
+],
+[
+"af_sarah",
+"B.  I think Marcus handles that.",
+0.7,
+1
+],
+[
+"af_sarah",
+"C.  It's about twenty dollars for a box.",
+0.7,
+1
+]
+],
+"b0b7992": [
+[
+"am_michael",
+"Why was the meeting postponed?",
+0.2,
+1
+],
+[
+"af_kore",
+"A.  Because two directors are still traveling.",
+1.0,
+1
+],
+[
+"af_kore",
+"B.  Yes, I'll meet you there at half past nine.",
+0.7,
+1
+],
+[
+"af_kore",
+"C.  In conference room B.",
+0.7,
+1
+]
+],
+"bd0a774": [
+[
+"bm_george",
+"How long will the system upgrade take?",
+0.2,
+1
+],
+[
+"af_heart",
+"A.  Roughly three hours.",
+1.0,
+1
+],
+[
+"af_heart",
+"B.  Every Monday morning.",
+0.7,
+1
+],
+[
+"af_heart",
+"C.  It's on the third floor.",
+0.7,
+1
+]
+],
+"b3aee65": [
+[
+"bm_fable",
+"Would you like me to print the handouts?",
+0.2,
+1
+],
+[
+"bf_isabella",
+"A.  That would be a big help, thanks.",
+1.0,
+1
+],
+[
+"bf_isabella",
+"B.  He's a professional printer in Chicago.",
+0.7,
+1
+],
+[
+"bf_isabella",
+"C.  With both hands.",
+0.7,
+1
+]
+],
+"b3c0bac": [
+[
+"af_kore",
+"Haven't you submitted your travel expenses yet?",
+0.2,
+1
+],
+[
+"am_fenrir",
+"A.  Yes, by train.",
+1.0,
+1
+],
+[
+"am_fenrir",
+"B.  Yes, it was quite an expensive hotel.",
+0.7,
+1
+],
+[
+"am_fenrir",
+"C.  No, I'm still missing one receipt.",
+0.7,
+1
+]
+],
+"bd8ced0": [
+[
+"am_fenrir",
+"Should we take a taxi or the subway?",
+0.2,
+1
+],
+[
+"af_bella",
+"A.  Yes, we should.",
+1.0,
+1
+],
+[
+"af_bella",
+"B.  The subway's faster at this hour.",
+0.7,
+1
+],
+[
+"af_bella",
+"C.  It took about ten minutes to get here.",
+0.7,
+1
+]
+],
+"bf32b31": [
+[
+"af_bella",
+"Do you know when the technician will arrive?",
+0.2,
+1
+],
+[
+"bm_george",
+"A.  The technical manual is on our company website.",
+1.0,
+1
+],
+[
+"bm_george",
+"B.  At the main entrance.",
+0.7,
+1
+],
+[
+"bm_george",
+"C.  He said he'd call when he's on his way.",
+0.7,
+1
+]
+],
+"b88761a": [
+[
+"bf_isabella",
+"What did you think of the new training video?",
+0.2,
+1
+],
+[
+"bm_fable",
+"A.  On the company website.",
+1.0,
+1
+],
+[
+"bm_fable",
+"B.  Five trainees.",
+0.7,
+1
+],
+[
+"bm_fable",
+"C.  It was clearer than the old one.",
+0.7,
+1
+]
+],
+"bb33f98": [
+[
+"bf_isabella",
+"Isn't this elevator supposed to go to the basement?",
+0.2,
+1
+],
+[
+"am_fenrir",
+"A.  Below average.",
+1.0,
+1
+],
+[
+"am_fenrir",
+"B.  Only if you have an access card.",
+0.7,
+1
+],
+[
+"am_fenrir",
+"C.  It's a very steep and narrow staircase.",
+0.7,
+1
+]
+],
+"bded176": [
+[
+"af_bella",
+"Could you look over this contract before noon?",
+0.2,
+1
+],
+[
+"am_michael",
+"A.  A new contractor.",
+1.0,
+1
+],
+[
+"am_michael",
+"B.  The office overlooks the river.",
+0.7,
+1
+],
+[
+"am_michael",
+"C.  Sure, just leave it on my desk.",
+0.7,
+1
+]
+],
+"b9696ea": [
+[
+"am_fenrir",
+"Whose laptop is this?",
+0.2,
+1
+],
+[
+"af_heart",
+"A.  On top of the cabinet.",
+1.0,
+1
+],
+[
+"af_heart",
+"B.  Yes, it is.",
+0.7,
+1
+],
+[
+"af_heart",
+"C.  It might be Priya's.",
+0.7,
+1
+]
+],
+"b285a4e": [
+[
+"bm_fable",
+"Which supplier did we choose?",
+0.2,
+1
+],
+[
+"af_heart",
+"A.  About fifty units.",
+1.0,
+1
+],
+[
+"af_heart",
+"B.  Yes, it was a really nice surprise.",
+0.7,
+1
+],
+[
+"af_heart",
+"C.  The one that offers free delivery.",
+0.7,
+1
+]
+],
+"b2b5a28": [
+[
+"af_bella",
+"The air conditioner in the lobby is making a strange noise.",
+0.2,
+1
+],
+[
+"bm_fable",
+"A.  No, it's not for sale.",
+1.0,
+1
+],
+[
+"bm_fable",
+"B.  It's a popular hobby among our staff.",
+0.7,
+1
+],
+[
+"bm_fable",
+"C.  I'll ask maintenance to check it.",
+0.7,
+1
+]
+],
+"b648a4d": [
+[
+"bf_emma",
+"How often do you update the client database?",
+0.2,
+1
+],
+[
+"bm_lewis",
+"A.  At the end of each month.",
+1.0,
+1
+],
+[
+"bm_lewis",
+"B.  By the sales team.",
+0.7,
+1
+],
+[
+"bm_lewis",
+"C.  About two gigabytes.",
+0.7,
+1
+]
+],
+"bf9e261": [
+[
+"am_fenrir",
+"Can we reschedule our appointment for Thursday?",
+0.2,
+1
+],
+[
+"af_bella",
+"A.  Let me check my calendar.",
+1.0,
+1
+],
+[
+"af_bella",
+"B.  No, I wasn't thirsty.",
+0.7,
+1
+],
+[
+"af_bella",
+"C.  He was appointed last year.",
+0.7,
+1
+]
+],
+"b291325": [
+[
+"am_michael",
+"Where did you park the delivery van?",
+0.2,
+1
+],
+[
+"bf_emma",
+"A.  At half past four.",
+1.0,
+1
+],
+[
+"bf_emma",
+"B.  There's a lovely park not far away.",
+0.7,
+1
+],
+[
+"bf_emma",
+"C.  Right behind the warehouse.",
+0.7,
+1
+]
+],
+"b8fd810": [
+[
+"bm_fable",
+"You've been to this restaurant before, haven't you?",
+0.2,
+1
+],
+[
+"af_bella",
+"A.  It opens at eleven.",
+1.0,
+1
+],
+[
+"af_bella",
+"B.  Yes, a couple of times.",
+0.7,
+1
+],
+[
+"af_bella",
+"C.  No, I'll take a rest later.",
+0.7,
+1
+]
+],
+"b42e986": [
+[
+"af_heart",
+"Who should I contact about the broken printer?",
+0.2,
+1
+],
+[
+"bm_george",
+"A.  There's a help desk number on the wall.",
+1.0,
+1
+],
+[
+"bm_george",
+"B.  Yes, they signed the contract with us last month.",
+0.7,
+1
+],
+[
+"bm_george",
+"C.  It broke last night.",
+0.7,
+1
+]
+],
+"beab5a5": [
+[
+"bm_george",
+"Did the shipment from Osaka arrive on time?",
+0.2,
+1
+],
+[
+"af_kore",
+"A.  No, by ship.",
+1.0,
+1
+],
+[
+"af_kore",
+"B.  Actually, it came a day early.",
+0.7,
+1
+],
+[
+"af_kore",
+"C.  I work at the shipping department.",
+0.7,
+1
+]
+],
+"b3ccfb7": [
+[
+"bm_lewis",
+"What's the fastest way to the convention center?",
+0.2,
+1
+],
+[
+"af_sarah",
+"A.  It's quite a conventional design.",
+1.0,
+1
+],
+[
+"af_sarah",
+"B.  Since last Friday.",
+0.7,
+1
+],
+[
+"af_sarah",
+"C.  Take the express bus outside.",
+0.7,
+1
+]
+],
+"bc1e21c": [
+[
+"af_kore",
+"Would you rather work the morning shift or the evening shift?",
+0.2,
+1
+],
+[
+"am_fenrir",
+"A.  I prefer mornings.",
+1.0,
+1
+],
+[
+"am_fenrir",
+"B.  The lift is out of order.",
+0.7,
+1
+],
+[
+"am_fenrir",
+"C.  Yes, I would.",
+0.7,
+1
+]
+],
+"b20c755": [
+[
+"bf_emma",
+"Why don't we hire a part-time assistant?",
+0.2,
+1
+],
+[
+"am_fenrir",
+"A.  That's worth considering.",
+1.0,
+1
+],
+[
+"am_fenrir",
+"B.  It's a higher floor.",
+0.7,
+1
+],
+[
+"am_fenrir",
+"C.  Because she was late this morning.",
+0.7,
+1
+]
+],
+"b99c7af": [
+[
+"af_heart",
+"How many people signed up for the workshop?",
+0.2,
+1
+],
+[
+"am_puck",
+"A.  The sign is over there.",
+1.0,
+1
+],
+[
+"am_puck",
+"B.  More than we expected.",
+0.7,
+1
+],
+[
+"am_puck",
+"C.  At a local shop.",
+0.7,
+1
+]
+],
+"bfa407e": [
+[
+"am_michael",
+"Has the budget been approved yet?",
+0.2,
+1
+],
+[
+"af_kore",
+"A.  Yes, they fly with a much bigger budget airline now.",
+1.0,
+1
+],
+[
+"af_kore",
+"B.  We're still waiting for the director's signature.",
+0.7,
+1
+],
+[
+"af_kore",
+"C.  It's been improved a lot.",
+0.7,
+1
+]
+],
+"bb7c339": [
+[
+"af_sarah",
+"What time does the last train leave?",
+0.2,
+1
+],
+[
+"am_puck",
+"A.  Let me look it up for you.",
+1.0,
+1
+],
+[
+"am_puck",
+"B.  Platform nine.",
+0.7,
+1
+],
+[
+"am_puck",
+"C.  To the airport.",
+0.7,
+1
+]
+],
+"b2c16c4": [
+[
+"bf_emma",
+"I can't open the file you sent me.",
+0.2,
+1
+],
+[
+"am_puck",
+"A.  Try downloading the latest version.",
+1.0,
+1
+],
+[
+"am_puck",
+"B.  There's a pile of documents on my desk.",
+0.7,
+1
+],
+[
+"am_puck",
+"C.  We close at six.",
+0.7,
+1
+]
+],
+"bf437a3": [
+[
+"am_michael",
+"Is there a pharmacy near the hotel?",
+0.2,
+1
+],
+[
+"af_heart",
+"A.  There's one across the street.",
+1.0,
+1
+],
+[
+"af_heart",
+"B.  No, the farm is closed on weekdays.",
+0.7,
+1
+],
+[
+"af_heart",
+"C.  Two nights, please.",
+0.7,
+1
+]
+],
+"bc12c83": [
+[
+"am_fenrir",
+"When can we expect the final blueprints?",
+0.2,
+1
+],
+[
+"bf_isabella",
+"A.  I expected a promotion.",
+1.0,
+1
+],
+[
+"bf_isabella",
+"B.  They're usually printed in dark blue ink.",
+0.7,
+1
+],
+[
+"bf_isabella",
+"C.  The architect is finishing them now.",
+0.7,
+1
+]
+],
+"b169952": [
+[
+"af_sarah",
+"Who's going to lead the tour of the plant?",
+0.2,
+1
+],
+[
+"bm_lewis",
+"A.  Ms. Alvarez volunteered.",
+1.0,
+1
+],
+[
+"bm_lewis",
+"B.  At the main gate.",
+0.7,
+1
+],
+[
+"bm_lewis",
+"C.  Those plants need more water.",
+0.7,
+1
+]
+],
+"b146219": [
+[
+"bf_isabella",
+"Don't forget to lock the storage room.",
+0.2,
+1
+],
+[
+"am_michael",
+"A.  I already did.",
+1.0,
+1
+],
+[
+"am_michael",
+"B.  In the next room.",
+0.7,
+1
+],
+[
+"am_michael",
+"C.  It's in stock.",
+0.7,
+1
+]
+],
+"bbc1152": [
+[
+"am_michael",
+"How did your presentation go?",
+0.2,
+1
+],
+[
+"af_heart",
+"A.  I went by car.",
+1.0,
+1
+],
+[
+"af_heart",
+"B.  Better than I'd hoped.",
+0.7,
+1
+],
+[
+"af_heart",
+"C.  It was a birthday present.",
+0.7,
+1
+]
+],
+"b8cddf9": [
+[
+"bm_lewis",
+"Are you attending the trade fair in May?",
+0.2,
+1
+],
+[
+"af_heart",
+"A.  No, that's not fair.",
+1.0,
+1
+],
+[
+"af_heart",
+"B.  It depends on my workload.",
+0.7,
+1
+],
+[
+"af_heart",
+"C.  Maybe it's in the second drawer.",
+0.7,
+1
+]
+],
+"b718318": [
+[
+"af_kore",
+"Where should these boxes go?",
+0.2,
+1
+],
+[
+"am_fenrir",
+"A.  Mr. Tan will show you.",
+1.0,
+1
+],
+[
+"am_fenrir",
+"B.  Fifteen kilograms each.",
+0.7,
+1
+],
+[
+"am_fenrir",
+"C.  They went home early.",
+0.7,
+1
+]
+],
+"be06d48": [
+[
+"bf_emma",
+"What kind of discount can you offer us?",
+0.2,
+1
+],
+[
+"am_michael",
+"A.  We don't count them.",
+1.0,
+1
+],
+[
+"am_michael",
+"B.  Ten percent on orders over five hundred units.",
+0.7,
+1
+],
+[
+"am_michael",
+"C.  A very kind person.",
+0.7,
+1
+]
+],
+"bd359e0": [
+[
+"af_kore",
+"Shouldn't we turn off the projector?",
+0.2,
+1
+],
+[
+"am_fenrir",
+"A.  The project is nearly finished.",
+1.0,
+1
+],
+[
+"am_fenrir",
+"B.  Someone's using this room next.",
+0.7,
+1
+],
+[
+"am_fenrir",
+"C.  Turn left at the corner.",
+0.7,
+1
+]
+],
+"b7ad282": [
+[
+"am_puck",
+"Could I get a copy of the floor plan?",
+0.2,
+1
+],
+[
+"af_heart",
+"A.  I'll e-mail it to you right away.",
+1.0,
+1
+],
+[
+"af_heart",
+"B.  Cream and sugar, please.",
+0.7,
+1
+],
+[
+"af_heart",
+"C.  On the fourth floor.",
+0.7,
+1
+]
+],
+"b790864": [
+[
+"af_bella",
+"The client wants to move the deadline up.",
+0.2,
+1
+],
+[
+"am_fenrir",
+"A.  The line outside is far too long.",
+1.0,
+1
+],
+[
+"am_fenrir",
+"B.  Then we'd better start today.",
+0.7,
+1
+],
+[
+"am_fenrir",
+"C.  They moved to Boston.",
+0.7,
+1
+]
+],
+"bfed8f4": [
+[
+"bm_lewis",
+"Have you met the new regional manager?",
+0.2,
+1
+],
+[
+"af_kore",
+"A.  It's cold in the northern region.",
+1.0,
+1
+],
+[
+"af_kore",
+"B.  We had lunch together yesterday.",
+0.7,
+1
+],
+[
+"af_kore",
+"C.  No, he can't manage it.",
+0.7,
+1
+]
+],
+"b957f5c": [
+[
+"am_michael",
+"What's the weather forecast for tomorrow's site visit?",
+0.2,
+1
+],
+[
+"af_heart",
+"A.  Heavy rain in the afternoon.",
+1.0,
+1
+],
+[
+"af_heart",
+"B.  I don't know whether he'll come.",
+0.7,
+1
+],
+[
+"af_heart",
+"C.  It's within sight.",
+0.7,
+1
+]
+],
+"ba5f756": [
+[
+"bm_george",
+"Who left these tools on the stairs?",
+0.2,
+1
+],
+[
+"bf_isabella",
+"A.  He left the office an hour ago.",
+1.0,
+1
+],
+[
+"bf_isabella",
+"B.  They're upstairs.",
+0.7,
+1
+],
+[
+"bf_isabella",
+"C.  I'll put them away right now.",
+0.7,
+1
+]
+],
+"b54e23e": [
+[
+"bm_lewis",
+"Can you recommend a good caterer?",
+0.2,
+1
+],
+[
+"af_sarah",
+"A.  The one we used last year was excellent.",
+1.0,
+1
+],
+[
+"af_sarah",
+"B.  I'd recommend it at ten.",
+0.7,
+1
+],
+[
+"af_sarah",
+"C.  Yes, the cat is mine, and she's very friendly.",
+0.7,
+1
+]
+],
+"ba0ab83": [
+[
+"am_fenrir",
+"Why is the parking lot closed?",
+0.2,
+1
+],
+[
+"bf_emma",
+"A.  Quite a lot of cars.",
+1.0,
+1
+],
+[
+"bf_emma",
+"B.  It's very close to the train station.",
+0.7,
+1
+],
+[
+"bf_emma",
+"C.  They're repainting the lines.",
+0.7,
+1
+]
+],
+"b8759ff": [
+[
+"af_kore",
+"Is Mr. Ito still on the phone?",
+0.2,
+1
+],
+[
+"bm_lewis",
+"A.  No, he just hung up.",
+1.0,
+1
+],
+[
+"bm_lewis",
+"B.  Yes, it's still raining.",
+0.7,
+1
+],
+[
+"bm_lewis",
+"C.  He's a phone engineer.",
+0.7,
+1
+]
+],
+"bf49e2d": [
+[
+"af_bella",
+"How much will it cost to replace the window?",
+0.2,
+1
+],
+[
+"am_puck",
+"A.  Next to the window.",
+1.0,
+1
+],
+[
+"am_puck",
+"B.  We'll be back in about two weeks.",
+0.7,
+1
+],
+[
+"am_puck",
+"C.  We haven't received a quote yet.",
+0.7,
+1
+]
+],
+"b6c1613": [
+[
+"af_heart",
+"Let's review the sales figures this afternoon.",
+0.2,
+1
+],
+[
+"bm_lewis",
+"A.  Yes, it's on sale.",
+1.0,
+1
+],
+[
+"bm_lewis",
+"B.  I have a client meeting until four.",
+0.7,
+1
+],
+[
+"bm_lewis",
+"C.  The view from there is really beautiful.",
+0.7,
+1
+]
+],
+"b798017": [
+[
+"af_sarah",
+"Which floor is the accounting department on?",
+0.2,
+1
+],
+[
+"bm_lewis",
+"A.  It moved to the annex last month.",
+1.0,
+1
+],
+[
+"bm_lewis",
+"B.  Yes, that's the one.",
+0.7,
+1
+],
+[
+"bm_lewis",
+"C.  I have a savings account at that bank.",
+0.7,
+1
+]
+],
+"b47542b": [
+[
+"bm_lewis",
+"Did you remember to book the conference room?",
+0.2,
+1
+],
+[
+"bf_isabella",
+"A.  Oh no, it completely slipped my mind.",
+1.0,
+1
+],
+[
+"bf_isabella",
+"B.  About thirty chairs.",
+0.7,
+1
+],
+[
+"bf_isabella",
+"C.  Yes, it's an interesting book about history.",
+0.7,
+1
+]
+],
+"ba3cd25": [
+[
+"af_bella",
+"What should I wear to the factory tour?",
+0.2,
+1
+],
+[
+"bm_george",
+"A.  Closed-toe shoes and long pants.",
+1.0,
+1
+],
+[
+"bm_george",
+"B.  At nine o'clock sharp.",
+0.7,
+1
+],
+[
+"bm_george",
+"C.  It wears out quickly.",
+0.7,
+1
+]
+],
+"b571b0c": [
+[
+"am_fenrir",
+"Would you mind closing the door?",
+0.2,
+1
+],
+[
+"af_heart",
+"A.  It's closed on Sundays.",
+1.0,
+1
+],
+[
+"af_heart",
+"B.  Not at all.",
+0.7,
+1
+],
+[
+"af_heart",
+"C.  Yes, I made up my mind.",
+0.7,
+1
+]
+],
+"bfc7386": [
+[
+"bm_lewis",
+"Where's the nearest place to charge my phone?",
+0.2,
+1
+],
+[
+"af_bella",
+"A.  They charged me twice.",
+1.0,
+1
+],
+[
+"af_bella",
+"B.  There's an outlet under that table.",
+0.7,
+1
+],
+[
+"af_bella",
+"C.  He phoned me twice this morning.",
+0.7,
+1
+]
+],
+"b7c178a": [
+[
+"bm_george",
+"We're out of toner again.",
+0.2,
+1
+],
+[
+"bf_isabella",
+"A.  The tone of the letter was friendly.",
+1.0,
+1
+],
+[
+"bf_isabella",
+"B.  We went out again.",
+0.7,
+1
+],
+[
+"bf_isabella",
+"C.  I ordered some this morning.",
+0.7,
+1
+]
+],
+"b1709d1": [
+[
+"bm_fable",
+"When did you start working here?",
+0.2,
+1
+],
+[
+"af_kore",
+"A.  In the personnel office.",
+1.0,
+1
+],
+[
+"af_kore",
+"B.  Right after I graduated.",
+0.7,
+1
+],
+[
+"af_kore",
+"C.  It works perfectly.",
+0.7,
+1
+]
+],
+"bd3ccbc": [
+[
+"bf_isabella",
+"Isn't Dana supposed to be at the seminar?",
+0.2,
+1
+],
+[
+"bm_lewis",
+"A.  It's a seven-hour drive from here.",
+1.0,
+1
+],
+[
+"bm_lewis",
+"B.  The chairs are broken.",
+0.7,
+1
+],
+[
+"bm_lewis",
+"C.  She's feeling under the weather.",
+0.7,
+1
+]
+],
+"bf54d9f": [
+[
+"af_bella",
+"Have the safety inspectors finished their rounds?",
+0.2,
+1
+],
+[
+"bm_george",
+"A.  It's a round table.",
+1.0,
+1
+],
+[
+"bm_george",
+"B.  Yes, the water is safe to drink.",
+0.7,
+1
+],
+[
+"bm_george",
+"C.  They're on the last building now.",
+0.7,
+1
+]
+],
+"b24fa72": [
+[
+"af_bella",
+"Do you want to drive, or should I?",
+0.2,
+1
+],
+[
+"bm_fable",
+"A.  My license has expired.",
+1.0,
+1
+],
+[
+"bm_fable",
+"B.  It has a long driveway.",
+0.7,
+1
+],
+[
+"bm_fable",
+"C.  In the parking garage.",
+0.7,
+1
+]
+],
+"bd45a05": [
+[
+"bm_fable",
+"How do I get a refund for this item?",
+0.2,
+1
+],
+[
+"af_bella",
+"A.  Those two items are already on the agenda.",
+1.0,
+1
+],
+[
+"af_bella",
+"B.  It's really fun.",
+0.7,
+1
+],
+[
+"af_bella",
+"C.  You'll need to show the original receipt.",
+0.7,
+1
+]
+],
+"b7d4024": [
+[
+"af_sarah",
+"Who approved these design changes?",
+0.2,
+1
+],
+[
+"bm_fable",
+"A.  I don't have any change.",
+1.0,
+1
+],
+[
+"bm_fable",
+"B.  A famous designer.",
+0.7,
+1
+],
+[
+"bm_fable",
+"C.  They came straight from headquarters.",
+0.7,
+1
+]
+],
+"b8594a8": [
+[
+"af_sarah",
+"The copier on this floor is jammed.",
+0.2,
+1
+],
+[
+"am_puck",
+"A.  Strawberry jam, please.",
+1.0,
+1
+],
+[
+"am_puck",
+"B.  I'll have a cup of coffee, too.",
+0.7,
+1
+],
+[
+"am_puck",
+"C.  There's another one downstairs.",
+0.7,
+1
+]
+],
+"b5e53ff": [
+[
+"am_fenrir",
+"When will the results be announced?",
+0.2,
+1
+],
+[
+"af_bella",
+"A.  It was a very loud announcement.",
+1.0,
+1
+],
+[
+"af_bella",
+"B.  Check the bulletin board on Friday.",
+0.7,
+1
+],
+[
+"af_bella",
+"C.  To all the applicants.",
+0.7,
+1
+]
+],
+"ba9563f": [
+[
+"am_puck",
+"Could you work an extra shift this Saturday?",
+0.2,
+1
+],
+[
+"bf_emma",
+"A.  It's an extra large.",
+1.0,
+1
+],
+[
+"bf_emma",
+"B.  Yes, I worked there for three years.",
+0.7,
+1
+],
+[
+"bf_emma",
+"C.  I'm sorry, I have a family event.",
+0.7,
+1
+]
+],
+"bde49eb": [
+[
+"bm_fable",
+"Why did they change the packaging?",
+0.2,
+1
+],
+[
+"af_kore",
+"A.  Yes, they have.",
+1.0,
+1
+],
+[
+"af_kore",
+"B.  To cut down on plastic waste.",
+0.7,
+1
+],
+[
+"af_kore",
+"C.  I packed my suitcase.",
+0.7,
+1
+]
+],
+"b41a53e": [
+[
+"af_sarah",
+"Is this the line for registration?",
+0.2,
+1
+],
+[
+"am_michael",
+"A.  It's a straight line.",
+1.0,
+1
+],
+[
+"am_michael",
+"B.  No, that one's on the left.",
+0.7,
+1
+],
+[
+"am_michael",
+"C.  I registered last week.",
+0.7,
+1
+]
+],
+"ba0cf3a": [
+[
+"am_michael",
+"What happens if we miss the delivery window?",
+0.2,
+1
+],
+[
+"bf_emma",
+"A.  I miss my old team.",
+1.0,
+1
+],
+[
+"bf_emma",
+"B.  We'll be charged a late fee.",
+0.7,
+1
+],
+[
+"bf_emma",
+"C.  The window is open.",
+0.7,
+1
+]
+],
+"b9b90a7": [
+[
+"am_puck",
+"How was the job interview?",
+0.2,
+1
+],
+[
+"bf_isabella",
+"A.  I have a great view of the city from my room.",
+1.0,
+1
+],
+[
+"bf_isabella",
+"B.  They offered me the position on the spot.",
+0.7,
+1
+],
+[
+"bf_isabella",
+"C.  Three jobs are open.",
+0.7,
+1
+]
+],
+"be8488a": [
+[
+"am_puck",
+"Should I send the invoice by mail or e-mail?",
+0.2,
+1
+],
+[
+"af_bella",
+"A.  Yes, send it.",
+1.0,
+1
+],
+[
+"af_bella",
+"B.  Either is fine.",
+0.7,
+1
+],
+[
+"af_bella",
+"C.  In a loud voice.",
+0.7,
+1
+]
+],
+"ba09be7": [
+[
+"af_kore",
+"Where was this photograph taken?",
+0.2,
+1
+],
+[
+"am_fenrir",
+"A.  At last year's awards dinner.",
+1.0,
+1
+],
+[
+"am_fenrir",
+"B.  By a professional photographer.",
+0.7,
+1
+],
+[
+"am_fenrir",
+"C.  It takes an hour.",
+0.7,
+1
+]
+],
+"b75d96f": [
+[
+"af_kore",
+"You'll be at the client dinner tonight, won't you?",
+0.2,
+1
+],
+[
+"bm_fable",
+"A.  It was delicious.",
+1.0,
+1
+],
+[
+"bm_fable",
+"B.  I had it for lunch.",
+0.7,
+1
+],
+[
+"bm_fable",
+"C.  I wouldn't miss it.",
+0.7,
+1
+]
+],
+"bc682f4": [
+[
+"am_fenrir",
+"Has anyone fed the parking meter?",
+0.2,
+1
+],
+[
+"af_heart",
+"A.  No, I'm not hungry.",
+1.0,
+1
+],
+[
+"af_heart",
+"B.  I put in two hours' worth.",
+0.7,
+1
+],
+[
+"af_heart",
+"C.  About five meters long.",
+0.7,
+1
+]
+],
+"b11b465": [
+[
+"bm_george",
+"What's causing the delay at customs?",
+0.2,
+1
+],
+[
+"af_heart",
+"A.  It's an old custom.",
+1.0,
+1
+],
+[
+"af_heart",
+"B.  One of the forms wasn't signed.",
+0.7,
+1
+],
+[
+"af_heart",
+"C.  They're some of our best customers.",
+0.7,
+1
+]
+],
+"b038034": [
+[
+"am_michael",
+"Do we have enough chairs for everyone?",
+0.2,
+1
+],
+[
+"af_bella",
+"A.  Ten more are being brought in.",
+1.0,
+1
+],
+[
+"af_bella",
+"B.  She's the chairperson.",
+0.7,
+1
+],
+[
+"af_bella",
+"C.  That's enough work for today, everyone.",
+0.7,
+1
+]
+],
+"b497025": [
+[
+"af_heart",
+"Who's picking up the guests from the airport?",
+0.2,
+1
+],
+[
+"bm_george",
+"A.  I picked the blue one over there.",
+1.0,
+1
+],
+[
+"bm_george",
+"B.  The hotel is sending a car.",
+0.7,
+1
+],
+[
+"bm_george",
+"C.  At terminal two.",
+0.7,
+1
+]
+],
+"b642e11": [
+[
+"am_fenrir",
+"Would it be possible to extend the warranty?",
+0.2,
+1
+],
+[
+"af_bella",
+"A.  It wasn't really worth the money.",
+1.0,
+1
+],
+[
+"af_bella",
+"B.  The extension is 204.",
+0.7,
+1
+],
+[
+"af_bella",
+"C.  For an additional fee, yes.",
+0.7,
+1
+]
+],
+"bcb90c4": [
+[
+"af_heart",
+"When was the last time this machine was serviced?",
+0.2,
+1
+],
+[
+"bm_lewis",
+"A.  The service was excellent.",
+1.0,
+1
+],
+[
+"bm_lewis",
+"B.  For the last time, no.",
+0.7,
+1
+],
+[
+"bm_lewis",
+"C.  The sticker should have a date on it.",
+0.7,
+1
+]
+],
+"c784c82": [
+[
+"bf_emma",
+"Hi, Kenji. I tried to print the handouts for this afternoon's training session, but the printer keeps showing an error message.",
+0.2,
+1
+],
+[
+"am_puck",
+"Oh, that printer's been acting up since Monday. I've already called the service company, and they're sending someone tomorrow morning.",
+0.45,
+1
+],
+[
+"bf_emma",
+"Tomorrow's too late. The session starts at two, and I need forty copies.",
+0.45,
+1
+],
+[
+"am_puck",
+"You could use the print shop on the ground floor. They're usually quick, and they bill our department directly, so you won't have to pay out of your own pocket.",
+0.45,
+1
+],
+[
+"bf_emma",
+"Perfect. I'll e-mail them the file right now.",
+0.45,
+1
+]
+],
+"c45011e": [
+[
+"bm_fable",
+"Good morning, Greenleaf Catering. How can I help you?",
+0.2,
+1
+],
+[
+"bf_emma",
+"Hello. I'm calling from Aldon Engineering. We ordered lunch for twenty-five people this Thursday, but a few more clients have confirmed, so we'll need enough for thirty-two.",
+0.45,
+1
+],
+[
+"bm_fable",
+"That's no problem. We just ask for changes at least forty-eight hours in advance, and you're well within that.",
+0.45,
+1
+],
+[
+"bf_emma",
+"Great. Also, three of the guests don't eat meat. Could you include some vegetarian options?",
+0.45,
+1
+],
+[
+"bm_fable",
+"Certainly. I'll update your order and send you a revised quote within the hour.",
+0.45,
+1
+]
+],
+"c80246f": [
+[
+"af_bella",
+"David, have you heard from the crane company? The steel beams are supposed to go up on Wednesday.",
+0.2,
+1
+],
+[
+"bm_lewis",
+"I just got off the phone with them. The forecast is calling for strong winds on Wednesday, so they won't lift anything that day. They can come Friday instead.",
+0.45,
+1
+],
+[
+"af_bella",
+"Friday works, but then the welding crew will have nothing to do for two days.",
+0.45,
+1
+],
+[
+"bm_lewis",
+"I thought about that. We could have them start on the handrails for the east stairway. The materials are already on site.",
+0.45,
+1
+],
+[
+"af_bella",
+"Good thinking. Let me revise the schedule and send it to the subcontractors before lunch.",
+0.45,
+1
+]
+],
+"cc396e6": [
+[
+"am_puck",
+"Thanks for coming in today, Ms. Novak. I see from your résumé that you spent six years at a chemical plant.",
+0.2,
+1
+],
+[
+"bf_emma",
+"That's right. I started as a laboratory assistant and moved into the environmental health and safety team after two years.",
+0.45,
+1
+],
+[
+"am_puck",
+"This position involves quite a bit of travel. You'd be visiting our sites in Malaysia and Vietnam about once a month. Would that be an issue?",
+0.45,
+1
+],
+[
+"bf_emma",
+"Not at all. In my current role, I already audit plants in three countries.",
+0.45,
+1
+],
+[
+"am_puck",
+"Excellent. Then the next step would be a video interview with our regional director, Ms. Okafor. My assistant will contact you to arrange a time.",
+0.45,
+1
+]
+],
+"c79860c": [
+[
+"af_bella",
+"Excuse me. I bought these safety boots here last week, but the left one is already coming apart at the sole.",
+0.2,
+1
+],
+[
+"bm_fable",
+"I'm sorry to hear that. We've had a few complaints about that batch. Do you have your receipt with you?",
+0.45,
+1
+],
+[
+"af_bella",
+"I have it on my phone. Here it is.",
+0.45,
+1
+],
+[
+"bm_fable",
+"Thank you. I can give you a full refund, or exchange them for another pair. This model over here costs a bit more, but I'd be happy to let you have it at no extra charge.",
+0.45,
+1
+],
+[
+"af_bella",
+"That's very kind of you. Do you have them in size thirty-eight?",
+0.45,
+1
+]
+],
+"cb2a08c": [
+[
+"am_puck",
+"Hi, Farah. Did you see the e-mail about the forklift certification course? It's being offered on the tenth and the seventeenth.",
+0.2,
+1
+],
+[
+"bf_isabella",
+"I did. My whole team needs it. Our certificates run out at the end of the month.",
+0.45,
+1
+],
+[
+"am_puck",
+"Then you'd better register soon. Each session is limited to twelve people, and the one on the tenth is already half full.",
+0.45,
+1
+],
+[
+"bf_isabella",
+"Hmm, there are eight of us. I suppose we'll have to go for the seventeenth, unless they're willing to add a session.",
+0.45,
+1
+],
+[
+"am_puck",
+"It doesn't hurt to ask. Talk to Helen in human resources. She's the one organizing it.",
+0.45,
+1
+]
+],
+"cce3006": [
+[
+"bm_fable",
+"Thanks for joining me, Lucia and Omar. I'd like your thoughts on the new packaging for our cleaning products.",
+0.2,
+1
+],
+[
+"af_heart",
+"I like the colors, but the instructions are hard to read. The print is tiny.",
+0.45,
+1
+],
+[
+"am_fenrir",
+"I agree with Lucia. And for anything containing bleach, the warning should be on the front, not the back.",
+0.45,
+1
+],
+[
+"bm_fable",
+"Good point. Our legal team actually said the same thing. What about the bottle itself?",
+0.45,
+1
+],
+[
+"af_heart",
+"The handle is a big improvement. Customers in our survey said the old one was slippery.",
+0.45,
+1
+],
+[
+"bm_fable",
+"All right. I'll ask the designers to enlarge the text and move the warning. Let's look at the new version on Monday.",
+0.45,
+1
+]
+],
+"cfaa5de": [
+[
+"af_heart",
+"Hi, this is Renata in marketing. I need to book a room for a client presentation on Tuesday morning. There'll be fifteen of us.",
+0.2,
+1
+],
+[
+"bm_george",
+"Let me see. The Cedar Room is free, but it only seats ten.",
+0.45,
+1
+],
+[
+"af_heart",
+"That won't work. We'll also need a video screen.",
+0.45,
+1
+],
+[
+"bm_george",
+"In that case, there's only one room that's big enough and has a screen. It's a little farther from the elevators, though.",
+0.45,
+1
+],
+[
+"af_heart",
+"That's fine. Could you also have some water and coffee sent up?",
+0.45,
+1
+],
+[
+"bm_george",
+"Sure. I'll put in a request with the cafeteria.",
+0.45,
+1
+]
+],
+"c101dcc": [
+[
+"bm_george",
+"Ingrid, your flight to Frankfurt on the ninth is booked, but I have some bad news about the hotel. The one near the exhibition hall is full because of the trade show.",
+0.2,
+1
+],
+[
+"bf_isabella",
+"I was afraid of that. Is there anything else close by?",
+0.45,
+1
+],
+[
+"bm_george",
+"There's a guesthouse about twenty minutes away by tram. It's clean, and it's actually sixty euros cheaper per night.",
+0.45,
+1
+],
+[
+"bf_isabella",
+"I'll be carrying product samples, so I'd rather not take public transportation every day.",
+0.45,
+1
+],
+[
+"bm_george",
+"You could rent a car. The savings on the room would almost cover it.",
+0.45,
+1
+],
+[
+"bf_isabella",
+"That makes sense. Go ahead and reserve both, please.",
+0.45,
+1
+]
+],
+"c6845cf": [
+[
+"af_sarah",
+"IT support, this is Joanne.",
+0.2,
+1
+],
+[
+"am_fenrir",
+"Hi, Joanne. I've been locked out of my account. I came back from vacation this morning, and my password doesn't work anymore.",
+0.45,
+1
+],
+[
+"af_sarah",
+"That's because everyone had to change their password last Friday. We sent a notice two weeks ago.",
+0.45,
+1
+],
+[
+"am_fenrir",
+"I must have missed it. I need to submit my time sheet by noon. Is there any way to fix it quickly?",
+0.45,
+1
+],
+[
+"af_sarah",
+"I can reset it now. I'll send a code to your mobile phone. Just enter it on the log-in page, and you'll be asked to create a new password.",
+0.45,
+1
+],
+[
+"am_fenrir",
+"Got it. The code just came through. Thanks for your help.",
+0.45,
+1
+]
+],
+"cd2bfe9": [
+[
+"am_puck",
+"Ms. Park, this is Tomas from Brightline Glass. I'm afraid the window panels for your office tower won't ship this week as planned.",
+0.2,
+1
+],
+[
+"af_kore",
+"That's a concern. Our installers are scheduled to begin on Monday. What happened?",
+0.45,
+1
+],
+[
+"am_puck",
+"One of our furnaces broke down. It's running again now, but we lost three days of production.",
+0.45,
+1
+],
+[
+"af_kore",
+"Could you at least send what's finished? If the installers have enough for the lower floors, they can get started.",
+0.45,
+1
+],
+[
+"am_puck",
+"We have about half the order ready. I could put it on a truck tomorrow, and I won't charge you for the second delivery.",
+0.45,
+1
+],
+[
+"af_kore",
+"I'd appreciate that. Please send me the tracking information once it leaves.",
+0.45,
+1
+]
+],
+"c02e744": [
+[
+"af_bella",
+"Are you still here, Paul? It's almost eight.",
+0.2,
+1
+],
+[
+"bm_george",
+"I know. I'm trying to finish the slides for the board meeting. They want the figures broken down by region.",
+0.45,
+1
+],
+[
+"af_bella",
+"By region? I did something like that for the investor report last month. All the numbers should still be in the shared folder.",
+0.45,
+1
+],
+[
+"bm_george",
+"You're a lifesaver! That'll save me at least an hour.",
+0.45,
+1
+],
+[
+"af_bella",
+"Happy to help. Just double-check the figures for the southern region. They were updated after I finished.",
+0.45,
+1
+]
+],
+"c8c328c": [
+[
+"am_puck",
+"The movers will be here at nine on Saturday. Has everyone packed up their desks?",
+0.2,
+1
+],
+[
+"af_sarah",
+"Almost. The design team still has a lot of samples to sort through. They're asking for more boxes.",
+0.45,
+1
+],
+[
+"am_puck",
+"There's a stack by the loading dock. They can help themselves. What about the computers?",
+0.45,
+1
+],
+[
+"af_sarah",
+"The IT department wants us to leave them where they are. They'll disconnect everything Friday evening and label the cables.",
+0.45,
+1
+],
+[
+"am_puck",
+"Good. And remind everyone to take any personal items home. The moving company isn't responsible for those.",
+0.45,
+1
+]
+],
+"c1fa5eb": [
+[
+"af_kore",
+"Mr. Dale, here's the schedule for your plant visit tomorrow. We'll meet you at the front gate.",
+0.2,
+1
+],
+[
+"am_fenrir",
+"Thank you. I have a train at three thirty, so I may have to leave before the final session.",
+0.45,
+1
+],
+[
+"af_kore",
+"I see. In that case, we could switch the last two items. That way, you wouldn't miss the meeting with our engineers.",
+0.45,
+1
+],
+[
+"am_fenrir",
+"That'd be ideal. The engineers are the main reason I'm coming.",
+0.45,
+1
+],
+[
+"af_kore",
+"Then I'll let them know. By the way, please wear flat, closed shoes. We'll provide a helmet and safety glasses.",
+0.45,
+1
+]
+],
+"c9b4c9c": [
+[
+"af_bella",
+"Before we finish, Nadia from accounting would like to say something about travel expenses.",
+0.2,
+1
+],
+[
+"af_kore",
+"Thanks. Starting next month, we're replacing paper expense forms with a mobile app. You just take a photo of the receipt, and the app fills in the amount.",
+0.45,
+1
+],
+[
+"bm_lewis",
+"Will we still need to keep the original receipts?",
+0.45,
+1
+],
+[
+"af_kore",
+"Yes, for six months, in case of an audit.",
+0.45,
+1
+],
+[
+"bm_lewis",
+"And how long will it take to get the money back?",
+0.45,
+1
+],
+[
+"af_kore",
+"About five days, compared with three weeks now.",
+0.45,
+1
+],
+[
+"af_bella",
+"That's a welcome change. Nadia will be giving a short demonstration on Thursday at noon. Lunch will be provided.",
+0.45,
+1
+]
+],
+"c578e8f": [
+[
+"am_puck",
+"Good morning. I'm here to see Ms. Hsu in the EHS department. My name is Carl Brandt.",
+0.2,
+1
+],
+[
+"af_heart",
+"Welcome, Mr. Brandt. Ms. Hsu is expecting you, but she's just been called to the production floor. She should be back in about fifteen minutes.",
+0.45,
+1
+],
+[
+"am_puck",
+"No problem. I'm a little early anyway.",
+0.45,
+1
+],
+[
+"af_heart",
+"While you wait, could you watch this short safety video? All visitors have to see it before entering the plant. And I'll need you to sign in here.",
+0.45,
+1
+],
+[
+"am_puck",
+"Of course. Is it all right if I leave my suitcase with you?",
+0.45,
+1
+],
+[
+"af_heart",
+"Certainly. I'll keep it behind the desk.",
+0.45,
+1
+]
+],
+"t38dfe8": [
+[
+"bf_isabella",
+"Hello, this message is for Mr. Andrew Cole. This is Sandra from Lakeside Dental Clinic. I'm calling about your appointment with Dr. Meyer on Wednesday at two o'clock. Unfortunately, Dr. Meyer has to attend a conference that day, so we need to move your visit. She has openings on Thursday morning and Friday afternoon. Or, if you'd like to keep Wednesday, you could see Dr. Ruiz instead. Please call us back at five five five, zero one four two before five p.m. tomorrow to let us know what you prefer. We apologize for the inconvenience.",
+0.2,
+1
+]
+],
+"te7f2cb": [
+[
+"am_puck",
+"Attention, passengers on Flight four eighteen to Vancouver. Due to a mechanical check, departure has been delayed from ten fifteen to eleven forty. The gate has also been changed. Please proceed to Gate twenty-two instead of Gate fourteen. Passengers who have connecting flights in Vancouver should speak with a member of our staff at the service desk. As a courtesy, we are offering meal vouchers, which can be used at any restaurant in this terminal. Please have your boarding pass ready when you collect your voucher.",
+0.2,
+1
+]
+],
+"t65bb1f": [
+[
+"bm_george",
+"Good morning, everyone. Before we start, a few quick points. First, the scaffold on the north side was inspected at six thirty and has a green tag, so it's safe to use. The one on the west side still has a red tag. Do not climb it until the inspector signs off. Second, we're expecting temperatures above thirty-four degrees this afternoon. Drink water every twenty minutes, and use the shaded rest area next to the site office. Finally, a concrete truck will be backing in at ten. Stay behind the barriers, and follow the signals of the flagger. Any questions? All right, let's sign the attendance sheet and get to work.",
+0.2,
+1
+]
+],
+"ta318e0": [
+[
+"af_kore",
+"Welcome to the Harbor Railway Museum. My name is Beth, and I'll be your guide for the next hour. We'll begin in the main hall, where you'll see the first steam engine used in this city. After that, we'll walk through a dining car from the nineteen thirties. Please note that the car is narrow, so large bags must be left in the lockers by the entrance. You're welcome to take photographs, but please turn off your flash, because the light can damage the old paintings. At the end of the tour, don't miss our gift shop. Today only, all books are twenty percent off.",
+0.2,
+1
+]
+],
+"t855303": [
+[
+"am_fenrir",
+"Is your office too hot in summer and too cold in winter? Then it's time to call ClearAir Solutions. For over fifteen years, we've helped small businesses lower their energy bills with modern heating and cooling systems. Our technicians will visit your office, measure your space, and recommend the system that fits your budget. And this month, the consultation is absolutely free. Don't just take our word for it. Visit our website to read reviews from hundreds of satisfied customers. Call ClearAir Solutions today, and feel the difference tomorrow.",
+0.2,
+1
+]
+],
+"t4f6e25": [
+[
+"bf_isabella",
+"Thank you all for coming on such short notice. As you know, our lease on this building ends in June. After looking at several options, the board has decided to move our headquarters to the Riverside district. The new building is smaller, but it's right beside the subway station, and it has a much better ventilation system. Now, some of you have asked about parking. There will be fewer spaces, so the company will cover the full cost of a monthly transit pass for anyone who gives up a parking spot. Floor plans will be posted in the break room this afternoon. Please look them over and send your comments to Victor by Friday.",
+0.2,
+1
+]
+],
+"t6dd050": [
+[
+"am_puck",
+"This is Greg Sloan with your Radio Nine traffic update. Drivers heading downtown this morning should be prepared for delays. Crews are resurfacing the bridge on Route six, and only one lane is open in each direction. That's adding about half an hour to the trip. If you can, take Route twelve instead. It's longer, but traffic is moving well there. The good news is that the work on Route six is expected to finish by this weekend. We'll have another update in twenty minutes. Right now, stay tuned for the weather with Carla Diaz.",
+0.2,
+1
+]
+],
+"tf4dfae": [
+[
+"af_bella",
+"Good evening, and welcome to our annual staff dinner. It's my pleasure to present this year's Safety Leadership Award. This person joined our Kaohsiung plant only four years ago as a shift supervisor. Since then, she has introduced a near-miss reporting system that has been adopted at all six of our plants. Last year alone, workers submitted more than nine hundred reports, and injuries dropped by nearly a third. When I asked her about the secret of her success, she said, \"I just listen to the people doing the work.\" Please join me in congratulating Ms. Emily Tsai.",
+0.2,
+1
+]
+],
+"tea0eb8": [
+[
+"am_fenrir",
+"Thank you for calling Northgate Bank. Our offices are currently closed for the national holiday and will reopen on Tuesday at nine a.m. If you have lost your credit card, please press one to speak with an emergency representative. To check your account balance, press two. For information about loans, please leave your name and number after the tone, and a loan officer will return your call on the next business day. You can also manage your account at any time through our mobile app. Thank you for choosing Northgate Bank.",
+0.2,
+1
+]
+],
+"te251d4": [
+[
+"af_kore",
+"Good morning, and thank you for attending the Green Building Forum. Before I introduce our first speaker, I have two announcements. The workshop on solar roofing, which was scheduled for Room B, has been moved to the auditorium because so many of you signed up. Also, if you ordered a vegetarian lunch, please show the green ticket in your welcome packet to the catering staff. Now, our first speaker has designed more than thirty energy-efficient schools, and her latest book was published just last week. Please welcome architect Hana Suzuki.",
+0.2,
+1
+]
+],
+"t16c42b": [
+[
+"bm_fable",
+"Let's move on to the warehouse project. Installing the new racks was supposed to take three weeks, and we're now in week five. I spoke with the contractor yesterday, and he told me the floor wasn't level in two sections, so they had to grind it down first. Fine, these things happen. But we only found out because I called him. From now on, I want a written progress report every Friday, no exceptions. The good news is that the racks that are already up have passed the load test. If nothing else goes wrong, we should be able to move the stock in on the twentieth.",
+0.2,
+1
+]
+],
+"t6bda04": [
+[
+"bf_emma",
+"Attention, shoppers. Home and Garden World will be closing in thirty minutes. Please bring your final selections to the checkout counters at the front of the store. Remember, this weekend we're holding our annual spring plant sale, with up to forty percent off trees, flowers, and gardening tools. Doors open one hour early, at eight o'clock, for members of our rewards program. Not a member yet? You can sign up for free at the customer service desk tonight. Thank you for shopping with us.",
+0.2,
+1
+]
+],
+"t0e156c": [
+[
+"am_puck",
+"Good afternoon. This is the emergency response team. In ten minutes, at two o'clock, we will conduct a chemical spill drill in Building C. This is only an exercise. When you hear the alarm, stop work, shut down your equipment, and walk to assembly point four on the west side of the parking area. Do not use the elevators. Today's wind is blowing from the west, so please avoid the usual meeting point near the river, which is downwind. Supervisors, count your team members and report the number to me by radio. We'll hold a short review in the cafeteria once the drill is over.",
+0.2,
+1
+]
+],
+"v495230": [
+[
+"af_heart",
+"applicant.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Each applicant will be interviewed by two managers.",
+0.6,
+1
+]
+],
+"vb1c320": [
+[
+"bf_emma",
+"qualification.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"She has excellent qualifications for the job.",
+0.6,
+1
+]
+],
+"v59a479": [
+[
+"am_michael",
+"probation.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"New employees are on probation for three months.",
+0.6,
+1
+]
+],
+"vc558d0": [
+[
+"bf_emma",
+"promotion.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"He received a promotion after two years.",
+0.6,
+1
+]
+],
+"vb2a4a4": [
+[
+"af_heart",
+"resign.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"The plant manager resigned last week.",
+0.6,
+1
+]
+],
+"v3091dd": [
+[
+"am_michael",
+"recruit.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"The company plans to recruit ten engineers.",
+0.6,
+1
+]
+],
+"v882868": [
+[
+"am_michael",
+"salary.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"Your salary will be paid on the fifth.",
+0.6,
+1
+]
+],
+"v4a8607": [
+[
+"bf_emma",
+"benefits.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"The benefits include health insurance.",
+0.6,
+1
+]
+],
+"v9788f7": [
+[
+"af_heart",
+"supervisor.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Please report to your supervisor by noon.",
+0.6,
+1
+]
+],
+"va4e4a3": [
+[
+"am_michael",
+"personnel.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"Only authorized personnel may enter.",
+0.6,
+1
+]
+],
+"v7ff2bb": [
+[
+"bf_emma",
+"shift.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"The night shift starts at eleven.",
+0.6,
+1
+]
+],
+"va89ad6": [
+[
+"af_heart",
+"overtime.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"We worked overtime to finish the order.",
+0.6,
+1
+]
+],
+"v5b0130": [
+[
+"bf_emma",
+"retire.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"Mr. Lee will retire in June.",
+0.6,
+1
+]
+],
+"vb6c451": [
+[
+"am_michael",
+"résumé.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"Attach your résumé to the e-mail.",
+0.6,
+1
+]
+],
+"v177202": [
+[
+"af_heart",
+"colleague.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"I had lunch with a colleague.",
+0.6,
+1
+]
+],
+"vf31608": [
+[
+"bf_emma",
+"agenda.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"The agenda was sent out yesterday.",
+0.6,
+1
+]
+],
+"vac9be5": [
+[
+"af_heart",
+"minutes.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Who is taking the minutes today?",
+0.6,
+1
+]
+],
+"vdd933c": [
+[
+"am_michael",
+"postpone.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"The meeting was postponed until Friday.",
+0.6,
+1
+]
+],
+"v08612c": [
+[
+"af_heart",
+"attend.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"More than fifty people attended the seminar.",
+0.6,
+1
+]
+],
+"v1bc7bf": [
+[
+"am_michael",
+"handout.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"I made forty copies of the handout.",
+0.6,
+1
+]
+],
+"v4d7f2f": [
+[
+"af_heart",
+"proposal.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"The client accepted our proposal.",
+0.6,
+1
+]
+],
+"v39b58f": [
+[
+"af_heart",
+"summarize.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Let me summarize the main points.",
+0.6,
+1
+]
+],
+"vbb33a4": [
+[
+"af_heart",
+"deadline.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"The deadline is next Monday.",
+0.6,
+1
+]
+],
+"v8a592e": [
+[
+"am_michael",
+"participant.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"All participants will receive a certificate.",
+0.6,
+1
+]
+],
+"v4c3add": [
+[
+"af_heart",
+"consensus.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"We finally reached a consensus.",
+0.6,
+1
+]
+],
+"vc5a960": [
+[
+"af_heart",
+"objective.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Our main objective is to cut costs.",
+0.6,
+1
+]
+],
+"va8ebe4": [
+[
+"am_michael",
+"adjourn.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"The meeting was adjourned at five.",
+0.6,
+1
+]
+],
+"v01b939": [
+[
+"am_michael",
+"invoice.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"Please send the invoice to accounting.",
+0.6,
+1
+]
+],
+"vb34531": [
+[
+"bf_emma",
+"quote.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"We asked three suppliers for a quote.",
+0.6,
+1
+]
+],
+"vf045a6": [
+[
+"bf_emma",
+"supplier.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"The supplier raised its prices.",
+0.6,
+1
+]
+],
+"v7105d1": [
+[
+"af_bella",
+"shipment.",
+0.15,
+0.9
+],
+[
+"af_bella",
+"The shipment arrived a day early.",
+0.6,
+1
+]
+],
+"v610904": [
+[
+"bf_emma",
+"warehouse.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"The goods are stored in the warehouse.",
+0.6,
+1
+]
+],
+"v07e69f": [
+[
+"am_michael",
+"inventory.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"We check our inventory every month.",
+0.6,
+1
+]
+],
+"vf3841d": [
+[
+"am_michael",
+"bulk.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"We buy paper in bulk.",
+0.6,
+1
+]
+],
+"v143d39": [
+[
+"af_heart",
+"defective.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Defective items can be exchanged.",
+0.6,
+1
+]
+],
+"v3249ee": [
+[
+"af_heart",
+"refund.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"She asked for a full refund.",
+0.6,
+1
+]
+],
+"vc18183": [
+[
+"bf_emma",
+"purchase.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"We purchased two new forklifts.",
+0.6,
+1
+]
+],
+"v433dec": [
+[
+"bf_emma",
+"customs.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"The package was held at customs.",
+0.6,
+1
+]
+],
+"vfb978c": [
+[
+"am_michael",
+"warranty.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"The machine has a two-year warranty.",
+0.6,
+1
+]
+],
+"v483943": [
+[
+"bf_emma",
+"negotiate.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"They negotiated a lower price.",
+0.6,
+1
+]
+],
+"ve8ebcc": [
+[
+"am_michael",
+"out of stock.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"That model is out of stock.",
+0.6,
+1
+]
+],
+"v6a802b": [
+[
+"am_michael",
+"budget.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"The project is over budget.",
+0.6,
+1
+]
+],
+"ved5104": [
+[
+"af_heart",
+"expense.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Travel expenses will be reimbursed.",
+0.6,
+1
+]
+],
+"v0838aa": [
+[
+"af_heart",
+"revenue.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Revenue grew by eight percent.",
+0.6,
+1
+]
+],
+"v1cd79f": [
+[
+"am_michael",
+"profit.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"The company made a small profit.",
+0.6,
+1
+]
+],
+"v18747f": [
+[
+"am_michael",
+"audit.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"The annual audit begins in May.",
+0.6,
+1
+]
+],
+"vb97adc": [
+[
+"bf_emma",
+"contract.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"Both sides signed the contract.",
+0.6,
+1
+]
+],
+"v9b6744": [
+[
+"bf_emma",
+"deposit.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"A 20 percent deposit is required.",
+0.6,
+1
+]
+],
+"v908639": [
+[
+"bf_emma",
+"reimburse.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"The company will reimburse you for the taxi.",
+0.6,
+1
+]
+],
+"v25434a": [
+[
+"am_michael",
+"lease.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"Our lease ends in June.",
+0.6,
+1
+]
+],
+"vf97490": [
+[
+"am_michael",
+"loan.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"The bank approved the loan.",
+0.6,
+1
+]
+],
+"vea5bc6": [
+[
+"bf_emma",
+"estimate.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"The contractor gave us an estimate.",
+0.6,
+1
+]
+],
+"va2a552": [
+[
+"bf_emma",
+"balance.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"You can check your balance online.",
+0.6,
+1
+]
+],
+"vaa4174": [
+[
+"am_michael",
+"renew.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"Please renew your membership by Friday.",
+0.6,
+1
+]
+],
+"v951bd6": [
+[
+"am_fenrir",
+"tax.",
+0.15,
+0.9
+],
+[
+"am_fenrir",
+"The price does not include tax.",
+0.6,
+1
+]
+],
+"v8b31db": [
+[
+"am_michael",
+"stationery.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"Stationery is kept in the supply closet.",
+0.6,
+1
+]
+],
+"v5ce426": [
+[
+"am_michael",
+"photocopier.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"The photocopier is out of paper.",
+0.6,
+1
+]
+],
+"ve33bcd": [
+[
+"af_heart",
+"maintenance.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"The elevator is closed for maintenance.",
+0.6,
+1
+]
+],
+"va32c96": [
+[
+"am_michael",
+"install.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"They installed a new air conditioner.",
+0.6,
+1
+]
+],
+"vfa12f5": [
+[
+"am_michael",
+"facility.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"The facility is open 24 hours a day.",
+0.6,
+1
+]
+],
+"v2c6386": [
+[
+"am_michael",
+"furniture.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"The new furniture will arrive on Monday.",
+0.6,
+1
+]
+],
+"v4b3fef": [
+[
+"af_heart",
+"replace.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Please replace the battery.",
+0.6,
+1
+]
+],
+"vd6bcce": [
+[
+"bf_emma",
+"malfunction.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"A malfunction stopped the line.",
+0.6,
+1
+]
+],
+"v317ef6": [
+[
+"af_heart",
+"headquarters.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Our headquarters is in Chicago.",
+0.6,
+1
+]
+],
+"v29530b": [
+[
+"af_heart",
+"extension.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Dial extension 204 for help.",
+0.6,
+1
+]
+],
+"v33908a": [
+[
+"am_michael",
+"lobby.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"Please wait in the lobby.",
+0.6,
+1
+]
+],
+"v1075df": [
+[
+"af_heart",
+"renovation.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"The office is closed for renovation.",
+0.6,
+1
+]
+],
+"vabe6df": [
+[
+"af_heart",
+"itinerary.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"I will e-mail you the itinerary.",
+0.6,
+1
+]
+],
+"vefa80e": [
+[
+"am_michael",
+"reservation.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"I have a reservation for two nights.",
+0.6,
+1
+]
+],
+"v4758b7": [
+[
+"bf_emma",
+"departure.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"Departure is at seven fifteen.",
+0.6,
+1
+]
+],
+"v9feb70": [
+[
+"bf_emma",
+"boarding pass.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"Please show your boarding pass.",
+0.6,
+1
+]
+],
+"vd7bbba": [
+[
+"af_heart",
+"accommodation.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"The fee includes accommodation.",
+0.6,
+1
+]
+],
+"v9aa6cd": [
+[
+"am_michael",
+"luggage.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"You can leave your luggage here.",
+0.6,
+1
+]
+],
+"v27d693": [
+[
+"am_michael",
+"delay.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"There is a one-hour delay.",
+0.6,
+1
+]
+],
+"v522beb": [
+[
+"af_heart",
+"transfer.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Transfer to the red line at the next station.",
+0.6,
+1
+]
+],
+"v22d2e9": [
+[
+"am_fenrir",
+"fare.",
+0.15,
+0.9
+],
+[
+"am_fenrir",
+"The fare is two dollars.",
+0.6,
+1
+]
+],
+"v60c3fb": [
+[
+"am_michael",
+"destination.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"We reached our destination at noon.",
+0.6,
+1
+]
+],
+"vf9a491": [
+[
+"af_heart",
+"aisle.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"I would like an aisle seat.",
+0.6,
+1
+]
+],
+"ve600ad": [
+[
+"bf_emma",
+"shuttle.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"A free shuttle runs every 20 minutes.",
+0.6,
+1
+]
+],
+"ve76fa9": [
+[
+"am_michael",
+"advertisement.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"The advertisement will run for two weeks.",
+0.6,
+1
+]
+],
+"v791525": [
+[
+"af_heart",
+"survey.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Please complete a short survey.",
+0.6,
+1
+]
+],
+"v682db5": [
+[
+"af_heart",
+"launch.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"We will launch the product in May.",
+0.6,
+1
+]
+],
+"v97b929": [
+[
+"am_michael",
+"customer.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"The customer wants a refund.",
+0.6,
+1
+]
+],
+"v44da9e": [
+[
+"af_heart",
+"complaint.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"We received a complaint about noise.",
+0.6,
+1
+]
+],
+"v1e5757": [
+[
+"am_michael",
+"feedback.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"Thank you for your feedback.",
+0.6,
+1
+]
+],
+"v6fffee": [
+[
+"bf_emma",
+"brochure.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"Take a brochure at the front desk.",
+0.6,
+1
+]
+],
+"v8f54f5": [
+[
+"am_michael",
+"discount.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"Members get a 10 percent discount.",
+0.6,
+1
+]
+],
+"vb699de": [
+[
+"bf_emma",
+"competitor.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"Our competitor lowered its prices.",
+0.6,
+1
+]
+],
+"v5913f8": [
+[
+"af_heart",
+"loyalty.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"The card rewards customer loyalty.",
+0.6,
+1
+]
+],
+"v67884c": [
+[
+"am_michael",
+"inquiry.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"We answer every inquiry within a day.",
+0.6,
+1
+]
+],
+"v679e2f": [
+[
+"af_heart",
+"apologize.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"We apologize for the delay.",
+0.6,
+1
+]
+],
+"v736301": [
+[
+"am_michael",
+"approve.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"The manager approved the plan.",
+0.6,
+1
+]
+],
+"vf8c93c": [
+[
+"bf_emma",
+"submit.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"Submit the form by Friday.",
+0.6,
+1
+]
+],
+"v3f9e7f": [
+[
+"am_michael",
+"require.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"This job requires travel.",
+0.6,
+1
+]
+],
+"v448c70": [
+[
+"af_heart",
+"increase.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Output increased by ten percent.",
+0.6,
+1
+]
+],
+"vd7c352": [
+[
+"bf_emma",
+"reduce.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"We need to reduce waste.",
+0.6,
+1
+]
+],
+"v902259": [
+[
+"am_michael",
+"confirm.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"Please confirm your appointment.",
+0.6,
+1
+]
+],
+"vdbdf05": [
+[
+"bf_emma",
+"provide.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"Lunch will be provided.",
+0.6,
+1
+]
+],
+"vb3b3f5": [
+[
+"af_heart",
+"available.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"The room is available after three.",
+0.6,
+1
+]
+],
+"v9743f4": [
+[
+"bf_emma",
+"temporary.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"This is only a temporary office.",
+0.6,
+1
+]
+],
+"vec3ade": [
+[
+"am_michael",
+"annual.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"The annual report is ready.",
+0.6,
+1
+]
+],
+"vbafa91": [
+[
+"am_michael",
+"mandatory.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"The training is mandatory for all staff.",
+0.6,
+1
+]
+],
+"v079669": [
+[
+"bf_emma",
+"reliable.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"He is a reliable supplier.",
+0.6,
+1
+]
+],
+"va30ef0": [
+[
+"af_heart",
+"accurate.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"The figures must be accurate.",
+0.6,
+1
+]
+],
+"v4e15f7": [
+[
+"af_heart",
+"efficient.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"The new process is more efficient.",
+0.6,
+1
+]
+],
+"v4285de": [
+[
+"af_heart",
+"valid.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Your pass is valid for one year.",
+0.6,
+1
+]
+],
+"ve56b51": [
+[
+"af_heart",
+"hazard.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Report any hazard to your supervisor.",
+0.6,
+1
+]
+],
+"v94b2c6": [
+[
+"af_heart",
+"near miss.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"We had two near misses last month.",
+0.6,
+1
+]
+],
+"ved717a": [
+[
+"bf_emma",
+"injury.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"No injuries were reported.",
+0.6,
+1
+]
+],
+"vf5eded": [
+[
+"bf_emma",
+"root cause.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"The team is looking for the root cause.",
+0.6,
+1
+]
+],
+"v6e8681": [
+[
+"am_fenrir",
+"slip.",
+0.15,
+0.9
+],
+[
+"am_fenrir",
+"He slipped on the wet floor.",
+0.6,
+1
+]
+],
+"v5efcc0": [
+[
+"af_bella",
+"trip.",
+0.15,
+0.9
+],
+[
+"af_bella",
+"She tripped over a cable.",
+0.6,
+1
+]
+],
+"vb746d6": [
+[
+"af_heart",
+"fall from height.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Falls from height are a leading cause of death on site.",
+0.6,
+1
+]
+],
+"vee19e0": [
+[
+"am_michael",
+"electric shock.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"He received an electric shock.",
+0.6,
+1
+]
+],
+"v4d9f5d": [
+[
+"am_michael",
+"caught-in.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"Guards prevent caught-in accidents.",
+0.6,
+1
+]
+],
+"v90587f": [
+[
+"af_heart",
+"spill.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Clean up the oil spill at once.",
+0.6,
+1
+]
+],
+"v1d2ffb": [
+[
+"af_heart",
+"fatality.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"The site has had no fatalities.",
+0.6,
+1
+]
+],
+"v6204b5": [
+[
+"am_michael",
+"witness.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"Two witnesses gave statements.",
+0.6,
+1
+]
+],
+"v40787a": [
+[
+"am_michael",
+"hard hat.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"Wear your hard hat at all times.",
+0.6,
+1
+]
+],
+"v51f933": [
+[
+"am_michael",
+"harness.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"Inspect your harness before use.",
+0.6,
+1
+]
+],
+"v6b83bc": [
+[
+"bf_emma",
+"lanyard.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"Attach the lanyard to the anchor point.",
+0.6,
+1
+]
+],
+"vefa76b": [
+[
+"am_michael",
+"respirator.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"A respirator is required in this area.",
+0.6,
+1
+]
+],
+"vf5c81c": [
+[
+"bf_emma",
+"safety goggles.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"Put on safety goggles before grinding.",
+0.6,
+1
+]
+],
+"v50e65a": [
+[
+"am_fenrir",
+"earplugs.",
+0.15,
+0.9
+],
+[
+"am_fenrir",
+"Earplugs are available at the door.",
+0.6,
+1
+]
+],
+"v0cf635": [
+[
+"am_michael",
+"gloves.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"Wear cut-resistant gloves.",
+0.6,
+1
+]
+],
+"v7b2f58": [
+[
+"bf_emma",
+"steel-toe boots.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"Visitors must wear steel-toe boots.",
+0.6,
+1
+]
+],
+"vd08e5a": [
+[
+"af_heart",
+"high-visibility vest.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Flaggers wear a high-visibility vest.",
+0.6,
+1
+]
+],
+"vdb3ec6": [
+[
+"am_fenrir",
+"face shield.",
+0.15,
+0.9
+],
+[
+"am_fenrir",
+"Use a face shield when handling acid.",
+0.6,
+1
+]
+],
+"v646d7a": [
+[
+"bf_emma",
+"fit test.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"Everyone needs a fit test each year.",
+0.6,
+1
+]
+],
+"vc801b8": [
+[
+"af_heart",
+"scaffold.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"The scaffold was inspected this morning.",
+0.6,
+1
+]
+],
+"v94bf80": [
+[
+"af_heart",
+"ladder.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Keep three points of contact on a ladder.",
+0.6,
+1
+]
+],
+"v35cbac": [
+[
+"af_heart",
+"guardrail.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Install guardrails along the edge.",
+0.6,
+1
+]
+],
+"v8436cf": [
+[
+"af_heart",
+"opening.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Cover every floor opening.",
+0.6,
+1
+]
+],
+"v862c04": [
+[
+"af_heart",
+"anchor point.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"The anchor point must be strong enough.",
+0.6,
+1
+]
+],
+"v25f67a": [
+[
+"am_michael",
+"excavation.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"Keep vehicles away from the excavation.",
+0.6,
+1
+]
+],
+"v1e1185": [
+[
+"bf_emma",
+"trench.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"Do not enter an unsupported trench.",
+0.6,
+1
+]
+],
+"v7527a4": [
+[
+"am_michael",
+"crane.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"Never stand under a crane load.",
+0.6,
+1
+]
+],
+"vb1907d": [
+[
+"bf_emma",
+"rigging.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"Only trained workers may do rigging.",
+0.6,
+1
+]
+],
+"v663591": [
+[
+"af_heart",
+"formwork.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"The formwork will be removed on Friday.",
+0.6,
+1
+]
+],
+"v8c8647": [
+[
+"af_heart",
+"rebar.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Put caps on exposed rebar.",
+0.6,
+1
+]
+],
+"vbe0a5c": [
+[
+"af_heart",
+"subcontractor.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"All subcontractors must attend the meeting.",
+0.6,
+1
+]
+],
+"v8d6d2d": [
+[
+"af_heart",
+"barricade.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Stay behind the barricade.",
+0.6,
+1
+]
+],
+"vf2e60a": [
+[
+"bf_emma",
+"permit to work.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"You need a permit to work before you start.",
+0.6,
+1
+]
+],
+"v3fa874": [
+[
+"am_michael",
+"hot work.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"Hot work is not allowed here.",
+0.6,
+1
+]
+],
+"v14c707": [
+[
+"af_heart",
+"confined space.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Test the air before entering a confined space.",
+0.6,
+1
+]
+],
+"vc30b0f": [
+[
+"af_heart",
+"lockout/tagout.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Use lockout/tagout before maintenance.",
+0.6,
+1
+]
+],
+"v0f5b52": [
+[
+"bf_emma",
+"risk assessment.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"Review the risk assessment every year.",
+0.6,
+1
+]
+],
+"v30e931": [
+[
+"am_michael",
+"control measure.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"Which control measures are in place?",
+0.6,
+1
+]
+],
+"v54beef": [
+[
+"bf_emma",
+"ventilation.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"Good ventilation reduces exposure.",
+0.6,
+1
+]
+],
+"v895f84": [
+[
+"af_heart",
+"isolation.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Confirm isolation with a test.",
+0.6,
+1
+]
+],
+"vc67e73": [
+[
+"am_michael",
+"toolbox talk.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"We hold a toolbox talk every morning.",
+0.6,
+1
+]
+],
+"vfb1a30": [
+[
+"af_heart",
+"stop work authority.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Everyone here has stop work authority.",
+0.6,
+1
+]
+],
+"v5c3fcd": [
+[
+"af_heart",
+"standby person.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"The standby person must stay at the entrance.",
+0.6,
+1
+]
+],
+"v81495f": [
+[
+"af_heart",
+"flammable.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Keep flammable liquids away from heat.",
+0.6,
+1
+]
+],
+"v8fa757": [
+[
+"am_michael",
+"corrosive.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"This cleaner is corrosive.",
+0.6,
+1
+]
+],
+"ve6d9f8": [
+[
+"bf_emma",
+"toxic.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"The gas is toxic and has no smell.",
+0.6,
+1
+]
+],
+"v99c499": [
+[
+"am_michael",
+"label.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"Read the label before use.",
+0.6,
+1
+]
+],
+"v656141": [
+[
+"af_heart",
+"safety data sheet.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Keep the safety data sheet near the chemical.",
+0.6,
+1
+]
+],
+"v9d0b77": [
+[
+"bf_emma",
+"exposure.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"Limit your exposure to noise.",
+0.6,
+1
+]
+],
+"vf6b2ad": [
+[
+"am_michael",
+"solvent.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"Store the solvent in a metal cabinet.",
+0.6,
+1
+]
+],
+"vcf9ed2": [
+[
+"af_heart",
+"dust.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Wet cutting reduces dust.",
+0.6,
+1
+]
+],
+"v8ae6de": [
+[
+"bf_emma",
+"heat stress.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"Drink water to prevent heat stress.",
+0.6,
+1
+]
+],
+"v69e883": [
+[
+"bf_emma",
+"noise level.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"The noise level is above 85 decibels.",
+0.6,
+1
+]
+],
+"v81ba07": [
+[
+"am_michael",
+"eyewash station.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"Use the eyewash station for 15 minutes.",
+0.6,
+1
+]
+],
+"va79f63": [
+[
+"am_michael",
+"fatigue.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"Long shifts cause fatigue.",
+0.6,
+1
+]
+],
+"v7fc8d0": [
+[
+"af_heart",
+"evacuate.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Evacuate the building immediately.",
+0.6,
+1
+]
+],
+"vb6c305": [
+[
+"bf_emma",
+"assembly point.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"Go to the assembly point and wait.",
+0.6,
+1
+]
+],
+"vdd3587": [
+[
+"bf_emma",
+"fire extinguisher.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"The fire extinguisher is by the door.",
+0.6,
+1
+]
+],
+"va59f82": [
+[
+"af_heart",
+"emergency exit.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Do not block the emergency exit.",
+0.6,
+1
+]
+],
+"v14499b": [
+[
+"am_michael",
+"drill.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"We have a fire drill every six months.",
+0.6,
+1
+]
+],
+"vfd8be4": [
+[
+"am_michael",
+"first aid.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"She is trained in first aid.",
+0.6,
+1
+]
+],
+"v57d1ad": [
+[
+"af_heart",
+"ambulance.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Call an ambulance right away.",
+0.6,
+1
+]
+],
+"v0074ea": [
+[
+"af_heart",
+"alarm.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"The alarm went off at noon.",
+0.6,
+1
+]
+],
+"v17e640": [
+[
+"af_heart",
+"head count.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Take a head count at the assembly point.",
+0.6,
+1
+]
+],
+"v62c94d": [
+[
+"af_heart",
+"rescue.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"The rescue team arrived in five minutes.",
+0.6,
+1
+]
+],
+"v7a30a1": [
+[
+"am_michael",
+"inspection.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"The inspection takes about two hours.",
+0.6,
+1
+]
+],
+"v2b23c1": [
+[
+"am_michael",
+"compliance.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"The audit checks legal compliance.",
+0.6,
+1
+]
+],
+"vd21d65": [
+[
+"af_heart",
+"nonconformity.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"The auditor found one minor nonconformity.",
+0.6,
+1
+]
+],
+"vd95125": [
+[
+"af_heart",
+"corrective action.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Corrective action is due by June 30.",
+0.6,
+1
+]
+],
+"v48961e": [
+[
+"am_michael",
+"checklist.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"Use the checklist before each shift.",
+0.6,
+1
+]
+],
+"v377dd3": [
+[
+"af_heart",
+"procedure.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"Follow the written procedure.",
+0.6,
+1
+]
+],
+"v86a20a": [
+[
+"bf_emma",
+"record.",
+0.15,
+0.9
+],
+[
+"bf_emma",
+"Keep training records for three years.",
+0.6,
+1
+]
+],
+"v212811": [
+[
+"am_michael",
+"finding.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"All findings are listed in the report.",
+0.6,
+1
+]
+],
+"v410ada": [
+[
+"am_michael",
+"contractor.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"The contractor must follow our rules.",
+0.6,
+1
+]
+],
+"v277973": [
+[
+"am_michael",
+"performance.",
+0.15,
+0.9
+],
+[
+"am_michael",
+"Safety performance has improved.",
+0.6,
+1
+]
+],
+"vaa951b": [
+[
+"af_heart",
+"regulation.",
+0.15,
+0.9
+],
+[
+"af_heart",
+"The new regulation takes effect in July.",
+0.6,
+1
+]
+],
+"waf04fd": [
+[
+"am_michael",
+"Please stop work and come down. This scaffold hasn't been inspected yet.",
+0.2,
+1
+]
+],
+"w131173": [
+[
+"am_fenrir",
+"Good morning, everyone. Please gather around.",
+0.2,
+1
+]
+],
+"w4f87bf": [
+[
+"bm_george",
+"Could you tell me the three main hazards for today's job?",
+0.2,
+1
+]
+],
+"wf35877": [
+[
+"af_bella",
+"We will complete the corrective action by Friday.",
+0.2,
+1
+]
+],
+"wbf9fe0": [
+[
+"af_bella",
+"Please find the inspection report attached.",
+0.2,
+1
+]
+],
+"w097543": [
+[
+"af_bella",
+"I'd like to report a near miss that happened this morning.",
+0.2,
+1
+]
+],
+"w1382c8": [
+[
+"bm_george",
+"Before you enter the site, please watch this safety induction video.",
+0.2,
+1
+]
+],
+"wef2f73": [
+[
+"bm_lewis",
+"I'm sorry, could you say that again more slowly?",
+0.2,
+1
+]
+],
+"w9e3122": [
+[
+"af_heart",
+"The opening has been covered and marked.",
+0.2,
+1
+]
+],
+"wea13d2": [
+[
+"am_fenrir",
+"We review their risk assessments before any work starts.",
+0.2,
+1
+]
+],
+"w724374": [
+[
+"am_michael",
+"I'm not sure. Let me check with the person in charge and get back to you.",
+0.2,
+1
+]
+],
+"w0581b5": [
+[
+"af_bella",
+"Please confirm that the power is off and locked out.",
+0.2,
+1
+]
+],
+"w586bc5": [
+[
+"am_puck",
+"He fell from a platform two meters high.",
+0.2,
+1
+]
+],
+"w5b7b7c": [
+[
+"af_bella",
+"No one was injured.",
+0.2,
+1
+]
+],
+"wbcbb46": [
+[
+"bm_george",
+"The preliminary cause appears to be a slippery floor.",
+0.2,
+1
+]
+],
+"wc3eb41": [
+[
+"bm_fable",
+"Could you please reply by Wednesday?",
+0.2,
+1
+]
+],
+"w4c7ad0": [
+[
+"bf_emma",
+"I agree, and I'd like to add one point.",
+0.2,
+1
+]
+],
+"w15b2e7": [
+[
+"bm_george",
+"I see your point, but I have a concern about the schedule.",
+0.2,
+1
+]
+],
+"w227e9a": [
+[
+"bf_emma",
+"Watch out for signs of heat illness in yourself and your coworkers.",
+0.2,
+1
+]
+],
+"w1b106d": [
+[
+"bm_fable",
+"In an emergency, go to the assembly point in the parking lot.",
+0.2,
+1
+]
+],
+"w60bac8": [
+[
+"am_fenrir",
+"This permit has expired. Please apply for a new one.",
+0.2,
+1
+]
+],
+"wa704b9": [
+[
+"bm_fable",
+"Please test the atmosphere before anyone goes inside.",
+0.2,
+1
+]
+],
+"w9f9e13": [
+[
+"bf_isabella",
+"Our lost-time injury frequency rate went down last month.",
+0.2,
+1
+]
+],
+"w7601a4": [
+[
+"bm_george",
+"Please put on your safety goggles.",
+0.2,
+1
+]
+],
+"w0f3273": [
+[
+"af_bella",
+"Could you move the forklift? It's blocking the emergency exit.",
+0.2,
+1
+]
+],
+"wc796dc": [
+[
+"bf_emma",
+"Conducted monthly safety audits at two manufacturing sites",
+0.2,
+1
+]
+],
+"w6c999a": [
+[
+"af_heart",
+"I work well with people from different cultures.",
+0.2,
+1
+]
+],
+"w984136": [
+[
+"af_kore",
+"What does success look like in the first six months of this role?",
+0.2,
+1
+]
+],
+"we2790a": [
+[
+"bf_emma",
+"We're two days behind schedule.",
+0.2,
+1
+]
+],
+"w9dee30": [
+[
+"bm_george",
+"Do not use this machine until it has been repaired.",
+0.2,
+1
+]
+],
+"w3d75f7": [
+[
+"bf_emma",
+"Never stand under a suspended load.",
+0.2,
+1
+]
+],
+"w336625": [
+[
+"af_kore",
+"Could you send us the safety data sheet for this chemical?",
+0.2,
+1
+]
+],
+"wd1bb34": [
+[
+"am_fenrir",
+"At 10:20 a.m., a worker cut his left hand while changing a blade in Building C.",
+0.2,
+1
+]
+],
+"w1d8670": [
+[
+"bm_george",
+"This rule applies to all contractors.",
+0.2,
+1
+]
+],
+"we6fc15": [
+[
+"af_bella",
+"Let's move on to the next slide.",
+0.2,
+1
+]
+],
+"w23c156": [
+[
+"af_sarah",
+"Thank you for your cooperation.",
+0.2,
+1
+]
+],
+"weabacf": [
+[
+"bm_george",
+"Please let me know if you have any questions.",
+0.2,
+1
+]
+],
+"w9c896b": [
+[
+"am_puck",
+"The hard hats are on the shelf next to the door.",
+0.2,
+1
+]
+],
+"wf530fb": [
+[
+"af_sarah",
+"If in doubt, stop and ask.",
+0.2,
+1
+]
+],
+"w0d8f98": [
+[
+"af_sarah",
+"Would it be possible to move our meeting to next week?",
+0.2,
+1
+]
+]
+}

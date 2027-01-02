@@ -17,8 +17,8 @@
 <title>陪考小家教｜AI 應用規劃師（初級、中級）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="../tutor/site.css?v=26">
-<link rel="stylesheet" href="../tutor/off.css?v=26">
+<link rel="stylesheet" href="../tutor/site.css?v=27">
+<link rel="stylesheet" href="../tutor/off.css?v=27">
 <style>:root{--ink:#37215f;--hi:#7fe3ff;--hi2:#e9f9ff;--solid:#37215f;--onhi:#37215f}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--solid:#392262;--hi2:#1c3138}}:root[data-theme="dark"]{--solid:#392262;--hi2:#1c3138}</style>
 <script>(function(){try{var t=localStorage.getItem('aiap_theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 </head>
@@ -27,26 +27,26 @@
 <button id="thbtn" class="thbtn" onclick="themeCycle()" aria-label="切換深色模式">🌓</button><nav><button data-v="home" onclick="go('home')">練習</button><button data-v="mock" onclick="startMock()">模擬考</button><button data-v="drive" onclick="driveHome();dvGc('nav-drive','導覽列行車模式')">🚗 行車</button><button data-v="work" onclick="wkHome();dvGc('nav-work','導覽列認真工作')">💼 認真工作</button><button data-v="sleep" onclick="TT.sleep();dvGc('nav-sleep','導覽列睡前故事')">🌙 睡前</button><button data-v="tools" onclick="go('tools')">📏 速記</button><button data-v="rec" onclick="go('rec')">紀錄</button></nav></div><div class="stripe"></div></header>
 <main id="app"></main>
 <div class="tutor" id="tutor"><div class="tbub" id="tbub"></div><div class="tcol"><img id="timg" alt="安安老師" title="點我收合／展開"><div class="tsw" role="group" aria-label="選擇老師"><button data-g="f" onclick="setTeacher('f')">女老師</button><button data-g="m" onclick="setTeacher('m')">男老師</button></div></div></div>
-<script src="../plan.js?v=423e10"></script>
+<script src="../plan.js?v=928f3a"></script>
 <script src="../tts.js?v=08b020"></script>
 <script>window.PGT = window.PGT || function (k, d) { return d == null ? "" : d; };
 const SITE = {"key": "aiap", "name": "AI 應用規劃師（初級、中級）", "intro": "🤖 經濟部 iPAS 能力鑑定，初級兩科、中級三科一站練完。收錄 114、115 年<b>官方公告試題</b>，每題附自編解析，也能整份照原卷作答；自編單元照官方評鑑內容範圍（115.06 版）分，模擬考可以一科一科考，中級含 Python 程式閱讀題。", "units": [["aa", "⚖️", "AI 概念與治理"], ["ab", "🗃️", "資料處理與分析"], ["ac", "📈", "機器學習概念"], ["ad", "🔀", "鑑別式與生成式 AI"], ["ba", "🧩", "No Code／Low Code"], ["bb", "💬", "生成式 AI 工具與提示"], ["bc", "🧭", "導入評估、規劃與風險"], ["ca", "👁️", "NLP・視覺・多模態"], ["cb", "📋", "導入評估規劃"], ["cc", "🚀", "系統部署與維運"], ["da", "🎲", "機率統計基礎"], ["db", "🗄️", "大數據處理技術"], ["dc", "📊", "分析方法與工具"], ["dd", "🔐", "大數據與 AI 應用"], ["ea", "📐", "機器學習數學"], ["eb", "🧠", "機器學習與深度學習"], ["ec", "🎛️", "建模與調校"], ["ed", "🛡️", "機器學習治理"]], "calc": [["kp", "🎯", "分類指標計算", ["aiacc", "aiprec", "airec", "aif1", "aiiou"]], ["kq", "🧮", "資料與機率計算", ["aiz", "aimm", "aiiqr", "aibay", "ailift"]], ["kr", "🧠", "模型與算力計算", ["aigini", "aiconv", "aiparam", "aiiter", "aivram"]], ["ks", "💰", "導入成本計算", ["aitok", "airoi", "aipay"]]], "tools": ["aicm", "aillm", "airoi"], "mocks": [{"t": "初級科目一 人工智慧基礎概論", "ic": "🟢", "n": 50, "min": 75, "pass": 70, "w": {"ja": 7, "jc": 6, "je": 6, "jg": 6, "ji": 5, "aa": 6, "ab": 4, "ac": 6, "ad": 4}}, {"t": "初級科目二 生成式 AI 應用與規劃", "ic": "🟢", "n": 50, "min": 75, "pass": 70, "w": {"jb": 7, "jd": 6, "jf": 6, "jh": 6, "jj": 5, "ba": 4, "bb": 8, "bc": 8}}, {"t": "中級科目一 AI 技術應用與規劃", "ic": "🟣", "n": 50, "min": 90, "pass": 70, "w": {"oa": 11, "od": 10, "og": 9, "ca": 8, "cb": 5, "cc": 7}}, {"t": "中級科目二 大數據處理分析與應用", "ic": "🟣", "n": 50, "min": 90, "pass": 70, "w": {"ob": 11, "oe": 10, "oh": 9, "da": 5, "db": 5, "dc": 5, "dd": 3, "kq": 2}}, {"t": "中級科目三 機器學習技術與應用", "ic": "🟣", "n": 50, "min": 90, "pass": 70, "w": {"oc": 11, "of": 10, "oi": 9, "ea": 4, "eb": 6, "ec": 5, "ed": 2, "kp": 2, "kr": 1}}], "folds": {"aa": "🟢 初級科目一｜人工智慧基礎概論", "ab": "🟢 初級科目一｜人工智慧基礎概論", "ac": "🟢 初級科目一｜人工智慧基礎概論", "ad": "🟢 初級科目一｜人工智慧基礎概論", "ba": "🟢 初級科目二｜生成式 AI 應用與規劃", "bb": "🟢 初級科目二｜生成式 AI 應用與規劃", "bc": "🟢 初級科目二｜生成式 AI 應用與規劃", "ca": "🟣 中級科目一｜AI 技術應用與規劃（必考）", "cb": "🟣 中級科目一｜AI 技術應用與規劃（必考）", "cc": "🟣 中級科目一｜AI 技術應用與規劃（必考）", "da": "🟣 中級科目二｜大數據處理分析（選考）", "db": "🟣 中級科目二｜大數據處理分析（選考）", "dc": "🟣 中級科目二｜大數據處理分析（選考）", "dd": "🟣 中級科目二｜大數據處理分析（選考）", "ea": "🟣 中級科目三｜機器學習技術（選考）", "eb": "🟣 中級科目三｜機器學習技術（選考）", "ec": "🟣 中級科目三｜機器學習技術（選考）", "ed": "🟣 中級科目三｜機器學習技術（選考）"}, "paperNote": "照原卷題號與選項順序作答，每卷 50 題都完整收錄，會記錄花了多久。正式考試初級每科 75 分鐘、中級每科 90 分鐘，70 分及格（分科考）。", "common": 0, "mock": {"n": 50, "min": 75, "pass": 70, "w": {"ja": 3, "jb": 3, "jc": 3, "jd": 3, "je": 3, "jf": 3, "jg": 2, "jh": 2, "ji": 1, "jj": 1, "aa": 4, "ab": 3, "ac": 4, "ad": 2, "ba": 3, "bb": 5, "bc": 5}, "note": "上面兩種是初級兩科混著出，用來抓弱點；要照正式考法請選「照科目考」。題數與時間依 115 年度考試資訊，116 年度以 iPAS 簡章為準。"}, "links": [["iPAS AI 應用規劃師官網", "https://www.ipas.org.tw/certification/AIAP/exam-info", "簡章、考試日期、學習指引、公告試題"], ["評鑑內容範圍參考（115.06 版）", "https://www.ipas.org.tw/api/proxy/uploads/certification_attachment/8039a24c849c4fb4a6dd7f942576d4f8/AI%E6%87%89%E7%94%A8%E8%A6%8F%E5%8A%83%E5%B8%AB%E8%83%BD%E5%8A%9B%E9%91%91%E5%AE%9A_%E8%A9%95%E9%91%91%E5%85%A7%E5%AE%B9%E7%AF%84%E5%9C%8D%E5%8F%83%E8%80%83_11506_20260602161501.pdf", "五科的評鑑主題與關鍵字"], ["人工智慧基本法", "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=H0160093", "115.01.14 公布施行，全文 20 條"], ["個人資料保護法", "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=I0050021", "特種個資、當事人權利"], ["NIST AI 風險管理框架", "https://www.nist.gov/itl/ai-risk-management-framework", "治理、盤點、量測、管理（英文）"]], "foot": "題目分兩種：標示「官方原題」的是經濟部 iPAS 114、115 年公告試題，題目與答案照官方公告、解析為本站自編，附圖重新繪製；其他是作者自編練習題。本站與 iPAS、工研院沒有合作關係。單元依 iPAS 官方「評鑑內容範圍參考」編排，試題原檔與學習指引請到<a href=\"https://www.ipas.org.tw/certification/AIAP/exam-info\" target=\"_blank\" rel=\"noopener\">iPAS 官網</a>下載。AI 工具、法規與國際規範更新很快，考試日期、報名與及格標準以當年度簡章為準。"};</script>
 <script src="../tutor/teacher.js?v=a01a93"></script>
-<script src="../tutor/lib.js?v=26"></script>
-<script src="../tutor/pool/ai1.js?v=26"></script>
-<script src="../tutor/pool/ai2.js?v=26"></script>
-<script src="../tutor/pool/ai3.js?v=26"></script>
-<script src="../tutor/pool/ai4.js?v=26"></script>
-<script src="../tutor/pool/ai5.js?v=26"></script>
-<script src="../tutor/pool/calc.js?v=26"></script>
-<script src="bank.js?v=26"></script>
+<script src="../tutor/lib.js?v=27"></script>
+<script src="../tutor/pool/ai1.js?v=27"></script>
+<script src="../tutor/pool/ai2.js?v=27"></script>
+<script src="../tutor/pool/ai3.js?v=27"></script>
+<script src="../tutor/pool/ai4.js?v=27"></script>
+<script src="../tutor/pool/ai5.js?v=27"></script>
+<script src="../tutor/pool/calc.js?v=27"></script>
+<script src="bank.js?v=27"></script>
 <script src="../tutor/law.js?v=fcbbfe"></script>
-<script src="../tutor/off.js?v=26"></script>
-<script src="../tutor/site.js?v=27"></script>
-<script src="../tutor/stat.js?v=a82f9a"></script>
+<script src="../tutor/off.js?v=27"></script>
+<script src="../tutor/site.js?v=28"></script>
+<script src="../tutor/stat.js?v=883491"></script>
 <script src="../tutor/work.js?v=7062ad"></script>
 <script src="../tutor/social.js?v=8c48b0"></script>
-<script src="../tutor/core.js?v=88acb5"></script>
+<script src="../tutor/core.js?v=6a1de3"></script>
 <script>TT.init({
   P: SITE.key, name: SITE.name, note: '標示「官方原題」的是 iPAS 114、115 年公告試題與答案，解析為本站自編；其他為作者自編練習題。',
   bank: () => SITE.units.filter(([k]) => UNITS[k]).map(([k]) => [k, 'c_' + k, CB[k]]), src: (q) => (q.isCon ? q.stem : null),
@@ -80,9 +80,9 @@ const SITE = {"key": "aiap", "name": "AI 應用規劃師（初級、中級）", 
 (function(){try{var c=document.getElementById("pinganFbCard");if(!c)return;c.addEventListener("click",function(e){if(!e.target.closest("a"))return;try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:"fb-card"+location.pathname,title:"粉專卡片點擊",event:true})}catch(x){}})}catch(e){}})();
 </script>
 <script>/* 贊助點擊統計（與其他頁一致：sponsor + 路徑） */document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href*="portaly.cc"]');if(!a)return;try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:"sponsor"+location.pathname,title:"贊助點擊",event:true})}catch(x){}},true);</script>
-<script src="../fb.js?v=795f4e" defer></script>
+<script src="../fb.js?v=439204" defer></script>
 <script src="../track.js?v=b69b28" defer></script>
-<script src="../cmap.js?v=5662e7" defer></script>
+<script src="../cmap.js?v=b210f6" defer></script>
 <script src="../cxg.js?v=a58e4d" defer></script>
 <script src="../fml.js?v=74e3ac" defer></script>
 <script src="../pad.js?v=826561" defer></script>
