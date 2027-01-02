@@ -30,7 +30,7 @@ U = dict(bl=['bl', '📜', '營建法規'], pc=['pc', '📑', '採購與契約']
   st=['st', '🔩', '鋼構・瀝青・防水・泥作'], sc=['sc', '📅', '進度・成本・施工計畫'], sf=['sf', '🦺', '營造安全衛生'], gm=['gm', '👷', '工地管理與應變'], rn=['rn', '📜', '室內裝修法規'], mt=['mt', '🪵', '裝修材料與工法'],
   qs=['qs', '✅', '品質管理制度'], qt=['qt', '📊', '品管統計'], el=['el', '⚡', '電氣與弱電'], hv=['hv', '🚰', '給排水・空調・電梯'], com=['com', '📚', '共同科目（官方題庫）'],
   ff=['ff', '🔥', '火災學'], fl=['fl', '📜', '消防法規'], fw=['fw', '💧', '水系統'], fc=['fc', '🧪', '化學系統'], fa=['fa', '🔔', '警報系統'], fe=['fe', '🚪', '避難與搶救設備'], fm=['fm', '🧯', '防火管理實務'],
-  ig=['ig', '🧩', '管理系統共同架構'], ia=['ia', '🔎', '稽核實務'], ih=['ih', '🦺', 'ISO 45001 職安衛'], ie=['ie', '🌿', 'ISO 14001 環境'],
+  ig=['ig', '🧩', '管理系統共同架構'], ia=['ia', '🔎', '稽核實務'], l1=['l1', '①', '管理系統概念與原則'], l2=['l2', '②', '稽核概念與稽核員責任'], l3=['l3', '③', '規劃稽核'], l4=['l4', '④', '執行稽核'], l5=['l5', '⑤', '報告與結案'], ih=['ih', '🦺', 'ISO 45001 職安衛'], ie=['ie', '🌿', 'ISO 14001 環境'],
   ga=['ga', '📜', '職安法與 115 年新制'], gb=['gb', '🗂️', '職安衛管理制度'], gc=['gc', '🏗️', '設施規則與營造標準'], gd=['gd', '⚙️', '安全工程'], ge=['ge', '🧪', '職業衛生：暴露與控制'],
   gf=['gf', '🎯', '風險評估與管理'], gg=['gg', '🧍', '人因工程'], gh=['gh', '⚖️', '勞動法規'], gi=['gi', '📊', '應用統計'],
   qa=['qa', '📜', '公寓大廈管理條例'], qb=['qb', '📋', '管理服務人辦法與規約'], qc=['qc', '🏢', '建築物管理維護技術'],
@@ -138,16 +138,16 @@ SITES = [
   exam=ex('防火管理人<br>測驗', '測驗題數與及格標準以訓練機構公告為準；本站以 70 分當練習目標，單元比重是估計。', [('測驗', 70, dict(fm=50, fl=14, fe=13, fa=8, ff=12, k9=3))]),
   links=[NFA, ['消防法施行細則', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0120002', '消防防護計畫、訓練規定'], FSTD, LAW], foot=FT + '訓練與測驗規定請以<a href="https://www.nfa.gov.tw/" target="_blank" rel="noopener">內政部消防署</a>及訓練機構公告為準。'),
  dict(key='isoh', name='ISO 45001 稽核員', tag='ISO 45001 稽核員', short='45001', icon='📋', badge='職安衛管理系統', og=['ISO 45001 稽核員', '條款・風險評估・稽核技巧', '內部稽核員、主導稽核員課程陪你練'], c=AUDIT,
-  units=['ih', 'ia', 'ig', 'sf'], calc=[['ka', '📈', '績效與抽樣計算', ['fr', 'sr', 'site']]], tools=['frsr'],
+  units=['ih', 'ia', 'ig', 'sf', 'l1', 'l2', 'l3', 'l4', 'l5'], **{'folds': dict.fromkeys(['l1', 'l2', 'l3', 'l4', 'l5'], '🎓 主導稽核員考試五大範圍')}, extra=['la.html', '🎓', '主導稽核員考試攻略', '考試格式、時間分配、開卷規則、補考與題型技巧'],  calc=[['ka', '📈', '績效與抽樣計算', ['fr', 'sr', 'site']]], tools=['frsr'],
   mock=mk(40, 50, dict(ih=16, ia=13, ig=7, sf=2, ka=2), '各訓練機構的考試題型、及格標準不同；本站以 70 分當練習目標。', 70),
-  mocks=[dict(t='主導稽核員課後線上考（仿 CQI/IRCA 格式）', ic='🎓', n=40, min=105, **{'pass': 70}, w=dict(ih=6, ig=4, ia=30))],
-  exam=ex('ISO 45001<br>觀念', '各訓練機構的考試題型與及格標準不同；本站以 70 分當練習目標，單元比重是估計。CQI/IRCA 主導稽核員課程（SGS、BSI、BV 等開課）結訓後還有線上考試：課程結束 30 天內、遠端監考、約 40 題 105 分鐘，題型有單選、複選、填空、配對、排序與情境題，範圍是管理系統概念、稽核責任、規劃、執行、報告與結案；可查閱標準，但不能上網、答完不能回頭改。以上依 2026 年 12 月各訓練機構公開說明整理，實際以報名單位公告為準。', [('觀念測驗', 70, dict(ih=42, ia=33, ig=17, sf=4, ka=4)), ('主導稽核員線上考', 70, dict(ih=15, ig=10, ia=75))]),
+  mocks=[dict(t='主導稽核員課後線上考（仿 CQI/IRCA 格式）', ic='🎓', n=40, min=105, **{'pass': 70}, w=dict(l1=6, l2=6, l3=6, l4=14, l5=8))],
+  exam=ex('ISO 45001<br>觀念', '各訓練機構的考試題型與及格標準不同；本站以 70 分當練習目標，單元比重是估計。CQI/IRCA 主導稽核員線上考：40 題、1 小時 45 分，五大範圍 6／6／6／14／8 題，第 4、5 範圍有情境題；開卷（標準與講義）、不能上網、按下一題就不能回頭。「主導稽核員線上考」照這個題數出題，詳細規則看「主導稽核員考試攻略」。', [('觀念測驗', 70, dict(ih=42, ia=33, ig=17, sf=4, ka=4)), ('主導稽核員線上考', 70, dict(l1=15, l2=15, l3=15, l4=35, l5=20))]),
   links=[['ISO 官方網站', 'https://www.iso.org/', '標準現況與出版資訊'], ['職業安全衛生署', 'https://www.osha.gov.tw/', 'TOSHMS 與職安法規'], LAW], foot=FT + '內容以作者自己的話整理，標準原文請向 ISO 或經濟部標準檢驗局購買。ISO 45001 新版預計 2027 年發布，發布後會更新題目。'),
  dict(key='isoe', name='ISO 14001 稽核員', tag='ISO 14001 稽核員', short='14001', icon='🌿', badge='環境管理系統', og=['ISO 14001 稽核員', '2026 新版重點・環境考量面・稽核技巧', '內部稽核員、主導稽核員課程陪你練'], c=AUDIT,
-  units=['ie', 'ia', 'ig'], calc=[['kb', '📈', '環境績效與抽樣計算', ['rate', 'cod', 'site']]], tools=['load'],
+  units=['ie', 'ia', 'ig', 'l1', 'l2', 'l3', 'l4', 'l5'], **{'folds': dict.fromkeys(['l1', 'l2', 'l3', 'l4', 'l5'], '🎓 主導稽核員考試五大範圍')}, extra=['la.html', '🎓', '主導稽核員考試攻略', '考試格式、時間分配、開卷規則、補考與題型技巧'],  calc=[['kb', '📈', '環境績效與抽樣計算', ['rate', 'cod', 'site']]], tools=['load'],
   mock=mk(40, 50, dict(ie=17, ia=14, ig=7, kb=2), '各訓練機構的考試題型、及格標準不同；本站以 70 分當練習目標。', 70),
-  mocks=[dict(t='主導稽核員課後線上考（仿 CQI/IRCA 格式）', ic='🎓', n=40, min=105, **{'pass': 70}, w=dict(ie=6, ig=4, ia=30))],
-  exam=ex('ISO 14001<br>觀念', '各訓練機構的考試題型與及格標準不同；本站以 70 分當練習目標，單元比重是估計。CQI/IRCA 主導稽核員課程（SGS、BSI、BV 等開課）結訓後還有線上考試：課程結束 30 天內、遠端監考、約 40 題 105 分鐘，題型有單選、複選、填空、配對、排序與情境題，範圍是管理系統概念、稽核責任、規劃、執行、報告與結案；可查閱標準，但不能上網、答完不能回頭改。以上依 2026 年 12 月各訓練機構公開說明整理，實際以報名單位公告為準。', [('觀念測驗', 70, dict(ie=45, ia=33, ig=18, kb=4)), ('主導稽核員線上考', 70, dict(ie=15, ig=10, ia=75))]),
+  mocks=[dict(t='主導稽核員課後線上考（仿 CQI/IRCA 格式）', ic='🎓', n=40, min=105, **{'pass': 70}, w=dict(l1=6, l2=6, l3=6, l4=14, l5=8))],
+  exam=ex('ISO 14001<br>觀念', '各訓練機構的考試題型與及格標準不同；本站以 70 分當練習目標，單元比重是估計。CQI/IRCA 主導稽核員線上考：40 題、1 小時 45 分，五大範圍 6／6／6／14／8 題，第 4、5 範圍有情境題；開卷（標準與講義）、不能上網、按下一題就不能回頭。「主導稽核員線上考」照這個題數出題，詳細規則看「主導稽核員考試攻略」。', [('觀念測驗', 70, dict(ie=45, ia=33, ig=18, kb=4)), ('主導稽核員線上考', 70, dict(l1=15, l2=15, l3=15, l4=35, l5=20))]),
   links=[['ISO：14001:2026 改了什麼', 'https://www.iso.org/climate-change/iso-14001-2026', '官方說明（英文）'], ['環境部', 'https://www.moenv.gov.tw/', '環保法規與許可'], LAW], foot=FT + '內容以作者自己的話整理，標準原文請向 ISO 或經濟部標準檢驗局購買。ISO 14001:2026 於 2026 年 4 月 15 日發布，轉版期限以驗證機構公告為準。'),
  dict(key='gov', name='公職・國營職安類考試', intro='🏛️ 收錄考選部 113～115 年高普考、地方特考、升官等職安類科<b>官方申論題 {EN} 題</b>（附參考答案與評分要點），法學知識與英文官方題 {LN} 題，另借用技能檢定職安乙級、環測乙級官方題庫 {BN} 題打底。', tag='公職・國營 職安類', short='公職國營', icon='🏛️', badge='高普考・地特・國營聯招', og=['公職・國營職安類', '高普考・地方特考・經濟部聯招・港務・臺鐵', '113～115 年官方申論題＋評分要點'], c=GOV, osh=1, wem=1, extra=['exam.html', '🧭', '我能考哪一種？', '高普考、地方特考、經濟部聯招、港務、臺鐵、中華電信：勾學歷和證照，看資格、科目、名額與時程'],
   units=['ga', 'gb', 'gc', 'gd', 'ge', 'gf', 'gg', 'gh', 'gi'], calc=[['kg', '⚙️', '安全工程與可靠度計算', ['lel', 'par', 'ser', 'expr', 'ftag', 'etp', 'leak', 'air']], ['kh', '🧮', '職業衛生與人因計算', ['nsum', 'nmach', 'ndose', 'wbgt', 'ppmc', 'twac', 'addx', 'svp', 'dilv', 'hoodq', 'rwl']], ['ki', '📈', '統計與績效計算', ['sd', 'cv', 'ci95', 'x95', 'orx', 'rrx', 'ppv', 'fr', 'sr', 'ati']]], tools=['twa', 'wbgt', 'ppm', 'rwl', 'frsr'],
@@ -319,7 +319,7 @@ def bank(key):
         out.append(dict(src=src, units=[[k, *v] for k, v in us.items()], q=q, fold=fold[0] if fold else ''))
     return '/* 由 tools/tutor/build.py 產生，原稿在 tools/tutor/raw/ */\nwindow.SITE_BANK = [\n' + ',\n'.join('{"src":%s,%s"units":%s,"q":[\n%s\n]}' % (json.dumps(b['src'], ensure_ascii=False), '"fold":%s,' % json.dumps(b['fold'], ensure_ascii=False) if b['fold'] else '', json.dumps(b['units'], ensure_ascii=False), ',\n'.join(json.dumps(x, ensure_ascii=False, separators=(',', ':')) for x in b['q'])) for b in out) + '];\n'
 
-POOLS = dict(build='bl pc tr dw gt rc st sc sf gm rn mt'.split(), qc='qs qt el hv'.split(), fire='ff fl fw fc fa fe fm'.split(), iso='ig ia ih ie'.split(), gov='ga gb gc gd ge gf gg gh gi'.split(), gov2='ga gb gc gd ge gf gg gh gi'.split(), iso2='ig ia ih ie'.split(), phch='xu xg xp xc'.split(), pmg='qa qb qc qd qe qf'.split(), boss='ma mb mc md me mf'.split(), sup='ua ub uc ud ue'.split(), ai1='aa ab ac ad ba bb bc'.split(), ai2='ca cb cc da db dc dd'.split(), ai3='ea eb ec ed'.split(), ai4='aa ab ac ad ba bb bc'.split(), ai5='ca cb cc da db dc dd ea eb ec ed'.split())
+POOLS = dict(build='bl pc tr dw gt rc st sc sf gm rn mt'.split(), qc='qs qt el hv'.split(), fire='ff fl fw fc fa fe fm'.split(), iso='ig ia ih ie'.split(), la='l1 l2 l3 l4 l5'.split(), gov='ga gb gc gd ge gf gg gh gi'.split(), gov2='ga gb gc gd ge gf gg gh gi'.split(), iso2='ig ia ih ie'.split(), phch='xu xg xp xc'.split(), pmg='qa qb qc qd qe qf'.split(), boss='ma mb mc md me mf'.split(), sup='ua ub uc ud ue'.split(), ai1='aa ab ac ad ba bb bc'.split(), ai2='ca cb cc da db dc dd'.split(), ai3='ea eb ec ed'.split(), ai4='aa ab ac ad ba bb bc'.split(), ai5='ca cb cc da db dc dd ea eb ec ed'.split())
 WORK = {BUILD['ink']: W_BUILD, QC['ink']: W_QC, FIRE['ink']: W_FIRE, AUDIT['ink']: W_AUDIT, GOV['ink']: W_AUDIT, SCI['ink']: W_QC, PMG['ink']: W_AUDIT, BOSS['ink']: W_BUILD, SUP['ink']: W_BUILD, AI['ink']: W_AI}
 NOTE = {1: '標示「官方原題」的是技能檢定中心公告的學科題庫；其他為作者自編練習題。', 0: '作者自編練習題，不是官方題庫。',
   'fse': '標示「官方原題」的是考選部 114、115 年試題與更正後答案；其他為作者自編練習題。', 'fsp': '標示「官方原題」的是考選部 114、115 年試題與更正後答案；其他為作者自編練習題。',

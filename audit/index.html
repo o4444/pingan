@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="第一次當稽核員不慌：稽核前準備、起始會議、現場要看哪裡問什麼、追線索、判定、寫不符合、結束會議，一步一步帶你跑完，還能產生稽核報告與不符合報告。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="今日當稽核員｜平安收工">
+<meta property="og:description" content="ISO 45001／14001 稽核實戰流程：看哪裡、問什麼、查哪些紀錄、怎麼寫不符合，一鍵產生稽核報告。">
+<meta property="og:url" content="https://o4444.github.io/pingan/audit/">
+<meta property="og:image" content="https://o4444.github.io/pingan/isoh/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../isoh/icon-192.png">
+<title>今日當稽核員｜平安收工</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{--ink:#14453a;--hi:#6fd3ae;--hi2:#e6f7f1;--bg:#f6f4ee;--line:#d8d2c4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#2a2a2a;font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.75;font-size:17px}
+header{background:var(--ink);color:#fff;padding:20px 16px 22px}
+header .in{max-width:860px;margin:0 auto}
+header a.back{color:var(--hi);text-decoration:none;font-size:15px;font-weight:700}
+h1{margin:10px 0 6px;font-size:25px;line-height:1.35}
+header p{margin:0;color:#cfe5dd;font-size:15px}
+main{max-width:860px;margin:0 auto;padding:18px 16px 80px}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 16px}
+h2{font-size:20px;margin:2px 0 12px;color:var(--ink);border-left:5px solid var(--hi);padding-left:10px}
+h3{font-size:17px;margin:18px 0 6px;color:var(--ink)}
+p{margin:8px 0}
+ul,ol{margin:8px 0;padding-left:22px}
+li{margin:5px 0}
+.lead{background:var(--hi2);border:1px solid var(--hi);border-radius:12px;padding:14px 16px;font-weight:500}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:15.5px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--hi2);color:var(--ink);white-space:nowrap}
+.step{display:flex;gap:12px;align-items:flex-start;margin:12px 0}
+.num{flex:0 0 32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900}
+.warn{background:#fff6e6;border:1px solid #e8c37a;border-radius:12px;padding:12px 14px;margin:12px 0}
+.warn b{color:#8a5a00}
+.cta{display:inline-block;background:var(--ink);color:#fff;text-decoration:none;font-weight:700;padding:11px 18px;border-radius:10px;margin:6px 8px 6px 0}
+.cta.alt{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+.src{font-size:14px;color:#6b6b6b;margin-top:14px}
+.src a{color:var(--ink)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 60px;font-size:14px;color:#6b6b6b}
+@media(max-width:520px){body{font-size:16px}h1{font-size:21px}table{font-size:14.5px}th,td{padding:6px 7px}}
+.mute{color:#6b6b6b;font-size:14.5px}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:8px 0}
+.chip{text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;cursor:pointer;font:inherit}
+.chip b{display:block;color:var(--ink)}.chip small{color:#666;font-size:13.5px;line-height:1.5}
+.chip.on{border-color:var(--ink);background:var(--hi2)}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5}
+.steps button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 12px;font:inherit;font-size:14.5px;cursor:pointer}
+.steps button span{display:inline-block;width:20px;height:20px;border-radius:50%;background:var(--line);color:#333;font-size:12px;line-height:20px;text-align:center;margin-right:4px}
+.steps button.on{background:var(--ink);color:#fff;border-color:var(--ink)}.steps button.on span{background:var(--hi);color:var(--ink)}
+.ck{display:flex;gap:8px;align-items:flex-start;padding:6px 4px;border-bottom:1px dashed #eee;cursor:pointer}
+.ck input{margin-top:6px;width:18px;height:18px;flex:0 0 auto}
+.say{background:#eef6ff;border:1px solid #a9c8ec;border-radius:12px;padding:12px 14px;margin:12px 0}
+.spot{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0;background:#fcfbf8}
+.spot summary{font-weight:700;cursor:pointer;color:var(--ink);font-size:17px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:8px}
+.g3 ul{padding-left:18px;font-size:15.5px}
+textarea,input[type=text],input:not([type]),select{width:100%;font:inherit;font-size:15.5px;border:1px solid var(--line);border-radius:8px;padding:7px 9px;margin:4px 0 8px;background:#fff}
+label{display:block;font-weight:500;font-size:15px}
+.cta{border:0;cursor:pointer;font:inherit}.cta.sm{padding:6px 12px;font-size:14.5px}
+.navb{display:flex;justify-content:space-between;flex-wrap:wrap;margin-top:14px}
+.jq{border-left:4px solid var(--hi);padding:6px 12px;margin:10px 0}
+.trail li{margin:8px 0}
+.rf{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 14px}
+.tbl{overflow-x:auto}.tbl td textarea{min-width:140px}
+.rep{white-space:pre-wrap;background:#f4f4f4;border-radius:10px;padding:12px;font-size:14px}
+.rp{border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:12px;background:#fff}
+.rp h1{font-size:22px}.rp h2{border:0;padding:0;font-size:17px}
+.x{border:0;background:none;color:#b33;cursor:pointer;font-size:13px}
+@media(max-width:600px){.steps{position:static}}
+@media print{.noprint,.steps,#setup,header a.back,.cta,button{display:none!important}body{background:#fff}section{border:0;padding:0}details{display:block}details>*{display:block}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<a class="back" href="../">← 平安收工</a>
+<h1>🕵️ 今日當稽核員</h1>
+<p>第一次上場不慌：先做什麼、帶什麼、去哪裡看、問誰、問什麼、查哪些紀錄、怎麼判定、怎麼寫不符合，一步一步帶你跑完一場稽核。</p>
+</div></header>
+<main>
+<section id="setup">
+<h2>先選今天的稽核</h2>
+<div class="pick" id="pkScene"></div>
+<div class="pick" id="pkType"></div>
+<p class="mute">勾選和筆記只存在這台裝置的瀏覽器，不會上傳。</p>
+</section>
+<nav class="steps" id="stepNav"></nav>
+<div id="stage"></div>
+<section>
+<h2>📋 條款檢核表</h2>
+<p class="mute">照條款排好的稽核問題：每一條都有「問誰、問什麼、要看什麼證據」。可以勾選、寫筆記，最後一起列印。</p>
+<div id="clauses"></div>
+</section>
+<section class="noprint">
+<h2>🖨️ 稽核紀錄</h2>
+<p>把今天勾過的項目、記下的發現和不符合整理成一份紀錄，可以複製或列印帶走。</p>
+<p><button class="cta" onclick="AU.report()">產生今日稽核紀錄</button><button class="cta alt" onclick="window.print()">列印本頁</button><button class="cta alt" onclick="AU.reset()">清除今天的紀錄</button></p>
+<pre id="rep" class="rep" hidden></pre>
+</section>
+<section class="noprint">
+<h2>下一步</h2>
+<p><a class="cta" href="../isoh/">📋 ISO 45001 稽核員小家教</a><a class="cta alt" href="../isoe/">🌿 ISO 14001 稽核員小家教</a><a class="cta alt" href="../isoh/la.html">🎓 主導稽核員考試攻略</a></p>
+<p class="mute">覺得好用？<a href="https://portaly.cc/o4444/support" target="_blank" rel="noopener noreferrer sponsored">☕ 贊助作者</a>，讓工具繼續更新。</p>
+</section>
+<p class="src">內容依 ISO 19011（2026 第 4 版）的稽核流程與原則、ISO 45001:2018、ISO 14001:2026 的條款架構、職業安全衛生法規與作者的稽核實務，以自己的話整理，不是標準原文。條款編號與要求以你手上的標準版本為準。</p>
+</main>
+<footer>本工具是作者整理的學習與實務輔助，不是官方稽核程序，也不能取代所屬機構的稽核規定。</footer>
+<script>
+const AU = (() => {
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const REPCSS = 'body{font-family:"Microsoft JhengHei","PingFang TC",sans-serif;font-size:12pt;color:#000}table{width:100%;border-collapse:collapse;margin:6px 0}th,td{border:1px solid #444;padding:5px 7px;text-align:left;vertical-align:top}th{background:#eee;width:24%}h1{font-size:18pt}h2{font-size:13pt;margin:14px 0 4px}.pb{page-break-before:always}.mute{color:#666;font-size:10pt}';
+let S = { scene: 'site', type: 'in', step: 0, chk: {}, note: {}, finds: [] };
+try { Object.assign(S, JSON.parse(localStorage.getItem('audit_day') || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem('audit_day', JSON.stringify(S)); } catch (e) {} };
+
+const SCENES = {
+  site: { t: '🏗️ 營造工地', std: '45001', d: 'ISO 45001 職安衛管理系統，工地現場稽核' },
+  fab: { t: '🏭 製造工廠', std: '45001', d: 'ISO 45001 職安衛管理系統，廠區稽核' },
+  env: { t: '🌿 工廠環境', std: '14001', d: 'ISO 14001 環境管理系統，廠區稽核' },
+};
+const TYPES = {
+  in: { t: '第一方・內部稽核', d: '自己公司的稽核。重點是找出系統弱點、幫管理階層看清楚；稽核員不能查自己負責的工作。' },
+  sup: { t: '第二方・承攬商／供應商', d: '業主去查承攬商或供應商。依合約與業主要求稽核，結果會影響評鑑、續約與改善要求。' },
+  cb: { t: '第三方・驗證稽核', d: '驗證機構為了發證或追查。要遵守公正性：不能提供顧問建議，過去兩年當過該公司顧問要迴避。' },
+};
+
+// 七個步驟：每步有「做什麼」的勾選清單、提醒與台詞
+const STEPS = [
+  { ic: '🗂️', t: '稽核前準備', lead: '稽核是從坐到辦公桌前就開始了。準備做得好，現場才知道要看哪裡。',
+    todo: ['確認稽核目標（要判斷什麼）、範圍（哪些場所、流程、期間）、準則（標準、法規、程序、合約）',
+      '看上一次稽核報告，列出還沒結案的不符合，今天要回頭追',
+      '文件審查：政策、範圍、危害鑑別／環境考量面、法規鑑別、目標、重要程序',
+      '找出今天的高風險：正在進行的危險作業、最近的事故或虛驚、主管機關的檢查結果',
+      '擬稽核計畫：時間、地點、要訪談的人、分工，先寄給受稽方確認',
+      '依風險準備檢查表（下方條款檢核表可以直接用），每區想好 3～5 個開放式問題',
+      '確認自己沒有利益衝突（沒有查自己負責的工作、近兩年沒當過顧問）',
+      '帶齊：標準、計畫、檢查表、筆記本、個人防護具（安全帽、安全鞋、反光背心、護目鏡）'],
+    tip: '新手最常犯的錯：把檢查表當考卷逐題念。檢查表只是提醒，現場要依回答追問。' },
+  { ic: '🤝', t: '起始會議', lead: '5～15 分鐘就好，重點是讓受稽方知道今天怎麼進行、安全規定是什麼。',
+    todo: ['介紹稽核團隊與角色（主導稽核員、稽核員、技術專家、觀察員）',
+      '確認稽核目標、範圍、準則與時程，有變動當場講清楚',
+      '說明方法：抽樣、訪談、觀察、查紀錄；抽樣有不確定性',
+      '確認嚮導、聯絡窗口、可以拍照的範圍與保密要求',
+      '聽受稽方的安全規定與緊急應變（集合點、逃生路線、要戴什麼）',
+      '說明發現怎麼分級、結束會議時間、報告什麼時候給、歧見怎麼處理',
+      '問：「最近有沒有變更、事故或新作業，是我們應該知道的？」'],
+    say: '「今天我們是來看系統運作得好不好，不是考個人。我們會抽樣，沒抽到不代表沒問題，抽到也不一定代表全部都有問題。有任何安全規定請隨時提醒我們。」' },
+  { ic: '🚶', t: '現場稽核：看哪裡、問什麼', lead: '先走現場、再回辦公室對紀錄。點下面每一個區域，看要觀察什麼、問誰、查什麼。看到的事實立刻記下來（時間、地點、看到什麼）。',
+    todo: ['先走一圈現場，看實際作業，不要先坐在會議室看文件',
+      '問第一線作業人員，不只問主管；主管替人回答時，禮貌請本人說明',
+      '用開放式問題：「請說明…」「最近一次是怎麼做的？」「如果…你會怎麼處理？」',
+      '每個回答都追到證據：人說的 → 紀錄 → 現場觀察，三方對得起來才算數',
+      '看到立即危險，先請陪同主管處理，再繼續稽核',
+      '每個發現記下：時間、地點、看到什麼、誰說的（寫職稱）、對應哪一條'] },
+  { ic: '🧵', t: '追線索：從現場追到系統', lead: '好的稽核是「一條線追到底」。從現場看到的一件事往前後追，看系統有沒有真的在運作。',
+    todo: ['從一張作業許可往回追：危害鑑別有沒有這項作業？措施是怎麼決定的？', '往人追：作業人員、監督者的資格與訓練紀錄', '往設備追：使用的設備有沒有檢查、檢點紀錄', '往後追：作業中有沒有巡檢？完工有沒有檢查與關閉許可？', '往上追：這類問題有沒有在目標、績效監督、內稽、管理審查出現過？', '抽到一筆有問題 → 再多抽幾筆（水平展開），判斷是單一事件還是系統性問題'],
+    trail: { site: ['現場：施工架上有人在 4 公尺高處作業', '作業許可：高處作業許可有沒有開、條件寫什麼', '危害鑑別：風險評估表有沒有這項作業、墜落措施是什麼', '人員：作業人員有沒有接受相關訓練、是否經過入場危害告知', '設備：施工架有沒有每日檢點、完工後組配檢查', '監督：工地主管的巡檢紀錄有沒有看到這區', '系統：墜落事件的統計、目標、內稽與管理審查有沒有討論'],
+      fab: ['現場：有人在沖床旁排除卡料', '程序：上鎖掛牌（LOTO）程序怎麼規定', '危害鑑別：機械夾捲風險評估有沒有包含排除卡料', '人員：作業人員的 LOTO 訓練與授權名單', '設備：安全裝置（光柵、雙手操作）定期檢查紀錄', '監督：主管巡檢與不安全行為的處理紀錄', '系統：夾捲虛驚事件有沒有調查、矯正措施有沒有做'],
+      env: ['現場：廢液桶放在沒有防溢設施的角落', '程序：有害事業廢棄物貯存規定', '考量面：這類廢液是否列為顯著環境考量面', '法規：廢棄物清理法相關貯存規定是否有鑑別', '人員：倉管人員的訓練與緊急應變演練', '紀錄：清運聯單、貯存量與申報是否一致', '系統：洩漏虛驚有沒有通報、是否列入目標或改善方案'] } },
+  { ic: '⚖️', t: '判定：符合、不符合、改善機會', lead: '判定只看兩件事：有沒有「要求」，有沒有「客觀證據」。用下面的判定小幫手一題一題答。',
+    todo: ['每個發現都能說出對應的要求（標準條款、法規、程序、合約）', '證據可查證：紀錄編號、觀察時間地點、受訪者職稱', '分清單一疏失和系統性問題', '沒證據的擔心不能寫成不符合，可以繼續追查或提改善機會', '每天收尾和團隊對一次發現，由主導稽核員確認'] },
+  { ic: '✍️', t: '寫不符合', lead: '一份好的不符合報告 = 要求 + 客觀證據 + 不符合敘述。不寫原因、不寫建議方案（那是受稽方的事）。',
+    todo: ['寫出要求：條款編號或程序文件編號與內容重點', '寫出證據：抽了什麼、看到什麼、什麼時間地點', '敘述寫事實，不寫形容詞（「很差」「完全沒有」）', '受訪者只寫職稱，不寫全名', '讓受稽方看得懂、找得到同一份證據'] },
+  { ic: '🏁', t: '結束會議與後續', lead: '結束會議要讓受稽方清楚知道結果和下一步，不要有「報告上才第一次看到」的意外。',
+    todo: ['感謝配合，重申稽核是抽樣', '先講優點，再逐項說明不符合（要求、證據、敘述）', '說明稽核結論（系統是否有效、是否推薦驗證）', '說明矯正措施期限與要提出的內容（原因分析、措施、有效性證據）', '處理歧見：說明依據，仍不同意就記錄在報告', '依約定時間發出報告，遵守保密', '追蹤矯正措施：看根因對不對、措施能不能防止再發生，不是只看改善後的照片'],
+    say: '「今天一共有 1 項主要不符合、2 項次要不符合和 3 項改善機會。每一項我都會說明依據和看到的證據，有不同意見請現在提出，我們一起確認事實。」' },
+  { ic: '📄', t: '產生稽核報告', lead: '把今天的發現整理成正式報告。欄位照 ISO/IEC 17021-1 第 9.4.8 條「稽核報告必要內容」排列（驗證機構的報告都要涵蓋這些項目），另附每一項不符合的「不符合報告」單張，受稽方可以直接填矯正措施。',
+    todo: ['基本資料填完整：受稽組織、地址、代表人、稽核類型、日期、地點、團隊', '目標、範圍、準則寫清楚（範圍要寫到場所和流程）', '寫出偏離計畫與原因、自上次稽核以來的重大變更、上次不符合的矯正有效性', '結論要和發現一致，推薦事項要明確', '寫上抽樣聲明與未解決的歧見', '報告依約定時間發出，注意保密'] },
+];
+
+// 現場區域：看什麼、問誰問什麼、查什麼紀錄、對應條款、常見缺失
+const SPOTS = {
+  site: [
+    { t: '🚪 工地大門與入場管制', look: ['人員、車輛進出有沒有管制與登記', '入場危害告知、新進人員識別（例如不同顏色安全帽貼紙）', '告示牌：緊急聯絡、集合點、作業管制區'], ask: ['警衛：「今天新來的師傅怎麼進場？要做哪些事？」', '新進人員：「進場時有人跟你說明這個工地有哪些危險嗎？」'], rec: ['入場登記與危害告知紀錄', '一般安全衛生教育訓練紀錄', '承攬商人員名冊與保險'], cl: '7.2 能力、7.3 認知、8.1.4 採購（承攬商）', bad: '告知紀錄只有簽名沒有內容；人數和現場對不起來' },
+    { t: '🪜 施工架與高處作業', look: ['護欄、中欄杆、腳趾板、上下設備是否完整', '安全帶有沒有掛在確實的錨點', '開口有沒有加蓋或圍起來、有沒有標示'], ask: ['作業人員：「今天上去前你檢查了什麼？安全帶掛哪裡？」', '施工架組配作業主管：「組好之後怎麼確認可以使用？」'], rec: ['施工架每日檢點、組配完成檢查紀錄', '高處作業許可或施工計畫', '作業主管資格證明'], cl: '6.1.2 危害鑑別、8.1.2 消除危害降低風險、9.1 監督量測', bad: '檢點表天天全打勾但現場缺護欄；錨點不夠用' },
+    { t: '🏗️ 吊掛作業區', look: ['吊掛作業範圍有沒有管制、有沒有指揮手', '吊具（鋼索、吊鉤防脫舌）狀況', '起重機外伸撐座與地盤'], ask: ['操作手：「今天作業前做了哪些檢點？」', '指揮手：「你怎麼跟操作手溝通？看不到時怎麼辦？」'], rec: ['起重機定期檢查與每日檢點', '吊掛作業計畫、操作人員資格', '吊具檢點紀錄'], cl: '6.1.2、8.1.2、7.2 能力', bad: '吊具檢點只在月初一次；吊掛計畫和實際機具不同' },
+    { t: '⛏️ 開挖與擋土', look: ['開挖邊緣防護與警示、上下設備', '擋土支撐是否依設計、有沒有變形', '土石、機具離開挖邊緣的距離'], ask: ['作業主管：「每天開工前看什麼？下雨後怎麼處理？」'], rec: ['擋土支撐設計與檢查紀錄', '開挖作業主管資格', '施工計畫與變更紀錄'], cl: '6.1.2、8.1.3 變更管理', bad: '現場做法和設計不同卻沒有變更紀錄' },
+    { t: '⚡ 臨時用電', look: ['漏電斷路器、接地、配電箱上鎖與標示', '電線有沒有拖地泡水、被車輾壓', '電焊機防電擊裝置'], ask: ['電工：「漏電斷路器多久測一次？怎麼測？」'], rec: ['漏電斷路器測試紀錄', '電工資格', '自動檢查紀錄'], cl: '8.1.2、9.1', bad: '測試紀錄和現場配電箱數量對不起來' },
+    { t: '🧪 危害性化學品與動火', look: ['化學品有沒有標示、安全資料表放在哪', '動火區域周邊可燃物、滅火器、監火人員', '氣體鋼瓶固定與分開存放'], ask: ['作業人員：「這桶是什麼？如果噴到眼睛你會怎麼做？」', '監火人員：「動火結束後你做什麼？」'], rec: ['化學品清單與安全資料表', '動火許可與完工確認', '教育訓練紀錄'], cl: '6.1.2、8.1.2、8.2 緊急應變', bad: '動火許可事後補開；安全資料表版本過期' },
+    { t: '👷 承攬商管理', look: ['承攬商人員的防護具與作業情形', '共同作業協議組織的運作', '再承攬是否被掌握'], ask: ['承攬商工地負責人：「業主有沒有跟你們說明工地的危害？你們怎麼轉達給師傅？」', '業主工地主管：「怎麼評估承攬商？表現不好會怎樣？」'], rec: ['承攬商評鑑與選商紀錄', '協議組織會議紀錄、危害告知紀錄', '承攬商缺失追蹤'], cl: '8.1.4.2 承攬商、5.4 工作者參與', bad: '把安全責任全推給承攬商；協議組織會議只有簽到' },
+    { t: '🏠 工務所（文件與紀錄）', look: ['緊急應變計畫與演練', '法規鑑別清單是否為最新版', '事故、虛驚通報與調查'], ask: ['工地主任：「這個工地最大的三個風險是什麼？怎麼控制？」', '職安人員：「最近一次虛驚事件是什麼？後來改了什麼？」'], rec: ['風險評估表、法規鑑別與符合性評估', '事故與虛驚調查、矯正措施', '目標與績效監督、內稽、管理審查'], cl: '6.1.3 法規、9.1.2 符合性評估、10.2 事件與矯正措施', bad: '風險評估表和現場作業對不起來；虛驚事件長期掛零（沒人通報）' },
+  ],
+  fab: [
+    { t: '⚙️ 機械作業區', look: ['防護罩、光柵、緊急停止按鈕是否有效', '排除卡料、清潔時有沒有停機上鎖', '地面油污、通道是否暢通'], ask: ['作業人員：「機器卡料時你怎麼處理？」', '領班：「新人多久可以自己操作？誰決定？」'], rec: ['上鎖掛牌程序與授權名單', '安全裝置定期檢查', '作業標準與訓練紀錄'], cl: '6.1.2、8.1.2、7.2', bad: '光柵被短路；LOTO 鎖不夠用' },
+    { t: '🧪 化學品倉庫與使用點', look: ['標示、安全資料表、相容性分開存放', '洩漏處理器材、洗眼器沐浴器', '局部排氣是否運轉'], ask: ['倉管：「進一批新化學品要做哪些事？」', '作業人員：「這個化學品有什麼危害？」'], rec: ['化學品清單、安全資料表、危害通識訓練', '局部排氣定期檢查', '作業環境監測紀錄'], cl: '6.1.2、8.1.2、9.1', bad: '新化學品進廠沒有變更評估；監測結果超標沒有改善' },
+    { t: '🚜 堆高機與物料搬運', look: ['行人與車輛動線分隔', '堆高機每日檢點、操作人員資格', '貨架安全與堆放高度'], ask: ['操作人員：「開始前檢查什麼？發現問題怎麼辦？」'], rec: ['堆高機檢點紀錄、操作人員訓練', '定期檢查紀錄'], cl: '8.1.2、7.2', bad: '檢點表有缺失但仍繼續使用' },
+    { t: '🔥 動火與局限空間', look: ['許可證內容與現場是否一致', '氣體測定、通風、監視人員', '救援設備是否就位'], ask: ['監視人員：「裡面的人出事你要怎麼做？」'], rec: ['作業許可、氣體測定紀錄', '局限空間作業計畫與訓練', '救援演練'], cl: '8.1.2、8.2', bad: '氣體測定只測開始，沒有持續監測' },
+    { t: '🩺 健康管理與人因', look: ['重複性、搬運作業姿勢', '噪音區聽力防護', '輪班、工時'], ask: ['護理人員：「健康檢查異常的人後續怎麼追蹤？」'], rec: ['健康檢查與分級管理', '人因危害評估、噪音監測'], cl: '6.1.2、9.1', bad: '檢查異常沒有配工或追蹤' },
+    { t: '🗣️ 工作者參與', look: ['職安衛委員會、提案管道', '公告欄資訊是否更新'], ask: ['非主管作業人員：「你發現危險會怎麼反映？上次反映後有改嗎？」'], rec: ['委員會會議紀錄', '提案與回覆紀錄'], cl: '5.4 諮詢與參與', bad: '委員會只有主管代表；提案沒有回覆' },
+    { t: '🏢 管理階層與系統', look: ['政策是否公告、目標是否有追蹤'], ask: ['廠長：「今年職安衛目標是什麼？達成得怎麼樣？你怎麼知道？」'], rec: ['目標與方案、績效監督', '內部稽核報告、管理審查紀錄', '事件調查與矯正措施'], cl: '5.1 領導、6.2 目標、9.2、9.3、10.2', bad: '管理審查沒有輸入事件與稽核結果' },
+  ],
+  env: [
+    { t: '🛢️ 廢棄物貯存區', look: ['分類、標示、防溢堤與遮雨', '有害與一般廢棄物是否分開', '貯存量與期限'], ask: ['倉管：「這桶廢液多久清運一次？誰決定送哪家？」'], rec: ['清除處理合約、清運聯單', '申報資料與實際貯存量', '清除處理機構許可'], cl: '6.1.2 環境考量面、6.1.3 守規義務、8.1 運作管制', bad: '聯單數量和申報不一致；廠商許可過期' },
+    { t: '💧 廢水處理', look: ['處理設施運轉、加藥與水質異常處理', '雨水與廢水管線有沒有混接', '放流口'], ask: ['操作員：「水質異常時你怎麼處理？要通知誰？」'], rec: ['操作紀錄、水質檢測報告', '許可文件與申報', '異常處理紀錄'], cl: '6.1.3、8.1、9.1', bad: '檢測值接近標準卻沒有預警措施' },
+    { t: '🌫️ 空氣污染防制', look: ['防制設備運轉、壓差與溫度紀錄', '異味、逸散'], ask: ['設備人員：「設備故障時生產怎麼處理？」'], rec: ['操作許可、定期檢測', '設備保養紀錄'], cl: '6.1.3、8.1、9.1', bad: '設備停機仍持續生產' },
+    { t: '🧴 化學品與緊急應變', look: ['洩漏處理器材、圍堵設施', '雨水溝阻隔'], ask: ['作業人員：「如果這桶翻倒了，你第一件事做什麼？」'], rec: ['緊急應變計畫與演練紀錄', '洩漏事件紀錄'], cl: '8.2 緊急準備與應變', bad: '演練只有滅火，沒有洩漏情境' },
+    { t: '⚡ 能源與資源', look: ['空壓機洩漏、照明與空調使用'], ask: ['設施主管：「節能目標怎麼訂？怎麼知道有改善？」'], rec: ['能源使用數據、目標與方案'], cl: '6.2 目標、9.1', bad: '目標沒有量化，也沒有追蹤' },
+    { t: '📦 採購與外包（生命週期）', look: ['外包商在廠內作業的環境管理'], ask: ['採購：「選供應商時有沒有考慮環境要求？」'], rec: ['供應商評鑑、外包管制'], cl: '8.1 運作管制（生命週期觀點、外包）', bad: '外包清運商沒有管控' },
+    { t: '🏢 管理階層與系統', look: ['環境政策、氣候變遷議題是否考慮'], ask: ['管理代表：「今年環境最大的風險和機會是什麼？」'], rec: ['守規義務清單與符合性評估', '內部稽核與管理審查'], cl: '4.1、6.1、9.1.2、9.2、9.3', bad: '符合性評估只寫「符合」沒有證據' },
+  ],
+};
+
+// 條款檢核表：[條款, 問誰, 問什麼, 看什麼證據]
+const CL = {
+  '45001': [
+    ['4.1–4.2 組織背景與利害關係者', '管理代表', '哪些內外部議題會影響職安衛？工作者與主管機關期待什麼？', '議題與利害關係者清單、更新日期'],
+    ['4.3–4.4 系統範圍', '管理代表', '範圍包含哪些場所、活動與承攬作業？有沒有排除？為什麼？', '範圍文件、組織圖、場所清單'],
+    ['5.1 領導與承諾', '最高主管', '你怎麼確保職安衛資源足夠？最近一次親自參與的職安衛活動是什麼？', '預算、會議紀錄、巡檢紀錄'],
+    ['5.2 職安衛政策', '作業人員', '公司的職安衛政策你知道哪些？跟你的工作有什麼關係？', '公告的政策、傳達紀錄'],
+    ['5.3 角色與職責', '主管、職安人員', '誰負責什麼？職安人員向誰報告？', '職責文件、任命'],
+    ['5.4 工作者諮詢與參與', '非主管工作者', '你參與過危害鑑別或決定防護措施嗎？反映問題後有回覆嗎？', '委員會紀錄、提案與回覆'],
+    ['6.1.2 危害鑑別與風險評估', '職安人員、領班', '例行與非例行作業、承攬作業怎麼鑑別？什麼時候要重新評估？', '風險評估表（和現場作業比對）'],
+    ['6.1.3 法規與其他要求', '職安人員', '怎麼知道法規改了？最近一次更新是哪一條？', '法規鑑別清單、更新紀錄'],
+    ['6.1.4 規劃措施', '職安人員', '高風險項目的措施怎麼決定？有照控制層級嗎？', '管理方案、控制措施'],
+    ['6.2 目標與達成規劃', '部門主管', '今年目標是什麼？怎麼量測？目前達成多少？', '目標與方案、追蹤紀錄'],
+    ['7.1–7.2 資源與能力', '人資、主管', '哪些職務需要什麼資格？怎麼確認人員有能力？', '資格名冊、訓練紀錄、有效性評估'],
+    ['7.3 認知', '作業人員', '你的工作有哪些危害？不安全時你可以做什麼？', '訪談、告知紀錄'],
+    ['7.4 溝通', '職安人員', '內部和外部（承攬商、訪客）怎麼溝通職安衛資訊？', '溝通計畫、公告'],
+    ['7.5 文件化資訊', '文管人員', '現場用的是最新版嗎？紀錄保存多久？', '文件清單、現場文件版本'],
+    ['8.1.2 消除危害與降低風險', '領班、作業人員', '這項作業的控制措施是什麼？有照控制層級（消除→取代→工程→管理→防護具）嗎？', '現場觀察、作業標準'],
+    ['8.1.3 變更管理', '工程、生產主管', '最近有哪些變更（設備、製程、人員、法規）？變更前有評估嗎？', '變更申請與評估紀錄'],
+    ['8.1.4 採購、承攬商、外包', '採購、工地主管', '怎麼選承攬商？進場前後怎麼管？', '承攬商評鑑、危害告知、協議組織'],
+    ['8.2 緊急準備與應變', '應變小組', '最可能發生的緊急狀況是什麼？上次演練後改了什麼？', '應變計畫、演練紀錄與檢討'],
+    ['9.1 監督、量測、分析', '職安人員', '量測哪些指標？量測設備有校正嗎？', '監測紀錄、校正紀錄、績效統計'],
+    ['9.1.2 守規性評估', '職安人員', '多久評估一次法規符合？結果呢？', '符合性評估紀錄（要有證據）'],
+    ['9.2 內部稽核', '稽核負責人', '稽核方案怎麼排？稽核員有沒有查自己的工作？', '稽核方案、報告、稽核員資格'],
+    ['9.3 管理審查', '最高主管', '管理審查討論了什麼？做了哪些決定？', '管理審查紀錄（輸入與輸出）'],
+    ['10.2 事件、不符合、矯正措施', '職安人員', '最近一次事件或虛驚怎麼調查？根因是什麼？措施有效嗎？', '事件調查、矯正措施與有效性確認'],
+    ['10.3 持續改善', '管理代表', '過去一年職安衛績效哪裡變好了？證據是什麼？', '績效趨勢、改善案'],
+  ],
+  '14001': [
+    ['4.1 組織背景（含氣候變遷）', '管理代表', '哪些內外部議題會影響環境績效？有考慮氣候變遷嗎？', '議題清單、更新日期'],
+    ['4.2 利害關係者', '管理代表', '鄰居、主管機關、客戶有哪些環境要求？哪些成為守規義務？', '利害關係者清單'],
+    ['4.3–4.4 系統範圍', '管理代表', '範圍包含哪些場所與活動？有沒有排除？', '範圍文件'],
+    ['5.1–5.3 領導、政策、職責', '最高主管', '環境政策怎麼傳達？誰負責環境績效？', '政策、職責文件'],
+    ['6.1.2 環境考量面', '環安人員', '怎麼鑑別考量面？有沒有生命週期觀點、異常與緊急狀況？', '考量面清單、評分準則'],
+    ['6.1.3 守規義務', '環安人員', '適用哪些環保法規與許可？許可到期怎麼管？', '法規清單、許可證'],
+    ['6.1.4 規劃措施', '環安人員', '顯著考量面與風險機會的措施是什麼？', '管理方案'],
+    ['6.2 環境目標', '部門主管', '目標是什麼？怎麼量測？目前達成多少？', '目標與方案、追蹤'],
+    ['7.2–7.3 能力與認知', '作業人員', '你的工作跟哪些環境考量面有關？不照做會怎樣？', '訓練紀錄、訪談'],
+    ['7.4 溝通', '環安人員', '對外（主管機關、鄰居）的溝通與抱怨怎麼處理？', '溝通紀錄、抱怨處理'],
+    ['7.5 文件化資訊', '文管人員', '現場用的是最新版嗎？', '文件清單'],
+    ['8.1 運作管制（含外包、生命週期）', '生產、採購', '顯著考量面有哪些作業管制？外包商與供應商怎麼管？', '作業標準、供應商要求'],
+    ['8.2 緊急準備與應變', '應變小組', '洩漏、火災造成環境污染的應變怎麼做？演練過嗎？', '應變計畫、演練紀錄'],
+    ['9.1 監督與量測', '環安人員', '量測哪些數據？儀器有校正嗎？', '檢測報告、校正紀錄'],
+    ['9.1.2 守規性評估', '環安人員', '多久評估一次？不符合怎麼處理？', '符合性評估紀錄'],
+    ['9.2 內部稽核', '稽核負責人', '稽核方案怎麼排？', '稽核方案、報告'],
+    ['9.3 管理審查', '最高主管', '管理審查有討論守規義務、考量面與目標嗎？', '管理審查紀錄'],
+    ['10.2 不符合與矯正措施', '環安人員', '最近一次環境事件或不符合怎麼處理？', '矯正措施與有效性確認'],
+    ['10.3 持續改善', '管理代表', '環境績效哪裡變好了？', '績效趨勢'],
+  ],
+};
+
+// 判定小幫手
+const JUDGE = [
+  ['有沒有明確的「要求」？（標準條款、法規、公司程序、合約）', '沒有要求就不能判不符合。可以寫成改善機會，或繼續確認有沒有相關要求。'],
+  ['有沒有可查證的「客觀證據」？（紀錄、觀察到的事實、可核對的陳述）', '沒有證據就不能判定。繼續追查：找紀錄、再訪談、觀察現場。'],
+  ['證據顯示有沒有做到要求？', '有做到就是「符合」，也要記下來，報告裡的優點就從這裡來。'],
+  ['是整個要求沒建立、失效，或可能造成嚴重後果嗎？（例如根本沒有危害鑑別、重大危險長期沒控制、同一問題到處都有）', '→ 這是「次要不符合」：單一或偶發的疏失，系統大致有在運作。'],
+];
+
+function pick() {
+  $('#pkScene').innerHTML = Object.entries(SCENES).map(([k, v]) => `<button class="chip${S.scene === k ? ' on' : ''}" onclick="AU.set('scene','${k}')"><b>${v.t}</b><small>${v.d}</small></button>`).join('');
+  $('#pkType').innerHTML = Object.entries(TYPES).map(([k, v]) => `<button class="chip${S.type === k ? ' on' : ''}" onclick="AU.set('type','${k}')"><b>${v.t}</b><small>${v.d}</small></button>`).join('');
+  $('#stepNav').innerHTML = STEPS.map((s, i) => `<button class="${S.step === i ? 'on' : ''}" onclick="AU.go(${i})"><span>${i + 1}</span>${s.ic} ${s.t}</button>`).join('');
+}
+const box = (id, label) => `<label class="ck"><input type="checkbox" ${S.chk[id] ? 'checked' : ''} onchange="AU.tick('${id}',this.checked)"> <span>${label}</span></label>`;
+const note = (id, ph) => `<textarea rows="2" placeholder="${ph}" oninput="AU.note('${id}',this.value)">${esc(S.note[id] || '')}</textarea>`;
+
+function stage() {
+  const s = STEPS[S.step], i = S.step;
+  let h = `<section class="stg"><h2>${s.ic} 第 ${i + 1} 步：${s.t}</h2><p class="lead">${s.lead}</p>`;
+  if (i === 0) h += `<p class="mute">今天的身分：<b>${TYPES[S.type].t}</b>。${TYPES[S.type].d}</p>`;
+  h += `<h3>要做的事</h3>` + s.todo.map((x, j) => box(`s${i}_${j}`, x)).join('');
+  if (s.say) h += `<div class="say"><b>🗣️ 可以這樣說</b><br>${s.say}</div>`;
+  if (s.tip) h += `<div class="warn"><b>提醒：</b>${s.tip}</div>`;
+  if (i === 2) h += spots();
+  if (i === 3) h += `<h3>範例：一條線追到底（${SCENES[S.scene].t}）</h3><ol class="trail">${s.trail[S.scene].map((x) => `<li>${x}</li>`).join('')}</ol>`;
+  if (i === 4) h += judge();
+  if (i === 5) h += ncForm();
+  if (i === 6) h += finds();
+  if (i === 7) h += finds() + repForm();
+  h += `<div class="navb">${i ? `<button class="cta alt" onclick="AU.go(${i - 1})">← 上一步</button>` : ''}${i < STEPS.length - 1 ? `<button class="cta" onclick="AU.go(${i + 1})">下一步：${STEPS[i + 1].t} →</button>` : ''}</div></section>`;
+  $('#stage').innerHTML = h;
+}
+function spots() {
+  return `<h3>現場稽核地圖（${SCENES[S.scene].t}）</h3>` + SPOTS[S.scene].map((p, j) => {
+    const id = `${S.scene}_p${j}`;
+    return `<details class="spot"${S.chk[id] ? '' : ''}><summary>${S.chk[id] ? '✅ ' : ''}${p.t}</summary>
+<div class="g3"><div><b>👀 看哪裡</b><ul>${p.look.map((x) => `<li>${x}</li>`).join('')}</ul></div>
+<div><b>🗣️ 問誰、問什麼</b><ul>${p.ask.map((x) => `<li>${x}</li>`).join('')}</ul></div>
+<div><b>📁 查哪些紀錄</b><ul>${p.rec.map((x) => `<li>${x}</li>`).join('')}</ul></div></div>
+<p class="mute">對應條款：${p.cl}　｜　常見缺失：${p.bad}</p>
+${box(id, '這一區看完了')}${note(id, '記下看到的事實：時間、地點、看到什麼、誰說的（寫職稱）')}
+<button class="cta alt sm" onclick="AU.toFind('${id}','${esc(p.t)}')">把這區的筆記加入發現清單</button></details>`;
+  }).join('');
+}
+function judge() {
+  return `<h3>判定小幫手</h3><div id="jd">${jstep(0)}</div>`;
+}
+function jstep(n) {
+  if (n >= JUDGE.length) return '';
+  const [q, no] = JUDGE[n];
+  if (n === 3) return `<div class="jq"><b>${q}</b><div><button class="cta sm" onclick="AU.jres('<b>主要不符合</b>：發證前要完成矯正並經確認有效；內部稽核也應優先處理。')">是</button><button class="cta alt sm" onclick="AU.jres('<b>次要不符合</b>：單一或偶發的疏失，系統大致有在運作；要提出矯正措施並追蹤。')">否</button></div></div>`;
+  return `<div class="jq"><b>${n + 1}. ${q}</b><div><button class="cta sm" onclick="AU.jnext(${n + 1})">是</button><button class="cta alt sm" onclick="AU.jres('${no}')">否</button></div></div>`;
+}
+function ncForm() {
+  return `<h3>不符合產生器</h3>
+<label>地點／部門<input id="ncA" placeholder="例：B 棟 3 樓施工架／工務所"></label>
+<label>條款<input id="ncC" placeholder="例：8.1.2"></label>
+<label>要求（條款或程序）<input id="ncR" placeholder="例：ISO 45001 8.1.2／公司程序 SOP-12 第 5 節：施工架每日使用前檢點"></label>
+<label>客觀證據（抽了什麼、看到什麼、時間地點）<textarea id="ncE" rows="3" placeholder="例：1/2 10:30 於 B 棟 3 樓施工架，抽查 12/20–12/31 檢點表 10 份均全部勾選合格，但現場東側缺中欄杆約 6 公尺"></textarea></label>
+<label>不符合敘述（事實，不寫原因和建議）<textarea id="ncS" rows="2" placeholder="例：施工架每日檢點未能發現並處理護欄缺漏，檢點未有效執行"></textarea></label>
+<label>分級 <select id="ncG"><option>次要不符合</option><option>主要不符合</option><option>改善機會</option></select></label>
+<p><button class="cta" onclick="AU.addNC()">檢查並加入發現清單</button></p><div id="ncMsg"></div>
+<div class="warn"><b>寫完自己檢查：</b>① 受稽方看得懂、找得到同一份證據嗎？② 有沒有「很差、完全、都沒有」這類形容詞？③ 有沒有寫到原因或改善建議（刪掉）？④ 受訪者是不是只寫職稱？</div>`;
+}
+function finds() {
+  const f = S.finds;
+  return `<h3>今天的發現（${f.length} 項）</h3>` + (f.length ? `<ol>${f.map((x, j) => `<li><b>[${esc(x.g)}]</b> ${esc(x.t)}<br><small>${esc(x.e)}</small> <button class="x" onclick="AU.delF(${j})">刪除</button></li>`).join('')}</ol>` : '<p class="mute">還沒有發現。可以在第 3 步把現場筆記加入，或在第 6 步產生不符合。</p>') +
+    `<p class="mute">統計：主要 ${f.filter((x) => x.g === '主要不符合').length}、次要 ${f.filter((x) => x.g === '次要不符合').length}、改善機會 ${f.filter((x) => x.g === '改善機會').length}、現場筆記 ${f.filter((x) => x.g === '現場筆記').length}</p>`;
+}
+const RF = [
+  ['no', '報告編號', 'AR-2027-001'], ['cb', '稽核／驗證機構（或稽核單位）', '你的機構或部門名稱'],
+  ['org', '受稽組織名稱', ''], ['addr', '地址（含各場所）', ''], ['rep', '組織代表人', '姓名、職稱'],
+  ['kind', '稽核類型', '', ['初次驗證第一階段', '初次驗證第二階段', '追查稽核（第 1 次）', '追查稽核（第 2 次）', '重新驗證', '特別稽核', '第一方內部稽核', '第二方承攬商／供應商稽核']],
+  ['crit', '稽核準則', 'ISO 45001:2018、CNS 45001、TOSHMS 特定稽核重點事項、適用職安衛法規、組織文件'],
+  ['obj', '稽核目標', '確認管理系統符合準則、有效實施，並能達成預期結果'],
+  ['scope', '稽核範圍（場所、流程、活動）', '例：○○新建工程工地之施工安全衛生管理'],
+  ['date', '稽核日期與時間', '例：2027/1/2 08:30–17:30'], ['place', '稽核地點（現場／遠端、固定／臨時場所）', '例：總公司（現場）、B 棟工地（臨時場所，現場）'],
+  ['team', '稽核團隊（主導稽核員、稽核員、技術專家、觀察員）', ''], ['emp', '員工人數／有效人數', ''],
+  ['dev', '偏離稽核計畫的情形與原因', '無'], ['issue', '影響稽核方案的重大議題', '無'], ['chg', '自上次稽核以來的重大變更', '無'],
+  ['prev', '上次不符合的矯正措施有效性', '例：上次 2 項次要不符合已確認有效並關閉'],
+  ['good', '優點與良好實務', '例：高處作業許可與現場管制落實，作業人員能清楚說明危害與措施'],
+  ['concl', '稽核結論', '例：管理系統大致有效實施；除下列不符合外，符合稽核準則'],
+  ['rec', '稽核團隊推薦', '', ['推薦發證／維持驗證', '於主要不符合矯正並經確認有效後推薦', '不推薦', '內部稽核：提報管理審查']],
+  ['mark', '驗證文件與標誌使用情形', '例：證書與標誌使用符合規定（內部稽核填「不適用」）'],
+  ['open', '未解決的議題／歧見', '無'],
+];
+function repForm() {
+  const v = S.rep || {};
+  return `<h3>報告基本資料</h3><div class="rf">` + RF.map(([k, l, ph, op]) => op ? `<label>${l}<select onchange="AU.rf('${k}',this.value)">${op.map((o) => `<option${v[k] === o ? ' selected' : ''}>${o}</option>`).join('')}</select></label>` :
+    `<label>${l}<textarea rows="${/concl|good|scope|crit|team|prev/.test(k) ? 2 : 1}" placeholder="${esc(ph)}" oninput="AU.rf('${k}',this.value)">${esc(v[k] || '')}</textarea></label>`).join('') +
+  `</div><p><button class="cta" onclick="AU.build()">📄 產生報告</button><button class="cta alt" onclick="AU.doc()">下載 Word 檔（可再編輯）</button></p><div id="repOut"></div>`;
+}
+function repHtml() {
+  const v = S.rep || {}, std = SCENES[S.scene].std;
+  const d = (k) => { const x = RF.find((r) => r[0] === k); return esc(v[k] || (x[3] ? x[3][0] : '') || '—').replace(/\n/g, '<br>'); };
+  const f = S.finds, n = (g) => f.filter((x) => x.g === g).length;
+  const row = (l, k) => `<tr><th>${l}</th><td>${d(k)}</td></tr>`;
+  let h = `<div class="rp"><h1 style="text-align:center">管理系統稽核報告</h1><p style="text-align:center">ISO ${std}　報告編號：${d('no')}</p>
+<h2>一、基本資料</h2><table>${row('稽核／驗證機構', 'cb')}${row('受稽組織', 'org')}${row('地址', 'addr')}${row('組織代表人', 'rep')}${row('員工人數', 'emp')}${row('稽核類型', 'kind')}${row('稽核日期與時間', 'date')}${row('稽核地點', 'place')}${row('稽核團隊', 'team')}</table>
+<h2>二、稽核目標、範圍與準則</h2><table>${row('稽核目標', 'obj')}${row('稽核範圍', 'scope')}${row('稽核準則', 'crit')}</table>
+<h2>三、稽核執行情形</h2><table>${row('偏離稽核計畫的情形與原因', 'dev')}${row('影響稽核方案的重大議題', 'issue')}${row('自上次稽核以來的重大變更', 'chg')}${row('上次不符合的矯正措施有效性', 'prev')}${row('驗證文件與標誌使用', 'mark')}</table>
+<h2>四、稽核發現摘要</h2><table><tr><th>主要不符合</th><td>${n('主要不符合')} 項</td></tr><tr><th>次要不符合</th><td>${n('次要不符合')} 項</td></tr><tr><th>改善機會</th><td>${n('改善機會')} 項</td></tr></table>
+<p><b>優點與良好實務：</b>${d('good')}</p>
+<table><tr><th>編號</th><th>分級</th><th>條款</th><th>地點／部門</th><th>不符合敘述／內容</th></tr>${f.filter((x) => x.g !== '現場筆記').map((x, j) => `<tr><td>${j + 1}</td><td>${esc(x.g)}</td><td>${esc(x.c || '')}</td><td>${esc(x.a || '')}</td><td>${esc(x.s || x.t)}</td></tr>`).join('') || '<tr><td colspan="5">本次無不符合與改善機會</td></tr>'}</table>
+<h2>五、稽核結論與推薦</h2><table>${row('稽核結論', 'concl')}${row('稽核團隊推薦', 'rec')}${row('未解決的議題／歧見', 'open')}</table>
+<h2>六、聲明</h2><p>本次稽核以抽樣方式進行，稽核發現依據所抽取的樣本，未被抽查的部分仍可能存在不符合。受稽組織應在約定期限內提出矯正措施（含原因分析）；主要不符合需經確認有效後，才能做出驗證決定。本報告內容保密，僅提供受稽組織與委託方。</p>
+<table><tr><th>主導稽核員簽名／日期</th><td style="height:50px"></td><th>受稽組織代表簽名／日期</th><td></td></tr></table>`;
+  f.filter((x) => /不符合/.test(x.g)).forEach((x, j) => {
+    h += `<div class="pb"></div><h2>不符合報告 NCR-${j + 1}（${esc(x.g)}）</h2><table><tr><th>受稽組織</th><td>${d('org')}</td><th>稽核日期</th><td>${d('date')}</td></tr><tr><th>地點／部門</th><td>${esc(x.a || '')}</td><th>條款</th><td>${esc(x.c || '')}</td></tr>
+<tr><th>要求</th><td colspan="3">${esc(x.r || '')}</td></tr><tr><th>客觀證據</th><td colspan="3">${esc((x.e || '').replace(/^證據：/, ''))}</td></tr><tr><th>不符合敘述</th><td colspan="3">${esc(x.s || x.t)}</td></tr>
+<tr><th>稽核員／日期</th><td></td><th>受稽方確認</th><td></td></tr>
+<tr><th colspan="4">以下由受稽組織填寫</th></tr><tr><th>矯正（立即處理）</th><td colspan="3" style="height:50px"></td></tr><tr><th>原因分析（根因）</th><td colspan="3" style="height:60px"></td></tr><tr><th>矯正措施（防止再發生）</th><td colspan="3" style="height:60px"></td></tr><tr><th>預計完成日／負責人</th><td colspan="3"></td></tr>
+<tr><th colspan="4">以下由稽核員填寫</th></tr><tr><th>矯正措施有效性確認</th><td colspan="3" style="height:50px"></td></tr><tr><th>結案日期／稽核員</th><td colspan="3"></td></tr></table>`;
+  });
+  return h + `<p class="mute">格式依 ISO/IEC 17021-1 第 9.4.8 條稽核報告必要內容編排；各驗證機構的實際表單不公開，正式報告請用所屬機構的範本。</p></div>`;
+}
+function clauses() {
+  const std = SCENES[S.scene].std;
+  $('#clauses').innerHTML = `<p><b>ISO ${std}</b>（依上面選的場景自動切換）</p><div class="tbl"><table><tr><th>✔</th><th>條款</th><th>問誰</th><th>問什麼</th><th>看什麼證據</th><th>筆記</th></tr>` +
+    CL[std].map((r, j) => { const id = `c${std}_${j}`; return `<tr><td><input type="checkbox" ${S.chk[id] ? 'checked' : ''} onchange="AU.tick('${id}',this.checked)" aria-label="${esc(r[0])}"></td><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${note(id, '')}</td></tr>`; }).join('') + '</table></div>';
+}
+function render() { pick(); stage(); clauses(); }
+
+return {
+  set(k, v) { S[k] = v; save(); render(); },
+  go(i) { S.step = i; save(); render(); document.getElementById('stepNav').scrollIntoView({ behavior: 'smooth' }); },
+  tick(id, v) { S.chk[id] = v; save(); },
+  note(id, v) { S.note[id] = v; save(); },
+  jnext(n) { $('#jd').innerHTML += jstep(n); },
+  jres(msg) { $('#jd').innerHTML += `<div class="say">${msg}</div><button class="cta alt sm" onclick="document.getElementById('jd').innerHTML=''+AU._j0()">重新判定</button>`; },
+  _j0() { return jstep(0); },
+  toFind(id, t) { const n = (S.note[id] || '').trim(); if (!n) return alert('先在這區寫下看到的事實'); S.finds.push({ g: '現場筆記', t, e: n }); save(); alert('已加入，第 7 步可以看到全部發現'); },
+  addNC() {
+    const r = $('#ncR').value.trim(), e = $('#ncE').value.trim(), s = $('#ncS').value.trim(), g = $('#ncG').value, w = [];
+    if (!r && g !== '改善機會') w.push('缺少「要求」：沒有要求就不能判不符合');
+    if (!e) w.push('缺少「客觀證據」');
+    if (e && !/\d/.test(e)) w.push('證據沒有任何數字：建議寫上日期、時間、抽查數量或紀錄編號');
+    if (/很差|完全|都沒有|不認真|隨便|非常/.test(e + s)) w.push('出現形容詞（很差、完全、都沒有…），改成寫看到的事實');
+    if (/建議|應加強|應改善|原因是/.test(s)) w.push('敘述裡有原因或建議，不符合只寫事實，方案由受稽方決定');
+    if (w.length) { $('#ncMsg').innerHTML = `<div class="warn">${w.map((x) => '⚠️ ' + x).join('<br>')}</div><button class="cta alt sm" onclick="AU.addNC2()">我確定，仍然加入</button>`; return; }
+    this.addNC2();
+  },
+  addNC2() { S.finds.push({ g: $('#ncG').value, a: $('#ncA').value.trim(), c: $('#ncC').value.trim(), r: $('#ncR').value.trim(), s: $('#ncS').value.trim(), t: `${$('#ncC').value.trim()} ${$('#ncS').value.trim()}`, e: `證據：${$('#ncE').value.trim()}` }); save(); $('#ncMsg').innerHTML = '<div class="say">✅ 已加入發現清單（第 7 步可以看到）</div>'; },
+  rf(k, v) { S.rep = S.rep || {}; S.rep[k] = v; save(); },
+  build() { const o = $('#repOut'); o.innerHTML = repHtml() + '<p class="noprint"><button class="cta" onclick="AU.printRep()">🖨️ 只列印報告</button></p>'; o.scrollIntoView({ behavior: 'smooth' }); },
+  printRep() { const w = window.open('', '_blank'); if (!w) return alert('瀏覽器擋住了彈出視窗，請允許後再試，或改用「下載 Word 檔」'); w.document.write('<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>稽核報告</title><style>' + REPCSS + '</style></head><body>' + repHtml() + '<scr' + 'ipt>onload=function(){print()}</scr' + 'ipt></body></html>'); w.document.close(); },
+  doc() { const b = new Blob(['\ufeff<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>' + REPCSS + '</style></head><body>' + repHtml() + '</body></html>'], { type: 'application/msword' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = '稽核報告_' + ((S.rep && S.rep.org) || '未命名') + '.doc'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); },
+  delF(j) { S.finds.splice(j, 1); save(); stage(); },
+  report() {
+    const std = SCENES[S.scene].std, d = new Date().toLocaleDateString('zh-TW');
+    let t = `今日稽核紀錄　${d}\n場景：${SCENES[S.scene].t}（ISO ${std}）　類型：${TYPES[S.type].t}\n\n`;
+    STEPS.forEach((s, i) => { const done = s.todo.filter((x, j) => S.chk[`s${i}_${j}`]).length; t += `第 ${i + 1} 步 ${s.t}：完成 ${done}/${s.todo.length}\n`; });
+    t += '\n【現場區域】\n'; SPOTS[S.scene].forEach((p, j) => { const id = `${S.scene}_p${j}`; if (S.chk[id] || S.note[id]) t += `${S.chk[id] ? '✔' : '・'} ${p.t}${S.note[id] ? '：' + S.note[id] : ''}\n`; });
+    t += '\n【條款檢核】\n'; CL[std].forEach((r, j) => { const id = `c${std}_${j}`; if (S.chk[id] || S.note[id]) t += `${S.chk[id] ? '✔' : '・'} ${r[0]}${S.note[id] ? '：' + S.note[id] : ''}\n`; });
+    t += `\n【發現 ${S.finds.length} 項】\n`; S.finds.forEach((x, j) => { t += `${j + 1}. [${x.g}] ${x.t}\n   ${x.e}\n`; });
+    const p = $('#rep'); p.hidden = false; p.textContent = t;
+    try { navigator.clipboard.writeText(t); p.insertAdjacentHTML('beforebegin', ''); } catch (e) {}
+  },
+  reset() { if (!confirm('要清除今天所有勾選、筆記和發現嗎？')) return; S = { scene: S.scene, type: S.type, step: 0, chk: {}, note: {}, finds: [] }; save(); render(); $('#rep').hidden = true; },
+  init: render,
+};
+})();
+AU.init();
+</script>
+
+<!-- pingan-tools start -->
+<!-- 這一塊由 tools/tools_list.py 產生，要改請改那支再執行 -->
+<style>
+#pinganTools{box-sizing:border-box;max-width:560px;margin:28px auto 0;padding:2px 14px;border-radius:14px;background:#fff;border:1px solid #d8dee6;box-shadow:0 2px 10px rgba(0,0,0,.08);font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#1f2933;line-height:1.4;position:relative;z-index:1;clear:both;text-align:left}
+#pinganTools details{margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+#pinganTools .ptl-r{box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;min-height:50px;margin:0;padding:6px 2px;border:0;background:none;color:#1f2933!important;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer;list-style:none}
+#pinganTools .ptl-r::-webkit-details-marker{display:none}
+#pinganTools .ptl-r::before{content:none}
+#pinganTools .ptl-r::after{content:"";flex:0 0 auto;width:8px;height:8px;margin:0 4px;border:solid #7b8794;border-width:0 2px 2px 0;transform:rotate(-45deg)}
+#pinganTools details>.ptl-r::after{transform:translateY(-2px) rotate(45deg)}
+#pinganTools details[open]>.ptl-r::after{transform:translateY(2px) rotate(-135deg)}
+#pinganTools .ptl-l{border-top:1px solid #e4e7eb}
+#pinganTools .ptl-i{font-size:19px;flex:0 0 auto}
+#pinganTools .ptl-n{flex:1 1 auto;min-width:0}
+#pinganTools .ptl-d{font-size:12px;font-weight:400;color:#52606d;display:block}
+#pinganTools .ptl-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:0 0 12px}
+#pinganTools .ptl-g a{display:flex;gap:6px;align-items:center;min-height:44px;padding:4px 8px;border:1px solid #e4e7eb;border-radius:10px;text-decoration:none;color:#1f2933!important;background:#f8f9fa;font-size:14px;font-weight:700}
+#pinganTools .ptl-g a:hover{border-color:#d9480f;background:#fff4e6}
+@media (max-width:360px){#pinganTools .ptl-g{grid-template-columns:1fr}}
+@media (max-width:600px){#pinganTools{margin:20px 12px 0}}
+@media(max-width:600px){.steps{position:static}}
+@media print{#pinganTools{display:none!important}}
+</style>
+<div id="pinganTools" role="navigation" aria-label="平安收工其他工具"><details><summary class="ptl-r"><span class="ptl-i">🧰</span><span class="ptl-n">工安工具 11 個<span class="ptl-d">模擬遊戲、職災案例、工法圖解…</span></span></summary><div class="ptl-g"><a href="../" data-k="tool-game"><span class="ptl-i">🦺</span><span class="ptl-n">平安收工<span class="ptl-d">當一天工安的模擬遊戲</span></span></a><a href="../sbia/" data-k="tool-sbia"><span class="ptl-i">🗣️</span><span class="ptl-n">工地溝通對戰<span class="ptl-d">像寶可夢一樣練習跟師傅溝通</span></span></a><a href="../cases/" data-k="tool-cases"><span class="ptl-i">🎬</span><span class="ptl-n">職災案例宣導庫<span class="ptl-d">晨會投影、講師講義</span></span></a><a href="../method/" data-k="tool-method"><span class="ptl-i">🏗️</span><span class="ptl-n">營造施工工法圖解<span class="ptl-d">新人看懂工法與危害</span></span></a><a href="../size/" data-k="tool-size"><span class="ptl-i">📏</span><span class="ptl-n">營造職安尺寸圖解<span class="ptl-d">護欄、施工架數字一張圖</span></span></a><a href="../psm/" data-k="tool-psm"><span class="ptl-i">🏭</span><span class="ptl-n">化工製程安全圖解<span class="ptl-d">新人看懂製程危害與評估</span></span></a><a href="../hazard/" data-k="tool-hazard"><span class="ptl-i">🔍</span><span class="ptl-n">全員找找看<span class="ptl-d">拍照找危害</span></span></a><a href="../career/" data-k="tool-career"><span class="ptl-i">🧭</span><span class="ptl-n">工安入門建議<span class="ptl-d">適合哪種工安</span></span></a><a href="../f25/" data-k="tool-f25"><span class="ptl-i">🩺</span><span class="ptl-n">F25 白卡預審<span class="ptl-d">體檢報告格式預審</span></span></a><a href="../hwri/" data-k="tool-hwri"><span class="ptl-i">⚠️</span><span class="ptl-n">危險作業通報判斷<span class="ptl-d">116/1/1 新制・我要不要通報</span></span></a><a href="../report/" data-k="tool-report"><span class="ptl-i">📋</span><span class="ptl-n">危險作業申報小幫手<span class="ptl-d">帶出法定措施，填完印成 PDF</span></span></a></div></details><details class="ptl-l"><summary class="ptl-r"><span class="ptl-i">📚</span><span class="ptl-n">陪考小家教 23 種證照<span class="ptl-d">每天免費練；單項 200 元／月、考試季 300 元／90 天、全包 500 元／月</span></span></summary><div class="ptl-g"><a href="../oshb/" data-k="tool-oshb"><span class="ptl-i">📗</span><span class="ptl-n">職安乙級（乙員）</span></a><a href="../ja/" data-k="tool-ja"><span class="ptl-i">🏅</span><span class="ptl-n">甲安／甲衛術科</span></a><a href="../pe/" data-k="tool-pe"><span class="ptl-i">🎓</span><span class="ptl-n">工安／職衛技師</span></a><a href="../wem/" data-k="tool-wem"><span class="ptl-i">🧪</span><span class="ptl-n">作業環境監測乙級</span></a><a href="../esb/" data-k="tool-esb"><span class="ptl-i">🤝</span><span class="ptl-n">就業服務乙級</span></a><a href="../env/" data-k="tool-env"><span class="ptl-i">🌏</span><span class="ptl-n">空水廢毒（環保專責）</span></a><a href="../netzero/" data-k="tool-netzero"><span class="ptl-i">🌱</span><span class="ptl-n">淨零碳規劃管理師</span></a><a href="../bcm/" data-k="tool-bcm"><span class="ptl-i">🏢</span><span class="ptl-n">建築工程管理（甲乙）</span></a><a href="../ccm/" data-k="tool-ccm"><span class="ptl-i">🌉</span><span class="ptl-n">營造工程管理（甲乙）</span></a><a href="../idm/" data-k="tool-idm"><span class="ptl-i">🛋️</span><span class="ptl-n">室內裝修工程管理乙級</span></a><a href="../smr/" data-k="tool-smr"><span class="ptl-i">👷</span><span class="ptl-n">營造業工地主任</span></a><a href="../qcc/" data-k="tool-qcc"><span class="ptl-i">📐</span><span class="ptl-n">品管人員（土木）</span></a><a href="../qcm/" data-k="tool-qcm"><span class="ptl-i">⚡</span><span class="ptl-n">品管人員（機電）</span></a><a href="../fse/" data-k="tool-fse"><span class="ptl-i">🧯</span><span class="ptl-n">消防設備士</span></a><a href="../fsp/" data-k="tool-fsp"><span class="ptl-i">🚒</span><span class="ptl-n">消防設備師</span></a><a href="../fpm/" data-k="tool-fpm"><span class="ptl-i">🚨</span><span class="ptl-n">防火管理人</span></a><a href="../isoh/" data-k="tool-isoh"><span class="ptl-i">📋</span><span class="ptl-n">ISO 45001 稽核員</span></a><a href="../isoe/" data-k="tool-isoe"><span class="ptl-i">🌿</span><span class="ptl-n">ISO 14001 稽核員</span></a><a href="../boss/" data-k="tool-boss"><span class="ptl-i">🦺</span><span class="ptl-n">職安業務主管（甲乙丙丁）</span></a><a href="../phch/" data-k="tool-phch"><span class="ptl-i">🧪</span><span class="ptl-n">基礎物理化學（非本科）</span></a><a href="../sup/" data-k="tool-sup"><span class="ptl-i">🪪</span><span class="ptl-n">作業主管（高壓氣體・營造・有害）</span></a><a href="../pmg/" data-k="tool-pmg"><span class="ptl-i">🏢</span><span class="ptl-n">公寓大廈管理服務人</span></a><a href="../aiap/" data-k="tool-aiap"><span class="ptl-i">🤖</span><span class="ptl-n">AI 應用規劃師（iPAS 初級・中級）</span></a></div></details><a class="ptl-r ptl-l" href="../jarvis/" data-k="tool-jarvis"><span class="ptl-i">🛡️</span><span class="ptl-n">賈維斯-ESH 環安衛管理系統（試用中）</span></a><a class="ptl-r ptl-l" href="https://portaly.cc/o4444/support" target="_blank" rel="noopener noreferrer sponsored" data-k="sponsor"><span class="ptl-i">☕</span><span class="ptl-n">覺得好用？贊助支持作者</span></a></div>
+<script>/* pingan-gc-tools：統計其他工具與贊助點擊 */
+(function(){try{var c=document.getElementById("pinganTools");if(!c)return;c.addEventListener("click",function(e){var a=e.target.closest("a");if(!a)return;try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:(a.dataset.k||"tool")+location.pathname,title:a.dataset.k==="sponsor"?"贊助點擊":"其他工具點擊",event:true})}catch(x){}})}catch(e){}})();
+</script>
+<!-- pingan-tools end -->
+
+<script>
+(function(){try{if(!/(^|\.)github\.io$/.test(location.hostname))return;var s=document.createElement("script");s.async=true;s.src="https://gc.zgo.at/count.js";s.setAttribute("data-goatcounter","https://pingan.goatcounter.com/count");document.head.appendChild(s)}catch(e){}})();
+</script>
+<script>/* 贊助點擊統計（與其他頁一致：sponsor + 路徑） */document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href*="portaly.cc"]');if(!a)return;try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:"sponsor"+location.pathname,title:"贊助連結點擊",event:true})}catch(x){}});
+</script>
+<script src="../track.js?v=b69b28" defer></script>
+<script src="../cmap.js?v=5662e7" defer></script>
+</body>
+</html>
